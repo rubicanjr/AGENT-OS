@@ -1,6 +1,6 @@
 # =============================================================================
 # semantic_cache_contract.yaml — CrossMind-Factory v5.1.0-final / 02_ai_gateway
-# Track: STANDARD (internal-spec) | Consensus: [DEGRADED] | FS-4 LOCKDOWN: FULL_SECURE kapsamında
+# Track: FULL_SECURE (min 36/40) | Consensus: DEFERRED (KALEM-2j sonrası toplu teyit)
 # Canonical dayanak: ARCHITECTURE "Semantic Cache Security Contract" satır 284-320
 #   (8-alan tablosu 286-298 | CACHE HIT koşulu 299-314 | REDACTED politikası 315-320)
 #   + Senaryo 8 (3076-3096), Senaryo 17 (3264-3282), Senaryo 36 (3692-3722)
@@ -121,7 +121,7 @@ key_and_similarity:
     current_state: NOT_AVAILABLE
     gap_ref: GAP-C1
     fallback_until_available: "exact-match on cache_key_components (similarity_score = 1.00 only on exact match, else 0.00) → conservative: yanlış HIT riski sıfırlanır, HIT oranı düşer"
-  embedding_dependency: "embedder tanımı yok (canonical'da 'embedding' 0 hit; superagent.txt [UNREADABLE]) → semantic benzerlik ÜRETİLMEDİ, uydurulmadı"
+  embedding_dependency: "embedder tanımı yok (canonical'da 'embedding' 0 hit; superagent.txt artık CANONICAL_SOURCES'da, K-01 kapalı) → semantic benzerlik ÜRETİLMEDİ, uydurulmadı"
 
 # -----------------------------------------------------------------------------
 # 5. YAŞAM DÖNGÜSÜ
@@ -199,7 +199,7 @@ capability_gaps:
   - id: GAP-C1
     item: "semantic embedding / similarity motoru"
     state: NOT_AVAILABLE
-    reason: "embedder tanımı yok; canonical'da 'embedding' 0 hit; superagent.txt [UNREADABLE]"
+    reason: "embedder tanımı yok; canonical'da 'embedding' 0 hit; superagent.txt CANONICAL_SOURCES'da (K-01 kapalı)"
     impact: "semantik HIT üretilemez; conservative exact-match fallback aktif"
     unblock: "embedder modeli + boyut + eşik tanımı (INTAKE_TEMPLATE §2)"
   - id: GAP-C2
