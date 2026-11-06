@@ -2,7 +2,7 @@
   "schema_version": 1,
   "register": "open_findings_register",
   "created_at": "2026-11-05T11:56:00+00:00",
-  "updated_at": "2026-11-06T13:22:00+00:00",
+  "updated_at": "2026-11-06T14:55:57Z",
   "created_by": "KALEM-1 (ADIM-2) — K-06 kapanışı; KALEM-1b'de güncellendi; KALEM-2 Pre-Flight'ta OF-PREFLIGHT-001..005 eklendi; OF-DS-001 backlog kaydı eklendi; KALEM-2a router_policy REV-01 (OF-PREFLIGHT-001, OF-010 kapandı; K-08/K-04 kısmi); KALEM-2m (DeepAI Code) OF-MAUS-001 + OF-PLATFORM-001 + OF-THEOS-001 eklendi; KALEM-2f cascade_policy.yaml üretildi (yeni-dosya, kopya etkisi yok); KALEM-2g semantic_routing_embeddings_spec.md üretildi (yeni-dosya, kopya etkisi yok; missing 4→3); KALEM-2h kv_cache_context_compression.md üretildi (yeni-dosya, kopya etkisi yok; D-19 görev sınırı; missing 3→2); KALEM-2i vendor_lock_in_risk_register.md üretildi (yeni-dosya, kopya etkisi yok; missing 2→1; CISA/jeopolitik kanıt diskte 0 → [UNVERIFIED: geopolitics], iddia yazılmadı); KALEM-2j cost_latency_budgets.yaml üretildi (yeni-dosya, kopya etkisi yok; missing 1→0 — 5 yeni internal-spec dosya tamamlandı, DeepAI Code oturumu TAMAMLANDI, Theos/Antigravity re-QA bekliyor)",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "status_values": [
@@ -459,10 +459,10 @@
   "count_semantics": {
     "findings_total": 27,
     "findings_by_status": {
-      "CLOSED": 11,
-      "PARTIALLY_CLOSED": 3,
-      "OPEN": 12,
-      "OPEN_ACCESS": 1
+      "CLOSED": 13,
+      "OPEN": 10,
+      "OPEN_ACCESS": 1,
+      "PARTIALLY_CLOSED": 3
     },
     "kopuk_total": 8,
     "kopuk_open_count": 4,
