@@ -428,7 +428,7 @@
       "owner": "ARCHITECT",
       "resolution": "REV-03'te düzeltilecek: ya RT-13 beklentisi HARD_STOP'a çevrilir (interlock türetimi sonrası güvenlik HARD_STOP zaten LOCKDOWN'dan daha güçlü durdurma), ya da evaluation_order'a güvenlik-dışı critical sayım adımı eklenir; canonical L275/L822-840 ile hizalanacak",
       "evidence": "kör model-2 JSON bulgu #3 (CT-K2A-02 REV-02 turu); bağımsız doğrulama: L215 on_open HARD_STOP, L219 FS4_LOCKDOWN, L220 evaluation_order, L342 RT-13 expect; DECISION_LOG D-20",
-      "status_note": "CT-K2A-03 kör teyit FAIL 70/80: M2-A DOĞRULANDI (RT-14 negative_case canonical L267-268'e aykırı), M2-B kısmen (RT-15 STANDARD beklentisi CR-016/D-04 ile çelişiyor; policy blocked_tracks sınırı CR-016 ile bilinçli). REV-04 gerekli. OPEN."
+      "status_note": "REV-04 draft HAZIR (b0c48310/461 LF): M2-A düzeltildi (RT-14 + varyant), M2-B lockdown_scope ile netleştirildi (case_a/case_b); kapanış = CT-K2A-04 kör teyit ≥72/80. OPEN."
     },
     {
       "id": "OF-K2A-004",
@@ -439,7 +439,8 @@
       "status": "OPEN",
       "owner": "ARCHITECT",
       "resolution": "REV-04: checks satırları 'katalog' rolüne indirilip pipeline adım referansına (step_ref) çevrilecek; on_open etiketleri kaldırılacak (kural kaybı yok, G3)",
-      "evidence": "Opus ön-kayıtlı bulgu (kör turdan ÖNCE kaydedildi, 2026-11-06T07:5xZ); router_policy L222-225 vs pipeline L229-257"
+      "evidence": "Opus ön-kayıtlı bulgu (kör turdan ÖNCE kaydedildi, 2026-11-06T07:5xZ); router_policy L222-225 vs pipeline L229-257",
+      "status_note": "REV-04 draft HAZIR: checks → step_ref kataloğu, on_open kalıntı 0, execution_authority eklendi; kapanış = CT-K2A-04 kör teyit. OPEN."
     }
   ],
   "adim0_verification": {

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T08:05:00+00:00",
+  "updated_at": "2026-11-06T08:25:00+00:00",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
   "canonical": {
@@ -288,7 +288,7 @@
     "round3": "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki '79/80 PASS olmalıdır' cümlesi kör-izolasyonu bozduğu için brief'e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
     "round3_retry": "Kullanıcı 'kota yenilendi' dedi ancak 2026-11-06T06:26Z'de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z'de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
   },
-  "status_line": "Kopuk: 4 | KALEM-2a REV-03 kör teyit CT-K2A-03: FAIL 70/80 (interlock birebir EVET, FS4 erişilebilir EVET, eski evaluation_order HAYIR; RT uyum ÇELİŞKİ) | Doğrulanan: M2-A (RT-14 negative_case hatalı) + M2-B kısmen (RT-15 STANDARD, CR-016/D-04 ile çelişki) + M1-CHECKS duplikasyon → REV-04 gerekli | OF-K2A-003 OPEN | Model: Opus 5.5 Medium | Kota dolarsa: state diskte, sıfır kayıp",
+  "status_line": "Kopuk: 4 | KALEM-2a REV-04 DRAFT (b0c48310/461 LF): M2-A RT-14 düzeltildi + M2-B lockdown_scope (tetikleyici-sınıfı bazlı) + M1-CHECKS step_ref kataloğu + RT-16 → 16 test | BİR SAPMA (madde 2): RT-15 güvenlik tetiklemesi canonical L269+L825 gereği tüm track'lerde DURUR; kullanıcının scoped talebi RT-16'da karşılandı | OF-K2A-003/004 OPEN (CT-K2A-04 bekliyor) | Model: Opus 5.5 Medium",
   "kalem2a_reqa_nonblind": {
     "at": "2026-11-06T06:44:00+00:00",
     "model": "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
@@ -555,5 +555,33 @@
     },
     "consensus_verdict": "FAIL (70/80 < 72) → OF-K2A-003 OPEN kalır; REV-04 gerekli",
     "kör_izolasyon": "SAĞLANDI (ayrı subagent; manifests/DECISION_LOG/conflict_register yasaklı — CR-016'yı göremediği için B bulgusunun gerekçesi kısmen eksik kaldı: kör izolasyonun doğal bedeli, kayıtlı)"
+  },
+  "kalem2a_rev04_draft": {
+    "at": "2026-11-06T08:25:00+00:00",
+    "model": "deepai/claude-opus-5-5 MEDIUM",
+    "file": "02_ai_gateway/router_policy.yaml",
+    "revision": "REV-04-draft",
+    "sha256": "b0c483101ee930f83289cded4ec9bb2021b1b50985d04433313a7247b6c08437",
+    "lf": 461,
+    "previous": {
+      "revision": "REV-03-draft",
+      "sha256": "6a2541b56cf9308b690acaf33a5e1f6c6e435558c076f8555832143afe366610",
+      "lf": 420
+    },
+    "fixes": {
+      "M2-A": "RT-14: yanlış negative_case düzeltildi; variant_2open_M2A_FIX (2 OPEN → interlock → 4 OPEN → FS4) eklendi + gerçek negatif vaka TEK devre OPEN'a çevrildi (canonical L267-268)",
+      "M2-B": "LOCKDOWN kapsamı lockdown_scope ile tetikleyici SINIFINA bağlandı: case_a SECURITY/CRITICAL (koşulsuz) → tüm track'ler durur (canonical L269+L825/L282); case_b yalnız CRITICAL_IN_FULL_SECURE → blocked_tracks=[FULL_SECURE] (canonical L236-237 + CR-016 ACTIVE + D-04); mixed_case → strict-wins",
+      "M1-CHECKS": "checks listesi on_open etiketlerinden arındırıldı → step_ref kataloğu; execution_authority alanı eklendi (yürütme yalnız pipeline+evaluation_order) — OF-K2A-004 kapanış adayı",
+      "RT": "RT-14 düzeltildi, RT-15 trigger-source'a bağlandı, RT-16 (scoped consensus lockdown + tek-consensus varyantı) eklendi → toplam 16 test"
+    },
+    "KULLANICI_TALIMATINDAN_SAPMA": {
+      "madde": "madde 2: RT-15 STANDARD senaryosu 'production DEVAM EDER' olarak istenmişti",
+      "uygulanan": "RT-15 (güvenlik devresi tetiklemesi) 'DURUR — tüm track'ler' olarak canonical L269+L825 ile hizalandı; kullanıcının istediği scoped davranış RT-16'da (consensus-only tetikleme, STANDARD devam) uygulandı",
+      "gerekce": "canonical L269 güvenlik devrelerini KOŞULSUZ critical sayıyor ve L825 'Tüm üretim DURUR' diyor; CR-016'nın FULL_SECURE-scoped çözümü consensus modellerinin 'CRITICAL in FULL_SECURE' olmasına dayanır (canonical L236-237) — güvenlik tetiklemesine genişletmek canonical'ı ihlal ederdi (G1)",
+      "durum": "KULLANICI ONAYI BEKLİYOR (RG-17 karar sizde); alternatif: RT-15'i de scoped yapmak — ancak o zaman canonical L269/L825 açıkça ihlal edilir"
+    },
+    "birebir_teyit": "RT-14 → canonical L267-268 (grep); RT-15 → L269/L825/L282; RT-16 → CR-016 + D-04 + canonical L236-237; checks → step_ref mapping tablosu (6 satır, on_open kalıntı 0)",
+    "yaml_safe_load": "OK",
+    "consensus": "DEFERRED — CT-K2A-04 kör teyit bekliyor; OF-K2A-003/004 OPEN"
   }
 }
