@@ -402,7 +402,8 @@
       "area": "qa/consensus_discipline",
       "status": "OPEN",
       "owner": "AUDITOR",
-      "resolution": "REV-02'de üçü birlikte düzeltilecek: L106/L313 stale metin + güvenlik-devresi bağlantılılık kuralı (canonical L267-268) + critical circuit sınıflandırma listesi (L269-272) + yeni test (RT-13: 2 güvenlik devresi OPEN → 3.'sü OPEN türetimi). Düzeltme ancak GERÇEK kör model-2 consensus turu ile kapatılır (taze thread veya Theos kota refresh 2026-11-07T04:44:40Z); dosya REV-01 9c5b3c3e üzerinde dokunulmadı",
+      "resolution": "REV-02 DRAFT HAZIR (2026-11-06T07:35Z): B1 interlock (canonical L267-268 karakter-birebir True) + B2 critical sınıflandırma (5 sınıf, CIRCUIT_STATE satır-atıflı) + B3 stale giderildi (L106 güncellendi; GAP-R3 NOT_PRODUCED→PARTIAL) + RT-13 (13 test) eklendi; preflight checks 5→6. Yeni sürüm sha256 48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54 (358 LF). KAPANIŞ HENÜZ YOK: blind model-2 (CT-K2A-02) >=72/80 bekleniyor — taze thread veya Theos kota refresh 2026-11-07T04:44:40Z",
+      "status_note": "REV-02 draft; consensus blind model-2 ile kapatılacak; OF-K2A-002 OPEN kalır",
       "evidence": "roadmap_state.json kalem2a_reqa + kalem2a_reqa_nonblind_r3 (B1/B2/B3); canonical MASTER_FABRIKA L267-272; grep 0 hit (bağlantılı/linked/critical_circuit/TASK_DEPENDENT)"
     },
     {

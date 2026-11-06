@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T06:58:00+00:00",
+  "updated_at": "2026-11-06T07:35:00+00:00",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
   "canonical": {
@@ -288,7 +288,7 @@
     "round3": "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki '79/80 PASS olmalıdır' cümlesi kör-izolasyonu bozduğu için brief'e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
     "round3_retry": "Kullanıcı 'kota yenilendi' dedi ancak 2026-11-06T06:26Z'de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z'de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
   },
-  "status_line": "Kopuk: 4 | KALEM-2 re-QA: [a: NON-BLIND 78/80 (3. turda B1/B2 yeni bulgu ile 79→78 düzeltildi); consensus SAYILMAZ] | Consensus: DEFERRED (kör izolasyon sağlanamadı; kör tekrar 403) | Bulgular: B1 güvenlik-devresi bağlantılılık kuralı eksik (canonical L267-268) · B2 critical devre sınıflandırma listesi eksik (L269-272) · B3 L106/L313 stale | Model: Opus 5.5 Medium | Kota dolarsa: state diskte, sıfır kayıp",
+  "status_line": "Kopuk: 4 | KALEM-2a REV-02 DRAFT hazır (48d0d7c8/358 LF): B1 interlock (canonical L267-268 KARAKTER-BİREBİR) + B2 critical sınıflandırma (5 sınıf, CIRCUIT_STATE satır-atıflı) + B3 stale giderildi (GAP-R3 → PARTIAL) + RT-13 (13 test) | Consensus: DEFERRED — blind model-2 bekliyor (OF-K2A-002 OPEN) | Model: Opus 5.5 Medium | Kota dolarsa: state diskte, sıfır kayıp",
   "kalem2a_reqa_nonblind": {
     "at": "2026-11-06T06:44:00+00:00",
     "model": "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
@@ -300,6 +300,25 @@
     "next": "taze thread (geçmişsiz) kör review VEYA Theos subagent kota sonrası (2026-11-07T04:44:40Z)",
     "adversarial_round2": "2026-11-06T06:58Z: 2. NON-BLIND tur. Yeni bulgu: stale izler İKİ lokasyonda — L106 'sözleşme semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi)' + L313 GAP-R3 state=NOT_PRODUCED (spec üretildi → PARTIAL olmalı; embedder gap'i OPEN kalır). Negatif olmayan kontroller: RT-11 aritmetiği S01(2)+S06(1)=3 ve varyant S06(1)+S03-failsafe(2)=3 TUTARLI; voting_rule unanimous ↔ cold-start çelişkisiz; fallback_chain ↔ cascade_ref çakışmasız. CONSENSUS YAZILMADI; taze-thread için kör brief hazırlandı",
     "adversarial_round3": "2026-11-06T07:12Z: 3. NON-BLIND tur — SKOR DÜZELTİLDİ 79→78/80. YENİ BULGU (canonical satır-atıflı, önceki turlarda kaçırıldı): canonical L267-272'de tanımlı (a) 'güvenlik devreleri BAĞLANTILIDIR; 2+ güvenlik devresi OPEN ise 3.'sü otomatik OPEN olur' türetim kuralı ve (b) critical circuit sınıflandırma listesi (güvenlik devreleri, fact_check_api, citation_verifier, consensus, TASK_DEPENDENT_CRITICAL) router_policy'de YOK (grep 0 hit: bağlantılı/linked/critical_circuit/TASK_DEPENDENT) → critical_open_count sayımının kapsamı dosyada tanımsız. Q2=4, Q4=4. ÇÜRÜTÜLEN şüphe: critical DEGRADED davranışının tanımsızlığı EKSİK DEĞİL (canonical'da DEGRADED_MULTI yalnız 2+ non-critical OPEN için tanımlı, L276-277/831) — citation'sız bulgu yazılmadı"
+  },
+  "kalem2a_rev02_draft": {
+    "at": "2026-11-06T07:35:00+00:00",
+    "model": "deepai/claude-opus-5-5 MEDIUM",
+    "file": "02_ai_gateway/router_policy.yaml",
+    "revision": "REV-02-draft",
+    "sha256": "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
+    "lf": 358,
+    "previous": {revision: REV-01, sha256: 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290, lf: 316},
+    "fixes": {
+      "B1": "circuit_interlock bloğu eklendi; rule_b1 canonical L267-268 ile KARAKTER-BİREBİR doğrulandı (Python karşılaştırma: True; U+2019 apostrofu dahil)",
+      "B2": "critical_circuit_classification: 5 sınıf (SECURITY/CRITICAL/CRITICAL_IN_FULL_SECURE/TASK_DEPENDENT_CRITICAL/NON_CRITICAL), her üye servis CIRCUIT_STATE satır-atıflı (L19-22, L26/L34, L40-41, L42/46/49, L45/47/48/50) + counting_rule",
+      "B3": "L106 embedder metni güncellendi (KALEM-2g ÜRETİLDİ: fb0a00fe/91 LF); GAP-R3 state NOT_PRODUCED → PARTIAL",
+      "RT-13": "yeni test + 3 varyant (B2a sınıflandırma, B2b FULL_SECURE kapsamı, B2c TASK_DEPENDENT koşullu kritiklik); toplam 13 test"
+    },
+    "preflight": "checks 5 → 6 (interlock türetimi ilk sırada; critical_open_count sayımı §0b counting_rule'a bağlandı)",
+    "yaml_safe_load": "OK",
+    "consensus": "DEFERRED — blind model-2 bekliyor (CT-K2A-02); OF-K2A-002 OPEN kalır; kapanış = kör model-2 >= 72/80",
+    "not_birebir_fix": "Kullanıcı önerisi 'fact_check_api/citation_verifier = DEGRADED-critical' sınıfı canonical'da YOK; doğru yazım criticality: CRITICAL + state: DEGRADED (CIRCUIT_STATE L40-41) — uydurma sınıf adı eklenmedi (G1)"
   },
   "kalem2a_reqa_nonblind_r3": {
     "at": "2026-11-06T07:12:00+00:00",

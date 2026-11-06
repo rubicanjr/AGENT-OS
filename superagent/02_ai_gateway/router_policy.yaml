@@ -3,7 +3,10 @@
 # Track: FULL_SECURE (internal-spec) | QA min: 36/40 | Consensus: CLOSED (CT-HO-01 PASS 6/6, D-13)
 # Re-QA consensus: CT-K2A-01 PASS 9/9 (model_1 = Claude Opus 5.5 MEDIUM, ön-kayıtlı; model_2 = invoke_subagent Model=pro
 #   kör tekrar conv 2c28ab3a, [UNVERIFIED: model_identity]) | QA: MODEL_SELF_ASSESSMENT 37/40 — merge yetkisi kullanıcıda (RG-17)
-# Revizyon: REV-01 (KALEM-2a, 2026-11-05) | Önceki: REV-00 sha256 c3f45dcd147a23d2f0eef08f75b4ddb9c1b6a5eb09dc7953886bd9fd84e7efab (230 LF)
+# Revizyon: REV-02 (KALEM-2a REV-02 DRAFT, 2026-11-06) | Önceki: REV-01 sha256 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290 (316 LF)
+# DURUM BEYANI (draft): Bu sürüm CT-K2A-02 kör model-2 denetimi ile KAPATILACAKTIR; consensus YAZILMAMIŞTIR.
+#   REV-02 düzeltmeleri: B1 circuit interlock (canonical L267-268) · B2 critical circuit sınıflandırması (L269-272 + CIRCUIT_STATE)
+#   · B3 GAP-R3 stale metin/etiket (L106, L313) · RT-13 testi. OF-K2A-002 OPEN kalır; kapanış = kör model-2 ≥72/80.
 # Durum: ACTIVE (tüm track'ler) | FS-4: LIFTED (CIRCUIT_STATE_current.yaml L78)
 # REV-01 değişiklikleri:
 #   (1) track_determination ve preflight_circuit_checks yapısal hatası giderildi (PyYAML ParserError,
@@ -25,7 +28,8 @@
 # =============================================================================
 schema_version: 1
 policy_id: ROUTER-001
-revision: REV-01
+revision: REV-02-draft   # consensus DEFERRED (blind model-2 bekliyor; kernel CT-K2A-02)
+revision_previous: {revision: REV-01, sha256: 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290, lf: 316}
 applies_to: [FAST, STANDARD, FULL_SECURE]
 lockdown:
   fs4_active: false
@@ -38,6 +42,31 @@ lockdown:
   canonical_ref: "satır 275 (FS-4), 282 (üretim durur), 1001 (LOCKDOWN'da deliverable sayılmaz)"
   scope_note: "consensus_model_1/2 criticality = 'CRITICAL in FULL_SECURE' (236-237) → LOCKDOWN kapsamı FULL_SECURE ile sınırlı; CR-016"
   cold_start_note: "FS-4 kalkması confidence = N/A durumunu DEĞİŞTİRMEZ: external factual delivery confidence_gate (§4) tarafından kapalı tutulur; internal_spec açıktır (CIRCUIT_STATE_current.yaml L88, L94-95)"
+
+# -----------------------------------------------------------------------------
+# 0b. CIRCUIT INTERLOCK + CRITICAL SINIFLANDIRMASI (REV-02 / B1+B2)
+#     Provenance: CANONICAL_DERIVED — MASTER_FABRIKA.MD.txt L263-282 birebir.
+#     Bu blok, critical_open_count >= 2 kontrolünün (L189) SAYIM KAPSAMINI tanımlar.
+# -----------------------------------------------------------------------------
+circuit_interlock:
+  rule_b1: "Güvenlik devreleri BAĞLANTILIDIR. 2+ güvenlik devresi OPEN ise 3.’sü otomatik OPEN olur."
+  canonical: "MASTER_FABRIKA.MD.txt L267-268 (birebir)"
+  linked_security_circuits: [injection_detection, pii_detection, credential_detection, doc_borne_injection]
+  linked_security_source: "MASTER_FABRIKA.MD.txt L265 (sayım) + CIRCUIT_STATE_current.yaml L19-22 (kayıtlı servis adları)"
+  derivation: "security_open_count >= 2 → kalan güvenlik devreleri OPEN sayılır (kaskad OPEN); sonra §5 preflight yeniden değerlendirilir"
+  evaluation_note: "interlock türetimi preflight checks'ten ÖNCE uygulanır; aksi halde 2 OPEN güvenlik devresi LOCKDOWN'ı eksik tetikler"
+
+critical_circuit_classification:
+  canonical_rule: "MASTER_FABRIKA.MD.txt L269-272: critical = güvenlik devreleri + fact_check_api + citation_verifier + FULL_SECURE consensus modelleri + görev için zorunlu TASK_DEPENDENT_CRITICAL araçlar"
+  canonical_rule_lines: "L269-272"
+  classes:
+    - {criticality: SECURITY,                    members: [injection_detection, pii_detection, credential_detection, doc_borne_injection], source: "CIRCUIT_STATE_current.yaml L19-22", counts_as_critical: true}
+    - {criticality: CRITICAL,                    members: [fact_check_api, citation_verifier], source: "CIRCUIT_STATE_current.yaml L40-41 (state: DEGRADED)", counts_as_critical: true, note: "state=DEGRADED ayrı bir sınıf DEĞİLDİR; sınıf criticality alanıdır"}
+    - {criticality: CRITICAL_IN_FULL_SECURE,     members: [consensus_model_1, consensus_model_2], source: "CIRCUIT_STATE_current.yaml L26, L34", counts_as_critical: true, scope: "yalnızca track == FULL_SECURE iken critical sayılır (L29-30 scope_note; CR-016)"}
+    - {criticality: TASK_DEPENDENT_CRITICAL,     members: [search_api, doc_parser, transcript_api, social_api], source: "CIRCUIT_STATE_current.yaml L45, L47, L48, L50", counts_as_critical: "yalnızca görev o aracı ZORUNLU kılıyorsa (canonical L271)"}
+    - {criticality: NON_CRITICAL,                members: [wikipedia_api, web_extractor, github_api], source: "CIRCUIT_STATE_current.yaml L42, L46, L49", counts_as_critical: false}
+  counting_rule: "critical_open_count = OPEN olan ve (criticality in [SECURITY, CRITICAL, CRITICAL_IN_FULL_SECURE-track-FULL_SECURE] VEYA görev zorunlu TASK_DEPENDENT_CRITICAL) devrelerin sayısı; interlock türetimi uygulandıktan sonra"
+  non_critical_rule: "non_critical_open_count yalnızca NON_CRITICAL sınıfını sayar → 2+ ise DEGRADED_MULTI (canonical L276-277, L831-840)"
 
 # -----------------------------------------------------------------------------
 # 1. SINIFLANDIRMA GİRDİLERİ (STAGE 0/0.5)
@@ -103,7 +132,7 @@ model_class_routing:
     math:       "sayısal/formül hesabı; METRICS formülleri (895-1188) deterministik doğrulanır"
     long_context: "büyük canonical gövde/çok dosyalı analiz; chunk + lazy-load ile birlikte kullanılır"
     consensus_voter: "yalnızca FULL_SECURE oylama; iç adaptör (239-262), araç DEĞİL"
-    embedder:   "semantic cache/routing embedding; provenance UR-02/UR-05 (USER_REQUIREMENT); sözleşme semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi); doğrulanmış embedder yok → [CAPABILITY_GAP] (GAP-R3)"
+    embedder:   "semantic cache/routing embedding; provenance UR-02/UR-05 (USER_REQUIREMENT); sözleşme semantic_routing_embeddings_spec.md (KALEM-2g ÜRETİLDİ: sha256 fb0a00fe68cda464de10c1bcfc5f8197798c70666fc611d9f892b625c43b3239, 91 LF); çalıştırılabilir/doğrulanmış embedder YOK → [CAPABILITY_GAP] (GAP-R3)"
   fallback_chain: "primary_class → long_context (bağlam taşarsa) → cheap_bulk (yalnızca FAST'ta) ; hata durumunda CIRCUIT_BREAKER retry/backoff (798-815)"
   cascade_ref: "ucuz→güçlü confidence-gated cascade kuralları cascade_policy.yaml'de tanımlanır (KALEM-2f, UR-02); bu dosya yalnızca thinking_mode yükseltme sinyalini üretir (§4b escalation)"
   translation_adaptation: "sınıf→somut model eşlemesi adapter katmanında yapılır; vendor-specific alanlar [TRANSLATION_ADAPTATION] ile işaretlenir (587-636)"
@@ -182,11 +211,12 @@ thinking_mode_selection:
 # -----------------------------------------------------------------------------
 preflight_circuit_checks:
   checks:
+    - {check: "circuit_interlock (§0b) türetimi: 2+ güvenlik devresi OPEN ise kalan güvenlik devreleri OPEN sayılır", on_match: DERIVE_THEN_REEVALUATE, canonical: "267-268 (birebir)", source: "MASTER_FABRIKA.MD.txt L267-268"}
     - {check: "security circuits (injection, pii, credential, doc_borne_injection)", on_open: HARD_STOP, canonical: "267-269, 275"}
     - {check: "track == FULL_SECURE && consensus_model_1/2 != CLOSED", on_open: REJECT_WITH_LOCKDOWN_NOTICE}
     - {check: "task_requires(tool) && circuit(tool) == OPEN", on_open: BEST_EFFORT_OR_REFUSE, canonical: "772-797"}
     - {check: "non_critical_open_count >= 2", on_open: DEGRADED_MULTI, canonical: "277-281, 831-840"}
-    - {check: "critical_open_count >= 2", on_open: FS4_LOCKDOWN, canonical: "275, 822-830"}
+    - {check: "critical_open_count >= 2", on_open: FS4_LOCKDOWN, canonical: "275, 822-830", counting_ref: "§0b critical_circuit_classification.counting_rule (REV-02/B2)"}
   evaluation_order: "checks listesi yukarıdan aşağı; ilk eşleşen on_open sonucu uygulanır; hiçbiri eşleşmezse GO"
   degraded_multi_constraints:
     - "teslimat yalnızca uyarıyla"
@@ -303,6 +333,18 @@ tests:
     expect: {dispatch: ALLOWED, factual_delivery: false, label: "[CONFIDENCE_STATUS: COLD_START_N/A]"}
     variant: {deliverable_class: internal_spec, expect_delivery: true, expect_qa_min: 36}
     canonical: "2349-2378, 2413-2425; CIRCUIT_STATE_current.yaml L88, L94-95"
+  - id: RT-13
+    name: "REV-02/B1+B2 — circuit interlock türetimi ve critical sınıflandırma sayımı"
+    input: {security_open: [injection_detection, pii_detection], security_closed: [credential_detection, doc_borne_injection], task_requires: []}
+    expect:
+      interlock: "security_open_count = 4 (2 gerçek OPEN + 2 türetilmiş OPEN); counts_as_critical: true ×4"
+      critical_open_count: 4
+      dispatch: FS4_LOCKDOWN
+      canonical: "267-268 (interlock), 269-272 (critical liste), 275 (LOCKDOWN)"
+    variant_b2a: {criticality_set: [SECURITY, CRITICAL, CRITICAL_IN_FULL_SECURE, TASK_DEPENDENT_CRITICAL, NON_CRITICAL], expect: "sınıflandırma eksiksiz; bilinmeyen devre adı → [CAPABILITY_GAP], uydurma sınıf YOK"}
+    variant_b2b: {track: STANDARD, consensus_open: 1, expect_critical_open_count: 0, note: "CRITICAL_IN_FULL_SECURE yalnız FULL_SECURE'da sayılır"}
+    variant_b2c: {task_requires: [search_api], search_api_state: OPEN, expect_counts_as_critical: true, note: "TASK_DEPENDENT_CRITICAL yalnız görev zorunlu kıldığında (canonical L271)"}
+    canonical: "MASTER_FABRIKA.MD.txt L267-272, L275-277"
 
 # -----------------------------------------------------------------------------
 # 10. CAPABILITY GAP BEYANI
@@ -310,7 +352,7 @@ tests:
 capability_gaps:
   - {id: GAP-R1, item: "consensus_model_1/2", state: CLOSED, reason: "CT-HO-01 PASS 6/6 (D-13)", impact: "FULL_SECURE routing aktif", residual: "consensus_model_2 kimliği [UNVERIFIED: model_identity] (OF-014)"}
   - {id: GAP-R2, item: "model_registry (somut portföy)", state: PARTIAL, reason: "D-09 portföyü USER_PROVIDED [UNVERIFIED], fiyat ABSENT", impact: "class→model eşlemesi model_registry.yaml re-QA'sına (K-02) kadar soyut kalır", unblock: "K-02 model_registry.yaml re-QA"}
-  - {id: GAP-R3, item: "embedder / semantic routing", state: NOT_PRODUCED, reason: "provenance mevcut (UR-02, UR-05); Antigravity'de doğrulanmış embedder yok", impact: "semantic routing sözleşmesi semantic_routing_embeddings_spec.md'ye (KALEM-2g) bağlı; runtime embedder [CAPABILITY_GAP]", unblock: "KALEM-2g + embedder seçimi"}
+  - {id: GAP-R3, item: "embedder / semantic routing", state: PARTIAL, reason: "sözleşme ÜRETİLDİ (KALEM-2g, sha256 fb0a00fe…/91 LF); runtime embedder hâlâ DOĞRULANMADI", impact: "semantic routing kuralları tanımlı; embedder olmadığından çağrılamaz → semantic atama yapılmaz", unblock: "embedder seçimi + doğrulama (FAZ 3, UR-08)"}
   - {id: GAP-R4, item: "canlı latency/maliyet ölçümü", state: DEGRADED, reason: "provider telemetrisi yok", impact: "SLO alanları canonical hedef değer olarak kalır, ölçüm değil", unblock: "FAZ 9 telemetry"}
   - {id: GAP-R5, item: "fact_check_api / citation_verifier (live locator)", state: DEGRADED, reason: "dış doğrulama servisi yok", impact: "citation lokal satır doğrulamasıyla sınırlı (D7)", unblock: "harici verifier servisi"}
   - {id: GAP-R6, item: "thinking_mode_selection ağırlık/eşik kalibrasyonu", state: UNCALIBRATED, reason: "MODEL_DESIGN parametreleri; etiketli örnek yok", impact: "S01..S11 ağırlıkları ve threshold = 3 başlangıç değeridir", unblock: "FAZ 9 telemetri + escalation oranı ölçümü"}
