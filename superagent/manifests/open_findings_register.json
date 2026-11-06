@@ -400,11 +400,12 @@
       "corrected_score": "78/80 (NON-BLIND; consensus ağırlığı YOK)",
       "severity": "LOW",
       "area": "qa/consensus_discipline",
-      "status": "OPEN",
+      "status": "PARTIALLY_CLOSED",
       "owner": "AUDITOR",
       "resolution": "REV-02 DRAFT HAZIR (2026-11-06T07:35Z): B1 interlock (canonical L267-268 karakter-birebir True) + B2 critical sınıflandırma (5 sınıf, CIRCUIT_STATE satır-atıflı) + B3 stale giderildi (L106 güncellendi; GAP-R3 NOT_PRODUCED→PARTIAL) + RT-13 (13 test) eklendi; preflight checks 5→6. Yeni sürüm sha256 48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54 (358 LF). KAPANIŞ HENÜZ YOK: blind model-2 (CT-K2A-02) >=72/80 bekleniyor — taze thread veya Theos kota refresh 2026-11-07T04:44:40Z",
-      "status_note": "REV-02 draft; consensus blind model-2 ile kapatılacak; OF-K2A-002 OPEN kalır",
-      "evidence": "roadmap_state.json kalem2a_reqa + kalem2a_reqa_nonblind_r3 (B1/B2/B3); canonical MASTER_FABRIKA L267-272; grep 0 hit (bağlantılı/linked/critical_circuit/TASK_DEPENDENT)"
+      "status_note": "REV-02 draft; kör model-2 turu YAPILDI (CT-K2A-02, PASS 72/80) ama 1 doğrulanmış kusur (RT-13 ↔ evaluation_order çelişkisi) REV-03 gerektirdiği için tam kapanış yok → PARTIALLY_CLOSED",
+      "evidence": "roadmap_state.json kalem2a_reqa + kalem2a_reqa_nonblind_r3 (B1/B2/B3); canonical MASTER_FABRIKA L267-272; grep 0 hit (bağlantılı/linked/critical_circuit/TASK_DEPENDENT)",
+      "consensus_result": "CT-K2A-02 kör model-2 (deepai/gpt-6-luna): PASS 72/80, yaml OK, interlock_birebir EVET"
     },
     {
       "id": "OF-ADIM0-001",
@@ -416,6 +417,17 @@
       "owner": "ENGINEER",
       "resolution": "KALEM-2l'de güncel hash manifestlere işlenecek",
       "evidence": "ADIM-0 terminal Get-FileHash çıktısı"
+    },
+    {
+      "id": "OF-K2A-003",
+      "file": "02_ai_gateway/router_policy.yaml (REV-02 draft)",
+      "finding": "KÖR MODEL-2 tarafından bulundu, Opus tarafından DOĞRULANDI: preflight_circuit_checks.evaluation_order='ilk eşleşen on_open' olduğundan 2+ güvenlik devresi OPEN senaryosunda güvenlik HARD_STOP (L215) önce eşleşir ve FS4_LOCKDOWN (L219) hiç uygulanmaz; buna karşın yeni RT-13 testi 'dispatch: FS4_LOCKDOWN' bekliyor (L342) → test ile politika çelişkisi",
+      "severity": "MEDIUM",
+      "area": "router_policy/circuit_logic",
+      "status": "OPEN",
+      "owner": "ARCHITECT",
+      "resolution": "REV-03'te düzeltilecek: ya RT-13 beklentisi HARD_STOP'a çevrilir (interlock türetimi sonrası güvenlik HARD_STOP zaten LOCKDOWN'dan daha güçlü durdurma), ya da evaluation_order'a güvenlik-dışı critical sayım adımı eklenir; canonical L275/L822-840 ile hizalanacak",
+      "evidence": "kör model-2 JSON bulgu #3 (CT-K2A-02 REV-02 turu); bağımsız doğrulama: L215 on_open HARD_STOP, L219 FS4_LOCKDOWN, L220 evaluation_order, L342 RT-13 expect; DECISION_LOG D-20"
     }
   ],
   "adim0_verification": {
@@ -430,11 +442,11 @@
     "kalem2a": "OF-PREFLIGHT-001 CLOSED (REV-01)"
   },
   "count_semantics": {
-    "findings_total": 24,
+    "findings_total": 25,
     "findings_by_status": {
-      "OPEN": 13,
+      "OPEN": 14,
       "CLOSED": 7,
-      "PARTIALLY_CLOSED": 3,
+      "PARTIALLY_CLOSED": 4,
       "OPEN_ACCESS": 1
     },
     "kopuk_total": 8,
