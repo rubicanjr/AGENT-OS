@@ -18,6 +18,7 @@
   },
   "kalem": {
     "done": [
+      "KALEM-2a CLOSED: CT-K2A-04 kör teyit PASS 76/80 (web_variant); OF-K2A-003/004 kapandı; DECISION_LOG D-22 eklendi; roadmap_state + open_findings_register.json senkronize edildi",
       "KALEM-1: consensus HALF_OPEN testi (CT-HO-01 PASS) + CIRCUIT_STATE REV-01 + roadmap_state.json + open_findings_register.json + DECISION_LOG D-09..D-13",
       "D-14: Kota failover doğrulaması (Opus→Gemini 4 Argon)",
       "KALEM-1b: USER_REQUIREMENTS.md (UR-01..UR-20) + UNVERIFIED_CLAIMS.md (UC-01..UC-07) + K-01 kapanışı (superagent.txt CANONICAL_SOURCES alımı) + K-03 kapanışı (provider_token_counter_spec.md REV-01 birleştirme + .md DEPRECATED)",
@@ -288,7 +289,7 @@
     "round3": "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki '79/80 PASS olmalıdır' cümlesi kör-izolasyonu bozduğu için brief'e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
     "round3_retry": "Kullanıcı 'kota yenilendi' dedi ancak 2026-11-06T06:26Z'de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z'de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
   },
-  "status_line": "Kopuk: 4 | KALEM-2a REV-04 DRAFT (b0c48310/461 LF): M2-A RT-14 düzeltildi + M2-B lockdown_scope (tetikleyici-sınıfı bazlı) + M1-CHECKS step_ref kataloğu + RT-16 → 16 test | BİR SAPMA (madde 2): RT-15 güvenlik tetiklemesi canonical L269+L825 gereği tüm track'lerde DURUR; kullanıcının scoped talebi RT-16'da karşılandı | OF-K2A-003/004 OPEN (CT-K2A-04 bekliyor) | Model: Opus 5.5 Medium",
+  "status_line": "Kopuk: 4 | KALEM-2a CLOSED: router_policy.yaml REV-04 (b0c48310/461 LF) CT-K2A-04 kör teyit PASS 76/80 (web_variant), consensus CLOSED. OF-K2A-003/004 kapandı, DECISION_LOG D-22 eklendi | K-08 PARTIALLY_CLOSED (1/5 re-QA tamam: router_policy; kalan 4). KALEM-2b..2e re-QA",
   "kalem2a_reqa_nonblind": {
     "at": "2026-11-06T06:44:00+00:00",
     "model": "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
@@ -387,7 +388,7 @@
     ],
     "ders": "B1/B2 iki ardışık non-blind turda kaçırıldı → heterojen bağımsız denetçi gerekliliği evidansı büyüdü (D-16 ruhu); KALEM-2a düzeltmesi consensus kaydıyla birlikte yapılmalı"
   },
-  "status_line_detailed": "Kopuk sayısı: 4 | Biten: [KALEM-1 consensus testi, D-14 failover, KALEM-1b (USER_REQUIREMENTS.md, UNVERIFIED_CLAIMS.md, K-01, K-03), KALEM-2 pre-flight (pre_flight_kalem2.md, OF-PREFLIGHT-001..005), OF-DS-001 backlog (UC-08..10), K-05, K-06, K-07(kısmi)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README tablo+readiness), K-08 (5 re-QA: 2 hazır, 3 zayıf), 5 yeni dosya] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-001, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
+  "status_line_detailed": "Kopuk sayısı: 4 (K-02, K-04, K-07, K-08) | Biten: [KALEM-1, D-14, KALEM-1b (K-01/K-03), KALEM-2 pre-flight, OF-DS-001, K-05, K-06, K-07(kısmi), KALEM-2f..2j (5 internal-spec), KALEM-2a CLOSED (CT-K2A-04 PASS 76/80)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README+readiness), K-08 PARTIALLY_CLOSED (4 re-QA: ai_gateway_spec.md, provider_token_counter_spec.md, semantic_cache_contract.yaml, master_prompt_compiler_spec.md)] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | OF-K2A-003/004 CLOSED | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
   "history": [
     {
       "at": "2026-11-05T11:56:00Z",
@@ -582,6 +583,34 @@
     },
     "birebir_teyit": "RT-14 → canonical L267-268 (grep); RT-15 → L269/L825/L282; RT-16 → CR-016 + D-04 + canonical L236-237; checks → step_ref mapping tablosu (6 satır, on_open kalıntı 0)",
     "yaml_safe_load": "OK",
-    "consensus": "DEFERRED — CT-K2A-04 kör teyit bekliyor; OF-K2A-003/004 OPEN"
+    "consensus": "CT-K2A-04 kör teyit PASS (web_variant, manuel kör), 76/80. Consensus MANUAL_WEB_VARIANT ile sağlandı; karar RG-17 kullanıcıda.",
+    "konsensus": {
+      "state": "CLOSED",
+      "verdict": "PASS 76/80",
+      "model_1": "Claude Opus 5.5 MEDIUM (KALEM-2a üretici)",
+      "model_2": "web_variant — MANUEL KÖR TEYIT (konsensus_model_2 adayı; öz-beyan model_idsi YOK)",
+      "test_id": "CT-K2A-04",
+      "at": "2026-11-06T08:15:00+00:00",
+      "round": "1 (final kör teyit)",
+      "odak_result": {
+        "odak_1_interlock": "EVET",
+        "odak_2_rt_ayrimi": "EVET",
+        "odak_3_step_ref": "EVET",
+        "odak_4_fs4_erisim": "EVET",
+        "odak_5_interlock_birebir": "EVET",
+        "odak_6_coldstart_fs4_uyumlu": "EVET"
+      },
+      "indirimler": [
+        {
+          "kriter": "Q8",
+          "dusum": 2,
+          "gerekce": "Revizyon başlığında REV-04 kendisine ait sha256/LF satır sayısı kayıtlı değil (sadece revision_previous: REV-03)"
+        }
+      ],
+      "bulgular": [
+        "OF-K2A-003 closed",
+        "OF-K2A-004 closed"
+      ]
+    }
   }
 }
