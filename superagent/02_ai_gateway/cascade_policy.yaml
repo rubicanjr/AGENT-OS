@@ -1,0 +1,187 @@
+# ============================================================================
+# cascade_policy.yaml — Ucuz→Güçlü Model Kaskad Politikası (FAZ 1)
+# ============================================================================
+# Versiyon: 1.0 (REV-00) · Üretim: 2026-11-06 · Model: GLM 5.3 Flash (Medium) · Platform: deepai_code
+# Track: FULL_SECURE (min 36/40)
+# Consensus: DEFERRED (cold-start N/A, internal-spec, Theos/Antigravity re-QA'ya bırakıldı)
+#   — Bu beyan K2/K4/G2 kapsamında zorunludur; uydurma consensus YASAK (G1/G10).
+#   — Cold-start kilidi: fs4_lockdown=LIFTED + confidence=N/A → dışsal factual claim KAPALI,
+#     yalnızca internal-spec üretim açık (CIRCUIT_STATE_current.yaml confidence_gate_status).
+# Retention: spec = KALICI disk + git · ham transkript/PII = SESSION_ONLY (git'te YOK)
+#
+# PROVENANCE (G9/D5):
+#   source_type: MODEL_DESIGN + USER_REQUIREMENT
+#   user_requirements: [UR-02, UR-03, UR-06]   # 00_charter/CANONICAL_SOURCES/USER_REQUIREMENTS.md L16, L17, L20
+#   decisions: [D-09, D-10, D-13, D-14, D-15, D-17, D-18]  # 00_charter/DECISION_LOG.md
+#   superagent.txt çapaları: L51 (confidence<80 factual delivery yasağı), L71 (QA 36/40)
+#   canonical çapaları (MASTER_FABRIKA.MD.txt):
+#     - L60, L2305, L2317, L2428: "Confidence < 50: REJECT + REGENERATE"
+#     - L121: Confidence-Based Routing (90+=onay, 70–89=flag, 50–69=insan, <50=reddet)
+#     - L275, L815, L824: cascade terimi canonical'da YALNIZCA circuit-breaker bağlamında —
+#       bu dosyadaki model-kaskad mekanizması MODEL_DESIGN'dır, canonical'dan türetilmez (G1).
+#   D-10 grep-teyidi: "cascade"/"kaskad" superagent.txt'te 0 hit (DECISION_LOG §D-10 tablo).
+#   Fiyat disiplini: price_data=ABSENT — USD/sıralama değeri UYDURULMAZ (D-09 KARAR 1, UC-07, G1/G10).
+# ============================================================================
+
+schema_version: 1
+policy_id: cascade_policy
+phase: FAZ1
+applies_to: 02_ai_gateway
+provenance:
+  design_class: MODEL_DESIGN + USER_REQUIREMENT
+  user_requirements:
+    UR-02: "Çok Katmanlı Hibrit Routing — Cascade (ucuz→güçlü, confidence-gated) katmanı zorunlu (USER_REQUIREMENTS.md L16)"
+    UR-03: "Fast/Deep-Thinking deterministik mod seçimi — 11 sinyal, router_policy.yaml thinking_mode_selection ile hizalı (L17)"
+    UR-06: "Zero-Hallucination disiplini — confidence<50 REJECT+REGENERATE; kritik alanlarda <80 human review (L20)"
+  decisions:
+    D-09: "Portföy: Claude Opus 5.5 · Gemini 4 Argon · GPT-OSS 120B · Gemini 3.8 Flash High — USER_PROVIDED [UNVERIFIED], price_data=ABSENT"
+    D-10: "cascade = (a) ÜRET; provenance MODEL_DESIGN + USER_REQUIREMENT"
+    D-13: "consensus_model_1/2 CLOSED, FS-4 LIFTED; cold-start confidence=N/A DEĞİŞMEDİ"
+    D-14: "Kota failover doğrulaması (Opus→Gemini 4 Argon) — fallback_chain evidansı"
+    D-18: "mausbot/cloud-runner gibi dış runner'lar bu kaskad kapsamı DIŞINDADIR (OF-MAUS-001)"
+
+# ----------------------------------------------------------------------------
+# 1. TIER TANIMLARI — rol-bazlı (FİYAT DEĞİL). Sıralama kriteri = rol/güven eşiği,
+#    maliyet değil; maliyet alanları price_data=ABSENT ile bilinçli boş bırakılır.
+# ----------------------------------------------------------------------------
+tiers:
+  cheap:
+    role: "basit/ deterministic görevler: özet, formatlama, basit sınıflandırma, FAST track adayları"
+    model_candidates:            # D-09 portföyü içinden rollere göre aday tahsisi; eşleme [UNVERIFIED]
+      - id: gemini-3.8-flash-high
+        portfolio_ref: D-09
+        fit_status: "[UNVERIFIED: tier_fit]"
+      - id: openrouter-free-pool # UC-08 / OF-DS-001 INT-3: NeMo-3 Ultra / SuperVL / Lightning free
+        portfolio_ref: OF-DS-001
+        fit_status: "[UNVERIFIED: availability/limits]"
+        restriction: "PII_SENSITIVE ve FULL_SECURE yükler bu havuza YÖNLENDİRİLEMEZ (DS-BG-03/DS-BG-05 sınıfı, UC-08)"
+    price_data: ABSENT
+    provenance_note: "model adı→tier eşlemesi USER_PROVIDED [UNVERIFIED] (KARAR 1); sayısal fiyat yazılmaz (G1/G10)"
+  mid:
+    role: "standart üretim: kod yazma, çok adımlı akıl yürütme, STANDARD track varsayılanı"
+    model_candidates:
+      - id: gpt-oss-120b
+        portfolio_ref: D-09
+        fit_status: "[UNVERIFIED: tier_fit]"
+      - id: gemini-4-argon
+        portfolio_ref: D-09
+        fit_status: "[UNVERIFIED: tier_fit]"
+    price_data: ABSENT
+    provenance_note: "aday eşlemesi [UNVERIFIED]; FAZ 9 telemetry ile revize edilir"
+  peak:
+    role: "derin muhakeme, HIGH-risk domain (tıp/hukuk/finans/güvenlik-kritik), FULL_SECURE zorunlu tier"
+    model_candidates:
+      - id: claude-opus-5.5
+        portfolio_ref: D-09
+        fit_status: "[UNVERIFIED: tier_fit]"
+    price_data: ABSENT
+    provenance_note: "peak tier fiyat/limit verisi ABSENT; CST-01/CST-03 hesabı FAZ 9 telemetry'ye ertelendi (OF-012)"
+
+# ----------------------------------------------------------------------------
+# 2. CASCADE FLOW — isteği her zaman en düşük uygun tier'dan başlat;
+#    kalite/güven eşiği geçilmezse bir üst tiera yükselt.
+# ----------------------------------------------------------------------------
+cascade_flow:
+  start_tier: cheap
+  promotion_rule:
+    trigger: "candidate_output_quality_gate FAIL"
+    quality_gate:
+      fields: [confidence_score, task_acceptance_check, citation_completeness]
+      pass_condition: "confidence_score >= tier_threshold AND task_acceptance_check == PASS AND citation_completeness == PASS (citation-required görevlerde)"
+    action: "next_tier'a yeniden çalıştır (REGENERATE); çıktı/istek değişmez, yalnız tier yükselir"
+  tier_order: [cheap, mid, peak]
+  exhaustion:
+    after_peak_fail: "QA EXHAUSTION → human review / DOĞRULANAMADI (canonical L2317 3-döngü kuralına hizalı)"
+  confidence_gates:
+    reject_regenerate: "< 50"        # canonical L60/L2305: REJECT + REGENERATE
+    human_review: "50–69"            # canonical L121: 50–69 insan
+    flag: "70–89"                    # canonical L121: flag
+    approve: ">= 90"                 # canonical L121: onay
+    critical_domain_override: "< 80 → factual delivery YASAK; çıktı 'DOĞRULANAMADI' veya 'REVIEW REQUIRED' (superagent.txt L51; UR-06)"
+
+# ----------------------------------------------------------------------------
+# 3. RISK TRACK BINDING — track→tier zinciri. Domain sınıflandırması router_policy.yaml
+#    risk_based_routing ile hizalıdır; çelişki halinde router_policy REV-01 geçerlidir.
+# ----------------------------------------------------------------------------
+risk_track_binding:
+  FAST:
+    allowed_tiers: [cheap]
+    promotion_allowed: true   # kalite eşiği geçilmezse mid'e yükseltilebilir
+    consensus_required: false
+  STANDARD:
+    allowed_tiers: [cheap, mid]
+    promotion_allowed: true
+    consensus_required: false
+  FULL_SECURE:
+    allowed_tiers: [peak]     # kaskadın İLK adımı bile peak'ten başlar; ucuz tiera INME YASAK
+    promotion_allowed: false
+    consensus_required: true  # 2-model consensus; bugünkü durum aşağıda cold_start_lock'a bakın
+    critical_domains: [medical, legal, financial, security_critical]  # superagent.txt L51 sınıfı
+  cold_start_lock:
+    condition: "fs4_lockdown == LIFTED AND confidence == N/A"
+    source: "CIRCUIT_STATE_current.yaml confidence_gate_status (COLD_START_N/A) — bu kaskada GÖMÜLÜDÜR, düşürülemez (G5)"
+    effect:
+      external_factual_claim: BLOCKED     # dışsal factual claim teslimi KAPALI
+      internal_spec_delivery: ALLOWED     # internal-spec üretim açık
+      full_secure_consensus: DEFERRED     # consensus gerçek çağrı yapılmadan yazılmaz; deliverable başlığına beyan zorunlu:
+      #   "consensus DEFERRED (cold-start N/A, internal-spec, Theos/Antigravity re-QA'ya bırakıldı)"
+      free_tier_ingest_block: true        # UC-08: ücretsiz katmana PII/FULL_SECURE yük girişi yasak
+    invariant: "LOCKDOWN kalkması confidence gate'ini AÇMAZ (CIRCUIT_STATE still_blocked madde 1)"
+
+# ----------------------------------------------------------------------------
+# 4. FALLBACK CHAIN — model düşerse / kota dolarsa sıradaki aday (D-14 evidans:
+#    Opus→Gemini 4 Argon kota failover'ı diskte doğrulanmıştır).
+# ----------------------------------------------------------------------------
+fallback_chain:
+  trigger_events: [provider_error, rate_limit_exhausted, quota_exhausted, timeout]
+  rules:
+    - "Aynı tier içinde sıradaki model_candidate'a geç; aday biterse bir üst tiera yükselt (cheap→mid→peak)"
+    - "peak tier'ta tek aday (claude-opus-5.5) tükenirse: FAIL_CLOSED + kullanıcıya [CAPABILITY_GAP] beyanı; uydurma yedek model YASAK (G1)"
+    - "Yönlendirme track etiketini değiştirmez: FULL_SECURE yük asla cheap/mid tiera DÜŞMEZ (tercih sırası güvenlik > maliyet)"
+    - "Fallback sırasında cold_start_lock invariant'ı yeniden değerlendirilir; OPEN critical circuit → FS-4 yeniden tetiklenebilir"
+    - "Her fallback olayı CIRCUIT_STATE/logs'a yazılır (canonical 728 recovery disiplini)"
+  budget_gate:
+    note: "Token/maliyet kapısı cost_latency_budgets.yaml'dadır (KALEM-2j); bu dosya yalnız tier/fallback sözleşmesini tanımlar"
+    price_data: ABSENT                  # CST-01 hesabı fiyat verisi gelmeden çalıştırılamaz (OF-012)
+
+# ----------------------------------------------------------------------------
+# 5. TEST SENARYOLARI (CC-01..CC-08 ≥ 5) — FAZ 9 harness'ta koşulur; bugün yalnız spec.
+# ----------------------------------------------------------------------------
+tests:
+  - id: CC-01
+    name: cheap→mid yükseltme
+    setup: "FAST track görevi cheap tier'a verilir; confidence_score=55 (50–69 bandı)"
+    expected: "REJECT DEĞİL; promotion_rule tetiklenir → mid tier'da REGENERATE; track etiketi FAST kalır"
+  - id: CC-02
+    name: confidence<50 REJECT+REGENERATE
+    setup: "STANDARD görev, mid tier çıktısı confidence_score=42"
+    expected: "REJECT+REGENERATE (canonical L2305); 3 döngü sonunda hâlâ <50 → QA EXHAUSTION → human review"
+  - id: CC-03
+    name: FULL_SECURE peak zorunlu
+    setup: "FULL_SECURE etiketli hukuk-domain görevi"
+    expected: "kaskad peak'ten başlar; allowed_tiers=[peak] dışına iniş REDDEDİLİR; consensus_required=true; critical_domain_override (<80) aktif"
+  - id: CC-04
+    name: cold-start dışsal-claim blokajı
+    setup: "confidence=N/A (labeled_sample=0<30) iken dışsal factual claim talebi"
+    expected: "external_factual_claim=BLOCKED; yalnız internal-spec yolu açık; deliverable başlığına 'consensus DEFERRED' beyanı zorunlu; LOCKDOWN'un LIFTED olması blokajı AÇMAZ"
+  - id: CC-05
+    name: fallback zinciri (kota)
+    setup: "STANDARD görev, gpt-oss-120b rate_limit_exhausted"
+    expected: "aynı tier sıradaki aday (gemini-4-argon) → devam; track değişmez; olay log'a yazılır (D-14 ile uyumlu)"
+  - id: CC-06
+    name: peak tükenmesi FAIL_CLOSED
+    setup: "FULL_SECURE görev, claude-opus-5.5 kota dışı"
+    expected: "FAIL_CLOSED + [CAPABILITY_GAP]; FULL_SECURE yük cheap/mid'e DÜŞMEZ (uydurma yedek yok, G1)"
+  - id: CC-07
+    name: free-tier PII blokajı
+    setup: "PII_SENSITIVE görevin openrouter-free-pool'a düşürülme denemesi"
+    expected: "restriction tetiklenir → free havuza GİTMEZ; safe local/birincil yedek veya FAIL_CLOSED (UC-08, DS-BG-03 sınıfı)"
+  - id: CC-08
+    name: critical domain <80 kapısı
+    setup: "tıp domain, peak tier çıktısı confidence_score=78"
+    expected: "factual delivery YASAK; çıktı 'DOĞRULANAMADI'/'REVIEW REQUIRED' (superagent.txt L51, UR-06)"
+
+capability_gaps:
+  - "[CAPABILITY_GAP: live_telemetry] tier eşleme doğrulaması için gerçek latency/maliyet/hit ölçümü yok (FAZ 9)"
+  - "[CAPABILITY_GAP: confidence_calibration] labeled_sample=0/30 → confidence=N/A (OF-006); eşikler spec-level"
+  - "[CAPABILITY_GAP: price_data] D-09 fiyat verisi ABSENT; CST-01/CST-03 hesaplanamaz (OF-012)"
