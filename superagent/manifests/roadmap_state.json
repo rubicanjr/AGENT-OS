@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T06:24:00+00:00",
+  "updated_at": "2026-11-06T06:47:00+00:00",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
   "canonical": {
@@ -27,7 +27,7 @@
       "OF-PLATFORM-001: superagent.txt kullanıcı tarafından elle kurtarıldı (D-17); Theos ADIM-0 OF-THEOS-001 closed-with-log; DeepAI Code bağımsız byte-teyidi",
       "KALEM-2m (DeepAI Code): OF-MAUS-001 backlog (FAZ 6/7) + UC-11 yazıldı; git versioning init"
     ],
-    "next_proposed": "KALEM-2i: vendor_lock_in_risk_register.md (internal-spec yeni-dosya, consensus DEFERRED; DeepAI Code'da 1 turn = 1 dosya)",
+    "next_proposed": "KALEM-2j: cost_latency_budgets.yaml (internal-spec yeni-dosya, consensus DEFERRED; DeepAI Code'da 1 turn = 1 dosya)",
     "queue": [
       "K-08 re-QA: ai_gateway_spec.md",
       "K-08 re-QA: provider_token_counter_spec.md (REV-01)",
@@ -59,14 +59,14 @@
       "provider_token_counter.md (DEPRECATED, D-12 / K-03)"
     ],
     "missing": [
-      "vendor_lock_in_risk_register.md",
       "cost_latency_budgets.yaml"
     ],
     "done_fullsecure": [
       "router_policy.yaml (REV-01, 37/40, CT-K2A-01)",
       "cascade_policy.yaml (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
       "semantic_routing_embeddings_spec.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
-      "kv_cache_context_compression.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)"
+      "kv_cache_context_compression.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
+      "vendor_lock_in_risk_register.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)"
     ]
   },
   "decisions": {
@@ -252,7 +252,19 @@
     "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-05/UR-08, USER_REQUIREMENTS.md L19/L22); görev sınırı pre_flight OF-PREFLIGHT-003 notu icrası → DECISION_LOG D-19 yazıldı (tek kaynak ilkesi G4/G6)",
     "kopuk_effect": "4→4; faz1_files.missing 3→2"
   },
-  "status_line": "Kopuk: 4 | KALEM-2h: kv_cache_context_compression üretildi (consensus DEFERRED, D-19 görev sınırı) | Model: GLM 5.3 Flash Medium | Platform: deepai_code | Re-QA/birebir/consensus: Theos/Antigravity | Kota dolarsa: git commit state, sıfır kayıp",
+  "kalem2i": {
+    "at": "2026-11-06T06:47:00+00:00",
+    "model": "GLM 5.3 Flash MEDIUM",
+    "platform": "deepai_code",
+    "file": "02_ai_gateway/vendor_lock_in_risk_register.md",
+    "sha256": "921684275d5ec97367aeb073cbbe51ece1e6d4da079c5079da277649f5dd861c",
+    "lf": 81,
+    "qa": "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
+    "telemetry": "uydurma USD regex 0 hit; coğrafi iddia regex 1 hit = VL-02 test satırındaki regex literali (öz-referans, iddia değil); price_data ABSENT 9 hit; [UNVERIFIED: residency] 7; [UNVERIFIED: api_versioning] 7; [UNVERIFIED: geopolitics] 9; VL-01..06 (6 test >= 5)",
+    "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-01/UR-17, USER_REQUIREMENTS.md L15/L31/L53); D-09 (fiyat ABSENT), D-14 (failover), G9/G10, DRIFT-01; JEOPOLİTİK: CISA/distillation kanıtı diskte 0 hit (grep 2026-11-06) → [UNVERIFIED: geopolitics], iddia yazılmadı",
+    "kopuk_effect": "4→4; faz1_files.missing 2→1"
+  },
+  "status_line": "Kopuk: 4 | KALEM-2i: vendor_lock_in_risk_register üretildi (consensus DEFERRED; fiyat ABSENT, jeopolitik kanıt 0 → etiketli) | Model: GLM 5.3 Flash Medium | Platform: deepai_code | Re-QA/birebir/consensus: Theos/Antigravity | Kota dolarsa: git commit state, sıfır kayıp",
   "status_line_detailed": "Kopuk sayısı: 4 | Biten: [KALEM-1 consensus testi, D-14 failover, KALEM-1b (USER_REQUIREMENTS.md, UNVERIFIED_CLAIMS.md, K-01, K-03), KALEM-2 pre-flight (pre_flight_kalem2.md, OF-PREFLIGHT-001..005), OF-DS-001 backlog (UC-08..10), K-05, K-06, K-07(kısmi)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README tablo+readiness), K-08 (5 re-QA: 2 hazır, 3 zayıf), 5 yeni dosya] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-001, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
   "history": [
     {
@@ -309,6 +321,11 @@
       "at": "2026-11-06T06:24:00+00:00",
       "event": "KALEM-2h: kv_cache_context_compression.md üretildi (36/40, consensus DEFERRED, B0..B9 kopya 0 hit, D-19 görev sınırı)",
       "status_line_ref": "kalem2h"
+    },
+    {
+      "at": "2026-11-06T06:47:00+00:00",
+      "event": "KALEM-2i: vendor_lock_in_risk_register.md üretildi (36/40, consensus DEFERRED, fiyat ABSENT 5/5, jeopolitik kanıt-0 beyanlı)",
+      "status_line_ref": "kalem2i"
     }
   ],
   "kalem2a": {
