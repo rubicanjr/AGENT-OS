@@ -305,11 +305,12 @@
         "Q6"
       ],
       "severity": "MEDIUM",
-      "status": "OPEN",
+      "status": "CLOSED",
       "owner": "ARCHITECT (Opus High — KALEM-2)",
       "finding": "L3-5, L14, L87, L141-144 hâlâ FS-4 LOCKDOWN aktif, superagent.txt [UNREADABLE] ve portföy yok diyor (CT-HO-01, D-09 ve K-01 sonrası stale); test sayısı GW-01..10 (10 < ROADMAP 14 hedefi, K-04)",
       "canonical_ref": "MASTER_FABRIKA L239-262, L502 (Q4), L504 (Q6), USER_REQUIREMENTS.md UR-01/UR-02",
-      "evidence": "manifests/pre_flight_kalem2.md §2.2"
+      "evidence": "manifests/pre_flight_kalem2.md §2.2",
+      "resolution": "KALEM-2c: [UNREADABLE] temizlendi, D-09 portfoy [UNVERIFIED]/ABSENT, GW-11..14 testleri; commit 9dfdcd6; stale taramasi 0 hit."
     },
     {
       "id": "OF-PREFLIGHT-003",
@@ -345,11 +346,12 @@
         "Q6"
       ],
       "severity": "HIGH",
-      "status": "OPEN",
+      "status": "CLOSED",
       "owner": "ARCHITECT (Opus High — KALEM-2)",
       "finding": "Kullanıcı ADIM-2 §2g emri olan Claude/GPT/Codex/Grok→Qwen 4 adaptasyon haritası (MASTER_FABRIKA L600-636 birebir) ve Qwen→Antigravity [TRANSLATION_ADAPTATION] tablosu dosyada eksik; L6/81/127 hâlâ superagent.txt [UNREADABLE] diyor (K-01 sonrası stale); test sayısı MPC-01..10 (10 < ROADMAP 12 hedefi, K-04)",
       "canonical_ref": "MASTER_FABRIKA L500 (Q2), L587-702 (TRANSLATION_RULES), USER_REQUIREMENTS.md UR-04",
-      "evidence": "manifests/pre_flight_kalem2.md §2.5"
+      "evidence": "manifests/pre_flight_kalem2.md §2.5",
+      "resolution": "KALEM-2b: 4 adaptasyon haritasi MASTER_FABRIKA L600-637 birebir + [TRANSLATION_ADAPTATION] Qwen->Kilo Code; Select-String 1x1 hit; commit 78b4f749."
     },
     {
       "id": "OF-DS-001",
