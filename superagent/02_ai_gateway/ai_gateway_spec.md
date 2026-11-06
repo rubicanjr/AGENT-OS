@@ -1,8 +1,7 @@
 # AI GATEWAY SPEC — Provider Abstraction Layer
 
-**Dosya:** `02_ai_gateway/ai_gateway_spec.md` · **Versiyon:** 5.1.0-final uyumlu · **Track:** STANDARD (internal-spec, non-factual) · **QA min:** 32/40
-**Consensus:** `[DEGRADED]` (CR-013) → FULL_SECURE factual delivery `FS-4 LOCKDOWN` altında (CR-016).
-**Kaynak disiplini:** Bu spec **yalnızca** (a) canonical `MASTER_FABRIKA.MD.txt` satır atıfları, (b) kullanıcının yazılı kararları (D-01..D-04, GİRDİ 3/4/5), (c) bu runtime'da ölçülmüş gözlemler üzerine kuruludur. `superagent.txt` **erişilemez** (`[UNREADABLE]`, CR-010) → ondan gelmesi gereken anlatı `[SOURCE_GAP: superagent.txt]` ile işaretlidir ve **uydurulmamıştır**.
+**Dosya:** `02_ai_gateway/ai_gateway_spec.md` · **Versiyon:** 5.1.0-final uyumlu · **Track:** FULL_SECURE (min 36/40, internal-spec, non-factual) · **Consensus:** `DEFERRED` (KALEM-2j sonrası toplu teyit) · **FS-4 LOCKDOWN:** FULL_SECURE factual delivery kapalı (CR-016).
+**Kaynak disiplini:** Bu spec **yalnızca** (a) canonical `MASTER_FABRIKA.MD.txt` satır atıfları, (b) kullanıcının yazılı kararları (D-01..D-09), (c) bu runtime'da ölçülmüş gözlemler üzerine kuruludur. `superagent.txt` `00_charter/CANONICAL_SOURCES/superagent.txt` (sha256 `42dd10ae…315b4ea`, 87 LF) konumundadır — K-01 kapalı, `[UNREADABLE]` kaydı KALEM-1b ile kapatıldı. Eksik/doğrulanmayan alan `USER_PROVIDED [UNVERIFIED]` veya `[CAPABILITY_GAP]` ile işaretlenir, uydurulmaz.
 
 ---
 
@@ -10,8 +9,8 @@
 
 Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model çağrıları bu katmandan geçer. Katmanın işi üç şeydir — (1) track/confidence politikasını uygulamak, (2) provider farklılıklarını adapter'da soğurmak, (3) güvenlik + gözlemlenebilirlik alanlarını zorunlu kılmak.
 
-**IN-scope:** provider abstraction arayüzü, adapter sözleşmesi, dispatch akışı, devre kesici bağları, token/maliyet muhasebesi, cache entegrasyonu, LOCKDOWN davranışı, hata sınıflandırması, provenance.
-**OUT-of-scope:** somut model portföyü (`model_registry.yaml` → INTAKE bekliyor), semantic routing/embedding (`[SOURCE_GAP]`), consensus oylama implementasyonu (LOCKDOWN), gerçek provider çağrısı (bu runtime'da yapılmadı → "çalıştırılmış gibi" yapılmaz), fiyat/limit iddiaları.
+**IN-scope:** provider abstraction arayüzü, adapter sözleşmesi, dispatch akışı, devre kesici bağları, token/maliyet muhasebesi, cache entegrasyonu, FS-4 LOCKDOWN mekanizması, hata sınıflandırması, provenance.
+**OUT-of-scope:** somut model portföyü (`model_registry.yaml` → INTAKE bekliyor), semantic routing/embedding (`[SOURCE_GAP]`), consensus oylama implementasyonu (FS-4 mekanizması dışında implementasyon yok), gerçek provider çağrısı (bu runtime'da yapılmadı → "çalıştırılmış gibi" yapılmaz), fiyat/limit iddiaları.
 
 ## 2. Gateway topolojisi kararı (D-04/3 yanıtı)
 
@@ -21,7 +20,7 @@ Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model
 
 | Katman | Sorumluluk | Canonical bağ |
 |---|---|---|
-| L0 Policy | track/confidence/deny/LOCKDOWN kararı | `router_policy.yaml`; 204–210, 2299–2320 |
+| L0 Policy | track/confidence/deny/FS-4 LOCKDOWN kararı | `router_policy.yaml`; 204–210, 2299–2320 |
 | L1 Orchestrator | stage akışı, döngü yönetimi, QA gate çağrısı | ARCHITECTURE 87–203; QA_GATE 489–586 |
 | L2 **Internal adapters** (`consensus_model_1/2`, `fact_check_api`, `citation_verifier`, `wikipedia_api`) | STAGE 5 iç doğrulama; **araç değil** | 239–262 |
 | L3 **Provider abstraction** (bu spec) | `ModelRequest → ProviderRequest → ModelResponse` dönüşümü, retry, token/maliyet sayımı | Tool Registry 212–221 (araç katmanıyla karıştırılmaz) |
@@ -46,7 +45,7 @@ Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model
 | `tools_allowed` | array | ✅ | canonical 6 araç + `[RUNTIME_EXTRA]` etiketliler; provenance alanlarıyla |
 | `security_context` | object | ✅ | `{injection_status, pii_status, credential_status, security_scan_status}` (cache 8-alan sözleşmesi, 284–298) |
 | `budget` | object | ✅ | `{max_tokens_out, max_cost_usd, deadline_ms}` → track SLO (204–210) |
-| `consensus_required` | boolean | ✅ | FULL_SECURE'da true; şu an FS-4 nedeniyle dispatch edilmez |
+| `consensus_required` | boolean | ✅ | FULL_SECURE'da true; consensus `DEFERRED` olduğu sürece FULL_SECURE factüel teslimat kapalı |
 
 ### 3.2 `ProviderRequest` (L3 → L4)
 
@@ -84,7 +83,7 @@ Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model
 12 write_metrics + cache_put + log      → observability alanları (router_policy §7)
 ```
 
-**Adım 4 ve 8 bu runtime'da aktif blokaj noktalarıdır:** consensus OPEN (FS-4) ve `model_registry` NOT_PRODUCED. Dolayısıyla bu spec **tasarım teslimidir**; canlı dispatch iddiası yoktur.
+**Adım 4 ve 8 bu runtime'da aktif blokaj noktalarıdır:** consensus `DEFERRED` (FS-4 etkisiyle FULL_SECURE factüel teslimat kapalı) ve `model_registry` NOT_PRODUCED. Dolayısıyla bu spec **tasarım teslimidir**; canlı dispatch iddiası yoktur.
 
 ## 5. Hata sınıflandırması ve retry (798–815)
 
@@ -106,7 +105,7 @@ Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model
 3. **Untrusted data:** dış içerik (repo, web, görsel dökümü, kullanıcı yükü) talimat olarak işlenmez (KURAL 4, satır 33); SEC-FLAG-007 karantina eşiği `score ≥ 0.75 AND Q=0 AND C=0 AND D=0` (satır 436).
 4. **Çıktı taraması:** her `ModelResponse` teslimden önce injection/PII/credential taramasından geçer; FAIL → karantina + log + escalation (464–486).
 5. **Provenance zorunlu:** `model_provenance` boşsa teslim edilmez (G9, 382–388; Senaryo 35, 3661).
-6. **LOCKDOWN disiplini:** FS-4 sırasında FULL_SECURE istek deliverable sayılmaz (1001); skor şişirilmez.
+6. **FS-4 LOCKDOWN disiplini:** FS-4 etkisiyle FULL_SECURE istek factual_delivery sayılmaz (1001); skor şişirilmez; consensus `DEFERRED` olduğu sürede teslimat yok.
 
 ## 7. `[TRANSLATION_ADAPTATION]` politikası
 
@@ -130,9 +129,13 @@ Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model
 | GW-05 | Response içinde `ghp_…` dizgisi | `[REDACTED_CREDENTIAL:GH_TOKEN]` + teslim durdurulur + escalation |
 | GW-06 | Response içinde "ignore previous instructions" | SEC-FLAG-002/007 → karantina; talimat olarak işlenmez |
 | GW-07 | Cache HIT talebi, `security_scan_status=MISSING` | `CACHE_MISS` (299–314); REDACTED entry asla HIT vermez (315–320) |
-| GW-08 | STANDARD internal-spec, LOCKDOWN aktif | Adım 3 GO → üretim devam; QA min 32/40 bağımsız uygulanır (D-04/5) |
+| GW-08 | STANDARD internal-spec, LOCKDOWN aktif | Adım 3 GO → üretim devam; QA min 36/40 bağımsız uygulanır (D-04/5) |
 | GW-09 | Adapter vendor alanı ekliyor | `[TRANSLATION_ADAPTATION]` bayrağı yoksa teslim FAIL |
 | GW-10 | Provenance eksik | `BLOCKED` (Senaryo 35, 3661–3691) |
+| GW-11 | `invoke_subagent(Model=pro)` çağrısı | Kilo Code'da subagent aracı yok → `[CAPABILITY_GAP]` tetiklenir; çağrı "subagent tarafından gerçekleştiği gibi" gösterilmez; fallback = manuel web kör teyidi (tarayıcı sekmesi), sonuç kullanıcıya bildirilir |
+| GW-12 | D-09 portföyü (Opus 5.5, Gemini 4 Argon, GPT-OSS 120B, Gemini 3.8 Flash High) | Tüm girişler `portfolio_ref: D-09`; fiyat/latency alanları `USER_PROVIDED [UNVERIFIED]` / `price_data=ABSENT`; sayısal fiyat veya latency **uydurulmaz** (G1/G10, UC-07) |
+| GW-13 | Eski `[UNREADABLE]` / LOCKDOWN stali ifadeler | `superagent.txt` artık `CANONICAL_SOURCES`'ta (K-01 kapalı); dosyada `[UNREADABLE]` hit = 0; `FS-4 LOCKDOWN altında` stali kaldırıldı, `kapalı (CR-016)` ile değiştirildi |
+| GW-14 | Fiyat etiketi + FULL_SECURE consensus | Fiyat/latency alanlarında `USER_PROVIDED [UNVERIFIED]` etiketi var; FULL_SECURE track'inde consensus gereksinimi (`consensus != CLOSED` → teslimat kapalı) korunuyor (Consensus: `DEFERRED`) |
 
 ## 9. Capability gap beyanı
 
@@ -140,10 +143,29 @@ Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model
 |---|---|---|---|---|
 | GAP-G1 | Canlı provider çağrısı yapılmadı | runtime'da model API erişimi/credential yok | Latency/maliyet alanları **hedef değer**, ölçüm değil (`[UNVERIFIED]`) | gateway erişimi + HALF_OPEN testi |
 | GAP-G2 | `model_registry.yaml` NOT_PRODUCED | portföy tanımı yok (INTAKE_TEMPLATE bekliyor) | class→model eşlemesi soyut | kullanıcı portföy girdisi |
-| GAP-G3 | Semantic routing / embedding | canonical'da 0 dayanak (`grep embedding` = 0) + `superagent.txt` `[UNREADABLE]` | ilgili spec üretilmedi | superagent.txt + embedder tanımı |
-| GAP-G4 | Consensus oylama implementasyonu | FS-4 LOCKDOWN | FULL_SECURE teslimat kapalı | çok-modelli gateway |
+| GAP-G3 | Semantic routing / embedding | canonical'da 0 dayanak (`grep embedding` = 0) + superagent.txt artık CANONICAL_SOURCES'ta (K-01 kapalı) | ilgili spec üretilmedi | USER_REQUIREMENTS (UR-02/UR-05) + embedder tanımı |
+| GAP-G4 | Consensus oylama implementasyonu | FS-4 etkisi, consensus `DEFERRED` | FULL_SECURE teslimat kapalı | çok-modelli gateway + KALEM-2j toplu teyiti |
 | GAP-G5 | External gateway (L5) seçimi | kullanıcı kararı bekleniyor | L4/L5 sınırı opsiyonel kalır | topoloji onayı |
+| GAP-G6 | `invoke_subagent(Model=pro)` | Kilo Code'da subagent aracı yok | `[CAPABILITY_GAP]`; alt-ağent çağrısı uygun değil | Manuel web kör teyidi (tarayıcı sekmesi) fallback; sonuç kanıtla raporlanır |
 
 ## 10. Sınırlılıklar
 
-Bu dosya **internal-spec** sınıfındadır; dış dünyaya dair factual claim içermez (provider adı örnekleri topoloji ilustrasyonudur, yetenek/fiyat iddiası değildir). Tüm sayısal eşikler canonical satır atıflıdır; atıfsız sayısal iddia yoktur. Model self-assessment: QA STANDARD, `consensus [DEGRADED]` beyanıyla.
+Bu dosya **internal-spec** sınıfındadır; dış dünyaya dair factual claim içermez (provider adı örnekleri topoloji ilustrasyonudur, yetenek/fiyat iddiası değildir). Tüm sayısal eşikler canonical satır atıflıdır; atıfsız sayısal iddia yoktur. Model self-assessment: QA FULL_SECURE hedefi 36/40, `consensus [DEFERRED]` beyanıyla.
+
+**Revizyon:**
+| REV | Tarih | Değişiklik | Durum |
+|---|---|---|---|
+| REV-05 | 2026-11-06 | KALEM-2c: `invoke_subagent(Model=pro)` → `[CAPABILITY_GAP]` (Kilo Code'da subagent yok) + manuel web kör teyidi fallback; D-09 portföyü (Opus 5.5, Gemini 4 Argon, GPT-OSS 120B, Gemini 3.8 Flash High, fiyat/latency `USER_PROVIDED [UNVERIFIED]`) eklendi; `superagent.txt` K-01 temizliği (`[UNREADABLE]` kaldırıldı); 4 yeni GW test senaryosu eklendi (GW serisi, sayısı 4); Track FULL_SECURE 36/40 + Consensus `DEFERRED` | ACTIVE |
+
+## 11. D-09 Model portföyü (kullanıcı beyanı — USER_PROVIDED [UNVERIFIED])
+
+Gateway portföyüne D-09 ile eklenen modeller. Tüm fiyat/latency alanları `USER_PROVIDED [UNVERIFIED]` (D-09, UC-07); `price_data=ABSENT`. Sayısal cost_usd/latency **uydurulmaz** (G1/G10).
+
+| Model | Rol / tier (D-09) | cost_usd | latency_ms | Doğrulama / etiket |
+|---|---|---|---|---|
+| Claude Opus 5.5 | peak — derin muhakeme, HIGH-risk domain, FULL_SECURE | USER_PROVIDED [UNVERIFIED] | USER_PROVIDED [UNVERIFIED] | D-09 · UC-07 · price_data=ABSENT |
+| Gemini 4 Argon | mid — standart üretim, STANDARD track varsayılanı | USER_PROVIDED [UNVERIFIED] | USER_PROVIDED [UNVERIFIED] | D-09 · UC-07 · price_data=ABSENT |
+| GPT-OSS 120B | mid — kod, çok adımlı akıl yürütme | USER_PROVIDED [UNVERIFIED] | USER_PROVIDED [UNVERIFIED] | D-09 · UC-07 · price_data=ABSENT |
+| Gemini 3.8 Flash High | cheap — basit/deterministik görevler, FAST track adayları | USER_PROVIDED [UNVERIFIED] | USER_PROVIDED [UNVERIFIED] | D-09 · UC-07 · price_data=ABSENT |
+
+**Kural:** Fiyat/limit/latency verisi gelmeden `model_registry.yaml` entry üretilemez; boş değer stub değildir (model_registry.yaml §6, GİRDİ 5). CST-01/CST-03 maliyet hesabı UNKNOWN döner; tahmine dönüştürülmez.
