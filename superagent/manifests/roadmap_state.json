@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T06:44:00+00:00",
+  "updated_at": "2026-11-06T06:58:00+00:00",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
   "canonical": {
@@ -297,7 +297,8 @@
     "score": "79/80 (Q4=4: GAP-R3 stale 'KALEM-2g henüz üretilmedi')",
     "new_verifications": "alıntı kotası 26 kelime <= 40; critical_open_count L37/L189 doğrulandı; 11 sinyal/threshold 3; RT-01..12; deny 9/gap 6; kapsam dışı retention+quota indirimi YAPILMADI (G3)",
     "consensus_weight": "SAYILMAZ — kör izolasyon yok; uydurma consensus reddedildi (G1/G10). Talebin 'kör model-2 DeepSeek' kısmı REDDEDİLDİ: (a) model-1 skoru bu thread'de üretildi, (b) kimlik DeepSeek değil",
-    "next": "taze thread (geçmişsiz) kör review VEYA Theos subagent kota sonrası (2026-11-07T04:44:40Z)"
+    "next": "taze thread (geçmişsiz) kör review VEYA Theos subagent kota sonrası (2026-11-07T04:44:40Z)",
+    "adversarial_round2": "2026-11-06T06:58Z: 2. NON-BLIND tur. Yeni bulgu: stale izler İKİ lokasyonda — L106 'sözleşme semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi)' + L313 GAP-R3 state=NOT_PRODUCED (spec üretildi → PARTIAL olmalı; embedder gap'i OPEN kalır). Negatif olmayan kontroller: RT-11 aritmetiği S01(2)+S06(1)=3 ve varyant S06(1)+S03-failsafe(2)=3 TUTARLI; voting_rule unanimous ↔ cold-start çelişkisiz; fallback_chain ↔ cascade_ref çakışmasız. Skor yine 79/80 (Q4=4). CONSENSUS YAZILMADI; taze-thread için kör brief hazırlandı"
   },
   "status_line_detailed": "Kopuk sayısı: 4 | Biten: [KALEM-1 consensus testi, D-14 failover, KALEM-1b (USER_REQUIREMENTS.md, UNVERIFIED_CLAIMS.md, K-01, K-03), KALEM-2 pre-flight (pre_flight_kalem2.md, OF-PREFLIGHT-001..005), OF-DS-001 backlog (UC-08..10), K-05, K-06, K-07(kısmi)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README tablo+readiness), K-08 (5 re-QA: 2 hazır, 3 zayıf), 5 yeni dosya] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-001, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
   "history": [
