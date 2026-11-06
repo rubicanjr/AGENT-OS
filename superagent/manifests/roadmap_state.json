@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T05:41:00+00:00",
+  "updated_at": "2026-11-06T06:02:00+00:00",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
   "canonical": {
@@ -27,7 +27,7 @@
       "OF-PLATFORM-001: superagent.txt kullanıcı tarafından elle kurtarıldı (D-17); Theos ADIM-0 OF-THEOS-001 closed-with-log; DeepAI Code bağımsız byte-teyidi",
       "KALEM-2m (DeepAI Code): OF-MAUS-001 backlog (FAZ 6/7) + UC-11 yazıldı; git versioning init"
     ],
-    "next_proposed": "KALEM-2g: semantic_routing_embeddings_spec.md (internal-spec yeni-dosya, consensus DEFERRED; DeepAI Code'da 1 turn = 1 dosya)",
+    "next_proposed": "KALEM-2h: kv_cache_context_compression.md (internal-spec yeni-dosya, consensus DEFERRED; DeepAI Code'da 1 turn = 1 dosya)",
     "queue": [
       "K-08 re-QA: ai_gateway_spec.md",
       "K-08 re-QA: provider_token_counter_spec.md (REV-01)",
@@ -59,14 +59,14 @@
       "provider_token_counter.md (DEPRECATED, D-12 / K-03)"
     ],
     "missing": [
-      "semantic_routing_embeddings_spec.md",
       "kv_cache_context_compression.md",
       "vendor_lock_in_risk_register.md",
       "cost_latency_budgets.yaml"
     ],
     "done_fullsecure": [
       "router_policy.yaml (REV-01, 37/40, CT-K2A-01)",
-      "cascade_policy.yaml (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)"
+      "cascade_policy.yaml (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
+      "semantic_routing_embeddings_spec.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)"
     ]
   },
   "decisions": {
@@ -228,7 +228,19 @@
     "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-02/UR-03/UR-06, USER_REQUIREMENTS.md L16/L17/L20; D-10/D-15); superagent.txt çapaları L51/L71; canonical cascade terimi yalnız CB bağlamı (L275/815/824) — G1 uyumlu",
     "kopuk_effect": "4→4 (yeni-dosya internal-spec, K-08'e dahil değil)"
   },
-  "status_line": "Kopuk: 4 | KALEM-2f: cascade_policy üretildi (consensus DEFERRED) | Model: GLM 5.3 Flash Medium | Platform: deepai_code | Re-QA/birebir/consensus: Theos/Antigravity | Kota dolarsa: git commit state, sıfır kayıp",
+  "kalem2g": {
+    "at": "2026-11-06T06:02:00+00:00",
+    "model": "GLM 5.3 Flash MEDIUM",
+    "platform": "deepai_code",
+    "file": "02_ai_gateway/semantic_routing_embeddings_spec.md",
+    "sha256": "fb0a00fe68cda464de10c1bcfc5f8197798c70666fc611d9f892b625c43b3239",
+    "lf": 91,
+    "qa": "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
+    "telemetry": "0.95 = birebir çapa (semantic_cache_contract.yaml L81/L91/L120 kaynak-atıflı); [UNVERIFIED: embedder_identity] 2 hit; uydurma embedder-adı regex 0 hit; SR-01..06 (6 test >= 5)",
+    "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-02/UR-05; canonical semantic 18 hit tamamı cache/çeviri bağlamı, routing 0 — grep teyitli); superagent.txt çapaları L17/L22/L55/L65; L24 performans iddiası UC-01 [UNVERIFIED] — tekrarlanmadı",
+    "kopuk_effect": "4→4; faz1_files.missing 4→3"
+  },
+  "status_line": "Kopuk: 4 | KALEM-2g: semantic_routing_embeddings_spec üretildi (consensus DEFERRED) | Model: GLM 5.3 Flash Medium | Platform: deepai_code | Re-QA/birebir/consensus: Theos/Antigravity | Kota dolarsa: git commit state, sıfır kayıp",
   "status_line_detailed": "Kopuk sayısı: 4 | Biten: [KALEM-1 consensus testi, D-14 failover, KALEM-1b (USER_REQUIREMENTS.md, UNVERIFIED_CLAIMS.md, K-01, K-03), KALEM-2 pre-flight (pre_flight_kalem2.md, OF-PREFLIGHT-001..005), OF-DS-001 backlog (UC-08..10), K-05, K-06, K-07(kısmi)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README tablo+readiness), K-08 (5 re-QA: 2 hazır, 3 zayıf), 5 yeni dosya] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-001, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
   "history": [
     {
@@ -275,6 +287,11 @@
       "at": "2026-11-06T05:41:00+00:00",
       "event": "KALEM-2f: cascade_policy.yaml üretildi (36/40 MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı, uydurma USD 0 hit)",
       "status_line_ref": "kalem2f"
+    },
+    {
+      "at": "2026-11-06T06:02:00+00:00",
+      "event": "KALEM-2g: semantic_routing_embeddings_spec.md üretildi (36/40, consensus DEFERRED, 0.95 birebir çapa, uydurma embedder 0 hit)",
+      "status_line_ref": "kalem2g"
     }
   ],
   "kalem2a": {
