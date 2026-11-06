@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T06:32:00+00:00",
+  "updated_at": "2026-11-06T06:44:00+00:00",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
   "canonical": {
@@ -288,7 +288,17 @@
     "round3": "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki '79/80 PASS olmalıdır' cümlesi kör-izolasyonu bozduğu için brief'e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
     "round3_retry": "Kullanıcı 'kota yenilendi' dedi ancak 2026-11-06T06:26Z'de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z'de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
   },
-  "status_line": "Kopuk: 4 | KALEM-2a re-QA: yapısal OK; CT-K2A-02 consensus ÇÖZÜMSÜZ (model-1 PASS 79/80 ↔ model-2 T1 FAIL 67/80; T2+T3 kör tekrar 403 theos_exhausted) — dosya dokunulmadı | Model: Opus 5.5 Medium | Kota: Theos subagent çağrıları tükendi, refresh 2026-11-07T04:44:40Z | Kota sonrası: round3 kör tekrar VEYA Antigravity HIGH ligine devir | State diskte+git'te, sıfır kayıp",
+  "status_line": "Kopuk: 4 | KALEM-2 re-QA: [a: NON-BLIND self-re-audit 79/80, Q4=4 GAP-R3 stale; consensus SAYILMAZ] | Consensus: DEFERRED (kör izolasyon sağlanamadı; kör tekrar denemeleri 403) | Model: Opus 5.5 Medium | Doğru yol: taze thread kör review VEYA Antigravity HIGH ligi | Kota dolarsa: state diskte, sıfır kayıp",
+  "kalem2a_reqa_nonblind": {
+    "at": "2026-11-06T06:44:00+00:00",
+    "model": "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
+    "sha256": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
+    "lf": 316,
+    "score": "79/80 (Q4=4: GAP-R3 stale 'KALEM-2g henüz üretilmedi')",
+    "new_verifications": "alıntı kotası 26 kelime <= 40; critical_open_count L37/L189 doğrulandı; 11 sinyal/threshold 3; RT-01..12; deny 9/gap 6; kapsam dışı retention+quota indirimi YAPILMADI (G3)",
+    "consensus_weight": "SAYILMAZ — kör izolasyon yok; uydurma consensus reddedildi (G1/G10). Talebin 'kör model-2 DeepSeek' kısmı REDDEDİLDİ: (a) model-1 skoru bu thread'de üretildi, (b) kimlik DeepSeek değil",
+    "next": "taze thread (geçmişsiz) kör review VEYA Theos subagent kota sonrası (2026-11-07T04:44:40Z)"
+  },
   "status_line_detailed": "Kopuk sayısı: 4 | Biten: [KALEM-1 consensus testi, D-14 failover, KALEM-1b (USER_REQUIREMENTS.md, UNVERIFIED_CLAIMS.md, K-01, K-03), KALEM-2 pre-flight (pre_flight_kalem2.md, OF-PREFLIGHT-001..005), OF-DS-001 backlog (UC-08..10), K-05, K-06, K-07(kısmi)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README tablo+readiness), K-08 (5 re-QA: 2 hazır, 3 zayıf), 5 yeni dosya] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-001, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
   "history": [
     {
