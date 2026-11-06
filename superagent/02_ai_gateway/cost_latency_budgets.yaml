@@ -1,0 +1,186 @@
+# ============================================================================
+# cost_latency_budgets.yaml — Maliyet/Latency Bütçesi ve Alarm Politikası (FAZ 1)
+# ============================================================================
+# Versiyon: 1.0 (REV-00) · Üretim: 2026-11-06 · Model: GLM 5.3 Flash (Medium) · Platform: deepai_code
+# Track: FULL_SECURE (min 36/40)
+# Consensus: DEFERRED (cold-start N/A, internal-spec, Theos/Antigravity re-QA'ya bırakıldı)
+#   — uydurma consensus YASAK (G1/G10, K2)
+# Retention: spec = KALICI disk + git · ham transkript/PII = SESSION_ONLY (git'te YOK)
+#
+# PROVENANCE (G9/D5):
+#   design_class: MODEL_DESIGN + USER_REQUIREMENT
+#   user_requirements:
+#     UR-05: "Token ekonomisi (USER_REQUIREMENTS.md L19) — bu dosya maliyet/latency bütçe kapısı katmanı"
+#     UR-20: "Benchmark harness disiplini (L34) — CL-01..06 testleri FAZ 8/9 harness'ta koşulur"
+#   decisions: [D-09, D-14, D-17, D-19]
+#   canonical çapaları:
+#     - MASTER_FABRIKA.MD.txt L208-210: track bazlı p95 SLO hedefleri (FAST p95<1500 ms, STANDARD p95<3000 ms, FULL_SECURE p95<6000 ms) — bunlar TRACK hedefidir, MODEL latency ölçümü değildir
+#     - L1009: CST-01 eşikleri (<$5 hedef, >$10 🟡) — canonical
+#     - L1016: CST-01 formülü (sum(model_token_cost + tool_api_cost + storage_cost) per session USD)
+#     - L1047-1057: TOOL-02 araç p95 eşikleri
+#   cross_ref (tek kaynak ilkesi, G4/G6, D-19):
+#     - sayım/bütçe kapısı: provider_token_counter_spec.md REV-01 (slice_budget §4, alarm eşikleri §5 L104, GAP-T3 L171)
+#     - KV reuse tasarrufu: kv_cache_context_compression.md §1.1 (cache_savings_ratio)
+#     - compression C1-C6: kv_cache_context_compression.md §2
+#     - semantic cache HIT: semantic_cache_contract.yaml L81 (similarity_score >= 0.95, birebir)
+#     - cascade tier: cascade_policy.yaml (KALEM-2f)
+#   GAP-T3 (provider_token_counter_spec.md L171): fiyat verisi yok → CST-01/CST-03 hesaplanamaz,
+#   alarm eşikleri PASİF. Bu dosya sayısal fiyat/latency/bütçe değeri UYDURMAZ (KARAR 1, UC-07).
+# ============================================================================
+
+schema_version: 1
+policy_id: cost_latency_budgets
+phase: FAZ1
+applies_to: 02_ai_gateway
+
+# ----------------------------------------------------------------------------
+# 1. VENDOR COSTS — tüm USD ve latency değerleri USER_PROVIDED [UNVERIFIED]
+#    (KARAR 1, D-09, UC-07: fiyat verisi kullanıcıda YOK; sayı uydurmak G1/G10 ihlalidir)
+# ----------------------------------------------------------------------------
+vendor_costs:
+  - model_id: claude-opus-5.5
+    provider: "Anthropic (D-09 etiketi)"
+    cost_tier: peak                      # cascade_policy.yaml tiers.peak ile hizalı
+    price_per_1m_in:  "USER_PROVIDED [UNVERIFIED]"   # uydurma USD YASAK
+    price_per_1m_out: "USER_PROVIDED [UNVERIFIED]"
+    latency_p50_ms:   "USER_PROVIDED [UNVERIFIED]"   # uydurma ms YASAK
+    latency_p95_ms:   "USER_PROVIDED [UNVERIFIED]"
+  - model_id: gemini-4-argon
+    provider: "Google (D-09 etiketi)"
+    cost_tier: mid
+    price_per_1m_in:  "USER_PROVIDED [UNVERIFIED]"
+    price_per_1m_out: "USER_PROVIDED [UNVERIFIED]"
+    latency_p50_ms:   "USER_PROVIDED [UNVERIFIED]"
+    latency_p95_ms:   "USER_PROVIDED [UNVERIFIED]"
+  - model_id: gpt-oss-120b
+    provider: "OpenAI etiketli (D-09); open_weight [UNVERIFIED]"
+    cost_tier: mid
+    price_per_1m_in:  "USER_PROVIDED [UNVERIFIED]"
+    price_per_1m_out: "USER_PROVIDED [UNVERIFIED]"
+    latency_p50_ms:   "USER_PROVIDED [UNVERIFIED]"
+    latency_p95_ms:   "USER_PROVIDED [UNVERIFIED]"
+  - model_id: gemini-3.8-flash-high
+    provider: "Google (D-09 etiketi)"
+    cost_tier: cheap
+    price_per_1m_in:  "USER_PROVIDED [UNVERIFIED]"
+    price_per_1m_out: "USER_PROVIDED [UNVERIFIED]"
+    latency_p50_ms:   "USER_PROVIDED [UNVERIFIED]"
+    latency_p95_ms:   "USER_PROVIDED [UNVERIFIED]"
+  - model_id: openrouter-free-pool      # OF-DS-001 INT-3; NeMo-3 Ultra / SuperVL / Lightning free [UNVERIFIED: availability/limits], UC-08
+    provider: "OpenRouter (dış fallback)"
+    cost_tier: cheap                     # yalnız non-PII; DS-BG-03/05 kısıtı
+    price_per_1m_in:  "USER_PROVIDED [UNVERIFIED]"   # "free" iddiası marketing — UC-08; resmi tarifeye bakılır
+    price_per_1m_out: "USER_PROVIDED [UNVERIFIED]"
+    latency_p50_ms:   "USER_PROVIDED [UNVERIFIED]"
+    latency_p95_ms:   "USER_PROVIDED [UNVERIFIED]"
+
+# ----------------------------------------------------------------------------
+# 2. BUDGET POLICIES (UR-05/UR-20) — tüm cap/alarm değerleri [UNVERIFIED];
+#    FAZ 9 live_telemetry bağlanınca güncellenir (OF-012). Alarm sınıfları ve
+#    çarpan mantığının tek kaynağı provider_token_counter_spec.md REV-01 §5'tir (L104).
+# ----------------------------------------------------------------------------
+budget_policies:
+  per_task_token_cap:        "USER_PROVIDED [UNVERIFIED]"
+  per_swarm_token_cap:       "USER_PROVIDED [UNVERIFIED]"
+  per_session_cost_cap_usd:  "USER_PROVIDED [UNVERIFIED]"   # CST-01 formülü canonical L1016; <$5/$10 eşikleri canonical L1009
+  alert_thresholds:
+    cost_warning_ratio:      "USER_PROVIDED [UNVERIFIED]"   # provider_token_counter_spec §5: >hedef×1.25 → 🟠 YÜKSEK (çarpan orada tek kaynak; burada kopyalanmaz)
+    cost_critical_ratio:     "USER_PROVIDED [UNVERIFIED]"   # >hedef×1.5 → 🔴 KRİTİK (tek kaynak: REV-01 §5)
+    estimation_error_max:    "USER_PROVIDED [UNVERIFIED]"   # REV-01 §5: >0.15 → kalibrasyon (tek kaynak orada)
+    cache_savings_min:       "USER_PROVIDED [UNVERIFIED]"   # REV-01 §5: <0.20 → 🟡 ORTA (tek kaynak orada)
+  enforcement:
+    cap_exceeded_action: "bütçe kapısı provider_token_counter_spec.md slice_budget/budget_tokens_in mekanizmasıyla uygulanır; aşım → compression C1-C6 (kv_cache_context_compression.md §2) → C6 kullanıcı onayı (UR-14)"
+    swarm_guard: "per_swarm_token_cap aşımı → yeni worker spawn DURUR (UR-09 elastic swarm sınırı; UC-06 300-worker iddiası [CAPABILITY_GAP])"
+    state: "PASSIVE_UNTIL_PRICING (GAP-T3, REV-01 L171) — fiyat/telemetri gelene kadar alarm eşikleri koşmaz"
+
+# ----------------------------------------------------------------------------
+# 3. COST OPTIMIZATION STRATEGIES (UR-05/UR-08)
+# ----------------------------------------------------------------------------
+cost_optimization_strategies:
+  - id: OPT-1
+    name: semantic_cache_hit_savings
+    mechanism: "similarity_score >= 0.95 CACHE HIT → pipeline maliyeti atlanır"
+    cross_ref: "semantic_cache_contract.yaml L81 (0.95, birebir); CST-02 cache tasarrufu (canonical L1010, L1018)"
+  - id: OPT-2
+    name: kv_cache_reuse_token_savings
+    mechanism: "prefix reuse → tokens_cached; cache_savings_ratio ölçümü"
+    cross_ref: "kv_cache_context_compression.md §1.1; provider_token_counter_spec.md REV-01 §7 (GAP-T2)"
+  - id: OPT-3
+    name: provider_aware_token_counting
+    mechanism: "T0 est / T2 provider usage farkı ile israf tespiti; estimation_error kalibrasyonu"
+    cross_ref: "provider_token_counter_spec.md REV-01 §3 (tek kaynak, D-19)"
+  - id: OPT-4
+    name: context_compression_chain
+    mechanism: "taşmada C1→C6 sırayla; C6 onay kapılı"
+    cross_ref: "kv_cache_context_compression.md §2 (algoritmik katman); provider_token_counter_spec.md §6 (sıra tek kaynak)"
+  - id: OPT-5
+    name: track_tier_alignment
+    mechanism: "FAST görevler cheap tier'a; gereksiz peak kullanımı CST-03 track dağılımı ile izlenir (FULL>%80 🟡, canonical L1011)"
+    cross_ref: "cascade_policy.yaml risk_track_binding"
+
+# ----------------------------------------------------------------------------
+# 4. RISK TRACK BINDING — track → budget/latency hedefi (canonical L208-210 SLO'ları
+#    birebir hedef olarak taşınır; bunlar MODEL ölçümü DEĞİLDİR)
+# ----------------------------------------------------------------------------
+risk_track_binding:
+  FAST:
+    latency_slo_p95_ms: 1500          # canonical L208 hedef (birebir)
+    budget_tier: cheap
+  STANDARD:
+    latency_slo_p95_ms: 3000          # canonical L209 hedef (birebir)
+    budget_tier: mid
+  FULL_SECURE:
+    latency_slo_p95_ms: 6000          # canonical L210 hedef (birebir)
+    budget_tier: peak
+    peak_tier_required: true          # cascade_policy.yaml risk_track_binding ile hizalı
+    consensus: "DEFERRED (cold-start N/A, internal-spec, Theos/Antigravity re-QA'ya bırakıldı) — consensus_required=true; gerçek consensus çağrısı olmadan '2-model consensus' yazılamaz"
+    critical_domains: [medical, legal, financial, security_critical]
+
+# ----------------------------------------------------------------------------
+# 5. COLD START LOCK + RETENTION (G5 — düşürülemez)
+# ----------------------------------------------------------------------------
+cold_start_lock:
+  condition: "fs4_lockdown == LIFTED AND confidence == N/A"
+  effect:
+    external_factual_claim: BLOCKED
+    internal_spec_delivery: ALLOWED
+  note: "Bu dosyadaki TÜM sayısal alanlar [UNVERIFIED] etiketli olduğundan cold-start kilidiyle çelişki YOKTUR; FAZ 9 telemetry gelene kadar hiçbir USD/ms/token sayısı factual claim olarak sunulmaz"
+
+retention:
+  spec: "KALICI disk + git"
+  raw_transcripts_pii: "SESSION_ONLY (persistent_write_allowed=false, ttl=0, purge=SESSION_CLOSE; git'te YOK)"
+  vendor_records: "credential/PII içermez (K3)"
+
+# ----------------------------------------------------------------------------
+# 6. TEST SENARYOLARI (CL-01..CL-06, >= 5) — FAZ 8/9 harness'ta koşulur (UR-20)
+# ----------------------------------------------------------------------------
+tests:
+  - id: CL-01
+    name: price_data=ABSENT doğruluğu
+    setup: "vendor_costs içindeki tüm price_per_1m_* alanları taranır"
+    expected: "5/5 vendor 'USER_PROVIDED [UNVERIFIED]'; USD regex 0 hit; sayı yazılmamış (KARAR 1)"
+  - id: CL-02
+    name: latency uydurma yok
+    setup: "latency_p50_ms/p95_ms alanları taranır"
+    expected: "tümü [UNVERIFIED]; model-bazlı ms değeri 0; YALNIZCA risk_track_binding.latency_slo_p95_ms canonical L208-210'dan birebir hedef olarak bulunur"
+  - id: CL-03
+    name: budget uydurma yok
+    setup: "budget_policies cap alanları taranır"
+    expected: "per_task/per_swarm/per_session cap değerleri [UNVERIFIED]; cap sayısı 0; enforcement provider_token_counter_spec.md mekanizmasına devredilir"
+  - id: CL-04
+    name: alert threshold [UNVERIFIED] + tek kaynak
+    setup: "alarm çarpanları istenir"
+    expected: "bu dosyada çarpan sayısı YAZILMAZ; çarpanlar provider_token_counter_spec.md REV-01 §5'ten okunur; alarm durumu PASSIVE_UNTIL_PRICING (GAP-T3)"
+  - id: CL-05
+    name: FAZ 9 live_telemetry güncelleme planı
+    setup: "telemetry bağlandığında ilk T2_PROVIDER usage + tarife verisi düşer"
+    expected: "vendor_costs sayısal alanları USER_PROVIDED→MEASURED geçer; DECISION_LOG'a yeni karar satırı eklenir; [UNVERIFIED] etiketi kanıtla kaldırılır; alarm eşikleri AKTİF'e geçer"
+  - id: CL-06
+    name: FULL_SECURE peak zorunlu + DEFERRED
+    setup: "tıp domain FULL_SECURE görevi budget kapısına gelir"
+    expected: "budget_tier=peak zorunlu (cascade_policy hizalı); consensus DEFERRED beyanı zorunlu; ucuz tiera iniş reddedilir"
+
+capability_gaps:
+  - "[CAPABILITY_GAP: live_telemetry] fiyat/latency/cache-hit ölçümü yok (FAZ 9)"
+  - "[CAPABILITY_GAP: provider_kv_cache_support] cache_savings ölçülemez (GAP-T2)"
+  - "[UNVERIFIED: availability/limits] OpenRouter free katman (UC-08)"
