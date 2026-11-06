@@ -288,7 +288,7 @@
     "round3": "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki '79/80 PASS olmalıdır' cümlesi kör-izolasyonu bozduğu için brief'e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
     "round3_retry": "Kullanıcı 'kota yenilendi' dedi ancak 2026-11-06T06:26Z'de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z'de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
   },
-  "status_line": "Kopuk: 4 | KALEM-2 re-QA: [a: NON-BLIND self-re-audit 79/80, Q4=4 GAP-R3 stale; consensus SAYILMAZ] | Consensus: DEFERRED (kör izolasyon sağlanamadı; kör tekrar denemeleri 403) | Model: Opus 5.5 Medium | Doğru yol: taze thread kör review VEYA Antigravity HIGH ligi | Kota dolarsa: state diskte, sıfır kayıp",
+  "status_line": "Kopuk: 4 | KALEM-2 re-QA: [a: NON-BLIND 78/80 (3. turda B1/B2 yeni bulgu ile 79→78 düzeltildi); consensus SAYILMAZ] | Consensus: DEFERRED (kör izolasyon sağlanamadı; kör tekrar 403) | Bulgular: B1 güvenlik-devresi bağlantılılık kuralı eksik (canonical L267-268) · B2 critical devre sınıflandırma listesi eksik (L269-272) · B3 L106/L313 stale | Model: Opus 5.5 Medium | Kota dolarsa: state diskte, sıfır kayıp",
   "kalem2a_reqa_nonblind": {
     "at": "2026-11-06T06:44:00+00:00",
     "model": "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
@@ -298,7 +298,18 @@
     "new_verifications": "alıntı kotası 26 kelime <= 40; critical_open_count L37/L189 doğrulandı; 11 sinyal/threshold 3; RT-01..12; deny 9/gap 6; kapsam dışı retention+quota indirimi YAPILMADI (G3)",
     "consensus_weight": "SAYILMAZ — kör izolasyon yok; uydurma consensus reddedildi (G1/G10). Talebin 'kör model-2 DeepSeek' kısmı REDDEDİLDİ: (a) model-1 skoru bu thread'de üretildi, (b) kimlik DeepSeek değil",
     "next": "taze thread (geçmişsiz) kör review VEYA Theos subagent kota sonrası (2026-11-07T04:44:40Z)",
-    "adversarial_round2": "2026-11-06T06:58Z: 2. NON-BLIND tur. Yeni bulgu: stale izler İKİ lokasyonda — L106 'sözleşme semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi)' + L313 GAP-R3 state=NOT_PRODUCED (spec üretildi → PARTIAL olmalı; embedder gap'i OPEN kalır). Negatif olmayan kontroller: RT-11 aritmetiği S01(2)+S06(1)=3 ve varyant S06(1)+S03-failsafe(2)=3 TUTARLI; voting_rule unanimous ↔ cold-start çelişkisiz; fallback_chain ↔ cascade_ref çakışmasız. Skor yine 79/80 (Q4=4). CONSENSUS YAZILMADI; taze-thread için kör brief hazırlandı"
+    "adversarial_round2": "2026-11-06T06:58Z: 2. NON-BLIND tur. Yeni bulgu: stale izler İKİ lokasyonda — L106 'sözleşme semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi)' + L313 GAP-R3 state=NOT_PRODUCED (spec üretildi → PARTIAL olmalı; embedder gap'i OPEN kalır). Negatif olmayan kontroller: RT-11 aritmetiği S01(2)+S06(1)=3 ve varyant S06(1)+S03-failsafe(2)=3 TUTARLI; voting_rule unanimous ↔ cold-start çelişkisiz; fallback_chain ↔ cascade_ref çakışmasız. CONSENSUS YAZILMADI; taze-thread için kör brief hazırlandı",
+    "adversarial_round3": "2026-11-06T07:12Z: 3. NON-BLIND tur — SKOR DÜZELTİLDİ 79→78/80. YENİ BULGU (canonical satır-atıflı, önceki turlarda kaçırıldı): canonical L267-272'de tanımlı (a) 'güvenlik devreleri BAĞLANTILIDIR; 2+ güvenlik devresi OPEN ise 3.'sü otomatik OPEN olur' türetim kuralı ve (b) critical circuit sınıflandırma listesi (güvenlik devreleri, fact_check_api, citation_verifier, consensus, TASK_DEPENDENT_CRITICAL) router_policy'de YOK (grep 0 hit: bağlantılı/linked/critical_circuit/TASK_DEPENDENT) → critical_open_count sayımının kapsamı dosyada tanımsız. Q2=4, Q4=4. ÇÜRÜTÜLEN şüphe: critical DEGRADED davranışının tanımsızlığı EKSİK DEĞİL (canonical'da DEGRADED_MULTI yalnız 2+ non-critical OPEN için tanımlı, L276-277/831) — citation'sız bulgu yazılmadı"
+  },
+  "kalem2a_reqa_nonblind_r3": {
+    "at": "2026-11-06T07:12:00+00:00",
+    "score_corrected": "78/80 (önceki 79/80 geri alındı; 3. turda 2 gerçek bulgu)",
+    "bulgular": [
+      "B1 (canonical L267-268): güvenlik devresi bağlantılılık/türetim kuralı eksik",
+      "B2 (canonical L269-272): critical circuit sınıflandırma listesi eksik → critical_open_count kapsamı tanımsız",
+      "B3 (stale): L106 'henüz üretilmedi' + L313 GAP-R3 state=NOT_PRODUCED"
+    ],
+    "ders": "B1/B2 iki ardışık non-blind turda kaçırıldı → heterojen bağımsız denetçi gerekliliği evidansı büyüdü (D-16 ruhu); KALEM-2a düzeltmesi consensus kaydıyla birlikte yapılmalı"
   },
   "status_line_detailed": "Kopuk sayısı: 4 | Biten: [KALEM-1 consensus testi, D-14 failover, KALEM-1b (USER_REQUIREMENTS.md, UNVERIFIED_CLAIMS.md, K-01, K-03), KALEM-2 pre-flight (pre_flight_kalem2.md, OF-PREFLIGHT-001..005), OF-DS-001 backlog (UC-08..10), K-05, K-06, K-07(kısmi)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README tablo+readiness), K-08 (5 re-QA: 2 hazır, 3 zayıf), 5 yeni dosya] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-001, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
   "history": [

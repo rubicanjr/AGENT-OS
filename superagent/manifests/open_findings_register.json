@@ -396,13 +396,14 @@
     {
       "id": "OF-K2A-002",
       "file": "02_ai_gateway/router_policy.yaml",
-      "finding": "İki bulgu: (1) GAP-R3'te 'semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi)' ifadesi stale — dosya KALEM-2g'de üretildi; (2) CT-K2A-02 consensus çözümsüz: model-1 (Opus 5.5 Medium) 79/80 PASS ↔ model-2 (gpt-6-luna, kör) 67/80 FAIL; kör tekrar (kimi-k3) Theos kotası 403 ile koşamadı",
+      "finding": "Üç bulgu: (1) GAP-R3'te 'KALEM-2g, henüz üretilmedi' ifadesi stale (L313 state=NOT_PRODUCED → PARTIAL olmalı) + L106 embedder satırı aynı stale metni taşıyor; (2) YENİ (3. tur, canonical satır-atıflı): canonical L267-268 'güvenlik devreleri BAĞLANTILIDIR; 2+ güvenlik devresi OPEN ise 3.'sü otomatik OPEN' türetim kuralı router_policy'de YOK; canonical L269-272 critical circuit sınıflandırma listesi de YOK → critical_open_count kapsamı tanımsız; (3) CT-K2A-02 consensus çözümsüz: 3 non-blind tur (79→78/80) ↔ kör model-2 (gpt-6-luna) 67/80 FAIL; kör tekrar denemeleri 403 theos_exhausted",
+      "corrected_score": "78/80 (NON-BLIND; consensus ağırlığı YOK)",
       "severity": "LOW",
       "area": "qa/consensus_discipline",
       "status": "OPEN",
       "owner": "AUDITOR",
-      "resolution": "GAP-R3 stale düzeltmesi + CT-K2A-02-round3 kör tekrar kota açılınca (refresh 2026-11-07T04:44:40Z); uyumsuzluk sürerse HIGH ligine (Antigravity) bırakılır; dosya REV-01 9c5b3c3e üzerinde dokunulmadı",
-      "evidence": "roadmap_state.json kalem2a_reqa; model-2 JSON yanıt bulguları (retention/tek-kritik-devre/alıntı kotası indirimleri)"
+      "resolution": "REV-02'de üçü birlikte düzeltilecek: L106/L313 stale metin + güvenlik-devresi bağlantılılık kuralı (canonical L267-268) + critical circuit sınıflandırma listesi (L269-272) + yeni test (RT-13: 2 güvenlik devresi OPEN → 3.'sü OPEN türetimi). Düzeltme ancak GERÇEK kör model-2 consensus turu ile kapatılır (taze thread veya Theos kota refresh 2026-11-07T04:44:40Z); dosya REV-01 9c5b3c3e üzerinde dokunulmadı",
+      "evidence": "roadmap_state.json kalem2a_reqa + kalem2a_reqa_nonblind_r3 (B1/B2/B3); canonical MASTER_FABRIKA L267-272; grep 0 hit (bağlantılı/linked/critical_circuit/TASK_DEPENDENT)"
     },
     {
       "id": "OF-ADIM0-001",
