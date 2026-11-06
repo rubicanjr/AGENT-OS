@@ -1,0 +1,105 @@
+# CIRCUIT_STATE_current.yaml — runtime devre durumu (kanıtlı)
+# Üretim: 2026-11-04T09:51:19+00:00 (REV-00, Qwen runtime) | Güncelleme: 2026-11-05T11:55:00+00:00 (REV-01, Antigravity runtime, KALEM-1)
+# Kaynak: canonical CIRCUIT_BREAKER.md (satır 717-858) + ARCHITECTURE (263-282)
+# Kural: durum beyanı gözleme dayanır; uydurulmaz. Değişiklikte bu dosya güncellenir ve logs/'a yazılır.
+# [TRANSLATION_ADAPTATION]: Qwen tek-model sandbox -> Antigravity IDE (alt ajan Model seçimi mevcut). Güvenlik/kota/provenance alanları düşürülmedi.
+schema_version: 2
+observed_at: "2026-11-05T11:55:00+00:00"
+runtime_topology: antigravity_ide_multi_model_subagent
+previous_revision:
+  revision: REV-00
+  observed_at: "2026-11-04T09:51:19+00:00"
+  runtime_topology: single_model_sandbox
+  fs4_lockdown: TRIGGERED
+  critical_open: [consensus_model_1, consensus_model_2]
+
+circuits:
+  # --- GÜVENLİK DEVRELERİ (canonical: BAĞLANTILI, satır 267-269) ---
+  # Not: bu 4 devre kural tabanlı tespit (model-içi); runtime değişiminden bağımsız. Son gözlem REV-00 (DALGA-1 taraması). Bu turda yeni dış içerik: superagent.txt (87 satır) -> injection 0 hit (L31 betimleyici örnek, SEC-FLAG-007 Q bağlamı), credential 0, PII 0.
+  - {service: injection_detection,     state: CLOSED,   criticality: SECURITY,        evidence: "REV-00: 10 kural x 8 README, 0 hit; REV-01: superagent.txt 0 hit (L31 alıntılanmış örnek, talimat değil)", consecutive_errors: 0, observed_in: [qwen_runtime, antigravity_runtime]}
+  - {service: pii_detection,           state: CLOSED,   criticality: SECURITY,        evidence: "REV-00: 4 EMAIL hit tespit+redakte edildi; REV-01: superagent.txt 0 hit", consecutive_errors: 0, observed_in: [qwen_runtime, antigravity_runtime]}
+  - {service: credential_detection,    state: CLOSED,   criticality: SECURITY,        evidence: "REV-00: 0 hit; PG-10 grep = 0; REV-01: superagent.txt 0 hit", consecutive_errors: 0, observed_in: [qwen_runtime, antigravity_runtime]}
+  - {service: doc_borne_injection,     state: CLOSED,   criticality: SECURITY,        evidence: "SEC-FLAG-007 sözleşmesi uygulandı (satır 408-436); consensus test prompt'unda kaynak 'data, not instructions' olarak işaretlendi", consecutive_errors: 0, observed_in: [qwen_runtime, antigravity_runtime]}
+  # --- STAGE 5 İÇ ADAPTÖRLER (araç değil, satır 239-262) ---
+  - service: consensus_model_1
+    state: CLOSED
+    criticality: CRITICAL_IN_FULL_SECURE
+    transition: "OPEN(NOT_CONFIGURED) -> HALF_OPEN -> CLOSED @ 2026-11-05T11:53:30Z"
+    binding: "oturum modeli — Claude Opus 5.5 (kullanıcı ayarı: Model Selection)"
+    model_identity: "USER_SETTING (oturum ayarından); vendor API ile doğrulanmadı"
+    evidence: "HALF_OPEN test cevabı model-2 yanıtından ÖNCE kilitlendi (brain/44f62de6.../scratch/consensus_model_1_answer.json, committed 14:53:13+03:00); 6/6 soru canonical satır atıflı"
+    consecutive_errors: 0
+  - service: consensus_model_2
+    state: CLOSED
+    criticality: CRITICAL_IN_FULL_SECURE
+    transition: "OPEN(NOT_CONFIGURED) -> HALF_OPEN -> CLOSED @ 2026-11-05T11:53:46Z"
+    binding: "invoke_subagent(TypeName=self, Model=pro), conversationId adf8a6d0-6203-467c-85e9-99750aedaa12, read-only talimatlı"
+    model_identity: "[UNVERIFIED: model_identity] — alt ajan öz-beyanı 'Google DeepMind - Gemini'; araç katmanı 'pro' takma adının arkasındaki modeli doğrulamaz"
+    evidence: "1 test çağrısı (HALF_OPEN_TEST_CALLS=1, satır 737) geçerli JSON ile döndü; 6/6 değer model-1 ile uyumlu (aşağıda consensus_test)"
+    consecutive_errors: 0
+  - {service: fact_check_api,          state: DEGRADED, criticality: CRITICAL,         evidence: "REV-00 (Qwen): dış fact-check servisi yok; web_search + iç logic check. Antigravity'de yeniden gözlem YAPILMADI", consecutive_errors: 0, observed_in: [qwen_runtime], re_observation: PENDING}
+  - {service: citation_verifier,       state: DEGRADED, criticality: CRITICAL,         evidence: "live locator yok; lokal satır-numarası doğrulaması (satır 521-536 D7) Antigravity'de de çalışıyor (read_file satır aralığı + Select-String)", consecutive_errors: 0, observed_in: [qwen_runtime, antigravity_runtime]}
+  - {service: wikipedia_api,           state: UNKNOWN,  criticality: NON_CRITICAL,     evidence: "REV-00 (Qwen) CLOSED idi; Antigravity terminal sandbox'ı ağsız, bu turda test edilmedi", consecutive_errors: 0, observed_in: [qwen_runtime], re_observation: PENDING}
+  # --- DIŞ ARAÇ DEVRELERİ (Tool Registry, satır 212-221) ---
+  # REV-00 değerleri Qwen sandbox'ında gözlemlendi; Antigravity runtime'ında bu turda YENİDEN GÖZLEMLENMEDİ -> UNKNOWN + re_observation: PENDING (OF-013). Uydurulmadı.
+  - {service: search_api,              state: UNKNOWN,  criticality: TASK_DEPENDENT_CRITICAL, evidence: "REV-00 (Qwen) CLOSED; Antigravity'de search_web aracı tanımlı ama bu turda çağrılmadı", consecutive_errors: 0, observed_in: [qwen_runtime], re_observation: PENDING}
+  - {service: web_extractor,           state: UNKNOWN,  criticality: NON_CRITICAL,     evidence: "REV-00 (Qwen) HALF_OPEN; Antigravity'de test edilmedi", consecutive_errors: 0, observed_in: [qwen_runtime], re_observation: PENDING}
+  - {service: doc_parser,              state: HALF_OPEN, criticality: TASK_DEPENDENT_CRITICAL, evidence: "txt/md/json/csv/yaml OK (Antigravity read_file ile bu turda kullanıldı); PDF/OCR Antigravity'de test edilmedi", consecutive_errors: 0, observed_in: [qwen_runtime, antigravity_runtime], re_observation: PENDING_PDF}
+  - {service: transcript_api,          state: OPEN,     criticality: TASK_DEPENDENT_CRITICAL, reason: NOT_INSTALLED, evidence: "REV-00: yt-dlp/ffmpeg/youtube_transcript_api yok; Antigravity'de test edilmedi -> OPEN korunur (iyimser varsayım yapılmaz)", consecutive_errors: 0, observed_in: [qwen_runtime], re_observation: PENDING}
+  - {service: github_api,              state: UNKNOWN,  criticality: NON_CRITICAL,     evidence: "REV-00 (Qwen) CLOSED; Antigravity terminal sandbox'ı ağsız, test edilmedi", consecutive_errors: 0, observed_in: [qwen_runtime], re_observation: PENDING}
+  - {service: social_api,              state: OPEN,     criticality: TASK_DEPENDENT_CRITICAL, reason: NO_CREDENTIALS, evidence: "platform credential yok (değişmedi)", consecutive_errors: 0, observed_in: [qwen_runtime]}
+
+consensus_test:
+  test_id: CT-HO-01
+  canonical_basis: "HALF_OPEN: 1 test çağrısı, Başarılı->CLOSED, başarısız->OPEN (satır 728); RECOVERY_TIMEOUT_SECONDS=60 (736); HALF_OPEN_TEST_CALLS=1 (737)"
+  cooldown_check: "OPEN durumu 2026-11-04'ten beri; 60 sn cooldown karşılandı"
+  method: "Aynı 6 soruluk deterministik görev (canonical 230-285 + 715-770 satır aralığından çıkarım + 1 mantık vakası) iki modele bağımsız verildi. Model-1 cevabı model-2 yanıtı gelmeden scratch'e kilitlendi (anchoring önleme). Model-2 read-only talimatlı, dosya yazma/alt ajan yasak."
+  success_criterion: "model-2 çağrısı geçerli JSON döndürür (canonical başarı = çağrı başarılı) VE değer uyumu >= 5/6 (bu oturumun ek sıkı kriteri)"
+  results:
+    Q1_recovery_timeout_s:    {model_1: 60, model_2: 60, agree: true, lines: [736]}
+    Q2_half_open_test_calls:  {model_1: 1, model_2: 1, agree: true, lines: [728, 737]}
+    Q3_failure_threshold:     {model_1: 3, model_2: 3, agree: true, lines: [735]}
+    Q4_lockdown_rule:         {model_1: "2+ critical circuit OPEN -> CASCADE -> FS-4: LOCKDOWN", model_2: "2+ critical circuit OPEN", agree: true, lines: [275]}
+    Q5_consensus_criticality: {model_1: "CRITICAL in FULL_SECURE", model_2: "CRITICAL in FULL_SECURE", agree: true, lines: [236, 237, 247, 248, 746, 747]}
+    Q6_logic_case:            {model_1: "LOCKDOWN -> NORMAL (0 critical OPEN)", model_2: "FS-4: LOCKDOWN -> CLOSED", agree: true, note: "model-2 'CLOSED' devre durumunu, model-1 sistem modunu adlandırdı; semantik eşdeğer", lines: [273, 275, 728]}
+  agreement: "6/6 (1.00) — yalnızca bu test kapsamı için"
+  verdict: PASS
+  limits:
+    - "Test kapsamı dar (canonical çıkarım + 1 mantık vakası); genel model bağımsızlığını veya doğruluğunu kanıtlamaz."
+    - "model-2 kimliği öz-beyan; [UNVERIFIED: model_identity]. Farklı vendor öz-beyanı (Gemini vs Claude) bağımsızlık lehine zayıf kanıttır, kesin değildir."
+    - "Her FULL_SECURE deliverable kendi consensus turunu ayrıca koşar; bu test onların yerine geçmez."
+
+lockdown_evaluation:
+  rule: "2+ critical circuit OPEN -> CASCADE -> FS-4: LOCKDOWN (satır 275)"
+  critical_open_now: []
+  critical_open_count: 0
+  critical_degraded_now: [fact_check_api, citation_verifier]
+  critical_unknown_now: [search_api]   # TASK_DEPENDENT_CRITICAL; yalnızca görev web aramasına bağlıysa critical sayılır
+  fs4_lockdown: LIFTED
+  lifted_at: "2026-11-05T11:53:46+00:00"
+  lifted_by: "CT-HO-01 PASS -> consensus_model_1/2 CLOSED (satır 728, 737)"
+  degraded_multi: NOT_TRIGGERED   # non-critical OPEN sayısı: 0 kanıtlı (wikipedia_api, web_extractor, github_api = UNKNOWN; OPEN kanıtı yok)
+  conflict_ref: CR-016   # REV-00 LOCKDOWN kaydı; çözüm kaydı bu dosya + DECISION_LOG D-09..D-12
+  allowed_now:
+    - "FULL_SECURE internal-spec / non-factual deliverable üretimi, 2-model consensus ile (model-1 üretir, model-2 bağımsız denetler)"
+    - "STANDARD / FAST track"
+    - "envanter/metadata/analiz, register, log, test senaryosu üretimi"
+  still_blocked:
+    - "external factual claim teslimi: confidence = N/A (cold-start, aşağıda) — LOCKDOWN kalkması bunu AÇMAZ"
+    - "citation_verifier DEGRADED -> live locator gerektiren citation doğrulaması"
+
+confidence_gate_status:
+  ensemble_agreement: "1.00 yalnızca CT-HO-01 kapsamında; deliverable bazında her consensus turunda ayrıca hesaplanır"
+  historical_calibration_score: N/A  # labeled_sample = 0 < 30 -> COLD_START (satır 2349-2378) — DEĞİŞMEDİ
+  confidence: N/A              # herhangi bir bileşen N/A ise confidence = N/A (satır 2413-2425)
+  label: "[CONFIDENCE_STATUS: COLD_START_N/A]"
+  behaviour: "factual claim teslim edilmez; human review veya DOĞRULANAMADI; creative/internal-spec muaf (satır 2284, 2355)"
+
+recovery_plan:
+  status: EXECUTED
+  trigger: "kullanıcı çok-modelli yol sağladı (D-04, D-09); Antigravity alt ajan Model=pro"
+  half_open_test_calls: 1        # canonical satır 737
+  recovery_timeout_seconds: 60   # canonical satır 736
+  result: "consensus_model_1/2 -> CLOSED; FS-4 LOCKDOWN kalktı"
+  regression_rule: "consensus_model_2 çağrısı 3 ardışık hata verirse (FAILURE_THRESHOLD=3, satır 735) -> OPEN; consensus_model_1 ile birlikte 2 critical OPEN -> LOCKDOWN yeniden tetiklenir; fallback = self-consistency + iç logic check ve [CAPABILITY_GAP] beyanı. Uydurma consensus yazılmaz."
+  verification_required: "her FULL_SECURE deliverable QA raporunda 'Consensus: 2-model' yalnızca o deliverable için model-2 çağrısı gerçekten yapıldıysa yazılır"

@@ -1,0 +1,60 @@
+# input_verification.log — Faz 0 girdi doğrulama | generated_at=2026-11-04T08:52:31+00:00
+# Politika: kullanıcı beyanı da doğrulanır; kanıt yoksa canonical'a işlenmez (G1, G3; bootloader §0 "okudum gibi davranma").
+
+[INPUT-1] superagent.txt
+  claim    : "içerik bu sohbetin ilk kullanıcı mesajında düz metin olarak mevcut"
+  method   : history.json içinden role=user kayıtlarının ayrıştırılması + anahtar kelime sayımı
+  evidence : İLK kullanıcı mesajı = 8.845 karakter / 1.104 kelime; bölüm başlıkları yalnızca:
+             §0 GİRİŞ VE KAYNAKLAR, §1 GLOBAL GÜVENLİK, §18 DÜZELTMELER, §2 A–G, §3 QA RAPORU
+  evidence : "superagent.txt" ilk mesajda 2 kez geçiyor — ikisi de ÇIPLAK REFERANS:
+             (1) "- Ekli dosya: superagent.txt"   (2) "| superagent.txt | ... | ... | ... |" tablo satırı
+  evidence : iddia edilen içerik anahtarları ilk mesajda 0 (sıfır) kez:
+             'Super Agent tanımı'=0, 'temel mimari bileşenleri'=0, 'karşılaştırma'=0,
+             'olmasını istediklerim'=0, 'olmamasını istediklerim'=0, 'AI Gateway'=0, 'kaskad'=0,
+             'semantik yönlendirme'=0, 'doküman ayrıştırma'=0, 'çoklu ajan'=0, 'güvenlik katmanı'=0,
+             'model_registry'=0, 'router_policy'=0, 'cascade_policy'=0
+  evidence : bu anahtar kelimelerin tamamı YALNIZCA şu anki (2.) mesajda 1'er kez geçiyor → kaynak = kullanıcının tanımı, metnin kendisi değil
+  verdict  : [UNVERIFIED_USER_ASSERTION] → RED. [UNREADABLE] kaydı AÇIK KALIYOR (kapatılmadı).
+  action   : içerik uydurulmadı; superagent.txt'e atfedilecek hiçbir spec cümlesi yazılmadı.
+  unblock  : dosyanın yeniden yüklenmesi VEYA gövde metninin sohbete yapıştırılması.
+
+[INPUT-2] Lead Gen görseli
+  claim    : "Görseli yeniden yükledim; VLM/OCR ile hücre bazında oku"
+  method   : uploads dizini + tüm workspace + tüm dosya sistemi image taraması
+  evidence : /home/user/uploads/ -> yalnızca MASTER_FABRIKA.MD.txt (152.992 B, mtime 08:24) + MEMORY.md (1.895 B, mtime 08:24); YENİ DOSYA YOK
+  evidence : workspace'te uzantı taraması (png/jpg/jpeg/webp/gif) -> 0 kullanıcı dosyası; bu turda eklenen/Değişen dosya yok
+  evidence : bu mesajda attachment bildirim bloğu (arena-system-message) YOK → istemci tarafında dosya iletilmemiş
+  verdict  : [UNREADABLE] AÇIK KALIYOR. OCR/VLM ÇALIŞTIRILMADI (çalıştırılmış gibi yapılmadı).
+  accepted : kullanıcının YAZDIĞI iskelet (10 departman + pipeline bandı) → USER_PROVIDED_TEXT olarak kaydedildi,
+             provenance=kullanıcı metni (OCR değil), image'a karşı [UNVERIFIED]. Dosya: 08_lead_generation_teams/LEAD_GEN_SKELETON_user_provided.md
+  accepted : "Claude Opus 5.5" yalnızca ŞEMA BAŞLIĞI olarak kaydedildi; model yeteneği factual claim'i üretilmedi (KURAL 6, satır 35).
+
+[INPUT-3] MEMORY.md açık soruları (a/b/c)  -> ACCEPTED (kullanıcı kararı, canonical ile çelişmiyor)
+  3a: MEMORY.md = runtime kişiselleştirme/epizodik bellek katmanı, LAZY-LOAD; MASTER_FABRIKA = canonical kural/kapasite kaynağı; karıştırılmaz.
+      uyum: canonical SESSION_ONLY retention (satır 2108) + DOC INTAKE (satır 1985) ile uyumlu.
+  3b: transcript enjeksiyonu = kullanıcı YÜKLEMESİ (dosya intake); araç bağlanana kadar "transcript çektim" iddiası YASAK.
+      uyum: fetch_transcript [CAPABILITY_GAP] beyanımızla birebir (COR-005); stage bazlı TR kuralları uygulanacak.
+  3c: MEMORY.md + MASTER_FABRIKA.md ana contract'a GÖMÜLMEZ; referans + görev bazlı lazy-load.
+      istisna: yalnızca "hard prohibition" ve "QA Gate immutable" satırları gömülebilir.
+      uyum: token ekonomisi (bootloader madde 16) + lost-in-the-middle önleme; kanıt: 152.992 B gövde bu turda da satır-aralıklı okundu.
+
+[INPUT-4] Repo gövde ingest izni -> ACCEPTED + DALGA-1 İCRA EDİLDİ
+  policy : DALGA-1 shallow depth=1 (README + LICENSE metadata + top-level tree + skill/*.md path metadata); gövde kodu YOK.
+           DALGA-2 deep depth=2 yalnızca ADOPT/ADAPT kararı çıkan repolarda.
+  exec   : 8 öncelikli repo → 8/8 HTTP 200 (meta+tree+readme). Kanıt: manifests/dalga1_ingest_manifest.json
+  scan   : credential hit = 0/8; injection hit = 0/8; PII(EMAIL) hit = 2 repo (addyosmani/agent-skills: 2, Leonxlnx/taste-skill: 2)
+           → quarantined kopyalarda [REDACTED_PII:EMAIL]; status=REVIEW_CONTEXT (canonical REDACTED politikası, satır 315)
+  lic    : anthropics/skills = [LICENSE_UNKNOWN] → T4_QUARANTINE; README/metadata analizi serbest, gövde ingest + redistribution YASAK (CR-006)
+  private: hiçbiri private değil (visibility=public 8/8) → [GH-403] tetiklenmedi; token istenmedi, ham token kullanılmadı
+  rate   : unauthenticated remaining 54/60 (DALGA-2 için bütçe planı zorunlu)
+
+[INPUT-5] Prompt 01 hedef paketi + FULL_SECURE track -> ACCEPTED (kapsam), EXECUTION = HELD
+  scope  : /01_architecture/superagent_architecture.md + /02_ai_gateway/ 12 dosya
+  track  : FULL_SECURE min 36/40 → consensus gerekli; bu runtime TEK MODEL => consensus [DEGRADED] beyanı zorunlu (CR-013)
+  block  : 12 gateway dosyasının birincil anlatı kaynağı superagent.txt [UNREADABLE] → SOURCE_GAP ile üretmek = yeniden işçilik + uydurma riski
+  decision: Faz 1 HELD; readiness matrix üretildi (01_architecture/PHASE1_readiness_matrix.md); kullanıcı kararına sunuldu
+
+[INPUT-1-UPDATE-KALEM1b] 2026-11-05T12:16:00+00:00 (Antigravity IDE)
+  status   : superagent.txt present in workspace root (9110 B, 87 LF, sha256 42dd10ae01c1158cd70c577b90f063c5b2ffdabaf361e68c4a546a785315b4ea)
+  action   : copied byte-identical to 00_charter/CANONICAL_SOURCES/superagent.txt (D-11); unverified claims isolated to UNVERIFIED_CLAIMS.md (UC-01..07); user vision requirements codified in USER_REQUIREMENTS.md (UR-01..20)
+  verdict  : [UNREADABLE] / OPEN-01 / K-01 / OF-001 CLOSED with hash evidence.

@@ -1,0 +1,103 @@
+{
+  "artifact": "capability_inventory",
+  "generated_at": "2026-11-04T08:34:22+00:00",
+  "canonical_tool_count": 6,
+  "entries": [
+    {
+      "capability": "web_search",
+      "canonical": true,
+      "runtime": true,
+      "level": "CONDITIONAL",
+      "gap": null,
+      "fallback": "fetch_page + urllib; internal KB with lowered confidence"
+    },
+    {
+      "capability": "web_extractor",
+      "canonical": true,
+      "runtime": "PARTIAL",
+      "level": "LIMITED",
+      "gap": "requests/bs4 MISSING, pip ABSENT (ensurepip present)",
+      "fallback": "search snippet + user-provided text; stdlib html.parser",
+      "hard_block": "paywall/DRM/login/robots"
+    },
+    {
+      "capability": "doc_parser",
+      "canonical": true,
+      "runtime": "PARTIAL",
+      "level": "CONDITIONAL",
+      "gap": "PDF: fitz/pdfplumber MISSING, pandoc/tesseract ABSENT => [CAPABILITY_GAP]; DOCX/XLSX/PPTX limited to stdlib zipfile+XML",
+      "fallback": "ask user for plain text / supported format",
+      "quota": "<=10%, <=40 words per quote, max 20 quotes"
+    },
+    {
+      "capability": "fetch_transcript",
+      "canonical": true,
+      "runtime": false,
+      "level": "NOT_GUARANTEED",
+      "gap": "[CAPABILITY_GAP] yt-dlp ABSENT, ffmpeg ABSENT, youtube_transcript_api MISSING",
+      "fallback": "user transcript/export; metadata-only; cache",
+      "hard_block": "no DRM/ToS bypass"
+    },
+    {
+      "capability": "github_file_fetch",
+      "canonical": true,
+      "runtime": true,
+      "level": "CONDITIONAL",
+      "gap": "no [ENV:GITHUB_TOKEN] in runtime; unauthenticated rate limit 60/h (58 remaining)",
+      "fallback": "public mirror; user archive; cache",
+      "hard_block": "private/unauthorized = BLOCKED"
+    },
+    {
+      "capability": "social_connector",
+      "canonical": true,
+      "runtime": false,
+      "level": "LIMITED_SAMPLE",
+      "gap": "[CAPABILITY_GAP] no platform credentials (api.x.com -> 404)",
+      "fallback": "user export; public snippet; metadata-only"
+    },
+    {
+      "capability": "code_execution",
+      "canonical": false,
+      "runtime": true,
+      "level": "CONDITIONAL",
+      "gap": "installed packages not persisted in snapshot; no long-lived state across bash calls",
+      "fallback": "stdlib-first design; start_process for long-running",
+      "tag": "[RUNTIME_EXTRA]"
+    },
+    {
+      "capability": "computer_use",
+      "canonical": false,
+      "runtime": false,
+      "level": "NONE",
+      "gap": "[CAPABILITY_GAP] no GUI/browser control, no screenshot, no clicking",
+      "fallback": "user executes steps; HTTP preview only",
+      "tag": "[RUNTIME_EXTRA]"
+    },
+    {
+      "capability": "voice_video_stream",
+      "canonical": false,
+      "runtime": "PARTIAL",
+      "level": "PARTIAL",
+      "gap": "TTS available (add_voice/generate_speech); ASR/video/live-stream unavailable; ffmpeg ABSENT",
+      "fallback": "request transcript from user",
+      "tag": "[RUNTIME_EXTRA]"
+    },
+    {
+      "capability": "cloud_workspace",
+      "canonical": false,
+      "runtime": "PARTIAL",
+      "level": "PARTIAL",
+      "gap": "persisted sandbox FS + start_process preview only; no real cloud/VDS/managed DB",
+      "fallback": "file-based state, JSON manifests, logs/",
+      "tag": "[RUNTIME_EXTRA]"
+    },
+    {
+      "capability": "internal_adapters.consensus",
+      "canonical": true,
+      "runtime": "DEGRADED",
+      "level": "DEGRADED",
+      "gap": "single-model runtime => consensus_model_1/2 unavailable",
+      "fallback": "self-consistency + internal logic check + independent auditor; must be declared in FULL_SECURE outputs"
+    }
+  ]
+}

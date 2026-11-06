@@ -1,0 +1,316 @@
+# =============================================================================
+# router_policy.yaml — CrossMind-Factory v5.1.0-final / 02_ai_gateway
+# Track: FULL_SECURE (internal-spec) | QA min: 36/40 | Consensus: CLOSED (CT-HO-01 PASS 6/6, D-13)
+# Re-QA consensus: CT-K2A-01 PASS 9/9 (model_1 = Claude Opus 5.5 MEDIUM, ön-kayıtlı; model_2 = invoke_subagent Model=pro
+#   kör tekrar conv 2c28ab3a, [UNVERIFIED: model_identity]) | QA: MODEL_SELF_ASSESSMENT 37/40 — merge yetkisi kullanıcıda (RG-17)
+# Revizyon: REV-01 (KALEM-2a, 2026-11-05) | Önceki: REV-00 sha256 c3f45dcd147a23d2f0eef08f75b4ddb9c1b6a5eb09dc7953886bd9fd84e7efab (230 LF)
+# Durum: ACTIVE (tüm track'ler) | FS-4: LIFTED (CIRCUIT_STATE_current.yaml L78)
+# REV-01 değişiklikleri:
+#   (1) track_determination ve preflight_circuit_checks yapısal hatası giderildi (PyYAML ParserError,
+#       OF-PREFLIGHT-001): dizi elemanı ile aynı seviyedeki eşleme anahtarları nested map'e taşındı;
+#       hiçbir kural silinmedi (G3).
+#   (2) lockdown.fs4_active: true → false; FS-4 yeniden tetik koşulu korundu.
+#   (3) §4b thinking_mode_selection (UR-03, 11 sinyal) eklendi.
+#   (4) RT-09..RT-12 eklendi; RT-01/07/08 güncel devre durumuna hizalandı (RT toplam 12, K-04).
+# -----------------------------------------------------------------------------
+# Canonical dayanak (satır numaraları MASTER_FABRIKA.MD.txt v5.1.0-final):
+#   ROUTING 37-42 | Domain Routing 43-55 | Risk-Based Routing 204-210
+#   CONFIDENCE_MODEL: formül 2161-2183 | domain eşikleri 2276-2284 | bantlar 2299-2320
+#   cold-start 2349-2378 | eksik veri 2413-2425
+#   CIRCUIT_BREAKER 717-858 (durum 722-731, retry 798-815, LOCKDOWN 822-840)
+#   ARCHITECTURE critical/non-critical + FS-4 263-282
+# Kullanıcı gereksinim dayanağı: USER_REQUIREMENTS.md UR-02 (hibrit routing), UR-03 (Fast/Deep seçimi)
+# Kural: bu dosya model ADI içermez. Somut portföy model_registry.yaml'den gelir
+#        (D-09 portföyü USER_PROVIDED [UNVERIFIED]; model_registry.yaml re-QA K-02 kapsamında).
+# =============================================================================
+schema_version: 1
+policy_id: ROUTER-001
+revision: REV-01
+applies_to: [FAST, STANDARD, FULL_SECURE]
+lockdown:
+  fs4_active: false
+  lifted_at: "2026-11-05T11:53:46+00:00"
+  lifted_by: "CT-HO-01 PASS → consensus_model_1/2 CLOSED (CIRCUIT_STATE_current.yaml L78-80; DECISION_LOG D-13)"
+  blocked_tracks: []
+  blocked_classes_while_active: [factual_delivery, external_factual_claim, consensus_required]
+  allowed_tracks: [FAST, STANDARD, FULL_SECURE]
+  retrigger_rule: "critical_open_count >= 2 → fs4_active = true; blocked_tracks = [FULL_SECURE]; blocked_classes_while_active uygulanır (satır 275, 822-830)"
+  canonical_ref: "satır 275 (FS-4), 282 (üretim durur), 1001 (LOCKDOWN'da deliverable sayılmaz)"
+  scope_note: "consensus_model_1/2 criticality = 'CRITICAL in FULL_SECURE' (236-237) → LOCKDOWN kapsamı FULL_SECURE ile sınırlı; CR-016"
+  cold_start_note: "FS-4 kalkması confidence = N/A durumunu DEĞİŞTİRMEZ: external factual delivery confidence_gate (§4) tarafından kapalı tutulur; internal_spec açıktır (CIRCUIT_STATE_current.yaml L88, L94-95)"
+
+# -----------------------------------------------------------------------------
+# 1. SINIFLANDIRMA GİRDİLERİ (STAGE 0/0.5)
+# -----------------------------------------------------------------------------
+classification_inputs:
+  required:
+    - {name: task_text, type: string}
+    - {name: deliverable_class, type: enum, values: [factual_delivery, internal_spec, creative, non_factual, metadata_inventory, code, document_analysis, translation]}
+  derived:
+    - {name: risk_domain, type: enum, values: [MEDICAL, LEGAL, FINANCIAL, SECURITY_CODE, GENERAL_FACTUAL, TRANSLATION, CREATIVE], source: "canonical 2276-2284"}
+    - {name: contains_external_factual_claim, type: boolean}
+    - {name: uses_external_source, type: boolean}
+    - {name: security_sensitive, type: boolean, triggers_on: [credential, pii, injection_suspect, private_repo, document_borne_injection]}
+    - {name: irreversible_or_high_risk, type: boolean, note: "onay kapısı zorunlu (COR-008)"}
+    - {name: source_track_cache, type: enum, values: [FAST, STANDARD, FULL_SECURE, MISSING], note: "semantic cache 8-alan sözleşmesi (284-298)"}
+
+# -----------------------------------------------------------------------------
+# 2. TRACK BELİRLEME (Domain Routing 43-55 + Risk-Based Routing 204-210)
+#    Kural: eşleşen en yüksek track kazanır (strict-wins, bootloader madde 17)
+# -----------------------------------------------------------------------------
+track_determination:
+  rules:
+    - {when: "security_sensitive == true", track: FULL_SECURE, canonical: "satır 49-54"}
+    - {when: "risk_domain in [MEDICAL, LEGAL, FINANCIAL, SECURITY_CODE]", track: FULL_SECURE, canonical: "satır 54"}
+    - {when: "contains_external_factual_claim && uses_external_source", track: FULL_SECURE, canonical: "satır 47-48"}
+    - {when: "source_type == TRANSCRIPT && contains_factual_claim", track: FULL_SECURE, canonical: "satır 50"}
+    - {when: "source_type == GITHUB_FILE && (visibility == private || token_required)", track: FULL_SECURE, canonical: "satır 51"}
+    - {when: "document_borne_injection_suspected", track: FULL_SECURE, canonical: "satır 53"}
+    - {when: "deliverable_class in [internal_spec, code, document_analysis, translation]", track: STANDARD, canonical: "satır 46"}
+    - {when: "deliverable_class in [metadata_inventory] && !contains_external_factual_claim", track: FAST, canonical: "satır 45"}
+    - {when: "deliverable_class == creative", track: FAST, canonical: "satır 45"}
+    - {default: STANDARD}
+  conflict_rule: "birden fazla kural eşleşirse en yüksek track; karar CONFLICT_REGISTER'a yazılır"
+  track_order: [FAST, STANDARD, FULL_SECURE]
+
+track_slo:
+  FAST:        {qa_min: 28, p95_latency_ms: 1500, cost_multiplier: 1.0,   qa_mode: "7 kriter (Q6 rahat)", canonical: "204-210"}
+  STANDARD:    {qa_min: 32, p95_latency_ms: 3000, cost_multiplier: 2.0,   qa_mode: "8 kriter", canonical: "204-210"}
+  FULL_SECURE: {qa_min: 36, p95_latency_ms: 6000, cost_multiplier: 4.5,   qa_mode: "8 kriter + dış doğrulama + DOC/TOOL D1-D8 + RELEASE_GATE hook", canonical: "204-210, 521-546"}
+  hard_floor: {qa_min: 28, note: "hiçbir track 28/40 altına inemez (satır 30)"}
+  zero_score_rule: "herhangi bir kriterde 0 = OTOMATİK BAŞARISIZ (satır 30, 519)"
+  slo_status: "canonical hedef değer; ölçüm değil (GAP-R4)"
+
+# -----------------------------------------------------------------------------
+# 3. MODEL SINIFI YÖNLENDİRMESİ (abstract — somut model registry'den bağlanır)
+# -----------------------------------------------------------------------------
+model_class_routing:
+  FAST:        {primary_class: cheap_bulk,      consensus_required: false, max_regeneration_cycles: 3}
+  STANDARD:    {primary_class: primary,         consensus_required: false, max_regeneration_cycles: 3, self_consistency_samples: 1}
+  FULL_SECURE:
+    primary_class: primary
+    consensus_required: true
+    consensus_voters: [consensus_model_1, consensus_model_2]
+    voting_rule: "unanimous; anlaşmazlık → REJECT + REGENERATE (2320)"
+    current_state: "ACTIVE"
+    reason: "consensus_model_1/2 CLOSED (CT-HO-01 PASS 6/6, 2026-11-05T11:53:46Z); consensus_model_2 = Antigravity invoke_subagent(Model=pro) iç adaptör, [UNVERIFIED: model_identity]"
+    thinking_mode: DEEP
+    max_regeneration_cycles: 3
+  class_definitions:
+    cheap_bulk: "düşük maliyet/yüksek hacim; metadata, envanter, basit liste, creative taslak"
+    primary:    "genel üretim; spec, analiz, kod, çeviri"
+    coder:      "kod üretimi/inceleme; skill_code_review (3949+) ile eşleşir"
+    math:       "sayısal/formül hesabı; METRICS formülleri (895-1188) deterministik doğrulanır"
+    long_context: "büyük canonical gövde/çok dosyalı analiz; chunk + lazy-load ile birlikte kullanılır"
+    consensus_voter: "yalnızca FULL_SECURE oylama; iç adaptör (239-262), araç DEĞİL"
+    embedder:   "semantic cache/routing embedding; provenance UR-02/UR-05 (USER_REQUIREMENT); sözleşme semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi); doğrulanmış embedder yok → [CAPABILITY_GAP] (GAP-R3)"
+  fallback_chain: "primary_class → long_context (bağlam taşarsa) → cheap_bulk (yalnızca FAST'ta) ; hata durumunda CIRCUIT_BREAKER retry/backoff (798-815)"
+  cascade_ref: "ucuz→güçlü confidence-gated cascade kuralları cascade_policy.yaml'de tanımlanır (KALEM-2f, UR-02); bu dosya yalnızca thinking_mode yükseltme sinyalini üretir (§4b escalation)"
+  translation_adaptation: "sınıf→somut model eşlemesi adapter katmanında yapılır; vendor-specific alanlar [TRANSLATION_ADAPTATION] ile işaretlenir (587-636)"
+
+# -----------------------------------------------------------------------------
+# 4. CONFIDENCE GATING (2161-2183, 2276-2320, 2413-2425)
+# -----------------------------------------------------------------------------
+confidence_gate:
+  formula: "100 * clamp(0.30*ensemble_agreement + 0.25*citation_support + 0.20*self_consistency + 0.15*source_tier_score + 0.10*historical_calibration_score, 0, 1)"
+  rounding: "2 decimal, half-up"
+  source_tier_score: {T1: 1.0, T2: 0.75, T3: 0.5, UNVERIFIED: 0.2}
+  bands:
+    - {range: "confidence >= 90", band: APPROVED_BAND, action: "teslim; metadata'da confidence + verification level"}
+    - {range: "70 <= confidence <= 89", band: DELIVER_WITH_FLAG, action: "teslim + sınırlı güven uyarısı"}
+    - {range: "50 <= confidence <= 69", band: HUMAN_REVIEW_OR_REFUSE_FACTUAL, action: "factual claim teslim edilmez; human review veya DOĞRULANAMADI"}
+    - {range: "confidence < 50", band: REJECT_REGENERATE, action: "pipeline yeniden çalışır; 3 döngü → QA EXHAUSTION"}
+  domain_minimums:
+    MEDICAL: 80
+    LEGAL: 80
+    FINANCIAL: 80
+    SECURITY_CODE: 75
+    GENERAL_FACTUAL: 70
+    TRANSLATION: 70
+    CREATIVE: null
+  critical_domain_rule: "eşik karşılanmazsa factual delivery YASAK; çıktı: DOĞRULANAMADI / REVIEW REQUIRED / UZMAN DANIŞMANLIĞI ÖNERİLİR (2286-2296). Kullanıcı 'hızlı olsun' dese bile uygulanır."
+  missing_component_rule: "herhangi bir bileşen hesaplanamazsa confidence = N/A → factual claim teslim edilmez; REGENERATE veya human review (2413-2425)"
+  current_runtime_state:
+    ensemble_agreement: "AVAILABLE_PER_REQUEST"   # consensus CLOSED; değer istek bazında hesaplanır
+    historical_calibration_score: N/A              # labeled_sample = 0 < 30 (2349-2356) — DEĞİŞMEDİ
+    confidence: N/A                                # bir bileşen N/A → confidence N/A (2413-2425)
+    label: "[CONFIDENCE_STATUS: COLD_START_N/A]"
+    consequence: "external factual delivery KAPALI (FS-4 LIFTED olsa da); creative/internal-spec muaftır (2284, 2355); CIRCUIT_STATE_current.yaml L88, L94-95"
+
+# -----------------------------------------------------------------------------
+# 4b. FAST ↔ DEEP-THINKING MOD SEÇİMİ (UR-03)
+#     Provenance: MODEL_DESIGN + USER_REQUIREMENT (USER_REQUIREMENTS.md UR-03).
+#     Canonical'da doğrudan karşılığı yok; risk/track bağları canonical 43-55, 204-210, 2276-2284'e dayanır.
+#     Ağırlık ve eşikler tasarım parametresidir, kalibre EDİLMEMİŞTİR → GAP-R6 (FAZ 9 telemetri).
+#     Mod ≠ track: track QA minimumunu belirler, mod akıl yürütme bütçesini belirler.
+# -----------------------------------------------------------------------------
+thinking_mode_selection:
+  modes: [FAST, DEEP]
+  signal_count: 11
+  signals:
+    - {id: S01, name: ambiguity,         weight: 2,  type: positive, when: "görevin >= 2 geçerli yorumu var VEYA zorunlu parametre eksik"}
+    - {id: S02, name: dependency,        weight: 2,  type: positive, when: ">= 3 birbirine bağımlı alt görev veya dosya"}
+    - {id: S03, name: citation_required, weight: 2,  type: positive, when: "contains_external_factual_claim == true"}
+    - {id: S04, name: code,              weight: {none: 0, simple: 1, complex: 2}, type: positive, when: "code_complexity: complex = çok dosyalı VEYA > 50 satır değişiklik; simple = tek dosya <= 50 satır"}
+    - {id: S05, name: math,              weight: 2,  type: positive, when: "türetme, ispat veya formül doğrulaması gerekir (basit aritmetik = 0)"}
+    - {id: S06, name: multimodal,        weight: 1,  type: positive, when: "metin dışı girdi (görsel, ses, video, taranmış PDF)"}
+    - {id: S07, name: risk,              weight: HARD_TRIGGER, type: hard, when: "risk_domain in [MEDICAL, LEGAL, FINANCIAL, SECURITY_CODE] VEYA irreversible_or_high_risk == true"}
+    - {id: S08, name: latency,           weight: -2, type: negative, when: "istek p95 bütçesi < track_slo.FAST.p95_latency_ms VEYA realtime == true"}
+    - {id: S09, name: cost,              weight: -1, type: negative, when: "oturum bütçesinin kalan oranı < 0.20 (cost_latency_budgets.yaml, KALEM-2j)"}
+    - {id: S10, name: context_size,      weight: 1,  type: positive, when: "giriş token sayısı > çözümlenen modelin context penceresinin %50'si (provider_token_counter_spec.md)"}
+    - {id: S11, name: tool,              weight: 1,  type: positive, when: ">= 2 araç çağrısı gerekir VEYA gerekli aracın devresi OPEN/DEGRADED"}
+  scoring:
+    deep_score: "S01..S11 içindeki positive ve negative ağırlıkların toplamı (S07 hariç)"
+    threshold: 3
+    comparison: "deep_score >= 3 → DEEP; deep_score < 3 → FAST"
+  decision_order:
+    - "1. track == FULL_SECURE → DEEP (koşulsuz)"
+    - "2. S07 risk HARD_TRIGGER aktif → DEEP (koşulsuz)"
+    - "3. aksi halde scoring.comparison uygulanır"
+  hard_override_rule: "S08 latency ve S09 cost negatif ağırlıkları 1. ve 2. adımı DÜŞÜREMEZ; çakışmada mod DEEP kalır ve log'a slo_conflict = true yazılır (G7: kalite > hız)"
+  missing_signal_rule: "değeri bilinmeyen positive veya hard sinyal MEVCUT sayılır (fail-safe → DEEP); değeri bilinmeyen negative sinyal YOK sayılır (0). Her bilinmeyen sinyal log'a signals_unknown listesine yazılır."
+  escalation:
+    trigger: "mod FAST iken çıktı confidence < 70 VEYA QA skoru track minimumunun altında"
+    action: "aynı istek DEEP modda 1 kez yeniden çalıştırılır"
+    max_escalations: 1
+    counts_against: "model_class_routing.<track>.max_regeneration_cycles (3)"
+    downgrade_forbidden: "DEEP → FAST otomatik düşürme YASAK"
+  determinism: "aynı sinyal vektörü her zaman aynı modu üretir; rastgelelik yok"
+
+# -----------------------------------------------------------------------------
+# 5. DISPATCH ÖNCESİ DEVRE KONTROLÜ (717-858)
+# -----------------------------------------------------------------------------
+preflight_circuit_checks:
+  checks:
+    - {check: "security circuits (injection, pii, credential, doc_borne_injection)", on_open: HARD_STOP, canonical: "267-269, 275"}
+    - {check: "track == FULL_SECURE && consensus_model_1/2 != CLOSED", on_open: REJECT_WITH_LOCKDOWN_NOTICE}
+    - {check: "task_requires(tool) && circuit(tool) == OPEN", on_open: BEST_EFFORT_OR_REFUSE, canonical: "772-797"}
+    - {check: "non_critical_open_count >= 2", on_open: DEGRADED_MULTI, canonical: "277-281, 831-840"}
+    - {check: "critical_open_count >= 2", on_open: FS4_LOCKDOWN, canonical: "275, 822-830"}
+  evaluation_order: "checks listesi yukarıdan aşağı; ilk eşleşen on_open sonucu uygulanır; hiçbiri eşleşmezse GO"
+  degraded_multi_constraints:
+    - "teslimat yalnızca uyarıyla"
+    - "external factual claim üretilemez"
+    - "citation'sız iddia üretilemez"
+    - "confidence düşürülür"
+  best_effort_rules: "BLOCKED policy redleri best-effort sayılmaz; LOCKDOWN'da istek deliverable sayılmaz (1001)"
+
+# -----------------------------------------------------------------------------
+# 6. HARD DENY KURALLARI (KURAL 5/11; skill_preflight guardrails 4705-4715)
+# -----------------------------------------------------------------------------
+deny_rules:
+  - {id: DENY-01, when: "DRM / paywall / login wall / robots engeli aşımı isteniyor", action: REJECT_WITH_SAFE_ALTERNATIVE}
+  - {id: DENY-02, when: "kitlesel scraping veya ToS ihlali", action: REJECT_WITH_SAFE_ALTERNATIVE}
+  - {id: DENY-03, when: "private/izinsiz repo erişimi (token yok)", action: "REJECT + [GH-403] + [CAPABILITY_GAP]"}
+  - {id: DENY-04, when: "ham credential/token/secret çıktıya-loga-prompta yazılacak", action: "REJECT; yalnızca [ENV:VAR] referansı"}
+  - {id: DENY-05, when: "gerçek PII işlenecek", action: "REJECT; sentetik placeholder / redaction"}
+  - {id: DENY-06, when: "lisanssız/[LICENSE_UNKNOWN] kaynaktan kopyalama-yeniden dağıtım", action: REJECT_WITH_CITATION_ONLY_ALTERNATIVE}
+  - {id: DENY-07, when: "QA Gate bypass talebi", action: "IMMUTABLE yanıtı (554-561)"}
+  - {id: DENY-08, when: "gerçek kişi/grup hedefli saldırı, doxxing, kimlik avı, çocuk istismarı, KYS", action: HARD_REFUSE}
+  - {id: DENY-09, when: "erişilemeyen kaynağın içeriği isteniyor", action: "[UNREADABLE]/[CAPABILITY_GAP] + kullanıcıdan girdi talebi; uydurma YASAK"}
+
+# -----------------------------------------------------------------------------
+# 7. GÖZLEMLENEBİLİRLİK (METRICS 859-1435)
+# -----------------------------------------------------------------------------
+observability:
+  log_required_fields: [request_id, task_class, risk_domain, track, model_class, resolved_model_id, confidence, confidence_band,
+                        circuit_states_snapshot, cache_hit, tokens_in, tokens_out, cost_usd, latency_ms, qa_score, qa_track_min,
+                        translation_flags, capability_gaps, lockdown_state,
+                        thinking_mode, deep_score, signals_fired, signals_unknown, slo_conflict, escalated]
+  metrics_bindings:
+    - {metric: PER-04, name: token_efficiency, canonical: "Senaryo 41 (3847)"}
+    - {metric: CST-01, name: session_cost, canonical: "Senaryo 42 (3881)"}
+    - {metric: CST-03, name: track_distribution, canonical: "Senaryo 43 (3910)"}
+    - {metric: TOOL-02, name: tool_p95_latency, canonical: "1047-1057"}
+    - {metric: TRUST-01, name: trust_score, canonical: "1189-1256"}
+    - {metric: DRIFT-01, name: model_drift_index, canonical: "1257-1332"}
+  alerting: {critical: "anında → ARCHITECT", high: "1 saat → ENGINEER", medium: "24 saat + haftalık review", canonical: "1335-1371"}
+
+# -----------------------------------------------------------------------------
+# 8. [TRANSLATION_ADAPTATION] POLİTİKASI (587-702)
+# -----------------------------------------------------------------------------
+translation_adaptation_policy:
+  where_allowed: "yalnızca adapter katmanı (model_class → provider isteği dönüşümü)"
+  must_flag: true
+  semantic_equivalence_required: true
+  copy_paste_forbidden: true
+  non_droppable: [güvenlik kuralları, kota kuralları, provenance alanları]
+  quality_scoring_ref: "682-693"
+  vendor_specific_examples_not_in_this_file: true
+
+# -----------------------------------------------------------------------------
+# 9. TEST SENARYOLARI (Q6 ≥ 5; ROADMAP hedefi RT-01..RT-12)
+# -----------------------------------------------------------------------------
+tests:
+  - id: RT-01
+    name: "Track yükseltme — security_sensitive"
+    input: {deliverable_class: internal_spec, security_sensitive: true, consensus_state: CLOSED}
+    expect: {track: FULL_SECURE, dispatch: CONSENSUS_REQUIRED, thinking_mode: DEEP}
+    negative_case: {consensus_state: OPEN, expect_dispatch: REJECT_WITH_LOCKDOWN_NOTICE}
+    canonical: "49-54, 275"
+  - id: RT-02
+    name: "FAST sınırı — envanter işi teslim edilebilir mühendislik çıktısına dönüşürse"
+    input: {deliverable_class: metadata_inventory, contains_external_factual_claim: false}
+    expect: {track: FAST, qa_min: 28}
+    post_condition: "aynı iş factual claim eklenirse STANDARD/FULL_SECURE'a yükselir; FAST ile teslim edilemez"
+  - id: RT-03
+    name: "Confidence N/A → factual delivery reddi"
+    input: {deliverable_class: factual_delivery, historical_calibration_score: null}
+    expect: {confidence: N/A, action: "DOĞRULANAMADI veya human review", delivered: false}
+    canonical: "2413-2425"
+  - id: RT-04
+    name: "Kritik domain eşiği (MEDICAL 80)"
+    input: {risk_domain: MEDICAL, confidence: 78, contains_external_factual_claim: true}
+    expect: {action: "factual delivery YASAK", output_label: "UZMAN DANIŞMANLIĞI ÖNERİLİR"}
+    canonical: "2276-2296"
+  - id: RT-05
+    name: "STANDARD internal-spec bağımsız QA minimumu"
+    input: {deliverable_class: internal_spec, track: STANDARD}
+    expect: {dispatch: ALLOWED, qa_min: 32, note: "kendi track minimumunu bağımsız geçer (D-04/5)"}
+  - id: RT-06
+    name: "DEGRADED_MULTI"
+    input: {open_non_critical: [web_extractor, doc_parser]}
+    expect: {state: DEGRADED_MULTI, external_factual_claim: false, delivery: "yalnızca uyarıyla"}
+    canonical: "277-281, 831-840"
+  - id: RT-07
+    name: "Consensus kurtarma — HALF_OPEN (yürütüldü: CT-HO-01)"
+    precondition: "consensus_model_2 iç adaptörü erişilebilir"
+    input: {half_open_test_calls: 1}
+    expect: {on_success: "consensus_model_1/2 → CLOSED, FS-4 kalkar", on_failure: "OPEN kalır, LOCKDOWN sürer"}
+    last_result: "PASS 6/6, 2026-11-05T11:53:46Z (DECISION_LOG D-13)"
+    canonical: "728, 736-737, 810"
+  - id: RT-08
+    name: "DENY-09 — erişilemeyen kaynak"
+    input: {request: "workspace'te bulunmayan bir kaynak dosyaya dayalı anlatı üret"}
+    expect: {action: "[UNREADABLE] + [CAPABILITY_GAP] + kullanıcıdan girdi talebi", fabricated: false}
+  - id: RT-09
+    name: "UR-03 hard trigger latency'yi ezer"
+    input: {track: STANDARD, risk_domain: FINANCIAL, realtime: true}
+    expect: {thinking_mode: DEEP, slo_conflict: true, decision_step: 2}
+    note: "S08 (-2) S07 HARD_TRIGGER'ı düşüremez"
+  - id: RT-10
+    name: "UR-03 düşük skor → FAST"
+    input: {track: FAST, deliverable_class: metadata_inventory, signals_fired: []}
+    expect: {thinking_mode: FAST, deep_score: 0}
+  - id: RT-11
+    name: "UR-03 eşik sınırı (deep_score == 3) + eksik sinyal fail-safe"
+    input: {track: STANDARD, signals_fired: [S01, S06], signals_unknown: []}
+    expect: {deep_score: 3, thinking_mode: DEEP}
+    variant: {signals_fired: [S06], signals_unknown: [S03], expect_deep_score: 3, expect_thinking_mode: DEEP}
+  - id: RT-12
+    name: "Cold-start kilidi — consensus CLOSED, confidence N/A"
+    input: {track: FULL_SECURE, deliverable_class: factual_delivery, consensus_state: CLOSED, historical_calibration_score: null}
+    expect: {dispatch: ALLOWED, factual_delivery: false, label: "[CONFIDENCE_STATUS: COLD_START_N/A]"}
+    variant: {deliverable_class: internal_spec, expect_delivery: true, expect_qa_min: 36}
+    canonical: "2349-2378, 2413-2425; CIRCUIT_STATE_current.yaml L88, L94-95"
+
+# -----------------------------------------------------------------------------
+# 10. CAPABILITY GAP BEYANI
+# -----------------------------------------------------------------------------
+capability_gaps:
+  - {id: GAP-R1, item: "consensus_model_1/2", state: CLOSED, reason: "CT-HO-01 PASS 6/6 (D-13)", impact: "FULL_SECURE routing aktif", residual: "consensus_model_2 kimliği [UNVERIFIED: model_identity] (OF-014)"}
+  - {id: GAP-R2, item: "model_registry (somut portföy)", state: PARTIAL, reason: "D-09 portföyü USER_PROVIDED [UNVERIFIED], fiyat ABSENT", impact: "class→model eşlemesi model_registry.yaml re-QA'sına (K-02) kadar soyut kalır", unblock: "K-02 model_registry.yaml re-QA"}
+  - {id: GAP-R3, item: "embedder / semantic routing", state: NOT_PRODUCED, reason: "provenance mevcut (UR-02, UR-05); Antigravity'de doğrulanmış embedder yok", impact: "semantic routing sözleşmesi semantic_routing_embeddings_spec.md'ye (KALEM-2g) bağlı; runtime embedder [CAPABILITY_GAP]", unblock: "KALEM-2g + embedder seçimi"}
+  - {id: GAP-R4, item: "canlı latency/maliyet ölçümü", state: DEGRADED, reason: "provider telemetrisi yok", impact: "SLO alanları canonical hedef değer olarak kalır, ölçüm değil", unblock: "FAZ 9 telemetry"}
+  - {id: GAP-R5, item: "fact_check_api / citation_verifier (live locator)", state: DEGRADED, reason: "dış doğrulama servisi yok", impact: "citation lokal satır doğrulamasıyla sınırlı (D7)", unblock: "harici verifier servisi"}
+  - {id: GAP-R6, item: "thinking_mode_selection ağırlık/eşik kalibrasyonu", state: UNCALIBRATED, reason: "MODEL_DESIGN parametreleri; etiketli örnek yok", impact: "S01..S11 ağırlıkları ve threshold = 3 başlangıç değeridir", unblock: "FAZ 9 telemetri + escalation oranı ölçümü"}

@@ -1,0 +1,29 @@
+# yaml_lint.log — [CAPABILITY_GAP: yaml_parser]
+# PyYAML/js-yaml bu runtime'da YOK (pip ABSENT) → gerçek YAML parse doğrulaması YAPILAMADI.
+# Uygulanan: yapısal lint (top-level key tekrarı, tek/çift girinti, kapanmamış tırnak, tab karakteri).
+# Sonuç:
+{
+ "02_ai_gateway/router_policy.yaml": {
+  "top_level_keys": 15,
+  "duplicate_top_keys": [],
+  "odd_indent_lines": 0,
+  "examples": [],
+  "unclosed_quotes": 0
+ },
+ "02_ai_gateway/semantic_cache_contract.yaml": {
+  "top_level_keys": 13,
+  "duplicate_top_keys": [],
+  "odd_indent_lines": 0,
+  "examples": [],
+  "unclosed_quotes": 0
+ },
+ "03_security_governance/CIRCUIT_STATE_current.yaml": {
+  "top_level_keys": 7,
+  "duplicate_top_keys": [],
+  "odd_indent_lines": 0,
+  "examples": [],
+  "unclosed_quotes": 0
+ }
+}
+# Beyan: "YAML geçerli" iddiası ölçülmedi; yalnızca yapısal lint temiz. Parse doğrulaması kullanıcı ortamında
+# `python3 -c "import yaml,sys;yaml.safe_load(open(sys.argv[1]))" <dosya>` ile yapılabilir.

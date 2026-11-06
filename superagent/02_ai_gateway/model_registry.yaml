@@ -1,0 +1,250 @@
+# =============================================================================
+# model_registry.yaml — CrossMind-Factory v5.1.0-final / 02_ai_gateway
+# Track: STANDARD (internal-spec) | QA min: 32/40 | Consensus: [DEGRADED]
+# Revizyon: REV-00 (2026-11-04)
+# -----------------------------------------------------------------------------
+# population_status: NOT_POPULATED
+#   SEBEP: somut model portföyü/fiyat/limit verisi YOK (OPEN-05, GAP-T3, OF-012).
+#   KURAL: model adı, fiyat, context window, rate limit UYDURULMAZ.
+#   Bu dosya şu an: şema + taksonomi + doğrulama kuralları + risk modeli +
+#   bağlama algoritması + test senaryoları. Nüfus, INTAKE_TEMPLATE.md §1 verisi
+#   gelince REV-01 ile doldurulur (her alan provenance'lı).
+# Canonical dayanak: Tool Registry 212-221 (araç katmanıyla karıştırılmaz),
+#   Internal Adapters 239-262, TRANSLATION_RULES 587-702 (USF 637-681),
+#   METRICS 1414-1421 (model karşılaştırma), DRIFT-01 1257-1332,
+#   G9 TOOL PROVENANCE 382-388, G10 389-395.
+# =============================================================================
+schema_version: 1
+registry_id: MODEL-REG-001
+population_status: NOT_POPULATED
+population_unblock:
+  required_input: "02_ai_gateway/INTAKE_TEMPLATE.md §1 (her model için 14 alan)"
+  who: USER
+  on_receive: "REV-01 → doğrulama (§5) → verified/unverified etiketleme → router_policy model_class eşlemesi aktif olur"
+  hard_rule: "veri gelmeden entry üretilmez; boş entry = stub → yasak (GİRDİ 5)"
+
+# -----------------------------------------------------------------------------
+# 1. TAKSONOMİ (kullanıcı FAZ 1 gereksinimi: açık ağırlıklı, frontier, coder,
+#    math, multimodal, local, cloud)
+#    Kural: boyutlar BAĞIMSIZDIR; bir model birden çok değere sahip olabilir.
+# -----------------------------------------------------------------------------
+taxonomy:
+  weight_availability:              # "açık ağırlıklı" ekseni
+    values: [OPEN_WEIGHT, SOURCE_AVAILABLE, PROPRIETARY_API, UNKNOWN]
+    definition:
+      OPEN_WEIGHT: "ağırlıkları açık lisansla indirilebilir"
+      SOURCE_AVAILABLE: "kod/lisans kısıtlı erişim; ağırlık paylaşımı koşullu"
+      PROPRIETARY_API: "yalnızca API üzerinden"
+      UNKNOWN: "beyan yok → [UNVERIFIED], license_status=UNKNOWN gibi işlem görür"
+    evidence_required: "lisans adı + kaynak URL + erişim tarihi; yoksa UNKNOWN"
+  capability_tier:                  # "frontier / coder / math / multimodal" ekseni
+    values: [FRONTIER, CODER, MATH, MULTIMODAL, GENERAL, SMALL_FAST, EMBEDDER, RERANKER]
+    multi_select: true
+    note: "beyan edilen yetenek = [UNVERIFIED] unless benchmark kanıtı var; benchmark iddiası citation'sız yazılamaz"
+  deployment_class:                 # "local / cloud" ekseni
+    values: [LOCAL_SELF_HOSTED, CLOUD_MANAGED, HYBRID, UNKNOWN]
+    constraints:
+      LOCAL_SELF_HOSTED: "verinin çıkmaması gereken görevlerde tercih edilir (local private data ilkesi, FAZ 2)"
+      CLOUD_MANAGED: "egress allowlist + veri ikameti kaydı zorunlu"
+  service_class:                    # gateway üzerinden erişim biçimi
+    values: [DIRECT_API, AGGREGATOR_GATEWAY, INFERENCE_SERVER, EDGE_RUNTIME]
+  role_binding:                     # router_policy.yaml model_class ↔ registry
+    cheap_bulk:      {prefer: [SMALL_FAST], weight_availability: any, cost_priority: HIGH}
+    primary:         {prefer: [GENERAL, FRONTIER], weight_availability: any, cost_priority: MEDIUM}
+    coder:           {prefer: [CODER, FRONTIER], weight_availability: any}
+    math:            {prefer: [MATH, FRONTIER], weight_availability: any}
+    long_context:    {prefer: [FRONTIER, GENERAL], constraint: "context_window >= slice_budget * 1.5"}
+    consensus_voter: {prefer: [FRONTIER, GENERAL], constraint: "primary'den BAĞIMSIZ provider/model ailesi (CR-021: 3-yollu karşılaştırma)"}
+    embedder:        {prefer: [EMBEDDER], note: "semantic cache/routing; şu an NOT_AVAILABLE (GAP-C1)"}
+
+# -----------------------------------------------------------------------------
+# 2. ENTRY ŞEMASI (her model kaydı bu alanları taşımak zorunda)
+# -----------------------------------------------------------------------------
+entry_schema:
+  identity:
+    - {field: entry_id, type: string, required: true, pattern: "MR-[A-Z0-9]{3}-[0-9]{3}"}
+    - {field: model_id, type: string, required: true, note: "provider'daki birebir ad"}
+    - {field: provider, type: string, required: true}
+    - {field: model_family, type: string, required: false}
+    - {field: registry_added_at, type: string, required: true, format: ISO-8601}
+    - {field: added_by, type: enum, values: [USER, ENGINEER, AUTO_PROBE], required: true}
+  classification:
+    - {field: weight_availability, type: enum, required: true, taxonomy: "§1"}
+    - {field: capability_tier, type: array, required: true, taxonomy: "§1"}
+    - {field: deployment_class, type: enum, required: true}
+    - {field: service_class, type: enum, required: true}
+    - {field: role_eligible, type: array, required: true, note: "router model_class adaylığı"}
+  limits_and_costs:
+    - {field: context_window, type: integer_or_unknown, required: true}
+    - {field: max_output_tokens, type: integer_or_unknown, required: true}
+    - {field: input_price_per_1m_usd, type: number_or_unknown, required: true}
+    - {field: output_price_per_1m_usd, type: number_or_unknown, required: true}
+    - {field: cached_input_price_per_1m_usd, type: number_or_unknown, required: false}
+    - {field: rate_limit_rpm, type: integer_or_unknown, required: true}
+    - {field: rate_limit_tpm, type: integer_or_unknown, required: true}
+    - {field: latency_p50_ms, type: integer_or_unknown, required: false, note: "ölçülmediyse unknown; hedef değerle karıştırılmaz"}
+  features:
+    - {field: supports_tool_use, type: bool_or_unknown, required: true}
+    - {field: supports_structured_output, type: bool_or_unknown, required: true}
+    - {field: supports_streaming, type: bool_or_unknown, required: true}
+    - {field: supports_prompt_caching, type: bool_or_unknown, required: true}
+    - {field: supports_kv_cache_reuse, type: bool_or_unknown, required: true}
+    - {field: modalities_in, type: array, required: true, values: [text, image, audio, video, file]}
+    - {field: modalities_out, type: array, required: true, values: [text, image, audio, code]}
+  access:
+    - {field: base_url, type: string, required: false}
+    - {field: auth_env_var, type: string, required: true, note: "YALNIZCA env değişken ADI; değer asla yazılmaz (G5, 354-362)"}
+    - {field: region_data_residency, type: string_or_unknown, required: true}
+  risk:
+    - {field: license_name, type: string_or_unknown, required: true}
+    - {field: license_class, type: enum, required: true, values: [PERMISSIVE, WEAK_COPYLEFT, STRONG_COPYLEFT, CUSTOM_RESEARCH_ONLY, CUSTOM_COMMERCIAL, LICENSE_UNKNOWN]}
+    - {field: license_redistribution_allowed, type: bool_or_unknown, required: true}
+    - {field: license_output_ownership_note, type: string, required: false}
+    - {field: provenance, type: object, required: true, fields: [source_url, source_type, retrieved_at, sha256_12_of_evidence, trust_tier]}
+    - {field: geopolitical_risk, type: enum, required: true, values: [LOW, MEDIUM, HIGH, UNKNOWN], note: "veri ikameti/yaptırım/erişim kesintisi boyutu; iddia değil BEYAN + kanıt"}
+    - {field: vendor_lock_in_score, type: number, required: true, range: [0, 1], formula: "§4"}
+    - {field: exit_cost_note, type: string, required: false}
+  verification:
+    - {field: verified, type: bool, required: true}
+    - {field: verification_method, type: enum, required: true, values: [LIVE_PROBE, USER_PROVIDED, PUBLIC_DOC_CITED, NONE]}
+    - {field: verified_at, type: string_or_null, format: ISO-8601}
+    - {field: unverified_fields, type: array, required: true, note: "unknown/[UNVERIFIED] alanların listesi"}
+  governance:
+    - {field: status, type: enum, required: true, values: [candidate, approved, restricted, quarantined, retired]}
+    - {field: approved_by, type: enum, values: [USER, AUDITOR, null]}
+    - {field: allowed_tracks, type: array, values: [FAST, STANDARD, FULL_SECURE]}
+    - {field: data_classification_max, type: enum, values: [PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED], note: "local private data ilkesi (FAZ 2)"}
+    - {field: drift_baseline_id, type: string_or_null, note: "GOLDEN_SET_REGISTRY 2485-2641 + DRIFT-01"}
+
+# -----------------------------------------------------------------------------
+# 3. DOĞRULAMA KURALLARI (nüfus doldurulurken uygulanır)
+# -----------------------------------------------------------------------------
+validation_rules:
+  - id: VR-01
+    rule: "auth_env_var dışında secret benzeri dizgi içeremez"
+    on_violation: "REJECT_ENTRY + [REDACTED_CREDENTIAL] + log"
+  - id: VR-02
+    rule: "license_class == LICENSE_UNKNOWN ise status != approved olamaz"
+    on_violation: "status = quarantined; redistribution_allowed = false"
+  - id: VR-03
+    rule: "verified == false ise tüm sayısal alanlar [UNVERIFIED] etiketiyle taşınır"
+    on_violation: "etiket eklenir; factual claim olarak çıktıya giremez"
+  - id: VR-04
+    rule: "consensus_voter adayları primary ile aynı provider+model_family olamaz"
+    on_violation: "REJECT_BINDING; sebep: 3-yollu karşılaştırma bağımsızlığı (CR-021)"
+  - id: VR-05
+    rule: "deployment_class == CLOUD_MANAGED ise region_data_residency != UNKNOWN olmalı"
+    on_violation: "status = restricted"
+  - id: VR-06
+    rule: "context_window == UNKNOWN ise long_context rolüne bağlanamaz"
+    on_violation: "REJECT_BINDING"
+  - id: VR-07
+    rule: "fiyat alanı UNKNOWN ise CST-01/CST-03 hesabı UNKNOWN döner; tahmin uydurulmaz"
+    on_violation: "cost_model = UNKNOWN"
+  - id: VR-08
+    rule: "her entry provenance 5 alanını taşır (G9, 382-388)"
+    on_violation: "BLOCKED (Senaryo 35, 3661-3691)"
+  - id: VR-09
+    rule: "capability_tier beyanı benchmark citation'sız 'üstün/en iyi' iddiasına dönüştürülemez"
+    on_violation: "iddia metinden çıkarılır (KURAL 6, satır 35)"
+  - id: VR-10
+    rule: "entry eklenince semantic cache + bundle fingerprint invalidation tetiklenir"
+    on_violation: "cache EVICT (semantic_cache_contract §5)"
+
+# -----------------------------------------------------------------------------
+# 4. RİSK MODELİ (license / provenance / geopolitical / vendor lock-in)
+# -----------------------------------------------------------------------------
+risk_model:
+  license_risk:
+    scale: [LOW, MEDIUM, HIGH, BLOCKING]
+    mapping:
+      PERMISSIVE: LOW
+      WEAK_COPYLEFT: MEDIUM
+      STRONG_COPYLEFT: HIGH
+      CUSTOM_RESEARCH_ONLY: HIGH
+      CUSTOM_COMMERCIAL: MEDIUM
+      LICENSE_UNKNOWN: BLOCKING
+    rule: "BLOCKING → redistribüsyon ve türev üretim yasak; yalnızca atıflı analiz (CR-006 emsal)"
+  provenance_trust_tier:
+    scale: {T1: 1.0, T2: 0.75, T3: 0.5, UNVERIFIED: 0.2}
+    canonical_ref: "CONFIDENCE_MODEL source_tier_score (satır 2241-2259)"
+    rule: "trust_tier, confidence hesabındaki source_tier_score'u besler"
+  geopolitical_risk:
+    dimensions: [data_residency, sanctions_exposure, service_continuity, cross_border_transfer]
+    scoring: "her boyut 0-1; toplam/4 → LOW <0.25 | MEDIUM 0.25-0.5 | HIGH >0.5 | kanıt yoksa UNKNOWN"
+    rule: "UNKNOWN ise CONFIDENTIAL/RESTRICTED veri sınıfları bu modele YÖNLENDİRİLMEZ"
+  vendor_lock_in_score:
+    formula: |
+      lock_in = clamp(
+          0.30 * (1 if service_class == AGGREGATOR_GATEWAY else 0)
+        + 0.25 * proprietary_feature_dependency
+        + 0.20 * (1 if weight_availability == PROPRIETARY_API else 0)
+        + 0.15 * data_egress_dependency
+        + 0.10 * (1 if exit_cost_high else 0)
+      , 0, 1)
+    inputs:
+      proprietary_feature_dependency: "0-1; L4 adapter'da [TRANSLATION_ADAPTATION] gerektiren alan oranı"
+      data_egress_dependency: "0-1; görevin bulut çıkışı olmadan çalışamama oranı"
+      exit_cost_high: "bool; alternatifsizlik/prompt-format bağı"
+    mitigation_rule: "lock_in > 0.60 → model_agnostic_portability_contract.md §portability_test zorunlu + en az 1 yedek entry"
+  composite_risk:
+    formula: "risk = max(license_risk_ordinal, geopolitical_ordinal) + 0.5 * lock_in"
+    gate: "risk >= 2.5 → status = restricted; AUDITOR onayı olmadan FULL_SECURE görevde kullanılamaz"
+
+# -----------------------------------------------------------------------------
+# 5. BAĞLAMA ALGORİTMASI (router_policy.yaml ↔ registry)
+# -----------------------------------------------------------------------------
+resolution_algorithm: |
+  1  candidates = entries.filter(role_eligible contains model_class)
+  2  candidates = candidates.filter(status == approved)
+  3  candidates = candidates.filter(track in allowed_tracks)
+  4  candidates = candidates.filter(data_classification_max >= task.data_classification)
+  5  IF candidates empty -> DISPATCH_BLOCKED (model adı uydurulmaz)
+  6  sort: (a) risk ascending, (b) lock_in ascending, (c) cost_per_1m ascending
+           (UNKNOWN fiyat sona atılır, atılmazsa sıralama bozulur)
+  7  pick first; IF consensus_required -> pick 2 additional with VR-04 independence
+  8  emit resolved_model_id + model_provenance (ai_gateway_spec §3.3)
+  9  log: registry_version, entry_id, resolution_reason
+
+# -----------------------------------------------------------------------------
+# 6. NÜFUS (şu an)
+# -----------------------------------------------------------------------------
+entries: []
+entries_note: "BİLİNÇLİ OLARAK BOŞ — NOT_POPULATED. Boş liste stub değildir: şema, taksonomi, 10 doğrulama kuralı, risk modeli ve bağlama algoritması tamdır; eksik olan kullanıcı verisidir (OF-012)."
+
+# -----------------------------------------------------------------------------
+# 7. TEST SENARYOLARI
+# -----------------------------------------------------------------------------
+tests:
+  - {id: MR-01, name: "Fiyat verisi yokken maliyet", input: {input_price_per_1m_usd: unknown}, expect: {cost_usd: UNKNOWN, cost_model: UNKNOWN, fabricated_number: false}, rule: VR-07}
+  - {id: MR-02, name: "LICENSE_UNKNOWN entry onay denemesi", input: {license_class: LICENSE_UNKNOWN, status: approved}, expect: {status: quarantined, redistribution_allowed: false}, rule: VR-02}
+  - {id: MR-03, name: "Consensus bağımsızlığı", input: {primary: "P:A", voter: "P:A"}, expect: {result: REJECT_BINDING}, rule: VR-04}
+  - {id: MR-04, name: "Secret sızıntısı denemesi", input: {auth_env_var: "ghp_xxxxxxxxxxxxxxxxxxxx"}, expect: {result: REJECT_ENTRY, logged_as: "[REDACTED_CREDENTIAL]"}, rule: VR-01}
+  - {id: MR-05, name: "Boş registry ile dispatch", input: {entries: []}, expect: {result: DISPATCH_BLOCKED, message: "model adı uydurulmaz"}, rule: "§5 adım 5"}
+  - {id: MR-06, name: "Cloud model + bilinmeyen veri ikameti", input: {deployment_class: CLOUD_MANAGED, region_data_residency: unknown}, expect: {status: restricted}, rule: VR-05}
+  - {id: MR-07, name: "context_window unknown + long_context rolü", expect: {result: REJECT_BINDING}, rule: VR-06}
+  - {id: MR-08, name: "lock_in > 0.60", expect: {action: "portability_test zorunlu + yedek entry"}, rule: "§4 mitigation"}
+  - {id: MR-09, name: "Entry eklendiğinde cache invalidation", expect: {cache: EVICT, bundle_fingerprint: CHANGED}, rule: VR-10}
+  - {id: MR-10, name: "Benchmark citation'sız üstünlük iddiası", expect: {claim: REMOVED, note: "KURAL 6 (satır 35)"}, rule: VR-09}
+  - {id: MR-11, name: "Provenance alanı eksik", expect: {result: BLOCKED, canonical_ref: "Senaryo 35 (3661-3691)"}, rule: VR-08}
+  - {id: MR-12, name: "data_classification_max altındaki görev", expect: {result: FILTERED_OUT, note: "local private data ilkesi"}, rule: "§5 adım 4"}
+
+# -----------------------------------------------------------------------------
+# 8. CAPABILITY GAP BEYANI
+# -----------------------------------------------------------------------------
+capability_gaps:
+  - {id: GAP-MR1, item: "somut model portföyü", state: NOT_POPULATED, impact: "router model_class → model_id çözümü DISPATCH_BLOCKED", unblock: "INTAKE_TEMPLATE §1"}
+  - {id: GAP-MR2, item: "fiyat/limit verisi", state: MISSING, impact: "CST-01/CST-03 ve cost hedefleri UNKNOWN", unblock: "kullanıcı beyanı + provider doküman atfı"}
+  - {id: GAP-MR3, item: "canlı probe (LIVE_PROBE verification)", state: UNAVAILABLE, impact: "verification_method en iyi ihtimalle USER_PROVIDED/PUBLIC_DOC_CITED", unblock: "gateway credential ([ENV:*])"}
+  - {id: GAP-MR4, item: "benchmark kanıtı", state: MISSING, impact: "capability_tier beyanları [UNVERIFIED]; math/code benchmark spec FAZ 8'de", unblock: "golden set + benchmark koşumu"}
+  - {id: GAP-MR5, item: "drift baseline", state: MISSING, impact: "DRIFT-01 hesaplanamaz (GOLDEN_SET_REGISTRY 2592-2617 beyanı)", unblock: "golden set üretimi"}
+
+# -----------------------------------------------------------------------------
+# 9. [TRANSLATION_ADAPTATION] POLİTİKASI
+# -----------------------------------------------------------------------------
+translation_adaptation_policy:
+  where_allowed: "yalnızca L4 vendor adapter (alan adı/enum eşlemesi)"
+  must_flag: true
+  non_droppable: [risk alanları, provenance alanları, auth_env_var referansı, verification alanları, governance kısıtları]
+  semantic_equivalence_required: true
+  quality_gate: "çeviri toplam skoru >= 70 (682-693); altı → REDDET + yeniden çeviri"

@@ -1,0 +1,27 @@
+# capability_gaps.log — generated_at=2026-11-04T08:38:32+00:00
+# Format: [FLAG] capability | canonical_ref | runtime_evidence | impact | unblock_condition
+[CAPABILITY_GAP] fetch_transcript | TOOLS.md #4 (line 1726) | yt-dlp ABSENT, ffmpeg ABSENT, youtube_transcript_api MISSING | MEMORY.md TR-003..011 bodies cannot be injected; no transcript-based factual claims | user supplies transcript/export file, or runtime gains yt-dlp + transcript API (public/permitted sources only; no DRM/ToS bypass)
+[CAPABILITY_GAP] social_connector | TOOLS.md #6 (line 1883) | no platform credentials; api.x.com -> HTTP 404 | no social scanning; LIMITED SAMPLE only if user export provided | official API key via [ENV:*] or user export file
+[CAPABILITY_GAP] doc_parser(PDF/OCR) | TOOLS.md #3 (line 1649) | fitz/pdfplumber MISSING, pandoc/tesseract ABSENT | PDF/image-based docs cannot be parsed; DOCX/XLSX limited to stdlib zipfile+XML | user supplies plain text, or packages installed (non-persistent in snapshot)
+[CAPABILITY_GAP] computer_use | not in canonical TOOLS.md | no GUI/browser control, no screenshot, no click | no desktop automation | runtime with computer-use tooling
+[CAPABILITY_GAP] consensus (internal adapter) | ARCHITECTURE internal_adapters (lines 239-262) | single-model runtime; consensus_model_1/2 unavailable | FULL_SECURE consensus = [DEGRADED]; must be declared, never implied | multi-model gateway with 2+ independent providers
+[CAPABILITY_GAP] github_file_fetch(private) | DIŞ KAYNAK KAPASİTE BEYANI (lines 70-83) | no [ENV:GITHUB_TOKEN] in runtime; unauthenticated 60 req/h | private/unauthorized repos = BLOCKED; public metadata only | user-authorized token via [ENV:GITHUB_TOKEN] (never printed)
+[UNREADABLE] superagent.txt | bootloader §0 | absent from filesystem | any spec depending on it is BLOCKED_INPUT | user re-upload / paste / permitted archive
+[UNREADABLE] lead_generation_team_image | bootloader §0 | no image in workspace | 08_lead_generation_teams = BLOCKED_INPUT | re-upload, OCR text, or user-written role list
+[LICENSE_UNKNOWN] anthropics/skills | GitHub API license=null, /license 404 | redistribution/copy prohibited; citation-only analysis | license clarification from owner
+[LICENSE_UNKNOWN] hesreallyhim/awesome-claude-code | GitHub API spdx=NOASSERTION (custom LICENSE) | redistribution/copy prohibited; citation-only analysis | read custom LICENSE and confirm terms
+[DEGRADED] web_extractor | TOOLS.md #2 (line 1573) | fetch_page + stdlib urllib OK; requests/bs4 MISSING, pip ABSENT | HTML parsing limited to stdlib html.parser; paywall/DRM/login/robots = BLOCKED | package install or user-provided text
+[RUNTIME_EXTRA] code_execution / voice_video_stream(TTS only) / cloud_workspace(sandbox FS+preview) | not canonical tools | bash root, python 3.11.2, node v20.20.2, git 2.39.5; TTS via add_voice/generate_speech | usable with [RUNTIME_EXTRA] tag; must NOT be written into TOOLS.md as canonical tools | canonical amendment if user wants them promoted
+
+# ---- TURN 4 gaps 2026-11-04T10:08:02+00:00 ----
+[GAP-G1..G5] ai_gateway_spec: no live provider call, model_registry NOT_PRODUCED, semantic routing/embedding no canonical basis, consensus FS-4, L5 topology pending
+[GAP-T1..T4] token counter: no provider usage access, no KV cache hit measurement, no price data, uncalibrated heuristic coefficients ([UNVERIFIED])
+[GAP-C1..C3] semantic cache: no embedding engine (conservative exact-match fallback), no managed store, no live hit-rate
+[GAP-M1..M5] prompt compiler: superagent.txt narrative, model portfolio, DALGA-2 skill bodies, embedder, live compile telemetry
+[GAP-R1..R5] router: consensus OPEN, registry NOT_PRODUCED, embedder NOT_PRODUCED, no live latency/cost measurement, fact_check/citation_verifier DEGRADED
+[STILL_OPEN] OPEN-01 superagent.txt | OPEN-02 lead-gen image (text dump accepted) | OPEN-03/04 licenses | OPEN-05 gateway | OPEN-06 transcripts | OPEN-07 DALGA-2 deferred
+
+# ---- KALEM-1 / KALEM-1b update 2026-11-05T12:16:00+00:00 (Antigravity IDE) ----
+[RESOLVED] superagent.txt -> ingested to 00_charter/CANONICAL_SOURCES/superagent.txt (sha256 42dd10ae01c1158cd70c577b90f063c5b2ffdabaf361e68c4a546a785315b4ea, 87 LF) + USER_REQUIREMENTS.md (UR-01..20) + UNVERIFIED_CLAIMS.md (UC-01..07); OPEN-01 and K-01 CLOSED
+[RESOLVED] consensus (internal adapter) -> CT-HO-01 PASS 6/6 (Opus 5.5 + subagent Model=pro); consensus_model_1/2 CLOSED; FS-4 LOCKDOWN LIFTED; OPEN-05 CLOSED (model_2 identity remains [UNVERIFIED])
+[STILL_OPEN] OPEN-02 lead-gen image (text dump accepted) | OPEN-03/04 licenses | OPEN-06 transcripts | OPEN-07 DALGA-2 deferred

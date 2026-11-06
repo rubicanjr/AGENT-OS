@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "state_file": "roadmap_state",
+  "updated_at": "2026-11-06T05:18:14+00:00",
+  "runtime": "deepai_code (GLM 5.3 Flash Medium)",
+  "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
+  "canonical": {
+    "path": "superagent/00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt",
+    "sha256": "e3fc9645787fbcfedf9fceb994ebdc027426c98dece5f4114b753dd4892a2806",
+    "lines_lf": 4777
+  },
+  "phase": {
+    "FAZ0": "CLOSED_WITH_OPEN_ITEMS",
+    "FAZ1": "IN_PROGRESS",
+    "FAZ1_track_target": "FULL_SECURE (min 36/40)",
+    "phase_transition_allowed": false,
+    "phase_transition_block_reason": "kopuk_open_count > 0"
+  },
+  "kalem": {
+    "done": [
+      "KALEM-1: consensus HALF_OPEN testi (CT-HO-01 PASS) + CIRCUIT_STATE REV-01 + roadmap_state.json + open_findings_register.json + DECISION_LOG D-09..D-13",
+      "D-14: Kota failover doğrulaması (Opus→Gemini 4 Argon)",
+      "KALEM-1b: USER_REQUIREMENTS.md (UR-01..UR-20) + UNVERIFIED_CLAIMS.md (UC-01..UC-07) + K-01 kapanışı (superagent.txt CANONICAL_SOURCES alımı) + K-03 kapanışı (provider_token_counter_spec.md REV-01 birleştirme + .md DEPRECATED)",
+      "KALEM-2 Pre-Flight (Argon read-only ön-denetim): 5 dosya değerlendirildi [2 hazır / 3 zayıf], manifests/pre_flight_kalem2.md + OF-PREFLIGHT-001..005 yazıldı (router_policy.yaml içinde 2 PyYAML syntax hatası yakalandı)",
+      "OF-DS-001 kaydedildi, FAZ 1 sırası bozulmadı (05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md + UNVERIFIED_CLAIMS.md UC-08..UC-10 + open_findings_register.json OF-DS-001)",
+      "KALEM-2a: router_policy.yaml REV-01 (YAML fix + fs4_active:false + UR-03 11-sinyal + RT-09..12) FULL_SECURE 37/40 + CT-K2A-01 consensus PASS 9/9",
+      "OF-PLATFORM-001: superagent.txt kullanıcı tarafından elle kurtarıldı (D-17); Theos ADIM-0 OF-THEOS-001 closed-with-log; DeepAI Code bağımsız byte-teyidi",
+      "KALEM-2m (DeepAI Code): OF-MAUS-001 backlog (FAZ 6/7) + UC-11 yazıldı; git versioning init"
+    ],
+    "next_proposed": "KALEM-2f: cascade_policy.yaml (internal-spec yeni-dosya, consensus DEFERRED; DeepAI Code'da 1 turn = 1 dosya)",
+    "queue": [
+      "K-08 re-QA: ai_gateway_spec.md",
+      "K-08 re-QA: provider_token_counter_spec.md (REV-01)",
+      "K-08 re-QA: semantic_cache_contract.yaml",
+      "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION])",
+      "YENİ: cascade_policy.yaml (provenance MODEL_DESIGN + USER_REQUIREMENT UR-02/UR-03/UR-06)",
+      "YENİ: semantic_routing_embeddings_spec.md (MODEL_DESIGN + USER_REQUIREMENT UR-02/UR-05 + superagent.txt L17/L22/L55/L65)",
+      "YENİ: kv_cache_context_compression.md (MODEL_DESIGN + USER_REQUIREMENT UR-05/UR-08)",
+      "YENİ: vendor_lock_in_risk_register.md (portföy D-09, UR-01/UR-17, fiyat [UNVERIFIED])",
+      "YENİ: cost_latency_budgets.yaml (UR-02/UR-05/UR-17, fiyat [UNVERIFIED]/ABSENT)",
+      "K-02 re-QA: superagent_architecture.md, model_registry.yaml, model_agnostic_portability_contract.md",
+      "K-04: ROADMAP test hedefi ↔ dosya test sayısı",
+      "K-07: README + readiness matrix"
+    ]
+  },
+  "faz1_files": {
+    "done_standard_needs_fullsecure_reqa": [
+      "ai_gateway_spec.md",
+      "provider_token_counter_spec.md (REV-01, TC-01..12)",
+      "semantic_cache_contract.yaml",
+      "master_prompt_compiler_spec.md"
+    ],
+    "on_disk_unregistered_no_qa": [
+      "01_architecture/superagent_architecture.md",
+      "model_registry.yaml",
+      "model_agnostic_portability_contract.md"
+    ],
+    "deprecated": [
+      "provider_token_counter.md (DEPRECATED, D-12 / K-03)"
+    ],
+    "missing": [
+      "cascade_policy.yaml",
+      "semantic_routing_embeddings_spec.md",
+      "kv_cache_context_compression.md",
+      "vendor_lock_in_risk_register.md",
+      "cost_latency_budgets.yaml"
+    ],
+    "done_fullsecure": [
+      "router_policy.yaml (REV-01, 37/40, CT-K2A-01)"
+    ]
+  },
+  "decisions": {
+    "D-09": {
+      "topic": "portföy",
+      "value": [
+        "Claude Opus 5.5",
+        "Gemini 4 Argon",
+        "GPT-OSS 120B",
+        "Gemini 3.8 Flash High"
+      ],
+      "provenance": "USER_PROVIDED",
+      "verified": false,
+      "price_data": "ABSENT — USD alanları [UNVERIFIED], sayı uydurulmaz"
+    },
+    "D-10": {
+      "topic": "cascade/semantic",
+      "value": "(a) ÜRET",
+      "grep_check": {
+        "files": [
+          "superagent.txt",
+          "MASTER_FABRIKA.MD.txt"
+        ],
+        "at": "2026-11-05T12:04:28Z",
+        "superagent_txt_zero_hit": [
+          "kaskad",
+          "cascade",
+          "semantik",
+          "semantic",
+          "AI Gateway",
+          "gateway",
+          "embedding",
+          "cache",
+          "önbellek"
+        ],
+        "superagent_txt_hits": {
+          "yönlendirme": [
+            24
+          ],
+          "yönlendir": [
+            21,
+            24
+          ],
+          "routing": [
+            24
+          ],
+          "router": [
+            17,
+            65
+          ],
+          "vektör": [
+            22,
+            55
+          ]
+        },
+        "master_fabrika_zero_hit": [
+          "kaskad",
+          "semantik",
+          "AI Gateway",
+          "gateway",
+          "embedding"
+        ],
+        "master_fabrika_contextual_only": {
+          "cascade_cb_only": [
+            275,
+            474,
+            815,
+            824,
+            1340
+          ],
+          "semantic_cache_and_equiv_only_count": 16,
+          "yönlendirme_count": 6,
+          "routing_domain_risk_conf_count": 11
+        }
+      },
+      "provenance": {
+        "cascade_policy.yaml": "MODEL_DESIGN + USER_REQUIREMENT (UR-02, UR-03, UR-06 — USER_REQUIREMENTS.md)",
+        "semantic_routing_embeddings_spec.md": "MODEL_DESIGN + USER_REQUIREMENT (UR-02, UR-05 — USER_REQUIREMENTS.md) + superagent.txt L17, L22, L55, L65 çapaları"
+      }
+    },
+    "D-11": {
+      "topic": "superagent.txt alımı",
+      "value": "EVET",
+      "execution": "DONE (KALEM-1b, K-01/OPEN-01/OF-001 CLOSED)"
+    },
+    "D-12": {
+      "topic": "token counter duplikasyonu",
+      "value": "_spec.md canonical (REV-01); .md DEPRECATED",
+      "execution": "DONE (KALEM-1b, K-03 CLOSED)"
+    },
+    "D-13": {
+      "topic": "consensus HALF_OPEN",
+      "value": "CT-HO-01 PASS 6/6",
+      "execution": "DONE",
+      "model_1": "Claude Opus 5.5 (oturum ayarı)",
+      "model_2": "invoke_subagent Model=pro — [UNVERIFIED: model_identity], öz-beyan 'Google DeepMind - Gemini'",
+      "provenance_refinement": "superagent.txt dosya bulgusu doğru kaldı; kaskad/semantik dayanağı dosyada değil kullanıcı talebinde (USER_REQUIREMENTS.md UR-02/UR-05)"
+    },
+    "D-14": {
+      "topic": "kota failover testi",
+      "value": "Opus→Gemini 4 Argon devir-teslimi, KALEM-1 doğrulama tamam; KALEM-2 Opus High kotası (11/5 19:42) için beklemede",
+      "execution": "DONE"
+    },
+    "D-15": {
+      "topic": "KALEM-1b icrası",
+      "value": "USER_REQUIREMENTS.md (UR-01..20) + UNVERIFIED_CLAIMS.md (UC-01..07) + K-01 kapanışı + K-03 kapanışı",
+      "execution": "DONE"
+    }
+  },
+  "consensus": {
+    "state": "CLOSED",
+    "fs4_lockdown": "LIFTED",
+    "lifted_at": "2026-11-05T11:53:46Z",
+    "evidence": "superagent/03_security_governance/CIRCUIT_STATE_current.yaml consensus_test",
+    "confidence_gate": "COLD_START_N/A (değişmedi; factual claim teslimi kapalı, internal-spec muaf)"
+  },
+  "capability_gaps": [
+    "model_2 identity [UNVERIFIED]",
+    "fiyat/limit verisi (D-09: ABSENT)",
+    "embedder (semantic similarity) — Antigravity'de doğrulanmış embedder yok",
+    "transcript_api (OPEN, yeniden gözlem bekliyor)",
+    "social_api (credential yok)",
+    "PDF/OCR doc_parser (Antigravity'de test edilmedi)",
+    "live provider telemetry (latency/maliyet/cache hit ölçümü yok)",
+    "confidence calibration (labeled sample 0/30)",
+    "non-consensus devre yeniden gözlemi (OF-013)"
+  ],
+  "retention": {
+    "deliverables": "KALICI disk",
+    "raw_transcripts_pii_user_payload": "SESSION_ONLY (persistent_write_allowed=false, ttl=0, purge=SESSION_CLOSE)",
+    "memory_tr_003_011": "gövde diskte YOK; yalnız indeks + damıtılmış özet"
+  },
+  "kalem2_preflight": "KALEM-2 pre-flight: tamam, 5 dosya [2 hazır / 3 zayıf], Opus konsolide edecek",
+  "backlog_note": "OF-DS-001 kaydedildi, FAZ 1 sırası bozulmadı",
+  "kalem2_adim0": {
+    "at": "2026-11-05T16:47:30Z",
+    "model": "Claude Opus 5.5 MEDIUM",
+    "result": "OF-PREFLIGHT-001/001-2/002/003/004/005 = 6/6 TEYİT, 0 INVALID; 02_ai_gateway/* 0 byte değişti",
+    "extra": "OF-ADIM0-001 (pre_flight_kalem2.md hash drift 21b3d98e→4a6540b2, +1 B/+1 LF) LOW kayıt",
+    "next": "KALEM-2a router_policy.yaml (devam bekleniyor)"
+  },
+  "kalem2m": {
+    "at": "2026-11-06T05:18:14+00:00",
+    "model": "GLM 5.3 Flash MEDIUM",
+    "platform": "deepai_code",
+    "result": "OF-MAUS-001 backlog (FAZ 6/7) + UC-11 yazıldı; OF-PLATFORM-001 CLOSED (superagent.txt byte-birebir teyit: 42dd10ae…, 9110 B, 87 LF); OF-THEOS-001 closed-with-log (UC sayımı: diskte UC-01..UC-10); DECISION_LOG D-16..D-18; git init + commit; kopuk 4→4 (değişmedi)",
+    "scope_note": "Bu oturumda YAPILMAYANLAR: KALEM-2a..2e re-QA, master_prompt_compiler_spec.md 4-harita birebir taşıma, consensus doğrulaması → Theos/Antigravity (Opus/Argon HIGH) bırakıldı"
+  },
+  "status_line": "Kopuk: 4 | OF-MAUS-001/UC-11 yazıldı | OF-PLATFORM-001/OF-THEOS-001 kapandı | Git: init | Model: GLM 5.3 Flash Medium | Platform: deepai_code | Re-QA/birebir/consensus: Theos/Antigravity'ye bırakıldı | Consensus: DEFERRED (cold-start) | Kota dolarsa: git commit state, sıfır kayıp",
+  "status_line_detailed": "Kopuk sayısı: 4 | Biten: [KALEM-1 consensus testi, D-14 failover, KALEM-1b (USER_REQUIREMENTS.md, UNVERIFIED_CLAIMS.md, K-01, K-03), KALEM-2 pre-flight (pre_flight_kalem2.md, OF-PREFLIGHT-001..005), OF-DS-001 backlog (UC-08..10), K-05, K-06, K-07(kısmi)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README tablo+readiness), K-08 (5 re-QA: 2 hazır, 3 zayıf), 5 yeni dosya] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-001, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
+  "history": [
+    {
+      "at": "2026-11-05T11:56:00Z",
+      "event": "KALEM-1 tamamlandı (Opus 5.5)",
+      "status_line_ref": "status_line_detailed"
+    },
+    {
+      "at": "2026-11-05T12:05:30Z",
+      "event": "D-14 Kota failover doğrulama turu tamamlandı (Opus→Gemini 4 Argon)",
+      "status_line_ref": "status_line"
+    },
+    {
+      "at": "2026-11-05T12:16:00Z",
+      "event": "KALEM-1b tamamlandı (USER_REQUIREMENTS + UNVERIFIED_CLAIMS + K-01 + K-03, kopuk 6→4)",
+      "status_line_ref": "status_line"
+    },
+    {
+      "at": "2026-11-05T12:24:30Z",
+      "event": "KALEM-2 pre-flight tamamlandı (5 dosya: 2 hazır / 3 zayıf; pre_flight_kalem2.md + OF-PREFLIGHT-001..005)",
+      "status_line_ref": "kalem2_preflight"
+    },
+    {
+      "at": "2026-11-05T16:28:00Z",
+      "event": "OF-DS-001 kaydedildi, FAZ 1 sırası bozulmadı (05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md + UC-08..UC-10)",
+      "status_line_ref": "backlog_note"
+    },
+    {
+      "at": "2026-11-05T16:47:30Z",
+      "event": "KALEM-2 ADIM-0 bağımsız teyit (Opus MEDIUM): OF-PREFLIGHT 6/6 TEYİT, 0 INVALID; dosya düzeltme yok",
+      "status_line_ref": "kalem2_adim0"
+    },
+    {
+      "at": "2026-11-05T16:58:30+00:00",
+      "event": "KALEM-2a tamamlandı: router_policy.yaml REV-01, 37/40, CT-K2A-01 PASS 9/9",
+      "status_line_ref": "kalem2a"
+    },
+    {
+      "at": "2026-11-06T05:18:14+00:00",
+      "event": "KALEM-2m (DeepAI Code, GLM 5.3 Flash Medium): OF-MAUS-001 + UC-11 + OF-PLATFORM-001/OF-THEOS-001 kapanışı + git init",
+      "status_line_ref": "kalem2m"
+    }
+  ],
+  "kalem2a": {
+    "at": "2026-11-05T16:58:30+00:00",
+    "model": "Claude Opus 5.5 MEDIUM",
+    "rollback_ref": "c3f45dcd147a23d2f0eef08f75b4ddb9c1b6a5eb09dc7953886bd9fd84e7efab (230 LF) — scratch/router_policy.REV00.c3f45dcd.bak",
+    "new_sha256": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
+    "new_lf": 316,
+    "qa": "37/40 FULL_SECURE (MODEL_SELF_ASSESSMENT)",
+    "consensus": "CT-K2A-01 PASS 9/9 (model_2 1. deneme bağımsızlık kısmi → atıldı; kör tekrar kabul)"
+  }
+}

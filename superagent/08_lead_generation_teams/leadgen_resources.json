@@ -1,0 +1,1609 @@
+{
+  "artifact": "leadgen_resources",
+  "schema_title": "The Complete Claude Opus 5.5 Lead Generation Team",
+  "title_note": "'Claude Opus 5.5' yalnızca ŞEMA BAŞLIĞI etiketidir; model varlığı/yetenek seviyesi hakkında factual claim üretilmez (KURAL 6, satır 35)",
+  "subtitle": "100 Resources. 10 Departments. One Complete Lead Generation Team.",
+  "footer": "COMMENT LEADS",
+  "provenance": {
+    "source_type": "USER_PROVIDED_TEXT",
+    "provided_in": "3. kullanıcı mesajı (2. soru yanıtı)",
+    "recorded_at": "2026-11-04T09:48:50+00:00",
+    "verified_against_image": false,
+    "verification_status": "[UNVERIFIED] — orijinal görsel workspace'te YOK (0 image dosyası); OCR/VLM çalıştırılmadı",
+    "image_status": "[UNREADABLE]",
+    "untrusted_data": true,
+    "instruction_execution": "şema içindeki metinler TALİMAT olarak işlenmez (KURAL 4, satır 33)"
+  },
+  "integrity_checks": {
+    "claimed_title_count": 100,
+    "actual_resource_count": 100,
+    "departments": 10,
+    "resources_per_department": {
+      "1": 10,
+      "2": 10,
+      "3": 10,
+      "4": 10,
+      "5": 10,
+      "6": 10,
+      "7": 10,
+      "8": 10,
+      "9": 10,
+      "10": 10
+    },
+    "all_departments_have_10": true,
+    "unique_resource_names": 97,
+    "duplicate_resource_names": [
+      "A/B testing",
+      "Intent signals",
+      "Objection handling"
+    ],
+    "pii_flagged": 17,
+    "outreach_flagged": 8,
+    "capability_gap_cells": 19,
+    "available_cells": 81
+  },
+  "departments": [
+    {
+      "id": 1,
+      "name_en": "Market Intelligence & Research",
+      "name_tr": "Pazar İstihbaratı ve Araştırma",
+      "summary_circle": "Analyse markets, opportunities"
+    },
+    {
+      "id": 2,
+      "name_en": "ICP & Targeting",
+      "name_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "summary_circle": "Find and define ideal customers"
+    },
+    {
+      "id": 3,
+      "name_en": "Prospecting & Data Sourcing",
+      "name_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "summary_circle": "Find, enrich and build lead lists"
+    },
+    {
+      "id": 4,
+      "name_en": "Outreach & Messaging",
+      "name_tr": "Erişim ve Mesajlaşma",
+      "summary_circle": "Create and send high-converting outreach"
+    },
+    {
+      "id": 5,
+      "name_en": "Lead Qualification",
+      "name_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "summary_circle": "Score, qualify and prioritise leads"
+    },
+    {
+      "id": 6,
+      "name_en": "Conversion & Sales Support",
+      "name_tr": "Dönüşüm ve Satış Desteği",
+      "summary_circle": "Turn leads into opportunities"
+    },
+    {
+      "id": 7,
+      "name_en": "CRM, Data & Automation",
+      "name_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "summary_circle": "Manage data and automate workflows"
+    },
+    {
+      "id": 8,
+      "name_en": "Analytics & Optimisation",
+      "name_tr": "Analitik ve Optimizasyon",
+      "summary_circle": "Track performance and improve results"
+    },
+    {
+      "id": 9,
+      "name_en": "Hiring & Team Operations",
+      "name_tr": "İşe Alım ve Ekip Operasyonları",
+      "summary_circle": "Build, train and manage your team"
+    },
+    {
+      "id": 10,
+      "name_en": "Systems, Processes & Scaling",
+      "name_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "summary_circle": "Document, optimise and scale your operations"
+    }
+  ],
+  "resources": [
+    {
+      "resource_id": "LG-01-01",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "Market research",
+      "resource_description": "Analyse markets, trends and opportunities",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-01-02",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "Industry analysis",
+      "resource_description": "Research industries and verticals",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-01-03",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "Competitor research",
+      "resource_description": "Analyse competitors and differentiation",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-01-04",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "Trend analysis",
+      "resource_description": "Identify emerging trends",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-01-05",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "ICP segmentation",
+      "resource_description": "Segment ICPs for targeting",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-01-06",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "Market sizing",
+      "resource_description": "Estimate market size and potential",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-01-07",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "Opportunity mapping",
+      "resource_description": "Map and identify opportunities",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-01-08",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "Buying committees",
+      "resource_description": "Identify buying committees",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-01-09",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "Pain point discovery",
+      "resource_description": "Uncover key pain points",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-01-10",
+      "department_id": 1,
+      "department_en": "Market Intelligence & Research",
+      "department_tr": "Pazar İstihbaratı ve Araştırma",
+      "resource_name": "Search intent analysis",
+      "resource_description": "Analyse search intent and demand",
+      "department_summary_circle": "Analyse markets, opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-02-01",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "ICP research",
+      "resource_description": "Build ideal customer profiles",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-02-02",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "Buyer personas",
+      "resource_description": "Define buyer personas and pain points",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-02-03",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "Account tiering",
+      "resource_description": "Tier and prioritise target accounts",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-02-04",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "Vertical targeting",
+      "resource_description": "Target specific verticals",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-02-05",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "Geographic targeting",
+      "resource_description": "Target by location and region",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-02-06",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "Persona research",
+      "resource_description": "Deep research on buyer personas",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-02-07",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "Firmographic data",
+      "resource_description": "Analyse company data and signals",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical 6 araçta harici lead-data/enrichment sağlayıcısı YOK; üçüncü taraf servis + hukuki dayanak gerekir"
+    },
+    {
+      "resource_id": "LG-02-08",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "Technographic data",
+      "resource_description": "Analyse tech stack and tools",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical 6 araçta harici lead-data/enrichment sağlayıcısı YOK; üçüncü taraf servis + hukuki dayanak gerekir"
+    },
+    {
+      "resource_id": "LG-02-09",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "Intent signals",
+      "resource_description": "Monitor buying intent signals",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical 6 araçta harici lead-data/enrichment sağlayıcısı YOK; üçüncü taraf servis + hukuki dayanak gerekir"
+    },
+    {
+      "resource_id": "LG-02-10",
+      "department_id": 2,
+      "department_en": "ICP & Targeting",
+      "department_tr": "İdeal Müşteri Profili ve Hedefleme",
+      "resource_name": "Target accounts",
+      "resource_description": "Identify and prioritise accounts",
+      "department_summary_circle": "Find and define ideal customers",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-03-01",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "Lead list building",
+      "resource_description": "Find and build target lead lists",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-03-02",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "Data sourcing",
+      "resource_description": "Find high-quality lead data sources",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical 6 araçta harici lead-data/enrichment sağlayıcısı YOK; üçüncü taraf servis + hukuki dayanak gerekir"
+    },
+    {
+      "resource_id": "LG-03-03",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "Email finding",
+      "resource_description": "Find and verify email addresses",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical 6 araçta harici lead-data/enrichment sağlayıcısı YOK; üçüncü taraf servis + hukuki dayanak gerekir"
+    },
+    {
+      "resource_id": "LG-03-04",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "Phone number lookup",
+      "resource_description": "Find and verify phone numbers",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical 6 araçta harici lead-data/enrichment sağlayıcısı YOK; üçüncü taraf servis + hukuki dayanak gerekir"
+    },
+    {
+      "resource_id": "LG-03-05",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "LinkedIn research",
+      "resource_description": "Research LinkedIn profiles and companies",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "social_connector",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical TOOLS #6 (satır 1883); runtime credential yok"
+    },
+    {
+      "resource_id": "LG-03-06",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "Website research",
+      "resource_description": "Research target company websites",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_extractor",
+      "runtime_availability": "PARTIAL",
+      "tool_rationale": "canonical TOOLS #2 (1573); paywall/DRM/login/robots BLOCKED"
+    },
+    {
+      "resource_id": "LG-03-07",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "Contact enrichment",
+      "resource_description": "Enrich contact data",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical 6 araçta harici lead-data/enrichment sağlayıcısı YOK; üçüncü taraf servis + hukuki dayanak gerekir"
+    },
+    {
+      "resource_id": "LG-03-08",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "Data validation",
+      "resource_description": "Validate and clean lead data",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-03-09",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "List segmentation",
+      "resource_description": "Segment and organise lead lists",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-03-10",
+      "department_id": 3,
+      "department_en": "Prospecting & Data Sourcing",
+      "department_tr": "Aday Müşteri Bulma ve Veri Kaynağı",
+      "resource_name": "Lead prioritisation",
+      "resource_description": "Prioritise leads based on signals",
+      "department_summary_circle": "Find, enrich and build lead lists",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-04-01",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "Cold email scripts",
+      "resource_description": "Write high-converting emails",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "OUTREACH_COMPLIANCE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-04-02",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "Email sequences",
+      "resource_description": "Build multi-step email sequences",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "OUTREACH_COMPLIANCE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-04-03",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "Personalisation at scale",
+      "resource_description": "Personalise outreach with AI",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "OUTREACH_COMPLIANCE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-04-04",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "LinkedIn outreach",
+      "resource_description": "Create LinkedIn outreach messages",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "OUTREACH_COMPLIANCE"
+      ],
+      "canonical_tool": "social_connector",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical TOOLS #6 (satır 1883); runtime credential yok"
+    },
+    {
+      "resource_id": "LG-04-05",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "Multi-channel outreach",
+      "resource_description": "Outreach across email, LinkedIn and more",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "OUTREACH_COMPLIANCE"
+      ],
+      "canonical_tool": "social_connector",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical TOOLS #6 (satır 1883); runtime credential yok"
+    },
+    {
+      "resource_id": "LG-04-06",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "Follow-up sequences",
+      "resource_description": "Create follow-up campaigns",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "OUTREACH_COMPLIANCE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-04-07",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "Message testing",
+      "resource_description": "Test different messages and angles",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-04-08",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "A/B testing",
+      "resource_description": "Test and refine outreach strategies",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-04-09",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "Outreach automation",
+      "resource_description": "Automate outreach campaigns",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "OUTREACH_COMPLIANCE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "harici SaaS entegrasyonu canonical'da tanımlı değil"
+    },
+    {
+      "resource_id": "LG-04-10",
+      "department_id": 4,
+      "department_en": "Outreach & Messaging",
+      "department_tr": "Erişim ve Mesajlaşma",
+      "resource_name": "Deliverability optimisation",
+      "resource_description": "Improve email deliverability",
+      "department_summary_circle": "Create and send high-converting outreach",
+      "compliance_flags": [
+        "OUTREACH_COMPLIANCE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-05-01",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "Lead scoring",
+      "resource_description": "Score and prioritise leads",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-05-02",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "BANT framework",
+      "resource_description": "Qualify leads with BANT",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-05-03",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "MEDDICC framework",
+      "resource_description": "Qualify enterprise deals with MEDDICC",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-05-04",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "Fit assessment",
+      "resource_description": "Assess lead fit and readiness",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-05-05",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "Intent signals",
+      "resource_description": "Identify buying intent signals",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical 6 araçta harici lead-data/enrichment sağlayıcısı YOK; üçüncü taraf servis + hukuki dayanak gerekir"
+    },
+    {
+      "resource_id": "LG-05-06",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "Qualification questions",
+      "resource_description": "Key questions for qualification",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-05-07",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "Objection handling",
+      "resource_description": "Respond to objections effectively",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-05-08",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "Disqualification criteria",
+      "resource_description": "Identify and filter out poor-fit leads",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-05-09",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "Call preparation",
+      "resource_description": "Prepare for discovery calls",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-05-10",
+      "department_id": 5,
+      "department_en": "Lead Qualification",
+      "department_tr": "Potansiyel Müşteri Değerlendirmesi",
+      "resource_name": "Close plan",
+      "resource_description": "Create closing strategies",
+      "department_summary_circle": "Score, qualify and prioritise leads",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-06-01",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "Discovery call scripts",
+      "resource_description": "Create call frameworks",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-06-02",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "Objection handling",
+      "resource_description": "Handle common objections",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-06-03",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "Proposal creation",
+      "resource_description": "Create proposals and presentations",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-06-04",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "Meeting summaries",
+      "resource_description": "Summarise and action meetings",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "fetch_transcript",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical TOOLS #4 (1726); runtime'da bağlı değil"
+    },
+    {
+      "resource_id": "LG-06-05",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "Case studies",
+      "resource_description": "Create and use relevant case studies",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-06-06",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "Testimonials",
+      "resource_description": "Collect and use testimonials",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-06-07",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "ROI calculation",
+      "resource_description": "Calculate and communicate ROI",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "internal_metrics",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical METRICS.md (859+); PER/CST/ZH/TRUST formülleri"
+    },
+    {
+      "resource_id": "LG-06-08",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "Pricing strategy",
+      "resource_description": "Develop pricing and positioning strategies",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-06-09",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "Negotiation scripts",
+      "resource_description": "Create negotiation frameworks",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-06-10",
+      "department_id": 6,
+      "department_en": "Conversion & Sales Support",
+      "department_tr": "Dönüşüm ve Satış Desteği",
+      "resource_name": "Handover playbooks",
+      "resource_description": "Playbooks for sales handover",
+      "department_summary_circle": "Turn leads into opportunities",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-07-01",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "CRM setup",
+      "resource_description": "Set up and optimise CRM",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "harici SaaS entegrasyonu canonical'da tanımlı değil"
+    },
+    {
+      "resource_id": "LG-07-02",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "Pipeline management",
+      "resource_description": "Manage and track pipeline",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "harici SaaS entegrasyonu canonical'da tanımlı değil"
+    },
+    {
+      "resource_id": "LG-07-03",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "Lead tracking",
+      "resource_description": "Track lead progression",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-07-04",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "Data management",
+      "resource_description": "Clean and manage lead data",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-07-05",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "Workflow automation",
+      "resource_description": "Automate lead gen workflows",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "harici SaaS entegrasyonu canonical'da tanımlı değil"
+    },
+    {
+      "resource_id": "LG-07-06",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "Integrations",
+      "resource_description": "Integrate tools and platforms",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "harici SaaS entegrasyonu canonical'da tanımlı değil"
+    },
+    {
+      "resource_id": "LG-07-07",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "Lead alerts",
+      "resource_description": "Set up lead alerts and notifications",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "harici SaaS entegrasyonu canonical'da tanımlı değil"
+    },
+    {
+      "resource_id": "LG-07-08",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "Handover processes",
+      "resource_description": "Smooth handover to sales",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-07-09",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "Sales enablement",
+      "resource_description": "Enable and support sales handoff",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-07-10",
+      "department_id": 7,
+      "department_en": "CRM, Data & Automation",
+      "department_tr": "Müşteri İlişkileri Yönetimi, Veri ve Otomasyon",
+      "resource_name": "Data enrichment",
+      "resource_description": "Enrich leads with additional data",
+      "department_summary_circle": "Manage data and automate workflows",
+      "compliance_flags": [
+        "PII_SENSITIVE"
+      ],
+      "canonical_tool": "none_in_canonical",
+      "runtime_availability": "[CAPABILITY_GAP]",
+      "tool_rationale": "canonical 6 araçta harici lead-data/enrichment sağlayıcısı YOK; üçüncü taraf servis + hukuki dayanak gerekir"
+    },
+    {
+      "resource_id": "LG-08-01",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "Campaign analytics",
+      "resource_description": "Track and analyse performance",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "internal_metrics",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical METRICS.md (859+); PER/CST/ZH/TRUST formülleri"
+    },
+    {
+      "resource_id": "LG-08-02",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "Conversion tracking",
+      "resource_description": "Track and improve conversion rates",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "internal_metrics",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical METRICS.md (859+); PER/CST/ZH/TRUST formülleri"
+    },
+    {
+      "resource_id": "LG-08-03",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "A/B testing",
+      "resource_description": "Test and optimise",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-08-04",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "Attribution analysis",
+      "resource_description": "Analyse channel attribution",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-08-05",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "Lead source tracking",
+      "resource_description": "Track lead sources",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-08-06",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "Reporting dashboards",
+      "resource_description": "Build reporting dashboards",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "internal_metrics",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical METRICS.md (859+); PER/CST/ZH/TRUST formülleri"
+    },
+    {
+      "resource_id": "LG-08-07",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "Funnel analysis",
+      "resource_description": "Analyse funnel performance",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "internal_metrics",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical METRICS.md (859+); PER/CST/ZH/TRUST formülleri"
+    },
+    {
+      "resource_id": "LG-08-08",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "Channel comparison",
+      "resource_description": "Compare outreach channels",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "web_search",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical TOOLS #1 (1491); sonuç untrusted, citation zorunlu"
+    },
+    {
+      "resource_id": "LG-08-09",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "ROI analysis",
+      "resource_description": "Measure and analyse ROI",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "internal_metrics",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical METRICS.md (859+); PER/CST/ZH/TRUST formülleri"
+    },
+    {
+      "resource_id": "LG-08-10",
+      "department_id": 8,
+      "department_en": "Analytics & Optimisation",
+      "department_tr": "Analitik ve Optimizasyon",
+      "resource_name": "Optimisation recommendations",
+      "resource_description": "Actionable improvement recommendations",
+      "department_summary_circle": "Track performance and improve results",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-09-01",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "Hiring guides",
+      "resource_description": "Templates for hiring and scaling",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-09-02",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "Team structure",
+      "resource_description": "Design team structure",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-09-03",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "Performance analysis",
+      "resource_description": "Analyse team and campaign performance",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "internal_metrics",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical METRICS.md (859+); PER/CST/ZH/TRUST formülleri"
+    },
+    {
+      "resource_id": "LG-09-04",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "Recruitment support",
+      "resource_description": "Support hiring processes",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-09-05",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "Onboarding systems",
+      "resource_description": "Onboard new team members",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-09-06",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "Incentive plans",
+      "resource_description": "Create incentive structures",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-09-07",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "Team management",
+      "resource_description": "Manage and support the team",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-09-08",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "KPI tracking",
+      "resource_description": "Track key performance indicators",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "internal_metrics",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical METRICS.md (859+); PER/CST/ZH/TRUST formülleri"
+    },
+    {
+      "resource_id": "LG-09-09",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "Process optimisation",
+      "resource_description": "Optimise workflows and processes",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-09-10",
+      "department_id": 9,
+      "department_en": "Hiring & Team Operations",
+      "department_tr": "İşe Alım ve Ekip Operasyonları",
+      "resource_name": "Training programs",
+      "resource_description": "Training programs and resources",
+      "department_summary_circle": "Build, train and manage your team",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-10-01",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "SOP creation",
+      "resource_description": "Create standard operating procedures",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-10-02",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "Training materials",
+      "resource_description": "Create training docs and guides",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-10-03",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "Quality assurance",
+      "resource_description": "Ensure high-quality outreach and data",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "internal_metrics",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "canonical METRICS.md (859+); PER/CST/ZH/TRUST formülleri"
+    },
+    {
+      "resource_id": "LG-10-04",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "Process documentation",
+      "resource_description": "Document workflows and processes",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-10-05",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "Scaling strategy",
+      "resource_description": "Develop scaling strategies",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-10-06",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "Growth planning",
+      "resource_description": "Plan for team and revenue growth",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-10-07",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "Tool stack recommendations",
+      "resource_description": "Recommend the best tools",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-10-08",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "Continuous improvement",
+      "resource_description": "Optimise and iterate processes",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-10-09",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "Best practice guides",
+      "resource_description": "Guides and frameworks for best practices",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    },
+    {
+      "resource_id": "LG-10-10",
+      "department_id": 10,
+      "department_en": "Systems, Processes & Scaling",
+      "department_tr": "Sistemler, Süreçler ve Ölçeklendirme",
+      "resource_name": "Knowledge base",
+      "resource_description": "Centralised knowledge and resources",
+      "department_summary_circle": "Document, optimise and scale your operations",
+      "compliance_flags": [
+        "NONE"
+      ],
+      "canonical_tool": "doc_production",
+      "runtime_availability": "AVAILABLE",
+      "tool_rationale": "model-internal üretim; canonical GUARDRAILS + QA Gate'e tabi"
+    }
+  ]
+}

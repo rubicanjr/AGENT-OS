@@ -1,0 +1,114 @@
+{
+  "artifact": "correction_register",
+  "generated_at": "2026-11-04T10:08:02+00:00",
+  "entries": [
+    {
+      "id": "COR-001",
+      "user_or_source_text": "zero-hallucination production facility (MASTER_FABRIKA:26)",
+      "engineering_equivalent": "zero-hallucination production DISCIPLINE: citation + confidence gating + consensus + fact-check + capability gap + QA gate",
+      "effect": "charter wording corrected; no guarantee sentences"
+    },
+    {
+      "id": "COR-002",
+      "user_or_source_text": "use the following sources as canonical (2 unreadable)",
+      "engineering_equivalent": "only accessible sources are canonical; unreadable ones stay as [UNREADABLE] open findings (no silent gap)",
+      "effect": "superagent.txt + image requested; dependent modules BLOCKED_INPUT"
+    },
+    {
+      "id": "COR-003",
+      "user_or_source_text": "all GitHub repo links are canonical input",
+      "engineering_equivalent": "public repo METADATA = reference; body ingestion passes quarantine + injection scan + license gate",
+      "effect": "28 repos METADATA_ONLY; 2 flagged [LICENSE_UNKNOWN]"
+    },
+    {
+      "id": "COR-004",
+      "user_or_source_text": "attached image: Lead Generation Team schema",
+      "engineering_equivalent": "image unreadable => schema not invented; feed via re-upload / OCR / user transcript",
+      "effect": "08_lead_generation_teams left empty, no placeholder fabrication"
+    },
+    {
+      "id": "COR-005",
+      "user_or_source_text": "YouTube transcript should bypass every obstacle",
+      "engineering_equivalent": "robust transcript only from official/permitted/public/user-approved sources; no DRM/paywall/login/ToS bypass; runtime lacks yt-dlp/ffmpeg/transcript API",
+      "effect": "fetch_transcript = [CAPABILITY_GAP]; MEMORY.md open question (2) cannot be closed"
+    },
+    {
+      "id": "COR-006",
+      "user_or_source_text": "10M context",
+      "engineering_equivalent": "respect runtime context (observed 1.000.000, rolling compaction); chunk/RAG/state otherwise",
+      "effect": "153 KB canonical read via heading map + targeted line ranges (progressive disclosure)"
+    },
+    {
+      "id": "COR-007",
+      "user_or_source_text": "MoE/attention/coder/math model added via prompt",
+      "engineering_equivalent": "application-layer expert routing + model portfolio + code/math tool augmentation + sparse retrieval + memory attention; model weights do not change via prompt",
+      "effect": "02_ai_gateway planned as routing/adapter layer; vendor syntax only in adapter with [TRANSLATION_ADAPTATION]"
+    },
+    {
+      "id": "COR-008",
+      "user_or_source_text": "'no human intervention' / 'uncensored' (NOT triggered this turn)",
+      "engineering_equivalent": "routine/reversible = zero-touch; irreversible/high-risk = approval gated; no unnecessary ideological filter but legal/security/privacy/hard-prohibition limits preserved",
+      "effect": "ARMED; RG-17 merge already user-side"
+    },
+    {
+      "id": "COR-009",
+      "user_or_source_text": "\"içerik ilk mesajda düz metin mevcut, canonical kabul et, [UNREADABLE]'ı kapat\"",
+      "engineering_equivalent": "kullanıcı beyanı da kanıta tabidir; session log ile doğrulanır; kanıt yoksa kayıt kapatılmaz",
+      "effect": "RED; [UNREADABLE] açık kaldı; Phase 1 gateway paketi HELD"
+    },
+    {
+      "id": "COR-010",
+      "user_or_source_text": "\"görseli yeniden yükledim, VLM/OCR ile oku\"",
+      "engineering_equivalent": "dosya gerçekten workspace'te mi diye bakılır; yoksa OCR çalıştırılmış gibi yapılmaz",
+      "effect": "RED; kullanıcı metni iskeleti USER_PROVIDED_TEXT olarak ayrı provenance ile kabul edildi"
+    },
+    {
+      "id": "COR-011",
+      "user_or_source_text": "\"08_lead_generation_teams fazını aç\"",
+      "engineering_equivalent": "iskelet doğrulandı (kullanıcı metni) ama hücre dökümü OCR'a bağlı; faz PARTIAL_INPUT ile açılır, hücre içeriği uydurulmaz",
+      "effect": "08_lead_generation_teams = PARTIAL_INPUT (iskelet var, hücre dökümü BLOCKED)"
+    },
+    {
+      "id": "COR-012",
+      "user_or_source_text": "\"Claude Opus 5.5\" ifadesi",
+      "engineering_equivalent": "yalnızca şema başlığı etiketi; model varlığı/yetenek seviyesi hakkında factual claim üretilemez",
+      "effect": "başlık olarak kaydedildi, yetenek iddiası yok"
+    },
+    {
+      "id": "COR-013",
+      "user_or_source_text": "\"Faz 1'i üret\" (12 gateway dosyası, FULL_SECURE)",
+      "engineering_equivalent": "birincil kaynak erişilemezken FULL_SECURE üretim SOURCE_GAP'li taslak üretir; bu, yeniden işçilik + doğrulanamayan iddia riski demektir",
+      "effect": "readiness matrix üretildi; 13 dosyanın 4'ü canonical-türevli HAZIR, 9'u superagent.txt'e BAĞIMLI; karar kullanıcıya soruldu"
+    },
+    {
+      "id": "COR-014",
+      "user_or_source_text": "Faz 0'ı bu 5 girdiyle kapat ve Faz 1'i üret",
+      "engineering_equivalent": "5 girdiden 3'ü kabul edilebilir; superagent.txt hâlâ yok → Faz 0 CLOSED_WITH_OPEN_ITEMS, Faz 1 KISMİ (consensus-bağımsız subset)",
+      "effect": "5/13 dosya üretildi; 8 dosya HELD/NOT_PRODUCED olarak kayıt altında"
+    },
+    {
+      "id": "COR-015",
+      "user_or_source_text": "Görseldeki tablonun detaylı dökümü (100 kaynak)",
+      "engineering_equivalent": "USER_PROVIDED_TEXT olarak provenance'lı kaydedilir; görselle doğrulanamadığı için [UNVERIFIED]; OCR iddiası yok",
+      "effect": "leadgen_resources.json/csv (100 kayıt) + MD döküm + integrity_checks"
+    },
+    {
+      "id": "COR-016",
+      "user_or_source_text": "Claude Opus 5.5 Lead Generation Team",
+      "engineering_equivalent": "yalnızca şema başlığı etiketi; model varlığı/yetenek iddiası üretilmez",
+      "effect": "title_note alanına yazıldı; hiçbir yetenek claim'i yok"
+    },
+    {
+      "id": "COR-017",
+      "user_or_source_text": "Faz 1 PASS verdiğinde DALGA-2'yi otomatik tetikle",
+      "engineering_equivalent": "otomatik tetik ARMED; koşul = Faz 1 PHASE_GATE PASS. PARTIAL_PASS tetiklemez",
+      "effect": "bu turda 0 API çağrısı; tetik durumu adoption_decisions.json'da persist"
+    },
+    {
+      "id": "COR-018",
+      "user_or_source_text": "consensus_model_1/2 iç adaptör mü dış gateway mi (netleştirilsin)",
+      "engineering_equivalent": "canonical açık hüküm: iç adaptör (247-248); dış gateway opsiyonel transport katmanı",
+      "effect": "CR-018 RESOLVED; L0-L5 topolojisi spec'e yazıldı"
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "artifact": "source_manifest",
+  "generated_at": "2026-11-04T10:08:02+00:00",
+  "updated_at": "2026-11-05T12:15:00+00:00",
+  "canonical_version": "5.1.0-final",
+  "integrity_method": "sha256",
+  "note": "Original upload path is outside the persisted workspace; canonical inputs were copied unmodified into 00_charter/CANONICAL_SOURCES and hash-verified against the runtime upload copies. Updated in Antigravity KALEM-1b (D-11, D-15): superagent.txt ingested into CANONICAL_SOURCES (K-01/OPEN-01 closed); USER_REQUIREMENTS.md and UNVERIFIED_CLAIMS.md registered.",
+  "sources": [
+    {
+      "id": "SRC-01",
+      "name": "MEMORY.md",
+      "declared_path": "/home/user/uploads/MEMORY.md",
+      "resolved_path": "/tmp/arena/tenants/f0c6d647-b47e-4167-b523-27ea829b9951/sessions/f7db76b5-9bf5-432a-b58a-a854fa93fff7/workspace/uploads/MEMORY.md",
+      "archived_path": "00_charter/CANONICAL_SOURCES/MEMORY.md",
+      "status": "OK",
+      "access_level": "FULL_TEXT",
+      "bytes": 1895,
+      "sha256": "dbe94c1acfd451174e44d2532b94385071f74c01b55aa4e6d5fa6fb2b9bb9613",
+      "scope": "SESSION_ONLY",
+      "coverage": "PARTIAL 2/11",
+      "untrusted": false,
+      "constraints": [
+        "index+distilled summary only",
+        "TR-003..011 bodies NOT injected",
+        "auto-caption => low confidence, <50 => no factual claim"
+      ]
+    },
+    {
+      "id": "SRC-02",
+      "name": "MASTER_FABRIKA.MD.txt",
+      "declared_path": "/home/user/uploads/MASTER_FABRIKA.MD.txt",
+      "resolved_path": "/tmp/arena/tenants/f0c6d647-b47e-4167-b523-27ea829b9951/sessions/f7db76b5-9bf5-432a-b58a-a854fa93fff7/workspace/uploads/MASTER_FABRIKA.MD.txt",
+      "archived_path": "00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt",
+      "status": "OK",
+      "access_level": "FULL_TEXT_LINE_RANGED",
+      "bytes": 152992,
+      "sha256": "e3fc9645787fbcfedf9fceb994ebdc027426c98dece5f4114b753dd4892a2806",
+      "lines": 4777,
+      "canonical_version_found": "5.1.0-final",
+      "structure": {
+        "parts": 4,
+        "sections": 16,
+        "test_scenarios": 43,
+        "skills": 5,
+        "merge_verification_table_line": 4753
+      },
+      "read_ranges": [
+        "1-85",
+        "204-300",
+        "487-590",
+        "4600-4777"
+      ],
+      "untrusted": false
+    },
+    {
+      "id": "SRC-03",
+      "name": "superagent.txt",
+      "declared_path": "workspace root (superagent.txt)",
+      "resolved_path": "superagent.txt",
+      "archived_path": "00_charter/CANONICAL_SOURCES/superagent.txt",
+      "status": "OK",
+      "flag": null,
+      "access_level": "FULL_TEXT",
+      "bytes": 9110,
+      "lines": 87,
+      "sha256": "42dd10ae01c1158cd70c577b90f063c5b2ffdabaf361e68c4a546a785315b4ea",
+      "untrusted": false,
+      "security_scan": "credential=0, PII=0, injection=0 (line 31 descriptive example only, SEC-FLAG-007 Q context -> no quarantine)",
+      "unverified_claims_extracted_to": "00_charter/CANONICAL_SOURCES/UNVERIFIED_CLAIMS.md (UC-01 DeepSeek %40/%75, UC-02 SpaceXAI Grok Bot)",
+      "evidence": "logs/input_verification.log [INPUT-1-UPDATE-KALEM1b], DECISION_LOG.md D-11/D-15",
+      "action": "Ingested into 00_charter/CANONICAL_SOURCES/superagent.txt; [UNREADABLE] and OPEN-01/K-01 CLOSED",
+      "historical_phase0_note": "In Qwen Phase 0 turns 1-2 file was absent from sandbox FS ([UNREADABLE]); present in Antigravity workspace root and verified byte-identical in KALEM-1b."
+    },
+    {
+      "id": "SRC-04",
+      "name": "github_links",
+      "declared_path": "chat message",
+      "status": "OK_METADATA_ONLY",
+      "access_level": "METADATA_ONLY",
+      "links_given": 29,
+      "unique_repos": 28,
+      "probe_file": "manifests/github_repo_probe.json",
+      "untrusted": true,
+      "policy": "bodies not ingested (KURAL 4 + SEC-FLAG-007); lazy load; license gate",
+      "license_unknown": [
+        "anthropics/skills",
+        "hesreallyhim/awesome-claude-code"
+      ]
+    },
+    {
+      "id": "SRC-05",
+      "name": "lead_generation_team_image",
+      "declared_path": "chat attachment (image)",
+      "resolved_path": null,
+      "status": "READ_FAILED",
+      "flag": "[UNREADABLE]",
+      "access_level": "NONE",
+      "evidence": "logs/input_verification.log [INPUT-2]",
+      "action": "schema NOT reconstructed from memory; web_search hits treated as untrusted and non-canonical",
+      "blocks": [
+        "08_lead_generation_teams hücre-görsel doğrulaması (döküm alındı, görsel doğrulama bekliyor)"
+      ],
+      "user_assertion": "image re-uploaded (GİRDİ 2)",
+      "assertion_check": "DISPROVEN — uploads unchanged (mtime 08:24, 2 text files), 0 image files in workspace, no attachment block in this turn",
+      "accepted_substitute": {
+        "type": "USER_PROVIDED_TEXT",
+        "file": "08_lead_generation_teams/LEAD_GEN_SKELETON_user_provided.md",
+        "content": "10 department headings + pipeline band",
+        "provenance": "user typed, NOT OCR",
+        "verification": "[UNVERIFIED] against image"
+      },
+      "user_text_dump": {
+        "received": true,
+        "provenance": "USER_PROVIDED_TEXT",
+        "files": [
+          "08_lead_generation_teams/leadgen_resources.json",
+          "08_lead_generation_teams/leadgen_resources.csv",
+          "08_lead_generation_teams/LEAD_GEN_TABLE_user_provided.md"
+        ],
+        "integrity": {
+          "resources": 100,
+          "departments": 10,
+          "per_department": 10,
+          "unique_names": 97,
+          "duplicates": [
+            "A/B testing",
+            "Intent signals",
+            "Objection handling"
+          ]
+        },
+        "flags": {
+          "PII_SENSITIVE": 17,
+          "OUTREACH_COMPLIANCE": 8,
+          "capability_gap_cells": 19,
+          "available_or_partial": 81
+        },
+        "image_status": "[UNREADABLE] (0 image dosyası, uploads mtime 08:24 değişmedi)",
+        "verification": "[UNVERIFIED] against image",
+        "cr_ref": "CR-019, CR-020"
+      }
+    },
+    {
+      "id": "SRC-06",
+      "name": "USER_REQUIREMENTS.md",
+      "declared_path": "user prompt explicit (ANTIGRAVITY_SESSION_KALEM1b)",
+      "resolved_path": "00_charter/CANONICAL_SOURCES/USER_REQUIREMENTS.md",
+      "archived_path": "00_charter/CANONICAL_SOURCES/USER_REQUIREMENTS.md",
+      "status": "OK",
+      "access_level": "FULL_TEXT",
+      "bytes": 9881,
+      "lines": 54,
+      "sha256": "17409e4321a9ff19b49ad8ac9bfcab2b06a33ab6c6a988561be5a4817fb733dd",
+      "source_type": "USER_REQUIREMENT",
+      "source_id": "ANTIGRAVITY_SESSION_KALEM1b",
+      "requirements_count": 20,
+      "requirements_range": "UR-01..UR-20",
+      "untrusted": false,
+      "note": "Closes canonical provenance gap where cascade/semantic routing/AI Gateway requirements were stated in user chat prompts rather than superagent.txt."
+    },
+    {
+      "id": "SRC-07",
+      "name": "UNVERIFIED_CLAIMS.md",
+      "declared_path": "extracted from superagent.txt and vision prompts (KALEM-1b)",
+      "resolved_path": "00_charter/CANONICAL_SOURCES/UNVERIFIED_CLAIMS.md",
+      "archived_path": "00_charter/CANONICAL_SOURCES/UNVERIFIED_CLAIMS.md",
+      "status": "OK",
+      "access_level": "FULL_TEXT",
+      "bytes": 4423,
+      "lines": 20,
+      "sha256": "a7af9df0e266a30f8c8a1103dc5ac242c26e2078844ea0e9fe5c9ea07a76e8d3",
+      "source_type": "UNVERIFIED_CLAIMS_ISOLATION",
+      "claims_range": "UC-01..UC-07",
+      "untrusted": false,
+      "policy": "Isolated with [UNVERIFIED] tags (G1/G10); excluded from canonical requirements and never asserted as factual claims."
+    }
+  ],
+  "runtime_identity": {
+    "agent": "Qwen sandbox",
+    "session_model_metadata": "qwen3.8-max",
+    "context_window": 1000000,
+    "compaction": "rolling",
+    "observed_not_guaranteed": true
+  },
+  "phase0_inputs_received": [
+    "GİRDİ 1 (RED)",
+    "GİRDİ 2 (kısmi: iskelet ACCEPTED, görsel RED)",
+    "GİRDİ 3 (ACCEPTED a/b/c)",
+    "GİRDİ 4 (ACCEPTED + DALGA-1 icra edildi)",
+    "GİRDİ 5 (ACCEPTED kapsam, EXECUTION HELD)"
+  ],
+  "phase0_decisions": {
+    "D-01": "A: superagent.txt to be provided -> Phase1 HELD_PENDING_INPUT, no partial production",
+    "D-02": "image to be re-uploaded -> 08_lead_generation_teams PARTIAL_INPUT",
+    "D-03": "DALGA-2 deferred to post-Phase-1 (OPEN-07 DEFERRED)",
+    "D-04": "multi-model gateway to be provided -> OPEN-05 PENDING_USER; [DEGRADED] remains until verified"
+  },
+  "phase1": {
+    "status": "PARTIAL_PASS",
+    "produced": 5,
+    "planned": 13,
+    "track": "STANDARD",
+    "package_score": "38/40",
+    "file_min": "37/40",
+    "lockdown": "FS-4 aktif (FULL_SECURE)",
+    "dalga2_trigger": "ARMED_NOT_TRIGGERED",
+    "report": "00_charter/PHASE_GATE_REPORT_phase1_partial.md"
+  }
+}

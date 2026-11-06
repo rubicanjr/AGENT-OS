@@ -1,0 +1,176 @@
+{
+  "artifact": "conflict_register",
+  "generated_at": "2026-11-04T10:08:02+00:00",
+  "entries": [
+    {
+      "id": "CR-001",
+      "topic": "zero-hallucination absolute language",
+      "src1": "MASTER_FABRIKA:26",
+      "src2": "MASTER_FABRIKA:35 (KURAL 6), :394 (G10)",
+      "decision": "STRICT_WINS",
+      "resolution": "read as 'zero-hallucination production discipline'; no guarantee language in outputs"
+    },
+    {
+      "id": "CR-002",
+      "topic": "tool count 10 vs 6",
+      "src1": "bootloader §2.D (10 capabilities)",
+      "src2": "TOOLS.md Tool Registry :212-221 (6 tools)",
+      "decision": "CANONICAL_WINS",
+      "resolution": "6 canonical tools primary; other 4 reported as [RUNTIME_EXTRA], not written into spec as tools"
+    },
+    {
+      "id": "CR-003",
+      "topic": "MEMORY.md transcripts as canonical",
+      "src1": "bootloader §0",
+      "src2": "MEMORY.md (PARTIAL 2/11, bodies not injected, auto-caption low confidence)",
+      "decision": "STRICT_WINS",
+      "resolution": "index + distilled summary only; no factual claims from TR-003..011"
+    },
+    {
+      "id": "CR-004",
+      "topic": "lead-gen image as canonical input",
+      "src1": "bootloader §0",
+      "src2": "image absent => [UNREADABLE]",
+      "decision": "BLOCK",
+      "resolution": "08_lead_generation_teams = BLOCKED_INPUT; no reconstruction from memory"
+    },
+    {
+      "id": "CR-005",
+      "topic": "repo bodies as canonical",
+      "src1": "bootloader §0",
+      "src2": "KURAL 4 :33 + SEC-FLAG-007 :406-436",
+      "decision": "GATED",
+      "resolution": "metadata = reference tier; bodies require quarantine + injection scan + license check"
+    },
+    {
+      "id": "CR-006",
+      "topic": "license unknown",
+      "src1": "anthropics/skills (no license, /license 404)",
+      "src2": "hesreallyhim/awesome-claude-code (NOASSERTION)",
+      "decision": "[LICENSE_UNKNOWN]",
+      "resolution": "no redistribution/copy; citation-only analysis"
+    },
+    {
+      "id": "CR-007",
+      "topic": "track thresholds alignment",
+      "src1": "bootloader §1.2 / §2.F",
+      "src2": "MASTER_FABRIKA :30, :139, :509-515, RG-10 :2678",
+      "decision": "NO_CONFLICT",
+      "resolution": "FAST 28 / STANDARD 32 / FULL_SECURE 36 aligned (RG-10 UYGULANDI)"
+    },
+    {
+      "id": "CR-008",
+      "topic": "duplicate link",
+      "src1": "addyosmani/agent-skills x2",
+      "src2": "single-source principle",
+      "decision": "DEDUPE",
+      "resolution": "29 links -> 28 unique; recorded in github_repo_probe.json"
+    },
+    {
+      "id": "CR-009",
+      "topic": "QA self-assessment authority",
+      "src1": "bootloader §3",
+      "src2": "merge banner :4 + G7 :368 + RG-17 :2700-2703",
+      "decision": "BOTH",
+      "resolution": "report produced but tagged MODEL_SELF_ASSESSMENT; release/merge = user + independent auditor"
+    },
+    {
+      "id": "CR-010",
+      "topic": "kullanıcı beyanı: superagent.txt içeriği ilk mesajda",
+      "src1": "GİRDİ 1 (2. kullanıcı mesajı)",
+      "src2": "session history kanıtı: ilk mesaj 8.845 chars, yalnızca bootloader bölümleri, 13/13 anahtar kelime = 0",
+      "decision": "EVIDENCE_WINS",
+      "resolution": "[UNVERIFIED_USER_ASSERTION] → RED; [UNREADABLE] açık; içerik uydurulmadı; kanıt logs/input_verification.log"
+    },
+    {
+      "id": "CR-011",
+      "topic": "kullanıcı beyanı: görsel yeniden yüklendi",
+      "src1": "GİRDİ 2",
+      "src2": "uploads mtime 08:24 değişmedi, workspace'te 0 image dosyası, attachment bloğu yok",
+      "decision": "EVIDENCE_WINS",
+      "resolution": "[UNREADABLE] açık; OCR yapılmadı; kullanıcının yazdığı iskelet USER_PROVIDED_TEXT olarak ayrı kaydedildi"
+    },
+    {
+      "id": "CR-012",
+      "topic": "[LICENSE_UNKNOWN] repo DALGA-1 öncelik listesinde",
+      "src1": "GİRDİ 4 öncelik listesi (anthropics/skills)",
+      "src2": "CR-006 lisans belirsiz",
+      "decision": "GATED",
+      "resolution": "README+metadata analizi yapıldı, trust_tier=T4_QUARANTINE, gövde ingest + redistribution YASAK bayrağı kaydedildi"
+    },
+    {
+      "id": "CR-013",
+      "topic": "FULL_SECURE consensus gereksinimi",
+      "src1": "GİRDİ 5 track=FULL_SECURE (36/40)",
+      "src2": "runtime tek model; consensus_model_1/2 yok (satır 239-262)",
+      "decision": "DEGRADED_DECLARED",
+      "resolution": "user will supply multi-model gateway (D-04); until access is VERIFIED, [DEGRADED] declaration stays in force; no score inflation",
+      "status": "PENDING_USER (OPEN-05)"
+    },
+    {
+      "id": "CR-014",
+      "topic": "MASTER_FABRIKA gövdesi contract'a gömülsün mü",
+      "src1": "eski canonical merge banner (tek dosya = canonical)",
+      "src2": "GİRDİ 3c: gömme YASAK, lazy-load",
+      "decision": "USER_DECISION_WINS",
+      "resolution": "referans + görev bazlı lazy-load; istisna yalnızca hard prohibition + QA Gate immutable satırları (04_docs_memory_context/CONTEXT_LOADING_CONTRACT.md)"
+    },
+    {
+      "id": "CR-015",
+      "topic": "Faz 1 kısmi üretim mi tam paket mi",
+      "src1": "readiness matrix: 4 dosya canonical-türevli üretilebilir",
+      "src2": "kullanıcı kararı D-01 = A (tam paket, superagent.txt sonrası)",
+      "decision": "USER_DECISION_WINS",
+      "resolution": "kısmi üretim YAPILMADI; 13 dosya tek fazda üretilecek; paket bölünmedi (kapsam bütünlüğü)"
+    },
+    {
+      "id": "CR-016",
+      "topic": "runtime tek model → consensus critical circuit OPEN → FULL_SECURE LOCKDOWN → gateway ile mitigasyon",
+      "src1": "canonical 236-237/247-248/275/282/1001 (2 critical OPEN → FS-4, üretim durur, deliverable sayılmaz)",
+      "src2": "kullanıcı kararı D-04: yalnızca FULL_SECURE factual delivery kilitlensin, STANDARD/FAST devam etsin",
+      "decision": "BOTH_STRICT_SCOPED",
+      "resolution": "consensus_model_1/2 criticality canonical'da 'CRITICAL in FULL_SECURE' olarak KAPSAMLI tanımlı → LOCKDOWN FULL_SECURE görevlerle sınırlı uygulanır; FULL_SECURE içinde istisna YOK (strict). STANDARD/FAST kendi minimumlarıyla (32/28) devam eder. Ek bağımsız engel: confidence=N/A (ensemble_agreement + historical_calibration N/A) → factual delivery zaten yasak (2413-2425, 2349-2356).",
+      "status": "ACTIVE",
+      "evidence": "03_security_governance/CIRCUIT_STATE_current.yaml"
+    },
+    {
+      "id": "CR-017",
+      "topic": "DALGA-2 otomatik tetikleme vs onay kapısı",
+      "src1": "COR-008/bootloader: irreversible/high-risk işler onay kapılı",
+      "src2": "kullanıcı D-03(2): Faz 1 PASS'te otomatik tetikle, yeniden onay isteme",
+      "decision": "USER_DECISION_WINS_SCOPED",
+      "resolution": "DALGA-2 = geri döndürülebilir spec/doc + public metadata üretimi → routine sınıfı, sıfır-dokunuş uygun. Sınırlar sabit: ≤40 çağrı, yalnızca ADOPT/ADAPT, LICENSE_UNKNOWN gövde HARİÇ, private → [GH-403]+[CAPABILITY_GAP]. Tetik koşulu şu an KARŞILANMADI (Faz 1 PARTIAL_PASS) → çalıştırılmadı.",
+      "status": "ARMED_NOT_TRIGGERED"
+    },
+    {
+      "id": "CR-018",
+      "topic": "consensus_model_1/2 iç adaptör mü dış gateway mi",
+      "src1": "canonical 247-248: 'Araç değil, iç adaptör' (STAGE 5)",
+      "src2": "kullanıcı D-04(3): dış AI Gateway (LiteLLM/Portkey/CF) olabilir mi?",
+      "decision": "CANONICAL_WINS",
+      "resolution": "İÇ ADAPTÖR olarak modellenir; dış gateway L5 OPSİYONEL transport'tur ve L0-L2 politikasını değiştirmez. Vendor-specific syntax yalnızca L4/L5, [TRANSLATION_ADAPTATION] bayraklı.",
+      "status": "RESOLVED",
+      "evidence": "02_ai_gateway/ai_gateway_spec.md §2"
+    },
+    {
+      "id": "CR-019",
+      "topic": "Lead Gen tablosu: 100 kaynak iddiası vs döküm",
+      "src1": "şema alt başlığı '100 Resources. 10 Departments.'",
+      "src2": "kullanıcı dökümü (10 departman × 10)",
+      "decision": "VERIFIED_BY_COUNT",
+      "resolution": "Döküm programatik sayıldı: 100 kaynak, 10×10 → başlık iddiasıyla EŞLEŞTİ. Görselle karşılaştırma yapılamadı (görsel yok) → [UNVERIFIED] etiketi korunuyor. 3 tekrar eden ad (A/B testing, Intent signals, Objection handling) → DQ-01, LG-<dep>-<sıra> ile tekilleştirildi.",
+      "status": "RESOLVED_LOCAL",
+      "evidence": "08_lead_generation_teams/leadgen_resources.json:integrity_checks"
+    },
+    {
+      "id": "CR-020",
+      "topic": "Lead-gen hücrelerinin bir kısmı hard prohibition sınırına dokunuyor",
+      "src1": "şema hücreleri: Email finding, Phone number lookup, LinkedIn research, Outreach automation, Personalisation at scale, Deliverability optimisation",
+      "src2": "bootloader madde 10-12 (PII, kitlesel scraping, ToS) + canonical KURAL 5 (satır 34)",
+      "decision": "FLAG_NOT_BLOCK",
+      "resolution": "Envanter kaydı SERBEST (kullanıcının kendi dokümanı); operasyonel implementasyon için 17 hücre PII_SENSITIVE, 8 hücre OUTREACH_COMPLIANCE bayraklandı; 19 hücre runtime [CAPABILITY_GAP]. Hukuk/uzman incelemesi uyarısı eklendi (madde 13). Kitlesel scraping/ToS ihlali/otomatik hesap ele geçirme YASAK olarak kalır.",
+      "status": "ACTIVE",
+      "evidence": "08_lead_generation_teams/LEAD_GEN_TABLE_user_provided.md"
+    }
+  ]
+}

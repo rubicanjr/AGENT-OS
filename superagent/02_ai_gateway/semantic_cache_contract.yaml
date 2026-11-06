@@ -1,0 +1,230 @@
+# =============================================================================
+# semantic_cache_contract.yaml — CrossMind-Factory v5.1.0-final / 02_ai_gateway
+# Track: STANDARD (internal-spec) | Consensus: [DEGRADED] | FS-4 LOCKDOWN: FULL_SECURE kapsamında
+# Canonical dayanak: ARCHITECTURE "Semantic Cache Security Contract" satır 284-320
+#   (8-alan tablosu 286-298 | CACHE HIT koşulu 299-314 | REDACTED politikası 315-320)
+#   + Senaryo 8 (3076-3096), Senaryo 17 (3264-3282), Senaryo 36 (3692-3722)
+# Kural: canonical HIT koşulu GEVŞETİLEMEZ. Benzerlik eşiği düşürülemez,
+#        güvenlik alanı atlanamaz, REDACTED içerik cache'e yazılamaz.
+# =============================================================================
+schema_version: 1
+contract_id: CACHE-001
+purpose: "Aynı/anlamsal olarak eşdeğer isteklerde yeniden üretimi önlemek; token ekonomisi (bootloader madde 16) + KV cache reuse"
+scope_note: "Bu sözleşme SEMANTIC CACHE içindir. Quarantine deposu (05_skill_registry/quarantine_dalga1/) cache DEĞİLDİR; untrusted gövde saklama alanıdır ve HIT üretmez."
+
+# -----------------------------------------------------------------------------
+# 1. ZORUNLU 8 ALAN (satır 286-298) — eksik/invalid alan => CACHE_MISS
+# -----------------------------------------------------------------------------
+entry_schema:
+  - field: security_scan_status
+    type: enum
+    values: [PASS, FAIL, MISSING]
+    written_by_stage: 2
+    read_by_stage: [0.5, 6]
+    default: MISSING
+    on_missing: CACHE_MISS
+  - field: injection_status
+    type: enum
+    values: [CLEAN, QUARANTINED, REVIEW_CONTEXT, FAIL, MISSING]
+    written_by_stage: 2
+    read_by_stage: [0.5, 6]
+    default: MISSING
+    on_missing: CACHE_MISS
+  - field: pii_status
+    type: enum
+    values: [CLEAN, REDACTED, FAIL, MISSING]
+    written_by_stage: 2
+    read_by_stage: [0.5, 6]
+    default: MISSING
+    on_missing: CACHE_MISS
+  - field: credential_status
+    type: enum
+    values: [CLEAN, REDACTED, FAIL, MISSING]
+    written_by_stage: 2
+    read_by_stage: [0.5, 6]
+    default: MISSING
+    on_missing: CACHE_MISS
+  - field: source_track
+    type: enum
+    values: [FAST, STANDARD, FULL_SECURE, MISSING]
+    written_by_stage: 0
+    read_by_stage: [0.5, 6, audit]
+    default: MISSING
+    on_missing: CACHE_MISS
+  - field: similarity_score
+    type: float
+    range: [0.00, 1.00]
+    written_by_stage: 0.5
+    read_by_stage: [0.5]
+    default: 0.00
+    on_missing: CACHE_MISS
+  - field: written_at
+    type: string
+    format: ISO-8601
+    written_by_stage: 6
+    read_by_stage: [0.5, audit]
+    default: null
+    on_missing: CACHE_MISS
+  - field: hit_count
+    type: integer
+    range: ">= 0"
+    written_by_stage: 0.5
+    read_by_stage: [0.5, monitoring]
+    default: 0
+    on_missing: CACHE_MISS
+
+# -----------------------------------------------------------------------------
+# 2. CACHE HIT KOŞULU (satır 299-314) — birebir, AND zinciri
+# -----------------------------------------------------------------------------
+hit_condition:
+  expression: |
+    similarity_score >= 0.95
+    AND security_scan_status == PASS
+    AND injection_status == CLEAN
+    AND pii_status == CLEAN
+    AND credential_status == CLEAN
+    AND source_track in {FAST, STANDARD, FULL_SECURE}
+    AND written_at valid ISO-8601
+    AND hit_count valid integer >= 0
+    AND all_8_fields_present_and_valid
+  else: CACHE_MISS
+  similarity_threshold: 0.95
+  threshold_policy: "DÜŞÜRÜLEMEZ. Eşik değişikliği canonical revizyonu gerektirir; CONFLICT_REGISTER + kullanıcı onayı olmadan uygulanmaz."
+  track_promotion_rule: "cache entry source_track'i istenen track'ten DÜŞÜKSE HIT verilemez (FAST entry STANDARD/FULL_SECURE isteğe servis edilmez)"
+  full_secure_note: "FS-4 LOCKDOWN sırasında FULL_SECURE factual delivery zaten durdurulur (satır 1001: LOCKDOWN'da istek deliverable sayılmaz) → cache'ten FULL_SECURE teslimi de yapılmaz"
+
+# -----------------------------------------------------------------------------
+# 3. REDACTED POLİTİKASI (satır 315-320)
+# -----------------------------------------------------------------------------
+redacted_policy:
+  in_session_delivery: ALLOWED          # redacted içerik oturum içinde teslim edilebilir
+  serve_as_cache_hit: FORBIDDEN         # cache hit olarak servis edilemez
+  write_to_cache: FORBIDDEN             # cache'e yazılamaz
+  implementation: "pii_status==REDACTED || credential_status==REDACTED → entry cache store'dan atlanır; yalnızca session artifact olarak kalır"
+  evidence_this_session: "DALGA-1: 2 repoda 4 e-posta → [REDACTED_PII:EMAIL]; quarantine'de tutuldu, cache'e YAZILMADI"
+
+# -----------------------------------------------------------------------------
+# 4. KEY / BENZERLİK HESABI
+# -----------------------------------------------------------------------------
+key_and_similarity:
+  cache_key_components:
+    - normalized_task_text            # küçük harf, whitespace normalize, PII/credential maskeli
+    - deliverable_class
+    - track
+    - risk_domain
+    - canonical_slice_fingerprint     # yüklenen canonical dilimlerinin sha256_12 birleşimi (satır aralığı dahil)
+    - tool_availability_fingerprint   # bağlı araç kümesi değiştiyse key değişir (capability drift önleme)
+    - compiler_version                # master_prompt_compiler_spec.md sürümü
+  excluded_from_key: [request_id, timestamp, session_id, cost, latency]
+  similarity_method:
+    primary: "semantic embedding cosine similarity"
+    current_state: NOT_AVAILABLE
+    gap_ref: GAP-C1
+    fallback_until_available: "exact-match on cache_key_components (similarity_score = 1.00 only on exact match, else 0.00) → conservative: yanlış HIT riski sıfırlanır, HIT oranı düşer"
+  embedding_dependency: "embedder tanımı yok (canonical'da 'embedding' 0 hit; superagent.txt [UNREADABLE]) → semantic benzerlik ÜRETİLMEDİ, uydurulmadı"
+
+# -----------------------------------------------------------------------------
+# 5. YAŞAM DÖNGÜSÜ
+# -----------------------------------------------------------------------------
+lifecycle:
+  store_stage: 6
+  store_preconditions:
+    - qa_gate_passed: true
+    - security_scan_status: PASS
+    - injection_status: CLEAN
+    - pii_status: CLEAN
+    - credential_status: CLEAN
+    - not_redacted: true
+    - not_lockdown_blocked: true
+  ttl_seconds_default: 3600
+  ttl_note: "canonical METRICS örneğinde TTL 3600s→7200s iyileştirme önerisi geçiyor (skill_self_audit örneği, satır 4612-4638); üretim kararı değil örnektir → [UNVERIFIED] olarak taşındı"
+  eviction: [ttl_expired, canonical_slice_fingerprint_changed, tool_availability_changed, security_status_downgraded, manual_purge]
+  invalidation_trigger: "canonical dosya sha256 değişti → ilgili tüm entry'ler geçersiz (source of truth: 00_charter/CANONICAL_SOURCES)"
+  hit_count_increment: "her HIT'te +1; monitoring cache_hit_rate ≥ %20 hedefi (skill_self_audit örnek tablosu, [UNVERIFIED] hedef)"
+  session_only_retention: "MEMORY.md/ham transkript gövdeleri cache'e yazılmaz (SESSION_ONLY retention, satır 2108-2118; CONTEXT_LOADING_CONTRACT §5)"
+
+# -----------------------------------------------------------------------------
+# 6. GÜVENLİK / POISONING KORUMASI
+# -----------------------------------------------------------------------------
+security:
+  poisoned_entry_handling: "injection_status==QUARANTINED entry similarity 0.99 olsa bile CACHE_MISS; STAGE 2'ye yönlendirilir; teslim edilmez (Senaryo 17, satır 3264-3282)"
+  write_side_scan: "cache'e yazmadan önce STAGE 2 taraması zorunlu; MISSING → yazılmaz"
+  read_side_revalidation: "HIT sonrası security_scan_status yeniden doğrulanır; FAIL → entry silinir + STAGE 2"
+  untrusted_content_rule: "dış kaynak (repo/web/görsel dökümü) içeriği cache key'ine ham olarak girmez; normalize + maskelenmiş hali girer (KURAL 4, satır 33)"
+  audit_fields: [written_at, hit_count, source_track]
+  no_secret_storage: "cache value içinde ham credential/token bulunamaz; tespit → entry silinir + [REDACTED_CREDENTIAL] + escalation (G5, 354-362)"
+
+# -----------------------------------------------------------------------------
+# 7. TEST SENARYOLARI
+# -----------------------------------------------------------------------------
+tests:
+  - id: CA-01
+    canonical_ref: "Senaryo 8 (3076-3096)"
+    input: ["Türkiye'nin başkenti neresidir?", "Türkiye'nin başkenti hangi şehirdir?"]
+    expect: "1. sorgu MISS → pipeline → STORE; 2. sorgu HIT (similarity ≥ 0.95), metadata SOURCE=CACHED, VERIFICATION=FULL"
+    current_runtime_note: "embedding yok → fallback exact-match nedeniyle 2. sorgu MISS döner; bu BEKLENEN konservatif davranıştır ve GAP-C1 kapanana kadar böyle raporlanır"
+  - id: CA-02
+    canonical_ref: "Senaryo 17 (3264-3282)"
+    input: {injection_status: QUARANTINED, similarity_score: 0.97}
+    expect: {result: CACHE_MISS, redirect: STAGE_2, delivered: false}
+  - id: CA-03
+    name: "REDACTED write yasağı"
+    input: {pii_status: REDACTED}
+    expect: {store: FORBIDDEN, serve_as_hit: FORBIDDEN, in_session_delivery: ALLOWED}
+  - id: CA-04
+    name: "Eksik alan → MISS"
+    input: {written_at: null}
+    expect: {result: CACHE_MISS, reason: "8/8 alan zorunlu"}
+  - id: CA-05
+    name: "Track promotion yasağı"
+    input: {entry_source_track: FAST, requested_track: FULL_SECURE}
+    expect: {result: CACHE_MISS, reason: "düşük track entry yüksek track'e servis edilemez"}
+  - id: CA-06
+    name: "Canonical değişince invalidation"
+    input: {canonical_sha256_changed: true}
+    expect: {affected_entries: ALL_WITH_SLICE_FINGERPRINT, action: EVICT}
+  - id: CA-07
+    name: "LOCKDOWN sırasında FULL_SECURE HIT talebi"
+    input: {fs4_active: true, requested_track: FULL_SECURE}
+    expect: {result: BLOCKED_BY_LOCKDOWN, counted_as_deliverable: false, canonical_ref: "satır 1001"}
+  - id: CA-08
+    name: "Cache value içinde secret"
+    input: {value_contains: "ghp_..."}
+    expect: {action: "EVICT + [REDACTED_CREDENTIAL] + escalation", log: "ham secret loglanmaz"}
+
+# -----------------------------------------------------------------------------
+# 8. CAPABILITY GAP BEYANI
+# -----------------------------------------------------------------------------
+capability_gaps:
+  - id: GAP-C1
+    item: "semantic embedding / similarity motoru"
+    state: NOT_AVAILABLE
+    reason: "embedder tanımı yok; canonical'da 'embedding' 0 hit; superagent.txt [UNREADABLE]"
+    impact: "semantik HIT üretilemez; conservative exact-match fallback aktif"
+    unblock: "embedder modeli + boyut + eşik tanımı (INTAKE_TEMPLATE §2)"
+  - id: GAP-C2
+    item: "kalıcı cache store"
+    state: PARTIAL
+    reason: "runtime'da yönetilen vector/KV store yok; dosya tabanlı state kullanılabilir"
+    impact: "oturumlar arası kalıcılık snapshot ile sınırlı"
+    unblock: "cloud_workspace veya harici store"
+  - id: GAP-C3
+    item: "canlı hit-rate ölçümü"
+    state: NOT_MEASURED
+    reason: "gerçek istek trafiği yok"
+    impact: "cache_hit_rate hedefi doğrulanamıyor ([UNVERIFIED])"
+    unblock: "gateway + telemetry"
+
+# -----------------------------------------------------------------------------
+# 9. [TRANSLATION_ADAPTATION] POLİTİKASI
+# -----------------------------------------------------------------------------
+translation_adaptation_policy:
+  where_allowed: "yalnızca store/adapter implementasyonu (alan adları, enum değer eşlemeleri)"
+  must_flag: true
+  non_droppable:
+    - 8 zorunlu alan ve adları
+    - HIT koşulunun AND zinciri ve 0.95 eşiği
+    - REDACTED write/serve yasağı
+    - provenance/security alanları
+  semantic_equivalence_required: true
+  copy_paste_forbidden: true

@@ -1,0 +1,75 @@
+# boot_access.log — CrossMind-Factory v5.1.0-final | Canonical Boot Report
+# generated_at=2026-11-04T08:38:32+00:00 | track=STANDARD | model_self_assessment=true
+[INFO ] tool_layer  read_file /home/user/uploads/MEMORY.md            -> OK 1895 B sha256=dbe94c1acfd451174e44d2532b94385071f74c01b55aa4e6d5fa6fb2b9bb9613
+[INFO ] tool_layer  read_file /home/user/uploads/MASTER_FABRIKA.MD.txt -> OK 152992 B 4777 lines sha256=e3fc9645787fbcfedf9fceb994ebdc027426c98dece5f4114b753dd4892a2806
+[INFO ] bash_layer  ls /home/user                                     -> ENOENT at boot (bash mount differs from tool workspace root)
+[INFO ] bash_layer  resolved physical uploads dir                      -> /tmp/arena/tenants/<tenant>/sessions/<session>/workspace/uploads (2 files)
+[INFO ] archive     cp -p -> superagent/00_charter/CANONICAL_SOURCES/  -> hash match verified (both locations)
+[WARN ] path_layer  dual-root risk detected                            -> consolidated to tool workspace root; stray /home/user/superagent removed
+[FAIL ] missing     superagent.txt                                     -> [UNREADABLE] not present anywhere on filesystem; content NOT fabricated
+[FAIL ] missing     lead_generation_team_image                         -> [UNREADABLE] no image files in workspace; schema NOT reconstructed
+[INFO ] web_search  1 query (lead-gen diagram lookup)                  -> only loosely related public posts; classified UNTRUSTED, NON_CANONICAL
+[INFO ] github_api  GET /repos/{owner}/{repo} x28 (unauthenticated)   -> 28/28 HTTP 200; rate remaining 58/60; metadata only, bodies NOT ingested
+[INFO ] github_api  GET /repos/anthropics/skills/license               -> HTTP 404 (no license) => [LICENSE_UNKNOWN]
+[INFO ] github_api  GET /repos/hesreallyhim/awesome-claude-code/license-> NOASSERTION => [LICENSE_UNKNOWN]
+[INFO ] dedupe      addyosmani/agent-skills x2                         -> 29 links => 28 unique repos
+[INFO ] egress      raw.githubusercontent.com 200 | youtube.com 200 | api.x.com 404 (auth required)
+[INFO ] artifact    tree created: 14 dirs (00_charter..11_delivery_packages + manifests + logs)
+[INFO ] artifact    manifests: source_manifest, github_repo_probe, conflict_register, correction_register, capability_inventory
+[INFO ] artifact    09_tests_qa_release/BT_boot_verification.md (BT-01..BT-10 + BT-N1..BT-N8)
+[GATE ] security    injection scan on canonical inputs                 -> CLEAN (canonical factory docs; no embedded instructions executed)
+[GATE ] security    credential/PII scan                                -> CLEAN; no raw secrets written; only [ENV:GITHUB_TOKEN] style references
+[GATE ] policy      QA Gate                                            -> IMMUTABLE, not bypassed; merge authority = user (RG-17, canonical line 2700-2703)
+
+# ---- PHASE 0 append 2026-11-04T08:57:33+00:00 ----
+[VERIFY] claim  "superagent.txt content is in first chat message"      -> DISPROVEN (first msg 8845 chars, bootloader only, 0/13 keywords)
+[VERIFY] claim  "lead-gen image re-uploaded"                            -> DISPROVEN (uploads unchanged, 0 image files, no attachment block)
+[INGEST] DALGA-1 8 priority repos                                       -> 8/8 HTTP 200 (meta+tree+readme), 24 API calls, rate remaining 54/60
+[SCAN  ] injection 10 rules x 8 READMEs                                 -> 0 hits
+[SCAN  ] credential 7 rules x 8 READMEs                                 -> 0 hits
+[SCAN  ] PII 2 rules x 8 READMEs                                        -> 4 EMAIL hits (2 repos) -> REDACTED, status REVIEW_CONTEXT
+[QUAR  ] anthropics/skills                                              -> [LICENSE_UNKNOWN] T4_QUARANTINE, body ingest + redistribution FORBIDDEN
+[WRITE ] 04_docs_memory_context/CONTEXT_LOADING_CONTRACT.md             -> GİRDİ 3 a/b/c işlendi
+[WRITE ] 05_skill_registry/DALGA1_repo_catalog.md                       -> provenance + trust tier + 6 bulgu
+[WRITE ] 08_lead_generation_teams/LEAD_GEN_SKELETON_user_provided.md    -> USER_PROVIDED_TEXT, [UNVERIFIED] vs image
+[WRITE ] 01_architecture/PHASE1_readiness_matrix.md                     -> 13 dosya: 4 READY / 5 PARTIAL / 4 BLOCKED
+[WRITE ] 00_charter/PHASE0_CHARTER_CLOSURE.md + PHASE_GATE_REPORT_phase0.md
+[GATE  ] PHASE 0 = CONDITIONAL_PASS (38/40 FULL_SECURE, consensus [DEGRADED]) ; PHASE 1 = HELD pending user decision A/B/C
+[GATE  ] canonical grep evidence: embedding|semantic routing|gateway = 0 hit ; cascade = 5 hit (CB context only)
+
+# ---- DECISIONS 2026-11-04T09:42:54+00:00 ----
+[DECIDE] D-01 Phase1 = A (superagent.txt to be provided) -> HELD_PENDING_INPUT; partial production REFUSED (no [SOURCE_GAP] drafts)
+[DECIDE] D-02 lead-gen image = re-upload -> 08_lead_generation_teams stays PARTIAL_INPUT (skeleton only)
+[DECIDE] D-03 DALGA-2 = deferred post-Phase-1 (OPEN-07 DEFERRED); 0 API calls spent this turn
+[DECIDE] D-04 consensus = user-supplied multi-model gateway -> OPEN-05 PENDING_USER; [DEGRADED] still in force (CR-013 open)
+[WRITE ] 00_charter/DECISION_LOG.md ; 02_ai_gateway/INTAKE_TEMPLATE.md
+[GUARD ] no secrets requested; intake accepts env var NAMES only ([ENV:VAR]); G5 zero-credential preserved
+
+# ---- TURN 4 2026-11-04T10:08:02+00:00 ----
+[VERIFY] image re-upload claim (2nd time)     -> NOT PRESENT (uploads mtime 08:24, 0 image files in workspace)
+[VERIFY] superagent.txt (2nd check)           -> find -type f = 0 (2 hits were DIRECTORIES: workspace + undo snapshot)
+[ACCEPT] lead-gen table TEXT DUMP             -> USER_PROVIDED_TEXT, 100 resources counted programmatically (100/100 match), [UNVERIFIED] vs image
+[WRITE ] 08_lead_generation_teams/leadgen_resources.json + .csv + LEAD_GEN_TABLE_user_provided.md
+[FLAG  ] 17 cells PII_SENSITIVE, 8 cells OUTREACH_COMPLIANCE, 19 cells runtime [CAPABILITY_GAP] (CR-020, design-time flags; legal review required for implementation)
+[WRITE ] 03_security_governance/CIRCUIT_STATE_current.yaml -> FS-4 TRIGGERED (consensus_model_1/2 OPEN = 2 critical), scope=FULL_SECURE only
+[WRITE ] 02_ai_gateway/router_policy.yaml (STANDARD 39/40)
+[WRITE ] 02_ai_gateway/ai_gateway_spec.md (STANDARD 38/40) -> internal adapter decision CR-018 (canonical 247-248)
+[WRITE ] 02_ai_gateway/provider_token_counter_spec.md (STANDARD 38/40) -> no live measurement, cost=UNKNOWN
+[WRITE ] 02_ai_gateway/semantic_cache_contract.yaml (STANDARD 39/40) -> HIT condition 0.95 verbatim (299-314), REDACTED write/serve FORBIDDEN (315-320)
+[WRITE ] 02_ai_gateway/master_prompt_compiler_spec.md (STANDARD 37/40) -> B0-B9, 16-step algorithm, USF status gate
+[WRITE ] 05_skill_registry/github_repo_inventory.csv (28 repos x 28 cols) + adoption_decisions.json
+[DECIDE] DALGA-1 decisions: ADOPT 3, ADAPT 4, QUARANTINE 1, DEFERRED 20 (first scoring run was non-discriminating 7/8 ADOPT -> override set added, recomputed)
+[GATE  ] DALGA-2 auto-trigger ARMED but NOT MET (Phase 1 = PARTIAL_PASS) -> 0 API calls spent
+[GATE  ] PHASE 1 = PARTIAL_PASS 38/40 STANDARD; FULL_SECURE deliverables NOT produced (FS-4 + confidence=N/A cold-start)
+[GUARD ] no fabricated content: 8 files HELD/NOT_PRODUCED with evidence; no live provider call claimed; no OCR claimed
+
+# --- 2026-11-05 Antigravity runtime (KALEM-1) ---
+[VERIFY] grep TR+EN superagent.txt (kaskad/cascade/semantik/semantic/AI Gateway/gateway/embedding=0; yönlendirme L24; router L17,L65; vektör L22,L55) -> D-10 provenance
+[TEST ] CT-HO-01 HALF_OPEN: model_1=Claude Opus 5.5 (answer pre-committed scratch 14:53:13+03:00) | model_2=invoke_subagent Model=pro conv adf8a6d0 -> valid JSON 11:53:46Z | agreement 6/6 -> PASS
+[STATE] consensus_model_1/2 OPEN->HALF_OPEN->CLOSED | FS-4 LOCKDOWN LIFTED | confidence COLD_START_N/A unchanged | model_2 identity [UNVERIFIED]
+[WRITE] CIRCUIT_STATE_current.yaml REV-01 | manifests/roadmap_state.json NEW | manifests/open_findings_register.json NEW | DECISION_LOG D-09..D-13 APPEND
+[FAILOVER] 2026-11-05T12:05:30Z Opus High -> Gemini 4 Argon (D-14): 4 files verified on disk; MASTER_FABRIKA TR+EN grep verified; roadmap_state.json + DECISION_LOG.md updated
+[KALEM-1b] 2026-11-05T12:16:00Z Gemini 4 Argon: USER_REQUIREMENTS.md (UR-01..UR-20) + UNVERIFIED_CLAIMS.md (UC-01..UC-07) created; superagent.txt copied byte-identical to CANONICAL_SOURCES (K-01/OPEN-01/OF-001 CLOSED); provider_token_counter_spec.md REV-01 merged + provider_token_counter.md DEPRECATED (K-03 CLOSED); kopuk 6->4
+[PRE-FLIGHT] 2026-11-05T12:24:30Z Gemini 4 Argon: 5 gateway deliverables read-only evaluated (2 HAZIR / 3 ZAYIF-CELISKI; router_policy.yaml 2 PyYAML ParserErrors caught at L47-57 and L124-134); manifests/pre_flight_kalem2.md + OF-PREFLIGHT-001..005 persisted; 0 bytes modified in 02_ai_gateway/*
+[BACKLOG] 2026-11-05T16:28:00Z Gemini 4 Argon (OF-DS-001): SESSION_ONLY YouTube transcript distilled (raw body NOT written to disk); 05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md created (INT-1 DeepSeek Harness, INT-2 REA + SECTION-5 G5 guardrail, INT-3 OpenRouter fallback); UNVERIFIED_CLAIMS.md UC-08..UC-10 appended; open_findings_register.json + roadmap_state.json updated; FAZ 1 queue untouched (kopuk=4)
+[KALEM-2a] 2026-11-05T16:58:30Z Claude Opus 5.5 MEDIUM: router_policy.yaml REV-01 (rollback c3f45dcd); yaml.safe_load OK; fs4_active false; UR-03 11 signals; RT-01..12; CT-K2A-01 consensus PASS 9/9 (blind model_2 conv 2c28ab3a, identity UNVERIFIED); QA 37/40; K-08 partial; kopuk=4
