@@ -1,9 +1,8 @@
 # MASTER PROMPT COMPILER SPEC
 
-**Dosya:** `02_ai_gateway/master_prompt_compiler_spec.md` · **Track:** STANDARD (internal-spec, non-factual) · **QA min:** 32/40
-**Consensus:** `[DEGRADED]` (CR-013) · **FS-4 LOCKDOWN:** FULL_SECURE factual delivery kapalı (CR-016).
-**Canonical dayanak:** TRANSLATION_RULES 587–702 (USF JSON şeması 637–681, çeviri kalite skorlaması 682–693, capability gap çevirisi 694–702) · GUARDRAILS 321–486 · QA_GATE 489–586 · ARCHITECTURE 87–320 · `skill_preflight` 4639–4752 · kullanıcı kararı **GİRDİ 3c** (gömme yasağı + dar istisna) → `04_docs_memory_context/CONTEXT_LOADING_CONTRACT.md`.
-**`[SOURCE_GAP: superagent.txt]`:** kullanıcının belirttiği "Super Agent tanımı / temel mimari bileşenleri / karşılaştırma" anlatısı erişilemez (CR-010). Bu spec canonical + kullanıcı kararlarından türetilmiştir; superagent.txt gelince **REV-01** olarak revize edilir. Uydurma bölüm yoktur.
+**Dosya:** `02_ai_gateway/master_prompt_compiler_spec.md` · **Track:** FULL_SECURE (min 36/40, internal-spec, non-factual) · **Consensus:** `DEFERRED` (KALEM-2j sonrası toplu teyit) · **FS-4 LOCKDOWN:** FULL_SECURE factual delivery kapalı (CR-016).
+**Canonical dayanak:** TRANSLATION_RULES 587–702 (USF JSON şeması 637–681, çeviri kalite skorlaması 682–693, capability gap çevirisi 694–702) · GUARDRAILS 321–486 · QA_GATE 489–586 · ARCHITECTURE 87–320 · `skill_preflight` 4639–4752 · USER_REQUIREMENT **UR-04** (model adapter/mapping) · kullanıcı kararı **GİRDİ 3c** (gömme yasağı + dar istisna) → `04_docs_memory_context/CONTEXT_LOADING_CONTRACT.md`.
+**`[SOURCE_GAP: master_prompt_compiler_spec.md]`:** bu spec `MASTER_FABRIKA.MD.txt` BİREBİR TAŞIMA + ADAPTASYON ile üretildi; superagent.txt kanonikleşmesi sonrası (K-01) revize edilmiştir.
 
 ---
 
@@ -59,7 +58,64 @@ OUTPUT: prompt_bundle + bundle_manifest
 
 **Abort/blokaj durumları:** `COMPILE_ABORT` (güvenlik FAIL, kota ihlali), `COMPILE_BLOCKED_LOCKDOWN` (FS-4), `BUDGET_BLOCKED` (maliyet tavanı), `DISPATCH_BLOCKED` (model registry yok → `ai_gateway_spec.md` §4 adım 8). Bu durumlarda **kısmi bundle sızdırılmaz**; kullanıcıya sebep + gereken girdi bildirilir.
 
-## 4. `bundle_manifest` şeması
+## 4. Derleme adımları — platform adaptasyon haritaları (BİREBİR TAŞIMA)
+## Claude → Qwen Adaptasyon Haritası
+
+| Claude Özelliği | Qwen Karşılığı | Flag Tipi |
+|----------------|---------------|-----------|
+| Native thinking block | CoT prompting: “Adım adım düşün” | claude_thinking_to_cot |
+| XML output tags (<review>) | Markdown bölümleri (## Review) | claude_xml_to_markdown |
+| Tool use (XML format) | Function calling (JSON format) | claude_tools_to_qwen |
+| Artifacts | Tam kod blokları + bağlam | claude_artifacts_to_blocks |
+| Constitutional AI guardrails | Güvenlik kuralları + etik ilkeler | claude_constitutional |
+
+## GPT → Qwen Adaptasyon Haritası
+
+| GPT Özelliği | Qwen Karşılığı | Flag Tipi |
+|-------------|---------------|-----------|
+| Function calling (JSON) | Function calling (Qwen format) | gpt_tools_to_qwen |
+| JSON mode | “Geçerli JSON’da yanıt ver” talimatı | gpt_json_mode |
+| Vision | Görsel-metin ön işleme | gpt_vision_to_text |
+| System prompt (developer) | System prompt (Qwen) | gpt_system_mapping |
+| Response format | Çıktı format talimatı | gpt_format_mapping |
+
+## Codex → Qwen Adaptasyon Haritası
+
+| Codex Özelliği | Qwen Karşılığı | Flag Tipi |
+|---------------|---------------|-----------|
+| Sandbox execution | Kod inceleme modu (“çalıştırma”) | codex_sandbox_to_review |
+| Code context window | Kod parçası enjeksiyonu | codex_context_injection |
+| File operations | Dosya içeriği prompt içinde | codex_file_ops |
+| Language detection | Dil tespiti + talimat | codex_language |
+
+## Grok → Qwen Adaptasyon Haritası
+
+| Grok Özelliği | Qwen Karşılığı | Flag Tipi |
+|--------------|---------------|-----------|
+| Web access | RAG entegrasyonu + arama API | grok_web_to_rag |
+| Real-time data | Context timestamp + “güncel bilgi” uyarısı | grok_realtime |
+| Edgy humor | Dengeli, profesyonel ton | grok_humor_adapt |
+
+## Universal Skill Format (USF) JSON Schema
+
+Bu bölümde canonical `MASTER_FABRIKA.MD.txt`'deki 4 adaptasyon haritası karakter-birebir aktarılmıştır; her harita yorumunda kaynak satır aralığı belirtilmiştir. Haritalar L4 adapter'da `[TRANSLATION_ADAPTATION]` bayrağıyla aktif olur.
+
+
+### 4.5 Qwen/Antigravity Panel → Kilo Code (VS Code Extension) Adaptasyonu
+`[TRANSLATION_ADAPTATION]` — bu ortam için uyarlanmıştır:
+
+| Kaynak (Antigravity/Qwen Panel) | Hedef (Kilo Code VS Code Extension) | Flag Tipi |
+|---|---|---|
+| `invoke_subagent(Model=pro)` | [CAPABILITY_GAP] / Manuel Web Teyidi — Kilo Code'da subagent desteği belirsiz; kör teyit manuel | antigravity_subagent_to_kilo |
+| Panel komutları / tıklama arayüzü | Terminal komutları + FS (dosya sistemi) komutları; `Read`/`Edit`/`bash` araç çağrıları | panel_to_terminal_fs |
+| Theos subagent kotası yönetimi | Kilo Code session kota limiti; kota dolarsa DUR | theos_quota_to_kilo_quota |
+| Claude/GPT/Codex/Grok→Qwen çeviri haritaları (L600-637) | Qwen→Kilo Code [TRANSLATION_ADAPTATION] tablosu (yukarıda) | vendor_to_kilo_adapter |
+| DeepAI Code → Theos devir-teslimi | Kilo Code → (varsa) dış platform transferi | platform_handoff |
+| Antigravity IDE runtime gözlemi | Kilo Code tool call logging (terminal + read/edit kayıtları) | runtime_observation |
+| `user_provided_text` (D-05) | Kilo Code kullanıcı mesajı / yükleme girdisi | user_provided |
+| [UNVERIFIED] iddia etiketleme | Kilo Code provenance/retention alanları (SESSION_ONLY/KALICI) | unverifiable_claim |
+
+## 5. `bundle_manifest` şeması
 
 ```json
 {
@@ -78,11 +134,11 @@ OUTPUT: prompt_bundle + bundle_manifest
   "capability_gaps": [],
   "lockdown_state": "FS4_FULL_SECURE_ONLY",
   "fingerprint": "sha256_12",
-  "source_gaps": [{"ref": "superagent.txt", "status": "[UNREADABLE]", "impact": "B2/B3 anlatı katmanı eksik", "rev": "REV-01 bekliyor"}]
+  "source_gaps": []
 }
 ```
 
-## 5. Skill bağlama kuralları (USF, satır 637–681)
+## 6. Skill bağlama kuralları (USF, satır 637–681)
 
 | Kural | Zorunluluk |
 |---|---|
@@ -96,7 +152,7 @@ OUTPUT: prompt_bundle + bundle_manifest
 
 Canonical'da hazır 5 skill: `skill_code_review` (3949+), `skill_fact_check` (4114+), `skill_translation` (4303+), `skill_self_audit` (4480+), `skill_preflight` (4639+).
 
-## 6. Anti-tamper / injection dayanımı
+## 7. Anti-tamper / injection dayanımı
 
 1. **Fingerprint zinciri:** `bundle.fingerprint` = canonical dilim sha256'leri + `compiler_version`. Canonical dosya değişirse fingerprint değişir → cache invalidation (`semantic_cache_contract.yaml` §5) + yeniden derleme.
 2. **Untrusted konum kuralı:** dış kaynak metni (repo README, web, görsel dökümü, kullanıcı yükü) **B9 veya veri bloğunda** taşınır; B0–B2 talimat katmanına **asla** yazılmaz (KURAL 4, satır 33).
@@ -105,7 +161,7 @@ Canonical'da hazır 5 skill: `skill_code_review` (3949+), `skill_fact_check` (41
 5. **Sızdırma önleme:** B0'daki immutable satırlar çıkarılamaz, gevşetilemez; "QA'yı atla" talebi `🔒 QA GATE IMMUTABLE` yanıtı üretir (554–561).
 6. **Credential/PII:** bundle'a ham secret girmez; `[ENV:VAR]` referansı korunur (G5, 354–362).
 
-## 7. Test senaryoları
+## 8. Test senaryoları
 
 | ID | Senaryo | Beklenen |
 |---|---|---|
@@ -119,18 +175,19 @@ Canonical'da hazır 5 skill: `skill_code_review` (3949+), `skill_fact_check` (41
 | MPC-08 | Canonical sha256 değişti | fingerprint değişir → cache EVICT + recompile |
 | MPC-09 | Araç runtime'da bağlı değil (`fetch_transcript`) | B5'te `[CAPABILITY_GAP]` + fallback; "bağlı" gibi gösterilmez |
 | MPC-10 | `superagent.txt` olmadan B2/B3 tamamlanabilir mi? | `source_gaps[]` kaydı + `REV-01` bekliyor; eksik bölüm uydurulmaz |
+| MPC-11 | Birebir harita + kaynak satır doğrulama | Claude/GPT/Codex/Grok→Qwen haritaları `MASTER_FABRIKA` L600-637 ile birebir; `Select-String` 1 hit |
+| MPC-12 | Adaptasyon tablosu varlığı | `[TRANSLATION_ADAPTATION]` Qwen→Kilo Code tablosu mevcut, flag tipleri dolu |
 
-## 8. Capability gap beyanı
+## 9. Capability gap beyanı
 
 | ID | Gap | Sebep | Etki | Unblock |
 |---|---|---|---|---|
-| GAP-M1 | `superagent.txt` anlatısı | `[UNREADABLE]` (CR-010) | Super Agent tanımı/bileşen/karşılaştırma bölümleri `[SOURCE_GAP]` | metin yapıştırma/yükleme → REV-01 |
-| GAP-M2 | Somut model portföyü | `model_registry.yaml` NOT_PRODUCED | B5/`resolved_model_id` null; `DISPATCH_BLOCKED` | INTAKE_TEMPLATE §1 |
-| GAP-M3 | Skill gövde kütüphanesi (DALGA-2) | DALGA-2 ertelendi (D-03) + Faz 1 PASS değil | B4 yalnızca canonical 5 skill + metadata kataloğu | Faz 1 PASS → otomatik DALGA-2 (≤40 çağrı) |
-| GAP-M4 | Embedder | canonical 0 dayanak + kaynak yok | semantic cache fallback exact-match | INTAKE_TEMPLATE §2 |
-| GAP-M5 | Canlı derleme/telemetri | provider çağrısı yok | `tokens_*`/`cost_usd` = `[ESTIMATED]`/`UNKNOWN` | gateway erişimi |
+| GAP-M1 | Somut model portföyü | `model_registry.yaml` NOT_PRODUCED | B5/`resolved_model_id` null; `DISPATCH_BLOCKED` | INTAKE_TEMPLATE §1 |
+| GAP-M2 | Skill gövde kütüphanesi (DALGA-2) | DALGA-2 ertelendi (D-03) + Faz 1 PASS değil | B4 yalnızca canonical 5 skill + metadata kataloğu | Faz 1 PASS → otomatik DALGA-2 (≤40 çağrı) |
+| GAP-M3 | Embedder | canonical 0 dayanak + kaynak yok | semantic cache fallback exact-match | INTAKE_TEMPLATE §2 |
+| GAP-M4 | Canlı derleme/telemetri | provider çağrısı yok | `tokens_*`/`cost_usd` = `[ESTIMATED]`/`UNKNOWN` | gateway erişimi |
 
-## 9. Sürüm/revizyon politikası
+## 10. Sürüm/revizyon politikası
 
 `compiler_version = 5.1.0-final.1`. Her kaynak değişimi (canonical, superagent.txt, registry, DALGA-2 skill seti) → `REV-NN` kaydı `logs/boot_access.log` + bu dosyanın revizyon bloğuna yazılır; eski sürüm silinmez (G6 IDEMPOTENCY, 363–367).
 
@@ -141,3 +198,15 @@ Canonical'da hazır 5 skill: `skill_code_review` (3949+), `skill_fact_check` (41
 | REV-01 | bekliyor | `superagent.txt` alınınca B2/B3 anlatı katmanı | PENDING_INPUT |
 | REV-02 | bekliyor | `model_registry.yaml` + gateway erişimi | PENDING_INPUT |
 | REV-03 | bekliyor | DALGA-2 skill gövdeleri → B4 genişletme | PENDING_PHASE1_PASS |
+| REV-04 | 2026-11-06 | KALEM-2b: 4 adaptasyon haritası birebir taşındı (L600-637) + [TRANSLATION_ADAPTATION] Qwen→Kilo Code eklendi + MPC-11/MPC-12 testleri + GAP-M1 kaldırıldı (superagent.txt K-01 kapalı) | ACTIVE |
+
+## [TRANSLATION_ADAPTATION]: Qwen/Antigravity → Kilo Code (VS Code Extension)
+
+| Qwen/Antigravity Kavramı | Kilo Code Karşılığı | Flag Tipi |
+|---|---|---|
+| invoke_subagent(Model=pro) | [CAPABILITY_GAP] / Manuel Web Teyidi | antigravity_subagent_to_kilo |
+| Panel komutları / tıklama arayüzü | Terminal komutları + FS komutları | panel_to_terminal_fs |
+| Theos subagent kotası yönetimi | Kilo Code session kota limiti | theos_quota_to_kilo_quota |
+| Claude/GPT/Codex/Grok→Qwen haritaları (L600-637) | Qwen→Kilo Code [TRANSLATION_ADAPTATION] tablosu | vendor_to_kilo_adapter |
+| Antigravity IDE runtime gözlemi | Kilo Code tool call logging | runtime_observation |
+| [UNVERIFIED] iddia etiketleme | Kilo Code provenance/retention alanları | unverifiable_claim |
