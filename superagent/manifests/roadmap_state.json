@@ -308,7 +308,7 @@
     "revision": "REV-02-draft",
     "sha256": "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
     "lf": 358,
-    "previous": {revision: REV-01, sha256: 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290, lf: 316},
+    "previous": {"revision": "REV-01", "sha256": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290", "lf": 316},
     "fixes": {
       "B1": "circuit_interlock bloğu eklendi; rule_b1 canonical L267-268 ile KARAKTER-BİREBİR doğrulandı (Python karşılaştırma: True; U+2019 apostrofu dahil)",
       "B2": "critical_circuit_classification: 5 sınıf (SECURITY/CRITICAL/CRITICAL_IN_FULL_SECURE/TASK_DEPENDENT_CRITICAL/NON_CRITICAL), her üye servis CIRCUIT_STATE satır-atıflı (L19-22, L26/L34, L40-41, L42/46/49, L45/47/48/50) + counting_rule",
