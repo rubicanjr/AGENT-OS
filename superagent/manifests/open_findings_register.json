@@ -2,7 +2,7 @@
   "schema_version": 1,
   "register": "open_findings_register",
   "created_at": "2026-11-05T11:56:00+00:00",
-  "updated_at": "2026-11-06T07:12:00+00:00",
+  "updated_at": "2026-11-07T05:20:00+00:00",
   "created_by": "KALEM-1 (ADIM-2) — K-06 kapanışı; KALEM-1b'de güncellendi; KALEM-2 Pre-Flight'ta OF-PREFLIGHT-001..005 eklendi; OF-DS-001 backlog kaydı eklendi; KALEM-2a router_policy REV-01 (OF-PREFLIGHT-001, OF-010 kapandı; K-08/K-04 kısmi); KALEM-2m (DeepAI Code) OF-MAUS-001 + OF-PLATFORM-001 + OF-THEOS-001 eklendi; KALEM-2f cascade_policy.yaml üretildi (yeni-dosya, kopya etkisi yok); KALEM-2g semantic_routing_embeddings_spec.md üretildi (yeni-dosya, kopya etkisi yok; missing 4→3); KALEM-2h kv_cache_context_compression.md üretildi (yeni-dosya, kopya etkisi yok; D-19 görev sınırı; missing 3→2); KALEM-2i vendor_lock_in_risk_register.md üretildi (yeni-dosya, kopya etkisi yok; missing 2→1; CISA/jeopolitik kanıt diskte 0 → [UNVERIFIED: geopolitics], iddia yazılmadı); KALEM-2j cost_latency_budgets.yaml üretildi (yeni-dosya, kopya etkisi yok; missing 1→0 — 5 yeni internal-spec dosya tamamlandı, DeepAI Code oturumu TAMAMLANDI, Theos/Antigravity re-QA bekliyor)",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "status_values": [
@@ -394,6 +394,17 @@
       "evidence": "KALEM-2m grep/sayım çıktısı; DECISION_LOG D-16"
     },
     {
+      "id": "OF-K2A-002",
+      "file": "02_ai_gateway/router_policy.yaml",
+      "finding": "İki bulgu: (1) GAP-R3'te 'semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi)' ifadesi stale — dosya KALEM-2g'de üretildi; (2) CT-K2A-02 consensus çözümsüz: model-1 (Opus 5.5 Medium) 79/80 PASS ↔ model-2 (gpt-6-luna, kör) 67/80 FAIL; kör tekrar (kimi-k3) Theos kotası 403 ile koşamadı",
+      "severity": "LOW",
+      "area": "qa/consensus_discipline",
+      "status": "OPEN",
+      "owner": "AUDITOR",
+      "resolution": "GAP-R3 stale düzeltmesi + CT-K2A-02-round3 kör tekrar kota açılınca (refresh 2026-11-07T04:44:40Z); uyumsuzluk sürerse HIGH ligine (Antigravity) bırakılır; dosya REV-01 9c5b3c3e üzerinde dokunulmadı",
+      "evidence": "roadmap_state.json kalem2a_reqa; model-2 JSON yanıt bulguları (retention/tek-kritik-devre/alıntı kotası indirimleri)"
+    },
+    {
       "id": "OF-ADIM0-001",
       "file": "manifests/pre_flight_kalem2.md",
       "finding": "Kayıtlı hash (21b3d98e…, 76 LF, 12103 B) ile diskteki hash (4a6540b2dfc29aedeebf1146eaf3dad1af1690ca2a1170c44221e7c629440e97, 77 LF, 12104 B) farklı; LastWriteTime 2026-11-05 15:26:01 yerel (= kayıt sonrası). Fark +1 byte/+1 LF → muhtemelen sondaki satır sonu eklenmesi [UNVERIFIED: cause]; içerik bulguları ADIM-0'da araçla yeniden teyit edildi",
@@ -417,9 +428,9 @@
     "kalem2a": "OF-PREFLIGHT-001 CLOSED (REV-01)"
   },
   "count_semantics": {
-    "findings_total": 23,
+    "findings_total": 24,
     "findings_by_status": {
-      "OPEN": 12,
+      "OPEN": 13,
       "CLOSED": 7,
       "PARTIALLY_CLOSED": 3,
       "OPEN_ACCESS": 1

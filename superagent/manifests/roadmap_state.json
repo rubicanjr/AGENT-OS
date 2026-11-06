@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T07:12:00+00:00",
+  "updated_at": "2026-11-07T05:20:00+00:00",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
   "canonical": {
@@ -275,7 +275,18 @@
     "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-05/UR-20, L19/L34); CST-01 L1009/L1016, TOOL-02 L1047-1057; alarm çarpanları tek kaynak REV-01 §5 (kopyalanmadı); GAP-T3 PASSIVE_UNTIL_PRICING",
     "kopuk_effect": "4→4; faz1_files.missing 1→0 — 5 YENİ internal-spec dosya TAMAMLANDI"
   },
-  "status_line": "Kopuk: 4 | KALEM-2j: cost_latency_budgets üretildi (consensus DEFERRED) | DeepAI Code oturumu TAMAMLANDI: 5 yeni internal-spec dosya üretildi (cascade, semantic_routing, kv_cache, vendor_lock_in, cost_latency) | Model: GLM 5.3 Flash Medium | Re-QA/birebir/consensus: Theos/Antigravity bekliyor | Kota dolarsa: git commit state, sıfır kayıp",
+  "kalem2a_reqa": {
+    "at": "2026-11-07T05:20:00+00:00",
+    "model": "Claude Opus 5.5 MEDIUM (Theos)",
+    "file": "02_ai_gateway/router_policy.yaml (REV-01, dokunulmadı)",
+    "sha256_on_disk": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
+    "lf": 316,
+    "structural_verification": "yaml.safe_load OK; fs4_active:false; UR-03 11 sinyal tam; RT-01..12 (12 test); track_slo 3 track + hard_floor",
+    "consensus": "CT-K2A-02 ÇÖZÜMSÜZ (DISAGREEMENT): model_1 = Opus 5.5 Medium ön-kayıtlı 79/80 PASS (Q4=4: GAP-R3 stale 'KALEM-2g henüz üretilmedi'); model_2_T1 = deepai/gpt-6-luna KÖR 67/80 FAIL (indirimler: retention tanımı dosyada yok, tek-kritik-devre açık kuralı açık değil, alıntı kotası açık değil — savunulabilir sıkılık indirimleri, objektif hata yok); model_2_T2 kör tekrar (kimi-k3) = KOTA 403 theos_exhausted, koşamadı",
+    "rule_applied": "uydurma consensus YASAK (G1/G10) → dosya REV-01 9c5b3c3e üzerinde KALDI; kör tekrar kota açılınca (2026-11-07T04:44:40Z sonrası) CT-K2A-02-round3 olarak sürdürülecek",
+    "next": "CT-K2A-02-round3 (farklı heterojen model-2, aynı kör brief + kapsam notu) → uyum = consensus kaydı + GAP-R3 stale düzeltmesi; uyumsuzluk = HIGH ligine (Antigravity) bırakılır"
+  },
+  "status_line": "Kopuk: 4 | KALEM-2a re-QA: yapısal teyit OK, CT-K2A-02 consensus ÇÖZÜMSÜZ (model-1 PASS 79/80 ↔ model-2 FAIL 67/80; kör tekrar kota 403) — dosya dokunulmadı | Model: Opus 5.5 Medium | Kota: Theos tükendi, refresh 2026-11-07T04:44:40Z | State diskte+git'te, sıfır kayıp",
   "status_line_detailed": "Kopuk sayısı: 4 | Biten: [KALEM-1 consensus testi, D-14 failover, KALEM-1b (USER_REQUIREMENTS.md, UNVERIFIED_CLAIMS.md, K-01, K-03), KALEM-2 pre-flight (pre_flight_kalem2.md, OF-PREFLIGHT-001..005), OF-DS-001 backlog (UC-08..10), K-05, K-06, K-07(kısmi)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README tablo+readiness), K-08 (5 re-QA: 2 hazır, 3 zayıf), 5 yeni dosya] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-001, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
   "history": [
     {
@@ -342,6 +353,11 @@
       "at": "2026-11-06T07:12:00+00:00",
       "event": "KALEM-2j: cost_latency_budgets.yaml üretildi (36/40, consensus DEFERRED) — DeepAI Code oturumu TAMAMLANDI, 5 yeni internal-spec dosya bitti, missing 1→0; Theos/Antigravity re-QA bekliyor",
       "status_line_ref": "kalem2j"
+    },
+    {
+      "at": "2026-11-07T05:20:00+00:00",
+      "event": "KALEM-2a re-QA (Theos): yapısal teyit OK; CT-K2A-02 consensus çözümsüz (79/80 PASS ↔ 67/80 FAIL; kör tekrar kota 403 theos_exhausted); dosya dokunulmadı, kota sonrası round3",
+      "status_line_ref": "kalem2a_reqa"
     }
   ],
   "kalem2a": {
