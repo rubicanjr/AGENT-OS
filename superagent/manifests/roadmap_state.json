@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T07:40:00+00:00",
+  "updated_at": "2026-11-06T08:05:00+00:00",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
   "canonical": {
@@ -288,7 +288,7 @@
     "round3": "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki '79/80 PASS olmalıdır' cümlesi kör-izolasyonu bozduğu için brief'e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
     "round3_retry": "Kullanıcı 'kota yenilendi' dedi ancak 2026-11-06T06:26Z'de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z'de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
   },
-  "status_line": "Kopuk: 4 | KALEM-2a REV-03 DRAFT (6a2541b5/420 LF): interlock=state derivation (is_stop:false), FS4 erişilebilir, RT-13/14/15 (15 test) | OF-K2A-003 OPEN (kör teyit CT-K2A-03 bekliyor) | OF-K2A-002 PARTIALLY_CLOSED | Model: Opus 5.5 Medium | Kota dolarsa: state diskte, sıfır kayıp",
+  "status_line": "Kopuk: 4 | KALEM-2a REV-03 kör teyit CT-K2A-03: FAIL 70/80 (interlock birebir EVET, FS4 erişilebilir EVET, eski evaluation_order HAYIR; RT uyum ÇELİŞKİ) | Doğrulanan: M2-A (RT-14 negative_case hatalı) + M2-B kısmen (RT-15 STANDARD, CR-016/D-04 ile çelişki) + M1-CHECKS duplikasyon → REV-04 gerekli | OF-K2A-003 OPEN | Model: Opus 5.5 Medium | Kota dolarsa: state diskte, sıfır kayıp",
   "kalem2a_reqa_nonblind": {
     "at": "2026-11-06T06:44:00+00:00",
     "model": "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
@@ -494,5 +494,66 @@
     "birebir_teyit": "B1 kuralı §0b'de ve pipeline step 1'de canonical L267-268 ile KARAKTER-BİREBİR (Python: True); step2 atıf L275; step3 atıf L276-281",
     "yaml_safe_load": "OK",
     "consensus": "DEFERRED — CT-K2A-03 kör teyit turu bekleniyor; OF-K2A-003 OPEN kalır"
+  },
+  "kalem2a_consensus_k2a03": {
+    "at": "2026-11-06T08:05:00+00:00",
+    "test_id": "CT-K2A-03",
+    "target": "router_policy.yaml REV-03",
+    "target_sha256": "6a2541b56cf9308b690acaf33a5e1f6c6e435558c076f8555832143afe366610",
+    "target_lf": 420,
+    "model_2": "deepai/gpt-6-luna — gerçek kör [UNVERIFIED: model_identity]",
+    "model_2_result": {
+      "toplam": "70/80",
+      "verdict": "FAIL",
+      "yaml_safe_load": "OK",
+      "interlock_birebir": "EVET",
+      "fs4_erisilebilir": "EVET",
+      "rt_uyum": "CELISKI",
+      "eski_evaluation_order_kaldi": "HAYIR",
+      "q": {
+        "q1": 5,
+        "q2": 5,
+        "q3": 5,
+        "q4": 3,
+        "q5": 5,
+        "q6": 3,
+        "q7": 5,
+        "q8": 5
+      },
+      "d": {
+        "d1": 5,
+        "d2": 5,
+        "d3": 5,
+        "d4": 2,
+        "d5": 2,
+        "d6": 5,
+        "d7": 5,
+        "d8": 5
+      }
+    },
+    "bulgu_dogrulama_opus": [
+      {
+        "id": "M2-A",
+        "iddia": "RT-14 negative_case: 2 güvenlik devresi OPEN iken interlock tetiklenmez denmiş; canonical L267-268'e göre tetiklenmeli (pii+doc_borne türetilir → 4 OPEN → step2 FS4)",
+        "sonuc": "DOĞRULANDI",
+        "kanit": "router_policy RT-14 negative_case (injection OPEN + credential OPEN) vs canonical L267-268",
+        "aksiyon": "REV-04: negative_case tek devre OPEN'a çevrilecek"
+      },
+      {
+        "id": "M2-B",
+        "iddia": "blocked_tracks=[FULL_SECURE] canonical L825 'tüm üretim DURUR' ile çelişiyor",
+        "sonuc": "KISMEN ÇÜRÜTÜLDÜ + KISMEN DOĞRULANDI",
+        "kanit": "CR-016 (conflict_register.json, ACTIVE): LOCKDOWN FULL_SECURE ile sınırlı — kullanıcı kararı D-04; ANCAK RT-15 track=STANDARD senaryosunda 'production: DURUR' beklentisi CR-016/D-04 ile ÇELİŞİYOR (düzeltilmeli)",
+        "aksiyon": "REV-04: RT-15 STANDARD senaryosu CR-016'ya hizalanacak (STANDARD devam eder); policy scope_note korunur"
+      }
+    ],
+    "model_1_on_kayitli_bulgu": {
+      "id": "M1-CHECKS",
+      "iddia": "checks listesinde 4 satır hâlâ on_open etiketli (L222-225) → pipeline step2/3 ile kısmi duplikasyon, first-match izlenimi",
+      "sonuc": "model-2 raporlamadı; Opus turdan ÖNCE kaydetti (bağımsızlık)",
+      "aksiyon": "REV-04 adayı"
+    },
+    "consensus_verdict": "FAIL (70/80 < 72) → OF-K2A-003 OPEN kalır; REV-04 gerekli",
+    "kör_izolasyon": "SAĞLANDI (ayrı subagent; manifests/DECISION_LOG/conflict_register yasaklı — CR-016'yı göremediği için B bulgusunun gerekçesi kısmen eksik kaldı: kör izolasyonun doğal bedeli, kayıtlı)"
   }
 }
