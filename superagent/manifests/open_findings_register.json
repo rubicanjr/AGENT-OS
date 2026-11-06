@@ -427,7 +427,8 @@
       "status": "OPEN",
       "owner": "ARCHITECT",
       "resolution": "REV-03'te düzeltilecek: ya RT-13 beklentisi HARD_STOP'a çevrilir (interlock türetimi sonrası güvenlik HARD_STOP zaten LOCKDOWN'dan daha güçlü durdurma), ya da evaluation_order'a güvenlik-dışı critical sayım adımı eklenir; canonical L275/L822-840 ile hizalanacak",
-      "evidence": "kör model-2 JSON bulgu #3 (CT-K2A-02 REV-02 turu); bağımsız doğrulama: L215 on_open HARD_STOP, L219 FS4_LOCKDOWN, L220 evaluation_order, L342 RT-13 expect; DECISION_LOG D-20"
+      "evidence": "kör model-2 JSON bulgu #3 (CT-K2A-02 REV-02 turu); bağımsız doğrulama: L215 on_open HARD_STOP, L219 FS4_LOCKDOWN, L220 evaluation_order, L342 RT-13 expect; DECISION_LOG D-20",
+      "status_note": "REV-03 draft HAZIR (6a2541b5/420 LF): pipeline 4 adım, step1 türetme is_stop:false, step2 FS4_LOCKDOWN erişilebilir, step4 güvenlik kısıtlı-teslim (MODEL_DESIGN); RT-14/RT-15 eklendi. Kapanış = CT-K2A-03 kör teyit turu ≥72/80. OPEN kalır."
     }
   ],
   "adim0_verification": {

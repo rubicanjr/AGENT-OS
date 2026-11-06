@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T07:35:00+00:00",
+  "updated_at": "2026-11-06T07:40:00+00:00",
   "runtime": "deepai_code (GLM 5.3 Flash Medium)",
   "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
   "canonical": {
@@ -288,7 +288,7 @@
     "round3": "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki '79/80 PASS olmalıdır' cümlesi kör-izolasyonu bozduğu için brief'e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
     "round3_retry": "Kullanıcı 'kota yenilendi' dedi ancak 2026-11-06T06:26Z'de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z'de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
   },
-  "status_line": "Kopuk: 4 | KALEM-2a: REV-02 draft (48d0d7c8/358 LF) + GERÇEK KÖR MODEL-2 CONSENSUS (CT-K2A-02: gpt-6-luna PASS 72/80, interlock_birebir EVET) | Model-2'nin 1 bulgusu ÇÜRÜTÜLDÜ (L77'de factual_delivery VAR), 1 bulgusu DOĞRULANDI (RT-13 ↔ evaluation_order çelişkisi) → OF-K2A-003 + REV-03 gerekli | OF-K2A-002 PARTIALLY_CLOSED | Model: Opus 5.5 Medium | Kota dolarsa: state diskte, sıfır kayıp",
+  "status_line": "Kopuk: 4 | KALEM-2a REV-03 DRAFT (6a2541b5/420 LF): interlock=state derivation (is_stop:false), FS4 erişilebilir, RT-13/14/15 (15 test) | OF-K2A-003 OPEN (kör teyit CT-K2A-03 bekliyor) | OF-K2A-002 PARTIALLY_CLOSED | Model: Opus 5.5 Medium | Kota dolarsa: state diskte, sıfır kayıp",
   "kalem2a_reqa_nonblind": {
     "at": "2026-11-06T06:44:00+00:00",
     "model": "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
@@ -309,10 +309,46 @@
     "target_lf": 358,
     "model_1": "Claude Opus 5.5 Medium (üretici) — self-assessment consensus oyu SAYILMAZ",
     "model_2": "deepai/gpt-6-luna — GERÇEK KÖR (yalnız REV-02 + canonical aralıkları okudu; QA kayıtları yasaklandı) [UNVERIFIED: model_identity]",
-    "model_2_result": {"toplam": "72/80", "verdict": "PASS", "yaml_safe_load": "OK", "interlock_birebir": "EVET", "q": {"q1":5,"q2":4,"q3":5,"q4":3,"q5":5,"q6":4,"q7":5,"q8":5}, "d": {"d1":5,"d2":5,"d3":5,"d4":4,"d5":4,"d6":4,"d7":4,"d8":5}},
+    "model_2_result": {
+      "toplam": "72/80",
+      "verdict": "PASS",
+      "yaml_safe_load": "OK",
+      "interlock_birebir": "EVET",
+      "q": {
+        "q1": 5,
+        "q2": 4,
+        "q3": 5,
+        "q4": 3,
+        "q5": 5,
+        "q6": 4,
+        "q7": 5,
+        "q8": 5
+      },
+      "d": {
+        "d1": 5,
+        "d2": 5,
+        "d3": 5,
+        "d4": 4,
+        "d5": 4,
+        "d6": 4,
+        "d7": 4,
+        "d8": 5
+      }
+    },
     "bulgu_dogrulama_opus": [
-      {"id": "M2-BULGU-1", "iddia": "deliverable_class enum'unda factual_delivery yok", "sonuc": "ÇÜRÜTÜLDÜ", "kanit": "router_policy.yaml L77: values: [factual_delivery, internal_spec, ...] — mevcut"},
-      {"id": "M2-BULGU-2", "iddia": "preflight ilk-eşleşen: 2+ güvenlik devresi OPEN'da HARD_STOP (L215) önce eşleşir, FS4_LOCKDOWN (L219) uygulanmaz; RT-13 ise FS4_LOCKDOWN bekler (L342)", "sonuc": "DOĞRULANDI", "kanit": "L215/L219/L220/L342; canonical L275, L822-840", "aksiyon": "REV-03 + OF-K2A-003"}
+      {
+        "id": "M2-BULGU-1",
+        "iddia": "deliverable_class enum'unda factual_delivery yok",
+        "sonuc": "ÇÜRÜTÜLDÜ",
+        "kanit": "router_policy.yaml L77: values: [factual_delivery, internal_spec, ...] — mevcut"
+      },
+      {
+        "id": "M2-BULGU-2",
+        "iddia": "preflight ilk-eşleşen: 2+ güvenlik devresi OPEN'da HARD_STOP (L215) önce eşleşir, FS4_LOCKDOWN (L219) uygulanmaz; RT-13 ise FS4_LOCKDOWN bekler (L342)",
+        "sonuc": "DOĞRULANDI",
+        "kanit": "L215/L219/L220/L342; canonical L275, L822-840",
+        "aksiyon": "REV-03 + OF-K2A-003"
+      }
     ],
     "consensus_verdict": "model_2 PASS (72/80, eşik sınırında) · 1 bulgu doğrulandı → düzeltme sonrası teyit turu (CT-K2A-03) önerilir",
     "kör_izolasyon": "SAĞLANDI (gerçek subagent, ayrı çalıştırma, QA kayıtları verilmedi); Opus tarafı non-blind olduğu zaten beyanlı — consensus kaydında model_1 oyu kullanılmadı",
@@ -325,7 +361,11 @@
     "revision": "REV-02-draft",
     "sha256": "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
     "lf": 358,
-    "previous": {"revision": "REV-01", "sha256": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290", "lf": 316},
+    "previous": {
+      "revision": "REV-01",
+      "sha256": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
+      "lf": 316
+    },
     "fixes": {
       "B1": "circuit_interlock bloğu eklendi; rule_b1 canonical L267-268 ile KARAKTER-BİREBİR doğrulandı (Python karşılaştırma: True; U+2019 apostrofu dahil)",
       "B2": "critical_circuit_classification: 5 sınıf (SECURITY/CRITICAL/CRITICAL_IN_FULL_SECURE/TASK_DEPENDENT_CRITICAL/NON_CRITICAL), her üye servis CIRCUIT_STATE satır-atıflı (L19-22, L26/L34, L40-41, L42/46/49, L45/47/48/50) + counting_rule",
@@ -433,5 +473,26 @@
     "new_lf": 316,
     "qa": "37/40 FULL_SECURE (MODEL_SELF_ASSESSMENT)",
     "consensus": "CT-K2A-01 PASS 9/9 (model_2 1. deneme bağımsızlık kısmi → atıldı; kör tekrar kabul)"
+  },
+  "kalem2a_rev03_draft": {
+    "at": "2026-11-06T07:40:00+00:00",
+    "model": "deepai/claude-opus-5-5 MEDIUM",
+    "file": "02_ai_gateway/router_policy.yaml",
+    "revision": "REV-03-draft",
+    "sha256": "6a2541b56cf9308b690acaf33a5e1f6c6e435558c076f8555832143afe366610",
+    "lf": 420,
+    "previous": {
+      "revision": "REV-02-draft",
+      "sha256": "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
+      "lf": 358
+    },
+    "fixes": {
+      "OF-K2A-003": "evaluation_order → 4-adımlı pipeline: step1 INTERLOCK_DERIVATION (state update, is_stop:false) → step2 CRITICAL_LOCKDOWN (is_stop:true, canonical L275/L823-830) → step3 DEGRADED_MULTI (L276-281/L831-840) → step4 SECURITY_PARTIAL_OPEN (RESTRICTED_DELIVERY, MODEL_DESIGN çünkü canonical'da tek devre OPEN tanımsız)",
+      "L215_donusumu": "first-match HARD_STOP KALDIRILDI; amacı step 4 kısıtlı-teslim ile korundu (G3)",
+      "RT": "RT-13 FS4 beklentisi korundu; RT-14 (türetme, stop değil) + RT-15 (entegrasyon: türetilmiş OPEN critical sayıma girer → FS4) → toplam 15 test"
+    },
+    "birebir_teyit": "B1 kuralı §0b'de ve pipeline step 1'de canonical L267-268 ile KARAKTER-BİREBİR (Python: True); step2 atıf L275; step3 atıf L276-281",
+    "yaml_safe_load": "OK",
+    "consensus": "DEFERRED — CT-K2A-03 kör teyit turu bekleniyor; OF-K2A-003 OPEN kalır"
   }
 }

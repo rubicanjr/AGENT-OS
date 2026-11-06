@@ -3,7 +3,11 @@
 # Track: FULL_SECURE (internal-spec) | QA min: 36/40 | Consensus: CLOSED (CT-HO-01 PASS 6/6, D-13)
 # Re-QA consensus: CT-K2A-01 PASS 9/9 (model_1 = Claude Opus 5.5 MEDIUM, ön-kayıtlı; model_2 = invoke_subagent Model=pro
 #   kör tekrar conv 2c28ab3a, [UNVERIFIED: model_identity]) | QA: MODEL_SELF_ASSESSMENT 37/40 — merge yetkisi kullanıcıda (RG-17)
-# Revizyon: REV-02 (KALEM-2a REV-02 DRAFT, 2026-11-06) | Önceki: REV-01 sha256 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290 (316 LF)
+# Revizyon: REV-03 (KALEM-2a REV-03 DRAFT, 2026-11-06) | Önceki: REV-02-draft sha256 48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54 (358 LF)
+#   REV-03 düzeltmesi (OF-K2A-003, kör model-2 bulgusu): interlock artık FIRST-MATCH STOP DEĞİL, sayım-öncesi STATE TÜRETME adımıdır;
+#   böylece FS4_LOCKDOWN (canonical L275) gözlemlenebilir kalır ve blocked_tracks/FS-4 recovery/HALF_OPEN yolu kırılmaz.
+#   RT-13 beklentisi FS4_LOCKDOWN olarak korundu (canonical L275 ile tutarlı); RT-14 (türetme) ve RT-15 (entegrasyon) eklendi.
+#   DURUM: CT-K2A-03 kör teyit turu BEKLENİYOR; OF-K2A-003 OPEN kalır. Consensus YAZILMAMIŞTIR.
 # DURUM BEYANI (draft): Bu sürüm CT-K2A-02 kör model-2 denetimi ile KAPATILACAKTIR; consensus YAZILMAMIŞTIR.
 #   REV-02 düzeltmeleri: B1 circuit interlock (canonical L267-268) · B2 critical circuit sınıflandırması (L269-272 + CIRCUIT_STATE)
 #   · B3 GAP-R3 stale metin/etiket (L106, L313) · RT-13 testi. OF-K2A-002 OPEN kalır; kapanış = kör model-2 ≥72/80.
@@ -28,8 +32,9 @@
 # =============================================================================
 schema_version: 1
 policy_id: ROUTER-001
-revision: REV-02-draft   # consensus DEFERRED (blind model-2 bekliyor; kernel CT-K2A-02)
-revision_previous: {revision: REV-01, sha256: 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290, lf: 316}
+revision: REV-03-draft   # consensus DEFERRED (kör teyit CT-K2A-03 bekliyor; OF-K2A-003 OPEN)
+revision_previous: {revision: "REV-02-draft", sha256: "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54", lf: 358}
+revision_history: [{revision: "REV-00", sha256: "c3f45dcd147a23d2f0eef08f75b4ddb9c1b6a5eb09dc7953886bd9fd84e7efab", lf: 230}, {revision: "REV-01", sha256: "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290", lf: 316}]
 applies_to: [FAST, STANDARD, FULL_SECURE]
 lockdown:
   fs4_active: false
@@ -54,7 +59,8 @@ circuit_interlock:
   linked_security_circuits: [injection_detection, pii_detection, credential_detection, doc_borne_injection]
   linked_security_source: "MASTER_FABRIKA.MD.txt L265 (sayım) + CIRCUIT_STATE_current.yaml L19-22 (kayıtlı servis adları)"
   derivation: "security_open_count >= 2 → kalan güvenlik devreleri OPEN sayılır (kaskad OPEN); sonra §5 preflight yeniden değerlendirilir"
-  evaluation_note: "interlock türetimi preflight checks'ten ÖNCE uygulanır; aksi halde 2 OPEN güvenlik devresi LOCKDOWN'ı eksik tetikler"
+  evaluation_note: "interlock bir STATE TÜRETME adımıdır (REV-03): first-match STOP değildir. Türetilen OPEN'lar effective_state'e yazılır ve ADIM-2 critical sayımına DAHİL edilir; original_state audit için korunur. Böylece FS4_LOCKDOWN erişilebilir ve gözlemlenebilir kalır (canonical L275)"
+  stop_semantics: {is_stop: false, applies_before: CRITICAL_COUNT, derived_state_field: effective_state, audit_field: original_state}
 
 critical_circuit_classification:
   canonical_rule: "MASTER_FABRIKA.MD.txt L269-272: critical = güvenlik devreleri + fact_check_api + citation_verifier + FULL_SECURE consensus modelleri + görev için zorunlu TASK_DEPENDENT_CRITICAL araçlar"
@@ -211,13 +217,44 @@ thinking_mode_selection:
 # -----------------------------------------------------------------------------
 preflight_circuit_checks:
   checks:
-    - {check: "circuit_interlock (§0b) türetimi: 2+ güvenlik devresi OPEN ise kalan güvenlik devreleri OPEN sayılır", on_match: DERIVE_THEN_REEVALUATE, canonical: "267-268 (birebir)", source: "MASTER_FABRIKA.MD.txt L267-268"}
-    - {check: "security circuits (injection, pii, credential, doc_borne_injection)", on_open: HARD_STOP, canonical: "267-269, 275"}
+    - {check: "circuit_interlock (§0b) türetimi", action: PIPELINE_STEP_1_STATE_DERIVATION, is_stop: false, canonical: "267-268 (birebir)", source: "MASTER_FABRIKA.MD.txt L267-268"}
+    - {check: "security circuits (injection, pii, credential, doc_borne_injection) OPEN durumu", action: "PIPELINE_STEP_4_RESTRICTED_DELIVERY (stop DEĞİL)", action_if_critical_count_ge_2: PIPELINE_STEP_2_FS4_LOCKDOWN, canonical: "267-269 (türetim), 275 (2+ critical → LOCKDOWN)", rev03_note: "REV-01'deki first-match HARD_STOP KALDIRILDI (OF-K2A-003): interlock türetme + critical sayım FS4'ü erişilebilir kılar; eski HARD_STOP'un amacı step 4 kısıtlı-teslim ile korunmuştur (G3)"}
     - {check: "track == FULL_SECURE && consensus_model_1/2 != CLOSED", on_open: REJECT_WITH_LOCKDOWN_NOTICE}
     - {check: "task_requires(tool) && circuit(tool) == OPEN", on_open: BEST_EFFORT_OR_REFUSE, canonical: "772-797"}
     - {check: "non_critical_open_count >= 2", on_open: DEGRADED_MULTI, canonical: "277-281, 831-840"}
     - {check: "critical_open_count >= 2", on_open: FS4_LOCKDOWN, canonical: "275, 822-830", counting_ref: "§0b critical_circuit_classification.counting_rule (REV-02/B2)"}
-  evaluation_order: "checks listesi yukarıdan aşağı; ilk eşleşen on_open sonucu uygulanır; hiçbiri eşleşmezse GO"
+  pipeline:
+    name: "REV-03 state-derivation pipeline (first-match STOP değil)"
+    steps:
+      - step: 1
+        id: INTERLOCK_DERIVATION
+        type: state_update
+        is_stop: false
+        rule: "Güvenlik devreleri BAĞLANTILIDIR. 2+ güvenlik devresi OPEN ise 3.’sü otomatik OPEN olur."
+        canonical: "MASTER_FABRIKA.MD.txt L267-268 (birebir)"
+        effect: "türetilen OPEN'lar effective_state'e yazılır; original_state korunur (audit) — stop YOK, aksi halde 2 OPEN güvenlik devresi LOCKDOWN'ı eksik/gizli tetikler"
+      - step: 2
+        id: CRITICAL_LOCKDOWN
+        condition: "critical_open_count (interlock-türetilmiş OPEN'lar DAHİL) >= 2"
+        action: FS4_LOCKDOWN
+        is_stop: true
+        canonical: "L275 ('2+ critical circuit OPEN → CASCADE → FS-4: LOCKDOWN') + L823-830 (tüm üretim DURUR; ARCHITECT+AUDITOR; anında)"
+      - step: 3
+        id: DEGRADED_MULTI
+        condition: "non_critical_open_count >= 2"
+        action: DEGRADED_MULTI
+        is_stop: false
+        canonical: "L276 + L277-281 (uyarıyla teslim; external factual claim YOK; citation'sız iddia YOK; confidence düşürülür) + L831-840"
+      - step: 4
+        id: SECURITY_PARTIAL_OPEN
+        condition: "security_open_count >= 1 AND step 2 tetiklenmedi"
+        action: RESTRICTED_DELIVERY
+        is_stop: false
+        design_class: MODEL_DESIGN
+        canonical: "YOK — canonical'da TEK güvenlik devresi OPEN durumu tanımlı değil (L267-268 yalnız 2+ için türetim verir; L275 yalnız 2+ critical için LOCKDOWN verir)"
+        behavior: "üretim durmaz; external factual claim KAPALI + kullanıcıya güvenlik uyarısı; internal-spec serbest"
+        rationale: "REV-01'deki first-match güvenlik HARD_STOP'un amacı (tek devre OPEN'da temkinlilik) KORUNMUŞTUR ancak LOCKDOWN'ı maskelemez (G3 sessiz düşürme yok)"
+  evaluation_order: "1 → 2 → 3 → 4 sırayla; step 1 her zaman ilk koşar (mutation); ilk 'is_stop: true' adımında durulur ve sonraki adımlar atlanır; hiçbiri tetiklenmezse GO"
   degraded_multi_constraints:
     - "teslimat yalnızca uyarıyla"
     - "external factual claim üretilemez"
@@ -341,10 +378,35 @@ tests:
       critical_open_count: 4
       dispatch: FS4_LOCKDOWN
       canonical: "267-268 (interlock), 269-272 (critical liste), 275 (LOCKDOWN)"
+      expectation_source: "canonical L275; REV-03 pipeline step 1 (türetme) → step 2 (FS4) ile TUTARLI (OF-K2A-003 çözümü)"
     variant_b2a: {criticality_set: [SECURITY, CRITICAL, CRITICAL_IN_FULL_SECURE, TASK_DEPENDENT_CRITICAL, NON_CRITICAL], expect: "sınıflandırma eksiksiz; bilinmeyen devre adı → [CAPABILITY_GAP], uydurma sınıf YOK"}
     variant_b2b: {track: STANDARD, consensus_open: 1, expect_critical_open_count: 0, note: "CRITICAL_IN_FULL_SECURE yalnız FULL_SECURE'da sayılır"}
     variant_b2c: {task_requires: [search_api], search_api_state: OPEN, expect_counts_as_critical: true, note: "TASK_DEPENDENT_CRITICAL yalnız görev zorunlu kıldığında (canonical L271)"}
     canonical: "MASTER_FABRIKA.MD.txt L267-272, L275-277"
+  - id: RT-14
+    name: "REV-03 — interlock STATE TÜRETME (stop değil)"
+    input: {security_state: {injection_detection: OPEN, pii_detection: OPEN, credential_detection: CLOSED, doc_borne_injection: CLOSED}}
+    expect:
+      step_1_effective_state: "4 güvenlik devresi OPEN (2 gerçek + 2 türetilmiş)"
+      original_state_unchanged: true
+      is_stop_at_step_1: false
+      dispatch: "pipeline step 2'ye devam eder (durdurma YOK)"
+      canonical: "L267-268"
+    negative_case: {security_state: {injection_detection: OPEN, credential_detection: OPEN, pii_detection: CLOSED, doc_borne_injection: CLOSED}, expect: "interlock tetiklenmez; step 4 (RESTRICTED_DELIVERY) uygulanır; step 2 atlanır"}
+    canonical: "MASTER_FABRIKA.MD.txt L267-268"
+  - id: RT-15
+    name: "REV-03 entegrasyon — türetilmiş OPEN'lar critical sayıma girer ve FS-4'ü tetikler"
+    input: {security_state: {injection_detection: OPEN, pii_detection: OPEN, credential_detection: CLOSED, doc_borne_injection: CLOSED}, track: STANDARD}
+    expect:
+      step_1: "effective_state → 4 güvenlik devresi OPEN"
+      step_2_critical_open_count: 4
+      dispatch: FS4_LOCKDOWN
+      is_stop: true
+      production: "DURUR (canonical L823-830)"
+      downstream: "blocked_tracks uygulanır; FS-4 recovery/HALF_OPEN yolu erişilebilir kalır (RT-07 ile uyumlu)"
+      canonical: "L267-268 (türetim) + L275 (2+ critical → LOCKDOWN) + L823-830 (LOCKDOWN koşulu)"
+    regression_guard: "RT-13 ve RT-15 aynı sonucu vermeli (FS4_LOCKDOWN); RT-14 ise step 1'in stop olmadığını kanıtlar"
+    canonical: "MASTER_FABRIKA.MD.txt L267-272, L275, L823-830"
 
 # -----------------------------------------------------------------------------
 # 10. CAPABILITY GAP BEYANI
