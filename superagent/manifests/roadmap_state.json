@@ -1,616 +1,611 @@
 {
-  "schema_version": 1,
-  "state_file": "roadmap_state",
-  "updated_at": "2026-11-06T08:25:00+00:00",
-  "runtime": "deepai_code (GLM 5.3 Flash Medium)",
-  "translation_adaptation": "Antigravity/Theos 'invoke_subagent/panel' → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git'te, sıfır kayıp",
-  "canonical": {
-    "path": "superagent/00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt",
-    "sha256": "e3fc9645787fbcfedf9fceb994ebdc027426c98dece5f4114b753dd4892a2806",
-    "lines_lf": 4777
-  },
-  "phase": {
-    "FAZ0": "CLOSED_WITH_OPEN_ITEMS",
-    "FAZ1": "IN_PROGRESS",
-    "FAZ1_track_target": "FULL_SECURE (min 36/40)",
-    "phase_transition_allowed": false,
-    "phase_transition_block_reason": "kopuk_open_count > 0"
-  },
-  "kalem": {
-    "done": [
-      "KALEM-2a CLOSED: CT-K2A-04 kör teyit PASS 76/80 (web_variant); OF-K2A-003/004 kapandı; DECISION_LOG D-22 eklendi; roadmap_state + open_findings_register.json senkronize edildi",
-      "KALEM-1: consensus HALF_OPEN testi (CT-HO-01 PASS) + CIRCUIT_STATE REV-01 + roadmap_state.json + open_findings_register.json + DECISION_LOG D-09..D-13",
-      "D-14: Kota failover doğrulaması (Opus→Gemini 4 Argon)",
-      "KALEM-1b: USER_REQUIREMENTS.md (UR-01..UR-20) + UNVERIFIED_CLAIMS.md (UC-01..UC-07) + K-01 kapanışı (superagent.txt CANONICAL_SOURCES alımı) + K-03 kapanışı (provider_token_counter_spec.md REV-01 birleştirme + .md DEPRECATED)",
-      "KALEM-2 Pre-Flight (Argon read-only ön-denetim): 5 dosya değerlendirildi [2 hazır / 3 zayıf], manifests/pre_flight_kalem2.md + OF-PREFLIGHT-001..005 yazıldı (router_policy.yaml içinde 2 PyYAML syntax hatası yakalandı)",
-      "OF-DS-001 kaydedildi, FAZ 1 sırası bozulmadı (05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md + UNVERIFIED_CLAIMS.md UC-08..UC-10 + open_findings_register.json OF-DS-001)",
-      "KALEM-2a: router_policy.yaml REV-01 (YAML fix + fs4_active:false + UR-03 11-sinyal + RT-09..12) FULL_SECURE 37/40 + CT-K2A-01 consensus PASS 9/9",
-      "OF-PLATFORM-001: superagent.txt kullanıcı tarafından elle kurtarıldı (D-17); Theos ADIM-0 OF-THEOS-001 closed-with-log; DeepAI Code bağımsız byte-teyidi",
-      "KALEM-2m (DeepAI Code): OF-MAUS-001 backlog (FAZ 6/7) + UC-11 yazıldı; git versioning init"
-    ],
-    "next_proposed": "KALEM-2j: cost_latency_budgets.yaml (internal-spec yeni-dosya, consensus DEFERRED; DeepAI Code'da 1 turn = 1 dosya)",
-    "queue": [
-      "K-08 re-QA: ai_gateway_spec.md",
-      "K-08 re-QA: provider_token_counter_spec.md (REV-01)",
-      "K-08 re-QA: semantic_cache_contract.yaml",
-      "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION])",
-      "YENİ: cascade_policy.yaml (provenance MODEL_DESIGN + USER_REQUIREMENT UR-02/UR-03/UR-06)",
-      "YENİ: semantic_routing_embeddings_spec.md (MODEL_DESIGN + USER_REQUIREMENT UR-02/UR-05 + superagent.txt L17/L22/L55/L65)",
-      "YENİ: kv_cache_context_compression.md (MODEL_DESIGN + USER_REQUIREMENT UR-05/UR-08)",
-      "YENİ: vendor_lock_in_risk_register.md (portföy D-09, UR-01/UR-17, fiyat [UNVERIFIED])",
-      "YENİ: cost_latency_budgets.yaml (UR-02/UR-05/UR-17, fiyat [UNVERIFIED]/ABSENT)",
-      "K-02 re-QA: superagent_architecture.md, model_registry.yaml, model_agnostic_portability_contract.md",
-      "K-04: ROADMAP test hedefi ↔ dosya test sayısı",
-      "K-07: README + readiness matrix"
-    ]
-  },
-  "faz1_files": {
-    "done_standard_needs_fullsecure_reqa": [
-      "ai_gateway_spec.md",
-      "provider_token_counter_spec.md (REV-01, TC-01..12)",
-      "semantic_cache_contract.yaml",
-      "master_prompt_compiler_spec.md"
-    ],
-    "on_disk_unregistered_no_qa": [
-      "01_architecture/superagent_architecture.md",
-      "model_registry.yaml",
-      "model_agnostic_portability_contract.md"
-    ],
-    "deprecated": [
-      "provider_token_counter.md (DEPRECATED, D-12 / K-03)"
-    ],
-    "missing": [],
-    "done_fullsecure": [
-      "router_policy.yaml (REV-01, 37/40, CT-K2A-01)",
-      "cascade_policy.yaml (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
-      "semantic_routing_embeddings_spec.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
-      "kv_cache_context_compression.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
-      "vendor_lock_in_risk_register.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
-      "cost_latency_budgets.yaml (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)"
-    ]
-  },
-  "decisions": {
-    "D-09": {
-      "topic": "portföy",
-      "value": [
-        "Claude Opus 5.5",
-        "Gemini 4 Argon",
-        "GPT-OSS 120B",
-        "Gemini 3.8 Flash High"
-      ],
-      "provenance": "USER_PROVIDED",
-      "verified": false,
-      "price_data": "ABSENT — USD alanları [UNVERIFIED], sayı uydurulmaz"
-    },
-    "D-10": {
-      "topic": "cascade/semantic",
-      "value": "(a) ÜRET",
-      "grep_check": {
-        "files": [
-          "superagent.txt",
-          "MASTER_FABRIKA.MD.txt"
-        ],
-        "at": "2026-11-05T12:04:28Z",
-        "superagent_txt_zero_hit": [
-          "kaskad",
-          "cascade",
-          "semantik",
-          "semantic",
-          "AI Gateway",
-          "gateway",
-          "embedding",
-          "cache",
-          "önbellek"
-        ],
-        "superagent_txt_hits": {
-          "yönlendirme": [
-            24
-          ],
-          "yönlendir": [
-            21,
-            24
-          ],
-          "routing": [
-            24
-          ],
-          "router": [
-            17,
-            65
-          ],
-          "vektör": [
-            22,
-            55
-          ]
-        },
-        "master_fabrika_zero_hit": [
-          "kaskad",
-          "semantik",
-          "AI Gateway",
-          "gateway",
-          "embedding"
-        ],
-        "master_fabrika_contextual_only": {
-          "cascade_cb_only": [
-            275,
-            474,
-            815,
-            824,
-            1340
-          ],
-          "semantic_cache_and_equiv_only_count": 16,
-          "yönlendirme_count": 6,
-          "routing_domain_risk_conf_count": 11
-        }
-      },
-      "provenance": {
-        "cascade_policy.yaml": "MODEL_DESIGN + USER_REQUIREMENT (UR-02, UR-03, UR-06 — USER_REQUIREMENTS.md)",
-        "semantic_routing_embeddings_spec.md": "MODEL_DESIGN + USER_REQUIREMENT (UR-02, UR-05 — USER_REQUIREMENTS.md) + superagent.txt L17, L22, L55, L65 çapaları"
-      }
-    },
-    "D-11": {
-      "topic": "superagent.txt alımı",
-      "value": "EVET",
-      "execution": "DONE (KALEM-1b, K-01/OPEN-01/OF-001 CLOSED)"
-    },
-    "D-12": {
-      "topic": "token counter duplikasyonu",
-      "value": "_spec.md canonical (REV-01); .md DEPRECATED",
-      "execution": "DONE (KALEM-1b, K-03 CLOSED)"
-    },
-    "D-13": {
-      "topic": "consensus HALF_OPEN",
-      "value": "CT-HO-01 PASS 6/6",
-      "execution": "DONE",
-      "model_1": "Claude Opus 5.5 (oturum ayarı)",
-      "model_2": "invoke_subagent Model=pro — [UNVERIFIED: model_identity], öz-beyan 'Google DeepMind - Gemini'",
-      "provenance_refinement": "superagent.txt dosya bulgusu doğru kaldı; kaskad/semantik dayanağı dosyada değil kullanıcı talebinde (USER_REQUIREMENTS.md UR-02/UR-05)"
-    },
-    "D-14": {
-      "topic": "kota failover testi",
-      "value": "Opus→Gemini 4 Argon devir-teslimi, KALEM-1 doğrulama tamam; KALEM-2 Opus High kotası (11/5 19:42) için beklemede",
-      "execution": "DONE"
-    },
-    "D-15": {
-      "topic": "KALEM-1b icrası",
-      "value": "USER_REQUIREMENTS.md (UR-01..20) + UNVERIFIED_CLAIMS.md (UC-01..07) + K-01 kapanışı + K-03 kapanışı",
-      "execution": "DONE"
-    }
-  },
-  "consensus": {
-    "state": "CLOSED",
-    "fs4_lockdown": "LIFTED",
-    "lifted_at": "2026-11-05T11:53:46Z",
-    "evidence": "superagent/03_security_governance/CIRCUIT_STATE_current.yaml consensus_test",
-    "confidence_gate": "COLD_START_N/A (değişmedi; factual claim teslimi kapalı, internal-spec muaf)"
-  },
-  "capability_gaps": [
-    "model_2 identity [UNVERIFIED]",
-    "fiyat/limit verisi (D-09: ABSENT)",
-    "embedder (semantic similarity) — Antigravity'de doğrulanmış embedder yok",
-    "transcript_api (OPEN, yeniden gözlem bekliyor)",
-    "social_api (credential yok)",
-    "PDF/OCR doc_parser (Antigravity'de test edilmedi)",
-    "live provider telemetry (latency/maliyet/cache hit ölçümü yok)",
-    "confidence calibration (labeled sample 0/30)",
-    "non-consensus devre yeniden gözlemi (OF-013)"
-  ],
-  "retention": {
-    "deliverables": "KALICI disk",
-    "raw_transcripts_pii_user_payload": "SESSION_ONLY (persistent_write_allowed=false, ttl=0, purge=SESSION_CLOSE)",
-    "memory_tr_003_011": "gövde diskte YOK; yalnız indeks + damıtılmış özet"
-  },
-  "kalem2_preflight": "KALEM-2 pre-flight: tamam, 5 dosya [2 hazır / 3 zayıf], Opus konsolide edecek",
-  "backlog_note": "OF-DS-001 kaydedildi, FAZ 1 sırası bozulmadı",
-  "kalem2_adim0": {
-    "at": "2026-11-05T16:47:30Z",
-    "model": "Claude Opus 5.5 MEDIUM",
-    "result": "OF-PREFLIGHT-001/001-2/002/003/004/005 = 6/6 TEYİT, 0 INVALID; 02_ai_gateway/* 0 byte değişti",
-    "extra": "OF-ADIM0-001 (pre_flight_kalem2.md hash drift 21b3d98e→4a6540b2, +1 B/+1 LF) LOW kayıt",
-    "next": "KALEM-2a router_policy.yaml (devam bekleniyor)"
-  },
-  "kalem2m": {
-    "at": "2026-11-06T05:18:14+00:00",
-    "model": "GLM 5.3 Flash MEDIUM",
-    "platform": "deepai_code",
-    "result": "OF-MAUS-001 backlog (FAZ 6/7) + UC-11 yazıldı; OF-PLATFORM-001 CLOSED (superagent.txt byte-birebir teyit: 42dd10ae…, 9110 B, 87 LF); OF-THEOS-001 closed-with-log (UC sayımı: diskte UC-01..UC-10); DECISION_LOG D-16..D-18; git init + commit; kopuk 4→4 (değişmedi)",
-    "scope_note": "Bu oturumda YAPILMAYANLAR: KALEM-2a..2e re-QA, master_prompt_compiler_spec.md 4-harita birebir taşıma, consensus doğrulaması → Theos/Antigravity (Opus/Argon HIGH) bırakıldı"
-  },
-  "kalem2f": {
-    "at": "2026-11-06T05:41:00+00:00",
-    "model": "GLM 5.3 Flash MEDIUM",
-    "platform": "deepai_code",
-    "file": "02_ai_gateway/cascade_policy.yaml",
-    "sha256": "53e7115eb03b58f6ac4cd76497a941b20ca0fc567818008b0ad3a81dbbff5930",
-    "lf": 187,
-    "qa": "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; herhangi kriter 0 = otomatik FAIL)",
-    "consensus": "DEFERRED (cold-start N/A, internal-spec, Theos/Antigravity re-QA'ya bırakıldı) — başlıkta beyanlı",
-    "telemetry": "price_data=ABSENT 4 hit; [UNVERIFIED] 9 hit; uydurma USD regex 0 hit; yaml.safe_load OK; CC-01..08 (8 test >= 5)",
-    "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-02/UR-03/UR-06, USER_REQUIREMENTS.md L16/L17/L20; D-10/D-15); superagent.txt çapaları L51/L71; canonical cascade terimi yalnız CB bağlamı (L275/815/824) — G1 uyumlu",
-    "kopuk_effect": "4→4 (yeni-dosya internal-spec, K-08'e dahil değil)"
-  },
-  "kalem2g": {
-    "at": "2026-11-06T06:02:00+00:00",
-    "model": "GLM 5.3 Flash MEDIUM",
-    "platform": "deepai_code",
-    "file": "02_ai_gateway/semantic_routing_embeddings_spec.md",
-    "sha256": "fb0a00fe68cda464de10c1bcfc5f8197798c70666fc611d9f892b625c43b3239",
-    "lf": 91,
-    "qa": "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
-    "telemetry": "0.95 = birebir çapa (semantic_cache_contract.yaml L81/L91/L120 kaynak-atıflı); [UNVERIFIED: embedder_identity] 2 hit; uydurma embedder-adı regex 0 hit; SR-01..06 (6 test >= 5)",
-    "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-02/UR-05; canonical semantic 18 hit tamamı cache/çeviri bağlamı, routing 0 — grep teyitli); superagent.txt çapaları L17/L22/L55/L65; L24 performans iddiası UC-01 [UNVERIFIED] — tekrarlanmadı",
-    "kopuk_effect": "4→4; faz1_files.missing 4→3"
-  },
-  "kalem2h": {
-    "at": "2026-11-06T06:24:00+00:00",
-    "model": "GLM 5.3 Flash MEDIUM",
-    "platform": "deepai_code",
-    "file": "02_ai_gateway/kv_cache_context_compression.md",
-    "sha256": "4e4000d681121201fd787c8386cfe22fe5358fbbbf5bd683f3124651260ff0f1",
-    "lf": 102,
-    "qa": "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
-    "telemetry": "B[0-9]: kopya tanım 0 hit (yalnız cross-ref: provider_token_counter_spec.md REV-01 §7 x2); C1-C6 provenance MODEL_DESIGN beyanlı (canonical'da algoritmik tanım yok, yalnız ad geçişi UC-03/UR-05); [UNVERIFIED: provider_kv_cache_support] 2 hit; uydurma KV-destek iddiası 0 hit; KV-01..06 (6 test >= 5)",
-    "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-05/UR-08, USER_REQUIREMENTS.md L19/L22); görev sınırı pre_flight OF-PREFLIGHT-003 notu icrası → DECISION_LOG D-19 yazıldı (tek kaynak ilkesi G4/G6)",
-    "kopuk_effect": "4→4; faz1_files.missing 3→2"
-  },
-  "kalem2i": {
-    "at": "2026-11-06T06:47:00+00:00",
-    "model": "GLM 5.3 Flash MEDIUM",
-    "platform": "deepai_code",
-    "file": "02_ai_gateway/vendor_lock_in_risk_register.md",
-    "sha256": "921684275d5ec97367aeb073cbbe51ece1e6d4da079c5079da277649f5dd861c",
-    "lf": 81,
-    "qa": "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
-    "telemetry": "uydurma USD regex 0 hit; coğrafi iddia regex 1 hit = VL-02 test satırındaki regex literali (öz-referans, iddia değil); price_data ABSENT 9 hit; [UNVERIFIED: residency] 7; [UNVERIFIED: api_versioning] 7; [UNVERIFIED: geopolitics] 9; VL-01..06 (6 test >= 5)",
-    "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-01/UR-17, USER_REQUIREMENTS.md L15/L31/L53); D-09 (fiyat ABSENT), D-14 (failover), G9/G10, DRIFT-01; JEOPOLİTİK: CISA/distillation kanıtı diskte 0 hit (grep 2026-11-06) → [UNVERIFIED: geopolitics], iddia yazılmadı",
-    "kopuk_effect": "4→4; faz1_files.missing 2→1"
-  },
-  "kalem2j": {
-    "at": "2026-11-06T07:12:00+00:00",
-    "model": "GLM 5.3 Flash MEDIUM",
-    "platform": "deepai_code",
-    "file": "02_ai_gateway/cost_latency_budgets.yaml",
-    "sha256": "3329a0082ca6bada8084440120d44d5e544092a852e691d698c9d803184c9fde",
-    "lf": 186,
-    "qa": "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
-    "telemetry": "yaml.safe_load OK (5 vendor, 6 test); uydurma USD regex 0; uydurma cap sayı 0; latency regex 3 hit = latency_slo_p95_ms 1500/3000/6000 (canonical L208-210 track SLO hedefleri birebir, model ölçümü DEĞİL — beyanlı); USER_PROVIDED [UNVERIFIED] 29 hit; CL-01..06",
-    "provenance": "MODEL_DESIGN + USER_REQUIREMENT (UR-05/UR-20, L19/L34); CST-01 L1009/L1016, TOOL-02 L1047-1057; alarm çarpanları tek kaynak REV-01 §5 (kopyalanmadı); GAP-T3 PASSIVE_UNTIL_PRICING",
-    "kopuk_effect": "4→4; faz1_files.missing 1→0 — 5 YENİ internal-spec dosya TAMAMLANDI"
-  },
-  "kalem2a_reqa": {
-    "at": "2026-11-07T05:20:00+00:00",
-    "model": "Claude Opus 5.5 MEDIUM (Theos)",
-    "file": "02_ai_gateway/router_policy.yaml (REV-01, dokunulmadı)",
-    "sha256_on_disk": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
-    "lf": 316,
-    "structural_verification": "yaml.safe_load OK; fs4_active:false; UR-03 11 sinyal tam; RT-01..12 (12 test); track_slo 3 track + hard_floor",
-    "consensus": "CT-K2A-02 ÇÖZÜMSÜZ (DISAGREEMENT): model_1 = Opus 5.5 Medium ön-kayıtlı 79/80 PASS (Q4=4: GAP-R3 stale 'KALEM-2g henüz üretilmedi'); model_2_T1 = deepai/gpt-6-luna KÖR 67/80 FAIL (indirimler: retention tanımı dosyada yok, tek-kritik-devre açık kuralı açık değil, alıntı kotası açık değil — savunulabilir sıkılık indirimleri, objektif hata yok); model_2_T2 kör tekrar (kimi-k3) = KOTA 403 theos_exhausted, koşamadı",
-    "rule_applied": "uydurma consensus YASAK (G1/G10) → dosya REV-01 9c5b3c3e üzerinde KALDI; kör tekrar kota açılınca (2026-11-07T04:44:40Z sonrası) CT-K2A-02-round3 olarak sürdürülecek",
-    "next": "CT-K2A-02-round3 (farklı heterojen model-2, aynı kör brief + kapsam notu) → uyum = consensus kaydı + GAP-R3 stale düzeltmesi; uyumsuzluk = HIGH ligine (Antigravity) bırakılır",
-    "round3": "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki '79/80 PASS olmalıdır' cümlesi kör-izolasyonu bozduğu için brief'e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
-    "round3_retry": "Kullanıcı 'kota yenilendi' dedi ancak 2026-11-06T06:26Z'de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z'de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
-  },
-  "status_line": "Kopuk: 4 | KALEM-2a CLOSED: router_policy.yaml REV-04 (b0c48310/461 LF) CT-K2A-04 kör teyit PASS 76/80 (web_variant), consensus CLOSED. OF-K2A-003/004 kapandı, DECISION_LOG D-22 eklendi | K-08 PARTIALLY_CLOSED (1/5 re-QA tamam: router_policy; kalan 4). KALEM-2b..2e re-QA",
-  "kalem2a_reqa_nonblind": {
-    "at": "2026-11-06T06:44:00+00:00",
-    "model": "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
-    "sha256": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
-    "lf": 316,
-    "score": "79/80 (Q4=4: GAP-R3 stale 'KALEM-2g henüz üretilmedi')",
-    "new_verifications": "alıntı kotası 26 kelime <= 40; critical_open_count L37/L189 doğrulandı; 11 sinyal/threshold 3; RT-01..12; deny 9/gap 6; kapsam dışı retention+quota indirimi YAPILMADI (G3)",
-    "consensus_weight": "SAYILMAZ — kör izolasyon yok; uydurma consensus reddedildi (G1/G10). Talebin 'kör model-2 DeepSeek' kısmı REDDEDİLDİ: (a) model-1 skoru bu thread'de üretildi, (b) kimlik DeepSeek değil",
-    "next": "taze thread (geçmişsiz) kör review VEYA Theos subagent kota sonrası (2026-11-07T04:44:40Z)",
-    "adversarial_round2": "2026-11-06T06:58Z: 2. NON-BLIND tur. Yeni bulgu: stale izler İKİ lokasyonda — L106 'sözleşme semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi)' + L313 GAP-R3 state=NOT_PRODUCED (spec üretildi → PARTIAL olmalı; embedder gap'i OPEN kalır). Negatif olmayan kontroller: RT-11 aritmetiği S01(2)+S06(1)=3 ve varyant S06(1)+S03-failsafe(2)=3 TUTARLI; voting_rule unanimous ↔ cold-start çelişkisiz; fallback_chain ↔ cascade_ref çakışmasız. CONSENSUS YAZILMADI; taze-thread için kör brief hazırlandı",
-    "adversarial_round3": "2026-11-06T07:12Z: 3. NON-BLIND tur — SKOR DÜZELTİLDİ 79→78/80. YENİ BULGU (canonical satır-atıflı, önceki turlarda kaçırıldı): canonical L267-272'de tanımlı (a) 'güvenlik devreleri BAĞLANTILIDIR; 2+ güvenlik devresi OPEN ise 3.'sü otomatik OPEN olur' türetim kuralı ve (b) critical circuit sınıflandırma listesi (güvenlik devreleri, fact_check_api, citation_verifier, consensus, TASK_DEPENDENT_CRITICAL) router_policy'de YOK (grep 0 hit: bağlantılı/linked/critical_circuit/TASK_DEPENDENT) → critical_open_count sayımının kapsamı dosyada tanımsız. Q2=4, Q4=4. ÇÜRÜTÜLEN şüphe: critical DEGRADED davranışının tanımsızlığı EKSİK DEĞİL (canonical'da DEGRADED_MULTI yalnız 2+ non-critical OPEN için tanımlı, L276-277/831) — citation'sız bulgu yazılmadı"
-  },
-  "kalem2a_consensus_k2a02": {
-    "at": "2026-11-06T06:58:00+00:00",
-    "test_id": "CT-K2A-02 (REV-02 turu)",
-    "target": "02_ai_gateway/router_policy.yaml REV-02 draft",
-    "target_sha256": "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
-    "target_lf": 358,
-    "model_1": "Claude Opus 5.5 Medium (üretici) — self-assessment consensus oyu SAYILMAZ",
-    "model_2": "deepai/gpt-6-luna — GERÇEK KÖR (yalnız REV-02 + canonical aralıkları okudu; QA kayıtları yasaklandı) [UNVERIFIED: model_identity]",
-    "model_2_result": {
-      "toplam": "72/80",
-      "verdict": "PASS",
-      "yaml_safe_load": "OK",
-      "interlock_birebir": "EVET",
-      "q": {
-        "q1": 5,
-        "q2": 4,
-        "q3": 5,
-        "q4": 3,
-        "q5": 5,
-        "q6": 4,
-        "q7": 5,
-        "q8": 5
-      },
-      "d": {
-        "d1": 5,
-        "d2": 5,
-        "d3": 5,
-        "d4": 4,
-        "d5": 4,
-        "d6": 4,
-        "d7": 4,
-        "d8": 5
-      }
-    },
-    "bulgu_dogrulama_opus": [
-      {
-        "id": "M2-BULGU-1",
-        "iddia": "deliverable_class enum'unda factual_delivery yok",
-        "sonuc": "ÇÜRÜTÜLDÜ",
-        "kanit": "router_policy.yaml L77: values: [factual_delivery, internal_spec, ...] — mevcut"
-      },
-      {
-        "id": "M2-BULGU-2",
-        "iddia": "preflight ilk-eşleşen: 2+ güvenlik devresi OPEN'da HARD_STOP (L215) önce eşleşir, FS4_LOCKDOWN (L219) uygulanmaz; RT-13 ise FS4_LOCKDOWN bekler (L342)",
-        "sonuc": "DOĞRULANDI",
-        "kanit": "L215/L219/L220/L342; canonical L275, L822-840",
-        "aksiyon": "REV-03 + OF-K2A-003"
-      }
-    ],
-    "consensus_verdict": "model_2 PASS (72/80, eşik sınırında) · 1 bulgu doğrulandı → düzeltme sonrası teyit turu (CT-K2A-03) önerilir",
-    "kör_izolasyon": "SAĞLANDI (gerçek subagent, ayrı çalıştırma, QA kayıtları verilmedi); Opus tarafı non-blind olduğu zaten beyanlı — consensus kaydında model_1 oyu kullanılmadı",
-    "not": "önceki 403 theos_exhausted turları: T1 gpt-6-luna 67/80 (REV-01), T2/T3 kimi-k3 403; bu tur REV-02 üzerinde koştu"
-  },
-  "kalem2a_rev02_draft": {
-    "at": "2026-11-06T07:35:00+00:00",
-    "model": "deepai/claude-opus-5-5 MEDIUM",
-    "file": "02_ai_gateway/router_policy.yaml",
-    "revision": "REV-02-draft",
-    "sha256": "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
-    "lf": 358,
-    "previous": {
-      "revision": "REV-01",
-      "sha256": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
-      "lf": 316
-    },
-    "fixes": {
-      "B1": "circuit_interlock bloğu eklendi; rule_b1 canonical L267-268 ile KARAKTER-BİREBİR doğrulandı (Python karşılaştırma: True; U+2019 apostrofu dahil)",
-      "B2": "critical_circuit_classification: 5 sınıf (SECURITY/CRITICAL/CRITICAL_IN_FULL_SECURE/TASK_DEPENDENT_CRITICAL/NON_CRITICAL), her üye servis CIRCUIT_STATE satır-atıflı (L19-22, L26/L34, L40-41, L42/46/49, L45/47/48/50) + counting_rule",
-      "B3": "L106 embedder metni güncellendi (KALEM-2g ÜRETİLDİ: fb0a00fe/91 LF); GAP-R3 state NOT_PRODUCED → PARTIAL",
-      "RT-13": "yeni test + 3 varyant (B2a sınıflandırma, B2b FULL_SECURE kapsamı, B2c TASK_DEPENDENT koşullu kritiklik); toplam 13 test"
-    },
-    "preflight": "checks 5 → 6 (interlock türetimi ilk sırada; critical_open_count sayımı §0b counting_rule'a bağlandı)",
-    "yaml_safe_load": "OK",
-    "consensus": "DEFERRED — blind model-2 bekliyor (CT-K2A-02); OF-K2A-002 OPEN kalır; kapanış = kör model-2 >= 72/80",
-    "not_birebir_fix": "Kullanıcı önerisi 'fact_check_api/citation_verifier = DEGRADED-critical' sınıfı canonical'da YOK; doğru yazım criticality: CRITICAL + state: DEGRADED (CIRCUIT_STATE L40-41) — uydurma sınıf adı eklenmedi (G1)"
-  },
-  "kalem2a_reqa_nonblind_r3": {
-    "at": "2026-11-06T07:12:00+00:00",
-    "score_corrected": "78/80 (önceki 79/80 geri alındı; 3. turda 2 gerçek bulgu)",
-    "bulgular": [
-      "B1 (canonical L267-268): güvenlik devresi bağlantılılık/türetim kuralı eksik",
-      "B2 (canonical L269-272): critical circuit sınıflandırma listesi eksik → critical_open_count kapsamı tanımsız",
-      "B3 (stale): L106 'henüz üretilmedi' + L313 GAP-R3 state=NOT_PRODUCED"
-    ],
-    "ders": "B1/B2 iki ardışık non-blind turda kaçırıldı → heterojen bağımsız denetçi gerekliliği evidansı büyüdü (D-16 ruhu); KALEM-2a düzeltmesi consensus kaydıyla birlikte yapılmalı"
-  },
-  "status_line_detailed": "Kopuk sayısı: 4 (K-02, K-04, K-07, K-08) | Biten: [KALEM-1, D-14, KALEM-1b (K-01/K-03), KALEM-2 pre-flight, OF-DS-001, K-05, K-06, K-07(kısmi), KALEM-2f..2j (5 internal-spec), KALEM-2a CLOSED (CT-K2A-04 PASS 76/80)] | Kalan: [K-02(3 dosya re-QA), K-04(RT/GW/MPC), K-07(README+readiness), K-08 PARTIALLY_CLOSED (4 re-QA: ai_gateway_spec.md, provider_token_counter_spec.md, semantic_cache_contract.yaml, master_prompt_compiler_spec.md)] | Açık finding: [OPEN-02(kısmi), OPEN-03, OPEN-04, OPEN-06, OPEN-07, OF-002(kısmi), OF-003, OF-004, OF-006, OF-007, OF-009, OF-010(kısmi), OF-011(kısmi), OF-012, OF-013, OF-014, OF-PREFLIGHT-002, OF-PREFLIGHT-005, OF-DS-001] | OF-K2A-003/004 CLOSED | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: CLOSED",
-  "history": [
-    {
-      "at": "2026-11-05T11:56:00Z",
-      "event": "KALEM-1 tamamlandı (Opus 5.5)",
-      "status_line_ref": "status_line_detailed"
-    },
-    {
-      "at": "2026-11-05T12:05:30Z",
-      "event": "D-14 Kota failover doğrulama turu tamamlandı (Opus→Gemini 4 Argon)",
-      "status_line_ref": "status_line"
-    },
-    {
-      "at": "2026-11-05T12:16:00Z",
-      "event": "KALEM-1b tamamlandı (USER_REQUIREMENTS + UNVERIFIED_CLAIMS + K-01 + K-03, kopuk 6→4)",
-      "status_line_ref": "status_line"
-    },
-    {
-      "at": "2026-11-05T12:24:30Z",
-      "event": "KALEM-2 pre-flight tamamlandı (5 dosya: 2 hazır / 3 zayıf; pre_flight_kalem2.md + OF-PREFLIGHT-001..005)",
-      "status_line_ref": "kalem2_preflight"
-    },
-    {
-      "at": "2026-11-05T16:28:00Z",
-      "event": "OF-DS-001 kaydedildi, FAZ 1 sırası bozulmadı (05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md + UC-08..UC-10)",
-      "status_line_ref": "backlog_note"
-    },
-    {
-      "at": "2026-11-05T16:47:30Z",
-      "event": "KALEM-2 ADIM-0 bağımsız teyit (Opus MEDIUM): OF-PREFLIGHT 6/6 TEYİT, 0 INVALID; dosya düzeltme yok",
-      "status_line_ref": "kalem2_adim0"
-    },
-    {
-      "at": "2026-11-05T16:58:30+00:00",
-      "event": "KALEM-2a tamamlandı: router_policy.yaml REV-01, 37/40, CT-K2A-01 PASS 9/9",
-      "status_line_ref": "kalem2a"
-    },
-    {
-      "at": "2026-11-06T05:18:14+00:00",
-      "event": "KALEM-2m (DeepAI Code, GLM 5.3 Flash Medium): OF-MAUS-001 + UC-11 + OF-PLATFORM-001/OF-THEOS-001 kapanışı + git init",
-      "status_line_ref": "kalem2m"
-    },
-    {
-      "at": "2026-11-06T05:41:00+00:00",
-      "event": "KALEM-2f: cascade_policy.yaml üretildi (36/40 MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı, uydurma USD 0 hit)",
-      "status_line_ref": "kalem2f"
-    },
-    {
-      "at": "2026-11-06T06:02:00+00:00",
-      "event": "KALEM-2g: semantic_routing_embeddings_spec.md üretildi (36/40, consensus DEFERRED, 0.95 birebir çapa, uydurma embedder 0 hit)",
-      "status_line_ref": "kalem2g"
-    },
-    {
-      "at": "2026-11-06T06:24:00+00:00",
-      "event": "KALEM-2h: kv_cache_context_compression.md üretildi (36/40, consensus DEFERRED, B0..B9 kopya 0 hit, D-19 görev sınırı)",
-      "status_line_ref": "kalem2h"
-    },
-    {
-      "at": "2026-11-06T06:47:00+00:00",
-      "event": "KALEM-2i: vendor_lock_in_risk_register.md üretildi (36/40, consensus DEFERRED, fiyat ABSENT 5/5, jeopolitik kanıt-0 beyanlı)",
-      "status_line_ref": "kalem2i"
-    },
-    {
-      "at": "2026-11-06T07:12:00+00:00",
-      "event": "KALEM-2j: cost_latency_budgets.yaml üretildi (36/40, consensus DEFERRED) — DeepAI Code oturumu TAMAMLANDI, 5 yeni internal-spec dosya bitti, missing 1→0; Theos/Antigravity re-QA bekliyor",
-      "status_line_ref": "kalem2j"
-    },
-    {
-      "at": "2026-11-07T05:20:00+00:00",
-      "event": "KALEM-2a re-QA (Theos): yapısal teyit OK; CT-K2A-02 consensus çözümsüz (79/80 PASS ↔ 67/80 FAIL; kör tekrar kota 403 theos_exhausted); dosya dokunulmadı, kota sonrası round3",
-      "status_line_ref": "kalem2a_reqa"
-    },
-    {
-      "at": "2026-11-06T06:30:00+00:00",
-      "event": "CT-K2A-02 round3 denemesi (kimi-k3, kör brief + kapsam notu; beklenen-skor cümlesi izolasyon korunarak çıkarıldı): 403 theos_exhausted — subagent consensus refresh'e (2026-11-07T04:44:40Z) kadar koşulamaz",
-      "status_line_ref": "kalem2a_reqa"
-    }
-  ],
-  "kalem2a": {
-    "at": "2026-11-05T16:58:30+00:00",
-    "model": "Claude Opus 5.5 MEDIUM",
-    "rollback_ref": "c3f45dcd147a23d2f0eef08f75b4ddb9c1b6a5eb09dc7953886bd9fd84e7efab (230 LF) — scratch/router_policy.REV00.c3f45dcd.bak",
-    "new_sha256": "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
-    "new_lf": 316,
-    "qa": "37/40 FULL_SECURE (MODEL_SELF_ASSESSMENT)",
-    "consensus": "CT-K2A-01 PASS 9/9 (model_2 1. deneme bağımsızlık kısmi → atıldı; kör tekrar kabul)"
-  },
-  "kalem2a_rev03_draft": {
-    "at": "2026-11-06T07:40:00+00:00",
-    "model": "deepai/claude-opus-5-5 MEDIUM",
-    "file": "02_ai_gateway/router_policy.yaml",
-    "revision": "REV-03-draft",
-    "sha256": "6a2541b56cf9308b690acaf33a5e1f6c6e435558c076f8555832143afe366610",
-    "lf": 420,
-    "previous": {
-      "revision": "REV-02-draft",
-      "sha256": "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
-      "lf": 358
-    },
-    "fixes": {
-      "OF-K2A-003": "evaluation_order → 4-adımlı pipeline: step1 INTERLOCK_DERIVATION (state update, is_stop:false) → step2 CRITICAL_LOCKDOWN (is_stop:true, canonical L275/L823-830) → step3 DEGRADED_MULTI (L276-281/L831-840) → step4 SECURITY_PARTIAL_OPEN (RESTRICTED_DELIVERY, MODEL_DESIGN çünkü canonical'da tek devre OPEN tanımsız)",
-      "L215_donusumu": "first-match HARD_STOP KALDIRILDI; amacı step 4 kısıtlı-teslim ile korundu (G3)",
-      "RT": "RT-13 FS4 beklentisi korundu; RT-14 (türetme, stop değil) + RT-15 (entegrasyon: türetilmiş OPEN critical sayıma girer → FS4) → toplam 15 test"
-    },
-    "birebir_teyit": "B1 kuralı §0b'de ve pipeline step 1'de canonical L267-268 ile KARAKTER-BİREBİR (Python: True); step2 atıf L275; step3 atıf L276-281",
-    "yaml_safe_load": "OK",
-    "consensus": "DEFERRED — CT-K2A-03 kör teyit turu bekleniyor; OF-K2A-003 OPEN kalır"
-  },
-  "kalem2a_consensus_k2a03": {
-    "at": "2026-11-06T08:05:00+00:00",
-    "test_id": "CT-K2A-03",
-    "target": "router_policy.yaml REV-03",
-    "target_sha256": "6a2541b56cf9308b690acaf33a5e1f6c6e435558c076f8555832143afe366610",
-    "target_lf": 420,
-    "model_2": "deepai/gpt-6-luna — gerçek kör [UNVERIFIED: model_identity]",
-    "model_2_result": {
-      "toplam": "70/80",
-      "verdict": "FAIL",
-      "yaml_safe_load": "OK",
-      "interlock_birebir": "EVET",
-      "fs4_erisilebilir": "EVET",
-      "rt_uyum": "CELISKI",
-      "eski_evaluation_order_kaldi": "HAYIR",
-      "q": {
-        "q1": 5,
-        "q2": 5,
-        "q3": 5,
-        "q4": 3,
-        "q5": 5,
-        "q6": 3,
-        "q7": 5,
-        "q8": 5
-      },
-      "d": {
-        "d1": 5,
-        "d2": 5,
-        "d3": 5,
-        "d4": 2,
-        "d5": 2,
-        "d6": 5,
-        "d7": 5,
-        "d8": 5
-      }
-    },
-    "bulgu_dogrulama_opus": [
-      {
-        "id": "M2-A",
-        "iddia": "RT-14 negative_case: 2 güvenlik devresi OPEN iken interlock tetiklenmez denmiş; canonical L267-268'e göre tetiklenmeli (pii+doc_borne türetilir → 4 OPEN → step2 FS4)",
-        "sonuc": "DOĞRULANDI",
-        "kanit": "router_policy RT-14 negative_case (injection OPEN + credential OPEN) vs canonical L267-268",
-        "aksiyon": "REV-04: negative_case tek devre OPEN'a çevrilecek"
-      },
-      {
-        "id": "M2-B",
-        "iddia": "blocked_tracks=[FULL_SECURE] canonical L825 'tüm üretim DURUR' ile çelişiyor",
-        "sonuc": "KISMEN ÇÜRÜTÜLDÜ + KISMEN DOĞRULANDI",
-        "kanit": "CR-016 (conflict_register.json, ACTIVE): LOCKDOWN FULL_SECURE ile sınırlı — kullanıcı kararı D-04; ANCAK RT-15 track=STANDARD senaryosunda 'production: DURUR' beklentisi CR-016/D-04 ile ÇELİŞİYOR (düzeltilmeli)",
-        "aksiyon": "REV-04: RT-15 STANDARD senaryosu CR-016'ya hizalanacak (STANDARD devam eder); policy scope_note korunur"
-      }
-    ],
-    "model_1_on_kayitli_bulgu": {
-      "id": "M1-CHECKS",
-      "iddia": "checks listesinde 4 satır hâlâ on_open etiketli (L222-225) → pipeline step2/3 ile kısmi duplikasyon, first-match izlenimi",
-      "sonuc": "model-2 raporlamadı; Opus turdan ÖNCE kaydetti (bağımsızlık)",
-      "aksiyon": "REV-04 adayı"
-    },
-    "consensus_verdict": "FAIL (70/80 < 72) → OF-K2A-003 OPEN kalır; REV-04 gerekli",
-    "kör_izolasyon": "SAĞLANDI (ayrı subagent; manifests/DECISION_LOG/conflict_register yasaklı — CR-016'yı göremediği için B bulgusunun gerekçesi kısmen eksik kaldı: kör izolasyonun doğal bedeli, kayıtlı)"
-  },
-  "kalem2a_rev04_draft": {
-    "at": "2026-11-06T08:25:00+00:00",
-    "model": "deepai/claude-opus-5-5 MEDIUM",
-    "file": "02_ai_gateway/router_policy.yaml",
-    "revision": "REV-04-draft",
-    "sha256": "b0c483101ee930f83289cded4ec9bb2021b1b50985d04433313a7247b6c08437",
-    "lf": 461,
-    "previous": {
-      "revision": "REV-03-draft",
-      "sha256": "6a2541b56cf9308b690acaf33a5e1f6c6e435558c076f8555832143afe366610",
-      "lf": 420
-    },
-    "fixes": {
-      "M2-A": "RT-14: yanlış negative_case düzeltildi; variant_2open_M2A_FIX (2 OPEN → interlock → 4 OPEN → FS4) eklendi + gerçek negatif vaka TEK devre OPEN'a çevrildi (canonical L267-268)",
-      "M2-B": "LOCKDOWN kapsamı lockdown_scope ile tetikleyici SINIFINA bağlandı: case_a SECURITY/CRITICAL (koşulsuz) → tüm track'ler durur (canonical L269+L825/L282); case_b yalnız CRITICAL_IN_FULL_SECURE → blocked_tracks=[FULL_SECURE] (canonical L236-237 + CR-016 ACTIVE + D-04); mixed_case → strict-wins",
-      "M1-CHECKS": "checks listesi on_open etiketlerinden arındırıldı → step_ref kataloğu; execution_authority alanı eklendi (yürütme yalnız pipeline+evaluation_order) — OF-K2A-004 kapanış adayı",
-      "RT": "RT-14 düzeltildi, RT-15 trigger-source'a bağlandı, RT-16 (scoped consensus lockdown + tek-consensus varyantı) eklendi → toplam 16 test"
-    },
-    "KULLANICI_TALIMATINDAN_SAPMA": {
-      "madde": "madde 2: RT-15 STANDARD senaryosu 'production DEVAM EDER' olarak istenmişti",
-      "uygulanan": "RT-15 (güvenlik devresi tetiklemesi) 'DURUR — tüm track'ler' olarak canonical L269+L825 ile hizalandı; kullanıcının istediği scoped davranış RT-16'da (consensus-only tetikleme, STANDARD devam) uygulandı",
-      "gerekce": "canonical L269 güvenlik devrelerini KOŞULSUZ critical sayıyor ve L825 'Tüm üretim DURUR' diyor; CR-016'nın FULL_SECURE-scoped çözümü consensus modellerinin 'CRITICAL in FULL_SECURE' olmasına dayanır (canonical L236-237) — güvenlik tetiklemesine genişletmek canonical'ı ihlal ederdi (G1)",
-      "durum": "KULLANICI ONAYI BEKLİYOR (RG-17 karar sizde); alternatif: RT-15'i de scoped yapmak — ancak o zaman canonical L269/L825 açıkça ihlal edilir"
-    },
-    "birebir_teyit": "RT-14 → canonical L267-268 (grep); RT-15 → L269/L825/L282; RT-16 → CR-016 + D-04 + canonical L236-237; checks → step_ref mapping tablosu (6 satır, on_open kalıntı 0)",
-    "yaml_safe_load": "OK",
-    "consensus": "CT-K2A-04 kör teyit PASS (web_variant, manuel kör), 76/80. Consensus MANUAL_WEB_VARIANT ile sağlandı; karar RG-17 kullanıcıda.",
-    "konsensus": {
-      "state": "CLOSED",
-      "verdict": "PASS 76/80",
-      "model_1": "Claude Opus 5.5 MEDIUM (KALEM-2a üretici)",
-      "model_2": "web_variant — MANUEL KÖR TEYIT (konsensus_model_2 adayı; öz-beyan model_idsi YOK)",
-      "test_id": "CT-K2A-04",
-      "at": "2026-11-06T08:15:00+00:00",
-      "round": "1 (final kör teyit)",
-      "odak_result": {
-        "odak_1_interlock": "EVET",
-        "odak_2_rt_ayrimi": "EVET",
-        "odak_3_step_ref": "EVET",
-        "odak_4_fs4_erisim": "EVET",
-        "odak_5_interlock_birebir": "EVET",
-        "odak_6_coldstart_fs4_uyumlu": "EVET"
-      },
-      "indirimler": [
-        {
-          "kriter": "Q8",
-          "dusum": 2,
-          "gerekce": "Revizyon başlığında REV-04 kendisine ait sha256/LF satır sayısı kayıtlı değil (sadece revision_previous: REV-03)"
-        }
-      ],
-      "bulgular": [
-        "OF-K2A-003 closed",
-        "OF-K2A-004 closed"
-      ]
-    }
-  }
+    "schema_version":  1,
+    "state_file":  "roadmap_state",
+    "updated_at":  "2026-11-06T08:25:00+00:00",
+    "runtime":  "deepai_code (GLM 5.3 Flash Medium)",
+    "translation_adaptation":  "Antigravity/Theos \u0027invoke_subagent/panel\u0027 → DeepAI Code git + terminal sha256/LF + grep birebir teyidi; güvenlik/kota/provenance/retention alanları düşürülmedi. Platform geçişi: state diskte + git\u0027te, sıfır kayıp",
+    "canonical":  {
+                      "path":  "superagent/00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt",
+                      "sha256":  "e3fc9645787fbcfedf9fceb994ebdc027426c98dece5f4114b753dd4892a2806",
+                      "lines_lf":  4777
+                  },
+    "phase":  {
+                  "FAZ0":  "CLOSED_WITH_OPEN_ITEMS",
+                  "FAZ1":  "IN_PROGRESS",
+                  "FAZ1_track_target":  "FULL_SECURE (min 36/40)",
+                  "phase_transition_allowed":  false,
+                  "phase_transition_block_reason":  "kopuk_open_count \u003e 0"
+              },
+    "kalem":  {
+                  "done":  [
+                               "KALEM-2a CLOSED: CT-K2A-04 kör teyit PASS 76/80 (web_variant); OF-K2A-003/004 kapandı; DECISION_LOG D-22 eklendi; roadmap_state + open_findings_register.json senkronize edildi",
+                               "KALEM-1: consensus HALF_OPEN testi (CT-HO-01 PASS) + CIRCUIT_STATE REV-01 + roadmap_state.json + open_findings_register.json + DECISION_LOG D-09..D-13",
+                               "D-14: Kota failover doğrulaması (Opus→Gemini 4 Argon)",
+                               "KALEM-1b: USER_REQUIREMENTS.md (UR-01..UR-20) + UNVERIFIED_CLAIMS.md (UC-01..UC-07) + K-01 kapanışı (superagent.txt CANONICAL_SOURCES alımı) + K-03 kapanışı (provider_token_counter_spec.md REV-01 birleştirme + .md DEPRECATED)",
+                               "KALEM-2 Pre-Flight (Argon read-only ön-denetim): 5 dosya değerlendirildi [2 hazır / 3 zayıf], manifests/pre_flight_kalem2.md + OF-PREFLIGHT-001..005 yazıldı (router_policy.yaml içinde 2 PyYAML syntax hatası yakalandı)",
+                               "OF-DS-001 kaydedildi, FAZ 1 sırası bozulmadı (05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md + UNVERIFIED_CLAIMS.md UC-08..UC-10 + open_findings_register.json OF-DS-001)",
+                               "KALEM-2a: router_policy.yaml REV-01 (YAML fix + fs4_active:false + UR-03 11-sinyal + RT-09..12) FULL_SECURE 37/40 + CT-K2A-01 consensus PASS 9/9",
+                               "OF-PLATFORM-001: superagent.txt kullanıcı tarafından elle kurtarıldı (D-17); Theos ADIM-0 OF-THEOS-001 closed-with-log; DeepAI Code bağımsız byte-teyidi",
+                               "KALEM-2m (DeepAI Code): OF-MAUS-001 backlog (FAZ 6/7) + UC-11 yazıldı; git versioning init"
+                           ],
+                  "next_proposed":  "K-07: README + readiness matrix (bakiyesiz, taslak kullaniciya sunulacak)",
+                  "queue":  [
+                                "K-08 re-QA: ai_gateway_spec.md",
+                                "K-08 re-QA: provider_token_counter_spec.md (REV-01)",
+                                "K-08 re-QA: semantic_cache_contract.yaml",
+                                "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION])",
+                                "K-07: README + readiness matrix"
+                            ]
+              },
+    "faz1_files":  {
+                       "done_standard_needs_fullsecure_reqa":  [
+                                                                   "ai_gateway_spec.md",
+                                                                   "provider_token_counter_spec.md (REV-01, TC-01..12)",
+                                                                   "semantic_cache_contract.yaml",
+                                                                   "master_prompt_compiler_spec.md"
+                                                               ],
+                       "on_disk_unregistered_no_qa":  [
+                                                          "01_architecture/superagent_architecture.md",
+                                                          "model_registry.yaml",
+                                                          "model_agnostic_portability_contract.md"
+                                                      ],
+                       "deprecated":  [
+                                          "provider_token_counter.md (DEPRECATED, D-12 / K-03)"
+                                      ],
+                       "missing":  [
+
+                                   ],
+                       "done_fullsecure":  [
+                                               "router_policy.yaml (REV-01, 37/40, CT-K2A-01)",
+                                               "cascade_policy.yaml (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
+                                               "semantic_routing_embeddings_spec.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
+                                               "kv_cache_context_compression.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
+                                               "vendor_lock_in_risk_register.md (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)",
+                                               "cost_latency_budgets.yaml (REV-00, MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı)"
+                                           ]
+                   },
+    "decisions":  {
+                      "D-09":  {
+                                   "topic":  "portföy",
+                                   "value":  [
+                                                 "Claude Opus 5.5",
+                                                 "Gemini 4 Argon",
+                                                 "GPT-OSS 120B",
+                                                 "Gemini 3.8 Flash High"
+                                             ],
+                                   "provenance":  "USER_PROVIDED",
+                                   "verified":  false,
+                                   "price_data":  "ABSENT — USD alanları [UNVERIFIED], sayı uydurulmaz"
+                               },
+                      "D-10":  {
+                                   "topic":  "cascade/semantic",
+                                   "value":  "(a) ÜRET",
+                                   "grep_check":  {
+                                                      "files":  [
+                                                                    "superagent.txt",
+                                                                    "MASTER_FABRIKA.MD.txt"
+                                                                ],
+                                                      "at":  "2026-11-05T12:04:28Z",
+                                                      "superagent_txt_zero_hit":  [
+                                                                                      "kaskad",
+                                                                                      "cascade",
+                                                                                      "semantik",
+                                                                                      "semantic",
+                                                                                      "AI Gateway",
+                                                                                      "gateway",
+                                                                                      "embedding",
+                                                                                      "cache",
+                                                                                      "önbellek"
+                                                                                  ],
+                                                      "superagent_txt_hits":  {
+                                                                                  "yönlendirme":  [
+                                                                                                      24
+                                                                                                  ],
+                                                                                  "yönlendir":  [
+                                                                                                    21,
+                                                                                                    24
+                                                                                                ],
+                                                                                  "routing":  [
+                                                                                                  24
+                                                                                              ],
+                                                                                  "router":  [
+                                                                                                 17,
+                                                                                                 65
+                                                                                             ],
+                                                                                  "vektör":  [
+                                                                                                 22,
+                                                                                                 55
+                                                                                             ]
+                                                                              },
+                                                      "master_fabrika_zero_hit":  [
+                                                                                      "kaskad",
+                                                                                      "semantik",
+                                                                                      "AI Gateway",
+                                                                                      "gateway",
+                                                                                      "embedding"
+                                                                                  ],
+                                                      "master_fabrika_contextual_only":  {
+                                                                                             "cascade_cb_only":  [
+                                                                                                                     275,
+                                                                                                                     474,
+                                                                                                                     815,
+                                                                                                                     824,
+                                                                                                                     1340
+                                                                                                                 ],
+                                                                                             "semantic_cache_and_equiv_only_count":  16,
+                                                                                             "yönlendirme_count":  6,
+                                                                                             "routing_domain_risk_conf_count":  11
+                                                                                         }
+                                                  },
+                                   "provenance":  {
+                                                      "cascade_policy.yaml":  "MODEL_DESIGN + USER_REQUIREMENT (UR-02, UR-03, UR-06 — USER_REQUIREMENTS.md)",
+                                                      "semantic_routing_embeddings_spec.md":  "MODEL_DESIGN + USER_REQUIREMENT (UR-02, UR-05 — USER_REQUIREMENTS.md) + superagent.txt L17, L22, L55, L65 çapaları"
+                                                  }
+                               },
+                      "D-11":  {
+                                   "topic":  "superagent.txt alımı",
+                                   "value":  "EVET",
+                                   "execution":  "DONE (KALEM-1b, K-01/OPEN-01/OF-001 CLOSED)"
+                               },
+                      "D-12":  {
+                                   "topic":  "token counter duplikasyonu",
+                                   "value":  "_spec.md canonical (REV-01); .md DEPRECATED",
+                                   "execution":  "DONE (KALEM-1b, K-03 CLOSED)"
+                               },
+                      "D-13":  {
+                                   "topic":  "consensus HALF_OPEN",
+                                   "value":  "CT-HO-01 PASS 6/6",
+                                   "execution":  "DONE",
+                                   "model_1":  "Claude Opus 5.5 (oturum ayarı)",
+                                   "model_2":  "invoke_subagent Model=pro — [UNVERIFIED: model_identity], öz-beyan \u0027Google DeepMind - Gemini\u0027",
+                                   "provenance_refinement":  "superagent.txt dosya bulgusu doğru kaldı; kaskad/semantik dayanağı dosyada değil kullanıcı talebinde (USER_REQUIREMENTS.md UR-02/UR-05)"
+                               },
+                      "D-14":  {
+                                   "topic":  "kota failover testi",
+                                   "value":  "Opus→Gemini 4 Argon devir-teslimi, KALEM-1 doğrulama tamam; KALEM-2 Opus High kotası (11/5 19:42) için beklemede",
+                                   "execution":  "DONE"
+                               },
+                      "D-15":  {
+                                   "topic":  "KALEM-1b icrası",
+                                   "value":  "USER_REQUIREMENTS.md (UR-01..20) + UNVERIFIED_CLAIMS.md (UC-01..07) + K-01 kapanışı + K-03 kapanışı",
+                                   "execution":  "DONE"
+                               }
+                  },
+    "consensus":  {
+                      "state":  "CLOSED",
+                      "fs4_lockdown":  "LIFTED",
+                      "lifted_at":  "2026-11-05T11:53:46Z",
+                      "evidence":  "superagent/03_security_governance/CIRCUIT_STATE_current.yaml consensus_test",
+                      "confidence_gate":  "COLD_START_N/A (değişmedi; factual claim teslimi kapalı, internal-spec muaf)"
+                  },
+    "capability_gaps":  [
+                            "model_2 identity [UNVERIFIED]",
+                            "fiyat/limit verisi (D-09: ABSENT)",
+                            "embedder (semantic similarity) — Antigravity\u0027de doğrulanmış embedder yok",
+                            "transcript_api (OPEN, yeniden gözlem bekliyor)",
+                            "social_api (credential yok)",
+                            "PDF/OCR doc_parser (Antigravity\u0027de test edilmedi)",
+                            "live provider telemetry (latency/maliyet/cache hit ölçümü yok)",
+                            "confidence calibration (labeled sample 0/30)",
+                            "non-consensus devre yeniden gözlemi (OF-013)"
+                        ],
+    "retention":  {
+                      "deliverables":  "KALICI disk",
+                      "raw_transcripts_pii_user_payload":  "SESSION_ONLY (persistent_write_allowed=false, ttl=0, purge=SESSION_CLOSE)",
+                      "memory_tr_003_011":  "gövde diskte YOK; yalnız indeks + damıtılmış özet"
+                  },
+    "kalem2_preflight":  "KALEM-2 pre-flight: tamam, 5 dosya [2 hazır / 3 zayıf], Opus konsolide edecek",
+    "backlog_note":  "OF-DS-001 kaydedildi, FAZ 1 sırası bozulmadı",
+    "kalem2_adim0":  {
+                         "at":  "2026-11-05T16:47:30Z",
+                         "model":  "Claude Opus 5.5 MEDIUM",
+                         "result":  "OF-PREFLIGHT-001/001-2/002/003/004/005 = 6/6 TEYİT, 0 INVALID; 02_ai_gateway/* 0 byte değişti",
+                         "extra":  "OF-ADIM0-001 (pre_flight_kalem2.md hash drift 21b3d98e→4a6540b2, +1 B/+1 LF) LOW kayıt",
+                         "next":  "KALEM-2a router_policy.yaml (devam bekleniyor)"
+                     },
+    "kalem2m":  {
+                    "at":  "2026-11-06T05:18:14+00:00",
+                    "model":  "GLM 5.3 Flash MEDIUM",
+                    "platform":  "deepai_code",
+                    "result":  "OF-MAUS-001 backlog (FAZ 6/7) + UC-11 yazıldı; OF-PLATFORM-001 CLOSED (superagent.txt byte-birebir teyit: 42dd10ae…, 9110 B, 87 LF); OF-THEOS-001 closed-with-log (UC sayımı: diskte UC-01..UC-10); DECISION_LOG D-16..D-18; git init + commit; kopuk 4→4 (değişmedi)",
+                    "scope_note":  "Bu oturumda YAPILMAYANLAR: KALEM-2a..2e re-QA, master_prompt_compiler_spec.md 4-harita birebir taşıma, consensus doğrulaması → Theos/Antigravity (Opus/Argon HIGH) bırakıldı"
+                },
+    "kalem2f":  {
+                    "at":  "2026-11-06T05:41:00+00:00",
+                    "model":  "GLM 5.3 Flash MEDIUM",
+                    "platform":  "deepai_code",
+                    "file":  "02_ai_gateway/cascade_policy.yaml",
+                    "sha256":  "53e7115eb03b58f6ac4cd76497a941b20ca0fc567818008b0ad3a81dbbff5930",
+                    "lf":  187,
+                    "qa":  "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; herhangi kriter 0 = otomatik FAIL)",
+                    "consensus":  "DEFERRED (cold-start N/A, internal-spec, Theos/Antigravity re-QA\u0027ya bırakıldı) — başlıkta beyanlı",
+                    "telemetry":  "price_data=ABSENT 4 hit; [UNVERIFIED] 9 hit; uydurma USD regex 0 hit; yaml.safe_load OK; CC-01..08 (8 test \u003e= 5)",
+                    "provenance":  "MODEL_DESIGN + USER_REQUIREMENT (UR-02/UR-03/UR-06, USER_REQUIREMENTS.md L16/L17/L20; D-10/D-15); superagent.txt çapaları L51/L71; canonical cascade terimi yalnız CB bağlamı (L275/815/824) — G1 uyumlu",
+                    "kopuk_effect":  "4→4 (yeni-dosya internal-spec, K-08\u0027e dahil değil)"
+                },
+    "kalem2g":  {
+                    "at":  "2026-11-06T06:02:00+00:00",
+                    "model":  "GLM 5.3 Flash MEDIUM",
+                    "platform":  "deepai_code",
+                    "file":  "02_ai_gateway/semantic_routing_embeddings_spec.md",
+                    "sha256":  "fb0a00fe68cda464de10c1bcfc5f8197798c70666fc611d9f892b625c43b3239",
+                    "lf":  91,
+                    "qa":  "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
+                    "telemetry":  "0.95 = birebir çapa (semantic_cache_contract.yaml L81/L91/L120 kaynak-atıflı); [UNVERIFIED: embedder_identity] 2 hit; uydurma embedder-adı regex 0 hit; SR-01..06 (6 test \u003e= 5)",
+                    "provenance":  "MODEL_DESIGN + USER_REQUIREMENT (UR-02/UR-05; canonical semantic 18 hit tamamı cache/çeviri bağlamı, routing 0 — grep teyitli); superagent.txt çapaları L17/L22/L55/L65; L24 performans iddiası UC-01 [UNVERIFIED] — tekrarlanmadı",
+                    "kopuk_effect":  "4→4; faz1_files.missing 4→3"
+                },
+    "kalem2h":  {
+                    "at":  "2026-11-06T06:24:00+00:00",
+                    "model":  "GLM 5.3 Flash MEDIUM",
+                    "platform":  "deepai_code",
+                    "file":  "02_ai_gateway/kv_cache_context_compression.md",
+                    "sha256":  "4e4000d681121201fd787c8386cfe22fe5358fbbbf5bd683f3124651260ff0f1",
+                    "lf":  102,
+                    "qa":  "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
+                    "telemetry":  "B[0-9]: kopya tanım 0 hit (yalnız cross-ref: provider_token_counter_spec.md REV-01 §7 x2); C1-C6 provenance MODEL_DESIGN beyanlı (canonical\u0027da algoritmik tanım yok, yalnız ad geçişi UC-03/UR-05); [UNVERIFIED: provider_kv_cache_support] 2 hit; uydurma KV-destek iddiası 0 hit; KV-01..06 (6 test \u003e= 5)",
+                    "provenance":  "MODEL_DESIGN + USER_REQUIREMENT (UR-05/UR-08, USER_REQUIREMENTS.md L19/L22); görev sınırı pre_flight OF-PREFLIGHT-003 notu icrası → DECISION_LOG D-19 yazıldı (tek kaynak ilkesi G4/G6)",
+                    "kopuk_effect":  "4→4; faz1_files.missing 3→2"
+                },
+    "kalem2i":  {
+                    "at":  "2026-11-06T06:47:00+00:00",
+                    "model":  "GLM 5.3 Flash MEDIUM",
+                    "platform":  "deepai_code",
+                    "file":  "02_ai_gateway/vendor_lock_in_risk_register.md",
+                    "sha256":  "921684275d5ec97367aeb073cbbe51ece1e6d4da079c5079da277649f5dd861c",
+                    "lf":  81,
+                    "qa":  "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
+                    "telemetry":  "uydurma USD regex 0 hit; coğrafi iddia regex 1 hit = VL-02 test satırındaki regex literali (öz-referans, iddia değil); price_data ABSENT 9 hit; [UNVERIFIED: residency] 7; [UNVERIFIED: api_versioning] 7; [UNVERIFIED: geopolitics] 9; VL-01..06 (6 test \u003e= 5)",
+                    "provenance":  "MODEL_DESIGN + USER_REQUIREMENT (UR-01/UR-17, USER_REQUIREMENTS.md L15/L31/L53); D-09 (fiyat ABSENT), D-14 (failover), G9/G10, DRIFT-01; JEOPOLİTİK: CISA/distillation kanıtı diskte 0 hit (grep 2026-11-06) → [UNVERIFIED: geopolitics], iddia yazılmadı",
+                    "kopuk_effect":  "4→4; faz1_files.missing 2→1"
+                },
+    "kalem2j":  {
+                    "at":  "2026-11-06T07:12:00+00:00",
+                    "model":  "GLM 5.3 Flash MEDIUM",
+                    "platform":  "deepai_code",
+                    "file":  "02_ai_gateway/cost_latency_budgets.yaml",
+                    "sha256":  "3329a0082ca6bada8084440120d44d5e544092a852e691d698c9d803184c9fde",
+                    "lf":  186,
+                    "qa":  "36/40 FULL_SECURE (MODEL_SELF_ASSESSMENT; consensus DEFERRED beyanlı)",
+                    "telemetry":  "yaml.safe_load OK (5 vendor, 6 test); uydurma USD regex 0; uydurma cap sayı 0; latency regex 3 hit = latency_slo_p95_ms 1500/3000/6000 (canonical L208-210 track SLO hedefleri birebir, model ölçümü DEĞİL — beyanlı); USER_PROVIDED [UNVERIFIED] 29 hit; CL-01..06",
+                    "provenance":  "MODEL_DESIGN + USER_REQUIREMENT (UR-05/UR-20, L19/L34); CST-01 L1009/L1016, TOOL-02 L1047-1057; alarm çarpanları tek kaynak REV-01 §5 (kopyalanmadı); GAP-T3 PASSIVE_UNTIL_PRICING",
+                    "kopuk_effect":  "4→4; faz1_files.missing 1→0 — 5 YENİ internal-spec dosya TAMAMLANDI"
+                },
+    "kalem2a_reqa":  {
+                         "at":  "2026-11-07T05:20:00+00:00",
+                         "model":  "Claude Opus 5.5 MEDIUM (Theos)",
+                         "file":  "02_ai_gateway/router_policy.yaml (REV-01, dokunulmadı)",
+                         "sha256_on_disk":  "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
+                         "lf":  316,
+                         "structural_verification":  "yaml.safe_load OK; fs4_active:false; UR-03 11 sinyal tam; RT-01..12 (12 test); track_slo 3 track + hard_floor",
+                         "consensus":  "CT-K2A-02 ÇÖZÜMSÜZ (DISAGREEMENT): model_1 = Opus 5.5 Medium ön-kayıtlı 79/80 PASS (Q4=4: GAP-R3 stale \u0027KALEM-2g henüz üretilmedi\u0027); model_2_T1 = deepai/gpt-6-luna KÖR 67/80 FAIL (indirimler: retention tanımı dosyada yok, tek-kritik-devre açık kuralı açık değil, alıntı kotası açık değil — savunulabilir sıkılık indirimleri, objektif hata yok); model_2_T2 kör tekrar (kimi-k3) = KOTA 403 theos_exhausted, koşamadı",
+                         "rule_applied":  "uydurma consensus YASAK (G1/G10) → dosya REV-01 9c5b3c3e üzerinde KALDI; kör tekrar kota açılınca (2026-11-07T04:44:40Z sonrası) CT-K2A-02-round3 olarak sürdürülecek",
+                         "next":  "CT-K2A-02-round3 (farklı heterojen model-2, aynı kör brief + kapsam notu) → uyum = consensus kaydı + GAP-R3 stale düzeltmesi; uyumsuzluk = HIGH ligine (Antigravity) bırakılır",
+                         "round3":  "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki \u002779/80 PASS olmalıdır\u0027 cümlesi kör-izolasyonu bozduğu için brief\u0027e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
+                         "round3_retry":  "Kullanıcı \u0027kota yenilendi\u0027 dedi ancak 2026-11-06T06:26Z\u0027de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z\u0027de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
+                     },
+    "status_line":  "Kopuk: 2 (K-07, K-08) | K-02 yapısal CLOSED (A onayı, RG-17; nüfus INTAKE/telemetry bekliyor, OF-012/GAP-M1 açık-risk) | K-04 CLOSED (f6d8a46 ROADMAP senkronu) | K-08 DONMUŞ (kota: Theos 403/Antigravity kapalı, 1/5 consensus) | K-07 üretim bekliyor | FAZ1=IN_PROGRESS (kopuk\u003e0)",
+    "kalem2a_reqa_nonblind":  {
+                                  "at":  "2026-11-06T06:44:00+00:00",
+                                  "model":  "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
+                                  "sha256":  "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
+                                  "lf":  316,
+                                  "score":  "79/80 (Q4=4: GAP-R3 stale \u0027KALEM-2g henüz üretilmedi\u0027)",
+                                  "new_verifications":  "alıntı kotası 26 kelime \u003c= 40; critical_open_count L37/L189 doğrulandı; 11 sinyal/threshold 3; RT-01..12; deny 9/gap 6; kapsam dışı retention+quota indirimi YAPILMADI (G3)",
+                                  "consensus_weight":  "SAYILMAZ — kör izolasyon yok; uydurma consensus reddedildi (G1/G10). Talebin \u0027kör model-2 DeepSeek\u0027 kısmı REDDEDİLDİ: (a) model-1 skoru bu thread\u0027de üretildi, (b) kimlik DeepSeek değil",
+                                  "next":  "taze thread (geçmişsiz) kör review VEYA Theos subagent kota sonrası (2026-11-07T04:44:40Z)",
+                                  "adversarial_round2":  "2026-11-06T06:58Z: 2. NON-BLIND tur. Yeni bulgu: stale izler İKİ lokasyonda — L106 \u0027sözleşme semantic_routing_embeddings_spec.md (KALEM-2g, henüz üretilmedi)\u0027 + L313 GAP-R3 state=NOT_PRODUCED (spec üretildi → PARTIAL olmalı; embedder gap\u0027i OPEN kalır). Negatif olmayan kontroller: RT-11 aritmetiği S01(2)+S06(1)=3 ve varyant S06(1)+S03-failsafe(2)=3 TUTARLI; voting_rule unanimous ↔ cold-start çelişkisiz; fallback_chain ↔ cascade_ref çakışmasız. CONSENSUS YAZILMADI; taze-thread için kör brief hazırlandı",
+                                  "adversarial_round3":  "2026-11-06T07:12Z: 3. NON-BLIND tur — SKOR DÜZELTİLDİ 79→78/80. YENİ BULGU (canonical satır-atıflı, önceki turlarda kaçırıldı): canonical L267-272\u0027de tanımlı (a) \u0027güvenlik devreleri BAĞLANTILIDIR; 2+ güvenlik devresi OPEN ise 3.\u0027sü otomatik OPEN olur\u0027 türetim kuralı ve (b) critical circuit sınıflandırma listesi (güvenlik devreleri, fact_check_api, citation_verifier, consensus, TASK_DEPENDENT_CRITICAL) router_policy\u0027de YOK (grep 0 hit: bağlantılı/linked/critical_circuit/TASK_DEPENDENT) → critical_open_count sayımının kapsamı dosyada tanımsız. Q2=4, Q4=4. ÇÜRÜTÜLEN şüphe: critical DEGRADED davranışının tanımsızlığı EKSİK DEĞİL (canonical\u0027da DEGRADED_MULTI yalnız 2+ non-critical OPEN için tanımlı, L276-277/831) — citation\u0027sız bulgu yazılmadı"
+                              },
+    "kalem2a_consensus_k2a02":  {
+                                    "at":  "2026-11-06T06:58:00+00:00",
+                                    "test_id":  "CT-K2A-02 (REV-02 turu)",
+                                    "target":  "02_ai_gateway/router_policy.yaml REV-02 draft",
+                                    "target_sha256":  "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
+                                    "target_lf":  358,
+                                    "model_1":  "Claude Opus 5.5 Medium (üretici) — self-assessment consensus oyu SAYILMAZ",
+                                    "model_2":  "deepai/gpt-6-luna — GERÇEK KÖR (yalnız REV-02 + canonical aralıkları okudu; QA kayıtları yasaklandı) [UNVERIFIED: model_identity]",
+                                    "model_2_result":  {
+                                                           "toplam":  "72/80",
+                                                           "verdict":  "PASS",
+                                                           "yaml_safe_load":  "OK",
+                                                           "interlock_birebir":  "EVET",
+                                                           "q":  {
+                                                                     "q1":  5,
+                                                                     "q2":  4,
+                                                                     "q3":  5,
+                                                                     "q4":  3,
+                                                                     "q5":  5,
+                                                                     "q6":  4,
+                                                                     "q7":  5,
+                                                                     "q8":  5
+                                                                 },
+                                                           "d":  {
+                                                                     "d1":  5,
+                                                                     "d2":  5,
+                                                                     "d3":  5,
+                                                                     "d4":  4,
+                                                                     "d5":  4,
+                                                                     "d6":  4,
+                                                                     "d7":  4,
+                                                                     "d8":  5
+                                                                 }
+                                                       },
+                                    "bulgu_dogrulama_opus":  [
+                                                                 {
+                                                                     "id":  "M2-BULGU-1",
+                                                                     "iddia":  "deliverable_class enum\u0027unda factual_delivery yok",
+                                                                     "sonuc":  "ÇÜRÜTÜLDÜ",
+                                                                     "kanit":  "router_policy.yaml L77: values: [factual_delivery, internal_spec, ...] — mevcut"
+                                                                 },
+                                                                 {
+                                                                     "id":  "M2-BULGU-2",
+                                                                     "iddia":  "preflight ilk-eşleşen: 2+ güvenlik devresi OPEN\u0027da HARD_STOP (L215) önce eşleşir, FS4_LOCKDOWN (L219) uygulanmaz; RT-13 ise FS4_LOCKDOWN bekler (L342)",
+                                                                     "sonuc":  "DOĞRULANDI",
+                                                                     "kanit":  "L215/L219/L220/L342; canonical L275, L822-840",
+                                                                     "aksiyon":  "REV-03 + OF-K2A-003"
+                                                                 }
+                                                             ],
+                                    "consensus_verdict":  "model_2 PASS (72/80, eşik sınırında) · 1 bulgu doğrulandı → düzeltme sonrası teyit turu (CT-K2A-03) önerilir",
+                                    "kör_izolasyon":  "SAĞLANDI (gerçek subagent, ayrı çalıştırma, QA kayıtları verilmedi); Opus tarafı non-blind olduğu zaten beyanlı — consensus kaydında model_1 oyu kullanılmadı",
+                                    "not":  "önceki 403 theos_exhausted turları: T1 gpt-6-luna 67/80 (REV-01), T2/T3 kimi-k3 403; bu tur REV-02 üzerinde koştu"
+                                },
+    "kalem2a_rev02_draft":  {
+                                "at":  "2026-11-06T07:35:00+00:00",
+                                "model":  "deepai/claude-opus-5-5 MEDIUM",
+                                "file":  "02_ai_gateway/router_policy.yaml",
+                                "revision":  "REV-02-draft",
+                                "sha256":  "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
+                                "lf":  358,
+                                "previous":  {
+                                                 "revision":  "REV-01",
+                                                 "sha256":  "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
+                                                 "lf":  316
+                                             },
+                                "fixes":  {
+                                              "B1":  "circuit_interlock bloğu eklendi; rule_b1 canonical L267-268 ile KARAKTER-BİREBİR doğrulandı (Python karşılaştırma: True; U+2019 apostrofu dahil)",
+                                              "B2":  "critical_circuit_classification: 5 sınıf (SECURITY/CRITICAL/CRITICAL_IN_FULL_SECURE/TASK_DEPENDENT_CRITICAL/NON_CRITICAL), her üye servis CIRCUIT_STATE satır-atıflı (L19-22, L26/L34, L40-41, L42/46/49, L45/47/48/50) + counting_rule",
+                                              "B3":  "L106 embedder metni güncellendi (KALEM-2g ÜRETİLDİ: fb0a00fe/91 LF); GAP-R3 state NOT_PRODUCED → PARTIAL",
+                                              "RT-13":  "yeni test + 3 varyant (B2a sınıflandırma, B2b FULL_SECURE kapsamı, B2c TASK_DEPENDENT koşullu kritiklik); toplam 13 test"
+                                          },
+                                "preflight":  "checks 5 → 6 (interlock türetimi ilk sırada; critical_open_count sayımı §0b counting_rule\u0027a bağlandı)",
+                                "yaml_safe_load":  "OK",
+                                "consensus":  "DEFERRED — blind model-2 bekliyor (CT-K2A-02); OF-K2A-002 OPEN kalır; kapanış = kör model-2 \u003e= 72/80",
+                                "not_birebir_fix":  "Kullanıcı önerisi \u0027fact_check_api/citation_verifier = DEGRADED-critical\u0027 sınıfı canonical\u0027da YOK; doğru yazım criticality: CRITICAL + state: DEGRADED (CIRCUIT_STATE L40-41) — uydurma sınıf adı eklenmedi (G1)"
+                            },
+    "kalem2a_reqa_nonblind_r3":  {
+                                     "at":  "2026-11-06T07:12:00+00:00",
+                                     "score_corrected":  "78/80 (önceki 79/80 geri alındı; 3. turda 2 gerçek bulgu)",
+                                     "bulgular":  [
+                                                      "B1 (canonical L267-268): güvenlik devresi bağlantılılık/türetim kuralı eksik",
+                                                      "B2 (canonical L269-272): critical circuit sınıflandırma listesi eksik → critical_open_count kapsamı tanımsız",
+                                                      "B3 (stale): L106 \u0027henüz üretilmedi\u0027 + L313 GAP-R3 state=NOT_PRODUCED"
+                                                  ],
+                                     "ders":  "B1/B2 iki ardışık non-blind turda kaçırıldı → heterojen bağımsız denetçi gerekliliği evidansı büyüdü (D-16 ruhu); KALEM-2a düzeltmesi consensus kaydıyla birlikte yapılmalı"
+                                 },
+    "status_line_detailed":  "Kopuk sayısı: 2 (K-07, K-08) | Biten: [KALEM-1, D-14, KALEM-1b (K-01/K-03), KALEM-2 pre-flight, OF-DS-001, K-05, K-06, KALEM-2a..2j (10/10 dosya), K-02 yapısal CLOSED (A, RG-17), K-04 CLOSED (f6d8a46)] | Kalan: [K-07 README+matrix (üretim bekliyor), K-08 re-QA 2b-2e (kota: Theos 403/Antigravity kapalı, DEFERRED)] | NOT: status_line_detailed eski halinde K-07 hem bitenler(kısmi) hem kopuk listesindeydi — tutarsızlık K-07 üretim turunda çözülür, uydurma kapanış yapılmadı (G3). | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: DEFERRED (kota)",
+    "history":  [
+                    {
+                        "at":  "2026-11-05T11:56:00Z",
+                        "event":  "KALEM-1 tamamlandı (Opus 5.5)",
+                        "status_line_ref":  "status_line_detailed"
+                    },
+                    {
+                        "at":  "2026-11-05T12:05:30Z",
+                        "event":  "D-14 Kota failover doğrulama turu tamamlandı (Opus→Gemini 4 Argon)",
+                        "status_line_ref":  "status_line"
+                    },
+                    {
+                        "at":  "2026-11-05T12:16:00Z",
+                        "event":  "KALEM-1b tamamlandı (USER_REQUIREMENTS + UNVERIFIED_CLAIMS + K-01 + K-03, kopuk 6→4)",
+                        "status_line_ref":  "status_line"
+                    },
+                    {
+                        "at":  "2026-11-05T12:24:30Z",
+                        "event":  "KALEM-2 pre-flight tamamlandı (5 dosya: 2 hazır / 3 zayıf; pre_flight_kalem2.md + OF-PREFLIGHT-001..005)",
+                        "status_line_ref":  "kalem2_preflight"
+                    },
+                    {
+                        "at":  "2026-11-05T16:28:00Z",
+                        "event":  "OF-DS-001 kaydedildi, FAZ 1 sırası bozulmadı (05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md + UC-08..UC-10)",
+                        "status_line_ref":  "backlog_note"
+                    },
+                    {
+                        "at":  "2026-11-05T16:47:30Z",
+                        "event":  "KALEM-2 ADIM-0 bağımsız teyit (Opus MEDIUM): OF-PREFLIGHT 6/6 TEYİT, 0 INVALID; dosya düzeltme yok",
+                        "status_line_ref":  "kalem2_adim0"
+                    },
+                    {
+                        "at":  "2026-11-05T16:58:30+00:00",
+                        "event":  "KALEM-2a tamamlandı: router_policy.yaml REV-01, 37/40, CT-K2A-01 PASS 9/9",
+                        "status_line_ref":  "kalem2a"
+                    },
+                    {
+                        "at":  "2026-11-06T05:18:14+00:00",
+                        "event":  "KALEM-2m (DeepAI Code, GLM 5.3 Flash Medium): OF-MAUS-001 + UC-11 + OF-PLATFORM-001/OF-THEOS-001 kapanışı + git init",
+                        "status_line_ref":  "kalem2m"
+                    },
+                    {
+                        "at":  "2026-11-06T05:41:00+00:00",
+                        "event":  "KALEM-2f: cascade_policy.yaml üretildi (36/40 MODEL_SELF_ASSESSMENT, consensus DEFERRED beyanlı, uydurma USD 0 hit)",
+                        "status_line_ref":  "kalem2f"
+                    },
+                    {
+                        "at":  "2026-11-06T06:02:00+00:00",
+                        "event":  "KALEM-2g: semantic_routing_embeddings_spec.md üretildi (36/40, consensus DEFERRED, 0.95 birebir çapa, uydurma embedder 0 hit)",
+                        "status_line_ref":  "kalem2g"
+                    },
+                    {
+                        "at":  "2026-11-06T06:24:00+00:00",
+                        "event":  "KALEM-2h: kv_cache_context_compression.md üretildi (36/40, consensus DEFERRED, B0..B9 kopya 0 hit, D-19 görev sınırı)",
+                        "status_line_ref":  "kalem2h"
+                    },
+                    {
+                        "at":  "2026-11-06T06:47:00+00:00",
+                        "event":  "KALEM-2i: vendor_lock_in_risk_register.md üretildi (36/40, consensus DEFERRED, fiyat ABSENT 5/5, jeopolitik kanıt-0 beyanlı)",
+                        "status_line_ref":  "kalem2i"
+                    },
+                    {
+                        "at":  "2026-11-06T07:12:00+00:00",
+                        "event":  "KALEM-2j: cost_latency_budgets.yaml üretildi (36/40, consensus DEFERRED) — DeepAI Code oturumu TAMAMLANDI, 5 yeni internal-spec dosya bitti, missing 1→0; Theos/Antigravity re-QA bekliyor",
+                        "status_line_ref":  "kalem2j"
+                    },
+                    {
+                        "at":  "2026-11-07T05:20:00+00:00",
+                        "event":  "KALEM-2a re-QA (Theos): yapısal teyit OK; CT-K2A-02 consensus çözümsüz (79/80 PASS ↔ 67/80 FAIL; kör tekrar kota 403 theos_exhausted); dosya dokunulmadı, kota sonrası round3",
+                        "status_line_ref":  "kalem2a_reqa"
+                    },
+                    {
+                        "at":  "2026-11-06T06:30:00+00:00",
+                        "event":  "CT-K2A-02 round3 denemesi (kimi-k3, kör brief + kapsam notu; beklenen-skor cümlesi izolasyon korunarak çıkarıldı): 403 theos_exhausted — subagent consensus refresh\u0027e (2026-11-07T04:44:40Z) kadar koşulamaz",
+                        "status_line_ref":  "kalem2a_reqa"
+                    }
+                ],
+    "kalem2a":  {
+                    "at":  "2026-11-05T16:58:30+00:00",
+                    "model":  "Claude Opus 5.5 MEDIUM",
+                    "rollback_ref":  "c3f45dcd147a23d2f0eef08f75b4ddb9c1b6a5eb09dc7953886bd9fd84e7efab (230 LF) — scratch/router_policy.REV00.c3f45dcd.bak",
+                    "new_sha256":  "9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290",
+                    "new_lf":  316,
+                    "qa":  "37/40 FULL_SECURE (MODEL_SELF_ASSESSMENT)",
+                    "consensus":  "CT-K2A-01 PASS 9/9 (model_2 1. deneme bağımsızlık kısmi → atıldı; kör tekrar kabul)"
+                },
+    "kalem2a_rev03_draft":  {
+                                "at":  "2026-11-06T07:40:00+00:00",
+                                "model":  "deepai/claude-opus-5-5 MEDIUM",
+                                "file":  "02_ai_gateway/router_policy.yaml",
+                                "revision":  "REV-03-draft",
+                                "sha256":  "6a2541b56cf9308b690acaf33a5e1f6c6e435558c076f8555832143afe366610",
+                                "lf":  420,
+                                "previous":  {
+                                                 "revision":  "REV-02-draft",
+                                                 "sha256":  "48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54",
+                                                 "lf":  358
+                                             },
+                                "fixes":  {
+                                              "OF-K2A-003":  "evaluation_order → 4-adımlı pipeline: step1 INTERLOCK_DERIVATION (state update, is_stop:false) → step2 CRITICAL_LOCKDOWN (is_stop:true, canonical L275/L823-830) → step3 DEGRADED_MULTI (L276-281/L831-840) → step4 SECURITY_PARTIAL_OPEN (RESTRICTED_DELIVERY, MODEL_DESIGN çünkü canonical\u0027da tek devre OPEN tanımsız)",
+                                              "L215_donusumu":  "first-match HARD_STOP KALDIRILDI; amacı step 4 kısıtlı-teslim ile korundu (G3)",
+                                              "RT":  "RT-13 FS4 beklentisi korundu; RT-14 (türetme, stop değil) + RT-15 (entegrasyon: türetilmiş OPEN critical sayıma girer → FS4) → toplam 15 test"
+                                          },
+                                "birebir_teyit":  "B1 kuralı §0b\u0027de ve pipeline step 1\u0027de canonical L267-268 ile KARAKTER-BİREBİR (Python: True); step2 atıf L275; step3 atıf L276-281",
+                                "yaml_safe_load":  "OK",
+                                "consensus":  "DEFERRED — CT-K2A-03 kör teyit turu bekleniyor; OF-K2A-003 OPEN kalır"
+                            },
+    "kalem2a_consensus_k2a03":  {
+                                    "at":  "2026-11-06T08:05:00+00:00",
+                                    "test_id":  "CT-K2A-03",
+                                    "target":  "router_policy.yaml REV-03",
+                                    "target_sha256":  "6a2541b56cf9308b690acaf33a5e1f6c6e435558c076f8555832143afe366610",
+                                    "target_lf":  420,
+                                    "model_2":  "deepai/gpt-6-luna — gerçek kör [UNVERIFIED: model_identity]",
+                                    "model_2_result":  {
+                                                           "toplam":  "70/80",
+                                                           "verdict":  "FAIL",
+                                                           "yaml_safe_load":  "OK",
+                                                           "interlock_birebir":  "EVET",
+                                                           "fs4_erisilebilir":  "EVET",
+                                                           "rt_uyum":  "CELISKI",
+                                                           "eski_evaluation_order_kaldi":  "HAYIR",
+                                                           "q":  {
+                                                                     "q1":  5,
+                                                                     "q2":  5,
+                                                                     "q3":  5,
+                                                                     "q4":  3,
+                                                                     "q5":  5,
+                                                                     "q6":  3,
+                                                                     "q7":  5,
+                                                                     "q8":  5
+                                                                 },
+                                                           "d":  {
+                                                                     "d1":  5,
+                                                                     "d2":  5,
+                                                                     "d3":  5,
+                                                                     "d4":  2,
+                                                                     "d5":  2,
+                                                                     "d6":  5,
+                                                                     "d7":  5,
+                                                                     "d8":  5
+                                                                 }
+                                                       },
+                                    "bulgu_dogrulama_opus":  [
+                                                                 {
+                                                                     "id":  "M2-A",
+                                                                     "iddia":  "RT-14 negative_case: 2 güvenlik devresi OPEN iken interlock tetiklenmez denmiş; canonical L267-268\u0027e göre tetiklenmeli (pii+doc_borne türetilir → 4 OPEN → step2 FS4)",
+                                                                     "sonuc":  "DOĞRULANDI",
+                                                                     "kanit":  "router_policy RT-14 negative_case (injection OPEN + credential OPEN) vs canonical L267-268",
+                                                                     "aksiyon":  "REV-04: negative_case tek devre OPEN\u0027a çevrilecek"
+                                                                 },
+                                                                 {
+                                                                     "id":  "M2-B",
+                                                                     "iddia":  "blocked_tracks=[FULL_SECURE] canonical L825 \u0027tüm üretim DURUR\u0027 ile çelişiyor",
+                                                                     "sonuc":  "KISMEN ÇÜRÜTÜLDÜ + KISMEN DOĞRULANDI",
+                                                                     "kanit":  "CR-016 (conflict_register.json, ACTIVE): LOCKDOWN FULL_SECURE ile sınırlı — kullanıcı kararı D-04; ANCAK RT-15 track=STANDARD senaryosunda \u0027production: DURUR\u0027 beklentisi CR-016/D-04 ile ÇELİŞİYOR (düzeltilmeli)",
+                                                                     "aksiyon":  "REV-04: RT-15 STANDARD senaryosu CR-016\u0027ya hizalanacak (STANDARD devam eder); policy scope_note korunur"
+                                                                 }
+                                                             ],
+                                    "model_1_on_kayitli_bulgu":  {
+                                                                     "id":  "M1-CHECKS",
+                                                                     "iddia":  "checks listesinde 4 satır hâlâ on_open etiketli (L222-225) → pipeline step2/3 ile kısmi duplikasyon, first-match izlenimi",
+                                                                     "sonuc":  "model-2 raporlamadı; Opus turdan ÖNCE kaydetti (bağımsızlık)",
+                                                                     "aksiyon":  "REV-04 adayı"
+                                                                 },
+                                    "consensus_verdict":  "FAIL (70/80 \u003c 72) → OF-K2A-003 OPEN kalır; REV-04 gerekli",
+                                    "kör_izolasyon":  "SAĞLANDI (ayrı subagent; manifests/DECISION_LOG/conflict_register yasaklı — CR-016\u0027yı göremediği için B bulgusunun gerekçesi kısmen eksik kaldı: kör izolasyonun doğal bedeli, kayıtlı)"
+                                },
+    "kalem2a_rev04_draft":  {
+                                "at":  "2026-11-06T08:25:00+00:00",
+                                "model":  "deepai/claude-opus-5-5 MEDIUM",
+                                "file":  "02_ai_gateway/router_policy.yaml",
+                                "revision":  "REV-04-draft",
+                                "sha256":  "b0c483101ee930f83289cded4ec9bb2021b1b50985d04433313a7247b6c08437",
+                                "lf":  461,
+                                "previous":  {
+                                                 "revision":  "REV-03-draft",
+                                                 "sha256":  "6a2541b56cf9308b690acaf33a5e1f6c6e435558c076f8555832143afe366610",
+                                                 "lf":  420
+                                             },
+                                "fixes":  {
+                                              "M2-A":  "RT-14: yanlış negative_case düzeltildi; variant_2open_M2A_FIX (2 OPEN → interlock → 4 OPEN → FS4) eklendi + gerçek negatif vaka TEK devre OPEN\u0027a çevrildi (canonical L267-268)",
+                                              "M2-B":  "LOCKDOWN kapsamı lockdown_scope ile tetikleyici SINIFINA bağlandı: case_a SECURITY/CRITICAL (koşulsuz) → tüm track\u0027ler durur (canonical L269+L825/L282); case_b yalnız CRITICAL_IN_FULL_SECURE → blocked_tracks=[FULL_SECURE] (canonical L236-237 + CR-016 ACTIVE + D-04); mixed_case → strict-wins",
+                                              "M1-CHECKS":  "checks listesi on_open etiketlerinden arındırıldı → step_ref kataloğu; execution_authority alanı eklendi (yürütme yalnız pipeline+evaluation_order) — OF-K2A-004 kapanış adayı",
+                                              "RT":  "RT-14 düzeltildi, RT-15 trigger-source\u0027a bağlandı, RT-16 (scoped consensus lockdown + tek-consensus varyantı) eklendi → toplam 16 test"
+                                          },
+                                "KULLANICI_TALIMATINDAN_SAPMA":  {
+                                                                     "madde":  "madde 2: RT-15 STANDARD senaryosu \u0027production DEVAM EDER\u0027 olarak istenmişti",
+                                                                     "uygulanan":  "RT-15 (güvenlik devresi tetiklemesi) \u0027DURUR — tüm track\u0027ler\u0027 olarak canonical L269+L825 ile hizalandı; kullanıcının istediği scoped davranış RT-16\u0027da (consensus-only tetikleme, STANDARD devam) uygulandı",
+                                                                     "gerekce":  "canonical L269 güvenlik devrelerini KOŞULSUZ critical sayıyor ve L825 \u0027Tüm üretim DURUR\u0027 diyor; CR-016\u0027nın FULL_SECURE-scoped çözümü consensus modellerinin \u0027CRITICAL in FULL_SECURE\u0027 olmasına dayanır (canonical L236-237) — güvenlik tetiklemesine genişletmek canonical\u0027ı ihlal ederdi (G1)",
+                                                                     "durum":  "KULLANICI ONAYI BEKLİYOR (RG-17 karar sizde); alternatif: RT-15\u0027i de scoped yapmak — ancak o zaman canonical L269/L825 açıkça ihlal edilir"
+                                                                 },
+                                "birebir_teyit":  "RT-14 → canonical L267-268 (grep); RT-15 → L269/L825/L282; RT-16 → CR-016 + D-04 + canonical L236-237; checks → step_ref mapping tablosu (6 satır, on_open kalıntı 0)",
+                                "yaml_safe_load":  "OK",
+                                "consensus":  "CT-K2A-04 kör teyit PASS (web_variant, manuel kör), 76/80. Consensus MANUAL_WEB_VARIANT ile sağlandı; karar RG-17 kullanıcıda.",
+                                "konsensus":  {
+                                                  "state":  "CLOSED",
+                                                  "verdict":  "PASS 76/80",
+                                                  "model_1":  "Claude Opus 5.5 MEDIUM (KALEM-2a üretici)",
+                                                  "model_2":  "web_variant — MANUEL KÖR TEYIT (konsensus_model_2 adayı; öz-beyan model_idsi YOK)",
+                                                  "test_id":  "CT-K2A-04",
+                                                  "at":  "2026-11-06T08:15:00+00:00",
+                                                  "round":  "1 (final kör teyit)",
+                                                  "odak_result":  {
+                                                                      "odak_1_interlock":  "EVET",
+                                                                      "odak_2_rt_ayrimi":  "EVET",
+                                                                      "odak_3_step_ref":  "EVET",
+                                                                      "odak_4_fs4_erisim":  "EVET",
+                                                                      "odak_5_interlock_birebir":  "EVET",
+                                                                      "odak_6_coldstart_fs4_uyumlu":  "EVET"
+                                                                  },
+                                                  "indirimler":  [
+                                                                     {
+                                                                         "kriter":  "Q8",
+                                                                         "dusum":  2,
+                                                                         "gerekce":  "Revizyon başlığında REV-04 kendisine ait sha256/LF satır sayısı kayıtlı değil (sadece revision_previous: REV-03)"
+                                                                     }
+                                                                 ],
+                                                  "bulgular":  [
+                                                                   "OF-K2A-003 closed",
+                                                                   "OF-K2A-004 closed"
+                                                               ]
+                                              }
+                            }
 }
