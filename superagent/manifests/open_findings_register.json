@@ -1,486 +1,490 @@
 {
-  "schema_version": 1,
-  "register": "open_findings_register",
-  "created_at": "2026-11-05T11:56:00+00:00",
-  "updated_at": "2026-11-06T14:55:57Z",
-  "created_by": "KALEM-1 (ADIM-2) — K-06 kapanışı; KALEM-1b'de güncellendi; KALEM-2 Pre-Flight'ta OF-PREFLIGHT-001..005 eklendi; OF-DS-001 backlog kaydı eklendi; KALEM-2a router_policy REV-01 (OF-PREFLIGHT-001, OF-010 kapandı; K-08/K-04 kısmi); KALEM-2m (DeepAI Code) OF-MAUS-001 + OF-PLATFORM-001 + OF-THEOS-001 eklendi; KALEM-2f cascade_policy.yaml üretildi (yeni-dosya, kopya etkisi yok); KALEM-2g semantic_routing_embeddings_spec.md üretildi (yeni-dosya, kopya etkisi yok; missing 4→3); KALEM-2h kv_cache_context_compression.md üretildi (yeni-dosya, kopya etkisi yok; D-19 görev sınırı; missing 3→2); KALEM-2i vendor_lock_in_risk_register.md üretildi (yeni-dosya, kopya etkisi yok; missing 2→1; CISA/jeopolitik kanıt diskte 0 → [UNVERIFIED: geopolitics], iddia yazılmadı); KALEM-2j cost_latency_budgets.yaml üretildi (yeni-dosya, kopya etkisi yok; missing 1→0 — 5 yeni internal-spec dosya tamamlandı, DeepAI Code oturumu TAMAMLANDI, Theos/Antigravity re-QA bekliyor)",
-  "runtime": "deepai_code (GLM 5.3 Flash Medium)",
-  "status_values": [
-    "CLOSED",
-    "PARTIALLY_CLOSED",
-    "OPEN_ACCESS",
-    "OPEN"
-  ],
-  "status_semantics": {
-    "CLOSED": "kanıtla kapandı; kanıt alanı dolu",
-    "PARTIALLY_CLOSED": "kısmi çözüm; kalan iş 'remaining' alanında",
-    "OPEN_ACCESS": "kullanıcıdan erişim/girdi bekleniyor",
-    "OPEN": "iş/karar bekliyor (model veya kullanıcı)"
-  },
-  "sources": [
-    "superagent/ROADMAP_EXECUTION_PLAN.md §Open Findings Register Şablonu (OF-001..OF-012)",
-    "superagent/00_charter/PHASE0_CHARTER_CLOSURE.md §3 (OPEN-01..OPEN-07)",
-    "ADIM-1 envanter raporu (K-01..K-08, 2026-11-05)"
-  ],
-  "rule": "Yarım kalan = açık finding; kopuk > 0 iken FAZ geçilmez; sessiz boşluk yasak (G3). Kapanış yalnızca kanıtla.",
-  "kopuk": [
-    {
-      "id": "K-01",
-      "finding": "superagent.txt diskte (kök) var ama kayıtlar [UNREADABLE]/OPEN-01; CANONICAL_SOURCES'a alınmamış, provenance yok",
-      "severity": "HIGH",
-      "status": "CLOSED",
-      "owner": "ENGINEER",
-      "decision": "D-11 / D-15 (KARAR 3 + KALEM-1b)",
-      "resolution": "KALEM-1b'de 00_charter/CANONICAL_SOURCES/superagent.txt kopyalandı (byte-birebir sha256), USER_REQUIREMENTS.md (UR-01..UR-20) ve UNVERIFIED_CLAIMS.md (UC-01..UC-07) oluşturuldu, source_manifest/README/logs güncellendi",
-      "evidence": "superagent.txt sha256 42dd10ae01c1158cd70c577b90f063c5b2ffdabaf361e68c4a546a785315b4ea (87 LF); USER_REQUIREMENTS.md sha256 17409e4321a9ff19b49ad8ac9bfcab2b06a33ab6c6a988561be5a4817fb733dd (54 LF); UNVERIFIED_CLAIMS.md sha256 a7af9df0e266a30f8c8a1103dc5ac242c26e2078844ea0e9fe5c9ea07a76e8d3 (20 LF)"
-    },
-    {
-      "id": "K-02",
-      "finding": "4 dosya gate/QA kaydı dışı: superagent_architecture.md, model_registry.yaml, model_agnostic_portability_contract.md, provider_token_counter.md",
-      "severity": "MEDIUM",
-      "status": "PARTIALLY_CLOSED",
-      "owner": "AUDITOR",
-      "resolution": "provider_token_counter.md KALEM-1b'de DEPRECATED yapıldı (D-12)",
-      "remaining": "superagent_architecture.md, model_registry.yaml, model_agnostic_portability_contract.md re-QA (FULL_SECURE 36/40 + consensus) ve gate kaydı (KALEM-2+)",
-      "evidence": "02_ai_gateway/provider_token_counter.md DEPRECATED"
-    },
-    {
-      "id": "K-03",
-      "finding": "provider_token_counter.md ↔ provider_token_counter_spec.md çift geçerli",
-      "severity": "MEDIUM",
-      "status": "CLOSED",
-      "owner": "ENGINEER",
-      "decision": "D-12 / D-15 (KARAR 4 + KALEM-1b) — _spec canonical",
-      "resolution": "KALEM-1b'de TC-09..12 + §3.1 nötr alan eşleme + slice_budget + alarm eşikleri + B0..B9 KV invalidation + GAP-T5 provider_token_counter_spec.md REV-01'e taşındı; provider_token_counter.md [DEPRECATED] başlığı ve yönlendirmeyle işaretlendi",
-      "evidence": "02_ai_gateway/provider_token_counter_spec.md REV-01 + 02_ai_gateway/provider_token_counter.md DEPRECATED"
-    },
-    {
-      "id": "K-04",
-      "finding": "ROADMAP test hedefleri (RT-01..12, GW-01..14, TC-01..10, MPC-01..12) ↔ dosyalar (RT 8, GW 10, TC 12, MPC 10)",
-      "severity": "MEDIUM",
-      "status": "PARTIALLY_CLOSED",
-      "owner": "ENGINEER",
-      "resolution": "TC-01..12 (KALEM-1b) + RT-01..12 (KALEM-2a router_policy REV-01); GW, MPC KALEM-2b/2c re-QA'da güncellenecek",
-      "evidence": "provider_token_counter_spec.md §9 TC-01..TC-12"
-    },
-    {
-      "id": "K-05",
-      "finding": "manifests/roadmap_state.json yok",
-      "severity": "LOW",
-      "status": "CLOSED",
-      "owner": "ENGINEER",
-      "resolution": "KALEM-1'de oluşturuldu",
-      "evidence": "superagent/manifests/roadmap_state.json"
-    },
-    {
-      "id": "K-06",
-      "finding": "manifests/open_findings_register.json yok",
-      "severity": "LOW",
-      "status": "CLOSED",
-      "owner": "ENGINEER",
-      "resolution": "KALEM-1'de oluşturuldu (bu dosya)",
-      "evidence": "superagent/manifests/open_findings_register.json"
-    },
-    {
-      "id": "K-07",
-      "finding": "README / readiness matrix / CIRCUIT_STATE güncel değil",
-      "severity": "MEDIUM",
-      "status": "PARTIALLY_CLOSED",
-      "owner": "ENGINEER",
-      "resolution": "CIRCUIT_STATE REV-01 yazıldı (KALEM-1) + README.md OPEN-01/OPEN-05 güncellendi (KALEM-1b)",
-      "remaining": "README.md faz tablosu tam senkronizasyonu + 01_architecture/PHASE1_readiness_matrix.md güncellemesi (K-07 kalemi)",
-      "evidence": "03_security_governance/CIRCUIT_STATE_current.yaml; README.md"
-    },
-    {
-      "id": "K-08",
-      "finding": "Mevcut 5 FAZ1 deliverable STANDARD (32) ile QA'lı; FULL_SECURE 36/40 + consensus re-QA yok",
-      "severity": "HIGH",
-      "status": "PARTIALLY_CLOSED",
-      "owner": "AUDITOR",
-      "resolution": "KALEM-2a: router_policy.yaml REV-01 FULL_SECURE re-QA 37/40 + CT-K2A-01 consensus PASS 9/9 (kör model-2)",
-      "evidence": "02_ai_gateway/router_policy.yaml REV-01 sha256 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290 (316 LF)",
-      "remaining": "ai_gateway_spec.md, provider_token_counter_spec.md, semantic_cache_contract.yaml, master_prompt_compiler_spec.md re-QA (KALEM-2b..2e)"
-    }
-  ],
-  "open_items_phase0": [
-    {
-      "id": "OPEN-01",
-      "finding": "superagent.txt gövdesi",
-      "status": "CLOSED",
-      "note": "KALEM-1b'de 00_charter/CANONICAL_SOURCES/superagent.txt + USER_REQUIREMENTS.md + UNVERIFIED_CLAIMS.md olarak kanonikleştirildi (D-11, D-15)",
-      "evidence": "source_manifest.json SRC-03, SRC-06, SRC-07"
-    },
-    {
-      "id": "OPEN-02",
-      "finding": "Lead Gen görseli",
-      "status": "PARTIALLY_CLOSED",
-      "note": "100 kaynak metin dökümü alındı (D-05); görsel workspace'te yok → [UNVERIFIED]"
-    },
-    {
-      "id": "OPEN-03",
-      "finding": "anthropics/skills lisansı",
-      "status": "OPEN",
-      "note": "[LICENSE_UNKNOWN] → karantina"
-    },
-    {
-      "id": "OPEN-04",
-      "finding": "hesreallyhim/awesome-claude-code NOASSERTION",
-      "status": "OPEN",
-      "note": "[LICENSE_UNKNOWN]"
-    },
-    {
-      "id": "OPEN-05",
-      "finding": "FULL_SECURE consensus",
-      "status": "CLOSED",
-      "note": "CT-HO-01 PASS 6/6; consensus_model_1/2 CLOSED; FS-4 LIFTED (D-13)",
-      "evidence": "CIRCUIT_STATE_current.yaml REV-01 consensus_test"
-    },
-    {
-      "id": "OPEN-06",
-      "finding": "TR-004..011 transcript gövdeleri",
-      "status": "OPEN_ACCESS",
-      "note": "workspace'te transcript dosyası yok; MEMORY.md yalnız indeks (SESSION_ONLY)"
-    },
-    {
-      "id": "OPEN-07",
-      "finding": "DALGA-2",
-      "status": "OPEN",
-      "note": "DEFERRED; tetik ARMED, koşul Faz 1 PASS — karşılanmadı, 0 çağrı"
-    }
-  ],
-  "findings": [
-    {
-      "id": "OF-001",
-      "finding": "superagent.txt erişilemez",
-      "severity": "HIGH",
-      "status": "CLOSED",
-      "owner": "ENGINEER",
-      "resolution": "KALEM-1b'de 00_charter/CANONICAL_SOURCES/superagent.txt + USER_REQUIREMENTS.md + UNVERIFIED_CLAIMS.md ile kapandı",
-      "evidence": "source_manifest.json SRC-03, SRC-06, SRC-07; DECISION_LOG D-11, D-15"
-    },
-    {
-      "id": "OF-002",
-      "finding": "Lead Gen görseli yok",
-      "severity": "MEDIUM",
-      "status": "PARTIALLY_CLOSED",
-      "owner": "USER",
-      "resolution": "görsel gelirse hücre doğrulaması",
-      "evidence": "CR-011, CR-019"
-    },
-    {
-      "id": "OF-003",
-      "finding": "anthropics/skills lisans belirsiz",
-      "severity": "HIGH",
-      "status": "OPEN",
-      "owner": "AUDITOR",
-      "resolution": "lisans teyidi; o zamana karantina",
-      "evidence": "CR-006"
-    },
-    {
-      "id": "OF-004",
-      "finding": "awesome-claude-code NOASSERTION",
-      "severity": "MEDIUM",
-      "status": "OPEN",
-      "owner": "AUDITOR",
-      "resolution": "LICENSE okunup sınıflandırılsın",
-      "evidence": "github_repo_probe.json"
-    },
-    {
-      "id": "OF-005",
-      "finding": "Consensus yok → FS-4 LOCKDOWN",
-      "severity": "HIGH",
-      "status": "CLOSED",
-      "owner": "ARCHITECT",
-      "resolution": "CT-HO-01 PASS; HALF_OPEN(1) → CLOSED",
-      "evidence": "CIRCUIT_STATE_current.yaml REV-01; DECISION_LOG D-13"
-    },
-    {
-      "id": "OF-006",
-      "finding": "confidence = N/A (cold-start, labeled sample 0/30)",
-      "severity": "HIGH",
-      "status": "OPEN",
-      "owner": "AUDITOR",
-      "resolution": "ilk 30 üretimin human-audit etiketlemesi (canonical 2349–2367); LOCKDOWN kalkması bunu çözmez",
-      "evidence": "canonical 2349–2378, 2413–2425"
-    },
-    {
-      "id": "OF-007",
-      "finding": "Transcript aracı bağlı değil",
-      "severity": "MEDIUM",
-      "status": "OPEN_ACCESS",
-      "owner": "USER",
-      "resolution": "dosya yükleme; Antigravity'de araç yeniden gözlenmedi (OF-013)",
-      "evidence": "capability_gaps.log"
-    },
-    {
-      "id": "OF-008",
-      "finding": "2 repo README'sinde 4 e-posta (PII)",
-      "severity": "LOW",
-      "status": "CLOSED",
-      "owner": "ENGINEER",
-      "resolution": "[REDACTED_PII:EMAIL] + quarantine",
-      "evidence": "DALGA-1 scan, PG-06"
-    },
-    {
-      "id": "OF-009",
-      "finding": "Lead-gen 17 PII + 8 outreach hücresi",
-      "severity": "MEDIUM",
-      "status": "OPEN",
-      "owner": "AUDITOR + USER",
-      "resolution": "hukuk/uzman incelemesi; consent + rate limit",
-      "evidence": "CR-020"
-    },
-    {
-      "id": "OF-010",
-      "finding": "YAML parse doğrulaması yapılamıyor",
-      "severity": "MEDIUM",
-      "status": "CLOSED",
-      "owner": "ENGINEER",
-      "resolution": "Antigravity'de Python 3.11.9 + PyYAML 6.0.3 mevcut; CIRCUIT_STATE REV-01, semantic_cache_contract.yaml ve model_registry.yaml yaml.safe_load ile doğrulandı; router_policy.yaml içinde 2 syntax hatası yakalandı (OF-PREFLIGHT-001); KALEM-2a'da router_policy.yaml düzeltildi ve yaml.safe_load geçti",
-      "remaining": null,
-      "evidence": "KALEM-2 pre-flight terminal çıktısı"
-    },
-    {
-      "id": "OF-011",
-      "finding": "Rol ayrımı tek modelde",
-      "severity": "MEDIUM",
-      "status": "PARTIALLY_CLOSED",
-      "owner": "USER",
-      "resolution": "model-2 (alt ajan) + Argon pre-flight bağımsız denetçi rolü üstleniyor",
-      "remaining": "insan bağımsız denetçi + RG-17 merge kullanıcıda; model self-assessment nihai hüküm değil",
-      "evidence": "CT-HO-01; pre_flight_kalem2.md"
-    },
-    {
-      "id": "OF-012",
-      "finding": "Fiyat/limit verisi yok → CST-01/CST-03 hesaplanamaz",
-      "severity": "MEDIUM",
-      "status": "OPEN",
-      "owner": "USER",
-      "resolution": "D-09: portföy kabul, fiyat USER_PROVIDED [UNVERIFIED]/ABSENT; FAZ 9 telemetry ile güncellenir",
-      "evidence": "DECISION_LOG D-09"
-    },
-    {
-      "id": "OF-013",
-      "finding": "Non-consensus devreler (search_api, web_extractor, github_api, wikipedia_api, transcript_api, fact_check_api, doc_parser PDF) Antigravity runtime'ında yeniden gözlemlenmedi",
-      "severity": "MEDIUM",
-      "status": "OPEN",
-      "owner": "ENGINEER",
-      "resolution": "ilgili araç ilk kullanıldığında gözlem + CIRCUIT_STATE güncellemesi; o zamana UNKNOWN/PENDING",
-      "evidence": "CIRCUIT_STATE_current.yaml re_observation: PENDING"
-    },
-    {
-      "id": "OF-014",
-      "finding": "consensus_model_2 kimliği doğrulanamıyor",
-      "severity": "LOW",
-      "status": "OPEN",
-      "owner": "USER",
-      "resolution": "[UNVERIFIED: model_identity] beyanı her consensus kaydında taşınır; kullanıcı Antigravity tarafında 'pro' eşlemesini teyit edebilir",
-      "evidence": "alt ajan öz-beyanı 'Google DeepMind - Gemini'"
-    },
-    {
-      "id": "OF-PREFLIGHT-001",
-      "file": "02_ai_gateway/router_policy.yaml",
-      "verdict": "ÇELİŞKİ + ZAYIF",
-      "criteria": [
-        "Q3",
-        "Q4",
-        "Q2",
-        "Q6"
-      ],
-      "severity": "HIGH",
-      "status": "CLOSED",
-      "owner": "ARCHITECT (Opus High — KALEM-2)",
-      "finding": "yaml.safe_load ParserError (L47-57 track_determination ve L124-134 preflight_circuit_checks altında sequence ile mapping aynı girintide); L18-20 ve L77-78 fs4_active:true güncel CIRCUIT_STATE (LIFTED) ile çelişiyor; UR-03 11-sinyalli Fast/Deep-thinking bloğu eksik; test sayısı RT-01..08 (8 < ROADMAP 12 hedefi, K-04)",
-      "canonical_ref": "MASTER_FABRIKA §5 QA_GATE L501 (Q3), L275/728 (CB), USER_REQUIREMENTS.md UR-02/UR-03",
-      "evidence": "router_policy.yaml REV-01 sha256 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290; scratch/k2a_telemetry.py ALL_ASSERTS_PASS; scratch/consensus_K2A_result.json",
-      "resolution": "KALEM-2a: track_determination/preflight_circuit_checks mapping'e çevrildi (kural silinmedi), fs4_active:false + retrigger_rule, UR-03 thinking_mode_selection (11 sinyal), RT-09..12; yaml.safe_load OK"
-    },
-    {
-      "id": "OF-PREFLIGHT-002",
-      "file": "02_ai_gateway/ai_gateway_spec.md",
-      "verdict": "ZAYIF",
-      "criteria": [
-        "Q4",
-        "D5",
-        "Q6"
-      ],
-      "severity": "MEDIUM",
-      "status": "CLOSED",
-      "owner": "ARCHITECT (Opus High — KALEM-2)",
-      "finding": "L3-5, L14, L87, L141-144 hâlâ FS-4 LOCKDOWN aktif, superagent.txt [UNREADABLE] ve portföy yok diyor (CT-HO-01, D-09 ve K-01 sonrası stale); test sayısı GW-01..10 (10 < ROADMAP 14 hedefi, K-04)",
-      "canonical_ref": "MASTER_FABRIKA L239-262, L502 (Q4), L504 (Q6), USER_REQUIREMENTS.md UR-01/UR-02",
-      "evidence": "manifests/pre_flight_kalem2.md §2.2",
-      "resolution": "KALEM-2c: [UNREADABLE] temizlendi, D-09 portfoy [UNVERIFIED]/ABSENT, GW-11..14 testleri; commit 9dfdcd6; stale taramasi 0 hit."
-    },
-    {
-      "id": "OF-PREFLIGHT-003",
-      "file": "02_ai_gateway/provider_token_counter_spec.md",
-      "verdict": "HAZIR",
-      "criteria": [],
-      "severity": "NONE",
-      "status": "CLOSED",
-      "owner": "AUDITOR (Opus High — KALEM-2)",
-      "finding": "no-finding (yapısal/içeriksel zayıflık yok: KALEM-1b REV-01 ile TC-01..12, B0..B9 KV invalidation, slice_budget, D-09 ve UR-05 tam; KALEM-2'de yalnızca L3 Track başlığı FULL_SECURE 36/40 + 2-model consensus kaydına yükseltilecek ve yeni kv_cache_context_compression.md ile sınır çizgisi korunacak)",
-      "canonical_ref": "MASTER_FABRIKA L1013-1025, L3847-3942, USER_REQUIREMENTS.md UR-05",
-      "evidence": "manifests/pre_flight_kalem2.md §2.3"
-    },
-    {
-      "id": "OF-PREFLIGHT-004",
-      "file": "02_ai_gateway/semantic_cache_contract.yaml",
-      "verdict": "HAZIR",
-      "criteria": [],
-      "severity": "NONE",
-      "status": "CLOSED",
-      "owner": "AUDITOR (Opus High — KALEM-2)",
-      "finding": "no-finding (yaml.safe_load OK; canonical 8 alan, >=0.95 HIT AND zinciri, REDACTED write/serve yasağı ve CA-01..08 testleri tam; KALEM-2'de yalnızca L3/94/124/202 yorumlarındaki eski superagent.txt [UNREADABLE] / Consensus:[DEGRADED] notları UR-05 ve FS-4 LIFTED ile güncellenecek)",
-      "canonical_ref": "MASTER_FABRIKA L284-320, L3076, L3264, L3692, USER_REQUIREMENTS.md UR-05",
-      "evidence": "manifests/pre_flight_kalem2.md §2.4"
-    },
-    {
-      "id": "OF-PREFLIGHT-005",
-      "file": "02_ai_gateway/master_prompt_compiler_spec.md",
-      "verdict": "ZAYIF",
-      "criteria": [
-        "Q2",
-        "Q4",
-        "Q6"
-      ],
-      "severity": "HIGH",
-      "status": "CLOSED",
-      "owner": "ARCHITECT (Opus High — KALEM-2)",
-      "finding": "Kullanıcı ADIM-2 §2g emri olan Claude/GPT/Codex/Grok→Qwen 4 adaptasyon haritası (MASTER_FABRIKA L600-636 birebir) ve Qwen→Antigravity [TRANSLATION_ADAPTATION] tablosu dosyada eksik; L6/81/127 hâlâ superagent.txt [UNREADABLE] diyor (K-01 sonrası stale); test sayısı MPC-01..10 (10 < ROADMAP 12 hedefi, K-04)",
-      "canonical_ref": "MASTER_FABRIKA L500 (Q2), L587-702 (TRANSLATION_RULES), USER_REQUIREMENTS.md UR-04",
-      "evidence": "manifests/pre_flight_kalem2.md §2.5",
-      "resolution": "KALEM-2b: 4 adaptasyon haritasi MASTER_FABRIKA L600-637 birebir + [TRANSLATION_ADAPTATION] Qwen->Kilo Code; Select-String 1x1 hit; commit 78b4f749."
-    },
-    {
-      "id": "OF-DS-001",
-      "finding": "DeepSeek Harness (target runner) + REA (morluto/rea reverse-engineering skill adayı, ADAPT + SECTION-5 G5 guardrail zorunlu) + OpenRouter (@free-models external fallback adayı) entegrasyon backlog kaydı; pazarlama iddiaları UC-08..UC-10 olarak [UNVERIFIED] ayrıştırıldı",
-      "severity": "LOW",
-      "area": "skill_registry/portfolio",
-      "status": "OPEN",
-      "recommended_phase": "FAZ4/7/9",
-      "owner": "ARCHITECT",
-      "resolution": "FAZ 1 sırasını bölmeden 05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md ve UNVERIFIED_CLAIMS.md (UC-08..10) olarak kaydedildi; FAZ 4/7/9'da işlenecek",
-      "evidence": "05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md; 00_charter/CANONICAL_SOURCES/UNVERIFIED_CLAIMS.md UC-08..UC-10"
-    },
-    {
-      "id": "OF-MAUS-001",
-      "finding": "Mausbot (computer-use/GUI runner adayı, INT-4) entegrasyon backlog kaydı; pazarlama iddiaları UC-11 olarak [UNVERIFIED] ayrıştırıldı; örnek fatura verisi finansal PII sınıfı olarak işaretlendi",
-      "severity": "LOW",
-      "area": "multimodal_integrations",
-      "status": "OPEN",
-      "recommended_phase": "FAZ6/7",
-      "owner": "ARCHITECT",
-      "resolution": "FAZ 1 sırasını bölmeden 05_skill_registry/backlog/OF-MAUS-001_mausbot.md ve UNVERIFIED_CLAIMS.md (UC-11) olarak kaydedildi; FAZ 6/7'de DS-BG-05 guardrail'i ile işlenecek",
-      "evidence": "05_skill_registry/backlog/OF-MAUS-001_mausbot.md; 00_charter/CANONICAL_SOURCES/UNVERIFIED_CLAIMS.md UC-11"
-    },
-    {
-      "id": "OF-PLATFORM-001",
-      "finding": "Platform geçişinde superagent.txt canonical kopyasının hash/LF uyuşmazlığı (kesilen Antigravity oturumundan devir); Theos ADIM-0'ında OF-PLATFORM-001 olarak loglanmıştı",
-      "severity": "LOW",
-      "area": "provenance/manifest_integrity",
-      "status": "CLOSED",
-      "owner": "USER + ENGINEER",
-      "resolution": "Kullanıcı elle Copy-Item ile kök→canonical kurtarma yaptı; iki kopyanın sha256 eşitliği doğrulandı (DeepAI Code KALEM-2m bağımsız teyidi): 42dd10ae01c1158cd70c577b90f063c5b2ffdabaf361e68c4a546a785315b4ea, 87 LF, 9110 B — byte-birebir eşit. Kayıtlı hash ile tutar; HITL onay kapılı manuel kurtarma örneği (D-17)",
-      "evidence": "KALEM-2m terminal sha256 çıktısı (her iki dosya aynı hash); DECISION_LOG D-17"
-    },
-    {
-      "id": "OF-THEOS-001",
-      "finding": "Theos ADIM-0 oturumunda UNVERIFIED_CLAIMS.md UC sayımının yanlış okunması (model-içi sayım hatası; heterojen model konsensusunun gerekliliğine evidans)",
-      "severity": "LOW",
-      "area": "process/qa_discipline",
-      "status": "CLOSED",
-      "owner": "AUDITOR",
-      "resolution": "DeepAI Code KALEM-2m'de diskten programatik sayım ile düzeltildi: diskte UC-01..UC-10 (10 kayıt) mevcut; OF-THEOS-001 closed-with-log olarak kaydedildi. Ders: model self-assessment nihai hüküm değil (RG-17), çapraz-platform doğrulama zorunlu (D-16)",
-      "evidence": "KALEM-2m grep/sayım çıktısı; DECISION_LOG D-16"
-    },
-    {
-      "id": "OF-K2A-002",
-      "file": "02_ai_gateway/router_policy.yaml",
-      "finding": "Üç bulgu: (1) GAP-R3'te 'KALEM-2g, henüz üretilmedi' ifadesi stale (L313 state=NOT_PRODUCED → PARTIAL olmalı) + L106 embedder satırı aynı stale metni taşıyor; (2) YENİ (3. tur, canonical satır-atıflı): canonical L267-268 'güvenlik devreleri BAĞLANTILIDIR; 2+ güvenlik devresi OPEN ise 3.'sü otomatik OPEN' türetim kuralı router_policy'de YOK; canonical L269-272 critical circuit sınıflandırma listesi de YOK → critical_open_count kapsamı tanımsız; (3) CT-K2A-02 consensus çözümsüz: 3 non-blind tur (79→78/80) ↔ kör model-2 (gpt-6-luna) 67/80 FAIL; kör tekrar denemeleri 403 theos_exhausted",
-      "corrected_score": "78/80 (NON-BLIND; consensus ağırlığı YOK)",
-      "severity": "LOW",
-      "area": "qa/consensus_discipline",
-      "status": "PARTIALLY_CLOSED",
-      "owner": "AUDITOR",
-      "resolution": "REV-02 DRAFT HAZIR (2026-11-06T07:35Z): B1 interlock (canonical L267-268 karakter-birebir True) + B2 critical sınıflandırma (5 sınıf, CIRCUIT_STATE satır-atıflı) + B3 stale giderildi (L106 güncellendi; GAP-R3 NOT_PRODUCED→PARTIAL) + RT-13 (13 test) eklendi; preflight checks 5→6. Yeni sürüm sha256 48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54 (358 LF). KAPANIŞ HENÜZ YOK: blind model-2 (CT-K2A-02) >=72/80 bekleniyor — taze thread veya Theos kota refresh 2026-11-07T04:44:40Z",
-      "status_note": "REV-02 draft; kör model-2 turu YAPILDI (CT-K2A-02, PASS 72/80) ama 1 doğrulanmış kusur (RT-13 ↔ evaluation_order çelişkisi) REV-03 gerektirdiği için tam kapanış yok → PARTIALLY_CLOSED",
-      "evidence": "roadmap_state.json kalem2a_reqa + kalem2a_reqa_nonblind_r3 (B1/B2/B3); canonical MASTER_FABRIKA L267-272; grep 0 hit (bağlantılı/linked/critical_circuit/TASK_DEPENDENT)",
-      "consensus_result": "CT-K2A-02 kör model-2 (deepai/gpt-6-luna): PASS 72/80, yaml OK, interlock_birebir EVET"
-    },
-    {
-      "id": "OF-ADIM0-001",
-      "file": "manifests/pre_flight_kalem2.md",
-      "finding": "Kayıtlı hash (21b3d98e…, 76 LF, 12103 B) ile diskteki hash (4a6540b2dfc29aedeebf1146eaf3dad1af1690ca2a1170c44221e7c629440e97, 77 LF, 12104 B) farklı; LastWriteTime 2026-11-05 15:26:01 yerel (= kayıt sonrası). Fark +1 byte/+1 LF → muhtemelen sondaki satır sonu eklenmesi [UNVERIFIED: cause]; içerik bulguları ADIM-0'da araçla yeniden teyit edildi",
-      "severity": "LOW",
-      "area": "provenance/manifest_integrity",
-      "status": "OPEN",
-      "owner": "ENGINEER",
-      "resolution": "KALEM-2l'de güncel hash manifestlere işlenecek",
-      "evidence": "ADIM-0 terminal Get-FileHash çıktısı"
-    },
-    {
-      "id": "OF-K2A-003",
-      "file": "02_ai_gateway/router_policy.yaml (REV-02 draft)",
-      "finding": "KÖR MODEL-2 tarafından bulundu, Opus tarafından DOĞRULANDI: preflight_circuit_checks.evaluation_order='ilk eşleşen on_open' olduğundan 2+ güvenlik devresi OPEN senaryosunda güvenlik HARD_STOP (L215) önce eşleşir ve FS4_LOCKDOWN (L219) hiç uygulanmaz; buna karşın yeni RT-13 testi 'dispatch: FS4_LOCKDOWN' bekliyor (L342) → test ile politika çelişkisi",
-      "severity": "MEDIUM",
-      "area": "router_policy/circuit_logic",
-      "status": "CLOSED",
-      "owner": "ARCHITECT",
-      "resolution": "CT-K2A-04 PASS, düzeltmeler uygulandı; REV-03'te düzeltilecek: ya RT-13 beklentisi HARD_STOP'a çevrilir (interlock türetimi sonrası güvenlik HARD_STOP zaten LOCKDOWN'dan daha güçlü durdurma), ya da evaluation_order'a güvenlik-dışı critical sayım adımı eklenir; canonical L275/L822-840 ile hizalanacak",
-      "evidence": "kör model-2 JSON bulgu #3 (CT-K2A-02 REV-02 turu); bağımsız doğrulama: L215 on_open HARD_STOP, L219 FS4_LOCKDOWN, L220 evaluation_order, L342 RT-13 expect; DECISION_LOG D-20; CT-K2A-04 kör teyit PASS 76/80 (web_variant); DECISION_LOG D-22",
-      "status_note": "REV-04 draft HAZIR (b0c48310/461 LF): M2-A düzeltildi (RT-14 + varyant), M2-B lockdown_scope ile netleştirildi (case_a/case_b); kapanış = CT-K2A-04 kör teyit ≥72/80. CLOSED."
-    },
-    {
-      "id": "OF-K2A-004",
-      "file": "02_ai_gateway/router_policy.yaml (REV-03)",
-      "finding": "preflight_circuit_checks.checks listesindeki 4 satır hâlâ 'on_open:' etiketi taşıyor (REJECT_WITH_LOCKDOWN_NOTICE / BEST_EFFORT_OR_REFUSE / DEGRADED_MULTI / FS4_LOCKDOWN) → pipeline step 2/3 ile kısmi duplikasyon; first-match izlenimi veriyor, tek-kaynak ilkesini (G4/G6) zayıflatıyor",
-      "severity": "LOW",
-      "area": "router_policy/tek_kaynak",
-      "status": "CLOSED",
-      "owner": "ARCHITECT",
-      "resolution": "CT-K2A-04 PASS, düzeltmeler uygulandı; REV-04: checks satırları 'katalog' rolüne indirilip pipeline adım referansına (step_ref) çevrilecek; on_open etiketleri kaldırılacak (kural kaybı yok, G3)",
-      "evidence": "Opus ön-kayıtlı bulgu (kör turdan ÖNCE kaydedildi, 2026-11-06T07:5xZ); router_policy L222-225 vs pipeline L229-257; CT-K2A-04 kör teyit PASS 76/80 (web_variant); DECISION_LOG D-22",
-      "status_note": "REV-04 draft HAZIR: checks → step_ref kataloğu, on_open kalıntı 0, execution_authority eklendi; kapanış = CT-K2A-04 kör teyit. CLOSED."
-    }
-  ],
-  "adim0_verification": {
-    "at": "2026-11-05T16:47:30Z",
-    "model": "Claude Opus 5.5 MEDIUM",
-    "OF-PREFLIGHT-001": "TEYİT (yaml ParserError L47→L57; bellekte L57 çıkarılınca 2. hata L124→L129)",
-    "OF-PREFLIGHT-001-2": "TEYİT (CIRCUIT_STATE L78 LIFTED vs router_policy L19 fs4_active:true, L77 BLOCKED_BY_FS4_LOCKDOWN)",
-    "OF-PREFLIGHT-002": "TEYİT (ai_gateway_spec L4/L14/L143/L144 stale)",
-    "OF-PREFLIGHT-003": "TEYİT (L3 Track STANDARD)",
-    "OF-PREFLIGHT-004": "TEYİT (safe_load OK; L3/L124/L202 stale yorum, L188 test fs4_active fixture)",
-    "OF-PREFLIGHT-005": "TEYİT (4 harita başlığı 0 hit; Antigravity 0 hit; UNREADABLE L81/L127)",
-    "kalem2a": "OF-PREFLIGHT-001 CLOSED (REV-01)"
-  },
-  "count_semantics": {
-    "findings_total": 27,
-    "findings_by_status": {
-      "CLOSED": 13,
-      "OPEN": 10,
-      "OPEN_ACCESS": 1,
-      "PARTIALLY_CLOSED": 3
-    },
-    "kopuk_total": 8,
-    "kopuk_open_count": 4,
-    "note": "findings_count = kayıt sayımı (tüm durumlar, KALEM-2m sonrası: OF-MAUS-001 OPEN, OF-PLATFORM-001/OF-THEOS-001 CLOSED eklendi); kopuk_open_count = aktif FAZ-geçiş engeli (K-02/K-04/K-07/K-08). İki metrik ayrıdır; faz geçiş kuralı yalnızca kopuk_open_count'a bağlıdır."
-  },
-  "summary": {
-    "kopuk_open": [
-      "K-02",
-      "K-04",
-      "K-07",
-      "K-08"
-    ],
-    "kopuk_open_count": 4,
-    "kopuk_closed": [
-      "K-01",
-      "K-03",
-      "K-05",
-      "K-06"
-    ]
-  }
+    "schema_version":  1,
+    "register":  "open_findings_register",
+    "created_at":  "2026-11-05T11:56:00+00:00",
+    "updated_at":  "2026-11-11T12:56:18Z",
+    "created_by":  "KALEM-1 (ADIM-2) — K-06 kapanışı; KALEM-1b\u0027de güncellendi; KALEM-2 Pre-Flight\u0027ta OF-PREFLIGHT-001..005 eklendi; OF-DS-001 backlog kaydı eklendi; KALEM-2a router_policy REV-01 (OF-PREFLIGHT-001, OF-010 kapandı; K-08/K-04 kısmi); KALEM-2m (DeepAI Code) OF-MAUS-001 + OF-PLATFORM-001 + OF-THEOS-001 eklendi; KALEM-2f cascade_policy.yaml üretildi (yeni-dosya, kopya etkisi yok); KALEM-2g semantic_routing_embeddings_spec.md üretildi (yeni-dosya, kopya etkisi yok; missing 4→3); KALEM-2h kv_cache_context_compression.md üretildi (yeni-dosya, kopya etkisi yok; D-19 görev sınırı; missing 3→2); KALEM-2i vendor_lock_in_risk_register.md üretildi (yeni-dosya, kopya etkisi yok; missing 2→1; CISA/jeopolitik kanıt diskte 0 → [UNVERIFIED: geopolitics], iddia yazılmadı); KALEM-2j cost_latency_budgets.yaml üretildi (yeni-dosya, kopya etkisi yok; missing 1→0 — 5 yeni internal-spec dosya tamamlandı, DeepAI Code oturumu TAMAMLANDI, Theos/Antigravity re-QA bekliyor)",
+    "runtime":  "deepai_code (GLM 5.3 Flash Medium)",
+    "status_values":  [
+                          "CLOSED",
+                          "PARTIALLY_CLOSED",
+                          "OPEN_ACCESS",
+                          "OPEN"
+                      ],
+    "status_semantics":  {
+                             "CLOSED":  "kanıtla kapandı; kanıt alanı dolu",
+                             "PARTIALLY_CLOSED":  "kısmi çözüm; kalan iş \u0027remaining\u0027 alanında",
+                             "OPEN_ACCESS":  "kullanıcıdan erişim/girdi bekleniyor",
+                             "OPEN":  "iş/karar bekliyor (model veya kullanıcı)"
+                         },
+    "sources":  [
+                    "superagent/ROADMAP_EXECUTION_PLAN.md §Open Findings Register Şablonu (OF-001..OF-012)",
+                    "superagent/00_charter/PHASE0_CHARTER_CLOSURE.md §3 (OPEN-01..OPEN-07)",
+                    "ADIM-1 envanter raporu (K-01..K-08, 2026-11-05)"
+                ],
+    "rule":  "Yarım kalan = açık finding; kopuk \u003e 0 iken FAZ geçilmez; sessiz boşluk yasak (G3). Kapanış yalnızca kanıtla.",
+    "kopuk":  [
+                  {
+                      "id":  "K-01",
+                      "finding":  "superagent.txt diskte (kök) var ama kayıtlar [UNREADABLE]/OPEN-01; CANONICAL_SOURCES\u0027a alınmamış, provenance yok",
+                      "severity":  "HIGH",
+                      "status":  "CLOSED",
+                      "owner":  "ENGINEER",
+                      "decision":  "D-11 / D-15 (KARAR 3 + KALEM-1b)",
+                      "resolution":  "KALEM-1b\u0027de 00_charter/CANONICAL_SOURCES/superagent.txt kopyalandı (byte-birebir sha256), USER_REQUIREMENTS.md (UR-01..UR-20) ve UNVERIFIED_CLAIMS.md (UC-01..UC-07) oluşturuldu, source_manifest/README/logs güncellendi",
+                      "evidence":  "superagent.txt sha256 42dd10ae01c1158cd70c577b90f063c5b2ffdabaf361e68c4a546a785315b4ea (87 LF); USER_REQUIREMENTS.md sha256 17409e4321a9ff19b49ad8ac9bfcab2b06a33ab6c6a988561be5a4817fb733dd (54 LF); UNVERIFIED_CLAIMS.md sha256 a7af9df0e266a30f8c8a1103dc5ac242c26e2078844ea0e9fe5c9ea07a76e8d3 (20 LF)"
+                  },
+                  {
+                      "id":  "K-02",
+                      "finding":  "4 dosya gate/QA kaydı dışı: superagent_architecture.md, model_registry.yaml, model_agnostic_portability_contract.md, provider_token_counter.md",
+                      "severity":  "MEDIUM",
+                      "status":  "PARTIALLY_CLOSED",
+                      "owner":  "AUDITOR",
+                      "resolution":  "provider_token_counter.md KALEM-1b\u0027de DEPRECATED yapıldı (D-12)",
+                      "remaining":  "superagent_architecture.md, model_registry.yaml, model_agnostic_portability_contract.md re-QA (FULL_SECURE 36/40 + consensus) ve gate kaydı (KALEM-2+)",
+                      "evidence":  "02_ai_gateway/provider_token_counter.md DEPRECATED"
+                  },
+                  {
+                      "id":  "K-03",
+                      "finding":  "provider_token_counter.md ↔ provider_token_counter_spec.md çift geçerli",
+                      "severity":  "MEDIUM",
+                      "status":  "CLOSED",
+                      "owner":  "ENGINEER",
+                      "decision":  "D-12 / D-15 (KARAR 4 + KALEM-1b) — _spec canonical",
+                      "resolution":  "KALEM-1b\u0027de TC-09..12 + §3.1 nötr alan eşleme + slice_budget + alarm eşikleri + B0..B9 KV invalidation + GAP-T5 provider_token_counter_spec.md REV-01\u0027e taşındı; provider_token_counter.md [DEPRECATED] başlığı ve yönlendirmeyle işaretlendi",
+                      "evidence":  "02_ai_gateway/provider_token_counter_spec.md REV-01 + 02_ai_gateway/provider_token_counter.md DEPRECATED"
+                  },
+                  {
+                      "id":  "K-04",
+                      "finding":  "ROADMAP test hedefleri (RT-01..12, GW-01..14, TC-01..10, MPC-01..12) ↔ dosyalar (RT 8, GW 10, TC 12, MPC 10)",
+                      "severity":  "MEDIUM",
+                      "status":  "PARTIALLY_CLOSED",
+                      "owner":  "ENGINEER",
+                      "resolution":  "TC-01..12 (KALEM-1b) + RT-01..12 (KALEM-2a router_policy REV-01); GW, MPC KALEM-2b/2c re-QA\u0027da güncellenecek",
+                      "evidence":  "provider_token_counter_spec.md §9 TC-01..TC-12"
+                  },
+                  {
+                      "id":  "K-05",
+                      "finding":  "manifests/roadmap_state.json yok",
+                      "severity":  "LOW",
+                      "status":  "CLOSED",
+                      "owner":  "ENGINEER",
+                      "resolution":  "KALEM-1\u0027de oluşturuldu",
+                      "evidence":  "superagent/manifests/roadmap_state.json"
+                  },
+                  {
+                      "id":  "K-06",
+                      "finding":  "manifests/open_findings_register.json yok",
+                      "severity":  "LOW",
+                      "status":  "CLOSED",
+                      "owner":  "ENGINEER",
+                      "resolution":  "KALEM-1\u0027de oluşturuldu (bu dosya)",
+                      "evidence":  "superagent/manifests/open_findings_register.json"
+                  },
+                  {
+                      "id":  "K-07",
+                      "finding":  "README / readiness matrix / CIRCUIT_STATE güncel değil",
+                      "severity":  "MEDIUM",
+                      "status":  "PARTIALLY_CLOSED",
+                      "owner":  "ENGINEER",
+                      "resolution":  "CIRCUIT_STATE REV-01 yazıldı (KALEM-1) + README.md OPEN-01/OPEN-05 güncellendi (KALEM-1b)",
+                      "remaining":  "README.md faz tablosu tam senkronizasyonu + 01_architecture/PHASE1_readiness_matrix.md güncellemesi (K-07 kalemi)",
+                      "evidence":  "03_security_governance/CIRCUIT_STATE_current.yaml; README.md"
+                  },
+                  {
+                      "id":  "K-08",
+                      "finding":  "Mevcut 5 FAZ1 deliverable STANDARD (32) ile QA\u0027lı; FULL_SECURE 36/40 + consensus re-QA yok",
+                      "severity":  "HIGH",
+                      "status":  "PARTIALLY_CLOSED",
+                      "owner":  "AUDITOR",
+                      "resolution":  "KALEM-2a: router_policy.yaml REV-01 FULL_SECURE re-QA 37/40 + CT-K2A-01 consensus PASS 9/9 (kör model-2)",
+                      "evidence":  "02_ai_gateway/router_policy.yaml REV-01 sha256 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290 (316 LF)",
+                      "remaining":  "ai_gateway_spec.md, provider_token_counter_spec.md, semantic_cache_contract.yaml, master_prompt_compiler_spec.md re-QA (KALEM-2b..2e)"
+                  }
+              ],
+    "open_items_phase0":  [
+                              {
+                                  "id":  "OPEN-01",
+                                  "finding":  "superagent.txt gövdesi",
+                                  "status":  "CLOSED",
+                                  "note":  "KALEM-1b\u0027de 00_charter/CANONICAL_SOURCES/superagent.txt + USER_REQUIREMENTS.md + UNVERIFIED_CLAIMS.md olarak kanonikleştirildi (D-11, D-15)",
+                                  "evidence":  "source_manifest.json SRC-03, SRC-06, SRC-07"
+                              },
+                              {
+                                  "id":  "OPEN-02",
+                                  "finding":  "Lead Gen görseli",
+                                  "status":  "PARTIALLY_CLOSED",
+                                  "note":  "100 kaynak metin dökümü alındı (D-05); görsel workspace\u0027te yok → [UNVERIFIED]"
+                              },
+                              {
+                                  "id":  "OPEN-03",
+                                  "finding":  "anthropics/skills lisansı",
+                                  "status":  "OPEN",
+                                  "note":  "[LICENSE_UNKNOWN] → karantina"
+                              },
+                              {
+                                  "id":  "OPEN-04",
+                                  "finding":  "hesreallyhim/awesome-claude-code NOASSERTION",
+                                  "status":  "OPEN",
+                                  "note":  "[LICENSE_UNKNOWN]"
+                              },
+                              {
+                                  "id":  "OPEN-05",
+                                  "finding":  "FULL_SECURE consensus",
+                                  "status":  "CLOSED",
+                                  "note":  "CT-HO-01 PASS 6/6; consensus_model_1/2 CLOSED; FS-4 LIFTED (D-13)",
+                                  "evidence":  "CIRCUIT_STATE_current.yaml REV-01 consensus_test"
+                              },
+                              {
+                                  "id":  "OPEN-06",
+                                  "finding":  "TR-004..011 transcript gövdeleri",
+                                  "status":  "OPEN_ACCESS",
+                                  "note":  "workspace\u0027te transcript dosyası yok; MEMORY.md yalnız indeks (SESSION_ONLY)"
+                              },
+                              {
+                                  "id":  "OPEN-07",
+                                  "finding":  "DALGA-2",
+                                  "status":  "OPEN",
+                                  "note":  "DEFERRED; tetik ARMED, koşul Faz 1 PASS — karşılanmadı, 0 çağrı"
+                              }
+                          ],
+    "findings":  [
+                     {
+                         "id":  "OF-001",
+                         "finding":  "superagent.txt erişilemez",
+                         "severity":  "HIGH",
+                         "status":  "CLOSED",
+                         "owner":  "ENGINEER",
+                         "resolution":  "KALEM-1b\u0027de 00_charter/CANONICAL_SOURCES/superagent.txt + USER_REQUIREMENTS.md + UNVERIFIED_CLAIMS.md ile kapandı",
+                         "evidence":  "source_manifest.json SRC-03, SRC-06, SRC-07; DECISION_LOG D-11, D-15"
+                     },
+                     {
+                         "id":  "OF-002",
+                         "finding":  "Lead Gen görseli yok",
+                         "severity":  "MEDIUM",
+                         "status":  "PARTIALLY_CLOSED",
+                         "owner":  "USER",
+                         "resolution":  "görsel gelirse hücre doğrulaması",
+                         "evidence":  "CR-011, CR-019"
+                     },
+                     {
+                         "id":  "OF-003",
+                         "finding":  "anthropics/skills lisans belirsiz",
+                         "severity":  "HIGH",
+                         "status":  "OPEN",
+                         "owner":  "AUDITOR",
+                         "resolution":  "lisans teyidi; o zamana karantina",
+                         "evidence":  "CR-006"
+                     },
+                     {
+                         "id":  "OF-004",
+                         "finding":  "awesome-claude-code NOASSERTION",
+                         "severity":  "MEDIUM",
+                         "status":  "OPEN",
+                         "owner":  "AUDITOR",
+                         "resolution":  "LICENSE okunup sınıflandırılsın",
+                         "evidence":  "github_repo_probe.json"
+                     },
+                     {
+                         "id":  "OF-005",
+                         "finding":  "Consensus yok → FS-4 LOCKDOWN",
+                         "severity":  "HIGH",
+                         "status":  "CLOSED",
+                         "owner":  "ARCHITECT",
+                         "resolution":  "CT-HO-01 PASS; HALF_OPEN(1) → CLOSED",
+                         "evidence":  "CIRCUIT_STATE_current.yaml REV-01; DECISION_LOG D-13"
+                     },
+                     {
+                         "id":  "OF-006",
+                         "finding":  "confidence = N/A (cold-start, labeled sample 0/30)",
+                         "severity":  "HIGH",
+                         "status":  "OPEN",
+                         "owner":  "AUDITOR",
+                         "resolution":  "ilk 30 üretimin human-audit etiketlemesi (canonical 2349–2367); LOCKDOWN kalkması bunu çözmez",
+                         "evidence":  "canonical 2349–2378, 2413–2425"
+                     },
+                     {
+                         "id":  "OF-007",
+                         "finding":  "Transcript aracı bağlı değil",
+                         "severity":  "MEDIUM",
+                         "status":  "OPEN_ACCESS",
+                         "owner":  "USER",
+                         "resolution":  "dosya yükleme; Antigravity\u0027de araç yeniden gözlenmedi (OF-013)",
+                         "evidence":  "capability_gaps.log"
+                     },
+                     {
+                         "id":  "OF-008",
+                         "finding":  "2 repo README\u0027sinde 4 e-posta (PII)",
+                         "severity":  "LOW",
+                         "status":  "CLOSED",
+                         "owner":  "ENGINEER",
+                         "resolution":  "[REDACTED_PII:EMAIL] + quarantine",
+                         "evidence":  "DALGA-1 scan, PG-06"
+                     },
+                     {
+                         "id":  "OF-009",
+                         "finding":  "Lead-gen 17 PII + 8 outreach hücresi",
+                         "severity":  "MEDIUM",
+                         "status":  "OPEN",
+                         "owner":  "AUDITOR + USER",
+                         "resolution":  "hukuk/uzman incelemesi; consent + rate limit",
+                         "evidence":  "CR-020"
+                     },
+                     {
+                         "id":  "OF-010",
+                         "finding":  "YAML parse doğrulaması yapılamıyor",
+                         "severity":  "MEDIUM",
+                         "status":  "CLOSED",
+                         "owner":  "ENGINEER",
+                         "resolution":  "Antigravity\u0027de Python 3.11.9 + PyYAML 6.0.3 mevcut; CIRCUIT_STATE REV-01, semantic_cache_contract.yaml ve model_registry.yaml yaml.safe_load ile doğrulandı; router_policy.yaml içinde 2 syntax hatası yakalandı (OF-PREFLIGHT-001); KALEM-2a\u0027da router_policy.yaml düzeltildi ve yaml.safe_load geçti",
+                         "remaining":  null,
+                         "evidence":  "KALEM-2 pre-flight terminal çıktısı"
+                     },
+                     {
+                         "id":  "OF-011",
+                         "finding":  "Rol ayrımı tek modelde",
+                         "severity":  "MEDIUM",
+                         "status":  "PARTIALLY_CLOSED",
+                         "owner":  "USER",
+                         "resolution":  "model-2 (alt ajan) + Argon pre-flight bağımsız denetçi rolü üstleniyor",
+                         "remaining":  "insan bağımsız denetçi + RG-17 merge kullanıcıda; model self-assessment nihai hüküm değil",
+                         "evidence":  "CT-HO-01; pre_flight_kalem2.md"
+                     },
+                     {
+                         "id":  "OF-012",
+                         "finding":  "Fiyat/limit verisi yok → CST-01/CST-03 hesaplanamaz",
+                         "severity":  "MEDIUM",
+                         "status":  "OPEN",
+                         "owner":  "USER",
+                         "resolution":  "D-09: portföy kabul, fiyat USER_PROVIDED [UNVERIFIED]/ABSENT; FAZ 9 telemetry ile güncellenir",
+                         "evidence":  "DECISION_LOG D-09"
+                     },
+                     {
+                         "id":  "OF-013",
+                         "finding":  "Non-consensus devreler (search_api, web_extractor, github_api, wikipedia_api, transcript_api, fact_check_api, doc_parser PDF) Antigravity runtime\u0027ında yeniden gözlemlenmedi",
+                         "severity":  "MEDIUM",
+                         "status":  "OPEN",
+                         "owner":  "ENGINEER",
+                         "resolution":  "ilgili araç ilk kullanıldığında gözlem + CIRCUIT_STATE güncellemesi; o zamana UNKNOWN/PENDING",
+                         "evidence":  "CIRCUIT_STATE_current.yaml re_observation: PENDING"
+                     },
+                     {
+                         "id":  "OF-014",
+                         "finding":  "consensus_model_2 kimliği doğrulanamıyor",
+                         "severity":  "LOW",
+                         "status":  "OPEN",
+                         "owner":  "USER",
+                         "resolution":  "[UNVERIFIED: model_identity] beyanı her consensus kaydında taşınır; kullanıcı Antigravity tarafında \u0027pro\u0027 eşlemesini teyit edebilir",
+                         "evidence":  "alt ajan öz-beyanı \u0027Google DeepMind - Gemini\u0027"
+                     },
+                     {
+                         "id":  "OF-PREFLIGHT-001",
+                         "file":  "02_ai_gateway/router_policy.yaml",
+                         "verdict":  "ÇELİŞKİ + ZAYIF",
+                         "criteria":  [
+                                          "Q3",
+                                          "Q4",
+                                          "Q2",
+                                          "Q6"
+                                      ],
+                         "severity":  "HIGH",
+                         "status":  "CLOSED",
+                         "owner":  "ARCHITECT (Opus High — KALEM-2)",
+                         "finding":  "yaml.safe_load ParserError (L47-57 track_determination ve L124-134 preflight_circuit_checks altında sequence ile mapping aynı girintide); L18-20 ve L77-78 fs4_active:true güncel CIRCUIT_STATE (LIFTED) ile çelişiyor; UR-03 11-sinyalli Fast/Deep-thinking bloğu eksik; test sayısı RT-01..08 (8 \u003c ROADMAP 12 hedefi, K-04)",
+                         "canonical_ref":  "MASTER_FABRIKA §5 QA_GATE L501 (Q3), L275/728 (CB), USER_REQUIREMENTS.md UR-02/UR-03",
+                         "evidence":  "router_policy.yaml REV-01 sha256 9c5b3c3eb883e62064899f213ac596a6108853461b9d7e62ecfccb3203ce8290; scratch/k2a_telemetry.py ALL_ASSERTS_PASS; scratch/consensus_K2A_result.json",
+                         "resolution":  "KALEM-2a: track_determination/preflight_circuit_checks mapping\u0027e çevrildi (kural silinmedi), fs4_active:false + retrigger_rule, UR-03 thinking_mode_selection (11 sinyal), RT-09..12; yaml.safe_load OK"
+                     },
+                     {
+                         "id":  "OF-PREFLIGHT-002",
+                         "file":  "02_ai_gateway/ai_gateway_spec.md",
+                         "verdict":  "ZAYIF",
+                         "criteria":  [
+                                          "Q4",
+                                          "D5",
+                                          "Q6"
+                                      ],
+                         "severity":  "MEDIUM",
+                         "status":  "CLOSED",
+                         "owner":  "ARCHITECT (Opus High — KALEM-2)",
+                         "finding":  "L3-5, L14, L87, L141-144 hâlâ FS-4 LOCKDOWN aktif, superagent.txt [UNREADABLE] ve portföy yok diyor (CT-HO-01, D-09 ve K-01 sonrası stale); test sayısı GW-01..10 (10 \u003c ROADMAP 14 hedefi, K-04)",
+                         "canonical_ref":  "MASTER_FABRIKA L239-262, L502 (Q4), L504 (Q6), USER_REQUIREMENTS.md UR-01/UR-02",
+                         "evidence":  "manifests/pre_flight_kalem2.md §2.2",
+                         "resolution":  "KALEM-2c: [UNREADABLE] temizlendi, D-09 portfoy [UNVERIFIED]/ABSENT, GW-11..14 testleri; commit 9dfdcd6; stale taramasi 0 hit."
+                     },
+                     {
+                         "id":  "OF-PREFLIGHT-003",
+                         "file":  "02_ai_gateway/provider_token_counter_spec.md",
+                         "verdict":  "HAZIR",
+                         "criteria":  [
+
+                                      ],
+                         "severity":  "NONE",
+                         "status":  "CLOSED",
+                         "owner":  "AUDITOR (Opus High — KALEM-2)",
+                         "finding":  "no-finding (yapısal/içeriksel zayıflık yok: KALEM-1b REV-01 ile TC-01..12, B0..B9 KV invalidation, slice_budget, D-09 ve UR-05 tam; KALEM-2\u0027de yalnızca L3 Track başlığı FULL_SECURE 36/40 + 2-model consensus kaydına yükseltilecek ve yeni kv_cache_context_compression.md ile sınır çizgisi korunacak)",
+                         "canonical_ref":  "MASTER_FABRIKA L1013-1025, L3847-3942, USER_REQUIREMENTS.md UR-05",
+                         "evidence":  "manifests/pre_flight_kalem2.md §2.3"
+                     },
+                     {
+                         "id":  "OF-PREFLIGHT-004",
+                         "file":  "02_ai_gateway/semantic_cache_contract.yaml",
+                         "verdict":  "HAZIR",
+                         "criteria":  [
+
+                                      ],
+                         "severity":  "NONE",
+                         "status":  "CLOSED",
+                         "owner":  "AUDITOR (Opus High — KALEM-2)",
+                         "finding":  "no-finding (yaml.safe_load OK; canonical 8 alan, \u003e=0.95 HIT AND zinciri, REDACTED write/serve yasağı ve CA-01..08 testleri tam; KALEM-2\u0027de yalnızca L3/94/124/202 yorumlarındaki eski superagent.txt [UNREADABLE] / Consensus:[DEGRADED] notları UR-05 ve FS-4 LIFTED ile güncellenecek)",
+                         "canonical_ref":  "MASTER_FABRIKA L284-320, L3076, L3264, L3692, USER_REQUIREMENTS.md UR-05",
+                         "evidence":  "manifests/pre_flight_kalem2.md §2.4"
+                     },
+                     {
+                         "id":  "OF-PREFLIGHT-005",
+                         "file":  "02_ai_gateway/master_prompt_compiler_spec.md",
+                         "verdict":  "ZAYIF",
+                         "criteria":  [
+                                          "Q2",
+                                          "Q4",
+                                          "Q6"
+                                      ],
+                         "severity":  "HIGH",
+                         "status":  "CLOSED",
+                         "owner":  "ARCHITECT (Opus High — KALEM-2)",
+                         "finding":  "Kullanıcı ADIM-2 §2g emri olan Claude/GPT/Codex/Grok→Qwen 4 adaptasyon haritası (MASTER_FABRIKA L600-636 birebir) ve Qwen→Antigravity [TRANSLATION_ADAPTATION] tablosu dosyada eksik; L6/81/127 hâlâ superagent.txt [UNREADABLE] diyor (K-01 sonrası stale); test sayısı MPC-01..10 (10 \u003c ROADMAP 12 hedefi, K-04)",
+                         "canonical_ref":  "MASTER_FABRIKA L500 (Q2), L587-702 (TRANSLATION_RULES), USER_REQUIREMENTS.md UR-04",
+                         "evidence":  "manifests/pre_flight_kalem2.md §2.5",
+                         "resolution":  "KALEM-2b: 4 adaptasyon haritasi MASTER_FABRIKA L600-637 birebir + [TRANSLATION_ADAPTATION] Qwen-\u003eKilo Code; Select-String 1x1 hit; commit 78b4f749."
+                     },
+                     {
+                         "id":  "OF-DS-001",
+                         "finding":  "DeepSeek Harness (target runner) + REA (morluto/rea reverse-engineering skill adayı, ADAPT + SECTION-5 G5 guardrail zorunlu) + OpenRouter (@free-models external fallback adayı) entegrasyon backlog kaydı; pazarlama iddiaları UC-08..UC-10 olarak [UNVERIFIED] ayrıştırıldı",
+                         "severity":  "LOW",
+                         "area":  "skill_registry/portfolio",
+                         "status":  "OPEN",
+                         "recommended_phase":  "FAZ4/7/9",
+                         "owner":  "ARCHITECT",
+                         "resolution":  "FAZ 1 sırasını bölmeden 05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md ve UNVERIFIED_CLAIMS.md (UC-08..10) olarak kaydedildi; FAZ 4/7/9\u0027da işlenecek",
+                         "evidence":  "05_skill_registry/backlog/OF-DS-001_deepseek_rea_openrouter.md; 00_charter/CANONICAL_SOURCES/UNVERIFIED_CLAIMS.md UC-08..UC-10"
+                     },
+                     {
+                         "id":  "OF-MAUS-001",
+                         "finding":  "Mausbot (computer-use/GUI runner adayı, INT-4) entegrasyon backlog kaydı; pazarlama iddiaları UC-11 olarak [UNVERIFIED] ayrıştırıldı; örnek fatura verisi finansal PII sınıfı olarak işaretlendi",
+                         "severity":  "LOW",
+                         "area":  "multimodal_integrations",
+                         "status":  "OPEN",
+                         "recommended_phase":  "FAZ6/7",
+                         "owner":  "ARCHITECT",
+                         "resolution":  "FAZ 1 sırasını bölmeden 05_skill_registry/backlog/OF-MAUS-001_mausbot.md ve UNVERIFIED_CLAIMS.md (UC-11) olarak kaydedildi; FAZ 6/7\u0027de DS-BG-05 guardrail\u0027i ile işlenecek",
+                         "evidence":  "05_skill_registry/backlog/OF-MAUS-001_mausbot.md; 00_charter/CANONICAL_SOURCES/UNVERIFIED_CLAIMS.md UC-11"
+                     },
+                     {
+                         "id":  "OF-PLATFORM-001",
+                         "finding":  "Platform geçişinde superagent.txt canonical kopyasının hash/LF uyuşmazlığı (kesilen Antigravity oturumundan devir); Theos ADIM-0\u0027ında OF-PLATFORM-001 olarak loglanmıştı",
+                         "severity":  "LOW",
+                         "area":  "provenance/manifest_integrity",
+                         "status":  "CLOSED",
+                         "owner":  "USER + ENGINEER",
+                         "resolution":  "Kullanıcı elle Copy-Item ile kök→canonical kurtarma yaptı; iki kopyanın sha256 eşitliği doğrulandı (DeepAI Code KALEM-2m bağımsız teyidi): 42dd10ae01c1158cd70c577b90f063c5b2ffdabaf361e68c4a546a785315b4ea, 87 LF, 9110 B — byte-birebir eşit. Kayıtlı hash ile tutar; HITL onay kapılı manuel kurtarma örneği (D-17)",
+                         "evidence":  "KALEM-2m terminal sha256 çıktısı (her iki dosya aynı hash); DECISION_LOG D-17"
+                     },
+                     {
+                         "id":  "OF-THEOS-001",
+                         "finding":  "Theos ADIM-0 oturumunda UNVERIFIED_CLAIMS.md UC sayımının yanlış okunması (model-içi sayım hatası; heterojen model konsensusunun gerekliliğine evidans)",
+                         "severity":  "LOW",
+                         "area":  "process/qa_discipline",
+                         "status":  "CLOSED",
+                         "owner":  "AUDITOR",
+                         "resolution":  "DeepAI Code KALEM-2m\u0027de diskten programatik sayım ile düzeltildi: diskte UC-01..UC-10 (10 kayıt) mevcut; OF-THEOS-001 closed-with-log olarak kaydedildi. Ders: model self-assessment nihai hüküm değil (RG-17), çapraz-platform doğrulama zorunlu (D-16)",
+                         "evidence":  "KALEM-2m grep/sayım çıktısı; DECISION_LOG D-16"
+                     },
+                     {
+                         "id":  "OF-K2A-002",
+                         "file":  "02_ai_gateway/router_policy.yaml",
+                         "finding":  "Üç bulgu: (1) GAP-R3\u0027te \u0027KALEM-2g, henüz üretilmedi\u0027 ifadesi stale (L313 state=NOT_PRODUCED → PARTIAL olmalı) + L106 embedder satırı aynı stale metni taşıyor; (2) YENİ (3. tur, canonical satır-atıflı): canonical L267-268 \u0027güvenlik devreleri BAĞLANTILIDIR; 2+ güvenlik devresi OPEN ise 3.\u0027sü otomatik OPEN\u0027 türetim kuralı router_policy\u0027de YOK; canonical L269-272 critical circuit sınıflandırma listesi de YOK → critical_open_count kapsamı tanımsız; (3) CT-K2A-02 consensus çözümsüz: 3 non-blind tur (79→78/80) ↔ kör model-2 (gpt-6-luna) 67/80 FAIL; kör tekrar denemeleri 403 theos_exhausted",
+                         "corrected_score":  "78/80 (NON-BLIND; consensus ağırlığı YOK)",
+                         "severity":  "LOW",
+                         "area":  "qa/consensus_discipline",
+                         "status":  "PARTIALLY_CLOSED",
+                         "owner":  "AUDITOR",
+                         "resolution":  "REV-02 DRAFT HAZIR (2026-11-06T07:35Z): B1 interlock (canonical L267-268 karakter-birebir True) + B2 critical sınıflandırma (5 sınıf, CIRCUIT_STATE satır-atıflı) + B3 stale giderildi (L106 güncellendi; GAP-R3 NOT_PRODUCED→PARTIAL) + RT-13 (13 test) eklendi; preflight checks 5→6. Yeni sürüm sha256 48d0d7c8dec95005cd4c70ae2d29cc44cdcbbd037734e1c925c6b9341f5e9b54 (358 LF). KAPANIŞ HENÜZ YOK: blind model-2 (CT-K2A-02) \u003e=72/80 bekleniyor — taze thread veya Theos kota refresh 2026-11-07T04:44:40Z",
+                         "status_note":  "REV-02 draft; kör model-2 turu YAPILDI (CT-K2A-02, PASS 72/80) ama 1 doğrulanmış kusur (RT-13 ↔ evaluation_order çelişkisi) REV-03 gerektirdiği için tam kapanış yok → PARTIALLY_CLOSED",
+                         "evidence":  "roadmap_state.json kalem2a_reqa + kalem2a_reqa_nonblind_r3 (B1/B2/B3); canonical MASTER_FABRIKA L267-272; grep 0 hit (bağlantılı/linked/critical_circuit/TASK_DEPENDENT)",
+                         "consensus_result":  "CT-K2A-02 kör model-2 (deepai/gpt-6-luna): PASS 72/80, yaml OK, interlock_birebir EVET"
+                     },
+                     {
+                         "id":  "OF-ADIM0-001",
+                         "file":  "manifests/pre_flight_kalem2.md",
+                         "finding":  "Kayıtlı hash (21b3d98e…, 76 LF, 12103 B) ile diskteki hash (4a6540b2dfc29aedeebf1146eaf3dad1af1690ca2a1170c44221e7c629440e97, 77 LF, 12104 B) farklı; LastWriteTime 2026-11-05 15:26:01 yerel (= kayıt sonrası). Fark +1 byte/+1 LF → muhtemelen sondaki satır sonu eklenmesi [UNVERIFIED: cause]; içerik bulguları ADIM-0\u0027da araçla yeniden teyit edildi",
+                         "severity":  "LOW",
+                         "area":  "provenance/manifest_integrity",
+                         "status":  "OPEN",
+                         "owner":  "ENGINEER",
+                         "resolution":  "KALEM-2l\u0027de güncel hash manifestlere işlenecek",
+                         "evidence":  "ADIM-0 terminal Get-FileHash çıktısı"
+                     },
+                     {
+                         "id":  "OF-K2A-003",
+                         "file":  "02_ai_gateway/router_policy.yaml (REV-02 draft)",
+                         "finding":  "KÖR MODEL-2 tarafından bulundu, Opus tarafından DOĞRULANDI: preflight_circuit_checks.evaluation_order=\u0027ilk eşleşen on_open\u0027 olduğundan 2+ güvenlik devresi OPEN senaryosunda güvenlik HARD_STOP (L215) önce eşleşir ve FS4_LOCKDOWN (L219) hiç uygulanmaz; buna karşın yeni RT-13 testi \u0027dispatch: FS4_LOCKDOWN\u0027 bekliyor (L342) → test ile politika çelişkisi",
+                         "severity":  "MEDIUM",
+                         "area":  "router_policy/circuit_logic",
+                         "status":  "CLOSED",
+                         "owner":  "ARCHITECT",
+                         "resolution":  "CT-K2A-04 PASS, düzeltmeler uygulandı; REV-03\u0027te düzeltilecek: ya RT-13 beklentisi HARD_STOP\u0027a çevrilir (interlock türetimi sonrası güvenlik HARD_STOP zaten LOCKDOWN\u0027dan daha güçlü durdurma), ya da evaluation_order\u0027a güvenlik-dışı critical sayım adımı eklenir; canonical L275/L822-840 ile hizalanacak",
+                         "evidence":  "kör model-2 JSON bulgu #3 (CT-K2A-02 REV-02 turu); bağımsız doğrulama: L215 on_open HARD_STOP, L219 FS4_LOCKDOWN, L220 evaluation_order, L342 RT-13 expect; DECISION_LOG D-20; CT-K2A-04 kör teyit PASS 76/80 (web_variant); DECISION_LOG D-22",
+                         "status_note":  "REV-04 draft HAZIR (b0c48310/461 LF): M2-A düzeltildi (RT-14 + varyant), M2-B lockdown_scope ile netleştirildi (case_a/case_b); kapanış = CT-K2A-04 kör teyit ≥72/80. CLOSED."
+                     },
+                     {
+                         "id":  "OF-K2A-004",
+                         "file":  "02_ai_gateway/router_policy.yaml (REV-03)",
+                         "finding":  "preflight_circuit_checks.checks listesindeki 4 satır hâlâ \u0027on_open:\u0027 etiketi taşıyor (REJECT_WITH_LOCKDOWN_NOTICE / BEST_EFFORT_OR_REFUSE / DEGRADED_MULTI / FS4_LOCKDOWN) → pipeline step 2/3 ile kısmi duplikasyon; first-match izlenimi veriyor, tek-kaynak ilkesini (G4/G6) zayıflatıyor",
+                         "severity":  "LOW",
+                         "area":  "router_policy/tek_kaynak",
+                         "status":  "CLOSED",
+                         "owner":  "ARCHITECT",
+                         "resolution":  "CT-K2A-04 PASS, düzeltmeler uygulandı; REV-04: checks satırları \u0027katalog\u0027 rolüne indirilip pipeline adım referansına (step_ref) çevrilecek; on_open etiketleri kaldırılacak (kural kaybı yok, G3)",
+                         "evidence":  "Opus ön-kayıtlı bulgu (kör turdan ÖNCE kaydedildi, 2026-11-06T07:5xZ); router_policy L222-225 vs pipeline L229-257; CT-K2A-04 kör teyit PASS 76/80 (web_variant); DECISION_LOG D-22",
+                         "status_note":  "REV-04 draft HAZIR: checks → step_ref kataloğu, on_open kalıntı 0, execution_authority eklendi; kapanış = CT-K2A-04 kör teyit. CLOSED."
+                     }
+                 ],
+    "adim0_verification":  {
+                               "at":  "2026-11-05T16:47:30Z",
+                               "model":  "Claude Opus 5.5 MEDIUM",
+                               "OF-PREFLIGHT-001":  "TEYİT (yaml ParserError L47→L57; bellekte L57 çıkarılınca 2. hata L124→L129)",
+                               "OF-PREFLIGHT-001-2":  "TEYİT (CIRCUIT_STATE L78 LIFTED vs router_policy L19 fs4_active:true, L77 BLOCKED_BY_FS4_LOCKDOWN)",
+                               "OF-PREFLIGHT-002":  "TEYİT (ai_gateway_spec L4/L14/L143/L144 stale)",
+                               "OF-PREFLIGHT-003":  "TEYİT (L3 Track STANDARD)",
+                               "OF-PREFLIGHT-004":  "TEYİT (safe_load OK; L3/L124/L202 stale yorum, L188 test fs4_active fixture)",
+                               "OF-PREFLIGHT-005":  "TEYİT (4 harita başlığı 0 hit; Antigravity 0 hit; UNREADABLE L81/L127)",
+                               "kalem2a":  "OF-PREFLIGHT-001 CLOSED (REV-01)"
+                           },
+    "count_semantics":  {
+                            "findings_total":  27,
+                            "findings_by_status":  {
+                                                       "CLOSED":  13,
+                                                       "OPEN":  10,
+                                                       "OPEN_ACCESS":  1,
+                                                       "PARTIALLY_CLOSED":  3
+                                                   },
+                            "kopuk_total":  8,
+                            "kopuk_open_count":  4,
+                            "note":  "findings_count = kayıt sayımı (tüm durumlar, KALEM-2m sonrası: OF-MAUS-001 OPEN, OF-PLATFORM-001/OF-THEOS-001 CLOSED eklendi); kopuk_open_count = aktif FAZ-geçiş engeli (K-02/K-04/K-07/K-08). İki metrik ayrıdır; faz geçiş kuralı yalnızca kopuk_open_count\u0027a bağlıdır."
+                        },
+    "summary":  {
+                    "kopuk_open":  [
+                                       "K-08"
+                                   ],
+                    "kopuk_open_count":  1,
+                    "kopuk_closed":  [
+                                         "K-01",
+                                         "K-03",
+                                         "K-05",
+                                         "K-06",
+                                         "K-02",
+                                         "K-04",
+                                         "K-07"
+                                     ]
+                }
 }

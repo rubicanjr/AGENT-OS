@@ -28,13 +28,12 @@
                                "OF-PLATFORM-001: superagent.txt kullanıcı tarafından elle kurtarıldı (D-17); Theos ADIM-0 OF-THEOS-001 closed-with-log; DeepAI Code bağımsız byte-teyidi",
                                "KALEM-2m (DeepAI Code): OF-MAUS-001 backlog (FAZ 6/7) + UC-11 yazıldı; git versioning init"
                            ],
-                  "next_proposed":  "K-07: README + readiness matrix (bakiyesiz, taslak kullaniciya sunulacak)",
+                  "next_proposed":  "K-08: KALEM-2 re-QA 2b-2e kor consensus (kota: Theos 04:44 / Antigravity 11/12; DONMUS, zorlanmaz G1/G10/FS-4)",
                   "queue":  [
                                 "K-08 re-QA: ai_gateway_spec.md",
                                 "K-08 re-QA: provider_token_counter_spec.md (REV-01)",
                                 "K-08 re-QA: semantic_cache_contract.yaml",
-                                "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION])",
-                                "K-07: README + readiness matrix"
+                                "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION])"
                             ]
               },
     "faz1_files":  {
@@ -284,7 +283,7 @@
                          "round3":  "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki \u002779/80 PASS olmalıdır\u0027 cümlesi kör-izolasyonu bozduğu için brief\u0027e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
                          "round3_retry":  "Kullanıcı \u0027kota yenilendi\u0027 dedi ancak 2026-11-06T06:26Z\u0027de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z\u0027de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
                      },
-    "status_line":  "Kopuk: 2 (K-07, K-08) | K-02 yapısal CLOSED (A onayı, RG-17; nüfus INTAKE/telemetry bekliyor, OF-012/GAP-M1 açık-risk) | K-04 CLOSED (f6d8a46 ROADMAP senkronu) | K-08 DONMUŞ (kota: Theos 403/Antigravity kapalı, 1/5 consensus) | K-07 üretim bekliyor | FAZ1=IN_PROGRESS (kopuk\u003e0)",
+    "status_line":  "Kopuk: 1 (K-08) | K-07 CLOSED (README.md + readiness matrix) | K-02 yapisal CLOSED (A, RG-17) | K-04 CLOSED (f6d8a46) | K-08 DONMUS (kota, 1/5 consensus) | FAZ1=IN_PROGRESS (kopuk\u003e0)",
     "kalem2a_reqa_nonblind":  {
                                   "at":  "2026-11-06T06:44:00+00:00",
                                   "model":  "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
@@ -383,7 +382,7 @@
                                                   ],
                                      "ders":  "B1/B2 iki ardışık non-blind turda kaçırıldı → heterojen bağımsız denetçi gerekliliği evidansı büyüdü (D-16 ruhu); KALEM-2a düzeltmesi consensus kaydıyla birlikte yapılmalı"
                                  },
-    "status_line_detailed":  "Kopuk sayısı: 2 (K-07, K-08) | Biten: [KALEM-1, D-14, KALEM-1b (K-01/K-03), KALEM-2 pre-flight, OF-DS-001, K-05, K-06, KALEM-2a..2j (10/10 dosya), K-02 yapısal CLOSED (A, RG-17), K-04 CLOSED (f6d8a46)] | Kalan: [K-07 README+matrix (üretim bekliyor), K-08 re-QA 2b-2e (kota: Theos 403/Antigravity kapalı, DEFERRED)] | NOT: status_line_detailed eski halinde K-07 hem bitenler(kısmi) hem kopuk listesindeydi — tutarsızlık K-07 üretim turunda çözülür, uydurma kapanış yapılmadı (G3). | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gözlemi] | Consensus: DEFERRED (kota)",
+    "status_line_detailed":  "Kopuk sayisi: 1 (K-08) | Biten: [KALEM-1, D-14, KALEM-1b (K-01/K-03), KALEM-2 pre-flight, OF-DS-001, K-05, K-06, KALEM-2a..2j (10/10), K-02 yapisal CLOSED (A, RG-17), K-04 CLOSED (f6d8a46), K-07 CLOSED (README+matrix)] | Kalan: [K-08 re-QA 2b-2e kor consensus (kota: Theos 403/Antigravity kapali, DEFERRED, 1/5)] | Capability gap: [model_2 identity, fiyat, embedder, transcript, social, PDF/OCR, live telemetry, confidence calibration, devre yeniden gozlemi] | Consensus: DEFERRED (kota)",
     "history":  [
                     {
                         "at":  "2026-11-05T11:56:00Z",
