@@ -22,10 +22,10 @@
 | K-02 | `model_registry.yaml` | 🟡 yapısal CLOSED (A onayı, RG-17) | şema + MR-01..12 + `hard_rule: veri gelmeden entry üretilmez`; nüfus NOT_POPULATED | OF-012/GAP-M1 açık-risk (INTAKE/FAZ 9 telemetry) |
 | K-04 | ROADMAP L83 senkronu | ✅ CLOSED | commit `f6d8a46`; RT 12→16, TC 10→12, MAP 08→12, 2f-2j eklendi | — |
 | K-07 | README + readiness matrix | ✅ CLOSED (bu dosya) | bu README; kaynak: ROADMAP L82-91 + roadmap_state + register + D-23/D-24/D-25 | — |
-| K-08 | KALEM-2 re-QA 2b-2e kör consensus | ❄️ DONMUŞ (kota) | pre_flight L5/L72-76 re-QA = REV-01 + model-2 consensus; elimizde 1/5 (2a) | Theos 403 / Antigravity kapalı; zorlanmaz (G1/G10/FS-4 cold-start) |
+| K-08 | KALEM-2 re-QA 2b-2e kör consensus | ✅ CLOSED (web_variant Mistral Large 4: 2b 76/80 D-26, 2c 76/80 D-27, 2d 77/80 D-28, 2e 77/80 D-29; 2a CT-K2A-04) | pre_flight L5/L72-76; kota yerine heterojen web_variant precedent (D-26..D-29) | — |
 
 **FAZ 1 dosya üretimi:** 10/10 tamam (ROADMAP L83 senkronu `f6d8a46`).
-**Kopuk (RELEASE_GATE):** 1 (K-08, kota) — K-07 bu dosyayla kapandı; register `summary.kopuk_open_count` ve roadmap bu turda 1'e senkronlanır (diskten doğrulanır, uydurma yok).
+**Kopuk (RELEASE_GATE):** 0 — K-08 5/5 CLOSED (D-29); teslim/merge kararı RG-17 gereği kullanıcıda.
 
 ## 2. Şeffaf Açık Riskler (L29 "no silent gap")
 

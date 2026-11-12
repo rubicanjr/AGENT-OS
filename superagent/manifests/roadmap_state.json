@@ -11,10 +11,10 @@
                   },
     "phase":  {
                   "FAZ0":  "CLOSED_WITH_OPEN_ITEMS",
-                  "FAZ1":  "IN_PROGRESS",
+                  "FAZ1":  "CLOSED",
                   "FAZ1_track_target":  "FULL_SECURE (min 36/40)",
-                  "phase_transition_allowed":  false,
-                  "phase_transition_block_reason":  "kopuk_open_count \u003e 0"
+                  "phase_transition_allowed":  true,
+                  "phase_transition_block_reason":  "kopuk_open_count = 0; teslim/merge karari RG-17 gereyi kullanicide"
               },
     "kalem":  {
                   "done":  [
@@ -31,9 +31,10 @@
                   "next_proposed":  "K-08: KALEM-2 re-QA 2b-2e kor consensus (kota: Theos 04:44 / Antigravity 11/12; DONMUS, zorlanmaz G1/G10/FS-4)",
                   "queue":  [
                                 "K-08 re-QA: ai_gateway_spec.md [2c DONE: Mistral 76/80 PASS, D-27] [2c DONE: Mistral 76/80 PASS, D-27]",
-                                "K-08 re-QA: provider_token_counter_spec.md (REV-01)",
+                                "K-08 re-QA: provider_token_counter_spec.md (REV-01) [2e DONE: Mistral 77/80 PASS, D-29]",
                                 "K-08 re-QA: semantic_cache_contract.yaml [2d DONE: Mistral 77/80 PASS, D-28]",
-                                "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION]) [2b DONE: Mistral 76/80 PASS, D-26]"
+                                "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION]) [2b DONE: Mistral 76/80 PASS, D-26]",
+                                "REV-05: stale + [CAPABILITY_GAP] literal etiket temizligi (2b GAP-M1 §9/§10 + dup tablo; 2c §4/§9 + §13; 2d/2e etiket 0 hit) — FAZ 2 oncesi OPSIYONEL"
                             ]
               },
     "faz1_files":  {
@@ -283,7 +284,7 @@
                          "round3":  "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki \u002779/80 PASS olmalıdır\u0027 cümlesi kör-izolasyonu bozduğu için brief\u0027e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
                          "round3_retry":  "Kullanıcı \u0027kota yenilendi\u0027 dedi ancak 2026-11-06T06:26Z\u0027de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z\u0027de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
                      },
-    "status_line":  "Kopuk: 1 (K-08) | K-08 4/5 tamam (2a CT-K2A-04 + 2b D-26 + 2c D-27 + 2d D-28, hepsi PASS) | kalan: 2e (web_variant) | FAZ1=IN_PROGRESS",
+    "status_line":  "Kopuk: 0 | K-08 5/5 CLOSED (2a CT-K2A-04 + 2b D-26 + 2c D-27 + 2d D-28 + 2e D-29, hepsi PASS, web_variant Mistral Large 4) | FAZ1=CLOSED (teslim karari RG-17 kullanicide) | REV-05 temizlik kalemi queue\u0027da",
     "kalem2a_reqa_nonblind":  {
                                   "at":  "2026-11-06T06:44:00+00:00",
                                   "model":  "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
