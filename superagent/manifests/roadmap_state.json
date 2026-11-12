@@ -33,7 +33,7 @@
                                 "K-08 re-QA: ai_gateway_spec.md",
                                 "K-08 re-QA: provider_token_counter_spec.md (REV-01)",
                                 "K-08 re-QA: semantic_cache_contract.yaml",
-                                "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION])"
+                                "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION]) [2b DONE: Mistral 76/80 PASS, D-26]"
                             ]
               },
     "faz1_files":  {
@@ -283,7 +283,7 @@
                          "round3":  "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki \u002779/80 PASS olmalıdır\u0027 cümlesi kör-izolasyonu bozduğu için brief\u0027e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
                          "round3_retry":  "Kullanıcı \u0027kota yenilendi\u0027 dedi ancak 2026-11-06T06:26Z\u0027de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z\u0027de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
                      },
-    "status_line":  "Kopuk: 1 (K-08) | K-07 CLOSED (README.md + readiness matrix) | K-02 yapisal CLOSED (A, RG-17) | K-04 CLOSED (f6d8a46) | K-08 DONMUS (kota, 1/5 consensus) | FAZ1=IN_PROGRESS (kopuk\u003e0)",
+    "status_line":  "Kopuk: 1 (K-08) | K-08 2/5 tamam (2a CT-K2A-04 PASS + 2b Mistral 76/80 PASS D-26) | kalan: 2c/2d/2e (web_variant devam) | FAZ1=IN_PROGRESS",
     "kalem2a_reqa_nonblind":  {
                                   "at":  "2026-11-06T06:44:00+00:00",
                                   "model":  "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
