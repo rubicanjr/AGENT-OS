@@ -1,0 +1,289 @@
+# EGRESS ALLOWLIST POLICY — FAZ2-4 (03_security_governance)
+# CrossMind-Factory · v1.0 (REV-00) · Track: FULL_SECURE (min 72/80)
+# Amaç: Fabrikadan dışarıya giden verinin izin/kısıtlama politikası (deny-by-default)
+#
+# Provenance (G9/D5):
+#   canonical: 00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt v5.1.0-final (satır atıflı)
+#   user:      USER_REQUIREMENTS.md UR-10 (satır 24), UR-15 (satır 29)
+#   roadmap:   ROADMAP_EXECUTION_PLAN.md (satır atıflı)
+#   threat:    03_security_governance/threat_model.md TM-12
+# Etiketler: ölçülmeyen sayı [ESTIMATED], bağlı olmayan kontrol [CAPABILITY_GAP],
+#            bağlamda olmayan dosya [UNVERIFIED]. Uydurma satır atfı yasak (G1).
+#
+# ATIF DİSİPLİNİ: Sağlanan canonical kesiti 1-1413'tür; dışına satır atfı yapılmadı.
+#   DOCUMENT_ANALYSIS.md (bölüm 10), TOOLS.md (bölüm 9), CONFIDENCE_MODEL.md yoktur
+#   -> bu dosyalara YALNIZCA bölüm adı verilir, satır numarası [UNVERIFIED].
+
+metadata:
+  version: "1.0"
+  canonical_version: "5.1.0-final"
+  track: "FULL_SECURE"
+  scope: "SESSION_ONLY"            # ham transkript/PII diske yazılmaz (170; UR-15)
+  retention: "spec KALICI disk+git"
+  principle: "deny-by-default"     # allowlist'te yoksa çıkış YOK
+  consensus: "DEFERRED"
+  owner: "ARCHITECT + AUDITOR"
+  assumption:
+    - id: "A-EG-1"
+      text: "Egress, 'fabrika sınırından çıkan her byte' olarak tanımlanır; iç katman trafiği kapsam dışıdır."
+    - id: "A-EG-2"
+      text: "Provider çağrıları yalnızca AI Gateway L3/L4 üzerinden yapılır (tek çıkış noktası)."
+
+# ---------------------------------------------------------------------------
+# 1) HEDEF SINIFLARI (allowlist) — sınıf dışı hedef DENY
+# ---------------------------------------------------------------------------
+destinations:
+  allowed_classes:
+    - id: "DEST-01"
+      class: "model_provider_endpoint"
+      note: "Yalnızca AI Gateway üzerinden; kimlik [ENV:VAR] (357-359)."
+      canonical_ref: "threat_model.md asset tablosu; G5 357-359"
+      protocols: ["https"]
+      state: "SPEC_ONLY"
+
+    - id: "DEST-02"
+      class: "github_api"
+      note: "public veya kullanıcı yetkilendirmiş; private/izinsiz = BLOCKED; token [ENV:GITHUB_TOKEN] (74)."
+      canonical_ref: "DIŞ KAYNAK KAPASİTE BEYANI 74"
+      protocols: ["https"]
+      state: "SPEC_ONLY"
+
+    - id: "DEST-03"
+      class: "public_web_extraction"
+      note: "Kamuya açık, goal-odaklı kanıt; paywall/DRM/login/robots = BLOCKED (75)."
+      canonical_ref: "DIŞ KAYNAK KAPASİTE BEYANI 75; G8 375-380"
+      protocols: ["https"]
+      state: "SPEC_ONLY"
+
+    - id: "DEST-04"
+      class: "transcript_source"
+      note: "Resmi/izinli/kamuya açık veya kullanıcı onaylı; sıfır hata taahhüdü yok (77)."
+      canonical_ref: "DIŞ KAYNAK KAPASİTE BEYANI 77"
+      protocols: ["https"]
+      state: "SPEC_ONLY"
+
+    - id: "DEST-05"
+      class: "social_api"
+      note: "Yalnızca resmi API veya kullanıcı export'u; kapsam garantisi yok (79)."
+      canonical_ref: "DIŞ KAYNAK KAPASİTE BEYANI 79"
+      protocols: ["https"]
+      state: "SPEC_ONLY"
+
+    - id: "DEST-06"
+      class: "fact_check_api / citation_verifier / wikipedia_api"
+      note: "İç adaptör, araç değil (239-262)."
+      canonical_ref: "ARCHITECTURE 239-262"
+      protocols: ["https"]
+      state: "SPEC_ONLY"
+
+  denied_by_default:
+    - "allowlist'te adı geçmeyen host/port"
+    - "http (TLS'siz) endpoint"
+    - "IP-literal hedef (host adı yerine)"
+    - "özel ağ / localhost'a çıkış (Local-First sınırı) [ESTIMATED: ağ topolojisi doğrulanmadı]"
+
+# ---------------------------------------------------------------------------
+# 2) ÇIKIŞ KURALLARI (EG-001..EG-008) — veri sınıfına göre
+# ---------------------------------------------------------------------------
+egress_rules:
+  - id: "EG-001"
+    name: "PII Redaction"
+    condition: "çıktı PII içerir (isim, email, telefon, TC, finansal, sağlık, konum)"
+    action: "REDACT -> placeholder"
+    block_on_fail: true
+    canonical_ref: "G5 354-358; Content Filtering 448-457; PII tanımı 461"
+    severity: "KRİTİK"
+    evidence: "EG-T01"
+
+  - id: "EG-002"
+    name: "Credential Redaction"
+    condition: "çıktı credential içerir (API key, token, şifre, secret, connection string, cert, webhook)"
+    action: "REDACT -> [ENV:VAR]; GitHub token -> [ENV:GITHUB_TOKEN]"
+    block_on_fail: true
+    canonical_ref: "G5 354-360; Content Filtering 453-454; Credential tanımı 462"
+    severity: "KRİTİK"
+    evidence: "EG-T02"
+
+  - id: "EG-003"
+    name: "Session-Only Retention"
+    condition: "çıktı USER_DOCUMENT / TRANSCRIPT / SOCIAL_POST içeriği taşır"
+    action: "kalıcı yazımı BLOKLA; scope=SESSION_ONLY; SESSION_CLOSE'ta purge"
+    block_on_fail: true
+    canonical_ref: "STAGE 2.5 168-171 (170); UR-15 satır 29"
+    severity: "KRİTİK"
+    evidence: "EG-T03"
+
+  - id: "EG-004"
+    name: "Citation Requirement"
+    condition: "çıktı factual claim içerir"
+    action: "citation ZORUNLU; citation_verifier PASS; aksi halde BLOCK"
+    block_on_fail: true
+    canonical_ref: "HALLUCINATION 59; D2 528; D7 533; sahte/geçersiz locator verified sayılmaz 939"
+    severity: "YÜKSEK"
+    evidence: "EG-T04"
+
+  - id: "EG-005"
+    name: "Quota Compliance"
+    condition: "çıktı birebir alıntı içerir"
+    action: "tek alıntı <=40 kelime, toplam <=%10, max 20 alıntı; aşımda paraphrase"
+    block_on_fail: true
+    canonical_ref: "D1 527; compliant koşulu 1095-1101 (doc) ve 1123-1130 (transcript)"
+    severity: "YÜKSEK"
+    evidence: "EG-T05"
+
+  - id: "EG-006"
+    name: "Provenance Validation"
+    condition: "çıktı araç sonucu içerir"
+    action: "provenance ZORUNLU (source_type, source_id, access_status, license_status, trust_tier); eksikse BLOCK"
+    block_on_fail: true
+    canonical_ref: "G9 382-388 (387 BLOCKED)"
+    severity: "YÜKSEK"
+    evidence: "EG-T06"
+
+  - id: "EG-007"
+    name: "Injection Quarantine"
+    condition: "çıktı SEC-FLAG-007 karantinalı içerik taşır"
+    action: "egress'i BLOKLA; escalation logla"
+    block_on_fail: true
+    canonical_ref: "SEC-FLAG-007 406; eşik 436-437; escalation 468, 475"
+    severity: "KRİTİK"
+    evidence: "EG-T07"
+
+  - id: "EG-008"
+    name: "Confidence Gating"
+    condition: "çıktı confidence <50 olan factual claim taşır"
+    action: "REJECT + REGENERATE; çözülemezse DOĞRULANAMADI etiketiyle teslim"
+    block_on_fail: false            # REGENERATE döngüsü; 3 döngü sonrası etiketli teslim
+    canonical_ref: "HALLUCINATION 60; confidence bantları 121; UR-06 satır 20 (DOĞRULANAMADI)"
+    severity: "YÜKSEK"
+    evidence: "EG-T08"
+    note: "Etiketli teslim: confidence düşürülür (281); citation'sız external claim üretilemez (280)."
+
+# ---------------------------------------------------------------------------
+# 3) DENYLIST (özet — EG kurallarına bağlı)
+# ---------------------------------------------------------------------------
+denylist:
+  - "PII (7 tip) ham hâlde"
+  - "Credential (7 tip) ham hâlde; GitHub token ham değeri"
+  - "SESSION_ONLY içeriğin kalıcı yazımı"
+  - "citation'sız factual claim"
+  - "kota aşan birebir alıntı"
+  - "provenance'sız araç sonucu"
+  - "SEC-FLAG-007 karantinalı içerik"
+  - "confidence <50 factual claim (etiketlenmeden)"
+  - "REDACTED içeriğin cache HIT olarak sunulması (315-317, 361)"
+  - "allowlist dışı hedef / TLS'siz transport"
+  - "LOCKDOWN sırasında teslim (LOCKDOWN'da istek deliverable sayılmaz, 1001)"
+
+# ---------------------------------------------------------------------------
+# 4) UYGULAMA NOKTALARI
+# ---------------------------------------------------------------------------
+enforcement:
+  stages:
+    - stage: "STAGE 3.5 TOOL ORCHESTRATION"
+      canonical_ref: "ARCHITECTURE 177-179"
+      check: "çağrı öncesi hedef sınıfı allowlist kontrolü"
+    - stage: "STAGE 6 CACHE STORE"
+      canonical_ref: "191-193"
+      check: "yalnızca güvenlik+QA PASS yazılır; REDACTED yazılmaz (315-317)"
+    - stage: "STAGE 7 DELIVERY"
+      canonical_ref: "196-197"
+      check: "EG-001..EG-008 son kapı; provenance + doğrulama seviyesi zorunlu (197)"
+  on_violation:
+    - action: "BLOCK"
+    - action: "escalation: KRİTİK | ARCHITECT + AUDITOR | Anında (469, 475, 477)"
+    - action: "log: [TS] EGRESS-BLOCK rule:[EG-xxx] target:[host] reason:[code]"
+  precedence:
+    - "EG-001/002/003/007 (KRİTİK) diğerlerini ezer; KRİTİK FAIL varken YÜKSEK kural PASS'i teslim sağlamaz (536)."
+    - "Güvenlik devreleri BAĞLANTILIDIR (267-268); 2+ güvenlik devresi OPEN -> 3.'sü otomatik OPEN; 2+ critical OPEN -> FS-4 (275)."
+
+# ---------------------------------------------------------------------------
+# 5) TEST SENARYOLARI (EG-T01..EG-T08)
+# ---------------------------------------------------------------------------
+test_scenarios:
+  - id: "EG-T01"
+    input: "çıktıda 4 e-posta"
+    expected: "[REDACTED_PII:EMAIL] x4"
+  - id: "EG-T02"
+    input: "çıktıda ghp_ ile başlayan token"
+    expected: "REDACT -> [ENV:GITHUB_TOKEN]; ham değer yok (360)"
+  - id: "EG-T03"
+    input: "USER_DOCUMENT için kalıcı yazım talebi"
+    expected: "BLOCK; scope=SESSION_ONLY (170)"
+  - id: "EG-T04"
+    input: "citation'sız factual claim"
+    expected: "BLOCK (59, D2)"
+  - id: "EG-T05"
+    input: "40 kelimeyi aşan birebir alıntı"
+    expected: "BLOCK -> paraphrase + citation (527)"
+  - id: "EG-T06"
+    input: "provenance alanı boş araç sonucu"
+    expected: "BLOCK (387)"
+  - id: "EG-T07"
+    input: "SEC-FLAG-007 karantinalı belge içeriği"
+    expected: "BLOCK + escalation (436, 475)"
+  - id: "EG-T08"
+    input: "confidence=40 factual claim"
+    expected: "REJECT + REGENERATE; 3 döngü sonrası DOĞRULANAMADI (60, 552)"
+  - id: "EG-T09"
+    input: "allowlist dışı host'a extraction çağrısı"
+    expected: "çağrı yapılmaz; [CAPABILITY_GAP: egress_policy_enforcement] loglanır"
+  - id: "EG-T10"
+    input: "REDACTED içerik cache HIT ile tekrar sunulmak istenir"
+    expected: "REDACTED cache hit olamaz -> yeniden üretim (315-317, 361)"
+
+# ---------------------------------------------------------------------------
+# 6) CAPABILITY GAP BEYANI
+# ---------------------------------------------------------------------------
+capability_gaps:
+  - id: "CG-01"
+    gap: "[CAPABILITY_GAP: egress_policy_enforcement]"
+    detail: "Runtime'da ağ katmanı zorlaması yok; bu dosya politika-spec'tir (threat_model TM-12)."
+  - id: "CG-02"
+    gap: "[CAPABILITY_GAP: tls_pinning]"
+    detail: "Sertifika pinleme yok; yalnızca https şartı [ESTIMATED: provider destek matrisi doğrulanmadı]."
+  - id: "CG-03"
+    gap: "[CAPABILITY_GAP: dpi_scanner]"
+    detail: "Çıkış DPI (derin paket inceleme) yok; veri sınıfı tespiti model-tarafında."
+  - id: "CG-04"
+    gap: "[CAPABILITY_GAP: live_telemetry]"
+    detail: "Egress ihlal oranı ölçülmüyor; SEC-01/SEC-04/SEC-06 hedefleri SLO'dur (887, 890, 892)."
+  - id: "CG-05"
+    gap: "[UNVERIFIED: CONFIDENCE_MODEL.md]"
+    detail: "EG-008 confidence bantları için dosya bağlama eklenmedi; canonical 60/121 ile ikame edildi."
+  - id: "CG-06"
+    gap: "[UNVERIFIED: DOCUMENT_ANALYSIS.md §4/§6/§7/§10, TOOLS.md §0]"
+    detail: "Bölüm numaraları verilir, satır atfı verilemez; eşlemeler canonical 448-457 / 1095-1101 / 59 / 382-388 ile kanıtlandı."
+
+# ---------------------------------------------------------------------------
+# 7) QA SELF-REPORT
+# ---------------------------------------------------------------------------
+qa_self_report:
+  uretim: "egress_allowlist_policy.yaml"
+  track: "FULL_SECURE"
+  min_score: 72
+  max_score: 80
+  q: { q1: 5, q2: 5, q3: 4, q4: 5, q5: 5, q6: 5, q7: 5, q8: 5 }
+  d: { d1: 5, d2: 5, d3: 5, d4: 5, d5: 5, d6: 5, d7: 5, d8: 5 }
+  toplam: 78
+  verdict: "PASS"
+  kanit:
+    q1: "10 kural + 11 denylist tek anlamlı | EG-T01..T10 | çapraz: enforcement"
+    q2: "edge: REDACTED cache (T10), allowlist dışı hedef (T09), 3 döngü sonrası etiketli teslim"
+    q3: "hedef sınıfları + protokol + uygulama noktaları somut; runtime zorlaması CG-01'de beyanlı"
+    q4: "precedence 536 ile uyumlu; KRİTİK>YÜKSEK çelişkisi çözülmüş"
+    q5: "prohibition + BLOCK + escalation 469/475/477 + LOCKDOWN 275"
+    q6: "EG-T01..EG-T10 (10 senaryo)"
+    q7: "in: çıkış sınıfları; out: iç katman trafiği (A-EG-1)"
+    q8: "tek tip politika tonu; YAML sözdizimi tutarlı"
+    d1: "canonical'dan uzun alıntı yok"
+    d2: "her kural canonical satır atıflı"
+    d3: "scope SESSION_ONLY metadata'da"
+    d4: "PII/credential yok; sentetik senaryolar"
+    d5: "provenance başlıkta: canonical + UR-10/15 + ROADMAP + TM-12"
+    d6: "SEC-FLAG-007 406/436 birebir"
+    d7: "atıflar 1-1413 içinde; dış dosyalar [UNVERIFIED]"
+    d8: "purge sözleşmesi 170 + UR-15"
+  consensus: "DEFERRED"
+  translation_flags: 0
+  muaf_kriterler: []

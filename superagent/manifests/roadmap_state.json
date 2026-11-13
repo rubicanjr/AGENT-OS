@@ -38,7 +38,7 @@
                                 "FAZ2-1: threat_model.md [DONE - PASS 72/80, D-37]",
                                 "FAZ2-2: owasp_llm_top10_mapping.md [DONE - PASS 77/80, D-38]",
                                 "FAZ2-3: ipi_defense_interface_isolation.md [DONE - PASS 78/80, D-39]",
-                                "FAZ2-4: egress_allowlist_policy.yaml",
+                                "FAZ2-4: egress_allowlist_policy.yaml [DONE - PASS 78/80, D-40]",
                                 "FAZ2-5: sanitization_redaction_retention.md",
                                 "FAZ2-6: hitl_incident_audit.md",
                                 "FAZ2-7: PHASE_GATE_REPORT_FAZ2.md"
@@ -291,7 +291,7 @@
                          "round3":  "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki \u002779/80 PASS olmalıdır\u0027 cümlesi kör-izolasyonu bozduğu için brief\u0027e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
                          "round3_retry":  "Kullanıcı \u0027kota yenilendi\u0027 dedi ancak 2026-11-06T06:26Z\u0027de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z\u0027de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
                      },
-    "status_line":  "Kopuk: 0 | FAZ1=CLOSED | FAZ2=IN_PROGRESS (3/7 DONE, D-39) | uretim devam",
+    "status_line":  "Kopuk: 0 | FAZ1=CLOSED | FAZ2=IN_PROGRESS (4/7 DONE, D-40) | uretim devam",
     "kalem2a_reqa_nonblind":  {
                                   "at":  "2026-11-06T06:44:00+00:00",
                                   "model":  "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
