@@ -10,7 +10,7 @@
 Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model çağrıları bu katmandan geçer. Katmanın işi üç şeydir — (1) track/confidence politikasını uygulamak, (2) provider farklılıklarını adapter'da soğurmak, (3) güvenlik + gözlemlenebilirlik alanlarını zorunlu kılmak.
 
 **IN-scope:** provider abstraction arayüzü, adapter sözleşmesi, dispatch akışı, devre kesici bağları, token/maliyet muhasebesi, cache entegrasyonu, FS-4 LOCKDOWN mekanizması, hata sınıflandırması, provenance.
-**OUT-of-scope:** somut model portföyü (`model_registry.yaml` → INTAKE bekliyor), semantic routing/embedding (`[SOURCE_GAP]`), consensus oylama implementasyonu (FS-4 mekanizması dışında implementasyon yok), gerçek provider çağrısı (bu runtime'da yapılmadı → "çalıştırılmış gibi" yapılmaz), fiyat/limit iddiaları.
+**OUT-of-scope:** somut model portföyü (`model_registry.yaml` → INTAKE bekliyor (OF-012 açık-risk, FAZ 9 telemetry)), semantic routing/embedding (`[SOURCE_GAP]`), consensus oylama implementasyonu (FS-4 mekanizması dışında implementasyon yok), gerçek provider çağrısı (bu runtime'da yapılmadı → "çalıştırılmış gibi" yapılmaz), fiyat/limit iddiaları.
 
 ## 2. Gateway topolojisi kararı (D-04/3 yanıtı)
 
@@ -142,7 +142,7 @@ Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model
 | ID | Gap | Sebep | Etki | Unblock |
 |---|---|---|---|---|
 | GAP-G1 | Canlı provider çağrısı yapılmadı | runtime'da model API erişimi/credential yok | Latency/maliyet alanları **hedef değer**, ölçüm değil (`[UNVERIFIED]`) | gateway erişimi + HALF_OPEN testi |
-| GAP-G2 | `model_registry.yaml` NOT_PRODUCED | portföy tanımı yok (INTAKE_TEMPLATE bekliyor) | class→model eşlemesi soyut | kullanıcı portföy girdisi |
+| GAP-G2 | `model_registry.yaml` YAPISAL CLOSED (K-02, 951b95c); population NOT_POPULATED (OF-012, INTAKE_TEMPLATE bekliyor)) | class→model eşlemesi soyut | kullanıcı portföy girdisi |
 | GAP-G3 | Semantic routing / embedding | canonical'da 0 dayanak (`grep embedding` = 0) + superagent.txt artık CANONICAL_SOURCES'ta (K-01 kapalı) | ilgili spec üretilmedi | USER_REQUIREMENTS (UR-02/UR-05) + embedder tanımı |
 | GAP-G4 | Consensus oylama implementasyonu | FS-4 etkisi, consensus `DEFERRED` | FULL_SECURE teslimat kapalı | çok-modelli gateway + KALEM-2j toplu teyiti |
 | GAP-G5 | External gateway (L5) seçimi | kullanıcı kararı bekleniyor | L4/L5 sınırı opsiyonel kalır | topoloji onayı |
@@ -156,6 +156,7 @@ Bu dosya **internal-spec** sınıfındadır; dış dünyaya dair factual claim i
 | REV | Tarih | Değişiklik | Durum |
 |---|---|---|---|
 | REV-05 | 2026-11-06 | KALEM-2c: `invoke_subagent(Model=pro)` → `[CAPABILITY_GAP]` (Kilo Code'da subagent yok) + manuel web kör teyidi fallback; D-09 portföyü (Opus 5.5, Gemini 4 Argon, GPT-OSS 120B, Gemini 3.8 Flash High, fiyat/latency `USER_PROVIDED [UNVERIFIED]`) eklendi; `superagent.txt` K-01 temizliği (`[UNREADABLE]` kaldırıldı); 4 yeni GW test senaryosu eklendi (GW serisi, sayısı 4); Track FULL_SECURE 36/40 + Consensus `DEFERRED` | ACTIVE |
+| REV-06 | 2026-11-13 | Status sync: L13/L86/L145 "NOT_PRODUCED / INTAKE bekliyor" ifadeleri K-02 sonrası stale → "YAPISAL CLOSED / population NOT_POPULATED (OF-012)" olarak güncellendi. REV-05 etiketi dosyada dolu olduğu için temizlik kalemi REV-06 adını aldı (D-30). | ACTIVE |
 
 ## 11. D-09 Model portföyü (kullanıcı beyanı — USER_PROVIDED [UNVERIFIED])
 

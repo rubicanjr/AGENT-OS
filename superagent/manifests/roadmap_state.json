@@ -33,11 +33,7 @@
                                 "K-08 re-QA: ai_gateway_spec.md [2c DONE: Mistral 76/80 PASS, D-27] [2c DONE: Mistral 76/80 PASS, D-27]",
                                 "K-08 re-QA: provider_token_counter_spec.md (REV-01) [2e DONE: Mistral 77/80 PASS, D-29]",
                                 "K-08 re-QA: semantic_cache_contract.yaml [2d DONE: Mistral 77/80 PASS, D-28]",
-                                "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION]) [2b DONE: Mistral 76/80 PASS, D-26]",
-                                "REV-06a: 2b L185 GAP-M1 status sync + L201 sonrasina REV-05 aciklama satiri + L104 §4.5 superseded isareti (tek kaynak L203+)",
-                                "REV-06b: 2c L13/L86/L145 status sync + L158 sonrasina REV-06 satiri (REV-05 etiketi dosyada dolu)",
-                                "REV-06c: 2d GAP-C1..C3 tam blok okumasi + capability-tipi olanlara # [CAPABILITY_GAP] yorumu",
-                                "REV-06d: 2e GAP-T1..T5 etiket karari kaydi (olcum gap\u0027i, canonical L694-702 kapsami disi -\u003e etiket YOK, gerekce D-30)"
+                                "K-08 re-QA: master_prompt_compiler_spec.md (+ Qwen→Antigravity [TRANSLATION_ADAPTATION]) [2b DONE: Mistral 76/80 PASS, D-26]"
                             ]
               },
     "faz1_files":  {
@@ -287,7 +283,7 @@
                          "round3":  "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki \u002779/80 PASS olmalıdır\u0027 cümlesi kör-izolasyonu bozduğu için brief\u0027e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
                          "round3_retry":  "Kullanıcı \u0027kota yenilendi\u0027 dedi ancak 2026-11-06T06:26Z\u0027de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z\u0027de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
                      },
-    "status_line":  "Kopuk: 0 | K-08 5/5 CLOSED | FAZ1=CLOSED (teslim karari RG-17 kullanicide) | REV-06a..d punch-list queue\u0027da (D-30)",
+    "status_line":  "Kopuk: 0 | K-08 5/5 CLOSED | FAZ1=CLOSED (teslim karari RG-17 kullanicide) | REV-06a..d tamamlandi (D-31)",
     "kalem2a_reqa_nonblind":  {
                                   "at":  "2026-11-06T06:44:00+00:00",
                                   "model":  "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
