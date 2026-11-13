@@ -83,7 +83,7 @@ Model-agnostik üretim orkestratörünün **tek çıkış noktası**: tüm model
 12 write_metrics + cache_put + log      → observability alanları (router_policy §7)
 ```
 
-**Adım 4 ve 8 bu runtime'da aktif blokaj noktalarıdır:** consensus `DEFERRED` (FS-4 etkisiyle FULL_SECURE factüel teslimat kapalı) ve `model_registry` NOT_PRODUCED. Dolayısıyla bu spec **tasarım teslimidir**; canlı dispatch iddiası yoktur.
+**Adım 4 ve 8 durum notu (REV-06/D-33):** `model_registry` YAPISAL CLOSED (K-02, 951b95c) ancak population NOT_POPULATED (OF-012, INTAKE/FAZ 9 telemetry) -> canlı dispatch hâlâ bloke; FAZ 1 kör consensus web_variant ile tamamlandı (D-26..D-29), FS-4 canlı telemetry confidence cold-start (OF-006). Dolayısıyla bu spec **tasarım teslimidir**; canlı dispatch iddiası yoktur.
 
 ## 5. Hata sınıflandırması ve retry (798–815)
 
