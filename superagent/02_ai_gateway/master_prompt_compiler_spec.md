@@ -102,6 +102,7 @@ Bu bölümde canonical `MASTER_FABRIKA.MD.txt`'deki 4 adaptasyon haritası karak
 
 
 ### 4.5 Qwen/Antigravity Panel → Kilo Code (VS Code Extension) Adaptasyonu
+> **⚠️ SUPERSEDED by [TRANSLATION_ADAPTATION] at L203+ (REV-04).** Bu bölüm artık tek kaynak DEĞİLDİR; L203+ tablosuna bakın.
 `[TRANSLATION_ADAPTATION]` — bu ortam için uyarlanmıştır:
 
 | Kaynak (Antigravity/Qwen Panel) | Hedef (Kilo Code VS Code Extension) | Flag Tipi |
@@ -199,6 +200,7 @@ Canonical'da hazır 5 skill: `skill_code_review` (3949+), `skill_fact_check` (41
 | REV-02 | bekliyor | `model_registry.yaml` + gateway erişimi | PENDING_INPUT |
 | REV-03 | bekliyor | DALGA-2 skill gövdeleri → B4 genişletme | PENDING_PHASE1_PASS |
 | REV-04 | 2026-11-06 | KALEM-2b: 4 adaptasyon haritası birebir taşındı (L600-637) + [TRANSLATION_ADAPTATION] Qwen→Kilo Code eklendi + MPC-11/MPC-12 testleri + GAP-M1 kaldırıldı (superagent.txt K-01 kapalı) | ACTIVE |
+| REV-05 | 2026-11-13 | REV-04 'GAP-M1 kaldırıldı' ifadesi **tarihsel olarak yanlış yazılmış** — GAP-M1 hâlâ tabloda (L185), status sync ile 'YAPISAL CLOSED / population NOT_POPULATED' olarak güncellendi. REV-04 kaydı dosya tarihinde korunur (tarih yeniden yazılmaz). | ACTIVE |
 
 ## [TRANSLATION_ADAPTATION]: Qwen/Antigravity → Kilo Code (VS Code Extension)
 
