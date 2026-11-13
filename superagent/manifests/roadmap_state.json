@@ -15,7 +15,7 @@
                   "FAZ1_track_target":  "FULL_SECURE (min 36/40)",
                   "phase_transition_allowed":  true,
                   "phase_transition_block_reason":  "kopuk_open_count = 0; teslim/merge karari RG-17 gereyi kullanicide",
-                  "FAZ2":  "PLANNED (kapsam diskten okundu D-34; uretim bekliyor)"
+                  "FAZ2":  "IN_PROGRESS (D-35 onay; FAZ2-1 uretimde)"
               },
     "kalem":  {
                   "done":  [
