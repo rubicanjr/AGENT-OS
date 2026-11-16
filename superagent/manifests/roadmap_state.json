@@ -44,7 +44,8 @@
                                 "FAZ2-7: PHASE_GATE_REPORT_FAZ2.md [DONE - PASS 78/80, D-43]",
                                 "FAZ3-1: doc_parser_selection_matrix.md [DONE - PASS 37/40, D-44]",
                                 "FAZ3-2: chunking_structure_aware.md [DONE - PASS 38/40, D-45]",
-                                "FAZ3-3: citation_verifier_contract.yaml [DONE - PASS 38/40, D-46]"
+                                "FAZ3-3: citation_verifier_contract.yaml [DONE - PASS 38/40, D-46]",
+                                "FAZ3-4: source_tier_model.md [DONE - PASS 35/40, D-48]"
                             ]
               },
     "faz1_files":  {
