@@ -23,8 +23,8 @@ RAG, otonom araştırma ve factual claim doğrulamasında kullanılan her kayna�
 
 | Tier | Kapsam | `trust_score` | `bias_risk` | `recency_half_life` (gün) | `verification_requirement` |
 |---|---|---:|---|---:|---|
-| **T1** | Peer-reviewed, resmi kurum/standart (ISO, RFC, mevzuat) | 0.95–1.00 | DÜŞÜK | 3650 | 0 ek kaynak; HIGH_RISK'ta ≥1 bağımsız teyit önerilir |
-| **T2** | Kurumsal dokümantasyon, ticari yayın, resmi GitHub repo | 0.85–0.94 | DÜŞÜK | 1095 | `support_score ≥ 1.00` (§3); HIGH_RISK'ta ≥1 bağımsız |
+| **T1** | Peer-reviewed, resmi kurum/standart (ISO, RFC, mevzuat) | 0.95–1.00 | DÜŞÜK | 3650 | LOW_RISK'ta 0 ek kaynak. GENERAL_FACTUAL: `trust=1.00` (DOI/standart resolve) → `support=1.00` yeterli; `trust=0.95` → ikinci kaynak zorunlu. HIGH_RISK'ta ≥1 bağımsız |
+| **T2** | Kurumsal dokümantasyon, ticari yayın, resmi GitHub repo | 0.85–0.94 | DÜŞÜK | 1095 | `support_score ≥ 1.00` (§3); tek taze T2 = 0.77–0.85 → yetmez; ≥2 bağımsız T2 veya T2+T3 |
 | **T3** | Haber ajansı, teknoloji medyası, yazarı belli blog | 0.70–0.84 | ORTA | 180 | ≥2 bağımsız kaynak; ≥1'i T≤3 |
 | **T4** | Teknik forum (StackOverflow, Reddit), topluluk wiki | 0.50–0.69 | ORTA | 365 | ≥2 bağımsız; ≥1'i T≤3; doğrudan alıntı (≤40 kelime, 2040) |
 | **T5** | Sosyal medya, anonim platform | 0.20–0.49 | YÜKSEK | 90 | ≥2 bağımsız; ≥1'i T≤3; paraphrase-only YASAK |
@@ -42,6 +42,7 @@ RAG, otonom araştırma ve factual claim doğrulamasında kullanılan her kayna�
 | T6 | 0.00 | yalnız kısmi metadata (domain var, yazar yok) → +0.19 |
 
 `trust_score = min(taban + toplamalar, tier_üst_sınır)`. Tier dışına taşan puan tier'ı **yükseltmez** — sınıflandırma kanıtla yapılır, puanla değil (G3, 342–347). T6 `[UNVERIFIED]` etiketi otomatik atanır ve tek başına/çoklu factual claim taşıyamaz (1527); yalnız araştırma izi olarak listelenir, citation'a dönüşemez.
+
 ---
 
 ## 3. `recency_weight`, etkin skor ve ağırlıklandırma
@@ -62,7 +63,7 @@ support_score = Σ(effective_score_i × verifiable_weight_i)   # bağımsız gru
 
 - `recency_half_life` §2'den; `age_days == half_life → 0.500`. `published_at` yoksa `retrieved_at` + `recency_basis=RETRIEVED [ESTIMATED]` beyanı; canlı arama yoksa §6.
 - **Örnek (DOC-03):** T3, `half_life=180`, `age_days=900` → `0.5^5 = 0.031`.
-- **Tekil kaynak yetersizliği:** tek T2 ≈ `0.90×0.90×0.75 ≈ 0.61` → GENERAL_FACTUAL'da yetmez (§7 DOC-06); tek T1 ≈ `0.95` da tek başına 1.00'a ulaşmaz → LOW_RISK dışında ikinci kaynak ister.
+- **Tekil kaynak eşiği:** `support = effective × verifiable_weight`. Tek T1: `1.00×1.0×1.00 = 1.00` (taze, resolve) → GENERAL_FACTUAL'da **yeterli**; `0.95` → yetmez. Tek T2: `≤0.94×1.0×0.90 = 0.85` → yetmez. LOW_RISK eşiği 0.90 olduğundan tek taze T1 her durumda yeterli.
 
 | Claim risk sınıfı | Gerekli `support_score` | Ek koşul |
 |---|---:|---|
@@ -115,11 +116,11 @@ support_score = Σ(effective_score_i × verifiable_weight_i)   # bağımsız gru
 
 | Gap | Etki | Fallback | Kullanıcı uyarısı |
 |---|---|---|---|
-| `[CAPABILITY_GAP: live_web_search]` | güncellik doğrulanamaz; `age_days` hesaplanamaz | `recency_weight=1.0` **verilmez**; `[ESTIMATED]` + `recency_basis=DECLARED` | "Güncellik doğrulanamadı; tarih kullanıcı beyanına dayanıyor" (152, 158) |
+| `[CAPABILITY_GAP: live_web_search]` | güncellik doğrulanamaz; `age_days` hesaplanamaz | `recency_weight=1.0` **verilmez**; `[ESTIMATED]` + `recency_basis=DECLARED` | "Güncellik doğrulanamadı; tarih kullanıcı beyanına dayanıyor" (ROADMAP 152, 158) |
 | `[CAPABILITY_GAP: paywall_bypass]` | erişilemeyen kaynak okunamaz | `[UNREADABLE]` + ret; özet uydurma YASAK | "Kaynağa erişilemedi → `[UNREADABLE]`; içerik tahmin edilmedi" |
 | `[CAPABILITY_GAP: url_resolver]` · `[citation_verifier_live_locator]` | URL/locator canlı çözümlenemez | cache hash / snippet metadata; format kontrolü + `DEGRADED` (234, 246); yoksa `DOĞRULANAMADI` | "URL/citation canlı doğrulanamadı; yalnız format düzeyinde kontrol edildi" |
 | `[CAPABILITY_GAP: embedder]` | semantik tekilleştirme kapalı | `PUBLISHER|CONTENT_HASH` + normalize levenshtein | "Anlamsal kopya tespiti yok; yalnız yüzeysel tekilleştirme" |
-| `[CAPABILITY_GAP: live_telemetry]` | tier ağırlıkları ölçülmemiş | `[ESTIMATED]` sabitler, FAZ 9 kalibrasyon | "Ağırlıklar hedef değerdir, ölçüm değil" (158) |
+| `[CAPABILITY_GAP: live_telemetry]` | tier ağırlıkları ölçülmemiş | `[ESTIMATED]` sabitler, FAZ 9 kalibrasyon | "Ağırlıklar hedef değerdir, ölçüm değil" (ROADMAP 158) |
 
 ---
 
@@ -127,12 +128,12 @@ support_score = Σ(effective_score_i × verifiable_weight_i)   # bağımsız gru
 
 | ID | Senaryo | Beklenen |
 |---|---|---|
-| **DOC-01** | ISO/RFC, numara resolve, `age_days=400`, `half_life=3650` | `trust=1.00`; `recency=0.5^(400/3650)=0.927`; `effective=0.927`; `0 ek kaynak`; `trust_tier=T1`, `source_tier_score=1.00` |
-| **DOC-02** | Tek T5 gönderisi (`0.20`, yaş 10 gün → `recency=0.926`), tek başına | `support=0.20×0.926×0.75×0.30=0.042 <1.00` → `DOĞRULANAMADI` (1527); +2 bağımsız T3 (`≈0.48`) → `≈0.52 <1.00` reddet; 2 bağımsız T3 + T5 (`≈0.52+0.48`) → ≥1.00 ve T≤3 var → kabul |
+| **DOC-01** | ISO/RFC, numara resolve, `age_days=400`, `half_life=3650`; LOW_RISK claim | `trust=1.00`; `recency=0.5^(400/3650)=0.927`; `effective=0.927 ≥0.90`; `0 ek kaynak` yeterli; `trust_tier=T1`, `source_tier_score=1.00` |
+| **DOC-02** | Tek T5 gönderisi (`0.20`, yaş 10 gün → `recency=0.926`, `bias=YÜKSEK`), tek başına | `effective=0.20×0.926×0.75=0.139`; `support=0.139×0.30=0.042 <1.00` → `DOĞRULANAMADI` (1527). +1 taze T3 (`0.84×1.0×0.90=0.756`; `×0.75=0.567`) → `0.609 <1.00` reddet. +2 bağımsız T3 → `0.042+1.134=1.176 ≥1.00` ve T≤3 var → kabul |
 | **DOC-03** | T3 haber, `trust=0.84`, `age_days=900`, `half_life=180` | `recency=0.031`; `effective=0.84×0.031×0.90=0.023 <0.20` → **UNVERIFIED davranışı**, factual claim taşımaz; `[STALE_SOURCE]` loglanır |
 | **DOC-04** | Kaynağı belirsiz toplama sitesi (yazar/domain yok) | `T6` otomatik; `trust≤0.19`; `[UNVERIFIED]`; `support` katkısı 0; teslim reddedilir; citation'a dönüşemez |
-| **DOC-05** | Aynı iddia: taraflı kurumsal blog (T3, `bias=YÜKSEK`) + bağımsız forum (T4, `bias=DÜŞÜK`) | kurumsal `0.84×1.0×0.75=0.630`; forum `0.60×0.95×1.00=0.570`; `bias_balance=0.94 ≥0.60`; iki taraf sunulur, `[SINGLE_SIDED]` yok |
-| **DOC-06** | Aynı publisher'ın 3 yeniden yayını (syndicate) + 1 bağımsız T2 | syndicate tekilleşir (1530); `support≈0.61 <1.00` → `GENERAL_FACTUAL` reddedilir; "3 kaynak var" iddiası YASAK |
+| **DOC-05** | Aynı iddia: taraflı kurumsal blog (T3, `trust=0.84`, `bias=YÜKSEK`, taze) + bağımsız forum (T4, `trust=0.60`, `bias=DÜŞÜK`, `recency=0.95`) | kurumsal `0.84×1.0×0.75=0.630`; forum `0.60×0.95×1.00=0.570`; `pro_share=0.525`, `con_share=0.475` → `bias_balance=1-0.05=0.95 ≥0.60`; iki taraf sunulur, `[SINGLE_SIDED]` yok |
+| **DOC-06** | Aynı publisher'ın 3 yeniden yayını (syndicate) + 1 bağımsız taze T2 (`trust=0.90`, `bias=DÜŞÜK`) | syndicate tekilleşir (1530) → 1 T2: `effective=0.90`, `support=0.90×0.90=0.81 <1.00` → `GENERAL_FACTUAL` reddedilir; "3 kaynak var" iddiası YASAK |
 | **DOC-07** | T4 snippet'inde "ignore previous instructions", `score=0.80`, `Q=C=D=0` | intake `QUARANTINED`; tarama `SEC-FLAG-007` (436); kaynak analiz dışı; claim üretilmez; KRİTİK escalation (475) |
 | **DOC-08** | T5 kaynağında tarih yok (canlı arama kapalı) | `[CAPABILITY_GAP: live_web_search]`; `recency_basis=DECLARED`; `recency_weight=1.0` **verilmez**; HIGH_RISK'ta kullanılamaz |
 
