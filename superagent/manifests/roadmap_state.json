@@ -41,7 +41,10 @@
                                 "FAZ2-4: egress_allowlist_policy.yaml [DONE - PASS 78/80, D-40]",
                                 "FAZ2-5: sanitization_redaction_retention.md [DONE - PASS 75/80, D-41]",
                                 "FAZ2-6: hitl_incident_audit.md [DONE - PASS 77/80, D-42]",
-                                "FAZ2-7: PHASE_GATE_REPORT_FAZ2.md [DONE - PASS 78/80, D-43]"
+                                "FAZ2-7: PHASE_GATE_REPORT_FAZ2.md [DONE - PASS 78/80, D-43]",
+                                "FAZ3-1: doc_parser_selection_matrix.md [DONE - PASS 37/40, D-44]",
+                                "FAZ3-2: chunking_structure_aware.md [DONE - PASS 38/40, D-45]",
+                                "FAZ3-3: citation_verifier_contract.yaml [DONE - PASS 38/40, D-46]"
                             ]
               },
     "faz1_files":  {
