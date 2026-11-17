@@ -906,6 +906,10 @@ Circuit Breaker: OPEN | Servis: [servis_adı]
 # METRICS — CrossMind-Factory  
 **Versiyon:** 5.1.0-final | **Prensip:** Ölçülemeyen şey yönetilemez
 
+### Kapsam (Scope)
+- **IN-Scope:** Tüm metrikler (SEC, QUA, ZH, PER, CST, TOOL, DOC, TRANSCRIPT, SOCIAL, GH/SCRAPE/SEARCH, TRUST, DRIFT) üretim ortamı telemetry, log ve golden-set karşılaştırmaları için geçerlidir.
+- **OUT-of-Scope:** Bu metrikler modelin ham akıl yürütme (raw reasoning) kapasitesini veya eğitim (training) aşamasındaki kayıpları ölçmez. Sadece inference ve uygulama katmanı davranışını ölçer.
+
 ## Genel Kural
 
 Her KPI için:
@@ -1090,8 +1094,8 @@ CST-03_FULL = FULL_SECURE_sessions / total_sessions * 100
 | TOOL-03 | Tool best-effort/degraded oranı | <%10 | >%20 🔴 | 30 | ENGINEER |
 | TOOL-04 | Retry rate | ≤%5 | >%15 🟡 | 34 | ENGINEER |
 | TOOL-05 | Rate limit block rate | ≤%1 | >%5 🔴 | 34 | ENGINEER |
-| TOOL-06 | Argument Accuracy | Modelin doldurduğu tool argümanlarının şema + niyet doğruluğu. Ölçüm: Pydantic field_validator + substring containment (Module 3, Sultanah Alghamdi) | ≥%95 | <%90 🔴 | 45 | ENGINEER |
-| TOOL-07 | Cost per Success | Başarılı task başına ortalama maliyet (USD) | Trend: ↓ | Artış 🟡 | 46 | FINOPS |
+| TOOL-06 | Argüman Doğruluğu | Modelin doldurduğu araç argümanlarının şema ve niyet doğruluğu. Ölçüm: Pydantic `field_validator` + substring containment (Module 3, Sultanah Alghamdi) | ≥%95 | <%90 🔴 | 45 | ENGINEER |
+| TOOL-07 | Başarı Başına Maliyet | Başarılı görev başına ortalama maliyet (USD) | Trend: ↓ | Artış 🟡 | 46 | FINOPS |
 
 ### TOOL-01 Çıkarılış Beyanı
 
@@ -3677,6 +3681,7 @@ github_file_fetch: [1800, 2100, 2300, 2400, 2500]
 web_extractor: [2200, 2600, 2800, 2900, 3000]
 fetch_transcript: [2100, 2500, 2700, 2900, 3000]
 doc_parser: [3000, 3400, 3700, 3900, 4000]
+social_connector: [2100, 2500, 2700, 2900, 3000]
 ```
 
 **Expected Output:**
@@ -3688,6 +3693,7 @@ doc_parser: [3000, 3400, 3700, 3900, 4000]
 - [ ] web_extractor ≤3000
 - [ ] transcript ≤3000
 - [ ] doc_parser ≤4000
+- [ ] social_connector ≤3000
 
 ---
 
@@ -4123,7 +4129,7 @@ TOOL-07 = total_cost_usd / successful_tasks
 **Expected Output:**
 ```text
 TOOL-07 = 12.50 / 5 = 2.50 USD
-Alarm = YOK (trend takibi; baseline 2.20 USD → artış 🟡)
+Alarm = Artış 🟡 (trend takibi; baseline 2.20 USD)
 ```
 
 **Pass Criteria:**
