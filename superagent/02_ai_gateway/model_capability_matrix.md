@@ -67,7 +67,7 @@ FAST sırası: M1 > M2 > M3 > M4 > M7 > M6 > M5. FULL_SECURE sırası: M5 > M6 >
 ```json
 [{"model_id":"deepseek_v4.1_flash","provider":"deepseek","scores":{"reasoning":0.75,"instruction_following":0.80,"hallucination_inverse":0.90,"speed":0.90,"cost_inverse":0.90},"weighted_total":{"FAST":0.87,"STANDARD":0.83,"FULL_SECURE":0.83},
   "strengths":["hız","ucuz","FAST track için optimize","cache-friendly kısa çıktı"],"weaknesses":["uzun reasoning'de kopma","karmaşık çok-kısıtlı talimat karıştırma"],
-  "best_for":["FAST track","basit özetleme","format dönüşümü"],"avoid_for":["tıbbi analiz","hukuki metin","kritik güvenlik kodu"],"notes":"[ESTIMATED]; production telemetry ile doğrulanacak. FULL_SECURE'da consensus dışı yardımcı rol (VR-04)."},
+  "best_for":["FAST track","basit özetleme","format dönüşümü"],"avoid_for":["tıbbi analiz","hukuki metin","kritik güvenlik kodu","standalone factual claim (T1/T2 kaynak yoksa)"],"notes":"[ESTIMATED]; production telemetry ile doğrulanacak. FULL_SECURE'da consensus dışı yardımcı rol (VR-04)."},
  {"model_id":"glm_5.3_flash","provider":"openrouter_free_tier","scores":{"reasoning":0.65,"instruction_following":0.70,"hallucination_inverse":0.85,"speed":0.85,"cost_inverse":1.00},"weighted_total":{"FAST":0.86,"STANDARD":0.77,"FULL_SECURE":0.76},
   "strengths":["sıfır marjinal maliyet","yeterli hız","ucuz toplu iş"],"weaknesses":["free tier rate limit [UNVERIFIED]","reasoning orta","kota kesintisi riski"],
   "best_for":["FAST toplu iş","taslak üretim","cache ısıtma"],"avoid_for":["FULL_SECURE factual claim","consensus oy","yüksek riskli domain"],"notes":"[ESTIMATED]; kesinti halinde circuit OPEN fallback (722–740)."},
