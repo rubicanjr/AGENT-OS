@@ -89,7 +89,7 @@ Her çıktı test edilebilir, ölçülebilir ve doğrulanabilir olmalıdır.
 
 ## Genel Bakış
 
-CrossMind-Factory, 5 katmanlı bir üretim tesisidir. Her istek bu katmanlardan geçer. Hiçbir katman atlanamaz.
+CrossMind-Factory, 6 katmanlı bir üretim tesisidir. Her istek bu katmanlardan geçer. Hiçbir katman atlanamaz.
 
 ## 5 Katman
 
@@ -140,6 +140,22 @@ Her çıktının geçmesi gereken 8 kriterlik kontrol.
 - QA Gate ATLANAMAZ, devre dışı bırakılamaz
 
 [MERGE NOTU: Eski `v5.0.0` metnindeki tek seviyeli “Minimum geçme skoru: 32/40” ifadesi, track-specific minimum skorlarla değiştirilmiştir. Bu değişiklik P0-1 QA çelişkisini kapatır.]
+
+### Katman 6: RAG DIAGNOSTIC (Module 4 — Abdulrahman Alkhmees)
+
+RAG pipeline hata teşhisi (4-adım sıralı):
+
+1. Bilgi derlemde (corpus) var mı? → Ingestion kontrolü
+2. Getirildi mi? → Retrieval kontrolü
+3. Prompt'a ulaştı mı? → Context injection kontrolü
+4. Model onu kullandı mı? → Generation kontrolü
+
+Her hata için kök neden analizi:
+
+- Ingestion hatası → Belge kalitesi, extraction yöntemi (text-only vs vision)
+- Retrieval hatası → Embedding model, chunking stratejisi, reranking
+- Context injection hatası → Prompt structure, context budget (L0-L3)
+- Generation hatası → Model seçimi, temperature ayarı, grounded generation talimatı
 
 ## Veri Akış Diyagramı v5.1.0-final
 
@@ -791,6 +807,7 @@ Bu part şunları içerir:
 | transcript_api | TASK_DEPENDENT_CRITICAL | Cache/kullanıcı transkripti/metadata |
 | github_api | NON_CRITICAL | Cache/public mirror/kullanıcı dosyası |
 | social_api | TASK_DEPENDENT_CRITICAL | Kullanıcı export’u/public snippet/metadata |
+| query_transformer | NON_CRITICAL | Ham sorgu ile devam |
 
 ## Critical / Non-Critical Circuit Tanımı
 
@@ -1560,7 +1577,6 @@ RELEASE_GATE: [PASS/FAIL/MERGE_USER_SIDE]
 9. **MCP (Model Context Protocol) Tercihi**: Harici sistemlere bağlanırken özel wrapper yerine Linux Foundation altında standartlaşan MCP sunucuları tercih edilmelidir. Her MCP sunucusu `untrusted_data=true` varsayımıyla taranmalı ve G5/G8 kurallarına tabi tutulmalıdır.
 10. **Tool Argument Parsing**: Model'den dönen tool call argümanları JSON string'dir. Execution öncesinde `json.loads` ile parse edilmeli ve Pydantic/JSON Schema validasyonundan geçirilmelidir. Başarısızsa helpful error ile geri bildirim.
 11. **`requires_human_approval` Alanı**: `ToolResult` şemasına boolean alan eklendi. Ödeme, dosya silme, e-posta gönderme gibi irreversible işlemlerde `true` olmalı.
-12. **`doc_parser` Vision Fallback**: Belge tablo/grafik/infografik içeriyorsa vision model (Nemotron Nano 12B), düz metinse text-only (Qwen 32B). Belge tipi tespiti: PDF metadata + ilk sayfa görsel analizi.
 
 ### Ortak `ToolResult`
 
@@ -1795,6 +1811,13 @@ Yalnızca kamuya erişilebilir, goal-odaklı, sınırlı extraction; mass scrapi
 - Şifreli/DRM belge BLOCKED.
 - Tam metin oturum dışı kalıcı KB’ye yazılmaz.
 - Telif kotası `DOCUMENT_ANALYSIS.md` ile uygulanır.
+
+### Vision Model Fallback (Module 4 — Abdulrahman Alkhmees)
+- Belge tablo/grafik/infografik içeriyorsa → vision model kullan (Nemotron Nano 12B)
+- Belge düz metin ise → text-only model kullan (Qwen 32B)
+- Belge tipi tespiti: PDF metadata + ilk sayfa görsel analizi
+- Maliyet optimizasyonu: Vision model YALNIZCA gerekli durumlarda
+- [CAPABILITY_GAP: vision_runtime] → fallback: text-only (tablo/grafik verisi eksik kalabilir)
 
 ### Failure Modes
 
@@ -2068,6 +2091,32 @@ def social_connector(platform: str, query: str, time_range: str="any", max_posts
 ### Yasal/ToS
 
 Platform ToS, rate limit, privacy; sınırlı örneklem beyanı zorunlu.
+
+---
+
+## 7. `query_transformer`
+
+**Tool ID:** `TOOL-QUERY-006`  
+**Circuit:** `query_transformer`  
+**Criticality:** `NON_CRITICAL` varsayılan; FULL_SECURE görevlerde `TASK_DEPENDENT_CRITICAL`  
+**Amaç:** Kullanıcı sorgusunu RAG pipeline'ı için optimize et (yerel lehçe → standart dil, belirsiz → net, karmaşık → alt sorular)
+
+### Input Schema
+
+```json
+{
+  "required":[{"name":"query","type":"string"}],
+  "optional":[{"name":"source_language","type":"string","default":"auto"},{"name":"target_language","type":"string","default":"tr"},{"name":"split_complex","type":"boolean","default":true},{"name":"resolve_references","type":"boolean","default":true}]
+}
+```
+
+### Guardrails
+
+- FAST track: Query transformation YOK
+- STANDARD track: Query transformation OPSİYONEL
+- FULL_SECURE track: Query transformation ZORUNLU
+- Yeni sorgu orijinal anlamı korumalı (semantic equivalence ≥0.90)
+- [CAPABILITY_GAP: query_transformer_runtime] → fallback: ham sorgu ile devam
 
 ---
 
