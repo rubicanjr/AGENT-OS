@@ -236,6 +236,30 @@ KULLANICI İSTEĞİ
 | `github_file_fetch` | STAGE 3.5 | `github_api` | `GITHUB_FILE` | NON_CRITICAL varsayılan |
 | `social_connector` | STAGE 3.5 | `social_api` | `SOCIAL_POST` | TASK_DEPENDENT_CRITICAL sosyal factual claim varsa |
 
+## SWARM ORCHESTRATION (Multi-Agent — DAG)
+
+Çok adımlı görevlerde üst-agent, alt-görevleri (sub-task) DAG olarak planlar; her düğüm tek sorumluluk taşır ve `STAGE 3.5` araç bağlarıyla yürütülür.
+
+- DAG düğümü yalnızca tanımlı araç/adaptör ve canonical guardrail seti ile çalışır; yeni yetenek uydurulmaz (G1/G10).
+- Bir alt-görev çıktısı `ToolResult` sözleşmesine uyar; untrusted data işareti ve provenance zorunludur (G9).
+- Paralel düğümler birbirinden bağımsız çalışır; bağımlılığı olan düğüm önceki düğümün checkpoint'i olmadan başlamaz.
+- İnsan onayı gereken düğümlerde `requires_human_approval=true` ve G11 akışı uygulanır.
+
+### Checkpointing (Kalıcı Hafıza)
+
+- Uzun süreli DAG (Directed Acyclic Graph) görevlerinde, her başarılı alt-görev `SESSION_STORAGE` veya yerel veritabanına `checkpoint_{task_id}_{step}` olarak kaydedilir.
+- Agent çökerse, bağlantı koparsa veya session sonlanırsa, orkestrasyon `step=1`'den değil, son başarılı checkpoint'ten (Resume) devam eder.
+- Checkpoint kaydı; `task_id`, `step`, `sub_task_id`, `status`, `tool_trace_id`, `written_at` (ISO-8601) alanlarını taşır.
+- Checkpoint içeriğine credential/PII/secret yazılmaz (G5); `SESSION_ONLY` kapsamlı belge içeriği checkpoint'e kalıcı yazılmaz, yalnızca referans (`doc_id`, `sha256`) saklanır.
+- `SESSION_ONLY` retention sözleşmesi checkpoint için de geçerlidir: session kapanışında kalıcı yazım ve purge kuralları `DOCUMENT_ANALYSIS.md / SESSION_ONLY Retention Contract` ile aynıdır.
+
+### Failure & Retry (Alt-Görev Seviyesi)
+
+- Alt-görev hatası DAG'ı durdurmaz; bağımsız dallar çalışmaya devam eder.
+- Hata alan düğüm `CIRCUIT_BREAKER.md` retry/backoff kurallarına tabidir; `403`/`404` retry edilmez.
+- Bir düğüm `BLOCKED` dönerse bağımlı düğümler `DEGRADED_MULTI` davranışına geçer; external factual claim üretilmez.
+- Resume sonrası düğüm yeniden çalıştırılırsa idempotency korunur (G6): aynı `task_id`+`step` için yapısal olarak aynı çıktı beklenir.
+
 ## Circuit Breaker State Map
 
 | Servis | Tetiklendiği Stage | Criticality | Hata Eşiği | OPEN Fallback |
@@ -446,6 +470,25 @@ Redacted içerik oturum içinde teslim edilebilir; ancak cache hit olarak servis
 | `created_at` | ISO-8601 | EVET | Event oluşturma zamanı |
 
 Yanıt: `PERMISSION_GRANTED` / `PERMISSION_DENIED` / `PERMISSION_TIMEOUT`. Onay gelmeden `STAGE 4: QA GATE` başlamaz; onaysız çağrı G5/G11 ihlali sayılır ve KRİTİK escalation üretir.
+
+#### G11.1: PANIC BUTTON (Acil Durdurma)
+
+- Kullanıcı arayüzünde (Telegram/UI) her aktif görev için `[ENV:ABORT_TASK_TOKEN]` ile tetiklenen anlık iptal mekanizması bulunmalıdır.
+- Tetiklendiğinde tüm bekleyen `ToolResult` çağrıları iptal edilir, agent loop derhal durdurulur ve circuit `LOCKDOWN` moduna geçer.
+- Abort token yalnızca `[ENV:ABORT_TASK_TOKEN]` referansıyla taşınır; ham token prompt/output/log içinde bulunamaz (G5).
+- Abort sonrası log zorunludur: `ABORT: task_id=[ID] | cancelled_tool_calls=[N] | circuit=LOCKDOWN | ts=[ISO-8601]`.
+- Abort, `SESSION_ONLY` purge sözleşmesini hızlandırır: oturum kapanışı beklenmeden purge tetiklenir.
+
+#### G11.2: SCOPED PERMISSIONS (Granüler İzinler)
+
+- `requires_human_approval=true` olan işlemlerde kullanıcıya sadece "Evet/Hayır" değil, aşağıdaki granüler seçenekler sunulmalıdır:
+  1. "Bu oturum için izin ver (örn. 15 dk)"
+  2. "Sadece okuma izni ver (Write işlemlerini engelle)"
+  3. "Bu işlemi tamamen reddet"
+- Verilen izin `PERMISSION_REQUEST`/`PERMISSION_GRANTED` kaydında `scope` ve `expires_at` alanlarıyla saklanır; süre dolduğunda izin otomatik düşer ve yeni çağrı yeniden onay ister.
+- "Sadece okuma izni" seçildiğinde yazma/silme/gönderme türü çağrılar `BLOCKED` döner; read-only araçlar normal çalışır.
+- Granüler izin, `requires_human_approval=false` araçlara genişletilemez; kapsam daraltma yönünde çalışır, yetki yükseltmez.
+- "Always allow" varsayılan olarak kapalıdır: onay yalnızca belirtilen `task_id`/`request_id` için geçerlidir (Module 5 — Hatice Özen).
 
 ## Injection Detection — 7 Vektör
 
@@ -881,6 +924,21 @@ Circuit Breaker: OPEN | Servis: [servis_adı]
 - Örnek: `HTTP 400: Eksik parametre: city. Lütfen city parametresini ISO-3166 formatında girin.`
 - Helpful Error döngüsü retry politikasını DEĞİŞTİRMEZ: 403/404 hâlâ retry edilmez; yalnızca retryable hatalarda model argümanı düzelterek yeniden çağrı yapabilir.
 - `errors[].message` içine credential/PII/secret yazılmaz (G5).
+
+### State-Change Validation (Erken Done Yasağı)
+
+- Eğer model `status: success` veya `done` döndürürse, ancak son 3 adımda hiçbir tespit edilebilir state değişikliği (API 200 OK, dosya yazma, DB insert, DOM değişikliği) loglanmadıysa, çıktı REDDEDİLİR.
+- Hata mesajı: "Başarı beyan ettiniz ancak tespit edilebilir bir eylem kaydedilmedi. Lütfen gerekli aracı çağırın veya işlemi tamamlayın."
+- Bu reddetme maksimum 2 kez uygulanır (sonsuz döngü koruması).
+- Retry politikasını DEĞİŞTİRMEZ: yalnızca başarı beyanı doğrulamasıdır; retryable hata sayacı (`failure_count`) artırılmaz.
+
+### Provider Failover (Sağlayıcı Devri)
+
+- Primary sağlayıcı 429 (Rate Limit) veya 5xx (Server Error) verip circuit OPEN olduğunda, task `NON_CRITICAL` veya `STANDARD` ise görev durdurulmaz.
+- Sistem otomatik olarak tanımlı Fallback sağlayıcıya (örn. DeepSeek V4.1 Flash veya yerel Ollama) geçer.
+- Bu geçiş `provider_failover_event` olarak loglanır ve kullanıcıya şeffaf bir şekilde bildirilir.
+- Provider failover, `CRITICAL` circuit kurallarını ve `LOCKDOWN` koşulunu DEĞİŞTİRMEZ: güvenlik devreleri, `fact_check_api`, `citation_verifier` ve FULL_SECURE consensus modelleri failover kapsamı dışındadır.
+- Failover sırasında `G5` (credential/PII) ve `G9` (provenance) kuralları aynen uygulanır; sağlayıcı değişimi provenance alanında `provider_switched` notu ile izlenir.
 
 ## Cascade Failure Koruması
 
