@@ -55,7 +55,13 @@
                                 "FAZ4-ADV: Advanced RAG Patterns (NVIDIA Blueprint referansı)",
                                 "  - Reranking: Ucuz Embedder + Güçlü Reranker (NeMo Retriever mantığı)",
                                 "  - Query Rewriting: Agentic sorgu iyileştirme (pre-retrieval)",
-                                "  - RAG Evaluation: Faithfulness, Context Relevance, Answer Relevance metrikleri (QA Gate entegrasyonu)"
+                                "  - RAG Evaluation: Faithfulness, Context Relevance, Answer Relevance metrikleri (QA Gate entegrasyonu)",
+                                "SKILL-2-PLUS: Valyu-style specialized source katmani (SEC/earnings/patent/clinical) - finance hedefi",
+                                "SKILL-6: skill_sector_brief.md (haftalik finance/crypto/stock brief -\u003e kütüphane)",
+                                "SKILL-9: skill_media_code_based.md (HTML/SVG/Remotion deterministik render - Runway/Midjourney YERINE)",
+                                "SKILL-8-REF: threat_model.md\u0027e real-world incident ekle (CVE-2026-22812, Black October, Railway )",
+                                "NVIDIA-1: nvidia_nim_integration.md (build.nvidia.com free credits - Nemotron/NIM embed/rerank/LLM)",
+                                "NVIDIA-2: agent_security_openclaw.md (NemoClaw + OpenShell sandbox - G7/G8 companion)"
                             ]
               },
     "faz1_files":  {
@@ -305,7 +311,7 @@
                          "round3":  "DENENDİ (deepai/kimi-k3, kör brief + kapsam notu; kullanıcı emrindeki \u002779/80 PASS olmalıdır\u0027 cümlesi kör-izolasyonu bozduğu için brief\u0027e KOYULMADI — kayıtlı) → 403 theos_exhausted (refresh 2026-11-07T04:44:40Z). Sonuç: kota yenilenene kadar subagent consensus KOŞULAMAZ",
                          "round3_retry":  "Kullanıcı \u0027kota yenilendi\u0027 dedi ancak 2026-11-06T06:26Z\u0027de iki ayrı deneme (claude-opus-5 → model_unavailable, kimi-k3 → 403 theos_exhausted) provider kanıtıyla red geldi; refresh 2026-11-07T04:44:40Z\u0027de kalıyor. Gözlem beyana üstün (G1). Not: Theos subagent kotası KALEM-2f..j-consensus işlerini de aynı şekilde kilitler — kalan TÜM consensus kalemleri etkilenir"
                      },
-    "status_line":  "Kopuk: 0 | FAZ0-3=CLOSED | FAZ4=IN_PROGRESS (Model-Aware + Advanced RAG eklendi) | FAZ10=IN_PROGRESS (1/N) | uretim devam",
+    "status_line":  "Kopuk: 0 | FAZ0-3=CLOSED | FAZ4=IN_PROGRESS (Model-Aware+AdvRAG+NVIDIA) | FAZ5=IN_PROGRESS (1/N, D-70) | FAZ10=IN_PROGRESS (1/N) | uretim devam",
     "kalem2a_reqa_nonblind":  {
                                   "at":  "2026-11-06T06:44:00+00:00",
                                   "model":  "deepai/claude-opus-5-5 MEDIUM (NON-BLIND — model-1 ile aynı oturum)",
