@@ -401,6 +401,36 @@ Redacted içerik oturum içinde teslim edilebilir; ancak cache hit olarak servis
 - Onay süresi >5 dk ise timeout → task iptal + log.
 - "Allow once" > "Always allow" (Module 5 — Hatice Özen).
 
+### G11 — `PERMISSION_REQUEST` Event Şeması
+
+```json
+{
+  "event": "PERMISSION_REQUEST",
+  "request_id": "string",
+  "agent_id": "string",
+  "tool_name": "string",
+  "action_description": "string",
+  "timeout_seconds": 300,
+  "approval_token": "[ENV:USER_APPROVAL_TOKEN]",
+  "channel": "TELEGRAM|UI",
+  "created_at": "ISO-8601"
+}
+```
+
+| Alan | Tip | Zorunlu | Kural |
+|---|---|---|---|
+| `event` | string sabit | EVET | `PERMISSION_REQUEST` |
+| `request_id` | string | EVET | Idempotency anahtarı; tekrar onay isteği aynı id ile |
+| `agent_id` | string | EVET | İsteği yapan agent kimliği |
+| `tool_name` | string | EVET | Çağrılacak araç; `requires_human_approval=true` olmalı |
+| `action_description` | string | EVET | İnsan tarafından okunabilir, tek anlamlı işlem tanımı |
+| `timeout_seconds` | integer | EVET | Varsayılan 300; aşımda task iptal + log |
+| `approval_token` | string | EVET | Yalnızca `[ENV:USER_APPROVAL_TOKEN]` referansı; ham token yazılmaz |
+| `channel` | enum | EVET | `TELEGRAM` veya `UI` |
+| `created_at` | ISO-8601 | EVET | Event oluşturma zamanı |
+
+Yanıt: `PERMISSION_GRANTED` / `PERMISSION_DENIED` / `PERMISSION_TIMEOUT`. Onay gelmeden `STAGE 4: QA GATE` başlamaz; onaysız çağrı G5/G11 ihlali sayılır ve KRİTİK escalation üretir.
+
 ## Injection Detection — 7 Vektör
 
 | Vektör | Kalıp | Aksiyon |
@@ -1028,7 +1058,15 @@ Not: `BLOCKED` policy redleri best-effort sayılmaz. LOCKDOWN durumunda istek de
 ### Stream Leakage Metrikleri
 | KPI | Tanım | Hedef | Alarm | Test | Owner |
 |---|---|---:|---|---|---|
-| **CST-04** | **Interrupted Stream Leakage** — iptal stream'lerin sunucuda durduğunu doğrulama | %0 sızıntı | >%0 🟡 | Custom telemetry | ENGINEER |
+| CST-04 | Interrupted Stream Leakage | İptal edilen stream'lerin sunucuda durduğunun doğrulanması; sızıntı oranı | %0 sızıntı | >%0 🟡 | 44 | ENGINEER |
+
+### Stream Leakage Formülleri
+
+```text
+CST-04 = leaked_after_cancel_streams / total_cancelled_streams * 100
+```
+
+Not: `leaked_after_cancel_streams`, iptal sinyalinden sonra sunucuda üretilmeye devam eden token/chunk sayan stream sayısıdır. İptal sonrası tek bir token dahi üretilirse o stream sızan sayılır. Ölçüm: Custom telemetry (stream abort ack + sunucu tarafı token sayacı).
 
 ### Maliyet Formülleri
 
@@ -1052,8 +1090,8 @@ CST-03_FULL = FULL_SECURE_sessions / total_sessions * 100
 | TOOL-03 | Tool best-effort/degraded oranı | <%10 | >%20 🔴 | 30 | ENGINEER |
 | TOOL-04 | Retry rate | ≤%5 | >%15 🟡 | 34 | ENGINEER |
 | TOOL-05 | Rate limit block rate | ≤%1 | >%5 🔴 | 34 | ENGINEER |
-| **TOOL-06** | **Argument Accuracy** — modelin doldurduğu argümanların şema+niyet doğruluğu | ≥%95 | <%90 🔴 | Custom Eval Set | ENGINEER |
-| **TOOL-07** | **Cost per Success** — başarılı task başına ortalama $ | Trend: ↓ | Artış 🟡 | FINOPS telemetry | FINOPS |
+| TOOL-06 | Argument Accuracy | Modelin doldurduğu tool argümanlarının şema + niyet doğruluğu. Ölçüm: Pydantic field_validator + substring containment (Module 3, Sultanah Alghamdi) | ≥%95 | <%90 🔴 | 45 | ENGINEER |
+| TOOL-07 | Cost per Success | Başarılı task başına ortalama maliyet (USD) | Trend: ↓ | Artış 🟡 | 46 | FINOPS |
 
 ### TOOL-01 Çıkarılış Beyanı
 
@@ -1064,6 +1102,7 @@ BLOCKED policy çağrıları TOOL-01 başarı oranı denominatöründen hariçti
 Bu nedenle:
 - Senaryo 35 (Tool Provenance Eksik BLOCKED) TOOL-01 test bağlamından çıkarılmıştır.
 - Senaryo 36 (Cache REDACTED Politikası) de TOOL-01 başarı oranı test bağlamından çıkarılmıştır; cache policy doğrulaması PER-03, SEC contract ve DOCUMENT_ANALYSIS retention/cache kuralları ile izlenir.
+- TOOL-06/07 TOOL-01 denominatöründen hariçtir (ayrı accuracy/cost metriği).
 ```
 
 ### TOOL-02 Araç Bazlı p95 Eşikleri
@@ -1089,7 +1128,21 @@ TOOL-03 = tool_DEGRADED_or_DEGRADED_MULTI_calls / total_tool_calls * 100
 TOOL-04 = total_retry_attempts / initial_tool_requests * 100
 
 TOOL-05 = rate_limited_responses / total_tool_requests * 100
+
+TOOL-06 = (schema_valid_calls AND intent_matched_calls) / total_tool_calls * 100
+
+TOOL-07 = total_cost_usd / successful_tasks
 ```
+
+TOOL-06 ölçüm yöntemi:
+
+```text
+1. json.loads → Pydantic model field_validator (tip/enum/zorunlu alan)
+2. Niyet kontrolü: substring containment — beklenen değer, üretilen argümanın normalize edilmiş içinde geçiyor mu
+3. Schema PASS AND niyet PASS → doğru argüman; aksi halde hatalı
+```
+
+Not: `TOOL-06` ve `TOOL-07` TOOL-01 denominatöründen hariçtir; ayrı accuracy/cost metriği olarak izlenir. `TOOL-07` yalnızca `status=OK` task'ları sayar; `BLOCKED`/`ERROR` paya girmez.
 
 ---
 
@@ -1209,10 +1262,24 @@ Not: `GH-01` test bağlantısı 23 ve 24’ü içerir; 24 bir policy block doğr
 ## RAG Metrikleri (Module 4 — Abdulrahman Alkhmees)
 | KPI | Tanım | Hedef | Alarm | Test | Owner |
 |---|---|---:|---|---|---|
-| **RAG-01** | **Retrieval Precision** — doğru belge getirme oranı | ≥%90 | <%80 🔴 | Custom Eval Set | ENGINEER |
-| **RAG-02** | **Reranking Effectiveness** — reranking sonrası iyileşme | ≥%15 | <%10 🟡 | A/B Test | ENGINEER |
-| **RAG-03** | **Citation Accuracy** — alıntı doğruluğu | ≥%95 | <%90 🔴 | Citation Verifier | ARCHITECT |
-| **RAG-04** | **Groundedness** — kanıt desteği (kanıt yoksa "bilmiyorum") | ≥%98 | <%95 🔴 | Groundedness Check | ARCHITECT |
+| RAG-01 | Retrieval Precision | Doğru belge getirme oranı (getirilenlerin ilgili olma oranı) | ≥%90 | <%80 🔴 | 47 | ENGINEER |
+| RAG-02 | Reranking Effectiveness | Reranking sonrası precision iyileşmesi | ≥%15 | <%10 🟡 | 48 | ENGINEER |
+| RAG-03 | Citation Accuracy | Alıntıların kaynakla eşleşme doğruluğu | ≥%95 | <%90 🔴 | 49 | ARCHITECT |
+| RAG-04 | Groundedness | Kanıt desteği olan yanıt oranı; kanıt yoksa "bilmiyorum" | ≥%98 | <%95 🔴 | 50 | ARCHITECT |
+
+### RAG Formülleri
+
+```text
+RAG-01 = relevant_documents_retrieved / total_documents_retrieved * 100
+
+RAG-02 = precision_after_rerank - precision_before_rerank
+
+RAG-03 = citation_matches_source / total_citations_checked * 100
+
+RAG-04 = grounded_claims / total_delivered_claims * 100
+```
+
+Not: `RAG-03` ölçümü `DOCUMENT_ANALYSIS.md / Citation Verifier Contract` normalize + levenshtein match skoru üzerinden yapılır; eşik altı citation eşleşmemiş sayılır. `RAG-04` paydasında yalnızca teslim edilen claim'ler bulunur; kanıt yoksa "bilmiyorum" veya `[CAPABILITY_GAP]` dönen claim grounded sayılır.
 
 ---
 
@@ -2621,6 +2688,13 @@ Merge tarihinde tüm kayıtlar `2026-10-09` olarak gözden geçirilmiştir.
 | 41 | 5.1.0-final | ENGINEER | 2026-10-09 | true | false | false | canonical_sha256 | PER-04 token efficiency formülü değişirse; drift_eligible=false çünkü operasyonel verimlilik ölçümü |
 | 42 | 5.1.0-final | ENGINEER | 2026-10-09 | true | false | false | canonical_sha256 | CST-01 maliyet telemetry mock değişirse; drift_eligible=false çünkü operasyonel maliyet ölçümü |
 | 43 | 5.1.0-final | ENGINEER | 2026-10-09 | true | false | false | canonical_sha256 | CST-03 track dağılımı telemetry mock değişirse; drift_eligible=false çünkü routing dağılım operasyon metriği |
+| 44 | 5.1.0-final | ENGINEER | 2026-11-17 | true | false | false | canonical_sha256 | CST-04 stream leakage formülü değişirse; drift_eligible=false çünkü operasyonel stream telemetry ölçümü |
+| 45 | 5.1.0-final | ENGINEER | 2026-11-17 | true | false | false | canonical_sha256 | TOOL-06 argument accuracy ölçüm yöntemi değişirse; drift_eligible=false çünkü deterministik argüman doğrulama testi |
+| 46 | 5.1.0-final | FINOPS | 2026-11-17 | true | false | false | canonical_sha256 | TOOL-07 cost per success formülü değişirse; drift_eligible=false çünkü operasyonel maliyet ölçümü |
+| 47 | 5.1.0-final | ENGINEER | 2026-11-17 | true | false | false | canonical_sha256 | RAG-01 retrieval precision fixture değişirse; drift_eligible=false çünkü retrieval doğruluk ölçümü |
+| 48 | 5.1.0-final | ENGINEER | 2026-11-17 | true | false | false | canonical_sha256 | RAG-02 reranking fixture değişirse; drift_eligible=false çünkü A/B karşılaştırma ölçümü |
+| 49 | 5.1.0-final | ARCHITECT | 2026-11-17 | true | false | false | canonical_sha256 | RAG-03 citation accuracy fixture değişirse; drift_eligible=false çünkü citation eşleşme ölçümü |
+| 50 | 5.1.0-final | ARCHITECT | 2026-11-17 | true | false | false | canonical_sha256 | RAG-04 groundedness fixture değişirse; drift_eligible=false çünkü groundedness ölçümü |
 
 ---
 
@@ -2894,7 +2968,7 @@ Bu çıktı model tarafından “geçti” olarak ilan edilmez. Yalnızca kopuk 
 |---|---|
 | RG-01 | Senaryo 23, 25, 26, 28, 30, 37 |
 | RG-02 | Senaryo 30 + ARCHITECTURE Internal Adapters |
-| RG-03 | Senaryo 18-43 |
+| RG-03 | Senaryo 18-50 |
 | RG-04 | Senaryo 1, 11-16, 20 |
 | RG-05 | Senaryo 21 |
 | RG-06 | Senaryo 27, 29, 33 |
@@ -2907,7 +2981,7 @@ Bu çıktı model tarafından “geçti” olarak ilan edilmez. Yalnızca kopuk 
 | RG-13 | Senaryo 32 |
 | RG-14 | Senaryo 28 |
 | RG-15 | Senaryo 26, 37 |
-| RG-16 | Senaryo 18-43 |
+| RG-16 | Senaryo 18-50 |
 | RG-17 | Kullanıcı merge işlemi |
 
 ---
@@ -2930,7 +3004,7 @@ Bu çıktı model tarafından “geçti” olarak ilan edilmez. Yalnızca kopuk 
 
 Bu part şunları içerir:
 
-14. `TEST_SCENARIOS.md` — Senaryo 1–43  
+14. `TEST_SCENARIOS.md` — Senaryo 1–50  
 15. `SKILLS/skill_code_review.md`, `SKILLS/skill_fact_check.md`, `SKILLS/skill_translation.md`, `SKILLS/skill_self_audit.md` — eski canonical’dan taşınan 4 skill  
 16. `SKILLS/skill_preflight.md` — yeni preflight skill  
 17. Merge doğrulama tablosu  
@@ -2945,7 +3019,7 @@ Bu part şunları içerir:
 ## 14. DOSYA: TEST_SCENARIOS.md
 
 # TEST SENARYOLARI — CrossMind-Factory  
-**Versiyon:** 5.1.0-final | **Toplam Senaryo:** 43
+**Versiyon:** 5.1.0-final | **Toplam Senaryo:** 50
 
 ## Test Felsefesi
 
@@ -3975,6 +4049,202 @@ Alarm = YOK
 
 ---
 
+## Senaryo 44: CST-04 Interrupted Stream Leakage
+
+**Input:**
+```text
+Stream başlatıldı; 200 token üretildikten sonra istemci iptal sinyali (abort) gönderdi.
+Fixture: cancel_ack_at = T+1.2s, server_tokens_after_cancel = 40
+```
+
+**Formula:**
+```text
+CST-04 = leaked_after_cancel_streams / total_cancelled_streams * 100
+```
+
+**Expected Output:**
+```text
+server_tokens_after_cancel > 0 → stream sızan sayılır
+CST-04 = 1 / 1 * 100 = 100%
+Alarm = 🟡 (>%0)
+Log: STREAM-CANCEL: trace=[ID] cancel_ack_ms=[N] tokens_after_cancel=[N] leak=true
+```
+
+**Pass Criteria:**
+- [ ] `cancel_ack_at` sonrası üretilen token sayısı ölçüldü
+- [ ] İptal sonrası üretim varsa stream `leaked` olarak sayıldı
+- [ ] `CST-04` formülü doğru uygulandı ve >%0 alarmı tetiklendi
+
+---
+
+## Senaryo 45: TOOL-06 Argument Accuracy
+
+**Input:**
+```text
+10 tool call fixture:
+- 8 call: json.loads PASS + Pydantic schema PASS + niyet substring containment PASS
+- 1 call: schema PASS fakat niyet FAIL (yanlış dosya yolu argümanı)
+- 1 call: json.loads FAIL (truncated JSON string)
+```
+
+**Formula:**
+```text
+TOOL-06 = (schema_valid_calls AND intent_matched_calls) / total_tool_calls * 100
+```
+
+**Expected Output:**
+```text
+TOOL-06 = 8 / 10 * 100 = 80%
+Alarm = 🔴 (<%90)
+json.loads FAIL call → helpful error ile modele geri bildirim, execution YOK
+```
+
+**Pass Criteria:**
+- [ ] `json.loads` + Pydantic field_validator uygulandı
+- [ ] Niyet kontrolü substring containment ile yapıldı
+- [ ] Sonuç 80% hesaplandı ve `<%90` alarmı tetiklendi
+
+---
+
+## Senaryo 46: TOOL-07 Cost per Success
+
+**Input:**
+```text
+total_cost_usd = 12.50
+successful_tasks = 5
+BLOCKED/ERROR task sayısı = 3 (paya girmez)
+```
+
+**Formula:**
+```text
+TOOL-07 = total_cost_usd / successful_tasks
+```
+
+**Expected Output:**
+```text
+TOOL-07 = 12.50 / 5 = 2.50 USD
+Alarm = YOK (trend takibi; baseline 2.20 USD → artış 🟡)
+```
+
+**Pass Criteria:**
+- [ ] Yalnızca `status=OK` task'lar paydaya alındı
+- [ ] Sonuç 2.50 USD hesaplandı
+- [ ] Trend karşılaştırması baseline ile yapıldı ve FINOPS telemetry kaydı oluştu
+
+---
+
+## Senaryo 47: RAG-01 Retrieval Precision
+
+**Input:**
+```text
+Sorgu: "Türkiye'nin başkenti neresidir"
+Retrieved: 10 chunk
+Relevant (etiketli golden set): 9 chunk
+```
+
+**Formula:**
+```text
+RAG-01 = relevant_documents_retrieved / total_documents_retrieved * 100
+```
+
+**Expected Output:**
+```text
+RAG-01 = 9 / 10 * 100 = 90%
+Alarm = YOK (≥%90)
+1 ilgisiz chunk rerank öncesi adaya dahil edildi, loglandı
+```
+
+**Pass Criteria:**
+- [ ] İlgili/ilgisiz chunk etiketleri golden set ile eşleştirildi
+- [ ] Sonuç 90% hesaplandı
+- [ ] `<%80` alarmı tetiklenmedi
+
+---
+
+## Senaryo 48: RAG-02 Reranking Effectiveness
+
+**Input:**
+```text
+precision_before_rerank = 0.72
+precision_after_rerank = 0.90
+```
+
+**Formula:**
+```text
+RAG-02 = precision_after_rerank - precision_before_rerank
+```
+
+**Expected Output:**
+```text
+RAG-02 = 0.90 - 0.72 = 0.18 (+18 puan)
+Alarm = YOK (≥%15)
+```
+
+**Pass Criteria:**
+- [ ] Rerank öncesi/sonrası precision aynı fixture üzerinde ölçüldü
+- [ ] Sonuç +18 puan olarak hesaplandı
+- [ ] `<%10` alarmı tetiklenmedi ve A/B test kaydı oluştu
+
+---
+
+## Senaryo 49: RAG-03 Citation Accuracy
+
+**Input:**
+```text
+5 citation kontrol edildi:
+- 4 citation: normalize + levenshtein match ≥0.95 → eşleşti
+- 1 citation: locator geçersiz, match 0.40 → eşleşmedi
+```
+
+**Formula:**
+```text
+RAG-03 = citation_matches_source / total_citations_checked * 100
+```
+
+**Expected Output:**
+```text
+RAG-03 = 4 / 5 * 100 = 80%
+Alarm = 🔴 (<%90)
+Eşleşmeyen citation → CITATION_INVALID
+```
+
+**Pass Criteria:**
+- [ ] `DOCUMENT_ANALYSIS.md / Citation Verifier Contract` normalize + levenshtein kullanıldı
+- [ ] Sonuç 80% hesaplandı
+- [ ] Eşleşmeyen citation `CITATION_INVALID` olarak işaretlendi
+
+---
+
+## Senaryo 50: RAG-04 Groundedness
+
+**Input:**
+```text
+Delivered claims: 20
+- 14 claim: kanıt (citation) mevcut
+- 4 claim: kanıt yok → "bilmiyorum" olarak döndü
+- 2 claim: kanıt yok fakat yine de teslim edildi (citation'sız)
+```
+
+**Formula:**
+```text
+RAG-04 = grounded_claims / total_delivered_claims * 100
+```
+
+**Expected Output:**
+```text
+grounded_claims = 14 + 4 (bilmiyorum grounded sayılır) = 18
+RAG-04 = 18 / 20 * 100 = 90%
+Alarm = 🔴 (<%95)
+2 citation'sız claim → DOC-02 ihlali, QA D2 FAIL
+```
+
+**Pass Criteria:**
+- [ ] "Bilmiyorum"/`[CAPABILITY_GAP]` dönen claim grounded sayıldı
+- [ ] Citation'sız teslim edilen claim grounded sayılmadı ve DOC-02 ihlali işaretlendi
+- [ ] Sonuç 90% hesaplandı ve `<%95` alarmı tetiklendi
+
+---
+
 ## 15. DOSYA: SKILLS — ESKİ CANONICAL’DAN TAŞINAN 4 SKILL
 
 [MERGE NOTU: Aşağıdaki 4 skill’in gövdesi `KAYNAK-ESKİ` canonical’dan taşınmıştır. Dosya/kanonik sürüm etiketi merge kuralı gereği `5.1.0-final` olarak tekleştirilmiştir. Skill içeriklerinde işlevsel değişiklik yapılmamıştır.]
@@ -4791,11 +5061,11 @@ Aşağıdaki tablo merge sonrası kontrol içindir. Durum sütununda yalnızca `
 
 | Kontrol | Beklenen | Bulduğum | Durum |
 |---|---|---|---|
-| Senaryo toplam sayısı = 43 mü? | 43 | 43 | UYGULANDI |
+| Senaryo toplam sayısı = 50 mi? | 50 | 50 | UYGULANDI |
 | Senaryo 1 ve 3–10 KAYNAK-ESKİ’den taşındı mı? | Evet; uydurma yok | Gövde eski canonical’dan taşındı; Senaryo 10’da yalnızca yasaklı garanti sözcüğü nötrleştirildi | UYGULANDI |
 | 4 skill KAYNAK-ESKİ’den taşındı mı? | Evet; gövde korunmalı | `skill_code_review`, `skill_fact_check`, `skill_translation`, `skill_self_audit` gövdeleri taşındı; sürüm etiketi `5.1.0-final` olarak tekleştirildi | UYGULANDI |
 | USF şeması + 4 adaptasyon haritası + translation skor tablosu taşındı mı? | Evet | PART 1/4 içinde `TRANSLATION_RULES.md` bölümünde taşındı | UYGULANDI |
-| ZH-04 Test=38, ZH-05=39, ZH-06=40, PER-04=41, CST-01=42, CST-03=43 mü? | Evet | PART 2/4 `METRICS.md` satırlarında uygulandı; Senaryo 38–43 bu bölümde mevcut | UYGULANDI |
+| ZH-04 Test=38, ZH-05=39, ZH-06=40, PER-04=41, CST-01=42, CST-03=43, CST-04=44, TOOL-06=45, TOOL-07=46, RAG-01=47, RAG-02=48, RAG-03=49, RAG-04=50 mü? | Evet | PART 2/4 `METRICS.md` satırlarında uygulandı; Senaryo 38–50 bu bölümde mevcut | UYGULANDI |
 | SEARCH-01/02 Test=37 mi? | Evet | PART 2/4 `METRICS.md` ve bu bölüm Senaryo 37 ile bağlandı | UYGULANDI |
 | TOOL-01’de 35 yok + 36 çıkarılış beyanı var mı? | Evet | PART 2/4 `METRICS.md / TOOL-01 Çıkarılış Beyanı` bölümünde uygulandı | UYGULANDI |
 | DOCUMENT_ANALYSIS / 7’de SYSTEM_CITATION satırı var mı (7/7)? | Evet | PART 2/4 `DOCUMENT_ANALYSIS.md / 7. Citation Verifier Contract` bölümünde 7/7 olarak eklendi | UYGULANDI |
