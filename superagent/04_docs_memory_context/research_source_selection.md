@@ -90,7 +90,7 @@ Eşik altı citation `CITATION_INVALID` üretir ve QA FAIL'dir; sahte veya locat
 | Kitap PDF | Yalnız public domain/resmi ücretsiz/açık lisans/kullanıcı yasal kopyası | aksi halde YASAL RED (78) |
 | Alıntı kotası | Tek alıntı ≤40 kelime; toplam ≤%10; max 20 alıntı | aşımda paraphrase zorunlu (2039–2042) |
 
-Kota aşımı düzeltilemezse teslim edilmez; "kısaltılmış tam metin" üretimi YASAK (G8, 375–381).
+Kota aşımı düzeltilemezse teslim edilmez; tam metnin kısaltılmış yeniden üretimi YASAK `[ESTIMATED: yorum]` — G8 (375–381) yalnız "kitlesel yeniden üretim yasaktır" ve "alıntı kotası/citation/scope zorunludur" der; "kısaltılmış tam metin" ifadesi canonical'da geçmez, D1 kota kuralının (527) doğal sonucu olarak **çıkarımdır**.
 
 ---
 
@@ -108,7 +108,7 @@ Kota aşımı düzeltilemezse teslim edilmez; "kısaltılmış tam metin" üreti
 
 | Gap | Etki | Fallback | Kullanıcı uyarısı |
 |---|---|---|---|
-| `[CAPABILITY_GAP: web_search_runtime]` | güncellik/independence canlı doğrulanamaz | dahili KB + cache; `recency_basis=DECLARED`, `recency_weight=1.0` verilmez | "Canlı arama yok; güncellik doğrulanamadı" |
+| `[CAPABILITY_GAP: live_web_search]` | güncellik/independence canlı doğrulanamaz | dahili KB + cache; `recency_basis=DECLARED`, `recency_weight=1.0` verilmez | "Canlı arama yok; güncellik doğrulanamadı" |
 | `[CAPABILITY_GAP: web_extractor_runtime]` | sayfa gövdesi çekilemez | arama snippet'i + cache + kullanıcı bağlamı | "Sayfa gövdesi alınamadı; snippet düzeyinde kalındı" |
 | `[CAPABILITY_GAP: social_connector_runtime]` | sosyal kapsam ölçülemez | kullanıcı export'u / public snippet; kapsam garantisi yok | "Kapsam örneklemle sınırlı" |
 | `[CAPABILITY_GAP: fetch_transcript_runtime]` | transkript alınamaz | cache / kullanıcı transkripti / metadata | "Transkript alınamadı; segment doğrulaması yok" |
@@ -127,7 +127,7 @@ Fallback zincirinde hiçbir halka yoksa `DOĞRULANAMADI` döner; boşluk tahminl
 | **RS-03** | Aynı publisher'ın 3 yeniden yayını + 1 bağımsız T2 | Syndicate tekilleşir → 1 T2: `support=0.81 <1.00` → red; "3 kaynak var" iddiası YASAK |
 | **RS-04** | Paywall arkasındaki kaynak | `BLOCKED` + `[UNREADABLE]`; özet uydurma yok |
 | **RS-05** | T3 haber, `age_days=900`, `half_life=180` | `recency=0.031`; `effective=0.023 <0.20` → `[STALE_SOURCE]` + UNVERIFIED davranışı |
-| **RS-06** | `web_search_runtime` bağlı değil | `[CAPABILITY_GAP: web_search_runtime]` + dahili KB/cache; güncellik iddiası kurulmaz |
+| **RS-06** | `live_web_search` bağlı değil | `[CAPABILITY_GAP: live_web_search]` + dahili KB/cache; güncellik iddiası kurulmaz |
 | **RS-07** | Tek alıntı 55 kelime / toplam %18 | Paraphrase zorunlu; citation korunur; düzeltilmezse teslim FAIL (2039–2042) |
 
 ≥5 şartı 7 senaryo ile karşılanır (Q6, 501).
@@ -173,7 +173,7 @@ Fallback zincirinde hiçbir halka yoksa `DOĞRULANAMADI` döner; boşluk tahminl
     "q8": "TR govde + EN alan adlari; tablo yogunlugu akisi bozuyor"
   },
   "consensus": "DEFERRED",
-  "capability_gaps": ["web_search_runtime", "web_extractor_runtime", "social_connector_runtime", "fetch_transcript_runtime", "github_file_fetch_runtime"],
+  "capability_gaps": ["live_web_search", "web_extractor_runtime", "social_connector_runtime", "fetch_transcript_runtime", "github_file_fetch_runtime"],
   "translation_flags": 0,
   "muaf_kriterler": []
 }

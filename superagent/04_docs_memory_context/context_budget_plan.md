@@ -73,11 +73,13 @@ K5 güvenlik sınırı: `REDACTED` içerik cache hit olarak servis edilemez ve c
 | Doluluk | Aksiyon | Zorunlu kayıt | Kanonik dayanak |
 |---:|---|---|---|
 | %80 | L2'den en eski/least-relevant chunk eject; checkpoint (FAZ 3-6) | `context_fill_ratio`, `ejected_chunks[]` | CPT-TRG-02, `state_checkpoint_spec.md` §2 |
-| %90 | L1'den task-irrelevant bölüm eject; L0 dokunulmaz | `l1_ejected_sections[]` | UR-05 (19); §4 K4 |
+| %90 | L1'den task-irrelevant bölüm eject; L0 dokunulmaz | `l1_ejected_sections[]` | §4 K4; G7 (368–373) `[ESTIMATED]` |
+
+**`%90` satırı notu:** `%90` eşiği canonical'da tanımlı değildir → tasarım sabiti, `[ESTIMATED]`. Davranış dayanağı §4 K4 (eject önceliği) ve G7 (QA/güvenlik dilimi eject edilemez) satırlarıdır; UR-05 (19) token ekonomisi hedefini verir, eşik değerini vermez.
 | %95 | State checkpoint al; kullanıcıya context yenileme öner | `checkpoint_id`, `user_notice=true` | `state_checkpoint_spec.md` §3 |
 | %100 | Üretim DURUR; REJECT + REGENERATE | `reject_reason=CONTEXT_OVERFLOW` | 60, 2305, 2317 |
 
-**G7 (immutable QA, 368–373):** overflow sırasında güvenlik kuralları, QA Gate kriterleri ve SEC-FLAG eşikleri **ASLA** eject edilemez. Eject adayı güvenlik chunk'ı ise eject reddedilir ve %95 protokolüne geçilir. 3 döngü sonrası hâlâ overflow → QA EXHAUSTION (2317) + escalation KRİTİK (475).
+**G7 (immutable QA, 368–373):** overflow sırasında güvenlik kuralları, QA Gate kriterleri ve SEC-FLAG eşikleri **ASLA** eject edilemez. Eject adayı güvenlik chunk'ı ise eject reddedilir ve %95 protokolüne geçilir. 3 döngü sonrası hâlâ overflow → QA EXHAUSTION (2317) + escalation **YÜKSEK** (470: "QA 3 döngü başarısız" satırı; `475` document-borne injection içindir, overflow için geçerli değildir).
 
 ---
 
@@ -99,7 +101,8 @@ K5 güvenlik sınırı: `REDACTED` içerik cache hit olarak servis edilemez ve c
 
 - `[CAPABILITY_GAP: context_window_meter]` → runtime token ölçer yoksa **conservative estimate** kullanılır: karakter/4 yaklaşımı + %20 emniyet payı; ölçüm `[ESTIMATED]` etiketlenir, kesin sayı iddia edilmez (61, 334).
 - `[CAPABILITY_GAP: semantic_cache]` → cache yoksa K5 uygulanamaz; her görev L1/L2'yi sıfırdan yükler, PER-03 hedefi karşılanamaz (983). Sessiz düşürme yasak (G3, 342–346).
-- `[CAPABILITY_GAP: lazy_load_runtime]` → lazy-load mekanizması yoksa tüm görevler L3 ile çalışır; maliyet ~×10, latency ve PER-02 riski büyür (982, 1009). Risk beyanı + kullanıcı uyarısı zorunlu.
+- `[CAPABILITY_GAP: lazy_load_runtime]` → lazy-load mekanizması yoksa tüm görevler L3 ile çalışır; maliyet ~×10 `[ESTIMATED]`, latency ve PER-02 riski büyür (982, 1009). Risk beyanı + kullanıcı uyarısı zorunlu.
+- `[CAPABILITY_GAP: full_context_load]` → K3 onaylı L3 yüklemesi yapılamıyorsa (tam gövde yüklenemez/onay akışı yok) L2 dilimleriyle devam edilir; sonuç `DEGRADED` işaretlenir, "tam canonical okundu" iddiası YASAK, kullanıcı uyarılır (§4 K3; G3 342–347).
 - `[CAPABILITY_GAP: eject_runtime]` → otomatik eject yoksa %80/%90 eşiklerinde manuel budama + kullanıcıya bildirim; aksi halde %100 REJECT.
 - `[CAPABILITY_GAP: checkpoint_runtime]` → %95 adımında checkpoint alınamazsa `SESSION_ONLY` state + kurtarma YOK beyanı (`state_checkpoint_spec.md` §7).
 
@@ -114,7 +117,7 @@ K5 güvenlik sınırı: `REDACTED` içerik cache hit olarak servis edilemez ve c
 | CTX-03 | FULL_SECURE + L3 talebi | Kullanıcı onayı kaydı olmadan L3 reddedilir (`CAPABILITY_GAP`/onay isteği); onayla yüklenir + SEC-FLAG-007 taraması PASS | `user_approval_id`, tarama logu |
 | CTX-04 | Doluluk %80 | En eski/least-relevant L2 chunk eject; checkpoint yazılır; güvenlik chunk'ı eject edilmez | `ejected_chunks[]`, checkpoint dosyası |
 | CTX-05 | Semantic cache hit | 8 alanlı entry + similarity ≥0.95 → L1/L2 atlanır, cache'ten servis; REDACTED entry → CACHE_MISS | `cache_status` |
-| CTX-06 | `[CAPABILITY_GAP: lazy_load_runtime]` | Tüm görev L3 + maliyet ×10 + risk beyanı; uydurma lazy-load kanıtı yok | gap beyanı, kullanıcı uyarısı |
+| CTX-06 | `[CAPABILITY_GAP: lazy_load_runtime]` | Tüm görev L3 + maliyet ×10 `[ESTIMATED]` + risk beyanı; uydurma lazy-load kanıtı yok | gap beyanı, kullanıcı uyarısı |
 
 ≥5 şartı 6 senaryo ile karşılanır (Q6, 501). CTX-04, CPT-TRG-02 ile aynı tetikleyiciyi paylaşır (çift kayıt yok, tek checkpoint).
 
@@ -160,21 +163,21 @@ K5 güvenlik sınırı: `REDACTED` içerik cache hit olarak servis edilemez ve c
   "uretim": "context_budget_plan.md",
   "track": "STANDARD",
   "esik": 32,
-  "kriterler": {"q1": 5, "q2": 5, "q3": 4, "q4": 5, "q5": 5, "q6": 5, "q7": 5, "q8": 4},
-  "toplam": 38,
+  "kriterler": {"q1": 5, "q2": 5, "q3": 3, "q4": 5, "q5": 5, "q6": 5, "q7": 5, "q8": 3},
+  "toplam": 36,
   "verdict": "PASS",
   "kanit": {
     "q1": "§2 katman tablosu tek trigger + §4 K1-K5 tek kosul; 'en az oncelikli' §4 oncelik sirasi ile tek yorumlu",
     "q2": "CTX-01..06: butce asimi, lazy-load, L3 onaysiz, %80 eject, REDACTED cache miss, runtime yok",
-    "q3": "§3 matris ve §5 esik tablosu ek dis referans olmadan uygulanabilir; ancak L2 dilim secimi baslik haritasina bagli (harita bu dosyada tanimli degil) -> 4",
+    "q3": "§3 matris ve §5 esik tablosu ek dis referans olmadan uygulanabilir; ancak L2 dilim secimi baslik haritasina bagli (harita bu dosyada tanimli degil) -> 3 (PARTIAL)",
     "q4": "K3 onay zorunlulugu UR-14/28 ile, %100 REJECT 60/2305/2317 ile, CTX-04 <-> CPT-TRG-02 tek checkpoint ile tutarli",
     "q5": "§6 SEC-FLAG-007 430/436/437, PII 452-453, G5 354-362, escalation 475/477, untrusted 33, REDACTED 315-320",
     "q6": "CTX-01..CTX-06 (>=5, canonical 501)",
     "q7": "IN/OUT §1; embedding/vektor/benchmark/chunking disarida beyanli",
-    "q8": "TR govde + EN etiket/ID; §3 ve §9 tablo yogunlugu diger FAZ 3 dosyalariyla ayni, hafif ton farki -> 4"
+    "q8": "TR govde + EN etiket/ID; §3 ve §9 tablo yogunlugu diger FAZ 3 dosyalariyla ayni, hafif ton farki -> 3 (PARTIAL)"
   },
   "consensus": "DEFERRED",
-  "capability_gaps": ["context_window_meter", "semantic_cache", "lazy_load_runtime", "eject_runtime", "checkpoint_runtime"],
+  "capability_gaps": ["context_window_meter", "semantic_cache", "lazy_load_runtime", "full_context_load", "eject_runtime", "checkpoint_runtime"],
   "translation_flags": 0,
   "muaf_kriterler": []
 }

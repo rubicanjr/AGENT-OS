@@ -56,6 +56,7 @@ CPT-TRG-06, CB OPEN eşiğiyle (3 ardışık hata, 735) çakışmaz: checkpoint 
 }
 ```
 
+**`retention_policy` tek-yorum notu (G2):** `retention_policy` enum'u ile `retention` bloğu iki ayrı otoritedir; çakışma durumunda **`retention` bloğu ezer**. `retention_policy=SESSION_ONLY` → `retention={persistent_write_allowed:false, ttl_after_session_close_seconds:0, purge_event:SESSION_CLOSE}` ile birebir tutarlıdır. `retention_policy=TTL_7D` seçilirse `retention.ttl_after_session_close_seconds=604800` ve `purge_event=TTL_EXPIRY` olur; bu durum SESSION_ONLY varsayılanıyla (170, 2108–2117) çelişir, dolayısıyla `TTL_7D` **yalnız** açık kullanıcı onayı + `persistent_write_allowed=true` ile ve SESSION_ONLY sözleşmesinin bu kayıt için geçersiz kılındığı audit kaydı (`RETENTION_OVERRIDE`) ile kullanılabilir. Onaysız `TTL_7D` → politika ihlali, `SESSION_ONLY`'ye zorlanır (477).
 `state_snapshot` gömülü ham gövde değil **referans** taşır (token ekonomisi; gömme yasağı `CONTEXT_LOADING_CONTRACT.md` §2). `integrity.algo=SHA256` yükleme öncesi doğrulanır; uyuşmazlık → `CHECKPOINT_CORRUPT`, yükleme reddi. `memory_references` FAZ 3-5 pointer'larıdır; checkpoint L2/L3 içeriğini kopyalamaz (çift yazım yasağı).
 
 ---

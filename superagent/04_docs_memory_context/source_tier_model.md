@@ -19,7 +19,7 @@ RAG, otonom araştırma ve factual claim doğrulamasında kullanılan her kayna�
 
 ## 2. Tier tanımları (6 seviye)
 
-`trust_score` aralık değil **taban + toplamalı ölçüt** ile hesaplanır (§2.1). `recency_weight`/`effective_score` §3, `verification_requirement` §5.
+`trust_score` aralık değil **taban + toplamalı ölçüt** ile hesaplanır (§2.1). `recency_weight`/`effective_score` §2/§3, `verification_requirement` §5.
 
 | Tier | Kapsam | `trust_score` | `bias_risk` | `recency_half_life` (gün) | `verification_requirement` |
 |---|---|---:|---|---:|---|
@@ -63,7 +63,7 @@ support_score = Σ(effective_score_i × verifiable_weight_i)   # bağımsız gru
 
 - `recency_half_life` §2'den; `age_days == half_life → 0.500`. `published_at` yoksa `retrieved_at` + `recency_basis=RETRIEVED [ESTIMATED]` beyanı; canlı arama yoksa §6.
 - **Örnek (DOC-03):** T3, `half_life=180`, `age_days=900` → `0.5^5 = 0.031`.
-- **Tekil kaynak eşiği:** `support = effective × verifiable_weight`. Tek T1: `1.00×1.0×1.00 = 1.00` (taze, resolve) → GENERAL_FACTUAL'da **yeterli**; `0.95` → yetmez. Tek T2: `≤0.94×1.0×0.90 = 0.85` → yetmez. LOW_RISK eşiği 0.90 olduğundan tek taze T1 her durumda yeterli.
+- **Tekil kaynak eşiği:** `support = trust_score × recency_weight × bias_multiplier × verifiable_weight` (yani `effective_score × verifiable_weight`). Tek T1: `1.00 × 1.00 × 1.00 × 1.00 = 1.00` (taze, DÜŞÜK bias, resolve) → GENERAL_FACTUAL'da **yeterli**; `trust=0.95` → `0.95` → yetmez. Tek T2: `0.94 × 1.00 × 1.00 × 0.90 = 0.846` → yetmez. LOW_RISK eşiği 0.90 olduğundan tek taze T1 her durumda yeterli.
 
 | Claim risk sınıfı | Gerekli `support_score` | Ek koşul |
 |---|---:|---|
@@ -152,6 +152,7 @@ support_score = Σ(effective_score_i × verifiable_weight_i)   # bağımsız gru
 | İçerik filtresi · escalation | PII/credential 7 tip; sahte citation, doc-borne, retention | 448–457, 464–477 (472, 475, 477) |
 | QA Gate | Q1–Q8, min 32, D1–D8, kota | 492–536 (527–528) |
 | TOOLS sözleşme · provenance | untrusted+BLOCKED; `trust_tier` 4 değer | 1441–1487 (1468, 1477–1487) |
+| TOOLS.md §3 `doc_parser` | `injection_context` enum (5 değer), chunk çıktısı, best-effort; kaynak sınıfı eşlemesi | 1649–1722 (1670, 1702) |
 | `web_search` · `web_extractor` · `social_connector` | `min_tier=T3`, independence, syndicate; paywall-DRM BLOCKED; coverage/PII, kapsam garantisi yok | 1491–1530 (1507–1508, 1517, 1530), 1573–1606 (1600–1601), 1883–1916 (1903, 1910) |
 | DOCUMENT_ANALYSIS · CONFIDENCE_MODEL | kaynak sınıfları, kota, citation contract, normalize; `source_tier_score`, domain eşiği | 1960–2131 (2039–2070, 2060–2064), 2145–2250 (2168, 2245–2250, 2280) |
 | METRICS · RG-17 | CIT-01 %98, DOC-01..04, SOCIAL-03; merge kullanıcıda | 923, 939, 1076–1101, 1140, 2700–2713 |

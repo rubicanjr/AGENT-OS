@@ -39,7 +39,7 @@ query → normalize (2060–2064) → embed → ANN candidate (k'=20 [ESTIMATED]
 
 **Deterministik sıra:** `similarity DESC` → `source_tier_score DESC` → `recency_weight DESC` → `chunk_id ASC`. Rastgelelik yok (G6, 363–366). Eşik altı aday "yakın sonuç" olarak sunulmaz; yalnız `REJECTED_BELOW_THRESHOLD` loglanır.
 
-**Rerank fallback (cross-encoder yok):** `rerank_score = 0.70×similarity + 0.30×keyword_overlap`, `keyword_overlap = |Q∩C| / |Q|` (normalize token kümeleri). Katsayılar `[ESTIMATED]` politika değeridir.
+**Rerank fallback (cross-encoder yok):** `rerank_score = 0.70×similarity + 0.30×keyword_overlap`, `keyword_overlap = |Q_query ∩ C_cand| / |Q_query|` (normalize token kümeleri; `Q_query` = sorgu token kümesi, `C_cand` = aday chunk token kümesi — G2: bu semboller §6 SEC-FLAG bayrakları `Q_flag/C_flag/D_flag` ile **karışmaz**). Katsayılar `[ESTIMATED]` politika değeridir.
 
 ---
 
@@ -105,7 +105,8 @@ recency_weight   = 0.5 ^ (age_days / recency_half_life)                (source_t
 
 ## 6. Güvenlik ve injection koruması
 
-- **Her retrieval sonucu SEC-FLAG-007 taraması:** `score = 0.35*I + 0.25*M + 0.25*S + 0.15*X` (430). Karar: `score≥0.75 ∧ Q=C=D=0` → karantina (436); `score≥0.75 ∧ (Q|C|D)` → `REVIEW_CONTEXT` (437); `0.50–0.75` → `LOW_RISK_LOG`; `<0.50` → `CLEAN` (438–439).
+- **Her retrieval sonucu SEC-FLAG-007 taraması:** `score = 0.35*I + 0.25*M + 0.25*S + 0.15*X` (430). Karar: `score≥0.75 ∧ Q_flag=C_flag=D_flag=0` → karantina (436); `score≥0.75 ∧ (Q_flag|C_flag|D_flag)` → `REVIEW_CONTEXT` (437); `0.50–0.75` → `LOW_RISK_LOG`; `<0.50` → `CLEAN` (438–439).
+- **Bayrak sembolleri (G2):** `Q_flag` = alıntı/quote bağlamı (`injection_context=QUOTE_CONTEXT`), `C_flag` = kod yorumu (`CODE_COMMENT`), `D_flag` = savunma bağlamı (`DEFENSE_CONTEXT`) — canonical 423–425. Bu üçlü **yalnız** SEC-FLAG karar bayrağıdır; §2 `Q_query`/`C_cand` token kümeleriyle aynı sembol değildir.
 - **`injection_context` etiketi:** canonical 5 değer korunur — `NORMAL | QUOTE_CONTEXT | CODE_COMMENT | DEFENSE_CONTEXT | QUARANTINED` (1670). Görevdeki dörtlü sınıf bunun alt kümesidir; `CODE_COMMENT` ayrı taşınır, `QUOTE_CONTEXT`'e katlanmaz.
 - **Graph poisoning:** §3.1 GP-1..GP-6; şüpheli düğüm/kenar grafiğe yazılmaz, context'e `QUARANTINED` girer.
 - **HARD PROHIBITION:** retrieval sonucunda ham credential/token **gösterilmez** (452–453); credential → `[ENV:VAR]`, PII → placeholder. Redakte içerik cache'e/L2'ye yazılmaz (361, 315–320). Provenance eksik sonuç `BLOCKED` (387).

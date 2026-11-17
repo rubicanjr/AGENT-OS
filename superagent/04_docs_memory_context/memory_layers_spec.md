@@ -24,7 +24,7 @@ Gecikmeler `[ESTIMATED]` (runtime ölçümü yok; FAZ 9'da ölçülür). Katman 
 
 | Katman | Rol | Storage mechanism | Capacity | Retention policy | Access pattern | Eviction strategy | Erişim gecikmesi |
 |---|---|---|---|---|---|---|---|
-| **L0** Working | Geçerli oturum bağlamı, ephemeral | In-process session context (`prompt_bundle` B9 volatile, 144–202) | Yalnız geçerli oturum | `SESSION_ONLY` (170; `persistent_write_allowed=false`, `ttl=0`, `purge=SESSION_CLOSE`, 2002, 2108–2117) | Tam okuma/yazma, istek başına | Oturum sonu (SESSION_CLOSE) | <1 ms `[ESTIMATED]` |
+| **L0** Working | Geçerli oturum bağlamı, ephemeral | In-process session context (canonical 144–202 = veri akış diyagramı STAGE 0–12 içinde L0 çekirdek bağlamı; `prompt_bundle` B0–B9 **bu aralıkta tanımlı değildir** → tek kaynak `02_ai_gateway/provider_token_counter_spec.md` REV-01 §7) | Yalnız geçerli oturum | `SESSION_ONLY` (170; `persistent_write_allowed=false`, `ttl=0`, `purge=SESSION_CLOSE`, 2002, 2108–2117) | Tam okuma/yazma, istek başına | Oturum sonu (SESSION_CLOSE) | <1 ms `[ESTIMATED]` |
 | **L1** Episodic | Son N tur, konuşma geçmişi | Runtime state file (deterministik, `[CAPABILITY_GAP: persistent_storage]` yoksa RAM) | Son N tur (varsayılan 50, yapılandırılabilir) | 24 sa–7 gün (yapılandırılabilir); ihlal KRİTİK (477) | Sıralı append + kuyruk okuma | LRU + recency decay | <10 ms `[ESTIMATED]` |
 | **L2** Semantic | Öğrenilmiş olgular, varlık ilişkileri | Vektör store (`[CAPABILITY_GAP: vector_store]` → keyword fallback) | Sınırsız (vektör store) | Açık silmeye kadar kalıcı | Benzerlik (embedding) sorgusu, top-k | İlgi decay + çelişki çözümü | <100 ms `[ESTIMATED]` (`[CAPABILITY_GAP: embedding_runtime]` → `[ESTIMATED]` işaretli) |
 | **L3** Procedural | Skill'ler, iş akışları, araç kullanım kalıpları | Skill registry (USF şablonları) | Sınırsız (skill registry) | Kalıcı (skill lifecycle, FAZ 4) | Anahtar/rol bazlı lookup | Sürüm çakışması çözümü | <50 ms `[ESTIMATED]` |
@@ -52,6 +52,8 @@ Gecikmeler `[ESTIMATED]` (runtime ölçümü yok; FAZ 9'da ölçülür). Katman 
 ```
 
 `injection_context` enum'u doc_parser ile aynıdır (1670); `provenance` G9 zorunlu alanlarını taşır (384). `pii_status`/`credential_status` REDACTED ise kayıt cache'e/vektöre **yazılmaz** (361).
+
+**Kapsam notu (G2 — `retention` alanı tek katman için):** Şemadaki `scope` ve `retention` bloğu **L0 sözleşmesini** gösterir (`SESSION_ONLY`, `persistent_write_allowed=false`, `ttl=0`, `purge=SESSION_CLOSE`; 170, 2002, 2108–2117) ve tüm katmanlara genellenemez. L2 ve L3 §2 tablosuna göre **kalıcıdır** (L2: açık silmeye kadar kalıcı; L3: kalıcı). L1 ara değerdir (24 sa–7 gün, yapılandırılabilir). Her katman kaydı kendi `scope`/`retention` değerini taşır; L0 dışındaki katmanlar için `persistent_write_allowed` **true** olabilir, `purge_event` `SESSION_CLOSE` değildir. Çelişki yok: `persistent_write_allowed=false` yalnız L0 (ve `persistent_storage` gap'i altında tüm katmanlar, §4) için bağlayıcıdır.
 
 ### 2.2 Katmanlar arası yazım kuralı
 
@@ -111,7 +113,7 @@ Her katmanda **zorunlu** SEC-FLAG-007 taraması: `score = 0.35*I + 0.25*M + 0.25
 | Canonical DIŞ KAYNAK tablosu | Belge/transkript/sosyal sınırları | 76–78 |
 | Canonical STAGE 2.5 | Hash/scope/tarama; SESSION_ONLY varsayılan | 168–171 (170) |
 | Canonical Tool Registry / CB | `doc_parser` aracı / devresi | 218, 229 |
-| Canonical ARCHITECTURE | `prompt_bundle` B0–B9, L0 bağlamı | 144–202 |
+| Canonical ARCHITECTURE / veri akışı | STAGE 0–12; L0 çekirdek bağlamı (`prompt_bundle` B0–B9 burada DEĞİL → `02_ai_gateway/provider_token_counter_spec.md` REV-01 §7) | 144–202 |
 | Canonical GUARDRAILS | G1–G10, capability gap | 328–395 |
 | Canonical 7 vektör | SEC-FLAG-001..007 | 396–406 |
 | Canonical SEC-FLAG-007 | Ağırlıklar, Q/C/D, eşik | 408–446 (423–425, 430, 436–437) |
