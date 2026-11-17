@@ -857,6 +857,14 @@ Circuit Breaker: OPEN | Servis: [servis_adı]
 - 5xx / timeout: SADECE idempotent (güvenli) isteklerde retry, max 3
 - Retryable olmayan hatalarda failure_count++ ama circuit OPEN'a geçme
 
+### Helpful Error Döngüsü (Module 5 Best Practice)
+
+- Modelin kendini düzeltebilmesi için `ToolResult.errors[].message` alanı makine tarafından yorumlanabilir ve eyleme dönük (actionable) ipucu içermelidir.
+- Zorunlu alan eksikse hata mesajı eksik alan adını ve beklenen formatı açıkça yazar.
+- Örnek: `HTTP 400: Eksik parametre: city. Lütfen city parametresini ISO-3166 formatında girin.`
+- Helpful Error döngüsü retry politikasını DEĞİŞTİRMEZ: 403/404 hâlâ retry edilmez; yalnızca retryable hatalarda model argümanı düzelterek yeniden çağrı yapabilir.
+- `errors[].message` içine credential/PII/secret yazılmaz (G5).
+
 ## Cascade Failure Koruması
 
 - Circuit breaker’lar BAĞIMSIZDIR.
