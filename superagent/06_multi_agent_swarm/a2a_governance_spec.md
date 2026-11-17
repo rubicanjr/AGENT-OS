@@ -37,7 +37,7 @@
 | `CRITIC` | YOK (annotation hariç) | hedef artifact | `PASS/PARTIAL/FAIL` görüşü |
 | `ORCHESTRATOR` | plan/kuyruk | tüm swarm | Çakışma hakemliği, escalation |
 
-- Skor miras alınır; agent kendi skorunu yükseltemez → `ROUTING_REJECT` (1649–1722 `[UNVERIFIED: canonical_range]`).
+- Skor miras alınır; agent kendi skorunu yükseltemez → `ROUTING_REJECT` (`model_capability_matrix.md` §5-M4; `task_model_matching_spec.md` TMM-04).
 - Kimlik doğrulama: `agent_id + session_id + public_key_ref` üçlüsü zorunlu; eksik/uyumsuz → `A2A_REJECT_IDENTITY`.
 - `CRITIC` görüşü bağlayıcı değildir; QA Gate'in yerine geçmez (G7, 368–373; 497–536).
 
@@ -63,7 +63,7 @@ msg = { msg_id: uuid_v4, session_id: uuid_v4,
 
 - `P0` yalnız güvenlik/circuit olayı; kuyruğu atlar, **QA'yı atlamaz** (G7, 370–373).
 - Broadcast fanout tavanı `[ESTIMATED]` 50; aşım → `A2A_REJECT_FANOUT`.
-- Sıra bozulursa `created_at + msg_id` ile yeniden kurulur; kayıp mesaj → `AUDIT_GAP`.
+- Sıra bozulursa `created_at + msg_id` ile yeniden kurulur; kayıp mesaj → `AUDIT_GAP`. İmza algoritması: HMAC-SHA256 over (`payload_sha256` + `timestamp` + `agent_id`) `[ESTIMATED]`.
 
 ---
 
@@ -188,7 +188,7 @@ Negatif vakalar: Telegram timeout → DENY; bridge parse hatası → `BRIDGE_UNK
   "Q7_scope":{"score":5,"state":"PASS","evidence":"IN: kimlik/routing/çakışma/Telegram sözleşmesi; OUT: runtime, fiyat, rate limit, lisans"},
   "Q8_tone":{"score":5,"state":"PASS","evidence":"tek üslup; pazarlama/spekülatif dil yok"}},
  "total":38,"result":"PASS","zero_criterion_check":"hiçbir kriterde 0 yok (519)","consensus":"DEFERRED (CR-016) — bağımsız denetim YAPILMADI","merge_authority":"RG-17: MERGE_USER_SIDE (2700–2713)",
- "declared_content_lines":195,
- "errata_check":{"E1_scale_5_3_0":"OK — 4 kullanılmadı","E2_gaps_in_body":"OK — 5 gap §7 gövdesinde tablo","E3_estimated_tags":"OK — AES-256-GCM, TTL 120s/10dk, fanout 50, rotasyon 24s etiketli","E4_internal_refs":"OK — §1–§10 mevcut; 33/448–457/497–536/540–545/2700–2713 doğrulandı","E5_line_count":"OK — declared = disk içerik satırı"},
+ "declared_content_lines":194,
+ "errata_check":{"E1_scale_5_3_0":"OK — 4 kullanılmadı","E2_gaps_in_body":"OK — 5 gap §7 gövdesinde tablo","E3_estimated_tags":"OK — AES-256-GCM, HMAC-SHA256, TTL 120s/10dk, fanout 50, rotasyon 24s etiketli","E4_internal_refs":"OK — §1–§10 mevcut; 33/448–457/497–536/540–545/2700–2713 doğrulandı","E5_line_count":"OK — declared = disk içerik satırı (194)"},
  "notes":["Model self-assessment; nihai hüküm bağımsız denetçiye ait (banner kuralı, 4).","1649–1722, 1960–2131, 2108–2117 aralıkları bu turda satır bazında teyit edilmedi → [UNVERIFIED: canonical_range].","Pofyland pattern kullanıcı brief'inde bu adla geçtiği için korundu."]}
 ```
