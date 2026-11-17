@@ -10,7 +10,7 @@
 
 ## 1. Amaç ve kapsam
 
-`rag_graphrag_hybrid.md`'nin **companion** spec'i: mevcut RAG/GraphRAG/hibrit akışını geçersiz kılmadan üç pattern ekler. (1) **Reranking** — ucuz embedder'ın ilk N adayını güçlü modelle yeniden sıralayıp L2 kalitesini artırmak. (2) **Query Rewriting** — belirsiz/kısa sorguyu retrieval öncesi deterministik zenginleştirmek. (3) **RAG Evaluation** — Faithfulness / Context Relevance / Answer Relevance ile retrieval+üretim kalitesini ölçüp QUA-01/QUA-02'ye beslemek (919, 921).
+`rag_graphrag_hybrid.md`'nin **companion** spec'i: mevcut RAG/GraphRAG/hibrit akışını geçersiz kılmadan üç pattern ekler. (1) **Reranking** — ucuz embedder'ın ilk N adayını güçlü modelle yeniden sıralayıp L2 kalitesini artırmak. (2) **Query Rewriting** — belirsiz/kısa sorguyu retrieval öncesi deterministik zenginleştirmek. (3) **RAG Evaluation** — Faithfulness / Context Relevance / Answer Relevance ile retrieval+üretim kalitesini ölçüp QUA-01/QUA-02'ye beslemek (919, 920).
 
 **IN-scope:** üç pattern'in parametreleri, fallback'leri, `context_budget_plan.md` L0–L3 entegrasyonu, `task_model_matching_spec.md` routing bağı, gap beyanları, ARP testleri. **OUT-of-scope:** embedding modeli eğitimi, vektör DB / graph engine kurulumu, chunking (`chunking_structure_aware.md`), tier tanımı (`source_tier_model.md`), canlı benchmark (FAZ 8/9), fiyat listesi.
 
@@ -24,7 +24,7 @@ Amaç: Stage 1'in ucuz/hatalı sıralamasını Stage 2'nin hassas sıralamasıyl
 
 | Aşama | Bileşen | Girdi → Çıktı | Maliyet | Dayanak |
 |---|---|---|---|---|
-| **Stage 1** | Ucuz embedder + ANN (`deepseek_v4.1_flash` sınıfı / NV-Embed-QA sınıfı) | sorgu → **20–50 aday** `[ESTIMATED]` | düşük | companion §2 (`k'=20`, top_k 5, eşik ≥0.85) |
+| **Stage 1** | Ucuz embedder + ANN (`deepseek_v4.1_flash` sınıfı / NV-Embed-QA sınıfı) | sorgu → **20–50 aday** `[ESTIMATED]`; `rag_graphrag_hybrid.md` k=20 taban değeri **bağlayıcıdır**, 20–50 track'e göre genişletme aralığıdır `[ESTIMATED]` | düşük | companion §2 (`k'=20`, top_k 5, eşik ≥0.85) |
 | **Stage 2** | Reranker (`glm_5.3_flash` sınıfı / NeMo Retriever mantığı: cross-encoder veya LLM-judge) | 20–50 → **top 5–10** `[ESTIMATED]` | yüksek | `task_model_matching_spec.md` §3 MEDIUM/HIGH |
 
 - **Deterministik sıra + eşik:** `rerank_score DESC` → `source_tier_score DESC` → `recency_weight DESC` → `chunk_id ASC`, rastgelelik yok (G6, 363–366); tier skoru companion §5 / canonical 2245–2250. Stage 1 `similarity < 0.85` aday `REJECTED_BELOW_THRESHOLD` (companion §2).
@@ -57,10 +57,16 @@ Amaç: kullanıcının kısa/belirsiz sorusunu retrieval öncesi, kaynakta karş
 Üç metrik zincirin farklı noktasını ölçer; hiçbiri tek başına yeterli değildir.
 
 | ID | Metrik | Formül | STANDARD | FULL_SECURE | Owner | Beslediği KPI |
-|---|---|---|---:|---:|---|---|
-| **RAGE-01** | Faithfulness | `verified_claims_in_answer / total_claims_in_answer` | ≥0.90 | ≥0.95 | ARCHITECT | QUA-01 (919), ZH-01 (947) |
-| **RAGE-02** | Context Relevance | `relevant_chunks / total_retrieved_chunks` | ≥0.80 | ≥0.80 | ENGINEER | QUA-01 (919), PER-03 (983) |
-| **RAGE-03** | Answer Relevance | `human_or_llm_judge_score` (0–1) | ≥0.85 | ≥0.85 | QA | QUA-02 (921) |
+|---|---|---|---|---:|---:|---|---|
+| **RAGE-01** | Faithfulness | `verified_claims_in_answer / total_claims_in_answer` | ≥0.90 `[ESTIMATED]` | ≥0.95 `[ESTIMATED]` | ARCHITECT | QUA-01 (919), ZH-01 (947) |
+| **RAGE-02** | Context Relevance | `relevant_chunks / total_retrieved_chunks` | ≥0.80 `[ESTIMATED]` | ≥0.80 `[ESTIMATED]` | ENGINEER | QUA-01 (919), PER-03 (983) |
+| **RAGE-03** | Answer Relevance | `human_or_llm_judge_score` (0–1) | ≥0.85 `[ESTIMATED]` | ≥0.85 `[ESTIMATED]` | QA | QUA-02 (920), QUA-03 (921) |
+
+### 4.1 Rubrik — RAGE-02/03 ölçüm tanımı
+
+- **RAGE-02 `relevant chunk` kuralı:** chunk, sorgu ile cosine similarity ≥0.60 **VEYA** LLM-judge "alakalı" etiketi ≥0.70 ise relevant sayılır `[ESTIMATED]`.
+- **RAGE-03 LLM-judge rubriği:** cevap, sorunun tamamını / kısmen / hiç yanıtlaması için **1.0 / 0.5 / 0.0** skorlanır; 3 judge'ın **median**'ı alınır `[ESTIMATED]`.
+- Her iki tanım `[CAPABILITY_GAP: rag_eval_runtime]` fallback zincirine bağlıdır; runtime yokken haftalık manual audit geçerlidir (§7).
 
 - **`verified_claim` tanımı:** `citation_verifier` contract'tan PASS alan claim (2052–2058). Sahte veya locator'ı geçersiz citation verified sayılmaz (canonical 939 ile aynı tanım).
 - **Citation'sız claim:** Faithfulness payda'sına girer, pay'ına girmez → metriği doğrudan düşürür (59, 280).
@@ -97,7 +103,7 @@ Kullanıcı sorusu (untrusted, 33)
 |---|---|---|---|
 | **FAST** | YOK | YOK | p95 <1500 ms (208); L2/L3 = 0 (`context_budget_plan.md` §3) |
 | **STANDARD** | VAR (zorunlu) | Opsiyonel (MEDIUM'da aktif) | p95 <3000 ms (209); Draft&Verify MEDIUM'da zaten şart (`task_model_matching_spec.md` §3) |
-| **FULL_SECURE** | VAR (zorunlu) | **ZORUNLU** (HIGH) | p95 <6000 ms (210); consensus + fact-check (236–237) |
+| **FULL_SECURE** | VAR (zorunlu) | **ZORUNLU** (HIGH) | p95 <6000 ms (210); consensus + fact-check (consensus 236–237; fact_check_api 233) |
 
 - FAST→STANDARD yükseltmesinde rewriting/reranking otomatik açılır; gerekçe loglanır (208–210). Hiçbir track kendi QA minimumunun altına inemez: FAST 28, STANDARD 32, FULL_SECURE 36 (513–515).
 - Model kimliği `[UNVERIFIED: model_identity]` — `model_capability_matrix.md` §6; bu dosya model **seçmez**, davranış pattern'i tanımlar (G10, 389–395).
@@ -142,7 +148,7 @@ Kullanıcı sorusu (untrusted, 33)
 | Canonical KURAL 4/5 · DIŞ KAYNAK | Untrusted veri, sınırda ret; web/PDF/transkript sınırları | 33, 34, 76–78 |
 | Canonical STAGE 2/2.5 · Routing · Cache | Güvenlik kapısı, intake, SESSION_ONLY; FAST/STANDARD/FULL latency+QA min; `doc_parser` aracı/devresi; 8 alan + HIT, REDACTED | 163–166, 168–171 (170), 204–210, 218, 229, 284–320 |
 | Canonical GUARDRAILS · SEC-FLAG-007 · Filtre | G1–G10, gap, provenance; ağırlık, Q/C/D, eşik kararı; PII/credential redaction | 328–395 (334), 408–446 (430, 436–437), 452–453 |
-| Canonical QA Gate · QUA/ZH · PER KPI | Q1–Q8, track min, D1–D8; QUA-01/02, ZH-01, verified claim tanımı; latency/cache/token | 497–536 (501, 513–515, 527), 919–947 (919, 921, 939, 947), 982–984 |
+| Canonical QA Gate · QUA/ZH · PER KPI | Q1–Q8, track min, D1–D8; QUA-01/02/03, ZH-01, verified claim tanımı; latency/cache/token | 497–536 (501, 513–515, 527), 919–947 (919, 920, 921, 939, 947), 982–984 |
 | Canonical TOOLS §3 · DOCUMENT_ANALYSIS · RG-17 | `doc_parser` chunk+`injection_context`; kota, citation, retention; `<50` REJECT+REGENERATE; merge yetkisi kullanıcıda | 1649–1722, 1960–2131 (2039–2042, 2052–2058, 2108–2117), 2299–2317 (2305, 2317), 2700–2713 |
 | FAZ 3-7 · FAZ 3-8 | Companion RAG/GraphRAG/hibrit + tier/GP; L0–L3, K1–K5, %80–%100 | companion §2, §3.1, §5, §7; `context_budget_plan.md` §2–§5 |
 | `task_model_matching_spec.md` · `model_capability_matrix.md` · `skill_premium_elevation.md` | Routing matrisi, §5-M4, §7 gap; model skorları; Model-Aware Adaptation, Draft & Verify | §2, §3, §5, §7; §4–§6; §Model-Aware Adaptation Rules |
@@ -157,10 +163,10 @@ Kullanıcı sorusu (untrusted, 33)
   "track": "STANDARD", "minimum_required": "32/40",
   "scoring_scale": "PASS=5 / PARTIAL=3 / FAIL=0 (canonical 507)",
   "criteria": {
-    "Q1_clarity": {"score": 5, "state": "PASS", "evidence": "§2-§4 her satir tek kural; §5 sira kilitleri tek yorumlu"},
-    "Q2_completeness": {"score": 5, "state": "PASS", "evidence": "3 pattern + 5 gap + 7 test + routing tablosu + eval metrik tablosu"},
-    "Q3_applicability": {"score": 5, "state": "PASS", "evidence": "§2-§4 formulleri/esikleri sayisal; §5 pipeline ek dis referans olmadan uygulanabilir"},
-    "Q4_consistency": {"score": 5, "state": "PASS", "evidence": "companion gecersiz kilinmiyor; 0.85 ve top_k 5 companion §2 ile ayni; verified_claim canonical 939 ile ayni"},
+    "Q1_clarity": {"score": 5, "state": "PASS", "evidence": "§2-§4 her satir tek kural; §5 sira kilitleri tek yorumlu; §4.1 rubrik tek yorumlu"},
+    "Q2_completeness": {"score": 5, "state": "PASS", "evidence": "3 pattern + 5 gap + 7 test + routing tablosu + eval metrik tablosu + §4.1 rubrik"},
+    "Q3_applicability": {"score": 5, "state": "PASS", "evidence": "§2-§4 formulleri/esikleri sayisal; §4.1 ile relevant-chunk ve LLM-judge rubrigi tanimli; §5 pipeline ek dis referans olmadan uygulanabilir"},
+    "Q4_consistency": {"score": 5, "state": "PASS", "evidence": "companion gecersiz kilinmiyor; 0.85 ve top_k 5 companion §2 ile ayni; k=20 baglayici; verified_claim canonical 939 ile ayni"},
     "Q5_security": {"score": 5, "state": "PASS", "evidence": "§1 untrusted 33/34; SEC-FLAG-007 430/436-437; PII 452-453; tier quarantine companion §5; secret alani yok"},
     "Q6_testability": {"score": 5, "state": "PASS", "evidence": "ARP-01..ARP-07 beklenen cikti etiketli (>=5, canonical 501)"},
     "Q7_scope": {"score": 5, "state": "PASS", "evidence": "IN/OUT §1; egitim/DB kurulumu/chunking/tier/benchmark disarida"},
@@ -169,10 +175,10 @@ Kullanıcı sorusu (untrusted, 33)
   "total": 38, "result": "PASS", "zero_criterion_check": "hicbir kriterde 0 yok (519)",
   "consensus": "DEFERRED (CR-016) — bagimsiz denetim YAPILMADI",
   "merge_authority": "RG-17: MERGE_USER_SIDE (2700-2713)",
-  "declared_content_lines": 178,
-  "errata_check": {"E1_scale_5_3_0": "OK — 4 kullanilmadi", "E2_gaps_in_body": "OK — 5 gap §7 govdesinde tablo", "E3_estimated_tags": "OK — 20-50, 5-10, 2500, 5000/20000, 180000, 0.90/0.95/0.80/0.85, %90 etiketli", "E4_internal_refs": "OK — §1-§10 bolumleri mevcut; §2-§7 capraz bagli", "E5_line_count": "declared = disk icerik satiri (yazim sonrasi sayildi)"},
+  "declared_content_lines": 184,
+  "errata_check": {"E1_scale_5_3_0": "OK — 4 kullanilmadi", "E2_gaps_in_body": "OK — 5 gap §7 govdesinde tablo", "E3_estimated_tags": "OK — 20-50, 5-10, 2500, 5000/20000, 180000, 0.90/0.95/0.80/0.85 (§4 tabloda inline), %90, rubrik 0.60/0.70/1.0-0.5-0.0 etiketli", "E4_internal_refs": "OK — §1-§10 + §4.1 bolumleri mevcut; §2-§7 capraz bagli", "E5_line_count": "declared = disk icerik satiri (yazim sonrasi sayildi)"},
   "capability_gaps": ["reranker_runtime", "query_rewriter_runtime", "rag_eval_runtime", "production_telemetry", "dynamic_threshold_tuning"],
   "translation_flags": 0, "muaf_kriterler": [],
-  "notes": ["Model self-assessment; nihai hukum bagimsiz denetciye ait (banner kurali, 4).", "NVIDIA RAG Blueprint dis tasarim referansidir; canonical hukmu degil (G3).", "Model adlari [UNVERIFIED: model_identity] — model_capability_matrix §6; binding degildir."]
+  "notes": ["Model self-assessment; nihai hukum bagimsiz denetciye ait (banner kurali, 4).", "NVIDIA RAG Blueprint dis tasarim referansidir; canonical hukmu degil (G3).", "Model adlari [UNVERIFIED: model_identity] — model_capability_matrix §6; binding degildir.", "ERRATA T3: QUA-02 atfi 920'ye cekildi, RAGE-03 KPI'sine QUA-03 (921) eklendi; §4 hedefleri inline [ESTIMATED]; §4.1 rubrik eklendi; k=20 baglayiciligi §2'ye islendi; fact_check_api 233 atfi eklendi."]
 }
 ```
