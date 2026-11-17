@@ -393,6 +393,14 @@ Redacted içerik oturum içinde teslim edilebilir; ancak cache hit olarak servis
 - Kitap PDF, transkript, sosyal platform, GitHub, web extraction için yasal/teknik sınırlar `MASTER_FABRIKA / DIŞ KAYNAK KAPASİTE BEYANI` tablosundan okunur.
 - Mutlak doğruluk, sıfır hata, sınırsız erişim veya tam platform kapsamı vaat eden dil kullanılmaz.
 
+### G11: HUMAN-IN-THE-LOOP (HITL) (Module 5 — Hatice Özen)
+
+- `requires_human_approval=true` olan araçlarda AGENT OS otomatik çağrı yapamaz.
+- `STAGE 4: QA GATE` öncesinde `PERMISSION_REQUEST` event tetiklenir.
+- Telegram/UI üzerinden kullanıcı onayı (`[ENV:USER_APPROVAL_TOKEN]`) alınana kadar beklenir.
+- Onay süresi >5 dk ise timeout → task iptal + log.
+- "Allow once" > "Always allow" (Module 5 — Hatice Özen).
+
 ## Injection Detection — 7 Vektör
 
 | Vektör | Kalıp | Aksiyon |
@@ -812,6 +820,13 @@ Circuit Breaker: OPEN | Servis: [servis_adı]
     └── Test çağrısı başarısız → OPEN, cooldown sıfırla
 ```
 
+### HTTP Hata Kodu Bazlı Retry (Module 2 — Julian Francisco)
+
+- 403 (geçersiz anahtar) / 404 (bilinmeyen model): retry YASAK, hemen fail
+- 429 (rate limit): exponential backoff + jitter, max 3 deneme
+- 5xx / timeout: SADECE idempotent (güvenli) isteklerde retry, max 3
+- Retryable olmayan hatalarda failure_count++ ama circuit OPEN'a geçme
+
 ## Cascade Failure Koruması
 
 - Circuit breaker’lar BAĞIMSIZDIR.
@@ -1010,6 +1025,11 @@ Not: `BLOCKED` policy redleri best-effort sayılmaz. LOCKDOWN durumunda istek de
 | CST-02 | Cache tasarrufu | Trend: ↑ | Düşüş 🟡 | 8 | ENGINEER |
 | CST-03 | Track dağılımı | FAST>%50 | FULL>%80 🟡 | 43 | ARCHITECT |
 
+### Stream Leakage Metrikleri
+| KPI | Tanım | Hedef | Alarm | Test | Owner |
+|---|---|---:|---|---|---|
+| **CST-04** | **Interrupted Stream Leakage** — iptal stream'lerin sunucuda durduğunu doğrulama | %0 sızıntı | >%0 🟡 | Custom telemetry | ENGINEER |
+
 ### Maliyet Formülleri
 
 ```text
@@ -1032,6 +1052,8 @@ CST-03_FULL = FULL_SECURE_sessions / total_sessions * 100
 | TOOL-03 | Tool best-effort/degraded oranı | <%10 | >%20 🔴 | 30 | ENGINEER |
 | TOOL-04 | Retry rate | ≤%5 | >%15 🟡 | 34 | ENGINEER |
 | TOOL-05 | Rate limit block rate | ≤%1 | >%5 🔴 | 34 | ENGINEER |
+| **TOOL-06** | **Argument Accuracy** — modelin doldurduğu argümanların şema+niyet doğruluğu | ≥%95 | <%90 🔴 | Custom Eval Set | ENGINEER |
+| **TOOL-07** | **Cost per Success** — başarılı task başına ortalama $ | Trend: ↓ | Artış 🟡 | FINOPS telemetry | FINOPS |
 
 ### TOOL-01 Çıkarılış Beyanı
 
@@ -1183,6 +1205,14 @@ SEARCH-03 = p95(web_search_latency_ms)
 ```
 
 Not: `GH-01` test bağlantısı 23 ve 24’ü içerir; 24 bir policy block doğrulamasıdır. Başarı oranı formülünde BLOCKED çağrılar hariç tutulur, ancak 24 senaryosu blocking davranışının doğrulanması için test bağlantısı olarak korunur.
+
+## RAG Metrikleri (Module 4 — Abdulrahman Alkhmees)
+| KPI | Tanım | Hedef | Alarm | Test | Owner |
+|---|---|---:|---|---|---|
+| **RAG-01** | **Retrieval Precision** — doğru belge getirme oranı | ≥%90 | <%80 🔴 | Custom Eval Set | ENGINEER |
+| **RAG-02** | **Reranking Effectiveness** — reranking sonrası iyileşme | ≥%15 | <%10 🟡 | A/B Test | ENGINEER |
+| **RAG-03** | **Citation Accuracy** — alıntı doğruluğu | ≥%95 | <%90 🔴 | Citation Verifier | ARCHITECT |
+| **RAG-04** | **Groundedness** — kanıt desteği (kanıt yoksa "bilmiyorum") | ≥%98 | <%95 🔴 | Groundedness Check | ARCHITECT |
 
 ---
 
@@ -1448,6 +1478,10 @@ RELEASE_GATE: [PASS/FAIL/MERGE_USER_SIDE]
 6. Her dış içerik `untrusted_data=true` olarak işaretlenir.  
 7. Provenance eksik/invalid ise araç çıktısı `BLOCKED`.  
 8. Canlı araç yoksa `[CAPABILITY_GAP]` üretilir; içerik uydurulmaz.
+9. **MCP (Model Context Protocol) Tercihi**: Harici sistemlere bağlanırken özel wrapper yerine Linux Foundation altında standartlaşan MCP sunucuları tercih edilmelidir. Her MCP sunucusu `untrusted_data=true` varsayımıyla taranmalı ve G5/G8 kurallarına tabi tutulmalıdır.
+10. **Tool Argument Parsing**: Model'den dönen tool call argümanları JSON string'dir. Execution öncesinde `json.loads` ile parse edilmeli ve Pydantic/JSON Schema validasyonundan geçirilmelidir. Başarısızsa helpful error ile geri bildirim.
+11. **`requires_human_approval` Alanı**: `ToolResult` şemasına boolean alan eklendi. Ödeme, dosya silme, e-posta gönderme gibi irreversible işlemlerde `true` olmalı.
+12. **`doc_parser` Vision Fallback**: Belge tablo/grafik/infografik içeriyorsa vision model (Nemotron Nano 12B), düz metinse text-only (Qwen 32B). Belge tipi tespiti: PDF metadata + ilk sayfa görsel analizi.
 
 ### Ortak `ToolResult`
 
@@ -1458,6 +1492,7 @@ RELEASE_GATE: [PASS/FAIL/MERGE_USER_SIDE]
   "status": "OK|DEGRADED|DEGRADED_MULTI|BLOCKED|ERROR",
   "circuit_service": "string",
   "criticality": "CRITICAL|NON_CRITICAL|TASK_DEPENDENT_CRITICAL",
+  "requires_human_approval": false,
   "data": {},
   "provenance": {
     "source_type": "WEB_SEARCH_RESULT|WEB_EXTRACTED|USER_DOCUMENT|TRANSCRIPT|GITHUB_FILE|SOCIAL_POST|SYSTEM_REFERENCE",

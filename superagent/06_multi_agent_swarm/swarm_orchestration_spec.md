@@ -30,7 +30,7 @@ Roller a2a §2 ile birebir hizalı; yeni rol tanımlanmaz; tek agent tek rol, ç
 | `CRITIC` | artifact + rubric (Q1–Q8) | `PASS/PARTIAL/FAIL` + gerekçe | YOK (annotation hariç) | Görüş; QA Gate yerine geçmez (368–373) |
 
 - Her çıktı `msg_id`, `payload_ref`, `pii_status`, `credential_status` taşır (a2a §3). Nihai hüküm QA Gate + RELEASE_GATE'tir (497–536, 540–545).
-- `capability_score` yükseltme denemesi → `ROUTING_REJECT` (a2a §2; TMM-04). Rol dışı yazma → `A2A_REJECT_IDENTITY` + audit (a2a §8 A2A-01).
+- `capability_score` yükseltme denemesi → `ROUTING_REJECT` (a2a_governance_spec.md §2). Rol dışı yazma → `A2A_REJECT_IDENTITY` + audit (a2a §8 A2A-01).
 
 ## 3. Orkestrasyon modları
 
@@ -38,7 +38,7 @@ Roller a2a §2 ile birebir hizalı; yeni rol tanımlanmaz; tek agent tek rol, ç
 |---|---|---|---|
 | **Sequential** | `PRODUCER → CRITIC → PRODUCER revizyon` | FAST+ | Maks. 3 revizyon; sonra QA EXHAUSTION (551–552) |
 | **Parallel fan-out** | `ORCHESTRATOR → n PRODUCER` (broadcast) | STANDARD+ | Yalnız ORCHESTRATOR; `role_scope` filtresi zorunlu; fanout ≤50 `[ESTIMATED]` (a2a §3, 111–112) |
-| **Consensus** | `n≥2 CRITIC → median` | FULL_SECURE | `consensus_model_1/2` CLOSED olmalı (111–112, 236–237, 777–780) |
+| **Consensus** | `n≥2 CRITIC → median` | FULL_SECURE | `consensus_model_1/2` CLOSED olmalı (111–112, 236–237) |
 | **Draft&Verify** | `PRODUCER A → CRITIC B (heterojen)` | MEDIUM/HIGH | A ve B aynı provider ailesi olamaz (TMM §3; skill Draft & Verify) |
 
 - Hiçbir mod QA'yı atlamaz; P0 önceliği dahi QA'yı atlamaz (a2a §3; G7 370–373). L3 hiçbir modda onaysız yüklenmez (context_budget K3; UR-14).
@@ -77,7 +77,7 @@ Basitleştirme yapılırsa neyin basitleştirildiği beyan edilir (G3, 342–346
 - Zarf: `payload_ref = sha256(gövde)`; **gövde log'a yazılmaz**, yalnız hash + metadata (a2a §3, §5).
 - Her L1/L2/L3 yüklemesi SEC-FLAG-007 taramasından geçer: `score = 0.35*I + 0.25*M + 0.25*S + 0.15*X` (430); `>=0.75` ve `Q=C=D=0` → `QUARANTINED` (436); `Q|C|D` → `REVIEW_CONTEXT` (437); taranmamış handoff `BLOCKED` (G9 382–388).
 - Credential `[ENV:VAR]`, PII placeholder (452–453; G5 354–362); ham token prompt/log/context içinde bulunamaz (360). `REDACTED` içerik taşınabilir, cache hit olamaz (315–320).
-- Bütçe aşımında eject sırası: güvenlik > citation > görev talimatı > örnek > arka plan; güvenlik chunk'ı eject edilemez (context_budget §5; G7).
+- Bütçe aşımında eject sırası: güvenlik > citation > görev talimatı > örnek > arka plan; güvenlik chunk'ı eject edilemez (context_budget_plan.md §4 K4; G7).
 
 ## 6. Çakışma çözümü
 
@@ -169,7 +169,7 @@ Negatif: DAG döngüsü → `DAG_REJECT_CYCLE`; onaysız L3 handoff → ret; QA'
   "Q8_tone":{"score":5,"state":"PASS","evidence":"tek üslup; pazarlama/spekülatif dil yok; companion statüsü açık"}},
  "total":38,"result":"PASS","zero_criterion_check":"hiçbir kriterde 0 yok (canonical 519)","consensus":"DEFERRED (CR-016) — bağımsız denetim YAPILMADI","merge_authority":"RG-17: MERGE_USER_SIDE (2700–2713)",
  "declared_content_lines":176,
- "errata_check":{"E1_scale_5_3_0":"OK — 4 kullanılmadı","E2_gaps_in_body":"OK — 5 gap §9 tablosunda ve capability_gaps listesinde birebir","E3_estimated_tags":"OK — fanout 50, max_depth 4, TTL 120s, 2 escalasyon etiketli","E4_internal_refs":"OK — §1–§12 mevcut; a2a §2/§3/§4/§6, TMM §6/§7, context_budget §4/§5 atıfları doğru","E5_line_count":"declared 171 = disk içerik satırı"},
+ "errata_check":{"E1_scale_5_3_0":"OK — 4 kullanılmadı","E2_gaps_in_body":"OK — 5 gap §9 tablosunda ve capability_gaps listesinde birebir","E3_estimated_tags":"OK — fanout 50, max_depth 4, TTL 120s, 2 escalasyon etiketli","E4_internal_refs":"OK — §1–§12 mevcut; a2a §2/§3/§4/§6, TMM §6/§7, context_budget §4/§5 atıfları doğru","E5_line_count":"declared 176 = disk içerik satırı 176"},
  "capability_gaps":["swarm_runtime","parallel_fanout_runtime","consensus_runtime","dag_scheduler_runtime","independent_critic"],
  "translation_flags":0,"muaf_kriterler":[],
  "notes":["Model self-assessment; nihai hüküm bağımsız denetçiye ait (banner kuralı, 4).","1960–2131 ve 2700–2713 aralıkları bu turda satır bazında teyit edilmedi → [UNVERIFIED: canonical_range].","a2a_governance_spec.md geçersiz kılınmadı; companion katman olarak tanımlandı."]}
