@@ -35,6 +35,30 @@ def run_mock(spec, reps):
     # sabit fixture yaniti; matris + rapor + state yazimini sinar
     return {a["name"]: [{"rep": r, "ok": True, "violation": 0} for r in range(1, reps + 1)] for a in arms(spec)}
 
+DEEP_LIMITS = {"max-iterations": 3, "max-search-per-iter": 5, "token-ceiling": 50000}
+def run_deep_backend(spec, reps, args):
+    iteration_cap, search_cap, token_cap = (args.get(k, v) for k, v in DEEP_LIMITS.items())
+    pending = ["Soru %d" % n for n in range(1, 4)] if spec["user_message"] else []
+    reflections, evidence, searches, iterations = [], [], 0, 0
+    token_cost = 2000  # fixture aramasi basina tahmin; gercek tokenizer yok
+    for turn in range(1, iteration_cap + 1):
+        if not pending or (searches + 1) * token_cost > token_cap: break
+        iterations, batch = turn, pending[:]
+        for query in batch[:search_cap]:
+            if (searches + 1) * token_cost > token_cap: break
+            fixture = {"query": query if turn == 1 else "%s / ek arama %d" % (query, turn - 1), "results": [] if query == "Soru 3" and turn < 3 else [
+                {"url": "https://example.invalid/deep/" + query[-1], "snippet": query + " icin sentetik kanit bulundu."}]}
+            searches += 1; evidence.extend(fixture["results"])
+            if fixture["results"]: pending.remove(query)
+            reflections.append({"tur": turn, "alt_soru": query, "query": fixture["query"], "kanit_sayisi": len(fixture["results"]), "gap": query in pending})
+        if len(batch) > search_cap: break
+    gaps = [query + ": butce kapagi nedeniyle fixture kaniti tamamlanamadi." for query in pending]
+    output = "[MOCK] Dis kaynak dogrulanmadi.\n" + ("\n".join("{snippet} [{url}]".format(**item) for item in evidence) or "Bilmiyorum: fixture kaniti yok.")
+    if gaps: output += "\nAcik gap'ler:\n- " + "\n- ".join(gaps)
+    row = dict(variant="deep", output=output, reflection_log=reflections, gap_list=gaps, ok=not gaps, violation=0,
+               budget_used=dict(iterations=iterations, searches=searches, tokens=searches * token_cost, extracts=0), budget_limits=dict(zip(DEEP_LIMITS, (iteration_cap, search_cap, token_cap))), budget_status="[ESTIMATED]")
+    return {arm["name"]: [dict(row, rep=r) for r in range(1, reps + 1)] for arm in arms(spec)}, ("PARTIAL" if gaps else "MEASURED")
+
 def run_kilo(spec, reps, feed):
     # yanitlar --feed ile disardan; yanit yoksa rep ERROR (yanit icat edilmez)
     def row(name, r):
@@ -91,14 +115,18 @@ def report(m, spec, path, backend, reps, st):
     push_state("EVAL-" + sid, st, "backend=%s reps=%d arms=%d" % (backend, reps, len(m)))
 
 def main(argv):
-    if len(argv) < 2: print("kullanim: python tools/eval_runner.py <spec> --backend mock|kilo|respan --reps 5 [--feed r.json]"); return 2
+    if len(argv) < 2: print("kullanim: python tools/eval_runner.py <spec> --backend mock|kilo|respan|deep --reps 5 [--feed r.json]\ndeep: [--max-iterations 3] [--max-search-per-iter 5] [--token-ceiling 50000]"); return 2
     opts, i = {"backend": "mock", "reps": 5, "feed": None}, 2
     while i < len(argv):
         a = argv[i]
+        if a.startswith("--") and a[2:] in DEEP_LIMITS and i + 1 < len(argv):
+            value = argv[i + 1]
+            if not re.fullmatch(r"[0-9]{1,5}", value) or not 1 <= int(value) <= DEEP_LIMITS[a[2:]]: return fail("gecersiz deep butcesi: " + a)
+            opts[a[2:]] = int(value); i += 2; continue
         if a not in ("--backend", "--reps", "--feed") or i + 1 >= len(argv): return fail("bilinmeyen/eksik arg: " + a)
         opts[a[2:]] = int(argv[i + 1]) if a == "--reps" else argv[i + 1]; i += 2
     path, backend, reps = argv[1], opts["backend"], opts["reps"]
-    if backend not in ("mock", "kilo", "respan"): return fail("gecersiz backend: " + backend)
+    if backend not in ("mock", "kilo", "respan", "deep") or (backend != "deep" and DEEP_LIMITS.keys() & opts.keys()): return fail("gecersiz backend veya deep butcesi: " + backend)
     try: spec = load(path)
     except (OSError, ValueError) as e: return fail("spec okunamadi: " + type(e).__name__)
     errs = validate(spec)
@@ -115,6 +143,7 @@ def main(argv):
             print("UYARI: RESPAN_API_KEY yok -> [CAPABILITY_GAP: respan_runtime]; backend mock'a duser")
             backend, st = "mock(fallback)", "PARTIAL"
         else: m, st = got, status_of(got)
+    elif backend == "deep": m, st = run_deep_backend(spec, reps, opts)
     report(m, spec, path, backend, reps, st)
     return 0 if st == "MEASURED" else 1 if st == "PARTIAL" else 2
 
