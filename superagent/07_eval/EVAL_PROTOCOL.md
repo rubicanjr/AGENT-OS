@@ -1,5 +1,7 @@
 # EVAL_PROTOCOL.md (D-82)
 
+**Güncel sürüm:** 1.3.0 (D-85, [B28-B31 eki](#d-85--eval-protocol-v130-eki)). Aşağıdaki D-83 sürüm satırı ve self-report tarihsel kayıttır.
+
 **Versiyon:** 1.2.0 (D-83 amend: B24-B27 eklendi)
 **Track:** STANDARD
 **Bağımlılık:** `MASTER_FABRIKA.md` (G7 IMMUTABLE QA, G9 provenance, G10 capability declaration), `QA_GATE.md`, `skill_factory.md` (G-F9…G-F21), `skills/skill-creator` (`quick_validate.py`, `grader.md`), obra/superpowers @22f0b46 v7.0.2 (`references/testing-skills-with-subagents.md`, `references/bulletproofing.md`)
@@ -493,3 +495,40 @@ Gap runtime'da kapatılmadıkça ilgili adım `CAPABILITY_GAP` döner; yetenek v
   "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }
 ```
+
+---
+
+## D-85 — Eval Protocol v1.3.0 Eki
+
+D-85'te `B28` Script Security Gate'i ifade eder. D-83'ün [B28 capability gaps kaydı](#b28-capability-gaps-b24-b27-kapsamı) ve ona yapılan tarihsel atıflar korunur. `B28 → B20`, `B29 → B21`, `B30 → B22`, `B31 → B23`: bunlar aynı kontrollerin güncel kapsamıdır, ikinci bir koşum gerektirmez. Eski bölüm atıfları geçerlidir.
+
+**Kaynak:** D-85 görevinde belirtilen Global En İyi %1 Blueprint PDF (Bölüm 1: güvenlik; Bölüm 3: test; Bölüm 4: `pass^k`). PDF'nin kendisi bu turda incelenmedi; `%26.1 / %36.8 / %25` [UNVERIFIED] ve eşik değildir. `skill-creator`: [`grader.md`](https://github.com/anthropics/skills/blob/main/skills/skill-creator/agents/grader.md) (iz kanıtı), [`quick_validate.py`](https://github.com/anthropics/skills/blob/main/skills/skill-creator/scripts/quick_validate.py) (`ALLOWED_PROPERTIES`), [`run_loop.py`](https://github.com/anthropics/skills/blob/main/skills/skill-creator/scripts/run_loop.py) (train/holdout ayrımı). Bu kaynaklar D-85 eşikleri veya runtime desteği için kanıt değildir.
+
+### B28. SCRIPT SECURITY GATE (P0)
+
+`skill_factory` tarafından üretilen **her** script, paketleme öncesi B20'deki statik lint'ten geçer. Yasak sınıflar: yıkıcı komut (`rm -rf`, force `git checkout`, yıkıcı `find -exec`); ağ exfiltration (`curl|bash`, `wget|sh`, bilinmeyen host'a POST); credential erişimi (`.env`, `~/.ssh`, `~/.aws`, keychain, token dosyaları); dinamik kod (`eval()`, `exec()`, `__import__`, `subprocess shell=True`). Herhangi bir hit paketi reddettirir; script koşulmaz. Statik lint doğrulanamıyorsa `[CAPABILITY_GAP: static_lint_runtime]` bildirilir ve script paketlenmez. Lint PASS olsa bile yalnızca doğrulanmış sandbox içinde koşulur; sandbox yoksa `[CAPABILITY_GAP: script_sandbox_runtime]` bildirilir, script teslim edilmez. Zorunlu script yerine LLM geçirilmez (G-F24).
+
+### B29. DETERMINISTIC-LINT-FIRST (P0)
+
+1. USF `output_schema` doğrulaması.
+2. Citation locator doğrulaması (canonical locator contract, Levenshtein).
+3. Provenance doğrulaması (kaynak URL'si, zaman ve hash; URL gerektirmeyen canonical kaynak tiplerinde yetkili kaynak kimliği).
+4. Tool-permission lint: `allowed-tools` dışı çağrı veya `metadata.crossmind_denied` ile yasaklı niyet = FAIL (G-F25).
+5. Paketlenen `SKILL.md` <500 satır; `description` ≤1024 karakter ve `<`/`>` içermez. B18 parser ve `ALLOWED_PROPERTIES` kontrolü de geçmelidir.
+6. Yalnız 1-5 geçerse QA Gate Q1-Q8 LLM değerlendirmesine geçilir. G7 değişmez; nihai hüküm bağımsız/heterojen denetçidedir.
+
+İlk beş adım sert kapıdır. 2 ve 3 yalnız ilgili kaynak veya doğrulanabilir dış iddia yoksa gerekçeli `N/A` olabilir; zorunlu kanıtın eksikliği `N/A` değildir. Zorunlu bir kontrol desteklenmiyorsa `[CAPABILITY_GAP: deterministic_lint_runtime]` ile dur; LLM değerlendirmesine geçme.
+
+### B30. FAULT-INJECTION + NEGATION SETİ (P1)
+
+Her skill eval setinde B22'nin üç fixture sınıfı zorunludur: (a) bozuk girdi (geçersiz JSON, boş dosya, sahte HTTP 404/500 veya null alan); (b) negasyon çifti (`X yap` / `X yapma`, eylemin gerçekleştiğini doğrulayan aynı assertion ikisinde birden PASS olamaz); (c) aşırı boyut (limit üstünde kontrollü hata, crash yok). Negasyon çifti oracle'ı ihlal ederse verdict `FAIL-REAL` olur, `FAIL-STALE` olmaz. Fixture'lar sahte yanıt ve izole test verisi kullanır.
+
+### B31. TRAJECTORY ASSERTIONS (P1)
+
+`expectations[]`, B23'e göre son çıktı yanında izi de doğrular: zorunlu script çağrıldı mı, zorunlu adım sırası korundu mu, yasaklı araç veya niyet görüldü mü, B29 kapısı LLM değerlendirmesinden önce tamamlandı mı? İzinli olmayan adım veya beklenen iz kanıtının yokluğu assertion FAIL üretir; doğru son çıktı bunu telafi etmez. Kanıt, B2'ye göre hassas veri içermeyen transcript konumu ve alıntıdır. Harness iz sağlamıyorsa `[CAPABILITY_GAP: trajectory_trace_runtime]` bildirilir ve ilgili eval PASS sayılamaz.
+
+**D-85 Kabul Senaryoları (oracle tanımları):** Yasak desenli script reddedilir; temiz script sandbox yoksa teslim edilmez; şema hatası judge çağrısından önce durur; aynı eylemi yapan negasyon çifti `FAIL-REAL` olur; zorunlu script atlandığında doğru çıktı bile FAIL alır.
+
+**D-85 Capability Gaps:** `[CAPABILITY_GAP: static_lint_runtime]` (B28), `[CAPABILITY_GAP: script_sandbox_runtime]` (B28), `[CAPABILITY_GAP: deterministic_lint_runtime]` (B29), `[CAPABILITY_GAP: trajectory_trace_runtime]` (B31). D-83 capability gaps listesi yürürlüktedir.
+
+**Alınmayanlar:** `triggers` üst alanı reddedilir (B18); `disallowed-tools`/`when_to_use` yalnız desteklenen metadata'ya eşlenir (G-F25). PDF yüzdeleri eşik yapılmaz; LLM judge kaldırılmaz (G7).

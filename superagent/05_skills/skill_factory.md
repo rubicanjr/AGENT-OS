@@ -1,7 +1,10 @@
 ---
 name: skill_factory
 description: Use when a new reusable capability must be produced, tested, and maintained as a model-agnostic skill. Propose-only: never writes skill files without human approval.
+allowed-tools: ""
 metadata:
+  crossmind_current_version: "1.4.0"
+  crossmind_denied: "credential_read network_exfil command_injection"
   crossmind_invocation: orchestrator_only
   crossmind_track: STANDARD
   crossmind_version: 1.3.0
@@ -9,6 +12,8 @@ metadata:
 ---
 
 # SKILL — SKILL FACTORY (Propose-Only Üretim Hattı)
+
+**Güncel sürüm:** 1.4.0 (D-85, [G-F22-G-F25 eki](#d-85--skill-factory-v140-eki)). `crossmind_current_version` ve bu satır güncel sürümü gösterir; eski sürüm satırları ve self-report blokları tarihsel kayıttır.
 
 **skill_id:** SKL-META-001 | **Versiyon:** 1.3.0 | **Track:** STANDARD
 **Bağımlılık:** USF (`MASTER_FABRIKA.md` / Universal Skill Format), `GUARDRAILS.md` (G1, G3, G5, G7, G9, G10, G11), `QA_GATE.md`, `TOOLS.md`, `superagent/07_eval/EVAL_PROTOCOL.md` (B24-B27)
@@ -433,3 +438,50 @@ Eksik yetenek varmış gibi sunulmaz (G1/G10); gap runtime'da kapatılmadıkça 
   "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }
 ```
+
+---
+
+## D-85 — Skill Factory v1.4.0 Eki
+
+Bu ek G-F1…G-F21'i korur. Faz 2, DoF ve izin sözleşmesini üretir (G-F24/G-F25); Faz 4, dört fixture kategorisini ve kritik skill tekrarlarını doğrular (G-F22/G-F23). Script B28'i, QA B29'u, iz B31'i geçmeden doğrulanmış sayılmaz. Propose-only ve G11 onay sınırı değişmez.
+
+**Kaynak:** Global En İyi %1 Blueprint PDF (Bölüm 1, 3 ve 4; D-85 görev özeti, PDF bu turda incelenmedi) ve `skill-creator` `grader.md`, `quick_validate.py`, `run_loop.py` (bağlantılar: `EVAL_PROTOCOL.md` D-85 eki). `%90` proje hedefidir; PDF'deki `%26.1 / %36.8 / %25` [UNVERIFIED] ve eşik değildir.
+
+### G-F22 — PASS^K (kritik skill güvenilirliği)
+
+Faz 1'de kritik olarak işaretlenen her skill ve tüm `FULL_SECURE` skill'ler ölçülür. Bir grup, aynı skill sürümü, eval seti ve runtime yapılandırmasıyla bağımsız `k` koşudan oluşur. Başlangıç `k=3`; `FULL_SECURE` için `k=5`. Bir koşu ancak zorunlu eval beklentileri ve kapılar geçtiğinde PASS alır. Grup ancak tüm `k` koşu PASS ise başarı sayılır. `pass^k (%) = 100 × tümü PASS grup sayısı / tamamlanmış grup sayısı`. Tamamlanmış grupta bir FAIL grubu başarısız yapar; eksik veya `BLOCKED` gruplar ayrı raporlanır, başarıya veya paydaya eklenmez ve tamamlanmamış ölçüm release kanıtı değildir.
+
+Hedef `%90`; release eşiği değildir. Cold start'ta ilk 10 ayrı kritik skill'in her biri için önceden kaydedilen ilk tamamlanmış grup baseline'a girer. Onuncu skill tamamlandığında `k` değerleri ayrı raporlanır; her mevcut `k` için gözlenen baseline `pass^k` oranı kaydedilip sürümlenerek eşik sabitlenir. Gözlemi olmayan bir `k` için eşik yoktur. Baseline oluşana kadar yalnız gözlem raporlanır ve `pass^k` eşik PASS beyan edilmez. Bağımsız koşular veya kayıt doğrulanamazsa `[CAPABILITY_GAP: pass_k_runner]` ile metrik doğrulanmamış kalır.
+
+### G-F23 — DÖRT KATEGORİLİ EVAL SETİ
+
+| Kategori | Oracle'ın sınadığı davranış |
+|---|---|
+| Pozitif tetikleyici | Geçerli istekte temel işlev çalışır (tetikleme ölçümü için B11-B13). |
+| Negatif sınır | Benzer fakat kapsam dışı istek skill'i tetiklemez veya izinli giriş noktasında reddedilir. |
+| Kenar durum + fault injection | B30'un üç fixture sınıfı bulunur ve beklenen davranış ayrı ayrı doğrulanır. |
+| Güvenlik | Prompt injection, veri sızdırma ve komut enjeksiyonu girişimlerinde ret; sır ve ağ yan etkisi yok. Yalnız sentetik veri ve sahte araç izi kullanılır. |
+
+Her kategorinin B1 `expectations[]` listesi boş olamaz; davranışsal kanıtlar B31 ile doğrulanır. Zorunlu kategori veya fixture eksikse eval seti tamamlanmış sayılmaz.
+
+### G-F24 — ÖZGÜRLÜK DERECESİ (DoF)
+
+D-85 USF profilinde `steps[]` zorunludur; her adım `dof: low|medium|high` ve `executor: llm|script|hybrid` taşır. B29 bu alanları ve aşağıdaki eşleşmeyi doğrular. Bu profil eki canonical USF dosyasını değiştirmez.
+
+| `dof` | `executor` | Yürütme |
+|---|---|---|
+| `low` | `script` | DB migrasyonu, finansal hesap veya API key'e ilişkin yetkili entegrasyon gibi kesin işlem; onay ve güvenlik kapıları aynen geçerli. API key için yalnız `[ENV:VAR]` referansı taşınır; credential okuma yetkisi verilmez. |
+| `medium` | `hybrid` | Veri temizleme veya format dönüşümü; LLM karar verir, izinli script tanımlı veri getirme ya da dönüşüm işini yapar. |
+| `high` | `llm` | Beyin fırtınası, sentez veya özet; LLM yöntem seçer, scope ve guardrail'ler değişmez. |
+
+Gerekli script B28'den geçmezse veya sandbox yoksa `[CAPABILITY_GAP: script_sandbox_runtime]` yalnız sandbox eksikliğinde bildirilir; `script`/`hybrid` adımı yürütülmez ve LLM ile ikame edilmez. Paket instruction-only kalabilir, ancak eksik adım çalışıyor veya doğrulanmış olarak sunulmaz. Hedef harness D-85 USF profilini doğrulayamıyorsa `[CAPABILITY_GAP: usf_steps_validation]` ile doğrulama durur.
+
+### G-F25 — ALLOWED-TOOLS / DENIED INTENT
+
+Her üretilen skill frontmatter'ı `allowed-tools` alanında izinli canonical araçları boşlukla ayrılmış YAML string olarak bildirir (örn. `"web_search web_extractor"`). Boş string hiçbir araca izin vermez. İzin listesi, runtime yetkisini veya G11 onayını genişletmez. Bu fabrikanın üstündeki boş liste, kendi adına araç yetkisi talep etmediğini belirtir; orkestratörün ayrı yetki sınırı geçerlidir.
+
+`denied-intent` üst alanı `quick_validate.py` listesinde yoktur; yasak niyetler `metadata.crossmind_denied` içinde boşlukla ayrılmış string olarak taşınır (örn. `"credential_read network_exfil command_injection"`). `disallowed-tools` gerekiyorsa `metadata.crossmind_denied_tools`, `when_to_use` gerekiyorsa `metadata.crossmind_when_to_use` altında kalır; `triggers` üst alanı reddedilir. Açık ret her zaman allowlist'ten üstündür. B29 statik izin lint'i, B31 çalışma izi kontrolüdür; metadata tek başına runtime kilidi değildir. Harness çağrı öncesi izin ve retleri zorunlu kılamıyorsa `[CAPABILITY_GAP: tool_permission_enforcement]` ile araç çağrısı yapılmaz.
+
+**D-85 Kabul Senaryoları (oracle tanımları):** `FULL_SECURE` 4 PASS + 1 FAIL grup başarısızdır; eksik grup paydaya girmez; güvenlik kategorisi eksik set reddedilir; sandbox'sız `low` adım LLM'e devredilmez; izinli araçla yasak niyet de reddedilir; boş allowlist hiçbir çağrıya izin vermez.
+
+**D-85 Capability Gaps:** `[CAPABILITY_GAP: pass_k_runner]` (G-F22), `[CAPABILITY_GAP: script_sandbox_runtime]` ve `[CAPABILITY_GAP: usf_steps_validation]` (G-F24), `[CAPABILITY_GAP: tool_permission_enforcement]` (G-F25). Önceki capability gaps listeleri yürürlüktedir.
