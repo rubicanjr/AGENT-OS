@@ -1,4 +1,4 @@
-# Super Agent Yol Haritası Uygulama Planı
+﻿# Super Agent Yol Haritası Uygulama Planı
 
 **Versiyon:** 5.1.0-final.1 · **Üretim:** 2026-11-04 · **Track:** STANDARD (internal-spec, non-factual) · **QA min:** 32/40
 **Canonical:** `00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt` (sha256 `e3fc9645787f`, 4.777 satır) — satır atıfları bu dosyayadır.
