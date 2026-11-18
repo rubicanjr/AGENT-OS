@@ -270,7 +270,8 @@ Bunlar dışında routine + geri döndürülebilir iş (spec/doc/analiz/envanter
 
 ### Craft Anything Analizi
 - Yol A+B önerildi (Tool Registry + skill_app_cloner.md)
-- Karar: Park (ihtiyaç netleşince)
+- Karar: ✅ CLOSED (REJECTED). G8/G10 riski ve skill_factory duplikasyonu nedeniyle scope'a alınmayacaktır.
+- Dayanak: D-95 (DECISION_LOG.md); register: OF-CRAFT-001 (CLOSED)
 
 ### Model Portföyü SWOT
 - 7 küme analizi (frontier, hız/maliyet, görüntü, video, ses, embedding, erişim)

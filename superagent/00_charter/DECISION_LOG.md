@@ -172,3 +172,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-88** | eval_runner runtime (mock|kilo|respan). B32 + G-F30. İlk micro-test: 15/15 MEASURED. | ICRA | D-88 CLOSED |
 | **D-89** | GLM 5.3 kör teyit (ilk heterojen verifier). CONTROL FAIL (0.667), v1 PASS (1.0), v2 PASS (1.0). v1 kazandı. | ICRA | D-89 CLOSED |
 | **D-93** | Skill uyum taramasi: premium_elevation + social_monitoring v1 formuna hizalandi (G-F10/G-F25/G-F31), SKILL_REGISTRY.md olusturuldu, microtest spec + evals uretildi. Mock test 30/30 MEASURED. Gercek model olcumu (GLM 5.3) bekliyor. | ICRA | D-93 CLOSED |
+| **D-95** | Craft Anything (Tool Registry + skill_app_cloner) KALICI OLARAK REDDEDİLDİ. Neden: 1) G8 (Telif/ToS/DRM ihlali riski), 2) G10 (Site/app klonlamada kapsam garantisi imkansız), 3) Mevcut skill_factory (USF) bu ihtiyacı zaten güvenli şekilde karşılıyor. Scope creep'i önlemek için kapandı. | ICRA | D-95 CLOSED (REJECTED) |
