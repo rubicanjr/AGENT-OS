@@ -101,6 +101,14 @@ Hallucination’ı doğmadan engeller.
 - RAG Context Injection: Doğrulanmış kaynak enjeksiyonu
 - Constraint-Based Prompting: “Sadece verilen context’ten yanıt ver”
 - Temperature Control: FACTUAL=0.0, CREATIVE=0.7, HYBRID=0.3
+- **Prefix Caching Optimizasyonu (Module 3)**: Sunucu KV prefix cache isabet oranını maksimize etmek için prompt token sırası ZORUNLU olarak şu şekilde olmalıdır:
+  1. Statik System/Role Talimatları
+  2. Statik Guardrails/Kurallar
+  3. Statik Few-Shot Örnekleri
+  4. Çıktı Şeması (JSON Schema)
+  5. Dinamik Bağlam (RAG Chunk'ları)
+  6. Dinamik Sohbet Geçmişi
+  7. Kullanıcı Sorgusu.
 - Uncertainty Permission: “Bilmiyorum” deme yetkisi
 
 ### Katman 2: DETECTION (Tespit)
@@ -440,6 +448,7 @@ Redacted içerik oturum içinde teslim edilebilir; ancak cache hit olarak servis
 - Telegram/UI üzerinden kullanıcı onayı (`[ENV:USER_APPROVAL_TOKEN]`) alınana kadar beklenir.
 - Onay süresi >5 dk ise timeout → task iptal + log.
 - "Allow once" > "Always allow" (Module 5 — Hatice Özen).
+- **MCP Server Güvenlik Taraması (Module 5)**: Harici Model Context Protocol (MCP) sunucuları kullanılırken, sunucunun yayıncısı (publisher) doğrulanmalıdır. Tüm MCP araç çıktıları varsayılan olarak `untrusted_data=true` işaretlenmeli ve G5/G8 kurallarına (zero-credential, injection taraması) tabi tutulmalıdır.
 
 ### G11 — `PERMISSION_REQUEST` Event Şeması
 
@@ -892,6 +901,12 @@ Circuit Breaker: OPEN | Servis: [servis_adı]
 4. Confidence score düşürülür.
 5. External factual claim üretilmez.
 6. Log: `BEST-EFFORT: [servis]. İç kontroller: [sonuç]`.
+
+### Helpful Error Re-ask Döngüsü (Module 3 & 5)
+
+- JSON, şema veya iş kuralı (business rule) hatalarında kör retry (resample) YASAKTIR.
+- Hata, modelin kendini düzeltebilmesi için `ToolResult` içindeki `errors.message` alanından alınarak, bir "user" mesajı olarak önceki çıktıyla birlikte modele geri beslenmelidir (Re-ask).
+- Maksimum 3 deneme (1 ilk + 2 onarım) sınırı aşıldığında akış 'fallback' veya 'human review' kuyruğuna atılır.
 
 ## Retry Logic
 
