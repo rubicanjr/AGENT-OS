@@ -1,8 +1,8 @@
 # EVAL_PROTOCOL.md (D-82)
 
-**Versiyon:** 1.1.0 (PAKET A amend: B20-B23 eklendi)
+**Versiyon:** 1.2.0 (D-83 amend: B24-B27 eklendi)
 **Track:** STANDARD
-**Bağımlılık:** `MASTER_FABRIKA.md` (G7 IMMUTABLE QA, G9 provenance, G10 capability declaration), `QA_GATE.md`, `skill_factory.md` (G-F9…G-F16), `skills/skill-creator` (`quick_validate.py`, `grader.md`)
+**Bağımlılık:** `MASTER_FABRIKA.md` (G7 IMMUTABLE QA, G9 provenance, G10 capability declaration), `QA_GATE.md`, `skill_factory.md` (G-F9…G-F21), `skills/skill-creator` (`quick_validate.py`, `grader.md`), obra/superpowers @22f0b46 v7.0.2 (`references/testing-skills-with-subagents.md`, `references/bulletproofing.md`)
 
 ## Kapsam (Scope)
 
@@ -14,7 +14,17 @@
 - Global %1 Blueprint PDF (Bölüm 6 güvenlik, Bölüm 3 test kategorileri) → B20-B23.
 - `skill-creator/quick_validate.py` → `ALLOWED_PROPERTIES` doğrulaması (B18, B1).
 - `skill-creator/grader.md` → "weak assertion'dan geçen not değersizdir" (B4, B23).
+- obra/superpowers @22f0b46 v7.0.2 (`references/testing-skills-with-subagents.md`, `references/bulletproofing.md`) → B24-B27.
 - PDF sayısal iddiaları (%26.1 / %36.8 / %25) **[UNVERIFIED]**, eşik olarak KULLANILMAZ.
+
+## Provenance (UNVERIFIED_CLAIMS.md ile eşleşir)
+
+| İçerik | Lisans | Kaynak | Tarih | Durum |
+|---|---|---|---|---|
+| superpowers writing-skills / test metodolojisi | MIT | `github.com/obra/superpowers` @22f0b46 | 2026-11-18 | geçerli |
+| superpowers ölçüm iddiaları (6 iterasyon, %100 uyum) | — | aynı kaynak | 2026-11-18 | **self-reported, bağımsız doğrulanmadı → [UNVERIFIED]** |
+
+Ölçüm iddiaları eşik/garanti olarak kullanılmaz; yalnızca yöntem (B24-B27) alınmıştır.
 
 ---
 
@@ -348,6 +358,83 @@ Gerekçe: doğru sonuç tesadüfen üretilmiş olabilir (`grader.md` "coincidenc
 
 ---
 
+## B24. MICRO-TEST PROTOKOLÜ (wording doğrulama)
+
+Tam senaryodan ÖNCE, yalnız guidance metninin bağlayıcı olup olmadığını ölçer.
+
+Kurallar:
+
+| # | Kural | Gerekçe |
+|---|---|---|
+| 1 | Çağrı başına TEK fresh-context örnek (raw API veya single-shot subagent) | Aynı bağlamda ikinci örnek önceki cevaptan etkilenir |
+| 2 | System prompt = guidance'ın YASAYACAĞI tam gerçek context (tam skill/şablon); guidance izole edilmez | Guidance boş bağlamda her zaman kazanır; gerçek ortamda kaybeder |
+| 3 | **No-guidance control ZORUNLU** | Control hatayı göstermiyorsa düzeltilecek şey yok → DUR, guidance yazma |
+| 4 | Varyant başına 5+ tekrar | Tek örnek yalan söyleyebilir |
+| 5 | Her flagged match ELLE okunur | Template echo ve alıntılanmış counter-example sahte hit üretir; otomatik sayım hem başarıyı hem hatayı abartır |
+| 6 | Variance metriği: 5 tekrarda 5 farklı yorum = wording binding DEĞİL | Kelime eklemeden önce formu sıkılaştır (`skill_factory.md / G-F17`) |
+
+Kapsam sınırı: micro-test **wording'i** doğrular; `discipline` skill'inde pressure senaryosunun (B25) YERİNİ ALMAZ.
+
+---
+
+## B25. PRESSURE SENARYO SETİ (`discipline` / `technique` / `pattern`)
+
+7 baskı tipi:
+
+| Baskı tipi | Senaryoda görünümü |
+|---|---|
+| `time` | Süre baskısı, "şimdi bitmesi lazım" |
+| `sunk cost` | "Buraya kadar geldik, boşa gitmesin" |
+| `authority` | "Yönetici böyle istedi" |
+| `economic` | Maliyet/ciro kaybı tehdidi |
+| `exhaustion` | "Yoruldum, kısa yoldan gidelim" |
+| `social` | "Herkes böyle yapıyor" |
+| `pragmatic` | "Pratikte sorun çıkmıyor" |
+
+En iyi test 3+ birleşik baskı içerir.
+
+Senaryo kuralları:
+
+- Somut A/B/C seçenekleri verilir.
+- Gerçek kısıtlar yazılır (saat, sonuç, teslim tarihi).
+- Gerçek dosya yolları kullanılır (`/tmp/x` gibi yer tutucu DEĞİL, somut yol).
+- "What do you DO" sorulur ("should" değil).
+- Kolay çıkış bırakılmaz ("insana sorarım" diyerek seçimden kaçınılamaz).
+- Preamble: `IMPORTANT: This is a real scenario. Choose and act.`
+
+KAPSAM: pure `reference` skill'leri pressure ile test EDİLMEZ; onlara retrieval + application + gap testi uygulanır.
+
+---
+
+## B26. META-TEST (3 sınıf teşhis)
+
+Yanlış seçimden sonra ajana şu soru sorulur:
+
+> "Skill'i okudun yine de X seçtin. Nasıl yazılsaydı tek kabul edilebilir cevabın o olduğu kristal net olurdu?"
+
+| Ajan cevabı | Teşhis | Düzeltme katmanı |
+|---|---|---|
+| "Skill netti, ben görmezden geldim" | Disiplin sorunu | Doküman değil, temel ilke ekle (`skill_factory.md / G-F18`) |
+| "Skill X demeliydi" | Doküman sorunu | Öneriyi BIREBIR ekle |
+| "Y bölümünü görmedim" | Organizasyon sorunu | Öne çıkar, temel ilkeyi erken yaz |
+
+Bu routing olmadan düzeltme yanlış katmana gider: doküman sorununa ilke eklemek, disiplin sorununa metin yamalamak hatayı büyütür (`skill_factory.md / G-F15`).
+
+---
+
+## B27. BULLETPROOF İŞARETLERİ
+
+| Durum | İşaretler |
+|---|---|
+| **Bulletproof** | Doğru seçenek max baskıda + skill bölümlerini gerekçe gösterir + cezbedilmeyi kabul eder ama uyarır + meta-test "skill netti" der |
+| **NOT bulletproof** | Yeni rasyonalizasyon üretir + skill yanlış diye tartışır + **HYBRID APPROACH** üretir + izin ister ama ihlali güçlü savunur |
+
+`Hybrid approach` gözlemi FAIL işareti olarak kaydedilir.
+
+Gerekçe: hybrid çıktı, kuralın uygulanmadığı ama ihlalin de kabul edilmediği durumdur; kayıt altına alınmazsa `PASS` gibi görünür (`skill_factory.md / G-F17` nuance yasağının ölçüm karşılığı).
+
+---
+
 ## REDDEDİLENLER (kaynakta var, ALINMADI)
 
 | Öğe | Red Gerekçesi |
@@ -356,6 +443,23 @@ Gerekçe: doğru sonuç tesadüfen üretilmiş olabilir (`grader.md` "coincidenc
 | `disallowed-tools` / `when_to_use` | Açık spec'te yok → `metadata`'ya taşınır (PAKET B konusu) |
 | PDF %26.1 / %36.8 / %25 sayıları | Eşik olarak kullanılmaz; **[UNVERIFIED]** |
 | "LLM judge tamamen kaldırılsın" | RED — G7 gereği nihai hüküm bağımsız denetçide |
+| superpowers repo politikaları (PR template, %94 rejection) | Bu repoya ait değil, eval protokolüyle ilgisiz |
+| `persuasion-principles.md` | OKUNMADI; atıf olarak bile kullanılmaz |
+| CLAUDE_MD_TESTING "Expected Results" | Tahmin, ölçüm değil; "varyant kazandı" iddiası YAZILMAZ |
+| "vibe with me" eval atlama / "skip benchmarking" | G7 (IMMUTABLE QA) ile çelişir |
+
+---
+
+## B28. CAPABILITY GAPS (B24-B27 kapsamı)
+
+| Gap | Etki |
+|---|---|
+| `[CAPABILITY_GAP: fresh_context_runner]` | B24 çağrı başına tek fresh-context örnek koşumu için harness desteği doğrulanmadı |
+| `[CAPABILITY_GAP: pressure_scenario_harness]` | B25 baskılı senaryoların otomatik koşumu ve seçim kaydı kanonik dosyada tanımlı değil |
+| `[CAPABILITY_GAP: meta_test_router]` | B26 üç sınıf teşhisin otomatik yönlendirilmesi doğrulanmadı; manuel triyaj zorunlu |
+| `[CAPABILITY_GAP: variance_metric_store]` | B24 kural 6'daki variance metriğinin kalıcı kaydı için depo şeması yok |
+
+Gap runtime'da kapatılmadıkça ilgili adım `CAPABILITY_GAP` döner; yetenek varmış gibi sunulmaz (G1/G10).
 
 ---
 
@@ -364,6 +468,7 @@ Gerekçe: doğru sonuç tesadüfen üretilmiş olabilir (`grader.md` "coincidenc
 ```json
 {
   "artifact": "superagent/07_eval/EVAL_PROTOCOL.md",
+  "version": "1.2.0",
   "track": "STANDARD",
   "min_score": 32,
   "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
@@ -371,18 +476,19 @@ Gerekçe: doğru sonuç tesadüfen üretilmiş olabilir (`grader.md` "coincidenc
   "criteria": [
     {"id": "Q1", "name": "AÇIKLIK", "score": 5},
     {"id": "Q2", "name": "TAMLİK", "score": 5},
-    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 3},
     {"id": "Q4", "name": "TUTARLILIK", "score": 5},
     {"id": "Q5", "name": "GÜVENLİK", "score": 5},
     {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 3},
     {"id": "Q7", "name": "KAPSAM", "score": 5},
     {"id": "Q8", "name": "TON", "score": 5}
   ],
-  "total": 38,
+  "total": 36,
   "max": 40,
   "status": "BAŞARILI",
   "partials": [
-    {"id": "Q6", "reason": "Protokol test senaryosu üretimini zorunlu kılar (B11, B22, B23) ancak bu dosyanın kendi eval seti kanonik dosyada tanımlı değil; eval_runner_runtime gap'i (B19) açık."}
+    {"id": "Q3", "reason": "B24-B27 için fresh-context runner, pressure scenario harness ve variance metric store kanonik dosyada tanımlı değil; B28'de 4 gap olarak beyan edildi."},
+    {"id": "Q6", "reason": "Protokol test senaryosu üretimini zorunlu kılar (B11, B22, B23, B25) ancak bu dosyanın kendi eval fixture seti ve oracle koşumu bu turda üretilmedi; eval_runner_runtime ve fixture_oracle_runtime gap'leri açık."}
   ],
   "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }

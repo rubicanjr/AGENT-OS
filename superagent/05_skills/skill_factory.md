@@ -4,14 +4,15 @@ description: Use when a new reusable capability must be produced, tested, and ma
 metadata:
   crossmind_invocation: orchestrator_only
   crossmind_track: STANDARD
-  crossmind_version: 1.0.0
+  crossmind_version: 1.3.0
+  crossmind_skill_type: discipline | technique | pattern | reference
 ---
 
 # SKILL — SKILL FACTORY (Propose-Only Üretim Hattı)
 
-**skill_id:** SKL-META-001 | **Versiyon:** 1.0.0 | **Track:** STANDARD
-**Bağımlılık:** USF (`MASTER_FABRIKA.md` / Universal Skill Format), `GUARDRAILS.md` (G1, G3, G5, G7, G9, G10, G11), `QA_GATE.md`, `TOOLS.md`
-**Kaynak dayanak:** agentskills.io spec (frontmatter + progressive disclosure), mattpocock SKILL-MECHANICS (dar description, tetikleyici netliği), COG SKILL-DISTILLATION (exploration → distillation → evolution → validation)
+**skill_id:** SKL-META-001 | **Versiyon:** 1.3.0 | **Track:** STANDARD
+**Bağımlılık:** USF (`MASTER_FABRIKA.md` / Universal Skill Format), `GUARDRAILS.md` (G1, G3, G5, G7, G9, G10, G11), `QA_GATE.md`, `TOOLS.md`, `superagent/07_eval/EVAL_PROTOCOL.md` (B24-B27)
+**Kaynak dayanak:** agentskills.io spec (frontmatter + progressive disclosure), mattpocock SKILL-MECHANICS (dar description, tetikleyici netliği), COG SKILL-DISTILLATION (exploration → distillation → evolution → validation), obra/superpowers @22f0b46 v7.0.2 (`skills/writing-skills/SKILL.md`, `references/testing-skills-with-subagents.md`, `references/bulletproofing.md`, `AGENTS.md`) — G-F10 rewrite, G-F17…G-F21, Faz 0, RED fazı
 
 ---
 
@@ -24,6 +25,10 @@ metadata:
 - **IN-Scope:** yeni skill taslağı, mevcut skill'in yama önerisi, router skill üretimi, healing karar ağacı, self-contained recipe'ler, doğrulama koşumu.
 - **OUT-of-Scope:** onaysız dosya yazma/silme, executor'ın skill dosyasını düzenlemesi, kanonik dışı yetenek uydurma, otomatik merge, QA Gate bypass.
 
+## Tür Sınıflandırma Özeti
+
+Her skill Faz 0'da dört tipten birine atanır: `discipline`, `technique`, `pattern`, `reference`. Yalnız `discipline` tipi RED-GREEN-REFACTOR yolundan geçer; diğer üç tip COG distillation (Faz 1-4) yolunu izler. Tip, çıktıda `metadata.crossmind_skill_type` olarak taşınır. Ayrıntı: aşağıdaki **Faz 0** ve **RED FAZI** bölümleri.
+
 ## Invocation Control (USF `invocation_control`)
 
 | Alan | Değer |
@@ -34,6 +39,36 @@ metadata:
 | `capability_gap` | `[CAPABILITY_GAP: native_invocation_lock]` |
 
 `orchestrator_only` skill'i model kendi inisiyatifiyle çağıramaz; yalnızca orkestrasyon düğümü (`STAGE 3.5`) tetikler. Native kilit yoksa modelin skill'i kendiliğinden çağırması **engellenemez**, sadece prompt düzeyinde caydırılır; bu durum beyan edilir (G10).
+
+## Faz 0: Tür Sınıflandırma (Exploration'dan ÖNCE)
+
+Üretilecek her skill dört tipten BİRİNE atanır. Atama yapılmadan Faz 1 başlamaz.
+
+| Tip | Tanım | Üretim Yolu |
+|---|---|---|
+| `discipline` | Ajan kuralı bilir ama baskı altında atlar; ihlal davranışsaldır | **RED-GREEN-REFACTOR** (aşağıdaki A2) |
+| `technique` | Tekrarlanabilir yordam; nasıl yapılacağını adımlar | COG distillation (Faz 1-4) |
+| `pattern` | Tekrarlayan yapı/şablon; tanıma + uygulama | COG distillation (Faz 1-4) |
+| `reference` | Bilgi kaynağı; retrieval + uygulama + gap testi ile sınanır | COG distillation (Faz 1-4) |
+
+Tip beyanı, skill çıktısında `metadata.crossmind_skill_type` alanı olarak taşınır (zorunlu).
+
+Sınıflandırma kuralı:
+
+- Tip belirsizse `reference` varsayılanı kullanılmaz; tip `[ASSUMPTION: ...]` ile beyan edilir ve varsayım gerekçelendirilir (G1).
+- Yanlış tip seçimi test yöntemini de yanlışlar: `discipline` skill'i yalnız pressure senaryosuyla, `reference` skill'i yalnız retrieval/gap testiyle doğrulanır (`EVAL_PROTOCOL.md / B25`).
+- Gerekçe: `discipline` skill'i çıktı şeklini düzeltmez, ihlali durdurur; şekil hatası için yazılan yasak listesi disiplin skill'inde de yanlış formdur (`G-F10`).
+
+## RED FAZI (yalnız `discipline` tipi — Iron Law)
+
+**NO SKILL WITHOUT A FAILING TEST FIRST** — yeni skill yazımında VE mevcut skill editlenmesinde geçerlidir.
+
+1. Pressure senaryosunu skill **YOKKEN** koş (baseline).
+2. Gözlenen hataları ve rasyonalizasyonları **VERBATIM** kaydet (yeniden yazma, özetleme).
+3. Baseline hata göstermiyorsa: **DUR, skill yazma.** Düzeltilecek davranış yoksa guidance yazmak gürültü üretir (`EVAL_PROTOCOL.md / B24` no-guidance control kuralı).
+4. Skill'i testten önce yazmışsan: sil, RED fazından baştan başla.
+
+Gerekçe: baseline hatası olmadan yazılan disiplin kuralı, çözülmemiş bir sorunun çözümü gibi sunulur; ölçülemeyen iyileştirme iddiası üretir (G1/G6).
 
 ## 4 Fazlı Üretim Süreci
 
@@ -72,6 +107,13 @@ metadata:
 - **Yöntem:** kastı başarısızlık dedektörleri (deliberately-broken fixture) ile skill'in hatayı yakalayıp yakalamadığı test edilir.
 - **Geçme ölçütü:** her dedektör için beklenen verdict üretilmeli; üretmiyorsa skill `FAIL-REAL` olarak işaretlenir ve Faz 2'ye döner.
 - **Çıktı:** doğrulama raporu + `QA_GATE.md` 8 kriter skoru (bu skill'in ürettiği skill için).
+
+### Toplu Üretim Yasağı (Faz 4 sonu)
+
+Birden fazla skill tek turda üretilip topluca test EDİLEMEZ.
+Her skill kendi RED-GREEN-REFACTOR döngüsünü tamamlamadan sıradakine geçilmez.
+
+Gerekçe: toplu üretimde tek bir başarısız skill'in etkisi diğerlerinin sonucuna karışır; hangi guidance'ın hangi hatayı düzelttiği ayrıştırılamaz (`EVAL_PROTOCOL.md / B24` tek-değişken kuralı). Batch ayrıca `G-F12` overfitting teşhisini imkânsız kılar.
 
 ## Verdict Taksonomisi (4 Değer)
 
@@ -165,6 +207,7 @@ Sayısal değerler sözleşme sabitidir (token bütçeleri, friction tekrar eşi
 ```json
 {
   "artifact": "superagent/05_skills/skill_factory.md",
+  "version": "1.3.0",
   "track": "STANDARD", "min_score": 32,
   "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
   "self_assessment": true,
@@ -180,9 +223,9 @@ Sayısal değerler sözleşme sabitidir (token bütçeleri, friction tekrar eşi
   ],
   "total": 38, "max": 40, "status": "BAŞARILI",
   "partials": [
-    {"id": "Q3", "reason": "Faz 4 oracle karşılaştırması ve friction deposu şeması kanonik dosyada tanımlı değil; uygulama için harness desteği gerekiyor (CAPABILITY_GAP olarak beyan edildi)."}
+    {"id": "Q3", "reason": "Faz 4 oracle karşılaştırması ve friction deposu şeması kanonik dosyada tanımlı değil; ayrıca RED fazı pressure senaryosu ve G-F21 provenance_env toplama için harness desteği gerekiyor (CAPABILITY_GAP olarak beyan edildi)."}
   ],
-  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
+  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7). Bu blok G-F1…G-F8 dönemine ait tarihsel kayıttır; v1.3.0 kapsamı için güncel rapor dosya sonundaki bölümdedir."
 }
 ```
 
@@ -199,12 +242,25 @@ Rakip/piyasa izleme iddiası yalnızca public API, RSS veya kullanıcının kend
 Gerekçe: `MASTER_FABRIKA / DIŞ KAYNAK KAPASİTE BEYANI` ve G8 copyright-safe analiz sınırı; erişim kontrolü aşımı yasal risk üretir.
 İhlal → öneri paketi `BLOCKED`, skill teslim edilmez.
 
-### G-F10 — GEREKÇE DOKTRİNİ
+### G-F10 — FORM-HATA EŞLEŞMESİ / GEREKÇE
 
-Yeni her kural, gerekçesiyle birlikte yazılır; gerekçesiz kural yazılamaz.
-ALL-CAPS `ALWAYS` / `NEVER` kullanımı sarı bayraktır: ampirik kanıt yerine baskı tonu ikame edildiğini gösterir.
-İstisna: ampirik olarak tekrar eden inatçı hata kanıtlanmışsa imperatif kullanılabilir; bu durumda gerekçe + kanıt referansı (log satırı, eval id, friction kaydı) aynı kurala yazılır.
-Gerekçe: gerekçesiz imperatif, kuralı taşıyan bağlam kaybolunca yanlış uygulanır ve `friction` üretir (Faz 3).
+Kural yazılmadan ÖNCE baseline hata tipi sınıflandırılır (Faz 0 + RED). Form tipe göre seçilir:
+
+| Baseline hata tipi | Doğru form | Yanlış form |
+|---|---|---|
+| Disiplin ihlali (kuralı biliyor, baskı altında atlıyor) | Yasak + rasyonalizasyon tablosu + red flags | Pozitif reçete |
+| Şekil hatası (çıktı biçimi yanlış) | Pozitif reçete/kontrat; çıktının ne OLDUĞUNU parçaları sırasıyla söyle | Yasak listesi |
+| Atlanan öge (üretilen şeyde zorunlu parça yok) | Şablonda `REQUIRED` alan/slot | Düz metin hatırlatma |
+| Koşula bağlı davranış | Gözlenebilir yükleme bağlı koşullu kural | Koşulsuz kural + muafiyet maddesi |
+
+- Disiplin ihlalinde all-caps/imperatif DOĞRU formdur (bkz. `G-F18`).
+- Her kural gerekçesini `## Neden` başlığı altında taşır.
+- Mevcut `G1`-`G11` SİLİNMEZ: disiplin tipindedirler, dolayısıyla yasak formları korunur; her birine `## Neden` eklenir.
+- Bu kural, `G-F16`'nın (form-hata eşleşmesi) genişletilmiş halidir ve onu yürürlükten kaldırır; iki kural birlikte uygulanmaz.
+
+## Neden
+
+Hata tipiyle eşleşmeyen form hatayı düzeltmez: şekil hatasına yasak listesi vermek doğru formu öğretmez, disiplin ihlaline reçete vermek ihlali durdurmaz. Yanlış formda yazılan kural her koşuda `friction` üretir (Faz 3) ve `G-F12` overfitting guard'ını gereksiz `MUST` birikimine iter.
 
 ### G-F11 — SCRIPT-BUNDLING TETİKLEYİCİSİ
 
@@ -251,12 +307,129 @@ Gerekçe: mekanik hatayı prose ile, muhakeme hatasını script ile düzeltmeye 
 | Şekil hatası | Çıktı biçimi, şema, yapı kusuru | Pozitif reçete / kontrat |
 
 Gerekçe: disiplin ihlaline yalnız reçete vermek ("şöyle yap") ihlali durdurmaz; ihlalin kendisi ve mazeret kalıbı adlandırılmalıdır. Şekil hatasına yasak listesi vermek ise gereksiz negatif yük üretir ve doğru formu öğretmez.
-Bu eşleşme `G-F10` gerekçe doktrininin uygulama biçimidir.
+**Durum:** Bu kural `G-F10` (yeniden yazılmış form) içine alınmıştır. Uygulamada öncelik `G-F10`'dadır; bu blok tarihsel referans olarak korunur, ayrı bir yükümlülük doğurmaz.
 
-## Ek Capability Gaps (G-F9…G-F16 kapsamı)
+### G-F17 — NUANCE CLAUSE YASAĞI
+
+Kazanan reçeteye eklenmiş tek bir nuance/muafiyet clause tutarlılığı bozar (superpowers ölçümü: consistent → noisy [UNVERIFIED]).
+
+- Gerçek istisna, reçeteye eklenmiş madde DEĞİL, kendi gözlenebilir koşullu kuralıdır.
+- Muafiyet maddesi scope belirlemez; çıktıyı yine bastırır (model muafiyeti ana kurala tercih eder).
+- Doğru form: `IF koşul X THEN kural A ELSE kural B` — iki dal da gözlenebilir.
+
+## Neden
+
+Eklenmiş nuance, kuralı "çoğunlukla geçerli" hale getirir; ajan belirsizlikte muafiyet dalını seçer ve ana kural etkisizleşir. `EVAL_PROTOCOL.md / B27` "hybrid approach" gözlemi bu bozulmanın ölçülebilir işaretidir.
+
+### G-F18 — LETTER = SPIRIT (Temel İlke)
+
+**"Violating the letter of the rules is violating the spirit of the rules."**
+
+- `discipline` tipi skill'lerde bu ilke gövdenin ERKEN bölümünde yazılır.
+- Gerekçe: tek cümle, bir rasyonalizasyon sınıfının tamamını keser ("kural bunu söylemiyordu" savunmasını geçersiz kılar).
+- Bu ilke `G-F10` disiplin formunun parçasıdır; şekil hatası içeren skill'de kullanılmaz (orada pozitif reçete gerekir).
+
+## Neden
+
+Kural metni hiçbir zaman tüm ihlal biçimlerini sayamaz; saymaya çalışmak `G-F17` nuance birikimine yol açar. İlke, sayılamayan ihlalleri tek cümleyle kapsar.
+
+### G-F19 — SCRIPT INVOCATION (Çağrı Biçimi)
+
+Bundled script'ler prose içinde **interpreter ile** çağrılır:
+
+```text
+bash scripts/tool.sh
+node scripts/tool.js
+python scripts/tool.py
+```
+
+Çıplak yol (`scripts/tool.sh`) YASAK.
+
+## Neden
+
+Bazı packager'lar exec bit'ini soyar; çıplak çağrı `Permission denied` üretir ve skill çalışmaz halde teslim edilir. Interpreter öneki exec bit'ine bağımlılığı kaldırır.
+
+Bu kural `EVAL_PROTOCOL.md / B20` kapsamındaki script'lere uygulanır; script'in kendisi B20 lint'inden geçmeden paketlenemez.
+
+### G-F20 — DESCRIPTION KOMPOZİSYONU
+
+| Mod | Description içeriği | Yasak |
+|---|---|---|
+| `model_allowed` | "Use when..." + somut trigger'lar + ihlal belirtileri (temptation symptoms) | Workflow/adım özeti |
+| `user_only` | İnsan için tek satır, trigger'sız | Trigger listesi, workflow özeti |
+
+- Yetenek adı noun-phrase olarak serbesttir.
+- `description` ≤1024 karakter; `<` ve `>` karakteri içeremez (`EVAL_PROTOCOL.md / B18`).
+
+## Neden
+
+Workflow/adım özeti description'a yazılırsa ajan özeti okuyup gövdeyi atlar; skill gövdesi hiç yüklenmez. Temptation symptoms (ihlal belirtileri) ise tetiklemeyi gövde yüklemeden doğru yapar (`EVAL_PROTOCOL.md / B12` description izolasyonu).
+
+### G-F21 — ORIGIN + PROVENANCE
+
+Her üretilen skill iki alan taşır:
+
+```yaml
+origin: observed_failure | preventive | documented_practice
+provenance_env:
+  model: "<model id>"
+  harness: "<harness>"
+  harness_version: "<version>"
+  plugins: []
+```
+
+## Neden
+
+Documentation'dan muhakeme edilen içerik, gerçek oturumdan gelen içerikten daha yüksek kanıt çıtasına tabidir (`superpowers AGENTS.md`). `documented_practice` origin'li iddia, `observed_failure` origin'line göre daha güçlü kanıt ister; aksi halde ölçülmemiş tavsiye ölçülmüş bulgu gibi sunulur (G1).
+
+`provenance_env` alanı olmadan `origin` doğrulanamaz → öneri paketi `BLOCKED` (G9).
+
+## Ek Capability Gaps (G-F9…G-F21 kapsamı)
 
 - `[CAPABILITY_GAP: script_sandbox_runtime]` → G-F11'in ürettiği script'ler için sandbox koşum ortamı kanonik dosyada tanımlı değil; sandbox yoksa script teslim edilmez (`EVAL_PROTOCOL.md / B20`).
 - `[CAPABILITY_GAP: static_lint_runtime]` → B20 yasak-desen taramasının otomatik koşumu için lint harness desteği doğrulanmadı; manuel tarama zorunlu kalır.
 - `[CAPABILITY_GAP: tos_policy_checker]` → G-F9 kapsamında ToS/robots ihlalinin otomatik tespiti için canonical checker tanımlı değil; değerlendirme insan/denetçi beyanına dayanır.
 
 Eksik yetenek varmış gibi sunulmaz (G1/G10); gap runtime'da kapatılmadıkça ilgili kural `CAPABILITY_GAP` döner.
+
+- `[CAPABILITY_GAP: pressure_scenario_harness]` → RED fazının pressure senaryolarını otomatik koşacak harness kanonik dosyada tanımlı değil; baseline ve verbatim kayıt manuel yürütülür.
+- `[CAPABILITY_GAP: skill_type_enforcement]` → `metadata.crossmind_skill_type` alanının runtime tarafından zorunlu kılınması doğrulanmadı; yokluk varsayılanı tipe atama DEĞİL, `[CAPABILITY_GAP]` döner.
+- `[CAPABILITY_GAP: provenance_env_collector]` → `G-F21` `provenance_env` alanlarının (model, harness, harness_version, plugins) otomatik toplanması doğrulanmadı.
+- `[CAPABILITY_GAP: temptation_symptom_corpus]` → `G-F20` description'da kullanılacak ihlal belirtisi (temptation symptom) korpusu kanonik dosyada tanımlı değil.
+
+## QA Self-Report — v1.3.0 (bağımsız denetim DEĞİLDİR)
+
+```json
+{
+  "artifact": "superagent/05_skills/skill_factory.md",
+  "version": "1.3.0",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÇIKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 3},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÜVENLİK", "score": 5},
+    {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 5},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 38,
+  "max": 40,
+  "status": "BAŞARILI",
+  "partials": [
+    {"id": "Q3", "reason": "RED fazı pressure koşumu, skill_type enforcement ve provenance_env toplama için harness desteği kanonik dosyada tanımlı değil; 4 gap olarak beyan edildi."}
+  ],
+  "errata_check": {
+    "E1": "skorlar yalnız 5/3/0",
+    "E2": "gap'ler gövde + listede",
+    "E3": "tüm tahminler [ESTIMATED] veya [UNVERIFIED] etiketli",
+    "E4": "kaynak atfı obra/superpowers @22f0b46 v7.0.2",
+    "E5": "satır sayısı = disk"
+  },
+  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
+}
+```
