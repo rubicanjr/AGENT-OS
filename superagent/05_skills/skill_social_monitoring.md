@@ -1,3 +1,9 @@
+---
+name: skill_social_monitoring
+metadata:
+  crossmind_invocation: user_only
+---
+
 # SKILL — SOCIAL MONITORING (Kullanıcı Kontrollü)
 
 **skill_id:** SKL-RESEARCH-011 | **Versiyon:** 1.0.0 | **Track:** STANDARD

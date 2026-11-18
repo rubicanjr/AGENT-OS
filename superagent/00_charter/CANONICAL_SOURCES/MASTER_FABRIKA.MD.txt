@@ -771,6 +771,16 @@ Translation Flags: [N] | Muaf kriterler: [liste]
   "platform_specific": {
     "claude": {}, "gpt": {}, "codex": {}, "grok": {}, "qwen": {}
   },
+  "invocation_control": {
+    "mode": "user_only | orchestrator_only | model_allowed",
+    "spec_mapping": {
+      "field": "metadata",
+      "key": "crossmind_invocation",
+      "value": "<mode>"
+    },
+    "fallback_guarantee": "PROMPT_ONLY (Eğer harness native kilidi desteklemiyorsa, dar description + router skill deseni uygulanır)",
+    "capability_gap": "[CAPABILITY_GAP: native_invocation_lock]"
+  },
   "quality_metrics": {
     "accuracy_threshold": 95,
     "translation_quality_score": null,
