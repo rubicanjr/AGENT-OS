@@ -5226,3 +5226,174 @@ Aşağıdaki tablo merge sonrası kontrol içindir. Durum sütununda yalnızca `
 
 ---
 
+# EK PART — D-86: DEEP RESEARCH DÖNGÜSÜ + MODE SEÇİCİ
+
+> **Ek niteliği:** Bu part, `ARCHITECTURE.md` (bu dosyada **Bölüm 3**) için ektir; mevcut STAGE 0–12 hattı, katmanlar, guardrail'ler, track skorları ve metrikler DEĞİŞMEZ. Hiçbir mevcut satır silinmez veya yeniden yazılmaz (G-10: yalnızca ekleme).
+> **Yürürlük:** `5.1.0-final` + D-86. Dosya başındaki sürüm satırı D-85 dönemi kaydıdır.
+> **Kaynak:** Qwen Deep Research döngü deseni (PLAN → SEARCH → REFLECT → RE-QUERY → SYNTHESIZE → CITE); `EVAL_PROTOCOL.md` B24–B27 (micro-test / pressure / meta-test / bulletproof) ve B31 (trajectory assertions); `skill_factory.md` D-86 eki (G-F26, G-F27).
+> **Kural:** Bu ek G7 (IMMUTABLE QA), G1/G10 (capability beyanı), G5 (credential/PII), G8 (telif) ve G9 (provenance) kurallarını **gevşetmez**; yalnızca toplama sürecine iteratif alt-döngü ve bir mod anahtarı ekler.
+
+## D-86.1 — MODE SEÇİCİ (STAGE 0 Eki)
+
+`STAGE 0: REQUEST CLASSIFIER` çıktısına tek alan eklenir:
+
+```json
+{
+  "research_mode": "off|deep",
+  "research_mode_source": "USER_EXPLICIT|DEFAULT",
+  "research_iteration_cap": 3,
+  "research_token_ceiling": 50000
+}
+```
+
+| Alan | Tip | Varsayılan | Kural |
+|---|---|---|---|
+| `research_mode` | enum `off`/`deep` | `off` | `off` = tek geçiş; mevcut davranış aynen korunur |
+| `research_mode_source` | enum `USER_EXPLICIT`/`DEFAULT` | `DEFAULT` | `deep` yalnızca `USER_EXPLICIT` ile açılır |
+| `research_iteration_cap` | integer | `3` | D-86.3 bütçe kapağı |
+| `research_token_ceiling` | integer | `50000` | D-86.3 bütçe kapağı |
+
+Karar kuralı:
+
+```text
+research_mode = deep  ⇔  kullanıcı açıkça derin/iteratif araştırma istedi (USER_EXPLICIT)
+research_mode = off   ⇔  aksi halde (DEFAULT)
+```
+
+- Kullanıcı açık talebi olmadan `deep` atanamaz; model kendi inisiyatifiyle mod yükseltemez (G-F27).
+- `deep` seçimi track'i yükseltir, hiçbir track'i düşürmez (D-86.4).
+- Alan yoksa davranış `off` kabul edilir; eksik alan `deep` varsayılamaz.
+
+## D-86.2 — DEEP DÖNGÜ (STAGE 0.5 ile STAGE 5 Arası)
+
+`research_mode=deep` iken STAGE 0.5 (semantic cache) **okuma** adımı atlanır. Döngü STAGE 1–2.5 güvenlik kapılarından ÖNCE başlamaz ve STAGE 5 (detection) sonrasında kapanmaz.
+
+Sıra:
+
+```text
+STAGE 0 (mode=deep) → STAGE 1 INTAKE → STAGE 2 SECURITY GATE → STAGE 2.5 DOC INTAKE
+        → [DEEP LOOP: PLAN → SEARCH → REFLECT → RE-QUERY → SYNTHESIZE → CITE]
+        → STAGE 3 ARCHITECTURE → STAGE 3.5 TOOL ORCHESTRATION (döngü içi çağrılar buradan)
+        → STAGE 4 QA GATE → STAGE 5 DETECTION → STAGE 6 CACHE STORE → STAGE 7 DELIVERY
+```
+
+| # | Adım | Girdi | Çıktı | Zorunlu kayıt |
+|---|---|---|---|---|
+| 1 | PLAN | araştırma sorusu | atomik alt-sorular (`sub_question_id`) | alt-soru sayısı, kapsam sınırı |
+| 2 | SEARCH | alt-sorular | `web_search` sonuçları | `trace_id`, `independent_source_count` |
+| 3 | REFLECT | toplanan kanıt | gap listesi + güven değerlendirmesi | tur bazlı reflection kaydı |
+| 4 | RE-QUERY | gap listesi | yeni `web_search` / `web_extractor` çağrıları | yeni `trace_id`, gap→sorgu eşlemesi |
+| 5 | SYNTHESIZE | tüm kanıt | sentez taslağı | hangi claim hangi kaynağa dayanıyor |
+| 6 | CITE | sentez taslağı | citation'lı rapor | citation tipi + locator |
+| 7 | TEKRAR | gap listesi boş değilse | 1. adıma dönüş (bütçe içinde) | döngü sayacı `iteration_n` |
+
+Döngü kuralları:
+
+- 2. ve 4. adımda yalnızca `TOOLS.md` tanımlı araçlar (`web_search`, `web_extractor`) çağrılır; kanonik olmayan yetenek kullanılmaz (G1/G10).
+- Her araç çıktısı `ToolResult` sözleşmesine uyar; `untrusted_data=true` ve provenance zorunludur (G9). Provenance eksik çıktı `BLOCKED`.
+- `search_api` veya `web_extractor` circuit'i OPEN ise ilgili adım `CIRCUIT_BREAKER.md / Best-Effort Mode` kurallarına düşer; yeni dış çağrı yapılmaz, gap listesine `[CIRCUIT_OPEN: <servis>]` yazılır.
+- REFLECT adımı gap üretmiyorsa döngü erken kapanır; boş gap için ek tur açılmaz (PER-04 token israfı yasak).
+- Tüm turlar tek `task_id` altında izlenir; her tur `checkpoint_{task_id}_{step}` olarak `ARCHITECTURE.md / Checkpointing` kuralıyla kaydedilir.
+- Döngü STAGE 2 güvenlik taramasını tekrar etmez; her turda yeni dış içerik geldiği için STAGE 2.5 (doc intake / injection taraması) her yeni kaynak için yeniden uygulanır.
+- Döngü içi çağrılar STAGE 3.5 circuit breaker ve retry kurallarına tabidir; 403/404 retry edilmez.
+
+## D-86.3 — BÜTÇE KAPAKLARI
+
+| Kapak | Varsayılan | Sert üst sınır | Aşımda davranış |
+|---|---:|---:|---|
+| `max_iterations` | 3 | 5 (yalnız `FULL_SECURE` ve çıktıda beyanlı) | döngü durur |
+| `max_search_per_iter` (`web_search`) | 5 | 5 | aynı turda yeni arama yok |
+| `max_extract_per_iter` (`web_extractor`) | 3 | 3 | aynı turda yeni extraction yok |
+| `token_ceiling` | 50000 | 50000 | döngü durur |
+
+Kapak dolduğunda zorunlu davranış (G3 şeffaflık):
+
+```text
+1. Eldeki kanıtla SYNTHESIZE + CITE çalıştırılır.
+2. Kapanmayan gap'ler açık liste olarak çıktıya yazılır (ne bulunamadı, neden bulunamadı).
+3. measurement_status = PARTIAL atanır.
+4. Kanıtsız factual claim üretilmez; kanıt yoksa "bilmiyorum" / [CAPABILITY_GAP] döner.
+5. Log: DEEP-BUDGET: task_id=[ID] | iterations=[N]/[cap] | searches=[N] | extracts=[N] | tokens=[N]/[ceiling] | open_gaps=[N]
+```
+
+- Kapaklar sözleşme sabitidir; ampirik ölçüm iddiası değildir.
+- Sınırsız tur YOKTUR. Kapak artırımı yalnız `FULL_SECURE` + `max_iterations ≤ 5` koşuluyla ve çıktıda beyanla mümkündür.
+
+## D-86.4 — TRACK KOMPOZİSYONU
+
+```text
+effective_track = max(assigned_track, STANDARD)   when research_mode = deep
+effective_track = assigned_track                  when research_mode = off
+```
+
+| Durum | Sonuç |
+|---|---|
+| `deep` + FAST | STANDARD'a yükselir (QA min 32/40) |
+| `deep` + STANDARD | STANDARD kalır; QA min 32/40 |
+| `deep` + FULL_SECURE | FULL_SECURE korunur; QA min 36/40 + DOC/TOOL checklist + RELEASE_GATE hook |
+| `deep` ve factual claim üretilecek | FULL_SECURE kapıları aynen uygulanır (consensus, fact-check, citation verifier) |
+| `off` | Mevcut track kuralları değişmez |
+
+- Mod seçici güvenlik katmanını inceltmez: STAGE 2 güvenlik devreleri ve G5/G7/G8/G9/G11 yürürlüktedir.
+- `deep` hiçbir durumda FULL_SECURE gerekliliğini kaldırmaz; factual claim varsa FULL_SECURE eşikleri geçerlidir.
+- QA Gate döngüsü (max 3) deep döngüsünden bağımsızdır; deep iterasyonları QA döngü sayacına yazılmaz.
+
+## D-86.5 — ÇIKTI SÖZLEŞMESİ (`research_mode=deep` iken zorunlu)
+
+Çıktı beş bölüm taşır; eksik bölüm QA FAIL (Q2 tamlık):
+
+1. **Citation'lı rapor** — her factual claim citation taşır (`DOCUMENT_ANALYSIS.md / Citation Verifier Contract` tipleri). Citation'sız factual claim yasak.
+2. **Tur bazlı reflection logu** — her tur için: tur no, yeni bulunan kanıt sayısı, kapanan gap, kalan gap.
+3. **Gap listesi** — bulunamayan bilgi ve bulunamama nedeni (erişim engeli / kaynak yok / bütçe kapağı / circuit OPEN).
+4. **Bütçe özeti** — `iterations`, `searches`, `extracts`, `tokens` ve kapaklara göre doluluk.
+5. **`measurement_status`** — üç değerli enum:
+
+| Değer | Anlam | Koşul |
+|---|---|---|
+| `MEASURED` | Döngü normal kapandı | Tüm zorunlu bölümler üretildi VE tüm factual claim'ler citation verifier PASS |
+| `PARTIAL` | Döngü bütçe/circuit nedeniyle erken kapandı | Gap listesi dolu; kanıtsız claim yok |
+| `NOT_RUN` | Döngü hiç koşmadı | `research_mode=off` veya LOCKDOWN; gerekçe yazılır |
+
+Reflection kaydı biçimi:
+
+```text
+DEEP-ITER: task_id=[ID] | iteration=[N] | sub_questions=[N] | new_evidence=[N] | gaps_closed=[N] | gaps_open=[N] | circuit=[CLOSED|DEGRADED]
+```
+
+- Reflection logu credential/PII içermez (G5); alıntı kotası `DOCUMENT_ANALYSIS.md` ile aynıdır (tek alıntı ≤40 kelime, toplam ≤%10, max 20 alıntı).
+- `measurement_status` bir doğrulama iddiası değildir; yalnız döngünün tamamlanma durumunu bildirir. Nihai hüküm QA Gate + bağımsız denetçidedir (G7).
+
+## D-86.6 — REDDEDİLENLER
+
+| Öğe | Ret gerekçesi |
+|---|---|
+| "Her aramada otomatik deep research" | Mod kullanıcı seçimidir; varsayılan `off`. Otomatik derinleşme PER-04 ve PER-05'i bozar, maliyeti öngörülemez kılar |
+| "Deep modda güvenlik katmanını atla" | G7 IMMUTABLE QA ve STAGE 2 güvenlik devreleri moddan bağımsızdır |
+| "Sınırsız tur / sınırsız token" | Bütçe kapakları zorunludur; kapsız döngü deterministik değildir (G6) |
+| "Deep modda cache hit ile döngüyü atla" | D-86.2 uyarınca deep modda STAGE 0.5 okuma atlanır; aksi halde kanıt tazeliği doğrulanamaz |
+| "Deep mod için ayrı (daha düşük) QA eşiği" | Track eşikleri değişmez (D-86.4); mod eşik düşürmez |
+
+## D-86.7 — CAPABILITY GAPS (D-86 kapsamı)
+
+- `[CAPABILITY_GAP: deep_loop_runner]` → PLAN→…→CITE döngüsünün otomatik koşumu ve tur sayacı için runtime desteği kanonik dosyada tanımlı değil; manuel yürütme zorunlu.
+- `[CAPABILITY_GAP: research_budget_meter]` → `token_ceiling` ve tur başına arama kotasının otomatik ölçümü doğrulanmadı; ölçüm yoksa bütçe beyanı `[ESTIMATED]` etiketi taşır.
+- `[CAPABILITY_GAP: deep_research_kpi]` → Deep mod için ayrı KPI (tur başına kazanç, gap kapanma oranı) `METRICS.md` içinde tanımlı değil; PER-01/PER-02 hedefleri deep mod için geçerli sayılmaz.
+- `[CAPABILITY_GAP: reflection_log_store]` → Tur bazlı reflection logunun kalıcı depo şeması tanımlı değil.
+
+Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili adım `CAPABILITY_GAP` döner.
+
+## D-86.8 — D-86 EK DOĞRULAMA TABLOSU
+
+| Kontrol | Beklenen | Bulunan | Durum |
+|---|---|---|---|
+| Mevcut STAGE 0–12 hattı korundu mu? | Evet, değişmedi | D-86.2 yalnız ek sıra tanımlar; mevcut diyagram metni değişmedi | UYGULANDI |
+| `research_mode` varsayılanı `off` mu? | Evet | D-86.1 | UYGULANDI |
+| Bütçe kapakları sayısal ve sert mi? | Evet | D-86.3 (3/5, 5, 3, 50000) | UYGULANDI |
+| Track eşikleri düşürülüyor mu? | Hayır | D-86.4 yalnız yükseltir | UYGULANDI |
+| Çıktı sözleşmesi 5 zorunlu bölüm mü? | Evet | D-86.5 | UYGULANDI |
+| Reddedilenler tablosu var mı? | Evet | D-86.6 | UYGULANDI |
+| Capability gap'ler hem gövdede hem listede mi? | Evet | D-86.7 | UYGULANDI |
+| Yeni KPI uyduruldu mu? | Hayır | `deep_research_kpi` gap olarak beyan edildi | UYGULANDI |
+
+---
+

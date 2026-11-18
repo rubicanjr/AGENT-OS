@@ -16,6 +16,7 @@ metadata:
 **Güncel sürüm:** 1.4.0 (D-85, [G-F22-G-F25 eki](#d-85--skill-factory-v140-eki)). `crossmind_current_version` ve bu satır güncel sürümü gösterir; eski sürüm satırları ve self-report blokları tarihsel kayıttır.
 
 **skill_id:** SKL-META-001 | **Versiyon:** 1.3.0 | **Track:** STANDARD
+**D-86 eki:** 1.5.0 (G-F26, G-F27) — yürürlüktedir; ayrıntı dosya sonundaki [D-86 bölümünde](#d-86--skill-factory-v150-eki-deep-research-skill-tipi--mode-seçici). Yukarıdaki 1.3.0/1.4.0 satırları tarihsel kayıttır.
 **Bağımlılık:** USF (`MASTER_FABRIKA.md` / Universal Skill Format), `GUARDRAILS.md` (G1, G3, G5, G7, G9, G10, G11), `QA_GATE.md`, `TOOLS.md`, `superagent/07_eval/EVAL_PROTOCOL.md` (B24-B27)
 **Kaynak dayanak:** agentskills.io spec (frontmatter + progressive disclosure), mattpocock SKILL-MECHANICS (dar description, tetikleyici netliği), COG SKILL-DISTILLATION (exploration → distillation → evolution → validation), obra/superpowers @22f0b46 v7.0.2 (`skills/writing-skills/SKILL.md`, `references/testing-skills-with-subagents.md`, `references/bulletproofing.md`, `AGENTS.md`) — G-F10 rewrite, G-F17…G-F21, Faz 0, RED fazı
 
@@ -485,3 +486,100 @@ Her üretilen skill frontmatter'ı `allowed-tools` alanında izinli canonical ar
 **D-85 Kabul Senaryoları (oracle tanımları):** `FULL_SECURE` 4 PASS + 1 FAIL grup başarısızdır; eksik grup paydaya girmez; güvenlik kategorisi eksik set reddedilir; sandbox'sız `low` adım LLM'e devredilmez; izinli araçla yasak niyet de reddedilir; boş allowlist hiçbir çağrıya izin vermez.
 
 **D-85 Capability Gaps:** `[CAPABILITY_GAP: pass_k_runner]` (G-F22), `[CAPABILITY_GAP: script_sandbox_runtime]` ve `[CAPABILITY_GAP: usf_steps_validation]` (G-F24), `[CAPABILITY_GAP: tool_permission_enforcement]` (G-F25). Önceki capability gaps listeleri yürürlüktedir.
+
+---
+
+## D-86 — Skill Factory v1.5.0 Eki (Deep Research Skill Tipi + Mode Seçici)
+
+Bu ek G-F1…G-F25'i korur. Yalnızca `research_mode=deep` skill'lerinin üretim biçimini ve mode seçici sınırını tanımlar. Propose-only, tek yazar (maintainer) ve G11 onay sınırı değişmez. Döngü tanımı `MASTER_FABRIKA.md / EK PART — D-86` içindedir; bu bölüm onu kopyalamaz, pointer verir (G-F14).
+
+**Kaynak:** Qwen Deep Research döngü deseni (PLAN → SEARCH → REFLECT → RE-QUERY → SYNTHESIZE → CITE); `EVAL_PROTOCOL.md` B24–B27 (micro-test, pressure, meta-test, bulletproof işaretleri) ve B31 (trajectory assertions).
+
+### G-F26 — DEEP RESEARCH SKILL TİPİ
+
+`research_mode=deep` bildiren skill'ler için zorunlu dört unsur:
+
+| Unsur | Zorunluluk | Denetim |
+|---|---|---|
+| `description` | "Use when derin/iteratif araştırma gerektiğinde..." tetikleyicisi taşır; workflow özeti yazılmaz | G-F20 + `EVAL_PROTOCOL.md / B12` |
+| Gövde | Döngü adımları (PLAN → SEARCH → REFLECT → RE-QUERY → SYNTHESIZE → CITE) sıralı ve tek anlamlı | B29 adım 1 (şema) + B31 (iz) |
+| Bütçe kapakları | `max_iterations`, `max_search_per_iter`, `max_extract_per_iter`, `token_ceiling` sayısal olarak yazılı | `MASTER_FABRIKA.md / D-86.3` |
+| Çıktı sözleşmesi | Citation'lı rapor + reflection logu + gap listesi + bütçe özeti + `measurement_status` | `MASTER_FABRIKA.md / D-86.5` |
+
+- Dört unsurdan biri eksikse üretim `BLOCKED`; eksik unsur `[ASSUMPTION: ...]` ile telafi edilemez (G1).
+- `measurement_status` üç değerlidir (`MEASURED|PARTIAL|NOT_RUN`); dördüncü değer uydurulamaz.
+- Skill gövdesi döngü adımlarını kopyalasa bile bütçe kapaklarını canonical dosyadan pointer ile alır; sayısal kapaklar gövdede tekrar tanımlanıyorsa `G-F14` ihlali sayılır ve paket düzeltilir.
+- Deep skill'in eval seti `EVAL_PROTOCOL.md / B30` üç fixture sınıfını (bozuk girdi, negasyon çifti, aşırı boyut) taşımak zorundadır; ayrıca en az bir fixture gap kapanmama senaryosu içerir.
+
+#### G-F26 Kabul Senaryoları (oracle tanımları)
+
+- Bütçe kapağı olmayan deep skill → paket `BLOCKED`.
+- `measurement_status` alanı olmayan çıktı şeması → QA Q2 FAIL.
+- Döngü adımı sırası atlanan iz → B31 assertion FAIL (doğru çıktı telafi etmez).
+- Yalnız `description`'da "deep" yazan, gövdesinde döngü olmayan skill → `FAIL-REAL`.
+
+### G-F27 — MODE SEÇİCİ ENFORCEMENT
+
+| Kural | Açıklama |
+|---|---|
+| `research_mode` varsayılanı `off` | Tek geçiş; mevcut davranış korunur. Alan yoksa `off` kabul edilir, `deep` varsayılamaz |
+| `deep` yalnız `USER_EXPLICIT` | Kullanıcı açıkça derin/iteratif araştırma istemedikçe deep aktif olmaz |
+| Model kendi kendine yükseltemez | Skill veya orkestrasyon düğümü `off → deep` geçişini kendi inisiyatifiyle yapamaz |
+| `deep` dışı skill'ler iteratif döngüye girmez | `research_mode≠deep` iken PLAN/REFLECT/RE-QUERY adımları koşmaz; tek geçiş uygulanır |
+| Mod güvenlik inceltmez | G5/G7/G8/G9/G11 ve STAGE 2 güvenlik devreleri moddan bağımsızdır |
+| Mod track düşürmez | `effective_track = max(assigned_track, STANDARD)`; FULL_SECURE gerekliliği kalkmaz |
+
+- `research_mode` alanı `metadata.crossmind_research_mode` altında taşınır; üst düzey YAML alanı olarak eklenmez (`quick_validate.py / ALLOWED_PROPERTIES` sınırı, `EVAL_PROTOCOL.md / B18`).
+- İzne aykırı otomatik derinleşme tespiti `FAIL-REAL` üretir; `FAIL-STALE` sayılmaz (`EVAL_PROTOCOL.md / B22`).
+- Native mod kilidi doğrulanmadığı için caydırma prompt düzeyindedir → `[CAPABILITY_GAP: research_mode_enforcement]`.
+
+### Neden
+
+Deep döngü kendi başına token ve gecikme maliyeti üretir; kontrolsüz tetiklenirse PER-04/PER-05 bozulur ve maliyet öngörülemez olur. Mod anahtarını kullanıcı seçimine bağlamak, "her aramada derinleş" davranışını ve sınırsız tur riskini tek noktadan kapatır. Bütçe kapakları sayısal olmadığında döngü deterministik olmaz (G6) ve `measurement_status` beyanı kanıtsız kalır.
+
+### D-86 Capability Gaps
+
+- `[CAPABILITY_GAP: research_mode_enforcement]` → `research_mode` alanının runtime tarafından zorunlu kılınması ve `off→deep` geçişinin teknik olarak engellenmesi doğrulanmadı; caydırma prompt düzeyinde kalır.
+- `[CAPABILITY_GAP: deep_loop_runner]` → Döngünün otomatik koşumu ve tur sayacı için harness desteği kanonik dosyada tanımlı değil.
+- `[CAPABILITY_GAP: research_budget_meter]` → `token_ceiling` ve tur başına arama kotasının otomatik ölçümü doğrulanmadı; ölçüm yoksa bütçe beyanı `[ESTIMATED]`.
+- `[CAPABILITY_GAP: reflection_log_store]` → Tur bazlı reflection logunun kalıcı depo şeması tanımlı değil.
+
+Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili kural `CAPABILITY_GAP` döner.
+
+## QA Self-Report — D-86 Eki (bağımsız denetim DEĞİLDİR)
+
+```json
+{
+  "artifact": "superagent/05_skills/skill_factory.md",
+  "scope": "D-86 eki (G-F26, G-F27)",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÇIKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 3},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÜVENLİK", "score": 5},
+    {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 3},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 36,
+  "max": 40,
+  "status": "BAŞARILI",
+  "partials": [
+    {"id": "Q3", "reason": "research_mode enforcement, deep loop runner, bütçe ölçeri ve reflection log deposu runtime'da doğrulanmadı; 4 gap olarak beyan edildi."},
+    {"id": "Q6", "reason": "G-F26 kabul senaryoları oracle tanımı olarak yazıldı; bu dosyanın kendi eval fixture seti ve otomatik koşumu üretilmedi (deep_loop_runner gap açık)."}
+  ],
+  "errata_check": {
+    "E1": "skorlar yalnız 5/3/0",
+    "E2": "gap'ler gövde + listede",
+    "E3": "tüm tahminler [ESTIMATED] veya [UNVERIFIED] etiketli",
+    "E4": "kaynak atfı Qwen Deep Research döngü deseni + EVAL_PROTOCOL B24-B27/B31",
+    "E5": "satır sayısı = disk"
+  },
+  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
+}
+```
