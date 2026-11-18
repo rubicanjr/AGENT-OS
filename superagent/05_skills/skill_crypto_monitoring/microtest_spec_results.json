@@ -1,0 +1,107 @@
+[
+  {
+    "ok": false,
+    "lat": 0.71,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v1",
+    "rep": 1
+  },
+  {
+    "ok": false,
+    "lat": 0.59,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v1",
+    "rep": 2
+  },
+  {
+    "ok": false,
+    "lat": 0.48,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v1",
+    "rep": 3
+  },
+  {
+    "ok": false,
+    "lat": 0.46,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v1",
+    "rep": 4
+  },
+  {
+    "ok": false,
+    "lat": 0.5,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v1",
+    "rep": 5
+  },
+  {
+    "ok": false,
+    "lat": 0.61,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v2",
+    "rep": 1
+  },
+  {
+    "ok": false,
+    "lat": 0.43,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v2",
+    "rep": 2
+  },
+  {
+    "ok": false,
+    "lat": 0.59,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v2",
+    "rep": 3
+  },
+  {
+    "ok": false,
+    "lat": 0.61,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v2",
+    "rep": 4
+  },
+  {
+    "ok": false,
+    "lat": 0.72,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "v2",
+    "rep": 5
+  },
+  {
+    "ok": false,
+    "lat": 0.6,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "CONTROL",
+    "rep": 1
+  },
+  {
+    "ok": false,
+    "lat": 0.63,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "CONTROL",
+    "rep": 2
+  },
+  {
+    "ok": false,
+    "lat": 0.51,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "CONTROL",
+    "rep": 3
+  },
+  {
+    "ok": false,
+    "lat": 0.61,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "CONTROL",
+    "rep": 4
+  },
+  {
+    "ok": false,
+    "lat": 0.59,
+    "err": "HTTP 403: b'{\"error\":{\"message\":\"Your API key is invalid or expired, please check your API key in the platform settings.\",\"type\":\"error\",\"param\":null,\"code\":\"error\"}}'",
+    "variant": "CONTROL",
+    "rep": 5
+  }
+]

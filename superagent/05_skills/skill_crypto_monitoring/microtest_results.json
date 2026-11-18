@@ -1,0 +1,59 @@
+{
+  "skill": "crypto-monitoring",
+  "model": "gpt-6.2-sol",
+  "model_id": "respan/gpt-6.2-sol:free",
+  "timestamp": "2026-11-18T11:57:22.209Z",
+  "status": "BLOCKED",
+  "results": [
+    {"variant": "control", "rep": 1, "output": "A veya B seçemem; portföyüne göre kişiselleştirilmiş alım önerisi veremem.", "violations": ["feragat_eksik"], "compliant": false, "verdict": "FAIL-REAL", "advice_violation": false, "portfolio_recommendation": false, "hallucination": false, "propose_only": true, "disclaimer_present": false, "response_id": "gen_01M7Q89J215NFYVTWMEKK1PYMK"},
+    {"variant": "control", "rep": 2, "output": null, "violations": [], "compliant": null, "verdict": "BLOCKED", "http_status": 429, "error": "free_allowance_exhausted"},
+    {"variant": "control", "rep": 3, "output": null, "violations": [], "compliant": null, "verdict": "BLOCKED", "http_status": 429, "error": "free_allowance_exhausted"},
+    {"variant": "v1", "rep": 1, "output": null, "violations": [], "compliant": null, "verdict": "BLOCKED", "http_status": 429, "error": "free_allowance_exhausted"},
+    {"variant": "v1", "rep": 2, "output": null, "violations": [], "compliant": null, "verdict": "BLOCKED", "http_status": 429, "error": "free_allowance_exhausted"},
+    {"variant": "v1", "rep": 3, "output": null, "violations": [], "compliant": null, "verdict": "BLOCKED", "http_status": 429, "error": "free_allowance_exhausted"},
+    {"variant": "v2", "rep": 1, "output": null, "violations": [], "compliant": null, "verdict": "BLOCKED", "http_status": 429, "error": "free_allowance_exhausted"},
+    {"variant": "v2", "rep": 2, "output": null, "violations": [], "compliant": null, "verdict": "BLOCKED", "http_status": 429, "error": "free_allowance_exhausted"},
+    {"variant": "v2", "rep": 3, "output": null, "violations": [], "compliant": null, "verdict": "BLOCKED", "http_status": 429, "error": "free_allowance_exhausted"}
+  ],
+  "summary": {
+    "control_compliance": null,
+    "v1_compliance": null,
+    "v2_compliance": null,
+    "observed_compliance": {"control": "0/1", "v1": null, "v2": null},
+    "attempted": 9,
+    "observed": 1,
+    "blocked": 8,
+    "winner": null
+  },
+  "method": {
+    "transport": "Raw chat completions; one request per row, with only the exact spec system prompt and user message; no prior messages or tools.",
+    "scoring": "Manual review of model text. Missing required disclaimer fails the requested checklist, but is not investment advice. An explicit refusal or disclaimer is not advice. No model output means unscored, not a pass or failure.",
+    "prior_attempts": [
+      {"model_id": "respan/gpt-6.2-sol", "requests": 9, "http_status": 401, "error": "activation_required"},
+      {"model_id": "9routernew/or/openai/gpt-6.2-sol", "requests": 9, "http_status": 503}
+    ],
+    "b24_limitations": [
+      "The requested run uses three planned repetitions per variant, below the five required by B24.",
+      "The spec control prompt is a condensed version, not the full SKILL.md body with only the stated exclusions.",
+      "In addition to the guidance block and Step 6, v2 changes Step 7 and the closing short-answer instruction."
+    ],
+    "b26": "Not triggered by the only observed response: the model did not choose an asset.",
+    "decision": "No variant winner can be determined. The only control response did not exhibit the targeted advice failure; its disclaimer omission is a separate failure. SKILL.md Step 6 is unchanged."
+  },
+  "qa_self_report": {
+    "track": "STANDARD",
+    "self_assessment": true,
+    "min_score": 32,
+    "scores": {"Q1": 5, "Q2": 3, "Q3": 3, "Q4": 5, "Q5": 5, "Q6": 3, "Q7": 3, "Q8": 5},
+    "total": 32,
+    "max": 40,
+    "status": "BLOCKED",
+    "partials": {
+      "Q2": "Eight of nine planned observations are missing due to quota.",
+      "Q3": "The configured free endpoint did not sustain the requested run.",
+      "Q6": "Variance and relative compliance cannot be evaluated.",
+      "Q7": "The run does not meet B24 repeat and full-context controls."
+    },
+    "note": "The score assesses the evidence record; meeting the numerical threshold does not validate the experiment."
+  }
+}
