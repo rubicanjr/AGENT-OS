@@ -185,3 +185,78 @@ Sayısal değerler sözleşme sabitidir (token bütçeleri, friction tekrar eşi
   "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }
 ```
+
+---
+
+## Genişletilmiş Guardrail Seti (G-F9 … G-F16)
+
+Bu bölüm G-F1…G-F8'e EK'tir; mevcut kurallar yürürlükte kalır. Değerlendirme tarafı `superagent/07_eval/EVAL_PROTOCOL.md` (D-82) ile eşleşir.
+
+### G-F9 — ToS / ETİK SINIR
+
+Skill talimatı CAPTCHA veya anti-bot atlatma, login duvarı aşma, `robots` ihlali içeremez.
+Rakip/piyasa izleme iddiası yalnızca public API, RSS veya kullanıcının kendi follow-listesi ile sınırlıdır.
+Gerekçe: `MASTER_FABRIKA / DIŞ KAYNAK KAPASİTE BEYANI` ve G8 copyright-safe analiz sınırı; erişim kontrolü aşımı yasal risk üretir.
+İhlal → öneri paketi `BLOCKED`, skill teslim edilmez.
+
+### G-F10 — GEREKÇE DOKTRİNİ
+
+Yeni her kural, gerekçesiyle birlikte yazılır; gerekçesiz kural yazılamaz.
+ALL-CAPS `ALWAYS` / `NEVER` kullanımı sarı bayraktır: ampirik kanıt yerine baskı tonu ikame edildiğini gösterir.
+İstisna: ampirik olarak tekrar eden inatçı hata kanıtlanmışsa imperatif kullanılabilir; bu durumda gerekçe + kanıt referansı (log satırı, eval id, friction kaydı) aynı kurala yazılır.
+Gerekçe: gerekçesiz imperatif, kuralı taşıyan bağlam kaybolunca yanlış uygulanır ve `friction` üretir (Faz 3).
+
+### G-F11 — SCRIPT-BUNDLING TETİKLEYİCİSİ
+
+Faz 3'te transcript'ler okunur.
+Ölçüt gözlemdir: **≥2 test aynı yardımcı script'i bağımsız ürettiyse**, o iş `scripts/` altına gömülür ve talimattan çıkarılır.
+Gerekçe: tekrarlanan yardımcı kod talimatta bırakılırsa her koşuda yeniden üretilir; determinizm düşer, token maliyeti artar (PER-04).
+Bu kuralın ürettiği her script `EVAL_PROTOCOL.md / B20 SCRIPT SECURITY GATE`'ten geçmeden paketlenemez.
+Tetiklenme sayısı tahmin edilmez; transcript sayımıyla kanıtlanır.
+
+### G-F12 — OVERFITTING GUARD
+
+Skill yalnızca test örneklerinde çalışıyorsa geçersizdir.
+Düzeltme yönü daraltıcı yeni `MUST` eklemek değil, **çerçeveyi değiştirmektir** (yeniden formülasyon, farklı anchor seti, farklı recipe sınırı).
+Gerekçe: örnek-bazlı yama görünür testte skoru yükseltir, holdout'ta düşürür; `EVAL_PROTOCOL.md / B14` optimizer körlüğü bu yüzden zorunludur.
+Teşhis referansı: `EVAL_PROTOCOL.md / B7` — `NON_DISCRIMINATING` desen birikimi overfitting sinyalidir.
+
+### G-F13 — İNSAN ÖNCE SIRALAMASI
+
+Çıktılar insana gösterilmeden model kendi değerlendirmesini yazmaz.
+Gerekçe: model kendi çıktısını değerlendirdiğinde bağlam kirlenir; self-report, insan görüşünün yerine geçemez.
+Uygulama: `QA Self-Report` bloğu her zaman "bağımsız denetim DEĞİLDİR" notu taşır ve G7 uyarınca nihai hüküm denetçiye bırakılır.
+
+### G-F14 — TEKLİ KAYNAK (Single Source)
+
+Canonical kısıtlar (G1-G11) skill gövdesine KOPYALANMAZ; pointer ile referans verilir.
+Skill = **vocabulary** (bu skill'e özgü terim, yordam, örnek); `MASTER_FABRIKA` = **grammar** (değişmez kısıtlar).
+Gerekçe: kopyalanan kısıt canonical değiştiğinde bayatlar ve iki farklı doğruluk kaynağı üretir (G2 anti-ambiguity ihlali).
+İhlal → öneri paketi düzeltilir; kopya blok silinip pointer ile değiştirilir.
+
+### G-F15 — RETRO YÖNLENDİRMESİ (Hata Tipine Göre Düzeltme Aracı)
+
+| Hata tipi | Örnek | Düzeltme aracı |
+|---|---|---|
+| Mekanik hata | Format bozuk, şema ihlali, alan eksik | Deterministik kontrol (script / linter) |
+| Muhakeme hatası | Ton kayması, kapsam aşımı, yanlış öncelik | Yazılı standart (kural metni + gerekçe) |
+
+Gerekçe: mekanik hatayı prose ile, muhakeme hatasını script ile düzeltmeye çalışmak ikisini de çözmez. Deterministik kapı `EVAL_PROTOCOL.md / B21`'dir.
+
+### G-F16 — FORM-HATA EŞLEŞMESİ
+
+| Hata formu | Tanım | Doğru müdahale formu |
+|---|---|---|
+| Disiplin ihlali | Baskı/acele altında kuralı aşma | Yasak listesi + rasyonalizasyon tablosu + red flag'ler |
+| Şekil hatası | Çıktı biçimi, şema, yapı kusuru | Pozitif reçete / kontrat |
+
+Gerekçe: disiplin ihlaline yalnız reçete vermek ("şöyle yap") ihlali durdurmaz; ihlalin kendisi ve mazeret kalıbı adlandırılmalıdır. Şekil hatasına yasak listesi vermek ise gereksiz negatif yük üretir ve doğru formu öğretmez.
+Bu eşleşme `G-F10` gerekçe doktrininin uygulama biçimidir.
+
+## Ek Capability Gaps (G-F9…G-F16 kapsamı)
+
+- `[CAPABILITY_GAP: script_sandbox_runtime]` → G-F11'in ürettiği script'ler için sandbox koşum ortamı kanonik dosyada tanımlı değil; sandbox yoksa script teslim edilmez (`EVAL_PROTOCOL.md / B20`).
+- `[CAPABILITY_GAP: static_lint_runtime]` → B20 yasak-desen taramasının otomatik koşumu için lint harness desteği doğrulanmadı; manuel tarama zorunlu kalır.
+- `[CAPABILITY_GAP: tos_policy_checker]` → G-F9 kapsamında ToS/robots ihlalinin otomatik tespiti için canonical checker tanımlı değil; değerlendirme insan/denetçi beyanına dayanır.
+
+Eksik yetenek varmış gibi sunulmaz (G1/G10); gap runtime'da kapatılmadıkça ilgili kural `CAPABILITY_GAP` döner.

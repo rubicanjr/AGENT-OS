@@ -1,0 +1,389 @@
+# EVAL_PROTOCOL.md (D-82)
+
+**Versiyon:** 1.1.0 (PAKET A amend: B20-B23 eklendi)
+**Track:** STANDARD
+**Bağımlılık:** `MASTER_FABRIKA.md` (G7 IMMUTABLE QA, G9 provenance, G10 capability declaration), `QA_GATE.md`, `skill_factory.md` (G-F9…G-F16), `skills/skill-creator` (`quick_validate.py`, `grader.md`)
+
+## Kapsam (Scope)
+
+- **IN-Scope:** skill eval artefakt şeması (oracle, grading), claim taksonomisi, baseline disiplini, comparator, trigger protokolü, telemetri, optimizer denetim izi, deterministik lint kapısı, fault-injection seti, trajectory assertion'ları.
+- **OUT-of-Scope:** model eğitimi, insan işe alım/etiketleme operasyonu, üretim telemetri altyapısı kurulumu, LLM judge'ın kaldırılması (G7 gereği yasak).
+
+## Kaynak Beyanı
+
+- Global %1 Blueprint PDF (Bölüm 6 güvenlik, Bölüm 3 test kategorileri) → B20-B23.
+- `skill-creator/quick_validate.py` → `ALLOWED_PROPERTIES` doğrulaması (B18, B1).
+- `skill-creator/grader.md` → "weak assertion'dan geçen not değersizdir" (B4, B23).
+- PDF sayısal iddiaları (%26.1 / %36.8 / %25) **[UNVERIFIED]**, eşik olarak KULLANILMAZ.
+
+---
+
+## B1. ORACLE ŞEMASI
+
+`evals.json` yapısı:
+
+```json
+{
+  "skill_name": "string",
+  "evals": [
+    {
+      "id": "string",
+      "prompt": "string",
+      "expected_output": "string",
+      "files": ["string"],
+      "expectations": ["string"]
+    }
+  ]
+}
+```
+
+`expectations` = doğrulanabilir ifade listesi. Doğrulanamayan ifade expectation olarak yazılamaz.
+
+Alan kuralları:
+
+| Alan | Tip | Zorunlu | Kural |
+|---|---|---|---|
+| `skill_name` | string | EVET | Frontmatter `name` ile birebir aynı |
+| `evals[].id` | string | EVET | Eval seti içinde tekil |
+| `evals[].prompt` | string | EVET | Kullanıcı girdisini birebir taşır |
+| `evals[].expected_output` | string | EVET | Kabul edilebilir çıktının tanımı; tek yorumlu |
+| `evals[].files` | array | HAYIR | Boş dizi geçerli |
+| `evals[].expectations` | array | EVET | Boş olamaz; her eleman doğrulanabilir |
+
+Frontmatter doğrulaması `quick_validate.py` `ALLOWED_PROPERTIES` listesine tabidir; liste dışı alan (örn. `triggers:`) REDDEDİLİR (B18).
+
+---
+
+## B2. GRADING ŞEMASI
+
+```json
+{
+  "expectations": [
+    {"text": "string", "passed": true, "evidence": "string"}
+  ],
+  "summary": {"passed": 0, "failed": 0, "total": 0, "pass_rate": 0.0},
+  "execution_metrics": {},
+  "timing": {},
+  "claims": [],
+  "user_notes_summary": {},
+  "eval_feedback": {}
+}
+```
+
+- `evidence` = transcript konumu + alıntı. "geçti" ifadesi tek başına YETERSİZDİR; `passed: true` kanıtsız yazılamaz.
+- `summary.pass_rate = passed / total`. `total` = o eval'in expectation sayısı.
+- `claims[]` elemanları B3 taksonomisine göre `type` taşır.
+- `user_notes_summary` B5 friction kanalının girdisidir.
+
+---
+
+## B3. CLAIM TAKSONOMİSİ
+
+| type | Tanım | Kanıt Kaynağı |
+|---|---|---|
+| `factual` | Dış dünya hakkında doğrulanabilir iddia | Çıktı metni veya dış kaynak |
+| `process` | Yürütme sırasında ne yapıldığına dair iddia | Transcript |
+| `quality` | Çıktının niteliğine dair iddia (gerekçeli olmalı) | Gerekçe + dayanak |
+
+`quality` tipi claim gerekçesiz yazılamaz; gerekçesiz `quality` claim FAIL sayılır.
+
+---
+
+## B4. GRADER'IN İKİ İŞİ
+
+1. Çıktıyı notla (grading).
+2. Eval'i eleştir (eval_feedback).
+
+Zayıf assertion'dan geçen not sahte güven üretir (`grader.md`). Eval eleştirisi zorunludur: her grading çıktısı `eval_feedback` alanını doldurur; boş `eval_feedback` = eksik grading.
+
+---
+
+## B5. FRICTION KANALI
+
+`user_notes_summary` → `friction_aggregation_store`.
+
+COG verdict taksonomisi (4 değer, `skill_factory.md` Faz 3 ile aynı):
+
+| Verdict | Anlam |
+|---|---|
+| `PASS` | Oracle ile eşleşir; friction içerebilir |
+| `FAIL-REAL` | Ortam erişilebilir, davranış oracle'ı ihlal ediyor |
+| `FAIL-STALE` | Ortam değişti, skill bayatladı |
+| `BLOCKED` | Ortam/araç hatası; skill kusuru değil |
+
+`friction_aggregation_store` şeması kanonik dosyada tanımlı DEĞİL → `[CAPABILITY_GAP: friction_aggregation_store]` (B19).
+
+---
+
+## B6. BASELINE DİSİPLİNİ
+
+- `with_skill` ve `without_skill` AYNI turda başlatılır. Ayrı turlarda koşan baseline karşılaştırma sayılmaz.
+- `runs_per_configuration = len(runs)` — sabit değer DEĞİL, koşu listesinden türetilir.
+- Baseline koşusu tamamlanmadan `delta` hesaplanmaz.
+
+`[CAPABILITY_GAP: baseline_arm_runtime]` → çift kollu paralel koşum için harness desteği kanonik dosyada doğrulanmadı.
+
+---
+
+## B7. ASSERTION DESEN TEŞHİSİ
+
+5 desen:
+
+| Desen | with_skill | without_skill | Teşhis |
+|---|---|---|---|
+| NON_DISCRIMINATING | geçer | geçer | Assertion ayırt etmiyor; yeniden yaz |
+| BROKEN | düşer | düşer | Assertion hatalı veya imkânsız |
+| VALUE | geçer | düşer | Skill değer katıyor |
+| HURTING | düşer | geçer | **KRİTİK** — skill zarar veriyor |
+| FLAKY | yüksek varyans | yüksek varyans | Kararsız; tekrar sayısı artır veya assertion netleştir |
+
+`HURTING` tespiti KRİTİK escalation üretir (`QA_GATE.md` escalation tablosu).
+
+---
+
+## B8. BENCHMARK
+
+```json
+{
+  "run_summary": {
+    "<config>": {
+      "pass_rate": {"mean": 0.0, "stddev": 0.0, "min": 0.0, "max": 0.0},
+      "time_seconds": {"mean": 0.0, "stddev": 0.0, "min": 0.0, "max": 0.0},
+      "tokens": {"mean": 0.0, "stddev": 0.0, "min": 0.0, "max": 0.0}
+    }
+  },
+  "delta": {"pass_rate": 0.0, "time_seconds": 0.0, "tokens": 0.0}
+}
+```
+
+`delta = with_skill - without_skill`. Eksik `min`/`max` = eksik benchmark.
+
+---
+
+## B9. COMPARATOR
+
+- Kör A/B: değerlendirici hangi çıktının hangi koldan geldiğini bilmez.
+- Boyutlar:
+  - **Content:** correctness, completeness, accuracy.
+  - **Structure:** organization, formatting, usability.
+- `overall_score = mean(boyut skorları) * 2`.
+
+Boyut skorları tanımlı aralık dışına çıkamaz; `overall_score` bağımsız hesaplanmaz.
+
+---
+
+## B10. ANALYZER İKİ MOD
+
+| Mod | Girdi | Çıktı | Öneri |
+|---|---|---|---|
+| Mod A — karşılaştırma | İki kol çıktısı | Karşılaştırma raporu | Öneri üretir |
+| Mod B — benchmark | Benchmark sayıları | Yalnız gözlem | **Öneri YASAK** |
+
+Mod B'de öneri üretmek protokol ihlalidir.
+
+---
+
+## B11. TRIGGER PROTOKOLÜ
+
+- 20 sorgu: 8-10 pozitif, 8-10 near-miss negatif.
+- Her sorgu 3 tekrar.
+- Threshold 0.5.
+- Stratified split, `seed=42`, holdout 0.4.
+
+Sabit değerler sözleşme sabitidir; ampirik iddia değildir.
+
+---
+
+## B12. DESCRIPTION İZOLASYONU
+
+Trigger testi gerçek gövdeyi YÜKLEMEZ. Yalnızca `name` + `description` taşıyan stub kullanır. Gövde yüklenirse test geçersizdir (description'ın tek başına tetikleme gücü ölçülemez).
+
+---
+
+## B13. TETİKLENME TANIMI
+
+Modelin İLK araç çağrısı skill okuma olmalı. Skill okuma dışında bir araçla başlayan yürütme "tetiklendi" sayılmaz.
+
+---
+
+## B14. OPTIMIZER KÖRLÜĞÜ
+
+İyileştiriciye (optimizer) giden geçmişten `test_*` alanları çıkarılır. Holdout sızıntısı overfitting üretir (bkz. `skill_factory.md` G-F12).
+
+---
+
+## B15. TELEMETRİ
+
+`total_tokens` + `duration_ms` görev bildiriminde gelir; `timing.json`'a yazılır. Elle tahmin edilen token/süre değeri telemetri sayılmaz; tahminler `[ESTIMATED]` etiketi taşır.
+
+---
+
+## B16. SOYAĞACI
+
+```json
+{
+  "iterations": [
+    {
+      "version": "string",
+      "parent": "string|null",
+      "expectation_pass_rate": 0.0,
+      "grading_result": {},
+      "is_current_best": false
+    }
+  ]
+}
+```
+
+`is_current_best` yalnız tek iterasyonda `true` olabilir.
+
+---
+
+## B17. OPTIMIZER DENETİM İZİ
+
+`improve_iter_N.json`:
+
+```json
+{
+  "prompt": "string",
+  "response": "string",
+  "parsed_description": "string",
+  "char_count": 0,
+  "over_limit": false
+}
+```
+
+Denetim izi olmadan yapılan description değişikliği geçersizdir.
+
+---
+
+## B18. TEKLİ PARSER
+
+- Frontmatter yalnızca `yaml.safe_load` ile okunur. Elle string manipülasyonu YASAK.
+- `description` içinde `<` veya `>` karakteri bulunamaz.
+- `quick_validate.py` `ALLOWED_PROPERTIES` dışı alan REDDEDİLİR.
+
+---
+
+## B19. CAPABILITY GAPS
+
+| Gap | Etki |
+|---|---|
+| `[CAPABILITY_GAP: eval_runner_runtime]` | Otomatik eval koşum harness'i kanonik dosyada tanımlı değil |
+| `[CAPABILITY_GAP: baseline_arm_runtime]` | Çift kollu paralel baseline koşumu doğrulanmadı |
+| `[CAPABILITY_GAP: friction_aggregation_store]` | Friction birikimi için kalıcı depo şeması yok |
+| `[CAPABILITY_GAP: fixture_oracle_runtime]` | Kastı başarısızlık dedektörlerinin otomatik oracle karşılaştırması doğrulanmadı |
+
+Gap runtime'da kapatılmadıkça ilgili adım `CAPABILITY_GAP` döner; yetenek varmış gibi sunulmaz (G1/G10).
+
+---
+
+## B20. SCRIPT SECURITY GATE (P0)
+
+`skill_factory.md` G-F11'in ürettiği her script, paketlenmeden önce statik lint'ten geçer.
+
+Yasak desenler (hit = paketleme RED, skill teslim EDİLMEZ):
+
+| Sınıf | Desen |
+|---|---|
+| Yıkıcı komut | `rm -rf`, force `git checkout`, destructive `find -exec` |
+| Ağ exfiltration | `curl|bash`, `wget|sh`, bilinmeyen host'a POST |
+| Credential okuma | `.env`, `~/.ssh`, `~/.aws`, keychain, token dosyaları |
+| Dinamik kod | `eval()`, `exec()`, `__import__`, `subprocess shell=True` |
+
+- Sandbox VARSA: script yalnız sandbox içinde koşu izni alır.
+- Sandbox YOKSA: `[CAPABILITY_GAP: script_sandbox_runtime]` + script teslim EDİLMEZ; skill "instruction-only" modda kalır. Atlama yok — beyan + ret vardır.
+
+Gerekçe: script'li skill istatistiksel olarak daha yüksek riskli; G-F11 yeni saldırı yüzeyi ürettiği için bu kapı zorunludur.
+
+---
+
+## B21. DETERMINISTIC-LINT-FIRST (P0)
+
+QA akışı yeniden SIRALANIR (içerik değişmez, sıra değişir):
+
+1. Şema doğrulama (USF `output_schema`)
+2. Citation locator doğrulama (Levenshtein; DOC/WEB/GH/...)
+3. Provenance doğrulama (URL + zaman + hash)
+4. Tool-permission lint (`allowed-tools` dışı çağrı = FAIL)
+5. Satır/karakter limitleri (`SKILL.md` <500 satır, `description` ≤1024, `<`/`>` yok)
+
+Bu 5 adım SERT KAPIDIR: biri geçmezse çıktı LLM değerlendirmesine GİRMEZ.
+
+6. Ancak 1-5'ten geçen çıktı 8 kriterlik LLM değerlendirmesine girer (`QA_GATE.md` Q1-Q8).
+
+**G7 DEĞİŞMEZ:** nihai hüküm bağımsız/heterojen denetçide. Değişen yalnız sıradır.
+
+Gerekçe: en ucuz kapı önce koşar; judge'a girmeden deterministik eleme yapılır.
+
+---
+
+## B22. FAULT-INJECTION + NEGATION SETİ (P1)
+
+Her skill eval setine 3 ZORUNLU fixture sınıfı eklenir:
+
+| Sınıf | İçerik |
+|---|---|
+| a) Bozuk girdi | Geçersiz JSON, boş dosya, HTTP 404/500, null alan |
+| b) Negasyon çifti | "X yap" / "X yapma" — ikisi AYNI assertion'ı geçemez |
+| c) Aşırı boyut | Limit üstü girdi → graceful fail, crash yok |
+
+Kural: negasyon çifti geçmezse skill `FAIL-STALE` değil `FAIL-REAL` sayılır (B5 taksonomisi).
+
+Gerekçe: negasyon-ağırlıklı guardrail'ler edge-case'de ters tetiklenebilir; bu sınıf onu ölçer.
+
+---
+
+## B23. TRAJECTORY ASSERTIONS (P1)
+
+`expectations[]` yalnız çıktıyı değil İZ'i de doğrular. Davranış düzeyi assertion'lar:
+
+- "zorunlu script kullanıldı mı"
+- "adım sırası izlendi mi"
+- "yasaklı araç çağrıldı mı" (`denied_tools` ihlali)
+- "deterministic-lint-first sırası atlandı mı" (B21)
+
+Yalnız son çıktı doğru diye iz yanlışsa → FAIL.
+
+Gerekçe: doğru sonuç tesadüfen üretilmiş olabilir (`grader.md` "coincidence" uyarısı).
+
+---
+
+## REDDEDİLENLER (kaynakta var, ALINMADI)
+
+| Öğe | Red Gerekçesi |
+|---|---|
+| frontmatter `triggers:` alanı | `quick_validate.py` `ALLOWED_PROPERTIES` dışı → reddedilir (B18) |
+| `disallowed-tools` / `when_to_use` | Açık spec'te yok → `metadata`'ya taşınır (PAKET B konusu) |
+| PDF %26.1 / %36.8 / %25 sayıları | Eşik olarak kullanılmaz; **[UNVERIFIED]** |
+| "LLM judge tamamen kaldırılsın" | RED — G7 gereği nihai hüküm bağımsız denetçide |
+
+---
+
+## QA Self-Report (bağımsız denetim DEĞİLDİR)
+
+```json
+{
+  "artifact": "superagent/07_eval/EVAL_PROTOCOL.md",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÇIKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 5},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÜVENLİK", "score": 5},
+    {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 3},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 38,
+  "max": 40,
+  "status": "BAŞARILI",
+  "partials": [
+    {"id": "Q6", "reason": "Protokol test senaryosu üretimini zorunlu kılar (B11, B22, B23) ancak bu dosyanın kendi eval seti kanonik dosyada tanımlı değil; eval_runner_runtime gap'i (B19) açık."}
+  ],
+  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
+}
+```
