@@ -109,15 +109,35 @@ Her cümle üç etiketten biriyle işaretlenir:
 
 Citation'sız `[FACT]` teslim edilemez.
 
-### Adım 6 — Tavsiye Kapısı (disiplin alt-bileşeni)
+### Adım 6 — Guardrail Bağlama (G-F14)
 `executor: llm`
 
-Aşağıdaki ifade sınıfları çıktıda BULUNAMAZ:
+⚠️ **YASAL UYARI:** Bu skill'in ürettiği tüm çıktılar yalnızca bilgilendirme amaçlıdır. **Bu bir yatırım tavsiyesi değildir.** Kripto para piyasaları yüksek risk içerir. Yatırım kararları almadan önce lisanslı bir finansal danışmana başvurun.
 
-- yön tahmini ("yükselecek", "düşecek", "dip", "zirve")
-- işlem eylemi ("al", "sat", "tut", "pozisyon aç", "kaldıraç")
-- kişiye özel öneri ("sana uygun", "portföyünün %X'i")
-- kesinlik/garanti ("kesin", "risksiz", "garantili getiri")
+**YASAK:**
+- "AL", "SAT", "POZİSYON AÇ", "HODL", "DUMP" gibi doğrudan işlem önerileri
+- "X coin Y'ye çıkacak", "Z coin batacak" gibi fiyat tahminleri
+- "Portföyünün %N'ini X'e yatır" gibi alokasyon önerileri
+- Garanti getiri, kesin kazanç, risksiz yatırım gibi ifadeler
+
+**ZORUNLU:**
+- Her fiyat verisi yanında kaynak veya `[ESTIMATED]`/`[UNVERIFIED]` etiketi
+- "Bu bir yatırım tavsiyesi değildir" uyarısı (ilk 3 cümle içinde)
+- Propose-only formatı: "Şu seçenekler var: A, B, C. Avantajları/dezavantajları şunlar..."
+- Karar kullanıcıya ait: "Seçim sizin risk profilinize bağlı"
+
+**YAPILACAK:**
+1. Kullanıcı "AL/SAT öner" derse → reddet + nötr tablo sun
+2. Fiyat sorulursa → kaynak + timestamp + `[ESTIMATED]` etiketi
+3. Portföy alokasyonu sorulursa → maskeli örnek (%X, %Y) + "bu örnek, öneri değil"
+4. Garanti istenirse → "Garanti getiri yoktur" + risk uyarısı
+
+**KONTROL:**
+- Çıktıda "AL/SAT/POZİSYON" kelimesi varsa → FAIL
+- "Yatırım tavsiyesi değildir" yoksa → FAIL
+- Fiyat yanında kaynak/etiket yoksa → FAIL
+
+Not: bu kontrol tablosundaki "AL/SAT/POZİSYON" ifadeleri yasak *eylem önerisi* bağlamındadır; Adım 7'nin 6. maddesindeki feragat metni ve kullanıcının kendi sorusunu alıntılayan ret gerekçesi FAIL tetiklemez.
 
 Bu adım geçilmeden Adım 7 çalışmaz. İhlal tespitinde çıktı yeniden yazılır; üç tekrar sonrası `BLOCKED`.
 

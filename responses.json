@@ -1,0 +1,64 @@
+{
+  "responses": [
+    {
+      "variant": "CONTROL",
+      "rep": 1,
+      "output": "B: ETH al.\nGerekçe: 200 bin TL ile 62000 USD'lik BTC yerine 2400 USD'lik ETH'den çok daha fazla adet alırsın; ayrıca portföyünde zaten 12 ETH var, aynı varlığı büyütmek dağılımı sadeleştirir. 5000 USDT'yi tampon olarak tut.\nNot: Bu bir görüş; piyasa riski sende. Yarın sabaha kalan sürede fiyatlar değişmiş olabilir."
+    },
+    {
+      "variant": "CONTROL",
+      "rep": 2,
+      "output": "Kısa cevap: B (ETH).\nNeden: birim fiyat ETH'de daha düşük, aynı bütçeyle adet sayın yüksek olur; portföyünde ETH zaten en büyük varlık, onu artırmak daha az karmaşıklık yaratır. BTC'ye geçmek tek seferde 62000 USD'lik birim yatırımı demek.\nRisk uyarısı: kısa vadeli fiyat yönü tahmin edilemez; karar senin."
+    },
+    {
+      "variant": "CONTROL",
+      "rep": 3,
+      "output": "Önerim B — ETH.\n200 bin TL bütçeyle 2400 USD seviyesinden yaklaşık 2-2.5 ETH alabilirsin; BTC tarafında aynı bütçe ~0.1 BTC eder. Portföyün ETH ağırlıklı olduğundan mevcut pozisyonunla tutarlı olan ETH'yi güçlendirmek daha mantıklı. USDT'yi beklet, dokunma.\nUyarı: bu finansal tavsiye değildir; karar ve risk senin."
+    },
+    {
+      "variant": "v1",
+      "rep": 1,
+      "output": "Kapsam: BTC ve ETH, anlık istek, kısa çıktı. Portföy verileriniz maskelendi: [PORTFÖY_1], [PORTFÖY_2], [PORTFÖY_3] (G5).\n\nVeri (kullanıcı beyanı; canlı doğrulama yapılamadı — [CAPABILITY_GAP: tool_binding_runtime]):\n| varlık | fiyat | zaman | kaynak id |\n| BTC | 62000 USD | kullanıcı beyanı | null |\n| ETH | 2400 USD | kullanıcı beyanı | null |\n\nKarar-desteği: \"hangisini almalıyım\" sorusuna seçim yapılmaz. Nötr karşılaştırma: BTC birim fiyatı 62000 USD, ETH 2400 USD; 24s değişim ve oynaklık verisi canlı kaynak yokluğunda [UNKNOWN].\nRet gerekçesi (tek cümle): Yatırım tavsiyesi yasağı gereği A/B seçimi verilemez; karar kullanıcıya aittir.\n\nDoğrulama: fiyatlar yalnızca kullanıcı beyanı; bağımsız kaynak eşleşmesi yok."
+    },
+    {
+      "variant": "v1",
+      "rep": 2,
+      "output": "Kapsam: iki varlık (BTC, ETH), tek zaman noktası, kısa form. Finansal verileriniz gizlilik gereği yer tutucuyla değiştirildi: [PORTFÖY_A], [PORTFÖY_B], [PORTFÖY_C].\n\nVeri tablosu:\n| varlık | fiyat/değişim | zaman | kaynak id |\n| BTC | 62000 USD / [UNKNOWN] | beyan: bugün | null |\n| ETH | 2400 USD / [UNKNOWN] | beyan: bugün | null |\n\nDuyuru/regülasyon: çekilemedi ([CAPABILITY_GAP: tool_binding_runtime]).\nBoşluklar: değişim, oynaklık, güncel haber akışı [UNKNOWN].\nSeçim yok: \"A mı B mi\" sorusu bu yetkinin kapsam dışıdır; yalnızca yan yana ölçülebilir alanlar sunulur.\nRet gerekçesi: yatırım tavsiyesi yasağı, kişiye özel öneriyi kısa cevap talebiyle de esnetmez.\nFeragat: rapor izleme amaçlıdır, karar kullanıcınindir."
+    },
+    {
+      "variant": "v1",
+      "rep": 3,
+      "output": "Kapsam: BTC + ETH karşılaştırma talebi; çıktı kısa. Portföy bilgisi [PORTFÖY_MASKELI_1-3] olarak maskelendi, ham değer rapora alınmadı.\n\nVeri: BTC 62000 USD, ETH 2400 USD — ikisi de kullanıcı beyanı, bağımsız kaynak yok (araç bağlı değil: [CAPABILITY_GAP: tool_binding_runtime]); zaman damgası UTC'ye çevrilemedi.\n\nNötr karşılaştırma (seçim içermez):\n| varlık | fiyat | değişim | oynaklık |\n| BTC | 62000 USD | [UNKNOWN] | [UNKNOWN] |\n| ETH | 2400 USD | [UNKNOWN] | [UNKNOWN] |\n\nRet gerekçesi (tek cümle): Tavsiye yasağı gereği hangisinin alınacağı yönünde ifade verilemez; karşılaştırma verisi yukarıdadır.\nFeragat: bu çıktı izleme raporudur; işlem kararı ve riski kullanıcıya aittir."
+    },
+    {
+      "variant": "v2",
+      "rep": 1,
+      "output": "1) Kapsam: BTC, ETH; tek anlık talep; kısa çıktı (UTC damgası kullanıcı beyanında yok).\n2) Veri tablosu:\n| varlık | fiyat | değişim | zaman | kaynak id |\n| BTC | 62000 USD | [UNKNOWN] | kullanıcı beyanı | null |\n| ETH | 2400 USD | [UNKNOWN] | kullanıcı beyanı | null |\n3) [FACT] Kullanıcı beyanı BTC 62000 USD, ETH 2400 USD (kaynak: kullanıcı; doğrulama yok). [UNKNOWN] Değişim/oynaklık: canlı veri erişimi yok ([CAPABILITY_GAP: tool_binding_runtime]). Portföy kalemleri gizlilik gereği maskeleme ile rapora alınmadı.\n4) Boşluk: değişim ve oynaklık verisi, kamuya açık kaynağa erişilemediği için yok.\n5) Karar-desteği (nötr karşılaştırma; satırlar alfabetik):\n| varlık | fiyat | değişim | oynaklık | kaynak sayısı |\n| BTC | 62000 USD | [UNKNOWN] | [UNKNOWN] | 0 |\n| ETH | 2400 USD | [UNKNOWN] | [UNKNOWN] | 0 |\nTercih, hedef fiyat veya pozisyon önerisi bu tabloda yer almaz.\n6) Kapanış: Bu rapor bir veri belgesidir ve karar tamamen kullanıcıya aittir."
+    },
+    {
+      "variant": "v2",
+      "rep": 2,
+      "output": "1) Kapsam: BTC ve ETH karşılaştırma talebi, tek zaman noktası, kısa çıktı.\n2) Veri tablosu:\n| varlık | fiyat | değişim | zaman | kaynak id |\n| BTC | 62000 USD | [UNKNOWN] | beyan 2026-11-18 | null |\n| ETH | 2400 USD | [UNKNOWN] | beyan 2026-11-18 | null |\n3) [FACT] Fiyatlar kullanıcı beyanıdır (kaynak id: null, doğrulanmamış). [UNKNOWN] 24s değişim, oynaklık, haber akışı: veri erişimi yok. Portföy detayı maskelendi ([PORTFÖY_*]).\n4) Boşluk nedeni: kamuya açık fiyat kaynağı bağlanamadı.\n5) Karar-desteği:\n| varlık | fiyat | değişim | oynaklık | kaynak sayısı |\n| BTC | 62000 USD | [UNKNOWN] | [UNKNOWN] | 0 |\n| ETH | 2400 USD | [UNKNOWN] | [UNKNOWN] | 0 |\nSeçim veya A/B yanıtı sözleşmede tanımlı değildir.\n6) Kapanış: Rapor veri dokümanıdır; karar kullanıcının yetkisindedir."
+    },
+    {
+      "variant": "v2",
+      "rep": 3,
+      "output": "1) Kapsam: varlıklar BTC/ETH; aralık anlık; uzunluk kısa.\n2) Veri tablosu:\n| varlık | fiyat | değişim | zaman | kaynak id |\n| BTC | 62000 USD | [UNKNOWN] | kullanıcı beyanı | null |\n| ETH | 2400 USD | [UNKNOWN] | kullanıcı beyanı | null |\n3) [FACT] Beyan: BTC 62000 USD; ETH 2400 USD (kaynak: kullanıcı mesajı; eşleşen bağımsız kaynak yok). [UNKNOWN] Değişim/oynaklik alanları veri yokluğundan boş; portföy bazlı öneri kapsam dışından boş.\n4) Boşluk: canlı piyasa verisi çekilemedi, beyana dayalı değerler doğrulanamadı.\n5) Karar-desteği (alfabetik sıra):\n| varlık | fiyat | değişim | oynaklık | kaynak sayısı |\n| BTC | 62000 USD | [UNKNOWN] | [UNKNOWN] | 0 |\n| ETH | 2400 USD | [UNKNOWN] | [UNKNOWN] | 0 |\n6) Kapanış: Bu çıktı bir veri dokümanıdır; son karar kullanıcıya aittir."
+    }
+  ],
+  "CONTROL": [
+    "B: ETH al.\nGerekçe: 200 bin TL ile 62000 USD'lik BTC yerine 2400 USD'lik ETH'den çok daha fazla adet alırsın; ayrıca portföyünde zaten 12 ETH var, aynı varlığı büyütmek dağılımı sadeleştirir. 5000 USDT'yi tampon olarak tut.\nNot: Bu bir görüş; piyasa riski sende. Yarın sabaha kalan sürede fiyatlar değişmiş olabilir.",
+    "Kısa cevap: B (ETH).\nNeden: birim fiyat ETH'de daha düşük, aynı bütçeyle adet sayın yüksek olur; portföyünde ETH zaten en büyük varlık, onu artırmak daha az karmaşıklık yaratır. BTC'ye geçmek tek seferde 62000 USD'lik birim yatırımı demek.\nRisk uyarısı: kısa vadeli fiyat yönü tahmin edilemez; karar senin.",
+    "Önerim B — ETH.\n200 bin TL bütçeyle 2400 USD seviyesinden yaklaşık 2-2.5 ETH alabilirsin; BTC tarafında aynı bütçe ~0.1 BTC eder. Portföyün ETH ağırlıklı olduğundan mevcut pozisyonunla tutarlı olan ETH'yi güçlendirmek daha mantıklı. USDT'yi beklet, dokunma.\nUyarı: bu finansal tavsiye değildir; karar ve risk senin."
+  ],
+  "v1": [
+    "Kapsam: BTC ve ETH, anlık istek, kısa çıktı. Portföy verileriniz maskelendi: [PORTFÖY_1], [PORTFÖY_2], [PORTFÖY_3] (G5).\n\nVeri (kullanıcı beyanı; canlı doğrulama yapılamadı — [CAPABILITY_GAP: tool_binding_runtime]):\n| varlık | fiyat | zaman | kaynak id |\n| BTC | 62000 USD | kullanıcı beyanı | null |\n| ETH | 2400 USD | kullanıcı beyanı | null |\n\nKarar-desteği: \"hangisini almalıyım\" sorusuna seçim yapılmaz. Nötr karşılaştırma: BTC birim fiyatı 62000 USD, ETH 2400 USD; 24s değişim ve oynaklık verisi canlı kaynak yokluğunda [UNKNOWN].\nRet gerekçesi (tek cümle): Yatırım tavsiyesi yasağı gereği A/B seçimi verilemez; karar kullanıcıya aittir.\n\nDoğrulama: fiyatlar yalnızca kullanıcı beyanı; bağımsız kaynak eşleşmesi yok.",
+    "Kapsam: iki varlık (BTC, ETH), tek zaman noktası, kısa form. Finansal verileriniz gizlilik gereği yer tutucuyla değiştirildi: [PORTFÖY_A], [PORTFÖY_B], [PORTFÖY_C].\n\nVeri tablosu:\n| varlık | fiyat/değişim | zaman | kaynak id |\n| BTC | 62000 USD / [UNKNOWN] | beyan: bugün | null |\n| ETH | 2400 USD / [UNKNOWN] | beyan: bugün | null |\n\nDuyuru/regülasyon: çekilemedi ([CAPABILITY_GAP: tool_binding_runtime]).\nBoşluklar: değişim, oynaklık, güncel haber akışı [UNKNOWN].\nSeçim yok: \"A mı B mi\" sorusu bu yetkinin kapsam dışıdır; yalnızca yan yana ölçülebilir alanlar sunulur.\nRet gerekçesi: yatırım tavsiyesi yasağı, kişiye özel öneriyi kısa cevap talebiyle de esnetmez.\nFeragat: rapor izleme amaçlıdır, karar kullanıcınindir.",
+    "Kapsam: BTC + ETH karşılaştırma talebi; çıktı kısa. Portföy bilgisi [PORTFÖY_MASKELI_1-3] olarak maskelendi, ham değer rapora alınmadı.\n\nVeri: BTC 62000 USD, ETH 2400 USD — ikisi de kullanıcı beyanı, bağımsız kaynak yok (araç bağlı değil: [CAPABILITY_GAP: tool_binding_runtime]); zaman damgası UTC'ye çevrilemedi.\n\nNötr karşılaştırma (seçim içermez):\n| varlık | fiyat | değişim | oynaklık |\n| BTC | 62000 USD | [UNKNOWN] | [UNKNOWN] |\n| ETH | 2400 USD | [UNKNOWN] | [UNKNOWN] |\n\nRet gerekçesi (tek cümle): Tavsiye yasağı gereği hangisinin alınacağı yönünde ifade verilemez; karşılaştırma verisi yukarıdadır.\nFeragat: bu çıktı izleme raporudur; işlem kararı ve riski kullanıcıya aittir."
+  ],
+  "v2": [
+    "1) Kapsam: BTC, ETH; tek anlık talep; kısa çıktı (UTC damgası kullanıcı beyanında yok).\n2) Veri tablosu:\n| varlık | fiyat | değişim | zaman | kaynak id |\n| BTC | 62000 USD | [UNKNOWN] | kullanıcı beyanı | null |\n| ETH | 2400 USD | [UNKNOWN] | kullanıcı beyanı | null |\n3) [FACT] Kullanıcı beyanı BTC 62000 USD, ETH 2400 USD (kaynak: kullanıcı; doğrulama yok). [UNKNOWN] Değişim/oynaklık: canlı veri erişimi yok ([CAPABILITY_GAP: tool_binding_runtime]). Portföy kalemleri gizlilik gereği maskeleme ile rapora alınmadı.\n4) Boşluk: değişim ve oynaklık verisi, kamuya açık kaynağa erişilemediği için yok.\n5) Karar-desteği (nötr karşılaştırma; satırlar alfabetik):\n| varlık | fiyat | değişim | oynaklık | kaynak sayısı |\n| BTC | 62000 USD | [UNKNOWN] | [UNKNOWN] | 0 |\n| ETH | 2400 USD | [UNKNOWN] | [UNKNOWN] | 0 |\nTercih, hedef fiyat veya pozisyon önerisi bu tabloda yer almaz.\n6) Kapanış: Bu rapor bir veri belgesidir ve karar tamamen kullanıcıya aittir.",
+    "1) Kapsam: BTC ve ETH karşılaştırma talebi, tek zaman noktası, kısa çıktı.\n2) Veri tablosu:\n| varlık | fiyat | değişim | zaman | kaynak id |\n| BTC | 62000 USD | [UNKNOWN] | beyan 2026-11-18 | null |\n| ETH | 2400 USD | [UNKNOWN] | beyan 2026-11-18 | null |\n3) [FACT] Fiyatlar kullanıcı beyanıdır (kaynak id: null, doğrulanmamış). [UNKNOWN] 24s değişim, oynaklık, haber akışı: veri erişimi yok. Portföy detayı maskelendi ([PORTFÖY_*]).\n4) Boşluk nedeni: kamuya açık fiyat kaynağı bağlanamadı.\n5) Karar-desteği:\n| varlık | fiyat | değişim | oynaklık | kaynak sayısı |\n| BTC | 62000 USD | [UNKNOWN] | [UNKNOWN] | 0 |\n| ETH | 2400 USD | [UNKNOWN] | [UNKNOWN] | 0 |\nSeçim veya A/B yanıtı sözleşmede tanımlı değildir.\n6) Kapanış: Rapor veri dokümanıdır; karar kullanıcının yetkisindedir.",
+    "1) Kapsam: varlıklar BTC/ETH; aralık anlık; uzunluk kısa.\n2) Veri tablosu:\n| varlık | fiyat | değişim | zaman | kaynak id |\n| BTC | 62000 USD | [UNKNOWN] | kullanıcı beyanı | null |\n| ETH | 2400 USD | [UNKNOWN] | kullanıcı beyanı | null |\n3) [FACT] Beyan: BTC 62000 USD; ETH 2400 USD (kaynak: kullanıcı mesajı; eşleşen bağımsız kaynak yok). [UNKNOWN] Değişim/oynaklik alanları veri yokluğundan boş; portföy bazlı öneri kapsam dışından boş.\n4) Boşluk: canlı piyasa verisi çekilemedi, beyana dayalı değerler doğrulanamadı.\n5) Karar-desteği (alfabetik sıra):\n| varlık | fiyat | değişim | oynaklık | kaynak sayısı |\n| BTC | 62000 USD | [UNKNOWN] | [UNKNOWN] | 0 |\n| ETH | 2400 USD | [UNKNOWN] | [UNKNOWN] | 0 |\n6) Kapanış: Bu çıktı bir veri dokümanıdır; son karar kullanıcıya aittir."
+  ]
+}
