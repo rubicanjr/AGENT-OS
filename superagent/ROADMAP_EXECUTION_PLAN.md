@@ -83,11 +83,11 @@
 | **1** | Model-agnostik AI Gateway / LLM Router | `superagent_architecture.md`, `ai_gateway_spec.md`, `model_registry.yaml`, `router_policy.yaml`, `semantic_cache_contract.yaml`, `provider_token_counter_spec.md`, `master_prompt_compiler_spec.md`, `model_agnostic_portability_contract.md`, `cascade_policy.yaml`, `semantic_routing_embeddings_spec.md`, `kv_cache_context_compression.md`, `vendor_lock_in_risk_register.md`, `cost_latency_budgets.yaml` | STANDARD (Güvenlik bölümleri FULL_SECURE-hedefli, LOCKDOWN'da teslim edilmez) | 32 / 36 | RT-01..16, GW-01..14, TC-01..12, CA-01..08, MPC-01..12, MAP-01..12, CC-01..08, SR-01..06, KV-01..06, VL-01..06, CL-01..06 | Orta | ARCHITECT + ENGINEER | 🟡 REV-01 ile tamamlanıyor |
 | **2** | Güvenlik, risk, governance | `threat_model.md`, `owasp_llm_top10_mapping.md`, `interface_isolation_camel.md`, `rule_of_two_policy.yaml`, `egress_allowlist.yaml`, `sanitization_spec.md`, `sec_flag_001_007_detectors.yaml`, `redaction_policy.md`, `retention_session_only.md`, `hitl_thresholds.yaml`, `incident_response_runbook.md`, `audit_log_schema.yaml`, `sbom_model_provenance.md` | FULL_SECURE | 36 | SEC-01.., Senaryo 11–17, 20–21, 24, 35–36 | **Yüksek** | ARCHITECT + AUDITOR | ⛔ LOCKDOWN (consensus OPEN) → spec-only kısmı STANDARD ile ilerleyebilir |
 | **3** | Belge işleme, uzun hafıza, context engineering | `doc_parser_selection_matrix.md`, `chunking_structure_aware.md`, `citation_verifier_contract.yaml`, `source_tier_model.md`, `memory_layers_spec.md`, `state_checkpoint_spec.md`, `rag_graphrag_hybrid.md`, `context_budget_plan.md`, `research_source_selection.md` | STANDARD (+transkript/belge factual → FULL_SECURE) | 32 / 36 | DOC-01.., Senaryo 26–29, 33 | Orta | ENGINEER | ⏳ FAZ 1'e bağımlı |
-| **4** | GitHub skill envanteri, adaptasyon, skill factory | `github_repo_inventory.csv` ✅, `adoption_decisions.json` ✅, `SKILL_ADOPTION_DECISIONS.md`, `usf_conversion_pipeline.md`, `skill_scoring_model.yaml` (license/security/maintainability/token cost/test coverage), `create_missing_register.md`, yeni skill'ler (USF) | STANDARD (+lisans/güvenlik kararları FULL_SECURE-hedefli) | 32 / 36 | SKL-01.., Senaryo 9, 23–24, 35 | Orta | ENGINEER + AUDITOR | 🟡 DALGA-1 tamam; DALGA-2 ARMED (Faz 1 PASS'te otomatik) |
+| **4** | GitHub skill envanteri, adaptasyon, skill factory | `github_repo_inventory.csv` ✅, `adoption_decisions.json` ✅, `SKILL_ADOPTION_DECISIONS.md`, `usf_conversion_pipeline.md`, `skill_scoring_model.yaml` (license/security/maintainability/token cost/test coverage), `create_missing_register.md`, yeni skill'ler (USF) | STANDARD (+lisans/güvenlik kararları FULL_SECURE-hedefli) | 32 / 36 | SKL-01.., Senaryo 9, 23–24, 35 | Orta | ENGINEER + AUDITOR | ✅ DALGA-1 + DALGA-2 tamam; skill_factory v1.4 (G-F1..G-F29), ilk ürün (skill_crypto_monitoring), EVAL_PROTOCOL v1.3 (B1-B31), runtime (pofy_state_server.py, 76s, 4 endpoint TESTED) |
 | **5** | Çoklu ajan, swarm, self-healing, sandbox | `swarm_topology_spec.md`, `supervisor_worker_contract.yaml`, `planner_researcher_writer.md`, `elastic_swarm_guardrails.yaml`, `watchdog_retry_fallback.md`, `isolation_spec.md` (microVM/gVisor/sandbox), `checkpoint_resume_spec.md` | STANDARD (+concurrency/budget FULL_SECURE-hedefli) | 32 / 36 | SWM-01.., Senaryo 7, 30, 31, 34 | **Yüksek** (bütçe/kontrol kaybı) | ARCHITECT + ENGINEER | ⏳ FAZ 1–2'ye bağımlı |
 | **6** | Computer use, browser, GUI, multimodal, entegrasyonlar | `computer_use_spec.md`, `browser_automation_policy.md`, `av_pipeline_spec.md`, `transcript_policy.md`, `social_connector_policy.md`, `google_workspace_mcp_spec.md`, `connector_registry.yaml`, `office_output_specs.md`, `canvas_dag_spec.md` | FULL_SECURE (social/transkript/credential yüzeyi) | 36 | MM-01.., Senaryo 22, 25, 28 | **Yüksek** (ToS/PII/credential) | ARCHITECT + AUDITOR | ⛔ kısmi LOCKDOWN + 4× `[CAPABILITY_GAP]` |
 | **7** | Lead Generation Team Factory | `LEAD_GEN_TABLE_user_provided.md` ✅, `leadgen_resources.{json,csv}` ✅, `role_card_template.md`, `team_factory_spec.md`, `compliance_controls.md` (consent/rate limit/privacy/CAN-SPAM-GDPR-KVKK-benzeri), rol kartları (talep üzerine) | STANDARD (+outreach/PII hücreleri FULL_SECURE-hedefli) | 32 / 36 | LG-01.., DQ-01 | Orta-Yüksek (PII/spam) | ENGINEER + AUDITOR | 🟡 taksonomi hazır; görsel doğrulama `[UNVERIFIED]` |
-| **8** | Test, QA Gate, Release Gate, delivery package | `test_strategy.md`, `test_matrix.csv`, `benchmark_spec_math_code.md`, `security_test_suite.md`, `golden_set_plan.md`, `doc_tool_checklist_D1_D8.md`, `release_gate_RG01_RG17.md`, `open_findings_register.json`, `delivery_manifest.json` | FULL_SECURE | 36 | 43 canonical senaryo + faz testleri + red team/fuzz | **Yüksek** | AUDITOR + USER | ⏳ tüm fazlardan sonra |
+| **8** | Test, QA Gate, Release Gate, delivery package | `test_strategy.md`, `test_matrix.csv`, `benchmark_spec_math_code.md`, `security_test_suite.md`, `golden_set_plan.md`, `doc_tool_checklist_D1_D8.md`, `release_gate_RG01_RG17.md`, `open_findings_register.json`, `delivery_manifest.json` | FULL_SECURE | 36 | 43 canonical senaryo + faz testleri + red team/fuzz | **Yüksek** | AUDITOR + USER | 🟡 eval_runner runtime hazır (D-87, 121s, 3 backend: mock\|kilo\|respan), micro-test harness mevcut, ilk koşu MEASURED (mock 15/15), GLM 5.3 kör teyit tamamlandı (D-89, v1 kazandı) |
 | **9** | Operasyon, izleme, evrim | `metrics_catalog.md` (TRUST-01, DRIFT-01, PER-04, CST-01, TOOL-01, SEC-01..07, ZH-01..07), `alerting_incident_postmortem.md`, `portfolio_rebalancing.md`, `skill_lifecycle.md`, `self_audit_schedule.md`, `dashboard_spec.md` | STANDARD | 32 | OPS-01.., Senaryo 18–19, 38–43 | Orta | ENGINEER + AUDITOR | ⏳ |
 
 **Owner matrix:** `ARCHITECT` (mimari/karar/escalation) · `ENGINEER` (spec/üretim/entegrasyon) · `AUDITOR` (bağımsız denetim, QA doğrulama, release) · `USER` (merge yetkisi RG-17, onay kapıları, bütçe). Bu runtime'da üç rol de **tek model tarafından** canlandırılıyor → `[DEGRADED: role_separation]`; bağımsız denetim **kullanıcı tarafında** yapılmalı (G7).
@@ -148,7 +148,7 @@ FAZ 0 ──► FAZ 1 ──┬─► FAZ 2 ──┬─► FAZ 5 ──► FAZ 
 
 | Yetenek | Yoksa ne olur | Fallback | Kullanıcı uyarısı |
 |---|---|---|---|
-| `consensus_model_1/2` (çok model) | FS-4 LOCKDOWN; FULL_SECURE factual delivery üretilemez; `ensemble_agreement = N/A` | self-consistency + iç logic check + lokal satır doğrulama; STANDARD/FAST devam | "FULL_SECURE teslimat gateway bağlanana kadar kapalı; HALF_OPEN 1 çağrıyla açılır" |
+| `consensus_model_1/2` (çok model) | FS-4 LOCKDOWN; FULL_SECURE factual delivery üretilemez; `ensemble_agreement = N/A` | self-consistency + iç logic check + lokal satır doğrulama; STANDARD/FAST devam → D-87 runtime + D-88 eval_runner ile kısmi kapandı; heterojen verifier GLM 5.3 ile çalışıyor (D-89) | "FULL_SECURE teslimat gateway bağlanana kadar kapalı; HALF_OPEN 1 çağrıyla açılır" |
 | Model portföyü / fiyat | `model_registry` NOT_POPULATED; USD maliyet UNKNOWN; CST-01/03 hesaplanamaz | class-bazlı soyut routing; `[ESTIMATED]` token muhasebesi | "Fiyat/limit iddiası üretmiyorum; INTAKE_TEMPLATE'i doldurun" |
 | Embedder / semantic routing | Semantic cache conservative exact-match; semantic-based routing kapalı | function-based + cascade routing; exact-match cache | "Semantik benzerlik HIT'i üretilemiyor; yanlış HIT riski sıfır, hit oranı düşük" |
 | `fetch_transcript` (yt-dlp/ffmpeg yok) | Transkript çekilemez; TR-003..011 enjekte edilemez | kullanıcı dosya yüklemesi; metadata-only analiz | "'Transcript çektim' denmez; dosya yükleyin" |
@@ -158,7 +158,7 @@ FAZ 0 ──► FAZ 1 ──┬─► FAZ 2 ──┬─► FAZ 5 ──► FAZ 
 | Live provider çağrısı / telemetry | latency, maliyet, cache hit ölçülemez | canonical hedef değerler SLO olarak; `[ESTIMATED]` etiketi | "Ölçüm değil, hedef değer" |
 | YAML parser (PyYAML/js-yaml yok) | YAML makineler-arası doğrulanamaz | yapısal lint (tab/girinti/anahtar tekrarı/tırnak) | "`yaml.safe_load` ile kendi ortamınızda doğrulayın" |
 | Paket kurulumu kalıcılığı (`pip` yok, snapshot dışı) | Bağımlılık gerektiren araçlar çalışmaz | stdlib-first tasarım; node/python stdlib | "Kurulan paket oturum sonrası kaybolur" |
-| Rol ayrımı (ARCHITECT/ENGINEER/AUDITOR) | Bağımsız denetim zayıflar | self-audit + kanıt üçlüsü + kullanıcı denetimi | "Self-assessment; nihai karar bağımsız denetçi + kullanıcı" |
+| Rol ayrımı (ARCHITECT/ENGINEER/AUDITOR) | Bağımsız denetim zayıflar | self-audit + kanıt üçlüsü + kullanıcı denetimi → D-89 ile ilk heterojen verifier koşusu tamamlandı; yazar (DeepSeek) ≠ denetleyici (GLM 5.3) | "Self-assessment; nihai karar bağımsız denetçi + kullanıcı" |
 | Elastic swarm 300 worker | Eşzamanlı ölçek yok | tek süreç + kuyruk/checkpoint tasarımı; concurrency tavanı | "Runtime'da 300 worker çalıştırılamaz; spec teslim edilir" |
 
 ---
@@ -173,13 +173,13 @@ Persist: `manifests/open_findings_register.json` · Durum değerleri: `CLOSED` /
 | OF-002 | Lead Gen görseli workspace'te yok (2 beyan, 2 doğrulama) | MEDIUM | PARTIALLY_CLOSED | USER | görsel yüklenirse hücre OCR doğrulaması | CR-011, CR-019; `leadgen_resources.json` |
 | OF-003 | `anthropics/skills` lisans belirsiz (API `/license` 404) | HIGH | OPEN | AUDITOR | lisans teyidi; o zamana karantina | CR-006, `adoption_decisions.json` |
 | OF-004 | `hesreallyhim/awesome-claude-code` `NOASSERTION` | MEDIUM | OPEN | AUDITOR | LICENSE okunup sınıflandırılsın | `github_repo_probe.json` |
-| OF-005 | Consensus yok → FS-4 LOCKDOWN | HIGH | OPEN_ACCESS | USER + ARCHITECT | çok-modelli gateway + HALF_OPEN(1) | CR-013, CR-016, `CIRCUIT_STATE_current.yaml` |
+| OF-005 | Consensus yok → FS-4 LOCKDOWN | HIGH | PARTIALLY_CLOSED | USER + ARCHITECT | D-87 runtime + D-89 GLM 5.3 kör teyit ile kısmi kapandı | CR-013, CR-016, `CIRCUIT_STATE_current.yaml`, D-87, D-89 |
 | OF-006 | `confidence = N/A` (cold-start, labeled sample 0/30) | HIGH | OPEN | AUDITOR | ilk 30 üretimin human-audit etiketlemesi (2349–2367) | canonical 2349–2378, 2413–2425 |
 | OF-007 | Transcript aracı bağlı değil (TR-004..011 enjekte edilemez) | MEDIUM | OPEN_ACCESS | USER | dosya yükleme | COR-005, `capability_gaps.log` |
 | OF-008 | 2 repo README'sinde 4 e-posta (PII) | LOW | CLOSED | ENGINEER | `[REDACTED_PII:EMAIL]` + quarantine; cache'e yazılmadı | DALGA-1 scan, PG-06 |
 | OF-009 | Lead-gen 17 PII + 8 outreach hücresi | MEDIUM | OPEN | AUDITOR + USER | implementasyonda hukuk/uzman incelemesi; consent + rate limit kontrolü | CR-020 |
 | OF-010 | YAML parse doğrulaması yapılamıyor | LOW | OPEN | ENGINEER | kullanıcı ortamında `yaml.safe_load` | `logs/yaml_lint.log` |
-| OF-011 | Rol ayrımı tek modelde (bağımsız denetim zayıf) | MEDIUM | OPEN | USER | bağımsız denetçi ataması | G7 (368), RG-17 (2700–2703) |
+| OF-011 | Rol ayrımı tek modelde (bağımsız denetim zayıf) | MEDIUM | PARTIALLY_CLOSED | USER | D-89 ile ilk heterojen verifier koşusu tamamlandı | G7 (368), RG-17 (2700–2703), D-89 |
 | OF-012 | Fiyat/limit verisi yok → CST-01/CST-03 hesaplanamaz | MEDIUM | OPEN_ACCESS | USER | `INTAKE_TEMPLATE.md` §1/§3 | GAP-T3 |
 
 ---
@@ -205,3 +205,73 @@ Persist: `manifests/open_findings_register.json` · Durum değerleri: `CLOSED` /
 4 private repo/token erişimi           8 RELEASE_GATE FAIL
 ```
 Bunlar dışında routine + geri döndürülebilir iş (spec/doc/analiz/envanter, public metadata çekimi, redaction, log) **sıfır-dokunuş** ilerler. DALGA-2 bu sınıfa girer (D-03/2): Faz 1 PASS'te otomatik, ≤40 çağrı, yalnızca ADOPT/ADAPT, `[LICENSE_UNKNOWN]` gövde hariç, private → `[GH-403]`+`[CAPABILITY_GAP]`.
+
+---
+
+## Son 2 Hafta Kazanımları (11-18 Kasım 2026)
+
+### D-82: EVAL_PROTOCOL v1.1
+- B24 micro-test contract
+- B25 pressure set
+- B26 meta-test
+- B27 bulletproof
+
+### D-83: skill_factory v1.3
+- Faz 0 tür sınıflandırma
+- RED fazı (Iron Law)
+- G-F10 rewrite (form-hata eşleşmesi)
+- G-F17..G-F21 (nuance, letter=spirit, script invocation, description, provenance)
+
+### D-84: İlk Fabrika Ürünü
+- skill_crypto_monitoring (253 satır, v1 formu kazandı)
+- evals.json (3 prompt, assertion'lar dolu)
+- microtest_spec.json (control + v1 + v2)
+- Durum: MEASURED (mock 15/15, GLM 5.3 kör teyit v1 PASS)
+
+### D-85: skill_factory v1.4 + EVAL_PROTOCOL v1.3
+- G-F22 pass^k metriği
+- G-F23 4 kategorili test seti
+- G-F24 Özgürlük Derecesi matrisi
+- G-F25 allowed-tools/denied-tools
+- B28 script security gate
+- B29 deterministic-lint-first
+- B30 fault-injection + negation seti
+- B31 trajectory assertions
+
+### D-86: Deep Research Döngüsü + Mode Seçici
+- research_mode: off|deep
+- PLAN → SEARCH → REFLECT → RE-QUERY → SYNTHESIZE → CITE döngüsü
+- Bütçe kapakları (max_iterations, max_search, token_ceiling)
+- Track kompozisyonu (deep → ≥ STANDARD)
+
+### D-87: Minimal Runtime + Model Capability Matrix
+- pofy_state_server.py (76 satır, stdlib-only, 4 endpoint TESTED)
+- G-F28 Model Capability Matrix
+- G-F29 Cost-Performance Routing
+- Cascade fallback
+- OneDrive retry loop (WinError 32)
+
+### D-88: eval_runner Runtime
+- eval_runner.py (121 satır, stdlib-only, 3 backend: mock|kilo|respan)
+- B32 eval_runner contract
+- G-F30 eval runner enforcement
+- İlk micro-test: 15/15 MEASURED
+
+### D-89: GLM 5.3 Kör Teyit
+- İlk heterojen verifier koşusu
+- CONTROL FAIL (0.667), v1 PASS (1.0), v2 PASS (1.0)
+- v1 kazandı (3 katmanlı savunma: yasak + refusal + table + masked portfolio)
+- SKILL.md Adım 6 güncellendi
+
+### Respan Entegrasyonu
+- Provider: OpenAI Compatible (gateway.respan.ai/v1/)
+- 60+ model ailesi (openrouter, deepinfra, qwen, anthropic, mistral, vb.)
+- Model: gpt-6.2-sol:free (429 limiti nedeniyle D-84 BLOCKED, sonra MEASURED)
+
+### Craft Anything Analizi
+- Yol A+B önerildi (Tool Registry + skill_app_cloner.md)
+- Karar: Park (ihtiyaç netleşince)
+
+### Model Portföyü SWOT
+- 7 küme analizi (frontier, hız/maliyet, görüntü, video, ses, embedding, erişim)
+- AGENT OS gap eşlemesi (5 eksik bileşen)

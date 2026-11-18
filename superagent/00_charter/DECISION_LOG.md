@@ -166,3 +166,8 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-84 (BLOCKED)** | GPT-6.2-Sol free tier 429 limiti (8/9 çağrı reddedildi). Control 1/3 çalıştı, yatırım tavsiyesi vermedi ama feragat eksik. V1/V2 puanlanamadı. Kazanan yok, SKILL.md değişmedi. Micro-test protokolü çalışıyor ama Respan free tier eval için yetersiz. | BLOCKED | D-84 CLOSED |
 | **D-84 (CLOSED)** | skill_crypto_monitoring ilk fabrika ürünü oluşturuldu. Micro-test Respan 429 limiti nedeniyle BLOCKED, ancak evals.json assertion'ları (3 prompt x 2-3 beklenti) ile dolduruldu. measurement_status: PARTIAL. | ICRA | D-84 CLOSED |
 | **D-84 (MEASURED)** | eval_runner mock backend ile 15/15 geçti. measurement_status: MEASURED. Gerçek model koşusu (kilo/respan) bekliyor. | ICRA | D-84 MEASURED |
+| **D-85** | skill_factory v1.4 (G-F22..G-F25) + EVAL_PROTOCOL v1.3 (B28-B31). pass^k, 4 kategori eval, DoF matrisi, script security gate. | ICRA | D-85 CLOSED |
+| **D-86** | Deep Research döngüsü + mode seçici (off/deep). PLAN→SEARCH→REFLECT→RE-QUERY→SYNTHESIZE→CITE. Bütçe kapakları, track kompozisyonu. | ICRA | D-86 CLOSED |
+| **D-87** | Minimal Runtime + Model Capability Matrix. pofy_state_server.py (76s, 4 endpoint TESTED). G-F28/G-F29. OneDrive retry loop. | ICRA | D-87 CLOSED |
+| **D-88** | eval_runner runtime (mock|kilo|respan). B32 + G-F30. İlk micro-test: 15/15 MEASURED. | ICRA | D-88 CLOSED |
+| **D-89** | GLM 5.3 kör teyit (ilk heterojen verifier). CONTROL FAIL (0.667), v1 PASS (1.0), v2 PASS (1.0). v1 kazandı. | ICRA | D-89 CLOSED |
