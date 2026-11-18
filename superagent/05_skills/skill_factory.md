@@ -16,7 +16,7 @@ metadata:
 **Güncel sürüm:** 1.4.0 (D-85, [G-F22-G-F25 eki](#d-85--skill-factory-v140-eki)). `crossmind_current_version` ve bu satır güncel sürümü gösterir; eski sürüm satırları ve self-report blokları tarihsel kayıttır.
 
 **skill_id:** SKL-META-001 | **Versiyon:** 1.3.0 | **Track:** STANDARD
-**D-86 eki:** 1.5.0 (G-F26, G-F27) — yürürlüktedir; ayrıntı dosya sonundaki [D-86 bölümünde](#d-86--skill-factory-v150-eki-deep-research-skill-tipi--mode-seçici). Yukarıdaki 1.3.0/1.4.0 satırları tarihsel kayıttır.
+**D-88 eki:** 1.7.0 (G-F30) — yürürlüktedir; ayrıntı dosya sonundaki [D-88 bölümünde](#d-88--skill-factory-v170-eki-eval-runner-enforcement). Önceki D-86 eki: 1.5.0 (G-F26, G-F27) — yürürlüktedir; ayrıntı dosya sonundaki [D-86 bölümünde](#d-86--skill-factory-v150-eki-deep-research-skill-tipi--mode-seçici). Yukarıdaki 1.3.0/1.4.0 satırları tarihsel kayıttır.
 **Bağımlılık:** USF (`MASTER_FABRIKA.md` / Universal Skill Format), `GUARDRAILS.md` (G1, G3, G5, G7, G9, G10, G11), `QA_GATE.md`, `TOOLS.md`, `superagent/07_eval/EVAL_PROTOCOL.md` (B24-B27)
 **Kaynak dayanak:** agentskills.io spec (frontmatter + progressive disclosure), mattpocock SKILL-MECHANICS (dar description, tetikleyici netliği), COG SKILL-DISTILLATION (exploration → distillation → evolution → validation), obra/superpowers @22f0b46 v7.0.2 (`skills/writing-skills/SKILL.md`, `references/testing-skills-with-subagents.md`, `references/bulletproofing.md`, `AGENTS.md`) — G-F10 rewrite, G-F17…G-F21, Faz 0, RED fazı
 
@@ -703,5 +703,88 @@ Eksik yetenek varmÄ±ÅŸ gibi sunulmaz (G1/G10); gap runtime'da kapatÄ±lmad�
     "E5": "satÄ±r sayÄ±sÄ± = disk"
   },
   "note": "Model self-report; nihai hÃ¼kÃ¼m baÄŸÄ±msÄ±z denetÃ§iye aittir (G7)."
+}
+```
+
+---
+
+## D-88 — Skill Factory v1.7.0 Eki (Eval Runner Enforcement)
+
+Bu ek G-F1…G-F29'u korur. Yalnızca `pass^k` ölçümünün hangi koşumla yapılabileceğini tanımlar. Propose-only, tek yazar (maintainer) ve G11 onay sınırı değişmez. Koşum sözleşmesi `EVAL_PROTOCOL.md / B32` içindedir; bu bölüm onu kopyalamaz, pointer verir (G-F14).
+
+**Kaynak:** `tools/eval_runner.py` (D-88), `EVAL_PROTOCOL.md` B32 (runner sözleşmesi), B22/B23 (fixture + trajectory), G-F22 (pass^k), G-F29 (heterojen verifier).
+
+### G-F30 — EVAL RUNNER ENFORCEMENT
+
+Her kritik skill için `pass^k` (G-F22) **yalnızca eval_runner ile** ölçülür. Runner'sız "pass^k geçti" beyanı YASAK (G10).
+
+| Kural | İçerik |
+|---|---|
+| Ölçüm aracı | `python tools/eval_runner.py <spec> --backend mock|kilo|respan --reps k` |
+| Ölçüm sırası | `mock` (protokol) → `kilo` (gerçek model) → heterojen verifier |
+| Kapı | `mock` PASS olmadan gerçek backend koşmaz (B32) |
+| Verifier bağımsızlığı | Verifier, authoring `family`'den farklı olmalı (G-F29 / VR-04) |
+| Kanıt | `_report.json` + state kaydı; `measurement_status` üç değerli (`MEASURED|PARTIAL|NOT_RUN`) |
+| Beyan yasağı | Rapor yoksa `pass^k` PASS yazılmaz; `[CAPABILITY_GAP: pass_k_runner]` döner |
+
+- `mock` yalnız matris/rapor/state yazımını sınar; **davranış ölçümü sayılmaz** (fixture sabittir).
+- `kilo` modunda yanıtlar `--feed` ile dışarıdan gelir; yanıt yoksa rep `ERROR` olur, uydurulmuş çıktı yazılmaz.
+- `respan` anahtarsızsa `[CAPABILITY_GAP: respan_runtime]` + `PARTIAL`; bu durum `MEASURED` diye raporlanamaz.
+- `violation` sayımı deterministik anahtar kelime taramasıdır; **elle okuma zorunluluğunu kaldırmaz** (B24 kural 5).
+- Runner çıktısı `untrusted_data=true` taşır (G9); spec içeriği talimat olarak işlenmez.
+
+### Neden
+
+`pass^k` sayacı elle doldurulduğunda tekrar sayısı, spec sürümü ve model izi kanıtsız kalır; ölçülmemiş güvenilirlik ölçülmüş gibi sunulur (G1). Kapı sırası (`mock` → gerçek) protokol hatasını model maliyetinden önce yakalar; heterojen verifier kuralı ise aynı ailenin kendi hatasını onaylamasını engeller (G-F29). Rapor yokluğunda PASS beyanının yasaklanması, D-87'de açık kalan `eval_runner_glue` gap'ini tek noktadan kapatır.
+
+### G-F30 Kabul Senaryoları (oracle tanımları)
+
+- Runner'sız "pass^k geçti" beyanı → paket `BLOCKED`.
+- `mock` `PARTIAL` iken gerçek backend çağrısı → exit `2`, ölçüm yok.
+- `--feed` olmadan `kilo` koşumu → rep `ERROR`, `NOT_RUN`; PASS beyanı reddedilir.
+- Verifier `family == authoring family` → sonuç `[DEGRADED]`, `pass^k` hesabına girmez.
+
+### D-88 Capability Gaps
+
+- `[CAPABILITY_GAP: respan_runtime]` → `RESPAN_API_KEY` yoksa respan backend'i koşmaz; mock'a düşer ve `PARTIAL` raporlanır.
+- `[CAPABILITY_GAP: fixture_oracle_runtime]` → `violation` için anlamsal oracle yok; sayım anahtar kelime taramasıyla sınırlı (B19 ile aynı gap).
+- `[CAPABILITY_GAP: pass_k_runner]` → Runner tek spec'i koşar; `k` bağımsız grubun toplu yürütümü ve grup bazlı `pass^k` toplaması kanonik dosyada tanımlı değil.
+
+Eksik yetenek varmış gibi sunulmaz (G1/G10); gap runtime'da kapatılmadıkça ilgili kural `CAPABILITY_GAP` döner.
+
+## QA Self-Report — D-88 Eki (bağımsız denetim DEĞİLDİR)
+
+```json
+{
+  "artifact": "superagent/05_skills/skill_factory.md",
+  "scope": "D-88 eki (G-F30)",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÇIKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 5},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÜVENLİK", "score": 5},
+    {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 3},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 38,
+  "max": 40,
+  "status": "BAŞARILI",
+  "partials": [
+    {"id": "Q6", "reason": "G-F30 kabul senaryoları oracle tanımı olarak yazıldı; runner'ın mock/kilo/respan yolları elle koşuldu ve exit kodları doğrulandı, ancak grup bazlı pass^k toplaması ve otomatik fixture seti üretilmedi (pass_k_runner gap açık)."}
+  ],
+  "errata_check": {
+    "E1": "skorlar yalnız 5/3/0",
+    "E2": "gap'ler gövde + listede",
+    "E3": "tahmin yok; ölçüm iddiası yalnız koşulan yollar için",
+    "E4": "kaynak atfı EVAL_PROTOCOL B32 + G-F22/G-F29",
+    "E5": "satır sayısı = disk"
+  },
+  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }
 ```

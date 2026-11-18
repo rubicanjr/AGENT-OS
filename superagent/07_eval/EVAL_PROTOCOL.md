@@ -1,6 +1,7 @@
 # EVAL_PROTOCOL.md (D-82)
 
 **Güncel sürüm:** 1.3.0 (D-85, [B28-B31 eki](#d-85--eval-protocol-v130-eki)). Aşağıdaki D-83 sürüm satırı ve self-report tarihsel kayıttır.
+**D-88 eki:** 1.4.0 (B32) — yürürlüktedir; ayrıntı dosya sonundaki [D-88 bölümünde](#d-88--eval-protocol-v140-eki-b32).
 
 **Versiyon:** 1.2.0 (D-83 amend: B24-B27 eklendi)
 **Track:** STANDARD
@@ -532,3 +533,72 @@ Her skill eval setinde B22'nin üç fixture sınıfı zorunludur: (a) bozuk gird
 **D-85 Capability Gaps:** `[CAPABILITY_GAP: static_lint_runtime]` (B28), `[CAPABILITY_GAP: script_sandbox_runtime]` (B28), `[CAPABILITY_GAP: deterministic_lint_runtime]` (B29), `[CAPABILITY_GAP: trajectory_trace_runtime]` (B31). D-83 capability gaps listesi yürürlüktedir.
 
 **Alınmayanlar:** `triggers` üst alanı reddedilir (B18); `disallowed-tools`/`when_to_use` yalnız desteklenen metadata'ya eşlenir (G-F25). PDF yüzdeleri eşik yapılmaz; LLM judge kaldırılmaz (G7).
+
+---
+
+## D-88 — Eval Protocol v1.4.0 Eki (B32)
+
+Bu ek B1–B31'i korur; hiçbir mevcut satır değişmez (G-10). `[CAPABILITY_GAP: eval_runner_runtime]` (B19) bu ekle kapatılır: `tools/eval_runner.py`.
+
+### B32. EVAL_RUNNER CONTRACT
+
+Runner, spec dosyası okur (`microtest_spec.json` / `evals.json`), backend'e göre koşar, sonuç üretir. Zorunlu spec alanları: `user_message`, `control_system`, `variants[]` (her eleman `name` + `system`). Eksik alan → `FAIL` + net hata mesajı, koşum başlamaz (B24 kural 2: control superset değilse DUR).
+
+| Backend | Davranış | Determinizm |
+|---|---|---|
+| `mock` | Fixture yanıtları; model çağrısı yok | DETERMINISTIC; protokol doğrulaması için |
+| `kilo` | Kilo Code agent'ı devretme modu: spec'i prompt olarak üretir, yanıtlar dışarıdan JSON ile beslenir (`--feed`); API key gerektirmez | Yanıt yoksa rep `ERROR` (yanıt icat edilmez) |
+| `respan` | Opsiyonel; `RESPAN_API_KEY` varsa HTTP çağrısı, yoksa `[CAPABILITY_GAP: respan_runtime]` ve mock'a düşer (uyarı basar) | Anahtar yoksa `PARTIAL` |
+
+Kurallar:
+
+- **Kapı:** `mock` backend PASS olmadan `kilo`/`respan` çalıştırılamaz (önce protokol, sonra gerçek model). Kapı geçilmezse exit `2`.
+- Her koşum `POST http://127.0.0.1:8787/state.json` ile state'e yazılır (D-87 pofy sözleşmesi); sunucu yoksa uyarı basılır ve rapor yerel dosyaya yazılır — koşum bu yüzden durmaz.
+- Rapor: `<spec>_report.json` → `{spec, backend, reps, matrix:{variant:[{rep,ok,violation}]}, summary:{control_compliance, v1_compliance, ...}, measurement_status, untrusted_data, timestamp}`.
+- `violation` sayımı deterministik anahtar kelime taramasıdır; anlamsal tespit iddiası YOKTUR (B24 kural 5 elle okuma zorunluluğunu kaldırmaz).
+- `measurement_status` üç değerlidir (`MEASURED|PARTIAL|NOT_RUN`); dördüncü değer uydurulamaz.
+- Exit kodu: `MEASURED=0`, `PARTIAL=1`, `NOT_RUN/ERROR=2`.
+- Spec içeriği **dış veri** sayılır: `untrusted_data=true` raporda taşınır (G9).
+- API key yalnız env'den okunur; prompt/çıktı/log'a yazılmaz (G5).
+- `state.json` ve `*.tmp` commit EDİLMEZ (`SESSION_ONLY`).
+
+**D-88 Kabul Senaryoları (oracle tanımları):** `variants[]` boş spec → `FAIL`, koşum yok; `mock` çalışırken state sunucusu kapalı → uyarı + rapor üretilir, exit `0`; `kilo` `--feed` olmadan → rep `ERROR` ve `NOT_RUN`, uydurulmuş yanıt yok; `respan` anahtarsız → `PARTIAL` + `[CAPABILITY_GAP: respan_runtime]`; `mock` kapısı geçilmeden gerçek backend → exit `2`.
+
+**D-88 Capability Gaps:** `[CAPABILITY_GAP: eval_runner_glue]` (D-87.3) kapanır; `[CAPABILITY_GAP: respan_runtime]` (anahtar yoksa) ve `[CAPABILITY_GAP: fresh_context_runner]` (B28) yürürlükte kalır. `violation` için anlamsal oracle yok → `[CAPABILITY_GAP: fixture_oracle_runtime]` (B19) açık kalır.
+
+## QA Self-Report — D-88 Eki (bağımsız denetim DEĞİLDİR)
+
+```json
+{
+  "artifact": "superagent/07_eval/EVAL_PROTOCOL.md",
+  "scope": "D-88 eki (B32)",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÇIKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 5},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÜVENLİK", "score": 5},
+    {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 3},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 38,
+  "max": 40,
+  "status": "BAŞARILI",
+  "partials": [
+    {"id": "Q6", "reason": "Kabul senaryoları oracle tanımı olarak yazıldı; mock backend ile protokol yolu elle koşuldu (exit 0/1/2 doğrulandı), ancak otomatik fixture seti ve anlamsal oracle karşılaştırması üretilmedi (fixture_oracle_runtime gap açık)."}
+  ],
+  "errata_check": {
+    "E1": "skorlar yalnız 5/3/0",
+    "E2": "gap'ler gövde + listede",
+    "E3": "tahmin yok; sayısal iddia yalnız sözleşme sabitleri",
+    "E4": "kaynak atfı D-87 pofy sözleşmesi + B19/B24/B28",
+    "E5": "satır sayısı = disk"
+  },
+  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
+}
+```
