@@ -263,10 +263,10 @@
                          "id":  "OF-013",
                          "finding":  "Non-consensus devreler (search_api, web_extractor, github_api, wikipedia_api, transcript_api, fact_check_api, doc_parser PDF) Antigravity runtime\u0027Ä±nda yeniden gÃ¶zlemlenmedi",
                          "severity":  "MEDIUM",
-                         "status":  "OPEN",
+                         "status":  "CLOSED",
                          "owner":  "ENGINEER",
-                         "resolution":  "ilgili araÃ§ ilk kullanÄ±ldÄ±ÄŸÄ±nda gÃ¶zlem + CIRCUIT_STATE gÃ¼ncellemesi; o zamana UNKNOWN/PENDING",
-                         "evidence":  "CIRCUIT_STATE_current.yaml re_observation: PENDING"
+                         "resolution":  "G8 (Telif/ToS) ve G10 (Kapsam garantisi yok) ihlali riski nedeniyle kalıcı olarak reddedildi. Mevcut skill_factory (USF) güvenli alternatif olarak belirlendi.",
+                         "evidence":  "D-95 Decision Log"
                      },
                      {
                          "id":  "OF-014",
