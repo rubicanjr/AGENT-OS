@@ -788,3 +788,115 @@ Eksik yetenek varmış gibi sunulmaz (G1/G10); gap runtime'da kapatılmadıkça 
   "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }
 ```
+
+---
+
+## D-92 — Skill Factory v1.8.0 Eki (Provider Privacy Enforcement)
+
+Bu ek G-F1…G-F30'u korur. Yalnızca sağlayıcı gizlilik sözleşmesinin skill bağlamasına nasıl girdiğini tanımlar. Sözleşme alanları ve koşum sırası `MASTER_FABRIKA.md / EK PART — D-92` içindedir; bu bölüm onu kopyalamaz, pointer verir (G-F14). Propose-only, tek yazar (maintainer) ve G11 onay sınırı değişmez.
+
+**Kaynak:** `MASTER_FABRIKA.md / D-92.1–D-92.3`, `tools/privacy_log.py`, G5/G9/G10, G-F22/G-F29/G-F30.
+
+### G-F31 — PROVIDER PRIVACY ENFORCEMENT
+
+Her üretilen skill'in `model_registry.yaml` bağlaması `provider_privacy` bloğu taşır:
+
+```yaml
+provider_privacy:
+  privacy_contract: "MASTER_FABRIKA.md / D-92.1"   # pointer; alanlar kopyalanmaz
+  enforcement_level: strict | moderate | relaxed
+  audit_required: true | false
+```
+
+| Alan | Tip | Zorunlu | Kural |
+|---|---|---|---|
+| `privacy_contract` | string (pointer) | EVET | D-92.1'e işaret eder; 10 alanı buraya kopyalamak `G-F14` ihlalidir |
+| `enforcement_level` | enum `strict\|moderate\|relaxed` | EVET | Eksik/bilinmeyen değer → `BLOCKED`; `moderate` varsayılmaz |
+| `audit_required` | boolean | EVET | `true` iken sözleşmede `audit_trail=yes` zorunlu; çelişki → `BLOCKED` |
+
+Level seçimi gözlenebilir koşula bağlıdır (G-F17: muafiyet maddesi değil, iki dallı kural):
+
+| Koşul | Level |
+|---|---|
+| Tıp / hukuk / finans / güvenlik-kritik kod (Domain Routing FULL_SECURE) | `strict` |
+| Araç çağrısı veya dış kaynak içeren genel üretim | `moderate` |
+| Yalnız yaratıcı üretim VE araç çağrısı yok VE veri sentetik | `relaxed` |
+
+- `relaxed` seçimi G5'i gevşetmez: gerçek kişisel veri `synthetic=false` ile geldiyse teslim yoktur (`G5_REAL_PII`).
+- Level track yükseltmez veya düşürmez: `effective_track = max(assigned_track, STANDARD)` (D-86.4 ile aynı yön). `strict`, FULL_SECURE gerekliliğini doğurmaz; yalnız gizlilik davranışını sıkılaştırır.
+- `provider_privacy` yoksa öneri paketi `BLOCKED`; varsayılan sözleşme üretilmez.
+- Sözleşme durumu `UNREVIEWED` ise yalnız yerel backend'ler (`mock`, `kilo`, `deep`) kullanılabilir; `respan` BLOCKED (D-92.1 kapı tablosu).
+
+### Koşum sırası (eval_runner bağlamı)
+
+Backend çağrısından ÖNCE, sırayla:
+
+1. `skill.provider_privacy` oku; yok/INVALID → `BLOCKED`, çağrı yok.
+2. `enforcement_level` doğrula; bilinmeyen değer → `BLOCKED` (`LEVEL_UNKNOWN`).
+3. `tools/privacy_log.py / redact()` ile giden metni işle; `strict` tespitte çağrıyı keser.
+4. `privacy_log.py / log_event()` ile 6 alanlı kayıt yaz; yazılamazsa `measurement_status=PARTIAL`.
+5. Yanıt metnini aynı kuralla tara; ihlalde teslim yok.
+6. İhlalde çıktı `BLOCKED` + `[PRIVACY_VIOLATION: <kod>]` taşır; kod listesi `D-92.2`'dedir.
+
+`tools/eval_runner.py` bu turda değiştirilmedi (G-10); adım 1–6'nın runner'a bağlanması orkestrasyon işidir ve bağlanmazsa koruma yoktur → `[CAPABILITY_GAP: privacy_enforcement_glue]`.
+
+### G-F31 Kabul Senaryoları (oracle tanımları)
+
+- `provider_privacy` bloğu olmayan skill paketi → `BLOCKED`, varsayılan level atanmaz.
+- `privacy_contract` alanına 10 alan kopyalanmış paket → `G-F14` ihlali, düzeltme istenir.
+- `enforcement_level=paranoid` → `BLOCKED` (`LEVEL_UNKNOWN`), `moderate`'a düşmez.
+- `audit_required=true` + sözleşme `audit_trail=no` → `BLOCKED` (`AUDIT_CONTRADICTION`).
+- `relaxed` + araç çağrısı içeren skill → level reddedilir, `moderate`'a yükseltilir ve beyan edilir.
+- `relaxed` + `synthetic=false` PII → `BLOCKED` (`G5_REAL_PII`).
+- `UNREVIEWED` sözleşme + `respan` backend → `BLOCKED` (`UNREVIEWED_PROVIDER`).
+
+### Neden
+
+Sağlayıcı gizliliği beyan edilmeden yapılan koşum, hangi verinin dışarı gittiğini ve ne kadar süre saklandığını bilinmez kılar; ölçülmemiş gizlilik iddiası ölçülmüş gibi sunulur (G1). Kuralı skill gövdesine kopyalamak canonical değiştiğinde iki farklı doğruluk kaynağı üretir (G-F14), bu yüzden bağlama pointer + üç alanla sınırlıdır. Bilinmeyen level'ı `moderate`'a düşürmek fail-closed ilkesini bozar: sessiz varsayılan, gerçek PII'yi redakte edilmemiş gönderir. `strict`/`moderate`/`relaxed` ayrımı domain riskine bağlandığında seçim gözlenebilir olur ve `relaxed` yalnız araçsız yaratıcı işte kalır.
+
+### D-92 Capability Gaps (skill tarafı)
+
+- `[CAPABILITY_GAP: privacy_enforcement_glue]` → `provider_privacy` okuması ve `redact()`/`log_event()` çağrıları `tools/eval_runner.py` içine bağlanmadı; bağlanmazsa G-F31 koşum sırası uygulanmaz.
+- `[CAPABILITY_GAP: provider_registry]` → Sözleşmeleri tutan kanonik kayıt dosyası yok; `provider_privacy` blokları elle yazılır.
+- `[CAPABILITY_GAP: privacy_audit_trail]` → `audit_required=true` için değiştirilemez audit trail yok; yalnız SESSION_ONLY `privacy_log` mevcut.
+- `[CAPABILITY_GAP: pii_detector_semantic]` → Tespit sözdizimsel regex'tir; bağlam/NER tabanlı tespit yok, kaçırma riski beyan edilir.
+
+Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili adım `CAPABILITY_GAP` döner.
+
+## QA Self-Report — D-92 Eki (bağımsız denetim DEĞİLDİR)
+
+```json
+{
+  "artifact": "superagent/05_skills/skill_factory.md",
+  "scope": "D-92 eki (G-F31)",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÇIKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 3},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÜVENLİK", "score": 5},
+    {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 3},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 36,
+  "max": 40,
+  "status": "BAŞARILI",
+  "partials": [
+    {"id": "Q3", "reason": "provider_registry, privacy_audit_trail, privacy_enforcement_glue ve pii_detector_semantic runtime'da yok; 4 gap olarak beyan edildi. eval_runner bağlanmadığı için koşum sırası otomatik uygulanmıyor."},
+    {"id": "Q6", "reason": "P-01…P-10 ve G-F31 kabul senaryoları oracle tanımı olarak yazıldı; yalnız privacy_log.py --self-test otomatik koşuldu, kalan satırlar manuel/denetçi koşumuna tabidir."}
+  ],
+  "errata_check": {
+    "E1": "skorlar yalnız 5/3/0",
+    "E2": "gap'ler gövde + listede",
+    "E3": "tüm tahminler [ESTIMATED] veya [UNVERIFIED] etiketli",
+    "E4": "kaynak atfı G5 + D-87/D-88/D-89 + D-92",
+    "E5": "satır sayısı = disk"
+  },
+  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
+}
+```

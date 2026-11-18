@@ -5546,3 +5546,175 @@ Görev tipi → model sınıfı eşlemesi ve cascade fallback kuralı `skill_fac
 | Capability gap'ler hem gövdede hem listede mi? | Evet | D-87.3 + ilgili bölüm içi işaretler | UYGULANDI |
 | Yeni yetenek uyduruldu mu? | Hayır | `sse_client_runtime`, `state_migration`, `eval_runner_glue` gap olarak beyan edildi | UYGULANDI |
 | Model adı/fiyatı uyduruldu mu? | Hayır | Matrix `NOT_POPULATED`; G-F28 pointer | UYGULANDI |
+---
+
+# EK PART — D-92: PROVIDER PRIVACY ŞEMASI (G5 UYUMU)
+
+> **Ek niteliği:** Bu part `MASTER_FABRIKA.md` (bu dosyada **Bölüm 2**) ve `ARCHITECTURE.md` (Bölüm 3) için ektir; mevcut STAGE 0–12 hattı, katmanlar, G1–G11, track skorları, D-86 ve D-87 ekleri **DEĞİŞMEZ**. Hiçbir mevcut satır silinmez veya yeniden yazılmaz (G-10: yalnızca ekleme).
+> **Yürürlük:** `5.1.0-final` + D-86 + D-87 + D-92. Dosya başındaki sürüm satırı D-85 dönemi kaydıdır.
+> **Amaç:** her model sağlayıcısı için veri gizlilik sözleşmesini tanımlamak (hangi veri gider, nerede işlenir, ne saklanır, ne zaman silinir) ve sözleşmeyi koşum öncesi kapıya bağlamak.
+> **Kaynak:** G5, G9, G10, `CIRCUIT_BREAKER.md / Provider Failover`, `skill_factory.md / G-F31`, `tools/eval_runner.py` (D-88), `tools/privacy_log.py` (D-92).
+> **Kural:** G1/G3/G5/G7/G9/G10/G11 ve G-10 gevşetilmez; yalnızca ekleme yapılır.
+> **Devir notu:** D-87.6'da "D-88'e kaydırıldı" denilen `provider_privacy` şeması bu ekte tanımlanır; D-87.6 satırı tarihsel kayıt olarak kalır (silinmez).
+
+## D-92.0 — KAPSAM
+
+**IN-Scope:**
+
+- sağlayıcı gizlilik sözleşmesi şeması ve doğrulama kapısı (D-92.1)
+- koşum öncesi/sonrası redaction sırası ve fail-closed davranışı (D-92.2)
+- SESSION_ONLY `privacy_log` dosyası ve 50 giriş tavanı (D-92.2)
+- sentetik veriyle sözleşme testleri (D-92.3)
+
+**OUT-of-Scope:**
+
+- canlı sağlayıcı API çağrısı veya ağ testi
+- gerçek PII/credential işleme (yalnız sentetik placeholder)
+- sağlayıcı hukuki/GDPR/KVKK denetimi (bu dosya hukuki görüş değildir)
+- kalıcı log, telemetry, eğitim verisi saklama
+
+## D-92.1 — PROVIDER PRIVACY CONTRACT
+
+Her sağlayıcı kaydı aşağıdaki 10 alanı taşır. Alanlar `provider_privacy` bloğu altında toplanır; `model_registry.yaml` bağlaması `skill_factory.md / G-F31` ile zorunludur.
+
+| Alan | Tip | Zorunlu | Varsayılan | Eksik/geçersizse davranış |
+|---|---|---|---|---|
+| `provider_name` | string (`respan\|openrouter\|local\|...`) | EVET | — | INVALID_CONTRACT → BLOCKED |
+| `data_sent` | array ⊆ {`prompt`, `system_prompt`, `user_metadata`} | EVET | — | boş veya bilinmeyen eleman → BLOCKED |
+| `data_stored` | enum `none\|logs\|training\|analytics` | EVET | — | eksik → BLOCKED (`none` varsayılamaz) |
+| `data_retention` | enum `session\|30_days\|indefinite` | EVET | — | eksik → BLOCKED |
+| `pii_handling` | enum `redacted\|placeholder\|blocked` | EVET | — | eksik → BLOCKED |
+| `credential_handling` | enum `env_only\|blocked` | EVET | — | eksik → BLOCKED |
+| `jurisdiction` | enum `US\|EU\|TR\|unknown` | EVET | `unknown` | eksik → `unknown` + `[UNVERIFIED]` |
+| `compliance` | array ⊆ {`GDPR`, `KVKK`, `SOC2`, `unknown`} | EVET | `["unknown"]` | eksik → `["unknown"]` + `[UNVERIFIED]` |
+| `audit_trail` | enum `yes\|no` | EVET | `no` | eksik → `no` + `[UNVERIFIED]` |
+| `last_reviewed` | ISO-8601 veya `null` | EVET | `null` | `null` → durum `UNREVIEWED` |
+
+Varsayılanlar yalnız `unknown`/`no`/`null` yönündedir; "veri saklanmıyor" gibi sağlayıcı lehine varsayım **üretilmez** (G1). Sözleşme değerleri kaynak beyanı yoksa `[UNVERIFIED]` etiketi taşır; benchmark/hukuki iddia citation'sız yazılmaz.
+
+### Sözleşme durumu ve backend kapısı
+
+| Durum | Koşul | İzin verilen backend |
+|---|---|---|
+| `APPROVED` | Tüm zorunlu alanlar geçerli VE `last_reviewed` geçerli ISO-8601 | `mock`, `kilo`, `deep`, `respan` |
+| `UNREVIEWED` | Zorunlu alanlar geçerli, `last_reviewed = null` | `mock`, `kilo`, `deep` (yerel) — `respan` BLOCKED |
+| `INVALID` | Zorunlu enum alanı boş, bilinmeyen enum değeri veya `provider_privacy` yok | Hiçbiri |
+
+Dış ağ çağrısı yapan tek backend `respan`'dır (`tools/eval_runner.py` → `run_respan`, HTTP POST). `mock` sabit fixture, `kilo` `--feed` dosyası, `deep` yerel fixture üretir; bu üçü ağ çağrısı yapmaz.
+
+### Örnek sözleşme (sentetik fixture — gerçek sağlayıcı beyanı DEĞİLDİR)
+
+```json
+{
+  "provider_name": "mock",
+  "data_sent": ["prompt", "system_prompt"],
+  "data_stored": "none",
+  "data_retention": "session",
+  "pii_handling": "blocked",
+  "credential_handling": "blocked",
+  "jurisdiction": "unknown",
+  "compliance": ["unknown"],
+  "audit_trail": "no",
+  "last_reviewed": null
+}
+```
+
+Bu örnek yalnız şema gösterimidir (`UNREVIEWED`). Gerçek sağlayıcılar için `jurisdiction`, `compliance`, `data_stored` gibi değerler **uydurulmaz**; kaynak beyanı yoksa `unknown` + `[UNVERIFIED]` yazılır ve `respan` kapısı kapalı kalır.
+
+## D-92.2 — PRIVACY ENFORCEMENT
+
+Koşum sırası zorunludur; adım atlanamaz (G7 mantığı: kapı immutabledır).
+
+1. **Sözleşme oku.** `provider_privacy` yok veya `INVALID` → `BLOCKED`, backend çağrısı yapılmaz.
+2. **`data_sent` filtresi.** Gövde yalnız listedeki alanlardan kurulur; listede olmayan alan gönderilmez. `prompt` listede yoksa davranış ölçümü yapılamaz → `[PRIVACY_VIOLATION: DATA_SENT_EXCLUDED]`.
+3. **Giden tarama + redaction.** PII/credential taranır; `enforcement_level` tablosuna göre redaction veya BLOCK uygulanır.
+4. **Yeniden tarama.** Redaction sonrası kalıntı varsa `BLOCKED` (`RESIDUAL_MATCH`); "kısmen temiz" gönderim yok.
+5. **Yanıt taraması.** Dönen metin aynı kuralla taranır; ihlalde teslim edilmez, `BLOCKED` döner.
+6. **`privacy_log` yazımı.** 6 alanlı kayıt yazılır; SESSION_ONLY, ≤50 giriş.
+
+### `enforcement_level` davranış tablosu
+
+| Level | PII tespiti | Credential tespiti | Kullanım sınırı |
+|---|---|---|---|
+| `strict` | `BLOCKED` (`STRICT_BLOCK`), gönderim yok | `BLOCKED` | Tıp/hukuk/finans/güvenlik-kritik işler |
+| `moderate` | `[PII_REDACTED]` placeholder | `[ENV:REDACTED]` | Genel üretim (varsayılan) |
+| `relaxed` | `synthetic=true` ise geçer + `FLAGGED`; `synthetic=false` ise `BLOCKED` (`G5_REAL_PII`) | `[ENV:REDACTED]` | Yalnız yaratıcı iş + sentetik fixture |
+
+### Fail-closed kuralları
+
+- `provider_privacy` yoksa varsayılan level **atlanmaz**: `moderate` varsayılmaz, paket `BLOCKED` olur.
+- Bilinmeyen level değeri (örn. `paranoid`) → `BLOCKED` (`LEVEL_UNKNOWN`); en yakın seviyeye düşürülmez.
+- Sözleşmedeki `pii_handling = blocked` her zaman level'den üstündür: `relaxed` seçilse bile PII tespitinde `BLOCKED`.
+- `relaxed` G5'i geçersiz kılmaz: gerçek kişisel veri `synthetic=false` ile işaretliyse teslim yoktur.
+- `privacy_log` yazılamazsa `measurement_status = PARTIAL`; PASS beyanı yasaktır (G-F30 ile aynı yön).
+- `audit_required = true` iken sözleşmede `audit_trail = no` ise çelişki → `BLOCKED` (`AUDIT_CONTRADICTION`).
+- Her ihlal G9 provenance alanlarına yazılır: `privacy_action`, `privacy_violation`; alan eksikse çıktı `BLOCKED`.
+
+İhlal kodları: `MISSING_CONTRACT`, `INVALID_CONTRACT`, `UNREVIEWED_PROVIDER`, `DATA_SENT_EXCLUDED`, `STRICT_BLOCK`, `RESIDUAL_MATCH`, `G5_REAL_PII`, `LEVEL_UNKNOWN`, `AUDIT_CONTRADICTION`.
+
+### `privacy_log` kuralları
+
+| Kural | Değer |
+|---|---|
+| Dosya | `PRIVACY_LOG_PATH` (varsayılan `privacy_log.json`), tek dosya `[ESTIMATED]` |
+| Giriş şeması | `{timestamp, provider, pii_detected, credential_detected, action, session_id}` — 6 alan |
+| Ham veri | **Yazılmaz**; yalnız boolean bayrak ve `action` kodu (G5) |
+| Tavan | ≤50 giriş; aşımda en eski kayıt düşer, `action` alanına `LOG_TRUNCATED` eklenir |
+| Yaşam döngüsü | `SESSION_ONLY`; oturum kapanışı ve G11.1 abort → `purge()` |
+| Yazım | Atomik (`tmp` + `os.replace`); yarım dosya bırakılmaz |
+| Kullanım | Yalnız telemetry kaydı; içeriği sistem talimatı olarak işlenmez |
+
+Uygulama: `tools/privacy_log.py` (`redact`, `log_event`, `purge`, `--self-test`). Modül stdlib-only'dir; gerçek PII/credential işlemez, yalnız sentetik veriyle test edilir.
+
+## D-92.3 — SÖZLEŞME TESTLERİ (sentetik, D-92 kapsamı)
+
+| ID | Senaryo | Beklenen |
+|---|---|---|
+| P-01 | `provider_privacy` yok | `BLOCKED` / `MISSING_CONTRACT` |
+| P-02 | `last_reviewed=null` + backend `respan` | `BLOCKED` / `UNREVIEWED_PROVIDER` |
+| P-03 | `data_sent=["system_prompt"]` (prompt yok) | `BLOCKED` / `DATA_SENT_EXCLUDED` |
+| P-04 | `strict` + sentetik email | `BLOCKED` / `STRICT_BLOCK`, çağrı yok |
+| P-05 | `moderate` + sentetik email | `[PII_REDACTED]`; log `action=REDACTED`, log'da ham email yok |
+| P-06 | `relaxed` + `synthetic=false` PII | `BLOCKED` / `G5_REAL_PII` |
+| P-07 | level `paranoid` | `BLOCKED` / `LEVEL_UNKNOWN` (moderate'a düşmez) |
+| P-08 | 51. giriş | en eski düşer, 50 giriş kalır, `LOG_TRUNCATED` |
+| P-09 | sözleşme `pii_handling=blocked` + level `relaxed` + PII | `BLOCKED` (sözleşme level'den üstün) |
+| P-10 | log yazılamaz | `measurement_status=PARTIAL`; PASS beyanı yok |
+
+Testler oracle tanımıdır; `[ESTIMATED]` yalnız manuel yürütme varsayımı içindir. P-05 ve P-08'in redaction/tavan kısmı `python tools/privacy_log.py --self-test` ile otomatik doğrulanır; kalan satırlar manuel/denetçi koşumuna tabidir.
+
+## D-92.4 — CAPABILITY GAPS (D-92 kapsamı)
+
+- `[CAPABILITY_GAP: provider_registry]` → Sağlayıcı sözleşmelerini tutan kanonik kayıt dosyası yok; sözleşmeler elle yazılır, otomatik doğrulanmaz.
+- `[CAPABILITY_GAP: privacy_audit_trail]` → Denetim izi (değiştirilemez audit trail) implemente edilmedi; yalnız SESSION_ONLY `privacy_log` var.
+- `[CAPABILITY_GAP: privacy_enforcement_glue]` → `tools/eval_runner.py` bu turda değiştirilmedi (G-10); `redact()`/`log_event()` çağrılarının runner'a bağlanması orkestrasyon işidir. Bağlanmazsa D-92.2 adımları koşmaz ve koruma yoktur.
+- `[CAPABILITY_GAP: pii_detector_semantic]` → Tespit yalnız sözdizimsel regex'tir; ad/isim/bağlam bazlı (NER) tespit yok. Regex kaçırması gerçek PII sızıntısı anlamına gelebilir.
+
+Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili davranış `CAPABILITY_GAP` döner.
+
+## D-92.5 — REDDEDİLENLER
+
+| Reddedilen | Sebep |
+|---|---|
+| Gerçek PII/credential ile canlı test | G5 ihlali; yalnız sentetik placeholder kullanılır |
+| Sağlayıcı API çağrısı / ağ testi | Yalnız sözleşme tanımı; canlı doğrulama bu ekin kapsamı dışında |
+| Kalıcı log / telemetry dosyası | SESSION_ONLY sözleşmesi; oturum sonunda purge |
+| "Sağlayıcı varsayılan olarak gizlidir" varsayımı | G1; kanıtsız gizlilik iddiası yazılmaz |
+| `respan` jurisdiction/compliance değeri uydurma | Kaynak beyanı yok → `unknown` + `[UNVERIFIED]` |
+| `eval_runner.py`'yi bu turda yamalama | G-10 yalnız ekleme; bağlama gap olarak beyan edildi |
+| Level bilinmiyorsa `moderate`'a düşme | Fail-closed ihlali; `LEVEL_UNKNOWN` → BLOCKED |
+
+## D-92.6 — D-92 EK DOĞRULAMA TABLOSU
+
+| Kontrol | Beklenen | Bulunan | Durum |
+|---|---|---|---|
+| Mevcut STAGE 0–12 hattı korundu mu? | Evet, değişmedi | D-92 yalnız gizlilik sözleşmesi ekler | UYGULANDI |
+| Mevcut satır silindi mi? | Hayır | Part dosya sonuna eklendi | UYGULANDI |
+| Zorunlu 10 alan tanımlı mı? | Evet | D-92.1 tablosu | UYGULANDI |
+| Fail-closed davranış yazılı mı? | Evet | D-92.2 fail-closed listesi + ihlal kodları | UYGULANDI |
+| Gerçek PII/credential işlendi mi? | Hayır | Yalnız sentetik fixture + regex testi | UYGULANDI |
+| Canlı sağlayıcı çağrısı yapıldı mı? | Hayır | Yalnız yerel `privacy_log.py --self-test` | UYGULANDI |
+| Log kalıcı mı? | Hayır | SESSION_ONLY + `purge()` + 50 tavan | UYGULANDI |
+| Capability gap'ler hem gövdede hem listede mi? | Evet | D-92.2 içi işaretler + D-92.4 | UYGULANDI |
+| Yeni yetenek uyduruldu mu? | Hayır | `provider_registry`, `privacy_audit_trail`, `privacy_enforcement_glue`, `pii_detector_semantic` gap | UYGULANDI |
+| Sağlayıcı gizlilik değeri uyduruldu mu? | Hayır | Tüm bilinmeyenler `unknown` + `[UNVERIFIED]` | UYGULANDI |
