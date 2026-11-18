@@ -2,7 +2,7 @@
     "schema_version":  1,
     "register":  "open_findings_register",
     "created_at":  "2026-11-05T11:56:00+00:00",
-    "updated_at":  "2026-11-18T16:15:12Z",
+    "updated_at":  "2026-11-12T13:22:44Z",
     "created_by":  "KALEM-1 (ADIM-2) â€” K-06 kapanÄ±ÅŸÄ±; KALEM-1b\u0027de gÃ¼ncellendi; KALEM-2 Pre-Flight\u0027ta OF-PREFLIGHT-001..005 eklendi; OF-DS-001 backlog kaydÄ± eklendi; KALEM-2a router_policy REV-01 (OF-PREFLIGHT-001, OF-010 kapandÄ±; K-08/K-04 kÄ±smi); KALEM-2m (DeepAI Code) OF-MAUS-001 + OF-PLATFORM-001 + OF-THEOS-001 eklendi; KALEM-2f cascade_policy.yaml Ã¼retildi (yeni-dosya, kopya etkisi yok); KALEM-2g semantic_routing_embeddings_spec.md Ã¼retildi (yeni-dosya, kopya etkisi yok; missing 4â†’3); KALEM-2h kv_cache_context_compression.md Ã¼retildi (yeni-dosya, kopya etkisi yok; D-19 gÃ¶rev sÄ±nÄ±rÄ±; missing 3â†’2); KALEM-2i vendor_lock_in_risk_register.md Ã¼retildi (yeni-dosya, kopya etkisi yok; missing 2â†’1; CISA/jeopolitik kanÄ±t diskte 0 â†’ [UNVERIFIED: geopolitics], iddia yazÄ±lmadÄ±); KALEM-2j cost_latency_budgets.yaml Ã¼retildi (yeni-dosya, kopya etkisi yok; missing 1â†’0 â€” 5 yeni internal-spec dosya tamamlandÄ±, DeepAI Code oturumu TAMAMLANDI, Theos/Antigravity re-QA bekliyor)",
     "runtime":  "deepai_code (GLM 5.3 Flash Medium)",
     "status_values":  [
@@ -447,18 +447,6 @@
                          "resolution":  "CT-K2A-04 PASS, dÃ¼zeltmeler uygulandÄ±; REV-04: checks satÄ±rlarÄ± \u0027katalog\u0027 rolÃ¼ne indirilip pipeline adÄ±m referansÄ±na (step_ref) Ã§evrilecek; on_open etiketleri kaldÄ±rÄ±lacak (kural kaybÄ± yok, G3)",
                          "evidence":  "Opus Ã¶n-kayÄ±tlÄ± bulgu (kÃ¶r turdan Ã–NCE kaydedildi, 2026-11-06T07:5xZ); router_policy L222-225 vs pipeline L229-257; CT-K2A-04 kÃ¶r teyit PASS 76/80 (web_variant); DECISION_LOG D-22",
                          "status_note":  "REV-04 draft HAZIR: checks â†’ step_ref kataloÄŸu, on_open kalÄ±ntÄ± 0, execution_authority eklendi; kapanÄ±ÅŸ = CT-K2A-04 kÃ¶r teyit. CLOSED."
-                     },
-                     {
-                         "id":  "OF-CRAFT-001",
-                         "id_note":  "Talep edilen \u0027OF-013\u0027 kimliÄŸi 2026-11-12 itibarÄ±yla baÅŸka bir bulguya (Antigravity runtime non-consensus devre gÃ¶zlemi, OPEN) aittir; G-10 gereÄŸi mevcut kayÄ±t korunmuÅŸ, bu bulgu OF-CRAFT-001 olarak aÃ§Ä±lmÄ±ÅŸtÄ±r.",
-                         "alias":  "OF-013 (talep edilen kimlik; Ã‡AKIÅMA)",
-                         "finding":  "Craft Anything (Tool Registry + skill_app_cloner) scope talebi",
-                         "severity":  "LOW",
-                         "area":  "scope_control/skill_factory",
-                         "status":  "CLOSED",
-                         "owner":  "ARCHITECT",
-                         "resolution":  "G8 (Telif/ToS/DRM) ve G10 (kapsam garantisi yok) ihlali riski nedeniyle kalÄ±cÄ± olarak reddedildi (REJECTED). Mevcut skill_factory (USF) gÃ¼venli alternatif olarak belirlendi; \u0027ileride belki\u0027 kaydÄ± AÃ‡ILMADI (belirsizlik yasaÄŸÄ±).",
-                         "evidence":  "D-95 Decision Log (00_charter/DECISION_LOG.md); MASTER_FABRIKA G8 (L423-428) + G10 (L437-442); ROADMAP_EXECUTION_PLAN.md Craft Anything Analizi satÄ±rÄ±"
                      }
                  ],
     "adim0_verification":  {
@@ -473,16 +461,16 @@
                                "kalem2a":  "OF-PREFLIGHT-001 CLOSED (REV-01)"
                            },
     "count_semantics":  {
-                            "findings_total":  28,
+                            "findings_total":  27,
                             "findings_by_status":  {
-                                                       "CLOSED":  14,
+                                                       "CLOSED":  13,
                                                        "OPEN":  10,
                                                        "OPEN_ACCESS":  1,
                                                        "PARTIALLY_CLOSED":  3
                                                    },
                             "kopuk_total":  8,
                             "kopuk_open_count":  4,
-                            "note":  "findings_count = kayÄ±t sayÄ±mÄ± (tÃ¼m durumlar, KALEM-2m sonrasÄ±: OF-MAUS-001 OPEN, OF-PLATFORM-001/OF-THEOS-001 CLOSED eklendi; D-95 sonrasÄ± OF-CRAFT-001 CLOSED eklendi â†’ 28 kayÄ±t / CLOSED 14); kopuk_open_count = aktif FAZ-geÃ§iÅŸ engeli (K-02/K-04/K-07/K-08). Ä°ki metrik ayrÄ±dÄ±r; faz geÃ§iÅŸ kuralÄ± yalnÄ±zca kopuk_open_count\u0027a baÄŸlÄ±dÄ±r."
+                            "note":  "findings_count = kayÄ±t sayÄ±mÄ± (tÃ¼m durumlar, KALEM-2m sonrasÄ±: OF-MAUS-001 OPEN, OF-PLATFORM-001/OF-THEOS-001 CLOSED eklendi); kopuk_open_count = aktif FAZ-geÃ§iÅŸ engeli (K-02/K-04/K-07/K-08). Ä°ki metrik ayrÄ±dÄ±r; faz geÃ§iÅŸ kuralÄ± yalnÄ±zca kopuk_open_count\u0027a baÄŸlÄ±dÄ±r."
                         },
     "summary":  {
                     "kopuk_open":  [
