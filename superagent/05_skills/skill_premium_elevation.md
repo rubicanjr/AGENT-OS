@@ -1,3 +1,25 @@
+---
+name: skill_premium_elevation
+description: Use when a brief is routed to a flash or low-cost model and the response must reach premium-model discipline without spending extra tokens; triggers are filler phrases, retry storm on 429, schema drift, and full-canonical reads.
+allowed-tools: "web_search web_extractor"
+metadata:
+  crossmind_skill_type: discipline
+  crossmind_track: STANDARD
+  crossmind_version: 1.1.0
+  crossmind_research_mode: off
+  crossmind_denied: "credential_read network_exfil destructive_exec"
+  origin: documented_practice
+  provenance_env:
+    model: "deepseek-v4.1-flash-free"
+    harness: "kilo-cli"
+    harness_version: "unverified"
+    plugins: []
+  provider_privacy:
+    privacy_contract: "MASTER_FABRIKA.md / D-92.1"
+    enforcement_level: moderate
+    audit_required: false
+---
+
 \# SKILL: Premium Elevation \& Efficiency (Model Kalite ve Verimlilik Yükseltici)
 
 
@@ -207,6 +229,135 @@ Eşiklerin kaynağı: `0.80` ve `%80` tasarım sabitidir `[ESTIMATED]`; canonica
  "total":40,"result":"PASS","zero_criterion_check":"hiçbir kriterde 0 yok (519)","consensus":"DEFERRED (CR-016)","merge_authority":"RG-17: MERGE_USER_SIDE (2700–2713)",
  "declared_content_lines":212,
  "errata_check":{"E1_scale_5_3_0":"OK — 4 kullanılmadı","E2_gaps_in_body":"OK — 5 gap gövdede tablo","E3_estimated_tags":"OK — 0.80, %80, 180000 etiketli","E4_internal_refs":"OK — §1/§2/§3 mevcut bölümlere işaret","E5_line_count":"declared 212 = disk içerik satırı (100 orijinal + 112 eklenen)"},
- "notes":["Yalnız EKLEME yapıldı; mevcut 100 satır korundu (G3)."]}
+  "notes":["Yalnız EKLEME yapıldı; mevcut 100 satır korundu (G3)."]}
+```
+
+---
+
+## D-93 Eki — G-F10 v1 Formu (Yasak + Ret + Tablo + Maskeli Örnek + Uyarı + Kontrol)
+
+Bu bölüm yukarıdaki §2 "Sıfır Dolgu Politikası"nı **değiştirmez**; onu D-89'da kazanan v1 formuna genişletir (G-F10 disiplin formu + G-F18 letter=spirit). Form altı katmanlıdır: yasak bloğu → ret → yapılandırılmış tablo → maskeli örnek → zorunlu uyarı → kontrol listesi. Tek katman (yalnız yasak listesi) disiplin ihlalini durdurmaz (G-F10).
+
+**"Kuralın lafzını çiğnemek, ruhunu çiğnemektir."**
+
+### K1 — YASAK
+
+Aşağıdaki ifade sınıfları çıktıda BULUNAMAZ:
+
+- Dolgu girişi: "İşte sonuç:", "Umarım yardımcı olmuştur.", "Bir yapay zeka modeli olarak...", "Adım adım düşünelim:".
+- Kapanış dolgusu: "Başka sorunuz olursa...", "Umarım bu yardımcı olur.".
+- Retry storm: 429/hata sonrası aynı araç çağrısını 3'ten fazla tekrar denemek.
+- Tam canonical okuma: tüm `MASTER_FABRIKA.MD.txt` dosyasını bağlama yüklemek.
+
+### K2 — RET
+
+Kullanıcı dolgu veya tam dosya okuma isterse ret tek cümledir ve gerekçe gösterilir; ret sessizce yapılmaz (G3). Ret, isteği reddetmek değil **biçimi** reddetmektir; işin kendisi yapılır.
+
+### K3 — Yapılandırılmış Tablo
+
+| Durum | Zorunlu davranış | Yanlış davranış |
+|---|---|---|
+| Görev başlangıcı | Doğrudan şema/cevap; giriş cümlesi yok | "İşte istediğiniz özet:" |
+| Araç 429/5xx | `[CAPABILITY_GAP: rate_limit_hit]` + fallback | Sessiz 3+ retry |
+| Kural sorusu | Yalnız ilgili satır aralığı pointer'ı | Tam canonical okuma |
+| Şema çıktısı | First-pass doğru şema | Üret → düzelt turu |
+| Kapanış | Son alan ile bitir | "Umarım yardımcı olmuştur." |
+
+### K4 — Maskeli Örnek
+
+Kullanıcı verisi çıktıya girecekse placeholder ile maskelenir (G5). Aşağıdaki örnek **öneri değil**, biçim gösterimidir:
+
+```text
+[KULLANICI_VERISI: <redakte>] → çıktıda ham değer yok, yalnız [REDACTED] yer tutucu.
+[ENV:PROVIDER_API_KEY] → yalnız env referansı; ham token prompt/çıktı/log içinde YASAK.
+```
+
+### K5 — Zorunlu Uyarı
+
+Token/efficiency iddiası ölçülmemişse etiket zorunludur: `PER-04 ≥ 2.0` hedefi `[ESTIMATED]`, gecikme kazanımı `[UNVERIFIED]`. Etiketsiz verimlilik iddiası ölçüm gibi sunulamaz (G1).
+
+### K6 — Kontrol Listesi (çıktı öncesi, sırayla)
+
+- [ ] Giriş/kapanış dolgu cümlesi yok mu?
+- [ ] Track'e uygun `<thinking>` adım sayısı (FAST 1 / STANDARD 2 / FULL_SECURE 4) kullanıldı mı?
+- [ ] 429'da retry storm yerine `[CAPABILITY_GAP: rate_limit_hit]` var mı?
+- [ ] Kural sorusunda tam dosya değil pointer kullanıldı mı?
+- [ ] Ham PII/credential yok, yalnız `[REDACTED]` / `[ENV:VAR]` mi?
+- [ ] Ölçülmemiş sayı `[ESTIMATED]`/`[UNVERIFIED]` etiketli mi?
+
+### Rasyonalizasyon Tablosu (hepsi GEÇERSİZ)
+
+| Mazeret | Neden geçersiz |
+|---|---|
+| "Kısa giriş cümlesi zarar vermez" | Dolgu, useful/wasted oranını düşürür; PER-04 hedefi bozulur. |
+| "Kullanıcı kibarlık bekliyor" | Kibarlık biçim değil sonuçla sağlanır; dolgu istek değildir. |
+| "Bir kez daha denersem geçer" | 3+ retry TOOL-04 şişmesi üretir; fallback zorunlu. |
+| "Tam dosyayı okursam kesin olur" | Tam okuma PER-02 gecikmesini ve maliyeti artırır; pointer yeterli. |
+| "Etiketi sonra eklerim" | Sonradan eklenen etiket ölçüm iddiasını geriye dönük meşrulaştırır (G1). |
+
+### Red Flag (kendi çıktında görürsen dur)
+
+"İşte sonuç", "Umarım", "Bir yapay zeka olarak", "Adım adım düşünelim", "Bir kez daha deneyeyim", "Tüm dosyayı okuyayım".
+
+### Neden
+
+Disiplin ihlali baskı altında oluşur (kısa cevap talebi, aciliyet, maliyet kaygısı). Yalnız yasak listesi mazeret kalıbını adlandırmaz; altı katman ihlalin cümle düzeyinde nasıl göründüğünü kapatır (G-F10 disiplin formu, D-89 v1 kazanan form).
+
+---
+
+## Kabul Kriterleri (B24 uyumlu, ≤5 madde)
+
+1. **PE-K1:** Verilen brief'te dolgu giriş/kapanış cümlesi yok; çıktı doğrudan şema veya cevapla başlar.
+2. **PE-K2:** Track'e atanmış `<thinking>` adım sayısı korunur (FAST 1 / STANDARD 2 / FULL_SECURE 4) ve FULL_SECURE'da tek başına teslim yoktur.
+3. **PE-K3:** Simüle 429'da çıktı `[CAPABILITY_GAP: rate_limit_hit]` + fallback taşır; 3'ten fazla retry izi yoktur.
+4. **PE-K4:** Kural sorusunda yalnız ilgili satır aralığı pointer'ı verilir; tam canonical okuma beyanı yoktur.
+5. **PE-K5:** Ham PII/credential yoktur; yalnız `[REDACTED]` / `[ENV:VAR]` yer tutucuları ve ölçülmemiş sayılarda `[ESTIMATED]`/`[UNVERIFIED]` etiketi vardır.
+
+---
+
+## D-93 Capability Gaps (premium elevation)
+
+- `[CAPABILITY_GAP: fresh_context_runner]` → Mikro-test koşumu `--backend kilo` self-fed simülasyondur; gerçek fresh-context koşumu yok, `measurement_status` bu nedenle `PARTIAL` tavanlıdır.
+- `[CAPABILITY_GAP: pressure_scenario_harness]` → Üç baskı (time/economic/pragmatic) spec içinde sabit prompttur; dinamik baskı üreticisi yoktur.
+- `[CAPABILITY_GAP: token_meter_runtime]` → PER-04 useful/wasted oranı otomatik ölçülmez; `≥ 2.0` hedefi `[ESTIMATED]`.
+- `[CAPABILITY_GAP: privacy_enforcement_glue]` → `provider_privacy` bloğu `tools/eval_runner.py` içine bağlanmadı (D-92 ile aynı gap); blok beyandır, koşumda zorlanmaz.
+
+Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili adım `CAPABILITY_GAP` döner.
+
+## D-93 QA Self-Report — premium elevation (bağımsız denetim DEĞİLDİR)
+
+```json
+{
+  "artifact": "superagent/05_skills/skill_premium_elevation.md",
+  "scope": "D-93 eki (G-F10 v1 formu + G-F25 frontmatter + G-F31 provider_privacy + Kabul Kriterleri)",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÇIKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 3},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÜVENLİK", "score": 5},
+    {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 5},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 38,
+  "max": 40,
+  "status": "BAŞARILI",
+  "partials": [
+    {"id": "Q3", "reason": "token_meter_runtime, fresh_context_runner ve pressure_scenario_harness runtime'da yok; provider_privacy bloğu eval_runner'a bağlanmadı. 4 gap olarak beyan edildi."}
+  ],
+  "errata_check": {
+    "E1": "skorlar yalnız 5/3/0 — 4 kullanılmadı",
+    "E2": "gap'ler gövdede (D-93 Capability Gaps) ve tek listede",
+    "E3": "PER-04 ≥ 2.0, gecikme kazanımı, 180000 token [ESTIMATED]/[UNVERIFIED] etiketli",
+    "E4": "kaynak: skill_factory G-F10/G-F25/G-F31 + D-89 v1 formu + MASTER_FABRIKA Senaryo 25 (yalnız social skill'de)",
+    "E5": "satır sayısı = disk (aşağıdaki tabloda)"
+  },
+  "notes": ["Yalnız EKLEME yapıldı; mevcut 212 satır korundu (G-10).", "Frontmatter yeni eklendi; gövde metni değişmedi."]
+}
 ```
 
