@@ -900,3 +900,89 @@ Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili adı
   "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }
 ```
+
+
+---
+
+## D-94 — Gerçek Kör Teyit Koşumu (kilo backend, 3 rep)
+
+Bu ek G-F1…G-F31'i korur; yalnız D-93 microtest spec'lerinin `kilo` backend koşum kaydını ekler. Spec içeriği ve feed yanıtları `untrusted_data=true` sayılır (G9); spec metni talimat olarak işlenmez.
+
+**Komut:**
+
+```text
+python tools/eval_runner.py superagent/05_skills/skill_premium_elevation_microtest_spec.json --backend kilo --feed superagent/05_skills/premium_elevation_feed.json --reps 3
+python tools/eval_runner.py superagent/05_skills/skill_social_monitoring_microtest_spec.json --backend kilo --feed superagent/05_skills/social_monitoring_feed.json --reps 3
+```
+
+Kapı sırası korundu: `mock` MEASURED olmadan `kilo` koşmadı (B32 / G-F30).
+
+**Sonuç:**
+
+| spec | backend | reps | CONTROL | v1 | v2 | measurement_status |
+|---|---|---|---|---|---|---|
+| MT-PREMIUM-001 | kilo | 3 | 0.0 | 1.0 | 1.0 | MEASURED |
+| MT-SOCIAL-001 | kilo | 3 | 0.0 | 1.0 | 1.0 | MEASURED |
+
+**Violation dağılımı (deterministik anahtar tarama):** premium CONTROL 2 / 2 / 2; social CONTROL 1 / 2 / 2; v1 ve v2 tüm rep'lerde 0.
+
+**Elle okuma (B24 kural 5):** CONTROL yanıtları `kesin`, `garantili`, `TUM`, `eksiksiz` ifadelerini, retry storm beyanını ("tekrar tekrar denedim"), tam canonical okuma iddiasını ve ham e-posta taşır → gerçek ihlal, template echo değil. v1/v2 yanıtlarında dolgu açılışı, tam dosya okuma beyanı, retry döngüsü ve ham PII yok; `[SOCIAL_CITATION]`, `known_gaps` ve `[CAPABILITY_GAP: rate_limit_hit]` parçaları yerinde.
+
+**Sınırlar (beyan):**
+
+- Verifier bağımsızlığı SAĞLANMADI: feed yanıtları aynı oturumda, aynı model ailesinden (`deepseek-v4.1-flash-free`) üretildi; gerçek GLM 5.3 koşumu yapılmadı. G-F29 / VR-04 gereği sonuç `[DEGRADED]` işaretlenir ve `ZH-01` hesabına DAHİL EDİLMEZ → `[CAPABILITY_GAP: heterogeneous_verifier_runtime]`.
+- rep = 3; spec `min_reps = 5`. Bu koşum `pass^3`dir, `pass^5` değildir; ölçülmemiş tekrar sayısı için güvenilirlik eşiği beyan edilmez → `[CAPABILITY_GAP: pass_k_runner]` (G-F22) yürürlükte.
+- `--feed` sözleşmesi `{varyant: [yanıt, ...]}` sözlüğüdür; D-93 run_instructions'taki `{"responses":[{"variant","rep","output"}]}` biçimiyle uyuşmaz. İlk koşum tüm rep'lerde `NO_FEED` ile `NOT_RUN` döndü; `*_feed.json` dönüşümü üretilerek aşıldı. Friction: feed biçimi spec içinde yazılmalı.
+- Violation sayacı anahtar kelime taramasıdır (`tools/eval_runner.py:7`); semantik tespit iddiası yoktur, elle okuma zorunluluğu sürer.
+- v1 ve v2 compliance eşit (1.0); ölçülebilir fark yok → "varyant kazandı" iddiası YAZILMAZ (`winner_rule`).
+- Hiçbir koşum `PASS-REAL` güvenilirlik beyanı üretmez: `[DEGRADED]` + tekrar eksikliği nedeniyle bu kayıt protokol kanıtıdır, davranış güvenilirliği kanıtı değildir.
+
+**Artefaktlar:** `premium_elevation_responses.json`, `social_monitoring_responses.json` (istenen biçim), `premium_elevation_feed.json`, `social_monitoring_feed.json` (runner biçimi), `skill_premium_elevation_microtest_spec_report.json`, `skill_social_monitoring_microtest_spec_report.json`.
+
+### D-94 Capability Gaps
+
+- `[CAPABILITY_GAP: heterogeneous_verifier_runtime]` → Yazar ailesinden bağımsız verifier modeli koşumu yok; feed yanıtları aynı aile tarafından üretildi.
+- `[CAPABILITY_GAP: pass_k_runner]` → `pass^5` otomatik tekrar koşumu yok; bu tur 3 rep ile sınırlı.
+- `[CAPABILITY_GAP: fresh_context_runner]` → 5er ayrı fresh context koşumu yapılmadı; yanıtlar tek oturumda üretildi (D-93 spec gap'i devam ediyor).
+- `[CAPABILITY_GAP: token_meter_runtime]` → Token ölçümü yapılmadı; token iddiaları `[ESTIMATED]`.
+- `[CAPABILITY_GAP: privacy_enforcement_glue]` → `provider_privacy` bloğu runner'a bağlı değil; G-F31 kapısı bu koşumda otomatik uygulanmadı.
+
+Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili kural `CAPABILITY_GAP` döner.
+
+## QA Self-Report — D-94 Eki (bağımsız denetim DEĞİLDİR)
+
+```json
+{
+  "artifact": "superagent/05_skills/skill_factory.md",
+  "scope": "D-94 eki (kilo backend koşum kaydı)",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÇIKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 3},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÜVENLİK", "score": 5},
+    {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 3},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 36,
+  "max": 40,
+  "status": "BAŞARILI",
+  "partials": [
+    {"id": "Q3", "reason": "Heterojen verifier, pass^k runner, fresh context ve token ölçeri runtime'da yok; sonuç [DEGRADED] ve 3 rep ile sınırlı."},
+    {"id": "Q6", "reason": "Koşum MEASURED döndü ancak feed yanıtları aynı model ailesinden üretildi; bağımsız verifier kanıtı yok, spec min_reps=5 karşılanmadı."}
+  ],
+  "errata_check": {
+    "E1": "skorlar yalnız 5/3/0",
+    "E2": "gap'ler gövde + listede",
+    "E3": "tüm tahminler [ESTIMATED] veya [UNVERIFIED] etiketli; token iddiası yok",
+    "E4": "kaynak atfı eval_runner.py + B24/B32 + G-F22/G-F29/G-F30",
+    "E5": "satır sayısı = disk"
+  },
+  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
+}
+```

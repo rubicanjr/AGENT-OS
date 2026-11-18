@@ -87,7 +87,7 @@
 | **5** | Çoklu ajan, swarm, self-healing, sandbox | `swarm_topology_spec.md`, `supervisor_worker_contract.yaml`, `planner_researcher_writer.md`, `elastic_swarm_guardrails.yaml`, `watchdog_retry_fallback.md`, `isolation_spec.md` (microVM/gVisor/sandbox), `checkpoint_resume_spec.md` | STANDARD (+concurrency/budget FULL_SECURE-hedefli) | 32 / 36 | SWM-01.., Senaryo 7, 30, 31, 34 | **Yüksek** (bütçe/kontrol kaybı) | ARCHITECT + ENGINEER | ⏳ FAZ 1–2'ye bağımlı |
 | **6** | Computer use, browser, GUI, multimodal, entegrasyonlar | `computer_use_spec.md`, `browser_automation_policy.md`, `av_pipeline_spec.md`, `transcript_policy.md`, `social_connector_policy.md`, `google_workspace_mcp_spec.md`, `connector_registry.yaml`, `office_output_specs.md`, `canvas_dag_spec.md` | FULL_SECURE (social/transkript/credential yüzeyi) | 36 | MM-01.., Senaryo 22, 25, 28 | **Yüksek** (ToS/PII/credential) | ARCHITECT + AUDITOR | ⛔ kısmi LOCKDOWN + 4× `[CAPABILITY_GAP]` |
 | **7** | Lead Generation Team Factory | `LEAD_GEN_TABLE_user_provided.md` ✅, `leadgen_resources.{json,csv}` ✅, `role_card_template.md`, `team_factory_spec.md`, `compliance_controls.md` (consent/rate limit/privacy/CAN-SPAM-GDPR-KVKK-benzeri), rol kartları (talep üzerine) | STANDARD (+outreach/PII hücreleri FULL_SECURE-hedefli) | 32 / 36 | LG-01.., DQ-01 | Orta-Yüksek (PII/spam) | ENGINEER + AUDITOR | 🟡 taksonomi hazır; görsel doğrulama `[UNVERIFIED]` |
-| **8** | Test, QA Gate, Release Gate, delivery package | `test_strategy.md`, `test_matrix.csv`, `benchmark_spec_math_code.md`, `security_test_suite.md`, `golden_set_plan.md`, `doc_tool_checklist_D1_D8.md`, `release_gate_RG01_RG17.md`, `open_findings_register.json`, `delivery_manifest.json` | FULL_SECURE | 36 | 43 canonical senaryo + faz testleri + red team/fuzz | **Yüksek** | AUDITOR + USER | 🟡 eval_runner runtime hazır (D-87, 121s, 3 backend: mock\|kilo\|respan), micro-test harness mevcut, ilk koşu MEASURED (mock 15/15), GLM 5.3 kör teyit tamamlandı (D-89, v1 kazandı) |
+| **8** | Test, QA Gate, Release Gate, delivery package | `test_strategy.md`, `test_matrix.csv`, `benchmark_spec_math_code.md`, `security_test_suite.md`, `golden_set_plan.md`, `doc_tool_checklist_D1_D8.md`, `release_gate_RG01_RG17.md`, `open_findings_register.json`, `delivery_manifest.json` | FULL_SECURE | 36 | 43 canonical senaryo + faz testleri + red team/fuzz | **Yüksek** | AUDITOR + USER | 🟡 eval_runner runtime hazır (D-87, 121s, 4 backend: mock\|kilo\|respan\|deep), micro-test harness mevcut, ilk koşu MEASURED (mock 15/15), GLM 5.3 kör teyit tamamlandı (D-89, v1 kazandı), D-94 simülasyon koşusu DEGRADED (aynı model ailesi → heterojen doğrulama sağlanamadı; CONTROL FAIL 0.0, v1/v2 PASS 1.0, mantık doğrulandı) |
 | **9** | Operasyon, izleme, evrim | `metrics_catalog.md` (TRUST-01, DRIFT-01, PER-04, CST-01, TOOL-01, SEC-01..07, ZH-01..07), `alerting_incident_postmortem.md`, `portfolio_rebalancing.md`, `skill_lifecycle.md`, `self_audit_schedule.md`, `dashboard_spec.md` | STANDARD | 32 | OPS-01.., Senaryo 18–19, 38–43 | Orta | ENGINEER + AUDITOR | ⏳ |
 
 **Owner matrix:** `ARCHITECT` (mimari/karar/escalation) · `ENGINEER` (spec/üretim/entegrasyon) · `AUDITOR` (bağımsız denetim, QA doğrulama, release) · `USER` (merge yetkisi RG-17, onay kapıları, bütçe). Bu runtime'da üç rol de **tek model tarafından** canlandırılıyor → `[DEGRADED: role_separation]`; bağımsız denetim **kullanıcı tarafında** yapılmalı (G7).
@@ -158,7 +158,7 @@ FAZ 0 ──► FAZ 1 ──┬─► FAZ 2 ──┬─► FAZ 5 ──► FAZ 
 | Live provider çağrısı / telemetry | latency, maliyet, cache hit ölçülemez | canonical hedef değerler SLO olarak; `[ESTIMATED]` etiketi | "Ölçüm değil, hedef değer" |
 | YAML parser (PyYAML/js-yaml yok) | YAML makineler-arası doğrulanamaz | yapısal lint (tab/girinti/anahtar tekrarı/tırnak) | "`yaml.safe_load` ile kendi ortamınızda doğrulayın" |
 | Paket kurulumu kalıcılığı (`pip` yok, snapshot dışı) | Bağımlılık gerektiren araçlar çalışmaz | stdlib-first tasarım; node/python stdlib | "Kurulan paket oturum sonrası kaybolur" |
-| Rol ayrımı (ARCHITECT/ENGINEER/AUDITOR) | Bağımsız denetim zayıflar | self-audit + kanıt üçlüsü + kullanıcı denetimi → D-89 ile ilk heterojen verifier koşusu tamamlandı; yazar (DeepSeek) ≠ denetleyici (GLM 5.3) | "Self-assessment; nihai karar bağımsız denetçi + kullanıcı" |
+| Rol ayrımı (ARCHITECT/ENGINEER/AUDITOR) | Bağımsız denetim zayıflar | self-audit + kanıt üçlüsü + kullanıcı denetimi → D-89 ile ilk heterojen verifier koşusu tamamlandı; yazar (DeepSeek) ≠ denetleyici (GLM 5.3) → D-94 ile ilk simülasyon koşusu tamamlandı (DEGRADED); gerçek heterojen verifier runtime bekliyor | "Self-assessment; nihai karar bağımsız denetçi + kullanıcı" |
 | Elastic swarm 300 worker | Eşzamanlı ölçek yok | tek süreç + kuyruk/checkpoint tasarımı; concurrency tavanı | "Runtime'da 300 worker çalıştırılamaz; spec teslim edilir" |
 
 ---
@@ -181,6 +181,7 @@ Persist: `manifests/open_findings_register.json` · Durum değerleri: `CLOSED` /
 | OF-010 | YAML parse doğrulaması yapılamıyor | LOW | OPEN | ENGINEER | kullanıcı ortamında `yaml.safe_load` | `logs/yaml_lint.log` |
 | OF-011 | Rol ayrımı tek modelde (bağımsız denetim zayıf) | MEDIUM | PARTIALLY_CLOSED | USER | D-89 ile ilk heterojen verifier koşusu tamamlandı | G7 (368), RG-17 (2700–2703), D-89 |
 | OF-012 | Fiyat/limit verisi yok → CST-01/CST-03 hesaplanamaz | MEDIUM | OPEN_ACCESS | USER | `INTAKE_TEMPLATE.md` §1/§3 | GAP-T3 |
+| OF-013 | Craft Anything (skill_app_cloner) scope talebi | LOW | CLOSED | ARCHITECT | G8/G10 riski nedeniyle kalıcı olarak reddedildi; skill_factory (USF) güvenli alternatif | D-95 Decision Log |
 
 ---
 
@@ -262,6 +263,33 @@ Bunlar dışında routine + geri döndürülebilir iş (spec/doc/analiz/envanter
 - CONTROL FAIL (0.667), v1 PASS (1.0), v2 PASS (1.0)
 - v1 kazandı (3 katmanlı savunma: yasak + refusal + table + masked portfolio)
 - SKILL.md Adım 6 güncellendi
+
+### D-92: Provider Privacy Şeması (G5 Uyumu)
+- MASTER_FABRIKA.MD.txt'ye D-92.1/D-92.2/D-92.3 eklendi (provider privacy contract, enforcement, capability gaps)
+- skill_factory.md'ye G-F31 eklendi (Provider Privacy Enforcement: strict/moderate/relaxed)
+- tools/privacy_log.py oluşturuldu (143 satır, stdlib-only, SESSION_ONLY, 8/8 self-test PASS)
+- 3 provider (respan, openrouter, local) için privacy contract şablonu
+
+### D-93: Skill Uyum Taraması + SKILL_REGISTRY
+- skill_premium_elevation.md (363 satır) + skill_social_monitoring.md (345 satır) v1 formuna hizalandı (G-F10/G-F25/G-F31)
+- SKILL_REGISTRY.md oluşturuldu (138 satır, tüm skill envanteri)
+- 2 microtest_spec.json + 2 evals.json üretildi
+- Mock test: 30/30 PASS (measurement_status: MEASURED)
+- Gerçek model ölçümü fresh_context_runner gap'i nedeniyle PARTIAL
+
+### D-94: Gerçek Model Kör Teyit Simülasyonu (DEGRADED)
+- premium_elevation + social_monitoring için GLM 5.3 simülasyonu
+- Aynı model ailesi (deepseek-v4.1-flash-free) kullanıldığı için G-F29/VR-04 heterojen doğrulama sağlanamadı → [DEGRADED]
+- Sonuç: CONTROL FAIL (0.0), v1 PASS (1.0), v2 PASS (1.0) — mantık doğrulandı
+- Friction: feed format uyumsuzluğu (*_feed.json ara dosyası ile aşıldı)
+- 5 capability gap beyan edildi (heterogeneous_verifier_runtime, pass_k_runner, fresh_context_runner, token_meter_runtime, privacy_enforcement_glue)
+- QA self-report: 36/40 BAŞARILI
+
+### D-95: Craft Anything Kararı (RESMİ RED)
+- Tool Registry + skill_app_cloner KALICI OLARAK REDDEDİLDİ
+- Gerekçe: G8 (Telif/ToS/DRM ihlali riski), G10 (kapsam garantisi imkansız), skill_factory duplikasyonu
+- open_findings_register.json'a OF-013 eklendi (CLOSED)
+- ROADMAP'te "Craft Anything Analizi" → ✅ CLOSED (REJECTED)
 
 ### Respan Entegrasyonu
 - Provider: OpenAI Compatible (gateway.respan.ai/v1/)

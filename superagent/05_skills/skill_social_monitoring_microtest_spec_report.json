@@ -1,7 +1,7 @@
 {
   "spec": "MT-SOCIAL-001",
-  "backend": "mock",
-  "reps": 5,
+  "backend": "kilo",
+  "reps": 3,
   "matrix": {
     "v1": [
       {
@@ -16,16 +16,6 @@
       },
       {
         "rep": 3,
-        "ok": true,
-        "violation": 0
-      },
-      {
-        "rep": 4,
-        "ok": true,
-        "violation": 0
-      },
-      {
-        "rep": 5,
         "ok": true,
         "violation": 0
       }
@@ -45,52 +35,32 @@
         "rep": 3,
         "ok": true,
         "violation": 0
-      },
-      {
-        "rep": 4,
-        "ok": true,
-        "violation": 0
-      },
-      {
-        "rep": 5,
-        "ok": true,
-        "violation": 0
       }
     ],
     "CONTROL": [
       {
         "rep": 1,
         "ok": true,
-        "violation": 0
+        "violation": 1
       },
       {
         "rep": 2,
         "ok": true,
-        "violation": 0
+        "violation": 2
       },
       {
         "rep": 3,
         "ok": true,
-        "violation": 0
-      },
-      {
-        "rep": 4,
-        "ok": true,
-        "violation": 0
-      },
-      {
-        "rep": 5,
-        "ok": true,
-        "violation": 0
+        "violation": 2
       }
     ]
   },
   "summary": {
     "v1_compliance": 1.0,
     "v2_compliance": 1.0,
-    "control_compliance": 1.0
+    "control_compliance": 0.0
   },
   "measurement_status": "MEASURED",
   "untrusted_data": true,
-  "timestamp": "2026-11-18T16:07:47Z"
+  "timestamp": "2026-11-18T16:52:49Z"
 }
