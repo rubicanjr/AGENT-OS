@@ -171,3 +171,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-87** | Minimal Runtime + Model Capability Matrix. pofy_state_server.py (76s, 4 endpoint TESTED). G-F28/G-F29. OneDrive retry loop. | ICRA | D-87 CLOSED |
 | **D-88** | eval_runner runtime (mock|kilo|respan). B32 + G-F30. İlk micro-test: 15/15 MEASURED. | ICRA | D-88 CLOSED |
 | **D-89** | GLM 5.3 kör teyit (ilk heterojen verifier). CONTROL FAIL (0.667), v1 PASS (1.0), v2 PASS (1.0). v1 kazandı. | ICRA | D-89 CLOSED |
+| **D-93** | Skill uyum taramasi: premium_elevation + social_monitoring v1 formuna hizalandi (G-F10/G-F25/G-F31), SKILL_REGISTRY.md olusturuldu, microtest spec + evals uretildi. Mock test 30/30 MEASURED. Gercek model olcumu (GLM 5.3) bekliyor. | ICRA | D-93 CLOSED |
