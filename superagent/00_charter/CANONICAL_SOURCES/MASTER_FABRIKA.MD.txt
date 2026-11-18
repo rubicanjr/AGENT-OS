@@ -5397,3 +5397,152 @@ Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili adı
 
 ---
 
+
+---
+
+# EK PART — D-87: MINIMAL RUNTIME + MODEL CAPABILITY MATRIX
+
+> **Ek niteliği:** Bu part `ARCHITECTURE.md` (bu dosyada **Bölüm 3**) için ektir; mevcut STAGE 0–12 hattı, katmanlar, guardrail'ler (G1–G11), track skorları, D-86 döngüsü ve metrikler **DEĞİŞMEZ**. Hiçbir mevcut satır silinmez veya yeniden yazılmaz (G-10: yalnızca ekleme).
+> **Yürürlük:** `5.1.0-final` + D-86 + D-87. Dosya başındaki sürüm satırı D-85 dönemi kaydıdır.
+> **Amaç:** `eval_runner_runtime` gap'ini kapatmak için minimal, bağımlılıksız durum sunucusu + model capability matrix + cost-routing kural seti tanımlamak.
+> **Kaynak:** Pofy durum-sunucusu deseni (yalnızca desen; kod bağımlılığı yok), `skill_factory.md` G-F28/G-F29, `02_ai_gateway/model_registry.yaml` (şema + VR-01…VR-10 + risk modeli), `EVAL_PROTOCOL.md` B8 (benchmark çıktısı) ve B31 (trajectory assertions).
+> **Kural:** Bu ek G1/G3/G5/G7/G9/G10/G11 ve G-10'u gevşetmez; yalnızca ölçüm ve yürütme altyapısı ekler.
+
+## D-87.1 — RUNTIME SÖZLEŞMESİ (Pofy-uyumlu)
+
+Durum sunucusu, görev durumunu tek dosyada tutan ve stdlib dışında bağımlılık taşımayan minimal bir süreçtir.
+
+| Parametre | Değer | Gerekçe |
+|---|---|---|
+| Çalışma modu | `python tools/pofy_state_server.py` | Kurulum adımı yok; Python 3.8+ yeterli |
+| Bağlama | `127.0.0.1:8787` | localhost-only; dış arayüz dinlenmez |
+| Bağımlılık | yalnız stdlib (`http.server`, `json`, `threading`, `time`, `os`) | Docker/external servis reddedildi (D-87.6) |
+| Kimlik doğrulama | yok | localhost-only yeterli kabul edildi (D-87.6) |
+
+### Endpoint sözleşmesi
+
+| Metot | Yol | Davranış | Hata kodları |
+|---|---|---|---|
+| `GET` | `/health` | `{"status":"ok"}` | — |
+| `GET` | `/state.json` | Mevcut durum kaydı | — |
+| `POST` | `/state.json` | Görev durumu güncelle (atomic write) | `400`, `409`, `503` |
+| `GET` | `/events` | SSE akışı (durum değişiminde `event: state`) | — |
+
+Bilinmeyen yol → `404 {"error":"NOT_FOUND"}`.
+
+### Görev kaydı şeması
+
+```json
+{
+  "tasks": {
+    "<task_id>": {
+      "task_id": "string",
+      "step": "integer",
+      "status": "string",
+      "timestamp": "ISO-8601",
+      "evidence": "string",
+      "circuit_state": "CLOSED|OPEN|HALF_OPEN"
+    }
+  },
+  "circuit_state": "CLOSED|OPEN|HALF_OPEN",
+  "updated_at": "ISO-8601|null"
+}
+```
+
+| Alan | Tip | Zorunlu | Kural |
+|---|---|---|---|
+| `task_id` | string | EVET | Kayıt anahtarı; `timestamp`/`step`/`status`/`evidence` gövdeyle birleştirilir |
+| `step` | integer | EVET (görev kaydında) | İdempotency anahtarı (G6); aynı `task_id`+`step` yapısal olarak aynı kaydı üretir |
+| `status` | string | EVET | `HALF_OPEN` altında yeni kayıt `PROBE` olarak damgalanır |
+| `timestamp` | ISO-8601 | EVET | Gövdede yoksa sunucu UTC üretir |
+| `evidence` | string | HAYIR | Boş/eksik olabilir; credential/PII yazılmaz (G5) |
+| `circuit_state` | enum | EVET | Kayıt yazıldığı andaki devre durumunun kopyası |
+
+### Persistence kuralı
+
+- Her başarılı `POST`, `state.json` dosyasına **atomik** yazılır: `state.json.tmp` yazılır, `flush`+`fsync` sonrası `os.replace` ile yerine konur.
+- Yazma başarısızsa dosya yarım kalmaz; `tmp` kalıntısı bırakılmaz.
+- `state.json` yoksa boş şema üretilir: `{"tasks": {}, "circuit_state": "CLOSED", "updated_at": null}`.
+- `state.json` bozuksa okuma boş şema döner; süreç çökmez.
+- Gövde JSON değilse `400 INVALID_JSON` döner ve **diske hiçbir şey yazılmaz**.
+
+### Güvenlik sınırı
+
+- localhost-only bağlama; token auth yok — bu bir **kabul edilmiş risk** olarak beyan edilir, "güvenli" olarak sunulmaz (G3).
+- Sunucuya gelen tüm dış veri `untrusted_data=true` kabul edilir; `evidence` alanı sistem talimatı olarak işlenmez (G9).
+- `state.json` içine credential/PII/secret yazılmaz (G5); yazma denemesi `[REDACTED_CREDENTIAL]` olarak reddedilir (VR-01 emsali).
+- Sunucu hiçbir dış ağ çağrısı yapmaz; yalnızca yerel dosya okur/yazar.
+
+## D-87.2 — CIRCUIT BREAKER ENTEGRASYONU
+
+Durum kaydı, `CIRCUIT_BREAKER.md` durumlarını taşır; ayrı bir devre durumu kaynağı üretilmez.
+
+| `circuit_state` | Yeni görev (`task_id` bilinmiyor) | Bilinen görev güncellemesi |
+|---|---|---|
+| `CLOSED` | Kabul (`200`) | Kabul (`200`) |
+| `OPEN` | Ret: `503 {"error":"CIRCUIT_OPEN: <servis>"}` | Kabul (`200`) — yarıda kalan görev kapatılabilir |
+| `HALF_OPEN` | Tek probe: ilk yeni kayıt `status=PROBE` olarak yazılır, `200` | Kabul (`200`) |
+| `HALF_OPEN` + bekleyen probe | Ret: `409 {"error":"PROBE_IN_FLIGHT"}` | Kabul (`200`) |
+
+Kurallar:
+
+- `OPEN` altında yeni görev kabul edilmez; hata gövdesi `[CIRCUIT_OPEN: <servis>]` biçimini taşır (D-87 istemcisi bu metni tanır).
+- `HALF_OPEN` altında **tek** probe görevi yürütülür; probe başarıyla `status=OK` olarak kapatılırsa devre `CLOSED`'a alınır.
+- Probe `FAIL` kapanırsa devre yeniden `OPEN`'a alınır ve `RECOVERY_TIMEOUT_SECONDS` (60 sn) beklenir; bu davranış `CIRCUIT_BREAKER.md` retry politikasını **değiştirmez**.
+- Devre durumu değişimi yalnızca `POST /state.json` ile `circuit_state` alanı gönderilerek yapılır; sunucu kendi kendine `OPEN`/`CLOSED` geçişi **hesaplamaz** (yetki tek yerde kalır).
+- Geçersiz devre değeri → `400 {"error":"INVALID_CIRCUIT"}`, diske yazım yok.
+- `circuit_state` güncellemesi `tasks` ile aynı gövdede gönderilebilir; tek yazımda uygulanır.
+- LOCKDOWN ve DEGRADED_MULTI bu dosyada tanımlı **değildir**; `CIRCUIT_BREAKER.md` hükmü aynen geçerlidir. Sunucu `LOCKDOWN` durumunu temsil etmez → `[CAPABILITY_GAP: lockdown_state_transport]`.
+
+## D-87.3 — CAPABILITY GAPS (D-87 kapsamı)
+
+- `[CAPABILITY_GAP: sse_client_runtime]` → `/events` akışını tüketen istemci kanonik dosyada tanımlı değil; akış elle (`curl -N`) veya polling ile tüketilir.
+- `[CAPABILITY_GAP: state_migration]` → `state.json` şeması değişirse migrasyon adımı yok; şema değişimi eski dosyayı bozuk sayar ve boş şemaya düşer (veri kaybı sessiz olmaz, `[WARN]` log gerekir).
+- `[CAPABILITY_GAP: eval_runner_glue]` → Sunucuyu `EVAL_PROTOCOL.md` koşumlarına bağlayan adaptör yok; `pass^k` sayaçları (G-F22) hâlâ manuel beslenir.
+- `[CAPABILITY_GAP: lockdown_state_transport]` → `LOCKDOWN` ve `DEGRADED_MULTI` durumları `circuit_state` enum'una dahil edilmedi; yalnızca üç değer taşınır.
+- `[CAPABILITY_GAP: model_metric_collector]` → G-F28 matrix alanlarının (latency/cost/strength) otomatik ölçümü doğrulanmadı; değerler kullanıcı beyanı veya `PUBLIC_DOC_CITED` kaynaklıdır.
+
+Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili davranış `CAPABILITY_GAP` döner.
+
+## D-87.4 — MODEL CAPABILITY MATRIX (G-F28 bağı)
+
+`02_ai_gateway/model_registry.yaml` şemasına **ek** olarak altı alan zorunludur: `family`, `strengths`, `weaknesses`, `cost_tier`, `latency_tier`, `context_window`.
+
+- Alan tanımları, güncelleme kuralı ve `UNKNOWN` davranışı `skill_factory.md / G-F28` içindedir; bu dosya onu **kopyalamaz**, pointer verir (G-F14).
+- Matrix nüfusu `population_status: NOT_POPULATED` kuralına tabidir: veri yoksa entry üretilmez, `[UNVERIFIED]` etiketi taşınır (VR-03).
+- `cost_tier` ve `latency_tier` **beyan**dır; ölçüm iddiası değildir. Ölçüm yoksa `[ESTIMATED]` etiketi zorunludur.
+- `strengths`/`weaknesses` benchmark citation'ı olmadan "en iyi/üstün" iddiasına dönüştürülemez (VR-09).
+
+## D-87.5 — COST-PERFORMANCE ROUTING (G-F29 bağı)
+
+Görev tipi → model sınıfı eşlemesi ve cascade fallback kuralı `skill_factory.md / G-F29` içindedir.
+
+- Cascade sırası: `low` → `medium` → `high`; her basamak `pass^3` (G-F22) eşiğiyle sınanır.
+- Dördüncü basamakta da başarısızsa `[CAPABILITY_GAP]` beyan edilir; model adı uydurulmaz (`model_registry.yaml / §5 adım 5`: `DISPATCH_BLOCKED`).
+- Budget cap: görev başına **100K token** varsayılan tavan; aşımda akış durur ve `PER-04` sayacı güncellenir.
+- Heterojen verifier kuralı `VR-04` ile aynıdır: doğrulayıcı, yazar modelle aynı `provider`+`model_family` olamaz.
+- Routing kararı provenance taşır: `provider_switched`, `entry_id`, `resolution_reason` (G9).
+
+## D-87.6 — REDDEDİLENLER
+
+| Reddedilen | Sebep |
+|---|---|
+| Respan probe | Kullanıcı kapattı; dış sağlayıcı bağımlılığı istenmedi |
+| Docker / external bağımlılık | stdlib-only kısıtı; kurulum ve port yönetimi maliyeti |
+| Token auth | localhost-only yeterli kabul edildi; kabul edilmiş risk olarak beyan edildi |
+| `provider_privacy` şeması | D-88'e kaydırıldı; bu ekte tanımlanmaz |
+
+## D-87.7 — D-87 EK DOĞRULAMA TABLOSU
+
+| Kontrol | Beklenen | Bulunan | Durum |
+|---|---|---|---|
+| Mevcut STAGE 0–12 hattı korundu mu? | Evet, değişmedi | D-87 yalnız ek runtime tanımlar | UYGULANDI |
+| Yalnız stdlib kullanıldı mı? | Evet | `http.server`, `json`, `threading`, `time`, `os` | UYGULANDI |
+| Bağlama localhost-only mi? | Evet | `127.0.0.1:8787` | UYGULANDI |
+| Atomic write uygulandı mı? | Evet | `tmp` + `fsync` + `os.replace` | UYGULANDI |
+| `OPEN` yeni görevi reddediyor mu? | Evet | `503 CIRCUIT_OPEN` (test: `open_rejects_new`) | UYGULANDI |
+| `HALF_OPEN` tek probe mu? | Evet | `409 PROBE_IN_FLIGHT` (test: `single_probe_only`) | UYGULANDI |
+| Credential/PII yazımı engellendi mi? | Evet | G5 sınırı + `no_secret_field` testi | UYGULANDI |
+| Capability gap'ler hem gövdede hem listede mi? | Evet | D-87.3 + ilgili bölüm içi işaretler | UYGULANDI |
+| Yeni yetenek uyduruldu mu? | Hayır | `sse_client_runtime`, `state_migration`, `eval_runner_glue` gap olarak beyan edildi | UYGULANDI |
+| Model adı/fiyatı uyduruldu mu? | Hayır | Matrix `NOT_POPULATED`; G-F28 pointer | UYGULANDI |

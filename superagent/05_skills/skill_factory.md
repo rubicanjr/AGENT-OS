@@ -583,3 +583,125 @@ Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili kura
   "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }
 ```
+
+---
+
+## D-87 â€” Skill Factory v1.6.0 Eki (Model Capability Matrix + Cost-Performance Routing)
+
+Bu ek G-F1â€¦G-F27'yi korur. YalnÄ±zca model seÃ§imi ve maliyet yÃ¶nlendirmesi iÃ§in iki yeni kural tanÄ±mlar. Propose-only, tek yazar (maintainer) ve G11 onay sÄ±nÄ±rÄ± deÄŸiÅŸmez. Runtime tarafÄ± `MASTER_FABRIKA.md / EK PART â€” D-87` iÃ§indedir; bu bÃ¶lÃ¼m onu kopyalamaz, pointer verir (G-F14).
+
+**Kaynak:** `02_ai_gateway/model_registry.yaml` (entry ÅŸemasÄ±, VR-01â€¦VR-10, risk modeli Â§4, baÄŸlama algoritmasÄ± Â§5); `EVAL_PROTOCOL.md` B8 (benchmark Ã§Ä±ktÄ±sÄ±) ve B31 (trajectory assertions); Pofy durum-sunucusu deseni (yalnÄ±z desen).
+
+### G-F28 â€” MODEL CAPABILITY MATRIX
+
+Her model kaydÄ± `model_registry.yaml`'Ä±n mevcut alanlarÄ±na **ek** olarak altÄ± alanÄ± taÅŸÄ±mak zorundadÄ±r:
+
+| Alan | Tip | Zorunlu | Kural |
+|---|---|---|---|
+| `family` | enum (`openai\|anthropic\|qwen\|deepseek\|glm\|mistral\|...`) | EVET | `consensus_voter` baÄŸÄ±msÄ±zlÄ±ÄŸÄ± bu alanla sÄ±nanÄ±r (VR-04) |
+| `strengths` | array (`code\|reasoning\|speed\|long_context\|multimodal\|...`) | EVET | BeyandÄ±r; benchmark citation'Ä± yoksa `[UNVERIFIED]` |
+| `weaknesses` | array (`hallucination_prone\|slow\|small_context\|...`) | EVET | BeyandÄ±r; `[UNVERIFIED]` etiketi zorunlu |
+| `cost_tier` | enum `free\|low\|medium\|high` | EVET | Ã–lÃ§Ã¼m deÄŸil sÄ±nÄ±flandÄ±rma; fiyat `UNKNOWN` ise `[UNVERIFIED]` |
+| `latency_tier` | enum `fast\|medium\|slow` | EVET | `latency_p50_ms` yoksa `[ESTIMATED]` |
+| `context_window` | integer or `UNKNOWN` | EVET | `UNKNOWN` ise `long_context` rolÃ¼ne baÄŸlanamaz (VR-06) |
+
+Kurallar:
+
+- AltÄ± alandan biri eksikse entry `approved` olamaz; `status = candidate` kalÄ±r ve `unverified_fields` listesine yazÄ±lÄ±r (VR-03).
+- `strengths`/`weaknesses` metni "Ã¼stÃ¼n/en iyi" iddiasÄ±na dÃ¶nÃ¼ÅŸtÃ¼rÃ¼lemez; benchmark iddiasÄ± citation'sÄ±z yazÄ±lamaz (VR-09 / KURAL 6).
+- `cost_tier` ve `latency_tier` **sÄ±nÄ±flandÄ±rma**dÄ±r, Ã¶lÃ§Ã¼m deÄŸildir; Ã¶lÃ§Ã¼m yoksa `[ESTIMATED]`, Ã§eliÅŸki varsa `[UNVERIFIED]` etiketi taÅŸÄ±nÄ±r (G1).
+- GÃ¼ncelleme: her eval koÅŸumundan sonra matrix yeniden Ã¶lÃ§Ã¼lÃ¼r ve entry `registry_added_at` dÄ±ÅŸÄ±nda `verified_at` alanÄ±yla sÃ¼rÃ¼mlenir; Ã¶lÃ§Ã¼m yoksa alan `null` kalÄ±r, sayÄ± uydurulmaz (VR-07 emsali).
+- `family` alanÄ± `model_family` ile Ã§eliÅŸirse entry `restricted` olur; Ã§eliÅŸki loglanÄ±r.
+- Matrix alanlarÄ± `TOOLS.md` araÃ§ yeteneÄŸi sayÄ±lmaz; `capability_tier` beyanÄ±dÄ±r (G10).
+
+## Neden
+
+Model seÃ§imi yalnÄ±z fiyata veya yalnÄ±z "en gÃ¼Ã§lÃ¼ model" varsayÄ±mÄ±na bÄ±rakÄ±lÄ±rsa maliyet ve gecikme Ã¶ngÃ¶rÃ¼lemez olur; `MUST` birikimi de routing'i deterministik kÄ±lmaz. AltÄ± alan, seÃ§imi **gÃ¶zlenebilir** hale getirir: `family` baÄŸÄ±msÄ±zlÄ±ÄŸÄ±, `cost_tier`/`latency_tier` bÃ¼tÃ§eyi, `context_window` ise `long_context` uygunluÄŸunu tek noktadan okutur. Ã–lÃ§Ã¼lmemiÅŸ alan `[ESTIMATED]`/`[UNVERIFIED]` etiketiyle taÅŸÄ±nmadÄ±ÄŸÄ±nda beyan Ã¶lÃ§Ã¼m gibi sunulur (G1).
+
+### G-F29 â€” COST-PERFORMANCE ROUTING
+
+GÃ¶rev tipi â†’ model sÄ±nÄ±fÄ± eÅŸlemesi:
+
+| GÃ¶rev tipi | `cost_tier` | `latency_tier` | Not |
+|---|---|---|---|
+| `reference` / `technique` skill | `free` veya `low` | `fast` | Retrieval/adÄ±m iÅŸi; aÄŸÄ±r model gerekmez |
+| `discipline` / `reasoning` skill | `medium` veya `high` | `medium` | Muhakeme ve baskÄ± altÄ±nda tutarlÄ±lÄ±k gerekir |
+| Heterojen verifier | â€” | â€” | `family != authoring family` (VR-04 baÄŸÄ±msÄ±zlÄ±ÄŸÄ±) |
+
+Cascade fallback (her basamak `pass^3` ile sÄ±nanÄ±r â€” G-F22):
+
+```text
+1. cost_tier = low model dene
+2. pass^3 < eÅŸik  â†’ cost_tier = medium'a yÃ¼ksel
+3. pass^3 < eÅŸik  â†’ cost_tier = high'a yÃ¼ksel
+4. hÃ¢lÃ¢ baÅŸarÄ±sÄ±z â†’ [CAPABILITY_GAP: model_route_exhausted] beyan et
+```
+
+- Basamak yÃ¼kseltmesi yalnÄ±z **Ã¶lÃ§Ã¼m sonucuyla** yapÄ±lÄ±r; "daha iyi olur" gerekÃ§esiyle atlanmaz (G1/G6).
+- 4. basamakta model adÄ± uydurulmaz; `DISPATCH_BLOCKED` dÃ¶ner (`model_registry.yaml / Â§5 adÄ±m 5`).
+- Budget cap: gÃ¶rev baÅŸÄ±na token tavanÄ± **100K** varsayÄ±landÄ±r; aÅŸÄ±mda akÄ±ÅŸ durur, `PER-04` sayacÄ± gÃ¼ncellenir ve kullanÄ±cÄ±ya beyan edilir.
+- Verifier seÃ§imi yazar modelle aynÄ± `family` olamaz; aynÄ± aile zorunlu kalÄ±rsa sonuÃ§ `[DEGRADED]` iÅŸaretlenir ve `ZH-01` hesabÄ±na dahil edilmez.
+- Routing kararÄ± provenance taÅŸÄ±r: `entry_id`, `resolution_reason`, `provider_switched`, `cost_tier` (G9).
+- `pass^3` Ã¶lÃ§Ã¼mÃ¼ yoksa cascade **baÅŸlatÄ±lmaz**; `[CAPABILITY_GAP: pass_k_runner]` dÃ¶ner ve routing beyanÄ± `[ESTIMATED]` olur.
+- Bu kural track eÅŸiklerini dÃ¼ÅŸÃ¼rmez: `effective_track = max(assigned_track, STANDARD)` (D-86.4 ile aynÄ± yÃ¶n).
+
+## Neden
+
+Her gÃ¶reve en pahalÄ± modeli vermek `CST-01`/`PER-04` hedeflerini bozar; her gÃ¶reve en ucuzu vermek `discipline` skill'lerinde ihlali kaÃ§Ä±rÄ±r. Cascade, yÃ¼kseltmeyi Ã¶lÃ§Ã¼me baÄŸlayarak "gereksiz gÃ¼Ã§lÃ¼ model" varsayÄ±mÄ±nÄ± ve "ucuz yeter" varsayÄ±mÄ±nÄ± aynÄ± anda kapatÄ±r. Verifier'Ä±n yazar ailesinden baÄŸÄ±msÄ±z olmasÄ±, aynÄ± modelin kendi hatasÄ±nÄ± onaylamasÄ±nÄ± (self-consistency yanÄ±lsamasÄ±) engeller.
+
+### G-F28/G-F29 Kabul SenaryolarÄ± (oracle tanÄ±mlarÄ±)
+
+- AltÄ± matrix alanÄ±ndan biri eksik entry â†’ `status=candidate`, `approved` reddedilir.
+- `context_window=UNKNOWN` + `long_context` rolÃ¼ â†’ `REJECT_BINDING` (VR-06).
+- `cost_tier=high` + `latency_tier=fast` Ã§eliÅŸkisi Ã¶lÃ§Ã¼msÃ¼z beyan â†’ `[UNVERIFIED]` etiketi zorunlu, etiketsiz paket `BLOCKED`.
+- Cascade 1. basamak `pass^3` PASS â†’ Ã¼st basamaÄŸa Ã§Ä±kÄ±lmaz (`friction` kaydÄ± aÃ§Ä±lÄ±r).
+- Cascade 3. basamak da FAIL â†’ `[CAPABILITY_GAP: model_route_exhausted]`, model adÄ± yazÄ±lmaz.
+- Verifier `family == authoring family` â†’ sonuÃ§ `[DEGRADED]`, `ZH-01` dÄ±ÅŸÄ±nda raporlanÄ±r.
+- 100K token tavanÄ± aÅŸÄ±mÄ± â†’ akÄ±ÅŸ durur, `PER-04` gÃ¼ncellenir, sessiz devam yok.
+
+### D-87 Capability Gaps
+
+- `[CAPABILITY_GAP: model_metric_collector]` â†’ G-F28 alanlarÄ±nÄ±n (latency/cost/strength) otomatik Ã¶lÃ§Ã¼mÃ¼ doÄŸrulanmadÄ±; deÄŸerler kullanÄ±cÄ± beyanÄ± veya `PUBLIC_DOC_CITED` kaynaklÄ±dÄ±r.
+- `[CAPABILITY_GAP: pass_k_runner]` â†’ cascade yÃ¼kseltmesinin dayandÄ±ÄŸÄ± `pass^3` Ã¶lÃ§Ã¼mÃ¼nÃ¼n otomatik koÅŸumu yok (G-F22 ile aynÄ± gap); Ã¶lÃ§Ã¼m yoksa cascade baÅŸlamaz.
+- `[CAPABILITY_GAP: model_route_exhausted]` â†’ DÃ¶rt basamak tÃ¼kendiÄŸinde Ã¼retilecek yapÄ±sal rapor ÅŸemasÄ± kanonik dosyada tanÄ±mlÄ± deÄŸil; yalnÄ±z gap beyanÄ± Ã¼retilir.
+- `[CAPABILITY_GAP: routing_budget_meter]` â†’ 100K token tavanÄ±nÄ±n otomatik Ã¶lÃ§Ã¼mÃ¼ doÄŸrulanmadÄ±; Ã¶lÃ§Ã¼m yoksa bÃ¼tÃ§e beyanÄ± `[ESTIMATED]`.
+
+Eksik yetenek varmÄ±ÅŸ gibi sunulmaz (G1/G10); gap runtime'da kapatÄ±lmadÄ±kÃ§a ilgili kural `CAPABILITY_GAP` dÃ¶ner.
+
+## QA Self-Report â€” D-87 Eki (baÄŸÄ±msÄ±z denetim DEÄÄ°LDÄ°R)
+
+```json
+{
+  "artifact": "superagent/05_skills/skill_factory.md",
+  "scope": "D-87 eki (G-F28, G-F29)",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÃ‡IKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLÄ°K", "score": 5},
+    {"id": "Q3", "name": "UYGULANABÄ°LÄ°RLÄ°K", "score": 3},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÃœVENLÄ°K", "score": 5},
+    {"id": "Q6", "name": "TEST EDÄ°LEBÄ°LÄ°RLÄ°K", "score": 3},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 36,
+  "max": 40,
+  "status": "BAÅARILI",
+  "partials": [
+    {"id": "Q3", "reason": "model_metric_collector, pass_k_runner, model_route_exhausted ve routing_budget_meter runtime'da doÄŸrulanmadÄ±; 4 gap olarak beyan edildi."},
+    {"id": "Q6", "reason": "G-F28/G-F29 kabul senaryolarÄ± oracle tanÄ±mÄ± olarak yazÄ±ldÄ±; otomatik koÅŸum ve fixture seti Ã¼retilmedi (pass_k_runner gap aÃ§Ä±k)."}
+  ],
+  "errata_check": {
+    "E1": "skorlar yalnÄ±z 5/3/0",
+    "E2": "gap'ler gÃ¶vde + listede",
+    "E3": "tÃ¼m tahminler [ESTIMATED] veya [UNVERIFIED] etiketli",
+    "E4": "kaynak atfÄ± Pofy deseni + model_registry.yaml + EVAL_PROTOCOL B8/B31",
+    "E5": "satÄ±r sayÄ±sÄ± = disk"
+  },
+  "note": "Model self-report; nihai hÃ¼kÃ¼m baÄŸÄ±msÄ±z denetÃ§iye aittir (G7)."
+}
+```
