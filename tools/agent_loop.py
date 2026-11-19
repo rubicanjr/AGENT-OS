@@ -219,7 +219,8 @@ class Harness:
         if not err and self.memory is not None and spec.get("memory_write") is True:
             # D-99: yalniz basarili kosum + skill memory_write=true; G5 redaction MemoryLayer icinde
             summary = "%s rep=%s verification=%s" % (skill_id, rep, "PASS" if v["passed"] else "FAIL")
-            mem_written = bool(self.memory.save(summary, scope="persistent", tags=["run"]))
+            prov = {"source_type": "SYSTEM_REFERENCE", "source_id": "agent_loop-run", "trust_tier": "T3", "verified": False}
+            mem_written = self.memory.save(summary, scope="persistent", tags=["run"], provenance=prov)["status"] == "UNVERIFIED"
         tr.end(status="ERROR" if err else "DONE", reason=err, verification=v["passed"], budget=b.snapshot())
         row = {"rep": rep, "ok": not err, "violation": len(viol.findall(text)) if not err else 0, "output": text,
                "verification": v, "budget": b.snapshot(), "trace_run_id": tr.run_id,
