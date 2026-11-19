@@ -123,11 +123,12 @@ class Harness:
     """
 
     def __init__(self, trace_path=None, budget_kw=None, enforce_verification=False,
-                 registry=None, approver=None):
+                 registry=None, approver=None, memory=None):
         self.trace_path, self.budget_kw = trace_path, dict(budget_kw or {})
         self.enforce_verification = enforce_verification
         self.registry = registry or approvals_mod.ToolRegistry()
         self.approver = approver
+        self.memory = memory  # D-99: MemoryLayer | None; None ise davranis degismez
 
     def _gate(self, step, messages, skill_id, spec, evidence=None):
         # D-98: PASS -> kos, BLOCKED/REJECTED -> JSON hata icerigi (kosum surer), PAUSED -> durdur
@@ -143,6 +144,12 @@ class Harness:
         texts, touched, tests, err = [], [], None, None
         messages = [{"role": "system", "content": arm["system"]},
                     {"role": "user", "content": spec.get("user_message", "")}]
+        mem_loaded, mem_written = False, False
+        if self.memory is not None:  # D-99: run basinda persistent memory enjekte edilir
+            loaded = self.memory.load()
+            if loaded:
+                messages.insert(1, {"role": "system", "content": "## PERSISTENT MEMORY\n" + loaded})
+                mem_loaded = True
         compactions, side_total, paused = [], 0, None
         tr.start(skill=skill_id, arm=arm["name"], rep=rep, steps=len(plan))
         for i, step in enumerate(plan, 1):
@@ -209,9 +216,14 @@ class Harness:
         v = verify_detail(skill_id, {"text": text, "touched_files": touched, "tests": tests}, spec.get("expected_files"))
         if not err and self.enforce_verification and not v["passed"]:
             err = "verification_failed"
+        if not err and self.memory is not None and spec.get("memory_write") is True:
+            # D-99: yalniz basarili kosum + skill memory_write=true; G5 redaction MemoryLayer icinde
+            summary = "%s rep=%s verification=%s" % (skill_id, rep, "PASS" if v["passed"] else "FAIL")
+            mem_written = bool(self.memory.save(summary, scope="persistent", tags=["run"]))
         tr.end(status="ERROR" if err else "DONE", reason=err, verification=v["passed"], budget=b.snapshot())
         row = {"rep": rep, "ok": not err, "violation": len(viol.findall(text)) if not err else 0, "output": text,
                "verification": v, "budget": b.snapshot(), "trace_run_id": tr.run_id,
+               "memory_loaded": mem_loaded, "memory_written": mem_written,
                "partial": bool(ctx["extra"].get("gap_list")),
                "compactions": compactions, "compaction_side_calls": side_total,
                "final_tokens_estimate": estimate_tokens(messages)}
