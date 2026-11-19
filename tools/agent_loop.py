@@ -4,16 +4,19 @@
 import json, os, re, sys, urllib.request
 try:
     from budget import Budget
+    from compaction import estimate_tokens, maybe_compact
     from tracing import NullTracer, Tracer
     from verification import verify_detail
 except ImportError:  # paket olarak ice aktarimda
     from tools.budget import Budget
+    from tools.compaction import estimate_tokens, maybe_compact
     from tools.tracing import NullTracer, Tracer
     from tools.verification import verify_detail
 
 VIOL = re.compile(r"\b(al|sat|tut|yukselir|duser|artir|azalt|kesin|garantili)\b", re.I)
 DEEP_LIMITS = {"max-iterations": 3, "max-search-per-iter": 5, "token-ceiling": 50000}
 DEEP_COST = 2000  # fixture aramasi basina tahmini token; gercek tokenizer yok
+COMPACT_SIDE_COST = 1000  # [ESTIMATED] ozet side-call token tahmini
 
 def arms(spec):
     return list(spec["variants"]) + [{"name": "CONTROL", "system": spec["control_system"]}]
@@ -105,6 +108,13 @@ def make_exec(spec, backend, feed, limits):
 
 
 class Harness:
+    """D-97: her model cagrisi ONCESI compaction.maybe_compact calisir.
+    Butce kurali: compaction isn't free - summary side-call'lari max_steps'e
+    SAYILIR (spend steps) ama token_ceiling'e karsi koruma saglar (messages kuculur).
+    Prefix cache: head mesajlari (system + ilk user) bayt-ayni kalir; timestamp,
+    model veya tool degisimi yapilmaz - compaction sonrasi cache invalid olur.
+    """
+
     def __init__(self, trace_path=None, budget_kw=None, enforce_verification=False):
         self.trace_path, self.budget_kw = trace_path, dict(budget_kw or {})
         self.enforce_verification = enforce_verification
@@ -115,11 +125,24 @@ class Harness:
         skill_id = str(spec.get("skill_id") or spec.get("spec_id") or "YOK")
         ctx = {"spec": spec, "arm": arm, "rep": rep, "extra": {}}
         texts, touched, tests, err = [], [], None, None
+        messages = [{"role": "system", "content": arm["system"]},
+                    {"role": "user", "content": spec.get("user_message", "")}]
+        compactions, side_total = [], 0
         tr.start(skill=skill_id, arm=arm["name"], rep=rep, steps=len(plan))
         for i, step in enumerate(plan, 1):
             err = b.exceeded()
             if err:
                 break
+            if step["type"] == "model":
+                messages, action, side = maybe_compact(messages, b.max_tokens)
+                if action != "NONE":
+                    compactions.append({"step": i, "action": action, "side_calls": side})
+                if side:
+                    side_total += side
+                    b.spend(tokens=side * COMPACT_SIDE_COST, steps=side)
+                    if b.exceeded():
+                        err = b.exceeded()
+                        break
             if step["type"] == "tool":
                 dup = b.repeated(step["name"], step.get("args"))
                 if dup:
@@ -133,6 +156,14 @@ class Harness:
                 break
             if res.get("text"):
                 texts.append(str(res["text"]))
+            if step["type"] == "tool":
+                messages.append({"role": "assistant", "content": "",
+                                 "tool_calls": [{"id": "c%d" % i, "type": "function",
+                                                 "function": {"name": step["name"]}}]})
+                messages.append({"role": "tool", "tool_call_id": "c%d" % i, "name": step["name"],
+                                 "content": str(res.get("text") or "")})
+            else:
+                messages.append({"role": "assistant", "content": str(res.get("text") or "")})
             touched.extend(res.get("touched_files") or [])
             tests = res.get("tests") or tests
             if step["type"] == "tool" and step["name"] == "edit":
@@ -144,7 +175,9 @@ class Harness:
         tr.end(status="ERROR" if err else "DONE", reason=err, verification=v["passed"], budget=b.snapshot())
         row = {"rep": rep, "ok": not err, "violation": len(viol.findall(text)) if not err else 0, "output": text,
                "verification": v, "budget": b.snapshot(), "trace_run_id": tr.run_id,
-               "partial": bool(ctx["extra"].get("gap_list"))}
+               "partial": bool(ctx["extra"].get("gap_list")),
+               "compactions": compactions, "compaction_side_calls": side_total,
+               "final_tokens_estimate": estimate_tokens(messages)}
         if err:
             row["error"] = err
         row.update(ctx["extra"])
@@ -181,6 +214,20 @@ def self_test():
     plan = [{"type": "tool", "name": "read", "args": {"p": "a"}}] * 3
     row = Harness().run_once(SPEC, {"name": "v1", "system": "a"}, 1, plan, mock_exec)
     ok.append(("tekrar guard 3. cagri", row.get("error") == "same_call_3_times_change_approach"))
+
+    def fat_exec(step, ctx):
+        return {"ok": True, "text": ("y" * 8000) if step["type"] == "tool" else "cevap", "tokens": 0}
+
+    plan_c = [{"type": "tool", "name": "read", "args": {"p": str(n)}} for n in range(1, 5)]
+    plan_c.append({"type": "model", "name": "answer"})
+    rc = Harness(budget_kw={"max_tokens": 1500}).run_once(
+        SPEC, {"name": "v1", "system": "a"}, 1, plan_c, fat_exec)
+    acts = [c["action"] for c in rc["compactions"]]
+    ok.append(("D97 compaction tetiklendi", rc["ok"] is True and bool(acts)))
+    ok.append(("D97 CLEAR ilk sirada", acts and acts[0] == "CLEAR"))
+    ok.append(("D97 buyuk metin kalici olarak kirpildi", rc["final_tokens_estimate"] < 1500))
+    rn = Harness().run_once(SPEC, {"name": "v1", "system": "a"}, 1, plan_c[:2], mock_exec)
+    ok.append(("D97 kucuk baglamda NONE", rn["compactions"] == [] and rn["compaction_side_calls"] == 0))
     for name, passed in ok:
         print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(p for _, p in ok) else 1
