@@ -162,7 +162,7 @@ class Harness:
             if err:
                 break
             if step["type"] == "model":
-                messages, action, side = maybe_compact(messages, b.max_tokens)
+                messages, action, side = maybe_compact(messages, b.max_tokens, tracer=tr, spec=spec, arm=arm)
                 if action != "NONE":
                     compactions.append({"step": i, "action": action, "side_calls": side})
                 if side:
@@ -309,6 +309,10 @@ def self_test():
     ok.append(("D98 onay -> PASS kosar", pa.get("paused") is None and pa["ok"] is True))
     ok.append(("D98 read paralel/write sirayla", len(run_tools_parallel(
         [{"id": "a", "name": "read"}, {"id": "b", "name": "edit"}], lambda tc: {"ok": True, "text": tc["id"]})) == 2))
+
+    hv = (sys.modules.get("compaction") or sys.modules.get("tools.compaction")).history_version()
+    ok.append(("D103 stale candidate -> cop", "STALE_CANDIDATE" in [c["action"] for c in Harness(budget_kw={"max_tokens": 1500}).run_once(dict(SPEC, compaction_attempt={"history_version": hv - 1, "model_id": "m", "compaction_hash": "h", "auth_owner": "u"}), {"name": "v1", "system": "a"}, 1, plan_c, fat_exec)["compactions"]])); ok.append(("D103 replacement history", Harness(budget_kw={"max_tokens": 1500}).run_once(dict(SPEC, compaction_attempt={"history_version": hv, "model_id": "m", "compaction_hash": "h", "auth_owner": "u"}), {"name": "v1", "system": "a"}, 1, plan_c, fat_exec)["ok"] is True))
+    if os.path.exists(approvals_mod.checkpoint_path_default()): os.remove(approvals_mod.checkpoint_path_default())
     for name, passed in ok:
         print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(p for _, p in ok) else 1

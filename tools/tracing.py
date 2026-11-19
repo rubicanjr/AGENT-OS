@@ -3,6 +3,8 @@
 import json, os, re, sys, tempfile, time, uuid
 
 EVENTS = ("run_start", "model_call", "tool_call", "run_end")
+COMPACTION_EVENTS = ("compaction_start", "compaction_candidate", "compaction_adopted",
+                     "compaction_failed", "compaction_hook_cancelled")  # D-103
 DEFAULT_PATH = os.environ.get("TRACE_PATH", "trace.jsonl")
 MAX_TEXT = 400
 _SENSITIVE = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
@@ -29,8 +31,7 @@ class NullTracer:
     """Iz kapali; ayni arayuz."""
     enabled = False
 
-    def __init__(self, run_id=None):
-        self.run_id = run_id or "RUN-" + uuid.uuid4().hex[:8]
+    def __init__(self, run_id=None): self.run_id = run_id or "RUN-" + uuid.uuid4().hex[:8]
 
     def log(self, event_type, **data):
         return None
@@ -57,7 +58,7 @@ class Tracer:
         self.written = 0
 
     def log(self, event_type, **data):
-        if event_type not in EVENTS:
+        if event_type not in EVENTS + COMPACTION_EVENTS:
             raise ValueError("bilinmeyen event_type: " + str(event_type))
         row = {"run_id": self.run_id, "timestamp": now(), "event_type": event_type, "data": scrub(data)}
         try:
@@ -79,6 +80,10 @@ class Tracer:
 
     def end(self, **data):
         return self.log("run_end", **data)
+
+    def compaction(self, event_type, **data):
+        """D-103: compaction_start|candidate|adopted|failed|hook_cancelled."""
+        return self.log(event_type, **data)
 
 
 def read_trace(path=None):
@@ -114,6 +119,20 @@ def self_test():
     except ValueError:
         ok.append(("bilinmeyen tip reddedildi", True))
     ok.append(("NullTracer sessiz", NullTracer().log("run_start") is None))
+    for ev in COMPACTION_EVENTS:
+        tr.compaction(ev, **({"history_version": 1, "token_count": 2} if ev == "compaction_start" else
+                             {"generation": 1, "size_reduction": 0.4} if ev == "compaction_candidate" else
+                             {"new_version": 2, "final_tokens": 10} if ev == "compaction_adopted" else
+                             {"reason": "x", "input_preserved": True} if ev == "compaction_failed" else
+                             {"hook_type": "exec_policy"}))
+    rows, tail = read_trace(tmp), [r["event_type"] for r in read_trace(tmp)[-5:]]
+    ok.append(("T1 compaction_start", tail[0] == "compaction_start"
+               and rows[-5]["data"] == {"history_version": 1, "token_count": 2}))
+    ok.append(("T2 compaction_candidate", tail[1] == "compaction_candidate"))
+    ok.append(("T3 compaction_adopted", tail[2] == "compaction_adopted"
+               and rows[-3]["data"] == {"new_version": 2, "final_tokens": 10}))
+    ok.append(("T4 compaction_failed", tail[3] == "compaction_failed" and rows[-2]["data"]["input_preserved"] is True))
+    ok.append(("T5 compaction_hook_cancelled", tail[4] == "compaction_hook_cancelled"))
     os.remove(tmp)
     for name, passed in ok:
         print(("[OK]  " if passed else "[FAIL] ") + name)
