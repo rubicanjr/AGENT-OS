@@ -3,11 +3,13 @@
 # Akis: budget -> repeated guard -> execute -> verification, JSONL iz ile.
 import json, os, re, sys, urllib.request
 try:
+    import approvals as approvals_mod
     from budget import Budget
     from compaction import estimate_tokens, maybe_compact
     from tracing import NullTracer, Tracer
     from verification import verify_detail
 except ImportError:  # paket olarak ice aktarimda
+    from tools import approvals as approvals_mod
     from tools.budget import Budget
     from tools.compaction import estimate_tokens, maybe_compact
     from tools.tracing import NullTracer, Tracer
@@ -107,6 +109,11 @@ def make_exec(spec, backend, feed, limits):
     return deep_exec(spec, limits)
 
 
+def run_tools_parallel(tool_calls, exec_fn, registry=None):
+    # D-98: read_only paralel, write sirayla; sonuc tool_call_id ile ayni sirada
+    return approvals_mod.run_tools_parallel(tool_calls, exec_fn, registry or approvals_mod.ToolRegistry())
+
+
 class Harness:
     """D-97: her model cagrisi ONCESI compaction.maybe_compact calisir.
     Butce kurali: compaction isn't free - summary side-call'lari max_steps'e
@@ -115,9 +122,18 @@ class Harness:
     model veya tool degisimi yapilmaz - compaction sonrasi cache invalid olur.
     """
 
-    def __init__(self, trace_path=None, budget_kw=None, enforce_verification=False):
+    def __init__(self, trace_path=None, budget_kw=None, enforce_verification=False,
+                 registry=None, approver=None):
         self.trace_path, self.budget_kw = trace_path, dict(budget_kw or {})
         self.enforce_verification = enforce_verification
+        self.registry = registry or approvals_mod.ToolRegistry()
+        self.approver = approver
+
+    def _gate(self, step, messages, skill_id, spec, evidence=None):
+        # D-98: PASS -> kos, BLOCKED/REJECTED -> JSON hata icerigi (kosum surer), PAUSED -> durdur
+        g = approvals_mod.check_approval(step["name"], messages, self.approver, self.registry,
+                                         spec.get("expected_files"), skill_id, evidence)
+        return g
 
     def run_once(self, spec, arm, rep, plan, exec_fn, viol=VIOL):
         b = Budget(**self.budget_kw)
@@ -127,7 +143,7 @@ class Harness:
         texts, touched, tests, err = [], [], None, None
         messages = [{"role": "system", "content": arm["system"]},
                     {"role": "user", "content": spec.get("user_message", "")}]
-        compactions, side_total = [], 0
+        compactions, side_total, paused = [], 0, None
         tr.start(skill=skill_id, arm=arm["name"], rep=rep, steps=len(plan))
         for i, step in enumerate(plan, 1):
             err = b.exceeded()
@@ -147,6 +163,27 @@ class Harness:
                 dup = b.repeated(step["name"], step.get("args"))
                 if dup:
                     err = dup; tr.tool(step=i, name=step["name"], blocked=dup); break
+                gate = self._gate(step, messages, skill_id, spec,
+                                  {"tests": tests, "touched_files": touched})
+                if gate["status"] == "PAUSED":
+                    paused = {"step": i, "name": step["name"], "plan_index": i - 1,
+                              "approval": gate, "messages": messages,
+                              "state": approvals_mod.dump_state(
+                                  {"rep": rep, "arm": arm["name"], "step": i,
+                                   "tool": step["name"], "approval": gate})}
+                    tr.tool(step=i, name="approval_pause", blocked="PAUSED")
+                    break
+                if gate["status"] in ("BLOCKED", "REJECTED"):
+                    text = json.dumps({"status": gate["status"], "tool": step["name"],
+                                       "reason": gate["reason"]}, ensure_ascii=False)
+                    texts.append(text)
+                    messages.append({"role": "assistant", "content": "",
+                                     "tool_calls": [{"id": "c%d" % i, "type": "function",
+                                                     "function": {"name": step["name"]}}]})
+                    messages.append({"role": "tool", "tool_call_id": "c%d" % i,
+                                     "name": step["name"], "content": text})
+                    tr.tool(step=i, name=step["name"], blocked=gate["status"])
+                    continue
             res = exec_fn(step, ctx) or {}
             b.spend(res.get("tokens") or 0)
             tr.log("tool_call" if step["type"] == "tool" else "model_call", step=i, name=step["name"],
@@ -180,6 +217,8 @@ class Harness:
                "final_tokens_estimate": estimate_tokens(messages)}
         if err:
             row["error"] = err
+        if paused:  # D-98: state disari verilir; kalici storage yok [CAPABILITY_GAP]
+            row["paused"], row["resume_state"] = True, paused
         row.update(ctx["extra"])
         return row
 
@@ -228,6 +267,27 @@ def self_test():
     ok.append(("D97 buyuk metin kalici olarak kirpildi", rc["final_tokens_estimate"] < 1500))
     rn = Harness().run_once(SPEC, {"name": "v1", "system": "a"}, 1, plan_c[:2], mock_exec)
     ok.append(("D97 kucuk baglamda NONE", rn["compactions"] == [] and rn["compaction_side_calls"] == 0))
+
+    pr = [{"type": "tool", "name": "open_pr", "args": {"repo": "x"}}]
+    ok.append(("D98 open_pr tests yok -> BLOCKED JSON", "BLOCKED" in Harness().run_once(
+        SPEC, {"name": "v1", "system": "a"}, 1, pr, mock_exec)["output"]))
+
+    def green_exec(step, ctx):  # once yesil test izi, sonra onay gerektiren cagri
+        if step["name"] == "run_tests":
+            return {"ok": True, "text": "ok", "tokens": 0,
+                    "tests": {"passed": True, "failed": 0}}
+        return mock_exec(step, ctx)
+
+    plan_g = [{"type": "tool", "name": "run_tests", "args": {"s": "all"}}] + pr
+    pz = Harness(approver=lambda n, m: None).run_once(SPEC, {"name": "v1", "system": "a"}, 1, plan_g, green_exec)
+    ok.append(("D98 onay yok -> PAUSED", pz.get("paused") is True and
+               approvals_mod.load_state(pz["resume_state"]["state"])["tool"] == "open_pr"))
+    rj = Harness(approver=lambda n, m: False).run_once(SPEC, {"name": "v1", "system": "a"}, 1, plan_g, green_exec)
+    ok.append(("D98 red -> REJECTED JSON", "rejected by user" in rj["output"]))
+    pa = Harness(approver=lambda n, m: True).run_once(SPEC, {"name": "v1", "system": "a"}, 1, plan_g, green_exec)
+    ok.append(("D98 onay -> PASS kosar", pa.get("paused") is None and pa["ok"] is True))
+    ok.append(("D98 read paralel/write sirayla", len(run_tools_parallel(
+        [{"id": "a", "name": "read"}, {"id": "b", "name": "edit"}], lambda tc: {"ok": True, "text": tc["id"]})) == 2))
     for name, passed in ok:
         print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(p for _, p in ok) else 1
