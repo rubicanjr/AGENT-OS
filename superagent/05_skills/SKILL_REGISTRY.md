@@ -136,3 +136,65 @@ Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili sat�
   "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }
 ```
+
+---
+
+## 9. Agent Package Durumu (D-100)
+
+Paketleme aracı: `tools/agent_packager.py` (`--pack <skill.md> <out.json>`). Çıktı dizini: `superagent/05_skills/agent_packages/`. Paket üretimi kaynak skill dosyasını **değiştirmez**; yalnız okur (G-10).
+
+| skill_id | agent_package_ready | paket dosyası | agent_id | not |
+|---|---|---|---|---|
+| SKL-CRYPTO-001 | false | — | — | `provider_privacy` bloğu yok (D-92 öncesi üretim); paket üretilmedi. Kapatma ayrı tur onayı gerektirir. |
+| SKL-PREMIUM-001 | true (D-100) | `agent_packages/skill_premium_elevation.agent_package.json` | AGT-SKL-PREMIUM-001 | guardrails = K1…K6 v1 formu; privacy `moderate` |
+| SKL-RESEARCH-011 | true (D-100) | `agent_packages/skill_social_monitoring.agent_package.json` | AGT-SKL-RESEARCH-011 | guardrails = S1…S6 v1 formu; privacy `strict` |
+| SKL-META-001 | false | — | — | Kural dosyası; agent paketi konusu değil (N/A) |
+
+- `agent_package_ready: true` yalnız "paket dosyası diskte ve şema doğrulamasından geçti" anlamına gelir; **çalışan agent garantisi değildir**. Runner mock backend ile sınanır (D-100 Test 5–7).
+- `agent_id` kaynağı: `SKILL_REGISTRY.md` satırı (tek kaynak, G-F14) → skill gövdesindeki `skill_id` → dosya adı, bu sırayla.
+
+### D-100 Capability Gaps
+
+- `[CAPABILITY_GAP: web_ui]` → Paket CLI ile çalışır; web/GUI katmanı yoktur.
+- `[CAPABILITY_GAP: auto_deployment]` → Manuel `--pack` + manuel `--run`; otomatik deployment/dağıtım yoktur.
+- `[CAPABILITY_GAP: multi_user]` → Tek kullanıcı/tek süreç; eşzamanlı çoklu kullanıcı desteği yoktur.
+- `[CAPABILITY_GAP: real_provider_calls]` → Runner `--provider mock` dışında çağrı yapmaz; gerçek DeepSeek/GPT/GLM API bağlantısı yoktur (`provider_routing` beyandır).
+- `[CAPABILITY_GAP: persistent_conversation_state]` → Konuşma durumu yalnız bellekte; oturumlar arası kalıcılık yoktur (JSON dosya deposu reddedildi).
+
+### D-100 QA Self-Report — SKILL_REGISTRY.md §9 (bağımsız denetim DEĞİLDİR)
+
+```json
+{
+  "artifact": "superagent/05_skills/SKILL_REGISTRY.md",
+  "scope": "D-100 §9 agent package durumu",
+  "track": "STANDARD",
+  "min_score": 32,
+  "scoring_rule": "PASS=5 / PARTIAL=3 / FAIL=0",
+  "self_assessment": true,
+  "criteria": [
+    {"id": "Q1", "name": "AÇIKLIK", "score": 5},
+    {"id": "Q2", "name": "TAMLİK", "score": 5},
+    {"id": "Q3", "name": "UYGULANABİLİRLİK", "score": 3},
+    {"id": "Q4", "name": "TUTARLILIK", "score": 5},
+    {"id": "Q5", "name": "GÜVENLİK", "score": 5},
+    {"id": "Q6", "name": "TEST EDİLEBİLİRLİK", "score": 3},
+    {"id": "Q7", "name": "KAPSAM", "score": 5},
+    {"id": "Q8", "name": "TON", "score": 5}
+  ],
+  "total": 36,
+  "max": 40,
+  "status": "BAŞARILI",
+  "partials": [
+    {"id": "Q3", "reason": "web_ui, auto_deployment, multi_user, real_provider_calls ve persistent_conversation_state yok; paket üretimi ve koşumu elle yapılıyor."},
+    {"id": "Q6", "reason": "Paket şeması self-test ile sınanıyor ancak agent davranışını ölçen oracle yok; runner mock backend ile sınırlı."}
+  ],
+  "errata_check": {
+    "E1": "skorlar yalnız 5/3/0 — 4 kullanılmadı",
+    "E2": "gap'ler gövdede (§9) ve tek listede",
+    "E3": "ölçülmemiş hiçbir sayı ölçüm gibi sunulmadı",
+    "E4": "kaynak: D-96..D-99 + skill_factory USF formatı (G-F14/G-F25/G-F31)",
+    "E5": "satır sayısı = disk (D-100 çıktısında raporlandı)"
+  },
+  "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
+}
+```
