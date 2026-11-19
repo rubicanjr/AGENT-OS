@@ -151,8 +151,13 @@ class Harness:
                 messages.insert(1, {"role": "system", "content": "## PERSISTENT MEMORY\n" + loaded})
                 mem_loaded = True
         compactions, side_total, paused = [], 0, None
+        done_ids, prev_trace = approvals_mod.resume_existing(rep, arm["name"])  # D-102: varsayilan KAPALI
+        if prev_trace:
+            tests = prev_trace["tests"] or tests; touched.extend(prev_trace["touched_files"])
         tr.start(skill=skill_id, arm=arm["name"], rep=rep, steps=len(plan))
         for i, step in enumerate(plan, 1):
+            if i in done_ids:
+                continue  # idempotent resume: tamamlanmis adim tekrar kosmaz
             err = b.exceeded()
             if err:
                 break
@@ -170,9 +175,12 @@ class Harness:
                 dup = b.repeated(step["name"], step.get("args"))
                 if dup:
                     err = dup; tr.tool(step=i, name=step["name"], blocked=dup); break
+                if approvals_mod.policy_block(step["name"], step.get("args"), i, messages, tr):
+                    continue  # D-102 hook exit-2: bloklandi, JSON hata modele gitti, loop surer
                 gate = self._gate(step, messages, skill_id, spec,
                                   {"tests": tests, "touched_files": touched})
                 if gate["status"] == "PAUSED":
+                    approvals_mod.pause_checkpoint(messages, i - 1, step["name"], rep, arm["name"])
                     paused = {"step": i, "name": step["name"], "plan_index": i - 1,
                               "approval": gate, "messages": messages,
                               "state": approvals_mod.dump_state(

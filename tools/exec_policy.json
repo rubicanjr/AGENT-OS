@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "rules": [
+    {
+      "pattern": "read_file",
+      "decision": "allow",
+      "justification": "read-only, reversible",
+      "match": ["*.md", "*.json", "*.txt", "*.py"],
+      "not_match": ["*.env", "*.key", "*.pem"]
+    },
+    {
+      "pattern": "read",
+      "decision": "allow",
+      "justification": "harness fixture: read-only",
+      "match": [],
+      "not_match": []
+    },
+    {
+      "pattern": "search",
+      "decision": "allow",
+      "justification": "harness fixture: read-only search",
+      "match": [],
+      "not_match": []
+    },
+    {
+      "pattern": "edit_file",
+      "decision": "prompt",
+      "justification": "write, reversible via git",
+      "match": ["*.md", "*.py"],
+      "not_match": ["*.lock", "package.json"]
+    },
+    {
+      "pattern": "edit",
+      "decision": "prompt",
+      "justification": "harness fixture: write",
+      "match": [],
+      "not_match": []
+    },
+    {
+      "pattern": "run_tests",
+      "decision": "allow",
+      "justification": "test runner, no external side effect",
+      "match": [],
+      "not_match": []
+    },
+    {
+      "pattern": "open_pr",
+      "decision": "prompt",
+      "justification": "irreversible external action; human approval mandatory",
+      "match": [],
+      "not_match": []
+    },
+    {
+      "pattern": "network_fetch",
+      "decision": "forbidden",
+      "justification": "irreversible external action; live network path opt-in only (orca)",
+      "match": [],
+      "not_match": []
+    }
+  ]
+}
