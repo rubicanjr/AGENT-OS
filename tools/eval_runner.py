@@ -3,8 +3,10 @@
 import json, os, re, sys, time, urllib.request
 try:
     from agent_loop import DEEP_LIMITS, run_backend
+    import eval_contract as contract
 except ImportError:  # paket olarak ice aktarimda
     from tools.agent_loop import DEEP_LIMITS, run_backend
+    from tools import eval_contract as contract
 STATE = "http://127.0.0.1:8787/state.json"
 
 
@@ -88,6 +90,8 @@ def report(m, spec, path, backend, reps, st, trace=None):
     out = {"spec": sid, "backend": backend, "reps": reps, "matrix": m, "summary": summarize(m),
            "verification": verification_summary(m), "measurement_status": st,
            "trace": trace, "untrusted_data": True, "timestamp": now()}
+    out["contract"] = c = dict(contract.aggregate([dict(r, arm=n) for n, rs in m.items() for r in rs]), spec_declaration=contract.validate_spec(spec)["contract"])
+    st = out["measurement_status"] = "INCOMPLETE" if c["incomplete"] else st
     with open(dst, "w", encoding="utf-8") as f:  # spec icerigi untrusted_data sayilir
         json.dump(out, f, ensure_ascii=False, indent=2)
     print("| varyant | rep | ok | violation | verify |\n|---|---|---|---|---|")
@@ -98,6 +102,7 @@ def report(m, spec, path, backend, reps, st, trace=None):
     print("rapor: " + dst + "\nmeasurement_status: " + st)
     push_state("EVAL-" + sid, st, "backend=%s reps=%d arms=%d verify_fail=%d" % (
         backend, reps, len(m), verification_summary(m)["failed"]))
+    return st
 
 
 def run_mock(spec, reps):
@@ -177,8 +182,7 @@ def main(argv):
             m = run_backend(spec, reps, "respan", **common); st = status_of(m)
     elif backend == "deep":
         m = run_backend(spec, reps, "deep", **common); st = deep_status(m)
-    report(m, spec, path, backend, reps, st, trace)
-    return 0 if st == "MEASURED" else 1 if st == "PARTIAL" else 2
+    return {"MEASURED": 0, "PARTIAL": 1, "INCOMPLETE": 3}.get(report(m, spec, path, backend, reps, st, trace), 2)
 
 
 if __name__ == "__main__":
