@@ -102,6 +102,9 @@ class Packager:
                              "welcome_message": "Merhaba! " + stem + " hazir. 'exit' ile cikis."},
                "metadata": {"created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                             "skill_source": os.path.basename(skill_path),
+                            "skill_type": meta.get("skill_type") or "behavioral",
+                            "verbosity": meta.get("verbosity") or "normal",
+                            "precedence_policy": meta.get("precedence_policy") or "system_gt_user_gt_tool",
                             "qa_score": int(totals[-1]) if totals else 0,
                             "provider_routing": {"default": prov.get("model", DEFAULT_MODEL),
                                                  "fallback": list(FALLBACK_ROUTING)}}}

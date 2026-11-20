@@ -198,3 +198,18 @@ Paketleme aracı: `tools/agent_packager.py` (`--pack <skill.md> <out.json>`). Ç
   "note": "Model self-report; nihai hüküm bağımsız denetçiye aittir (G7)."
 }
 ```
+
+---
+
+## 10. Şablon v2 Durumu (D-104)
+
+| skill_id | skill_type | template_version |
+|---|---|---|
+| SKL-CRYPTO-001 | technique (v1) | v1 (legacy) |
+| SKL-PREMIUM-001 | discipline (v1) | v1 (legacy) |
+| SKL-RESEARCH-011 | technique (v1) | v1 (legacy) |
+| SKL-META-001 | kural dosyası (N/A) | v1 (legacy) |
+| SKL-META-002 | reference | v2 |
+
+Mevcut 4 skill v1'de kalır; migrasyon ZORUNLU DEĞİLDİR (`[CAPABILITY_GAP: skill_migration_runtime]`). Lint: `python tools/skill_lint.py <skill.md>`; şablon: `skill_template_v2.md`.
+
