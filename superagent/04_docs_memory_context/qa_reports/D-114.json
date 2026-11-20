@@ -1,0 +1,74 @@
+{
+  "decision": "D-114",
+  "title": "Compaction motor sozlesmesi (S0-S4 + CCR + fail-closed + olcerek-fit) — eksik 3 artefakt tamamlama",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "scope_note": "Rapor, eksik artefaktlarin (COMPACTION_POLICY.md, external_refs/NOTICE.md, qa_reports/D-114.json) ayni karar turu icinde tamamlanmasindan SONRA yazildi. Retroaktif duzeltme degil; ayni turun kapanis kaydidir.",
+  "engine": {
+    "path": "tools/compaction_policy.py",
+    "lines": 189,
+    "limit": 210,
+    "sha256": "065325DB4F1D4C6346DE4737163288C87908DC3E3F6AEC80398E9BED621C39D1",
+    "touched_this_turn": false
+  },
+  "artifacts": {
+    "superagent/00_charter/COMPACTION_POLICY.md": {"lines": 70, "limit": 80, "target": 70, "sha256": "6B7F2445F30ACA0DC50951CDDA7DE1AD8E0532C37375D3653C4183CD00E2E5D2"},
+    "external_refs/NOTICE.md": {"lines": 27, "limit": 40, "sha256": "17ADD15889E496A8FCA990070C507F10767819A81AB38A25560EBA49AC06AA85"},
+    "superagent/04_docs_memory_context/qa_reports/D-114.json": {"lines": null, "note": "bu dosya"}
+  },
+  "coverage": {
+    "S0_S4_table": "COMPACTION_POLICY.md §1 — byte_safe / requires_ccr / reversible + kapsam, 5 sinif tam",
+    "fail_closed": "§1 — parse hatasi/bilinmeyen tur/bilinmeyen mod/CCR hatasi/azaltma yok/credential → out orijinal ile byte-ayni, ok=False; bilinmeyen sinif fail_closed=True",
+    "five_ops": "§2 — compress / retrieve / detect / stats / simulate, zarf alanlari + 14 reason degeri",
+    "md_quad": "§3 — Remove / Preserve-EXACTLY / Preserve-Structure / Compress",
+    "allow_deny": "§4 — ALLOW 5 uzanti + uzantisiz; DENY 14 uzanti; *.original.md atlanir",
+    "user_prompt": "§4 — source=user_prompt → S0, user_prompt_immutable, byte-ayni",
+    "ccr_out_of_tree": "§5 — COMPACT_CCR_DIR veya tempdir/agent_os_ccr; sha256 + .original; credential → handle=None",
+    "fit_budget": "§6 — olcerek-fit, whole-item drop, sabit fedakarlik sirasi, kept>=2, over_budget raporlanir",
+    "gain_rates": "§7 — [ESTIMATED — uretici beyani] etiketiyle, duman ornekleri ayri kolonda",
+    "capability_gaps": "§8 — compaction_runtime_wiring, token_accounting, provider_hints, s3_eval_gate"
+  },
+  "attribution": {
+    "path": "external_refs/NOTICE.md",
+    "apache_2_0": ["TradingAgents", "caveman", "claude-mem"],
+    "mit": ["agent-skills", "paperclip"],
+    "pattern_only": "Desen/sozlesme aktarimi; kod kopyasi YOK beyani NOTICE.md'de acikca yazili."
+  },
+  "verification": {
+    "self_test": {"command": "python tools/compaction_policy.py --self-test", "suite": "C1..C18", "passed": 18, "failed": 0, "exit": 0},
+    "demo": {"command": "python tools/compaction_policy.py --demo", "exit": 0, "detect": "md", "record_byte_identical": true, "retrieve_roundtrip": true, "fit_budget_kept": [0, 2, 3], "over_budget": false},
+    "line_counts": {"tools/compaction_policy.py": "189/210", "superagent/00_charter/COMPACTION_POLICY.md": "70/80 (hedef 70)", "external_refs/NOTICE.md": "27/40"}
+  },
+  "measured_gain_smoke": {
+    "note": "Kucuk fixture; temsili DEGIL, yalniz yon gosterir. Uretim kazanim orani olculmedi.",
+    "md": {"before": 115, "after": 108, "pct": 6.1},
+    "prose": {"before": 57, "after": 40, "pct": 29.8},
+    "jsonl": {"before": 31, "after": 27, "pct": 12.9},
+    "json": {"before": 23, "after": 19, "pct": 17.4}
+  },
+  "capability_gaps": ["compaction_runtime_wiring", "token_accounting", "provider_hints", "s3_eval_gate"],
+  "errata": [
+    "E1: Q2=3 — kazanç oranlari (~%30-75 md vb.) [ESTIMATED] uretici beyanidir; olculmus uretim verisi yok. Duman fixture'i md icin %6,1 verdi, yani beyan edilen alt sinir bile dogrulanmadi. Beyan etiketli oldugu icin yaniltici degil, ama dogrulanmis sayilamaz.",
+    "E2: Kazanc tablosundaki duman degerleri bu turda olculdu (compress(allow_lossy=True) cagrisiyla); 115->108, 57->40, 31->27, 23->19 bayt. Fixture'lar kucuk oldugu icin oranlar temsili degildir; COMPACTION_POLICY.md §7 bunu acikca yaziyor.",
+    "E3: tools/compaction_policy.py bu turda DEGISTIRILMEDI. Onceki turda 339 -> 189 satira indirildi ve ffdbe1c commit'inde. Bu turdaki git diff yalniz 2 yeni dosya gosteriyor (NOTICE.md, COMPACTION_POLICY.md) + bu qa raporu."
+  ],
+  "untouched": ["tools/compaction.py", "tools/tracing.py", "tools/independent_audit.py", "tools/agent_loop.py", "tools/fleet.py", "tools/memory.py", "tools/skill_lint.py", "tools/prompt_assembly.py", "superagent/00_charter/DECISION_LOG.md"],
+  "notes": [
+    "Commit ATILMADI (talimat geregi).",
+    "Baska hicbir dosyaya dokunulmadi; yalniz 3 yeni artefakt yazildi.",
+    "DECISION_LOG.md D-114 satiri bu turda degistirilmedi (append-only, talimat disi)."
+  ]
+}
