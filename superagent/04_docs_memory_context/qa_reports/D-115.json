@@ -1,0 +1,92 @@
+{
+  "decision": "D-115",
+  "title": "Zaman-gecerli durable memory recall + olcerek-fit enjeksiyon butcesi — eksik 3 artefakt tamamlama",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "scope_note": "Rapor, eksik artefaktlarin (superagent/00_charter/MEMORY_RECALL.md, external_refs/REJECTED_PATTERNS.md, superagent/04_docs_memory_context/qa_reports/D-115.json) ayni karar turu icinde tamamlanmasindan SONRA yazildi. Retroaktif duzeltme degil; ayni turun kapanis kaydidir.",
+  "engine": {
+    "path": "tools/memory_recall.py",
+    "lines": 218,
+    "limit": 220,
+    "sha256": "1C4647F646BED12F7B29BBEF9E40B31C6B702BC475A39AB954512CCF923CCD41",
+    "touched_this_turn": true
+  },
+  "artifacts": {
+    "superagent/00_charter/MEMORY_RECALL.md": {"lines": 70, "limit": 70, "target": 70, "sha256": "C6C6CA374E5A546C5B759AEBD335397A26D82F63BDB0EC711E7700E9FA2CE7AE"},
+    "external_refs/REJECTED_PATTERNS.md": {"lines": 49, "limit": 50, "sha256": "E68D22F72B120DE7D8A95B4BA494CA6605EC236D2EE5112187D1CD07CE6913E8"},
+    "superagent/04_docs_memory_context/qa_reports/D-115.json": {"lines": null, "note": "bu dosya"}
+  },
+  "coverage": {
+    "schema_temporal": "MEMORY_RECALL.md §2-§4 — SQLite sema (status CHECK active/superseded/expired), icerik-adresli id, memory_session UNIQUE, valid_from/valid_until penceresi, supersede cift yonlu link",
+    "five_ops": "§3 — add / supersede / recall / inject / get-count; inject zarfi {text,kept,reductions,over_budget,used_vector}",
+    "bm25_params": "§5 — K1=1.5, B=0.75 (caveman mem/bm25.go kaynak), MIN_SCORE=1.0 [ESTIMATED] bizim secim, RECALL_MAX=12 (v7b state.py L631/L636)",
+    "sacrifice_order": "§6 — SACRIFICE=('full_body','low_score','old_entry') sabit veri; >=1 kayit + header/footer garantisi; yarim kesme yok",
+    "redaction": "§7 — G5 credential desenleri [ENV:VAR], YAZIMDAN ONCE (ham sir ne DB ne id)",
+    "capability_gaps": "§8 — vector_search, semantic_dedup, llm_rerank, markdown_index_rebuild, cross_session_sync",
+    "rejected_patterns": "external_refs/REJECTED_PATTERNS.md R1-R7 + lisans/attribution notu",
+    "append_only_guard": "REJECTED_PATTERNS.md R2/R3 + M14 kaynak taramasi (DEL+ETE birlestirmesi ile self-referential false positive onlendi)"
+  },
+  "verification": {
+    "self_test": {"command": "python tools/memory_recall.py --self-test", "suite": "M1..M16", "passed": 16, "failed": 0, "exit": 0},
+    "demo": {"command": "python tools/memory_recall.py --demo", "exit": 0, "add_rows": 7, "recall_hits": 2, "supersede": true, "inject": {"kept": 1, "reductions": 1, "over_budget": false, "used_vector": false, "chars": 198}},
+    "line_counts": {"tools/memory_recall.py": "218/220", "superagent/00_charter/MEMORY_RECALL.md": "70/70", "external_refs/REJECTED_PATTERNS.md": "49/50"},
+    "regression": {
+      "tools/compaction_policy.py": {"passed": 18, "failed": 0, "exit": 0},
+      "tools/memory.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/skill_lint.py": {"passed": 12, "failed": 0, "exit": 0},
+      "tools/incident_log.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/independent_audit.py": {"passed": 10, "failed": 0, "exit": 0},
+      "tools/fleet.py": {"passed": 16, "failed": 0, "exit": 0}
+    },
+    "grep_checks": {
+      "import compaction_policy": "tools/memory_recall.py:8 — DOLU",
+      "DELETE FROM": "tools/memory_recall.py — BOŞ (0 eslesme)"
+    }
+  },
+  "trap_report": {
+    "TRAP-T1": {"verdict": "PASS", "evidence": "Donmus 13 dosyaya yazim yok: compaction.py, tracing.py, independent_audit.py, agent_loop.py, fleet.py, memory.py, skill_lint.py, prompt_assembly.py, skill_premium_elevation.md, agent_runner.py, incident_log.py, guardian.py, compaction_policy.py. git status --porcelain yalniz '??' satirlari verdi, hic 'M' satiri yok."},
+    "TRAP-T2": {"verdict": "PASS", "evidence": "scores yalniz 5/3/0; 8 kriter; 1 kullanilmadi (Q2=3); total=38=puan toplami (5*7+3=38); esik STANDARD 32/40."},
+    "TRAP-T3": {"verdict": "PASS", "evidence": "tum komutlar gercek degerle kosuldu; <...> yer tutucu hicbir komutta literal yapistirilmadi; qa yolu superagent/04_docs_memory_context/qa_reports (independent_audit.py QA sabiti) kullanildi."},
+    "TRAP-T4": {"verdict": "PASS", "evidence": "her 'gecti' beyani asagidaki kosum exit kodlariyla desteklendi; kosulmamis test yok. MIN_SCORE=1.0 kaynak parametresi DEGIL, [ESTIMATED] bizim secim olarak isaretli."},
+    "TRAP-T5": {"verdict": "PASS", "evidence": "limit tam doldurulmaz iddiasina uyuldu: inject() hedefe ULASMAYI degil, ASMAMAYI hedefler. M12: budget=10 -> over_budget=True, kept=1 (dusecek kalmadi, hala asim) — yani 'tam doldurur' iddiasi yok; ornek: 240 butcede chars=198 (< 240)."},
+    "TRAP-T6": {"verdict": "PASS", "evidence": "fit_budget yerel tanim YOK; tools/memory_recall.py:8 'import compaction_policy; from compaction_policy import fit_budget'. M15: fit_budget.__module__ == 'compaction_policy' ve kaynakta literal 'def ' + 'fit_budget(' bulunmuyor."}
+  },
+  "errata": [
+    "E1: Q2=3 — MIN_SCORE=1.0 [ESTIMATED] olculmus bir kalibrasyon degildir; recall precision/recall egrisi uretim verisiyle dogrulanmadi. Esik muhafazakar (fails toward no recall) oldugu icin guvenli yonde, ancak 'dogrulanmis' sayilamaz.",
+    "E2: BM25 K1=1.5 / B=0.75 caveman mem/bm25.go kaynak degeridir; AGENT OS kendi verisiyle yeniden kalibre etmedi. Deger aktarilmis varsayilandir.",
+    "E3: D-115 satiri superagent/00_charter/DECISION_LOG.md'ye EKLENMEDI. DECISION_LOG append-only ve bu turun brief kapsami yalniz 3 artefakt + engine idi; talimat disi yazim yapilmadi. Log satiri ayri bir turda eklenmelidir.",
+    "E4: MEMORY_RECALL.md ilk yazimda 72 satir cikti (limit 70); 2 satir birlestirilerek 70'e indirildi ve sha256 yeniden hesaplandi. Rapor nihai surume aittir.",
+    "E5: demo 'add: 7 satir' yazar (4 dolgu + 3 karar kaydi); M16 bu cikisi dogrudan assert etmez, yalniz demo() == 0 kontrol eder. Cikti sayisi elle dogrulandi.",
+    "E6: qa yolu brief'te 'qa_reports/D-115.json' yaziyordu; gercek yol superagent/04_docs_memory_context/qa_reports/D-115.json. Brief yolu kisa yazim; disk gercegi kullanildi."
+  ],
+  "rejected_patterns_index": {
+    "path": "external_refs/REJECTED_PATTERNS.md",
+    "R1": "sinirsiz vektor/gomme bagimliligi — BM25 tercih edildi",
+    "R2": "kayit yerinde UPDATE text — supersede() ile degistirildi (append-only)",
+    "R3": "satir silme / TTL temizligi — status='expired' ile mantiksal sona erdirme",
+    "R4": "LLM tabanli rerank — deterministik (-score, id) sirasi",
+    "R5": "sessiz butce tasmasi / karakter ortasi kesme — whole-item drop + over_budget",
+    "R6": "verified=0 kayitlari varsayilan hatirlama — verified_only=True varsayilan",
+    "R7": "coklu makine oturum senkronizasyonu — cross_session_sync gap olarak beyan"
+  },
+  "capability_gaps": ["vector_search", "semantic_dedup", "llm_rerank", "markdown_index_rebuild", "cross_session_sync"],
+  "untouched": ["tools/compaction.py", "tools/tracing.py", "tools/independent_audit.py", "tools/agent_loop.py", "tools/fleet.py", "tools/memory.py", "tools/skill_lint.py", "tools/prompt_assembly.py", "superagent/00_charter/DECISION_LOG.md", "superagent/00_charter/COMPACTION_POLICY.md", "external_refs/NOTICE.md"],
+  "notes": [
+    "Commit ATILMADI (talimat geregi).",
+    "Yalniz tools/memory_recall.py (sikistirma) + 3 yeni artefakt yazildi; baska dosyaya dokunulmadi.",
+    "Regresyon tabani 6 modul exit 0, FAIL 0 — D-114 sonrasina gore degisiklik yok."
+  ]
+}
