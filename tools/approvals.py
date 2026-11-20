@@ -2,6 +2,7 @@
 # approvals.py - D-98 approval gate + parallel read / sequential write tool execution.
 # D-102 V2: 8 decision variants, exec-policy (hook exit 0/1/2), pause != cancel (checkpoint),
 # idempotent resume, permission ordering, live tool opt-in. stdlib only; G-10 additive.
+# [CAPABILITY_GAP: approval_timeout, network_mcp_policy_amendment] - sure yapilandirilamaz; amendment parkta.
 import fnmatch, json, os, sys
 from concurrent.futures import ThreadPoolExecutor
 try:
@@ -118,20 +119,27 @@ def clear_checkpoint(path=None):
         return False
 
 def pause_checkpoint(messages, step_index, tool, rep=None, arm=None):
-    """Pause aninda diske: messages + tamamlanmis tool_call_id'ler (idempotent resume)."""
+    """Pause aninda diske: messages + tamamlanmis tool_call_id'ler (idempotent resume).
+    E1: step = son tamamlanan adim indeksi; completed_ids 1..step DAHIL yazilir."""
     return save_checkpoint(None, {"messages": messages, "step": int(step_index), "tool": tool,
                                   "rep": rep, "arm": arm,
-                                  "completed_ids": ["c%d" % k for k in range(1, int(step_index))]})
+                                  "completed_ids": ["c%d" % k for k in range(1, int(step_index) + 1)]})
 
 def resume_existing(rep=None, arm=None):
-    """Varsayilan KAPALI: yalniz CHECKPOINT_RESUME=1 -> (tamamlanmis adimlar, onceki iz)."""
+    """Varsayilan KAPALI: yalniz CHECKPOINT_RESUME=1 -> (tamamlanmis adimlar, onceki iz).
+    E1: completed_ids dolu ise otorite odur; bossa 1..step DAHIL atlanir (off-by-one kapali)."""
     if str(os.environ.get("CHECKPOINT_RESUME", "")).strip().lower() not in ("1", "true", "on", "yes"):
         return set(), None
     ck = load_checkpoint()
     if not ck or ck.get("rep") not in (None, rep) or ck.get("arm") not in (None, arm):
         return set(), None
+    ids = [str(x) for x in (ck.get("completed_ids") or [])]
+    if ids:
+        steps = {int(s[1:]) for s in ids if s.startswith("c") and s[1:].isdigit()}
+    else:
+        steps = set(range(1, int(ck.get("step") or 0) + 1))
     out = output_from_messages(ck.get("messages") or [])
-    return set(range(1, int(ck.get("step") or 1))), {"tests": out["tests"], "touched_files": out["touched_files"]}
+    return steps, {"tests": out["tests"], "touched_files": out["touched_files"]}
 
 def live_check(url, allow_hosts=()):
     """orca: varsayilan KAPALI; https-only; host allowlist; credential argv/log'da tutulmaz."""
