@@ -1,0 +1,42 @@
+{
+  "decision": "D-107",
+  "title": "Bagimsiz denetim araci (G7 deterministik katman)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 5,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 3,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 3
+  },
+  "total": 36,
+  "verdict": "PASS",
+  "self_test": {"suite": "A1..A10", "passed": 10, "failed": 0},
+  "live_proof": {
+    "command": "python tools/independent_audit.py --decision D-106 --module tools/agent_runner.py --limit tools/agent_runner.py=230",
+    "K1": "PASS", "K2": "PASS", "K3": "PASS", "K4": "PASS", "K5": "PASS", "K6": "PASS",
+    "K7": "BULGU",
+    "exit_code": 1,
+    "note": "K7 BULGU dogru davranis: D-106 qa raporu diskte yok (retroactive degil)"
+  },
+  "limits": {"tools/independent_audit.py": [140, 140], "qa_reports/README.md": [30, 30]},
+  "capability_gaps": ["llm_judge", "retroactive_reports", "signature_check"],
+  "errata": [
+    "E1: Q5=3 - uc capability gap (llm_judge/retroactive_reports/signature_check) yalniz brief'te beyan edildi; modul icinde CAPABILITY_GAP listesi olarak yazilmadi (string yalniz K6 mantiginda geciyor).",
+    "E2: Q8=3 - A1..A10 disinda exit 2 (RUN_ERROR) ve --report yolu icin self-test senaryosu yok.",
+    "E3: K7 skor toplami dogrulamasi total alanina bagli; total yoksa BULGU (sum != None) - brief ile uyumlu, kabul edildi.",
+    "E4: A4/A6 ayni gecici dosyayi kullanir; sira bagimliligi yok cunku k4/k6 dosyayi degistirmez.",
+    "E5: K1 birden fazla commit eslesirse ilk hash kullanilir; brief 'commit varligi' istedigi icin yeterli, coklu-commit ayrimi yok."
+  ],
+  "artifacts": {
+    "tools/independent_audit.py": 140,
+    "superagent/04_docs_memory_context/qa_reports/README.md": 30,
+    "superagent/04_docs_memory_context/qa_reports/D-107.json": null
+  },
+  "untouched": ["tools/compaction.py", "tools/tracing.py", "superagent/00_charter/DECISION_LOG.md"]
+}
