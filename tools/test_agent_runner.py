@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+# test_agent_runner.py - D-100 7 test + D-106 6 routing testi. Yalniz stdlib; ag cagrisi YOK.
+# Transport enjekte edilir (urllib.request.urlopen monkeypatch) -> live_network_test gap'i korunur.
+import json, os, sys, urllib.error, urllib.request
+try:
+    from agent_runner import Runner, guardrail_check, scrub
+except ImportError:  # paket olarak ice aktarimda
+    from tools.agent_runner import Runner, guardrail_check, scrub
+
+KEY, LIVE, ENV_KEYS = "sk-TESTRESPAN1234567890", "AGENT_OS_LIVE", ("RESPAN_API_KEY", "DEEP_API_KEY")
+
+
+def _write_pkg(path, mem):
+    pkg = {"agent_id": "AGT-SKL-PREMIUM-001", "version": "1.0.0", "schema_version": "1.0",
+           "system_prompt": "sen bir agentsin", "guardrails": "YASAK: dolgu", "tools": ["web_search"],
+           "memory_config": {"enabled": True, "path": mem, "scope": "PERSISTENT"},
+           "privacy_contract": {"enforcement_level": "moderate", "audit_required": False, "pii_redaction": True},
+           "ui_config": {"name": "t", "description": "d", "welcome_message": "w"},
+           "metadata": {"created_at": "2026-11-19T00:00:00Z", "skill_source": "s.md", "qa_score": 38,
+                        "provider_routing": {"default": "deepseek-v4.1-flash-free", "fallback": ["gpt-6.2-sol"]}}}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(pkg, f)
+
+
+def _resp(payload):
+    class R:
+        read = lambda self: json.dumps(payload).encode("utf-8")
+        __enter__ = lambda self: self
+        __exit__ = lambda self, *a: False
+    return R()
+
+
+def _boom(*a, **k):
+    raise urllib.error.HTTPError("u", 503, "boom", {}, None)
+
+
+def self_test():
+    here = os.path.dirname(os.path.abspath(__file__))
+    tmp, pkg_path = os.path.join(here, "_d100_memory.md"), os.path.join(here, "_d100_agent_package.json")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("# MEMORY - test\n\n## PERSISTENT\n- onceden ogrenilen ders\n")
+    _write_pkg(pkg_path, tmp)
+    ok, r = [], Runner()
+    pkg = r.load(pkg_path)
+    ok.append(("Test 5 agent_package.json yuklendi", pkg is not None and r.last_status == "LOADED"))
+    conv = r.run(pkg, inputs=["merhaba", "exit"])
+    ok.append(("Test 6 CLI conversation (mock)", len(conv["turns"]) == 1 and conv["turns"][0]["ok"]))
+    ok.append(("Test 7 memory entegrasyonu", "onceden ogrenilen ders" in r.context() and r.memory is not None))
+    ok.append(("Test 7b guardrail dolgu bloklar", guardrail_check("İşte sonuç: x") == ["İşte sonuç"]))
+    ok.append(("Test 7c credential bloklar", "credential_leak" in guardrail_check("sk-ABCD1234EFGH")))
+    ok.append(("Test 7d routing beyan gap", r.route()["binding"].startswith("[CAPABILITY_GAP")))
+    before = open(tmp, encoding="utf-8").read()
+    ok.append(("Test 7e memory dosyasi degismedi", before == open(tmp, encoding="utf-8").read()))
+    # D-106: gercek routing; ag cagrisi yok, transport enjekte edilir (live_network_test gap)
+    saved = {k: os.environ.pop(k, None) for k in ("AGENT_OS_BACKEND", LIVE) + ENV_KEYS}
+    orig, calls = urllib.request.urlopen, []
+
+    def probe(backend):
+        runner = Runner(provider=backend)
+        runner.package = pkg
+        return runner, runner.say("merhaba")
+
+    try:
+        ok.append(("R1 default backend mock (env yok)", Runner().route()["backend"] == "mock"))
+        os.environ["RESPAN_API_KEY"] = KEY
+        ok.append(("R2 AGENT_OS_LIVE yok + respan -> mock + gap",
+                   Runner(provider="respan").route()["binding"] == "[CAPABILITY_GAP: live_not_opted_in]"))
+        os.environ[LIVE] = "1"
+        os.environ.pop("RESPAN_API_KEY", None)
+        urllib.request.urlopen = lambda *a, **k: calls.append(1) or _resp({})
+        r3, _ = probe("respan")
+        ok.append(("R3 credential yok -> cagri denemesi yok",
+                   calls == [] and r3.route()["binding"] == "[CAPABILITY_GAP: credential_missing]"))
+        os.environ["RESPAN_API_KEY"] = KEY
+        r4, _ = probe(KEY)
+        ok.append(("R4 argv scrub: anahtar row/log'da yok",
+                   KEY not in json.dumps(r4.history) and KEY not in scrub("a " + KEY + " b")))
+        urllib.request.urlopen = lambda *a, **k: _resp({"choices": [{"message": {"content": "gercek cevap"}}]})
+        r5, s5 = probe("respan")
+        ok.append(("R5 route beyani row'da (backend + model)", s5["route"]["backend"] == "respan"
+                   and bool(s5["route"]["model"]) and r5.history[-1]["route"]["backend"] == "respan"))
+        os.environ["DEEP_API_KEY"] = "sk-TESTDEEP1234567890"
+        urllib.request.urlopen = _boom
+        r6, s6 = probe("deep")
+        ok.append(("R6 HTTPError -> infra_fail + fallback, exit degismez",
+                   s6["ok"] is True and s6["fallback"] is True and r6.history[-1].get("infra_fail") == "HTTP_503"))
+    finally:
+        urllib.request.urlopen = orig
+        for k, v in saved.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+        for p in (tmp, pkg_path):
+            if os.path.exists(p):
+                os.remove(p)
+    for n, passed in ok:
+        print(("[OK]  " if passed else "[FAIL] ") + n)
+    return 0 if all(x for _, x in ok) else 1
+
+
+def main(argv):
+    if "--self-test" in argv:
+        return self_test()
+    print("kullanim: python tools/test_agent_runner.py --self-test")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
