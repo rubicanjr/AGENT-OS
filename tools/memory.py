@@ -211,3 +211,5 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
+# [CAPABILITY_GAP: synth_llm_distill] sentez ozeti deterministik sablon; LLM distill yok
+# [CAPABILITY_GAP: semantic_dedup] entry id hash-tabanli; semantik dup tespiti yok

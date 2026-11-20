@@ -127,3 +127,4 @@ def main(argv):
     return 0 if r["status"] == "PASS" else 1
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+# [CAPABILITY_GAP: skill_migration_runtime] legacy v1 skill'ler otomatik gocmez; manuel
