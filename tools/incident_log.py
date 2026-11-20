@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# incident_log.py - D-112 incident-learn loop. Yalniz stdlib; LLM cagrisi yok.
+# incident_log.py - D-112/113 incident-learn loop. Yalniz stdlib; LLM cagrisi yok.
 # record -> classify -> bump -> promote -> activate -> brief_header. Append-only guard.
 import json, os, shutil, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,13 +59,25 @@ def promote(cid, playbook=None):
 def bump(cid, path=None, playbook=None):
     n = recurrence(cid, path)
     return {"class_id": cid, "recurrence_count": n, "promoted": bool(n >= 2 and promote(cid, playbook))}
-def activate(rule_id, approved_by, playbook=None):
-    # insan kapisi: approved_by zorunlu; otomatik aktivasyon yok
-    pb = playbook or PLAYBOOK
-    if not str(approved_by or "").strip(): return {"status": "REJECTED", "reason": "human_approval_required", "rule_id": rule_id}
-    if "| ACTIVATE | %s |" % rule_id in _read(pb): return {"status": "ALREADY_ACTIVE", "reason": None, "rule_id": rule_id}
-    _append(pb, "| ACTIVATE | %s | - | ACTIVE | %s | %s | - |\n" % (rule_id, _now(), approved_by))
-    return {"status": "ACTIVATED", "reason": None, "rule_id": rule_id}
+def _norm(rid):
+    # legacy ACTIVATE satirlari ciplak 'INC-01' yazar; kanonik kimlik 'RULE-INC-01'
+    r = str(rid or "").strip()
+    return r if not r or r.startswith(RULE) else RULE + r
+def activate(rule_id, approved_by, playbook=None, incidents=None):
+    # insan kapisi + iki kaynak senkronu; append-only (mevcut satir yeniden yazilmaz)
+    pb, inc, rid = playbook or PLAYBOOK, incidents or INCIDENTS, _norm(rule_id)
+    if not str(approved_by or "").strip(): return {"status": "REJECTED", "reason": "human_approval_required", "rule_id": rid}
+    cid, row, st = rid[len(RULE):], "| ACTIVATE | %s |" % rid, "ALREADY_ACTIVE"
+    if row not in _read(pb):
+        _append(pb, "%s - | ACTIVE | %s | %s | - |\n" % (row, _now(), approved_by))
+        st = "ACTIVATED"
+    rows = _load(inc)
+    if rows and not any(r.get("class_id") == cid and r.get("status") == "ACTIVE" for r in rows):
+        src = next((r for r in reversed(rows) if r.get("class_id") == cid), None)
+        if src:
+            rec = dict(src, status="ACTIVE", ts=_now())
+            _append(inc, json.dumps({k: rec.get(k, "") for k in FIELDS}, ensure_ascii=False) + "\n")
+    return {"status": st, "reason": None, "rule_id": rid}
 def _rules(playbook=None):
     # {rule_id: {class_id, prevention, active}} - PROMOTE/ACTIVATE satirlarindan turetilir
     out = {}
@@ -73,17 +85,25 @@ def _rules(playbook=None):
         c = [x.strip() for x in line.strip().strip("|").split("|")] if line.startswith("|") else []
         if len(c) < 7 or c[0] not in ("PROMOTE", "ACTIVATE"): continue
         ev, rid, cid, _, _, _, prev = c[:7]
-        r = out.setdefault(rid, {"class_id": cid, "prevention": "", "active": False})
+        r = out.setdefault(_norm(rid), {"class_id": cid, "prevention": "", "active": False})
         if ev == "PROMOTE": r["class_id"], r["prevention"] = cid, prev
         else: r["active"] = True
     return out
 def _models(registry=None):
     try: return json.loads(_read(registry or REGISTRY) or "{}").get("models", [])
     except ValueError: return []
-def brief_header(playbook=None, registry=None):
-    # yalniz ACTIVE kurallar; DRAFT enjekte edilmez
+def _inc_active(path=None):
+    # incidents.jsonl'daki ACTIVE kayitlar: {class_id: prevention_rule}
+    return {r.get("class_id"): r.get("prevention_rule", "") or "" for r in _load(path or INCIDENTS) if r.get("status") == "ACTIVE"}
+def brief_header(playbook=None, registry=None, incidents=None):
+    # yalniz ACTIVE kurallar; metin PROMOTE/olay kaydindan; DRAFT enjekte edilmez
     act = {k: v for k, v in _rules(playbook).items() if v["active"]}
-    lines = ["## ZORUNLU ONLEMLER"] + (["- %s: %s" % (k, v["prevention"]) for k, v in sorted(act.items())]
+    for cid, prev in _inc_active(incidents).items():
+        if not cid: continue
+        e = act.setdefault(_norm(cid), {"class_id": cid, "prevention": "", "active": True})
+        e["prevention"] = prev or e["prevention"]
+    lab = lambda k: k[len(RULE):] if k.startswith(RULE) else k
+    lines = ["## ZORUNLU ONLEMLER"] + (["- %s: %s" % (lab(k), v["prevention"]) for k, v in sorted(act.items())]
                                        or ["- (aktif kural yok; DRAFT enjekte edilmez)"])
     warn = [str(m.get("id")) for m in _models(registry) if m.get("requires_payment") is True
             and any(str(m.get("id")) in v["prevention"] for v in act.values())]
@@ -103,11 +123,19 @@ def self_test():
     record("dup log satiri", class_id="INC-01", path=inc)
     b1, b2 = bump("INC-01", inc, pb), bump("INC-01", inc, pb)
     ok.append(("I4 bump -> tek DRAFT idempotent", b1["promoted"] and not b2["promoted"] and _read(pb).count("| PROMOTE | RULE-INC-01 |") == 1))
-    ok.append(("I6 brief_header DRAFT icermez", "RULE-INC-01" not in brief_header(pb, reg)))
-    ok.append(("I5 activate -> ACTIVE + brief", activate("RULE-INC-01", "kullanici", pb)["status"] == "ACTIVATED"
-               and activate("RULE-INC-02", "", pb)["status"] == "REJECTED" and "RULE-INC-01" in brief_header(pb, reg)))
-    if promote("INC-09", pb): activate(RULE + "INC-09", "kullanici", pb)
-    ok.append(("I8 requires_payment=true -> routing uyari", "ROUTING UYARI" in brief_header(pb, reg) and "gpt-6-luna" in brief_header(pb, reg)))
+    promote("INC-05", pb)
+    ok.append(("I6 brief_header DRAFT icermez", "INC-01" not in brief_header(pb, reg, inc) and "INC-05" not in brief_header(pb, reg, inc)))
+    a1, a2 = activate("RULE-INC-01", "kullanici", pb, inc), activate("RULE-INC-02", "", pb, inc)
+    ok.append(("I5 activate -> ACTIVE + brief", a1["status"] == "ACTIVATED" and a2["status"] == "REJECTED"
+               and "- INC-01: " in brief_header(pb, reg, inc) and activate("RULE-INC-01", "kullanici", pb, inc)["status"] == "ALREADY_ACTIVE"))
+    hdr = [l for l in brief_header(pb, reg, inc).splitlines() if l.startswith("- INC-")]
+    ok.append(("I13 header her satir >=20 karakter govde", bool(hdr) and all(len(l.split(": ", 1)[-1]) >= 20 for l in hdr)))
+    ok.append(("I14 DRAFT header'da yok", "INC-05" not in brief_header(pb, reg, inc) and "| PROMOTE | RULE-INC-05 |" in _read(pb)))
+    ok.append(("I15 activate sonrasi OPS_PLAYBOOK ACTIVE", "| ACTIVATE | RULE-INC-01 |" in _read(pb)
+               and _rules(pb)["RULE-INC-01"]["active"] is True
+               and any(r.get("class_id") == "INC-01" and r.get("status") == "ACTIVE" for r in _load(inc))))
+    if promote("INC-09", pb): activate(RULE + "INC-09", "kullanici", pb, inc)
+    ok.append(("I8 requires_payment=true -> routing uyari", "ROUTING UYARI" in brief_header(pb, reg, inc) and "gpt-6-luna" in brief_header(pb, reg, inc)))
     before = _read(inc)
     ok.append(("I7 rewrite/silme reddi", write_guard()["status"] == "ALLOWED" and write_guard("w")["status"] == "REJECTED"
                and delete_guard(inc)["status"] == "REJECTED" and _read(inc) == before))

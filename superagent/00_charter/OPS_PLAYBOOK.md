@@ -54,3 +54,13 @@
 - `[CAPABILITY_GAP: auto_fix]` — Kurallar oneri uretir; kodu otomatik degistirmez (guvenli tasarim).
 - `[CAPABILITY_GAP: cross_session_sync]` — `incidents.jsonl` tek repo; coklu makine senkronu yok.
 - `[CAPABILITY_GAP: network_probe]` — Model erisimi canli prob edilmez; odeme duvari manuel dogrulanir.
+| ACTIVATE | INC-01 | - | ACTIVE | 2026-11-20T12:55:15Z | rubic | - |
+| ACTIVATE | INC-02 | - | ACTIVE | 2026-11-20T12:55:15Z | rubic | - |
+| ACTIVATE | INC-03 | - | ACTIVE | 2026-11-20T12:55:15Z | rubic | - |
+| ACTIVATE | INC-04 | - | ACTIVE | 2026-11-20T13:05:53Z | rubic | - |
+| ACTIVATE | INC-05 | - | ACTIVE | 2026-11-20T13:05:53Z | rubic | - |
+| ACTIVATE | INC-06 | - | ACTIVE | 2026-11-20T13:05:53Z | rubic | - |
+| ACTIVATE | INC-07 | - | ACTIVE | 2026-11-20T13:05:54Z | rubic | - |
+| ACTIVATE | INC-08 | - | ACTIVE | 2026-11-20T13:05:54Z | rubic | - |
+| ACTIVATE | INC-09 | - | ACTIVE | 2026-11-20T13:05:54Z | rubic | - |
+| ACTIVATE | INC-10 | - | ACTIVE | 2026-11-20T13:05:54Z | rubic | - |
