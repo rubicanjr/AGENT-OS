@@ -80,6 +80,10 @@ def valid(pkg):
         return False
     return bool(pkg["system_prompt"].strip() and pkg["agent_id"].startswith("AGT-"))
 
+def routing_preflight(mid):
+    try: m = next((x for x in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models_registry.json"), encoding="utf-8"))["models"] if x.get("id") == mid), None)
+    except (OSError, ValueError, KeyError): m = None
+    return {"status": "[CAPABILITY_GAP: model_access_unverified]"} if not m else {"model": mid, "requires_payment": m.get("requires_payment") is True, "warning": "requires_payment=true; ucretsiz sayma (INC-09)" if m.get("requires_payment") is True else None}
 class Packager:
     # USF skill -> tasinabilir agent paketi; yalniz JSON yazar, skill'e dokunmaz.
     validate, validate_package = staticmethod(validate), staticmethod(valid)
@@ -106,6 +110,7 @@ class Packager:
                             "verbosity": meta.get("verbosity") or "normal",
                             "precedence_policy": meta.get("precedence_policy") or "system_gt_user_gt_tool",
                             "qa_score": int(totals[-1]) if totals else 0,
+                            "routing_preflight": routing_preflight(prov.get("model", DEFAULT_MODEL)),
                             "provider_routing": {"default": prov.get("model", DEFAULT_MODEL),
                                                  "fallback": list(FALLBACK_ROUTING)}}}
         if not valid(pkg):

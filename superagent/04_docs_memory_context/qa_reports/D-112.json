@@ -1,0 +1,51 @@
+{
+  "decision": "D-112",
+  "title": "Incident-learn loop (olay kaydi -> kural terfisi -> brief enjeksiyonu)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 5,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 3,
+    "Q8_test_edilebilirlik": 3
+  },
+  "total": 36,
+  "verdict": "PASS",
+  "self_test": {
+    "incident_log": {"suite": "I1..I12", "passed": 12, "failed": 0, "exit": 0},
+    "skill_lint": {"suite": "L1..L12", "passed": 12, "failed": 0, "exit": 0},
+    "memory": {"suite": "T1..T12 + harness T6..T8", "passed": 16, "failed": 0, "exit": 0},
+    "independent_audit": {"suite": "A1..A10", "passed": 10, "failed": 0, "exit": 0},
+    "agent_packager": {"suite": "Test 1..4c", "passed": 6, "failed": 0, "exit": 0},
+    "skill_ops_playbook_lint": {"command": "python tools/skill_lint.py superagent/05_skills/skill_ops_playbook.md", "status": "PASS", "exit": 0}
+  },
+  "limits": {
+    "tools/incident_log.py": [133, 170],
+    "superagent/00_charter/OPS_PLAYBOOK.md": [56, 90],
+    "superagent/05_skills/skill_ops_playbook.md": [101, 120],
+    "tools/models_registry.json": [5, 40],
+    "tools/agent_packager.py_diff": [5, 6]
+  },
+  "artifacts": {
+    "tools/incident_log.py": {"lines": 133, "sha256": "1FED406874C7B1F3131BBBDC517E356AB747858F522B2C03224A6F3684AF726A"},
+    "superagent/00_charter/OPS_PLAYBOOK.md": {"lines": 56, "sha256": "AD5C27F5F9070800DA233C7D8B22EF95ED4A876408B2EB581BB57023E75CDDFD"},
+    "superagent/05_skills/skill_ops_playbook.md": {"lines": 101, "sha256": "58EBF4DB89CDA4A3549AE8FBAC425E6A6EA1F74E1218B86007B524DA56F0020B"},
+    "tools/models_registry.json": {"lines": 5, "sha256": "A82E1940A5D6D3AB44D22D0B484E8D587C98C55872CA9A0012E269394E49236C"},
+    "tools/agent_packager.py": {"lines": 156, "diff_added": 5, "diff_removed": 0, "sha256": "B4753A0314720E24C4B196D1A6FE111559BA158DA2E61F95310B7DF55C49FA05"}
+  },
+  "capability_gaps": ["llm_root_cause", "auto_fix", "cross_session_sync", "network_probe"],
+  "untouched": ["tools/compaction.py", "tools/tracing.py", "tools/independent_audit.py", "tools/agent_loop.py",
+                "tools/fleet.py", "tools/memory.py", "tools/skill_lint.py", "tools/prompt_assembly.py"],
+  "errata": [
+    "E1: Q7=3 - record() ts alanini time.gmtime() ile uretir; ayni girdi farkli saniyelerde farkli ts verir. classify/cikti sirasi deterministik (I12), tam kayit byte-deterministik DEGIL.",
+    "E2: Q8=3 - Test edilmeyen dallar: (a) record() yaziminda OSError, (b) bozuk JSONL satiri (parse atlanir, testi yok), (c) gercek incidents.jsonl uzerinde coklu-surec eszamanli append.",
+    "E3: incident_log.py ilk taslak 236 satirdi; limit 170 icin 133'e sikistirildi (davranis degismedi, 12/12 gecti).",
+    "E4: agent_packager.py ilk diff 8+1=9 satirdi; limit 6 icin 5+0'a indirildi (yalniz yeni fonksiyon + 1 metadata satiri, mevcut satir degismedi).",
+    "E5: INC-09 prevention metni routing uyari eslesmesi icin model id'sini (gpt-6-luna) icerecek sekilde yazildi; bu bir test-gudumlu metin secimi, davranis degil."
+  ]
+}

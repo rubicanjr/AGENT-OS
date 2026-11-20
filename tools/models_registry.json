@@ -1,0 +1,5 @@
+{"models": [
+ {"id": "deepseek-v4.1-flash-free", "access_verified_at": "2026-11-20", "requires_payment": false, "free_tier_real": true},
+ {"id": "gpt-6-luna", "access_verified_at": "2026-11-20", "requires_payment": true, "free_tier_real": false,
+  "notes": "Kilo etiketi Free ama kart/odeme istiyor (INC-09)"}
+]}
