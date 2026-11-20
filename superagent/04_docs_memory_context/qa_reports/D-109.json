@@ -1,0 +1,64 @@
+{
+  "decision": "D-109",
+  "title": "Filo/sub-agent orchestration (coordinator + worker contract + worktree izolasyonu + CDC + prompt tier sirasi)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 5,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 3,
+    "Q8_test_edilebilirlik": 3
+  },
+  "total": 36,
+  "verdict": "PASS",
+  "self_test": {
+    "fleet": {"suite": "F1..F16", "passed": 16, "failed": 0, "exit": 0},
+    "prompt_assembly": {"suite": "P1..P8", "passed": 8, "failed": 0, "exit": 0},
+    "regression": {
+      "eval_contract": {"suite": "E1..E10", "passed": 10, "exit": 0},
+      "skill_lint": {"suite": "L1..L12", "passed": 12, "exit": 0},
+      "agent_packager": {"suite": "Test 1..4c", "passed": 6, "exit": 0},
+      "agent_runner": {"suite": "Test 5..7e + R1..R6", "passed": 13, "exit": 0}
+    },
+    "fleet_demo": {"command": "python tools/agent_runner.py --fleet-demo", "exit": 0,
+                   "output": "{\"fleet_ozeti\": {\"run\": \"RUN-0001\", \"task\": \"T-0001\", \"dispatch\": \"D-0001\", \"status\": \"completed\", \"done\": true, \"ack\": true, \"cdc_seq\": 5}}"}
+  },
+  "live_proof": {
+    "command": "python <temp>/probe_fleet.py (Fleet(root=tmpdir) -> create_run -> create_task)",
+    "log_exists": true,
+    "jsonl_lines": 2,
+    "seqs": [1, 2],
+    "types": ["session.created", "task.created"],
+    "spawn_worktree": {"worktree": "worktrees/p/s", "branch": "ao/do-the-thing/root", "real_git": false,
+                       "gap": "[CAPABILITY_GAP: git_worktree_real]"},
+    "note": "Probe gecici dosyaydi; kanit alindiktan sonra silindi, commit kapsamina girmez."
+  },
+  "limits": {
+    "tools/fleet.py": [280, 280],
+    "tools/prompt_assembly.py": [90, 120],
+    "superagent/00_charter/FLEET_CONTRACT.md": [73, 80],
+    "tools/agent_runner.py_diff": [9, 10]
+  },
+  "artifacts": {
+    "tools/fleet.py": {"lines": 280, "sha256": "1C3AA4D94EE8705CB84DF0832DF8AD9A507E0241F68B4A43F339594F9424C227"},
+    "tools/prompt_assembly.py": {"lines": 90, "sha256": "5BE6FA73FA41BA4226506C4B1326409A54A7E999087C2359BA1CF14A74303FB9"},
+    "superagent/00_charter/FLEET_CONTRACT.md": {"lines": 73, "sha256": "315E4CB1CFDA592443EB6DA5AF0A6E9472D43B16008F7BF2DE576A23BB5C906F"},
+    "tools/agent_runner.py": {"lines": 217, "diff_added": 8, "diff_removed": 1,
+                              "sha256": "959CACA460DE5EE9B0B02B72EBF351E345FDAB39D4F452E9E6ECA8064A39A3DE"}
+  },
+  "capability_gaps": ["real_worker_execution", "remote_federation", "git_worktree_real", "controller_handoff_real"],
+  "untouched": ["tools/compaction.py", "tools/tracing.py", "tools/independent_audit.py", "tools/agent_loop.py",
+                "superagent/00_charter/DECISION_LOG.md"],
+  "errata": [
+    "E1: Q7=3 - Fleet.emit() olay zaman damgasini time.gmtime() ile uretir; ayni girdi dizisi farkli saniyelerde farkli ts alanlari verir. Sirasi/seq alani ve prompt_assembly cikisi deterministik (P8), fakat change_log kaydinin tamami byte-deterministik DEGIL. Bilinçli: CDC zaman damgasi zorunlu.",
+    "E2: Q8=3 - Test edilmeyen dallar: (a) --real-git True yolu (git worktree add/remove cagrisi hic kosulmuyor, capability gap olarak beyan edildi), (b) change_log.jsonl yaziminda OSError, (c) git_status icindeki subprocess istisnasi (sikistirma sirasinda try/except kaldirildi; fail-closed davranis var ama testi yok), (d) JSONL'den geri okuma/parse.",
+    "E3: fleet.py 280 satir limitinde tam sinirda (0 pay). Sikistirma sirasinda bos satirlar ve tek satirlik yardimcilar kullanildi; davranis degismedi, 16/16 test gecti.",
+    "E4: Worktree yolu once os.path.join ile uretiliyordu (Windows'ta ters bolu). Sozlesme posix formu istedigi icin 'worktrees/%s/%s' sablonuna cevrildi ve F7 buna gore guncellendi. Gercek dosya sistemi islemi yapilmadigi icin platform farki test edilmedi.",
+    "E5: agent_runner.py diff 9 satir (8 ekleme + 1 degisiklik, kullanim satiri). --fleet-demo yalnizca fleet_demo() cagirip JSON basilir; baska davranis degismedi, agent_runner 13/13 korundu."
+  ]
+}

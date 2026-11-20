@@ -183,6 +183,13 @@ def main(argv):
         except ImportError:
             from tools.test_agent_runner import self_test
         return self_test()
+    if "--fleet-demo" in argv:  # D-109: tek task'li mock coordinator kosumu
+        try:
+            from fleet import fleet_demo
+        except ImportError:
+            from tools.fleet import fleet_demo
+        print(json.dumps({"fleet_ozeti": fleet_demo()}, ensure_ascii=False))
+        return 0
     args, backend = list(argv), None
     if "--backend" in args:
         i = args.index("--backend")
@@ -202,7 +209,7 @@ def main(argv):
         res = r.run(pkg)
         print(json.dumps({"turns": len(res["turns"]), "ok": res["ok"]}, ensure_ascii=False))
         return 0 if res["ok"] else 1
-    print("kullanim: python tools/agent_runner.py --self-test | [--backend mock|respan|deep] --run <agent_package.json>")
+    print("kullanim: python tools/agent_runner.py --self-test | --fleet-demo | [--backend mock|respan|deep] --run <agent_package.json>")
     return 2
 
 
