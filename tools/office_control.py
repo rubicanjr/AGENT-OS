@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+# office_control.py - D-125 OFFICE_CONTROL_PLANE: niyet konsolu. NIYET -> SABIT komut sablonu.
+# KEYFI SHELL YOK. stdlib-only; bind YALNIZ 127.0.0.1; port 8767. Token yalniz startup stdout'unda.
+import http.client, json, os, re, secrets, shutil, subprocess, sys, tempfile, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib import request as urlreq
+HERE, ROOT = Path(__file__).resolve().parent, Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
+import office_stream as stream
+PY, TOKEN = sys.executable, ""
+HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
+HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192
+DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,24}$")
+ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HOLD|DONE)|[A-Za-z0-9_.\-:]{1,40})$")
+SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
+ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), ("OK", "RED", "BLOCKED")
+DEFMOD = "tools/office_control.py"
+AUDIT = {"tools/office_control.py": 260, "tools/office_stream.py": 220, "tools/office_bridge.py": 160, "tools/role_gate.py": 180,
+         "tools/office_dispatch.py": 170, "tools/office_view.py": 210, "tools/independent_audit.py": 150, "tools/incident_log.py": 170,
+         "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
+INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit")
+SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
+        "health": ("Bridge saglik", ["decision_id"], "GET bridge /health"),
+        "emit": ("Olay yaz", ["decision_id", "task_id", "role", "action", "status", "detail?"], "office_stream.py --emit <did> <task> <role> <action> <status> <detail>"),
+        "verify": ("Verifier kos", ["decision_id"], "powershell -File scripts/office_verifier_<did>.ps1"),
+        "dispatch": ("Dispatch kos", ["decision_id"], "office_dispatch.py --decision <did>"),
+        "gate": ("Commit gate", ["decision_id"], "role_gate.py --check <did> commit COMMITTER rubi-committer"),
+        "commit": ("Commit (gate sonrasi)", ["decision_id", "message"], "gate -> git add -A -> git commit -m <did>: <msg> -> git log -1"),
+        "audit": ("Bagimsiz denetim", ["decision_id", "module?"], "independent_audit.py --decision <did> --module <m> --limit <m>=<n>")}
+def _sh(argv, timeout=TIMEOUT, cwd=None):
+    try:
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, cwd=cwd or str(ROOT))
+        return {"code": p.returncode, "out": (p.stdout or "") + (p.stderr or ""), "timeout": False}
+    except subprocess.TimeoutExpired: return {"code": -9, "out": "TIMEOUT", "timeout": True}
+    except OSError as e: return {"code": -1, "out": "OSError:" + e.__class__.__name__, "timeout": False}
+def _tail(s):
+    t = str(s or "")
+    return "\n".join((t.replace(TOKEN, "[REDACTED]") if TOKEN else t).splitlines()[-TAIL:])
+def _allowed(out):
+    # gate cikisinin SON json satiri otorite; satir yoksa fail-closed DENY
+    for line in reversed(str(out).splitlines()):
+        if line.strip().startswith("{"):
+            try: return json.loads(line).get("allowed") is True
+            except ValueError: return False
+    return False
+def _argv(kind, b, did):
+    s = lambda n: str(HERE / n)
+    if kind == "status": return [PY, s("office_stream.py"), "--show"]
+    if kind == "verify": return ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "scripts" / ("office_verifier_%s.ps1" % did.replace("-", "").lower()))]
+    if kind == "dispatch": return [PY, s("office_dispatch.py"), "--decision", did]
+    if kind == "gate": return [PY, s("role_gate.py"), "--check", did, "commit", "COMMITTER", "rubi-committer"]
+    if kind == "audit":
+        m = str(b.get("module") or DEFMOD)
+        return [PY, s("independent_audit.py"), "--decision", did, "--module", m, "--limit", "%s=%d" % (m, AUDIT[m])]
+    return [PY, s("office_stream.py"), "--emit", did, str(b["task_id"]), str(b["role"]), str(b["action"]), str(b["status"]), str(b.get("detail") or "")]
+def _bad_emit(b):
+    for key, bad, test in (("task_id", "bad_task_id", TASK_RE), ("action", "bad_action", ACT_RE)):
+        if not test.match(str(b.get(key) or "")): return bad
+    if str(b.get("role") or "") not in ROLES: return "bad_role"
+    if str(b.get("status") or "") not in STATUSES: return "bad_status"
+    if str(b.get("detail") or "") and not SAFE_RE.match(str(b["detail"])): return "bad_detail"
+    return None
+def _commit(b, did, run, cwd):
+    msg = str(b.get("message") or "").strip()
+    if not SAFE_RE.match(msg): return 400, {"error": "bad_message"}
+    g = run(_argv("gate", b, did), TIMEOUT, cwd)
+    if g["timeout"]: return 504, {"error": "timeout", "kind": "commit"}
+    if not _allowed(g["out"]): return 200, {"kind": "commit", "denied": True, "exit": g["code"], "tail": _tail(g["out"])}
+    out = ""
+    for a in (["git", "add", "-A"], ["git", "commit", "-m", "%s: %s" % (did, msg)], ["git", "log", "-1", "--oneline"]):
+        r = run(a, TIMEOUT, cwd); out = r["out"]
+        if r["timeout"]: return 504, {"error": "timeout", "kind": "commit", "tail": _tail(out)}
+        if r["code"] and a[1] == "add": return 200, {"kind": "commit", "denied": False, "exit": r["code"], "error": "git_add_failed", "tail": _tail(out)}
+    return 200, {"kind": "commit", "denied": False, "exit": 0, "tail": _tail(out)}
+def _execute(kind, b, did, run, cwd):
+    if kind == "health":
+        try:
+            with urlreq.urlopen(HEALTH_URL, timeout=5) as r: return 200, {"kind": kind, "exit": 0, "tail": _tail(r.read().decode("utf-8", "replace"))}
+        except Exception as e: return 200, {"kind": kind, "exit": 1, "tail": _tail("bridge_unreachable:" + e.__class__.__name__)}
+    if kind == "emit" and (e := _bad_emit(b)): return 400, {"error": e}
+    if kind == "audit" and str(b.get("module") or DEFMOD) not in AUDIT: return 400, {"error": "module_not_allowed"}
+    if kind == "commit": return _commit(b, did, run, cwd)
+    r = run(_argv(kind, b, did), TIMEOUT, cwd)
+    if r["timeout"]: return 504, {"error": "timeout", "kind": kind}
+    return 200, {"kind": kind, "exit": r["code"], "tail": _tail(r["out"])}
+def run_intent(kind, body, deps=None):
+    d = deps or {}
+    if kind not in INTENTS: return 400, {"error": "kind_not_allowed", "kind": str(kind)[:40]}
+    did = str((body or {}).get("decision_id") or "")
+    if not DID_RE.match(did): return 400, {"error": "bad_decision_id"}
+    code, out = _execute(kind, body, did, d.get("run", _sh), d.get("cwd"))
+    ex = out.get("exit", code)
+    stream.emit(did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex))
+    return code, out
+class Handler(BaseHTTPRequestHandler):
+    # Windows close RST onarimi (D-122'de olculdu): EOF'a kadar drain -> shutdown(SHUT_WR).
+    protocol_version = "HTTP/1.1"
+    token, deps = "", {}
+    def log_message(self, fmt, *args): pass          # journal/token loga YAZILMAZ
+    def finish(self):
+        try:
+            self.wfile.flush(); self.connection.settimeout(0.25)
+            while self.connection.recv(4096): pass
+            self.connection.shutdown(2)
+        except Exception: pass
+        try: super().finish()
+        except Exception: pass
+    def _send(self, code, body):
+        raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        if self.headers.get("Origin") == ORIGIN:
+            self.send_header("Access-Control-Allow-Origin", ORIGIN); self.send_header("Vary", "Origin")
+        self.send_header("Connection", "close")
+        self.end_headers(); self.wfile.write(raw); self.wfile.flush(); self.close_connection = True
+    def _pre(self, need_token):
+        o = self.headers.get("Origin")
+        if o is not None and o != ORIGIN: self._send(403, {"error": "origin_denied"}); return False
+        if need_token and not secrets.compare_digest(str(self.headers.get("X-Office-Token") or ""), self.token):
+            self._send(401, {"error": "unauthorized"}); return False
+        return True
+    def do_GET(self):
+        if not self._pre(False): return
+        path = self.path.split("?")[0]
+        if path == "/health": return self._send(200, {"ok": True, "port": PORT, "kinds": len(INTENTS)})
+        if path != "/intents": return self._send(404, {"error": "not_found", "path": path})
+        if self._pre(True):
+            self._send(200, {"kinds": [{"kind": k, "label": SPEC[k][0], "needs": SPEC[k][1], "argv": SPEC[k][2]} for k in INTENTS]})
+    def do_POST(self):
+        if not self._pre(True): return
+        if self.path.split("?")[0] != "/intent": return self._send(404, {"error": "not_found"})
+        try: n = int(self.headers.get("Content-Length") or 0)
+        except ValueError: n = 0
+        if n <= 0 or n > MAXBODY: return self._send(400, {"error": "bad_body"})
+        try: body = json.loads(self.rfile.read(n).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError): return self._send(400, {"error": "bad_json"})
+        if not isinstance(body, dict): return self._send(400, {"error": "bad_json"})
+        self._send(*run_intent(str(body.get("kind") or ""), body, self.deps))
+    def _deny(self): self._send(405, {"error": "method_not_allowed", "method": self.command})
+    do_PUT = do_DELETE = do_PATCH = _deny
+def make_server(port=PORT, token=None, deps=None):
+    cls = type("Ctl", (Handler,), {"token": TOKEN if token is None else token, "deps": deps or {}})
+    srv = ThreadingHTTPServer((HOST, port), cls); srv.daemon_threads = True
+    return srv
+def _req(port, method, path, token=None, body=None, origin=None):
+    c, h = http.client.HTTPConnection(HOST, port, timeout=10), {}
+    if token is not None: h["X-Office-Token"] = token
+    if origin is not None: h["Origin"] = origin
+    raw = json.dumps(body).encode("utf-8") if body is not None else None
+    if raw: h["Content-Type"] = "application/json"
+    c.request(method, path, body=raw, headers=h)
+    r = c.getresponse(); data = r.read(); c.close()
+    try: return r.status, json.loads(data.decode("utf-8"))
+    except ValueError: return r.status, None
+def self_test():
+    global TOKEN
+    base, ok, seen = Path(tempfile.mkdtemp(prefix="d125_")), [], []
+    old, TOKEN = os.environ.get(stream.ENV), secrets.token_urlsafe(24)
+    os.environ[stream.ENV] = str(base / "ev.jsonl")
+    chk = lambda n, c: ok.append((n, bool(c)))
+    gitlog = lambda repo: len([l for l in _sh(["git", "log", "--oneline"], 30, str(repo))["out"].splitlines() if l.strip()])
+    def gate(allow):
+        def run(argv, timeout=TIMEOUT, cwd=None):
+            if "--check" in argv: return {"code": 0 if allow else 1, "timeout": False, "out": json.dumps({"allowed": allow, "reason": "allowed" if allow else "deny"})}
+            return _sh(argv, timeout, cwd)
+        return run
+    def mkrepo():
+        repo = base / "repo"; repo.mkdir()
+        for a in (["git", "init", "-q"], ["git", "config", "user.email", "d125@local"], ["git", "config", "user.name", "d125"]): _sh(a, 30, str(repo))
+        (repo / "seed.txt").write_text("seed\n", encoding="utf-8")
+        _sh(["git", "add", "-A"], 30, str(repo)); _sh(["git", "commit", "-q", "-m", "seed"], 30, str(repo))
+        return repo
+    srv = make_server(0)
+    th = threading.Thread(target=srv.serve_forever, daemon=True); th.start()
+    port = srv.server_address[1]
+    post = lambda b, t=TOKEN: _req(port, "POST", "/intent", t, b)
+    try:
+        for name, args, want, why in (
+                ("C1 tokensuz POST -> 401", ({"kind": "status", "decision_id": "D-125"}, None), 401, "unauthorized"),
+                ("C2 yanlis token -> 401", ({"kind": "status", "decision_id": "D-125"}, "yanlis"), 401, "unauthorized"),
+                ("C3 allowlist disi kind -> 400", ({"kind": "shell", "decision_id": "D-125"},), 400, "kind_not_allowed"),
+                ("C4 decision_id regex disi -> 400", ({"kind": "status", "decision_id": "D-12"},), 400, "bad_decision_id")):
+            s, b = post(*args); seen.append(b); chk(name, s == want and b["error"] == why)
+        s, b = _req(port, "GET", "/health", None, None, "http://evil.example"); seen.append(b)
+        chk("C10 yanlis Origin -> 403", s == 403 and b["error"] == "origin_denied")
+        s, b = _req(port, "GET", "/intents", TOKEN, None, ORIGIN); seen.append(b)
+        ks = (b or {}).get("kinds", [])
+        chk("C11 /intents semasi sabit 8 kind", s == 200 and tuple(x["kind"] for x in ks) == INTENTS and all(set(x) == {"kind", "label", "needs", "argv"} for x in ks))
+        s, b = post({"kind": "commit", "decision_id": "D-125", "message": "; rm -rf /"}); seen.append(b)
+        chk("C12 argv injection -> 400", s == 400 and b["error"] == "bad_message")
+        repo = mkrepo(); n0 = gitlog(repo)
+        (repo / "x.txt").write_text("x\n", encoding="utf-8")
+        s, b = run_intent("commit", {"decision_id": "D-125", "message": "deny"}, {"run": gate(False), "cwd": str(repo)}); seen.append(b)
+        chk("C5 gate DENY -> commit YOK (git log degismedi)", s == 200 and b.get("denied") is True and gitlog(repo) == n0)
+        s, b = run_intent("commit", {"decision_id": "D-125", "message": "allow"}, {"run": gate(True), "cwd": str(repo)}); seen.append(b)
+        chk("C6 gate ALLOW -> commit kosuldu (git log +1)", s == 200 and b.get("denied") is False and gitlog(repo) == n0 + 1)
+        for d in ("a", "b"): run_intent("emit", {"decision_id": "D-125", "task_id": "T1", "role": "BUILDER", "action": "x", "status": "OK", "detail": d})
+        seqs = [e.seq for e in stream.read_events()]
+        chk("C7 emit -> journal seq monoton artar", len(seqs) >= 2 and seqs == sorted(seqs) and len(set(seqs)) == len(seqs))
+        s, b = run_intent("status", {"decision_id": "D-125"}); seen.append(b)
+        chk("C8 status -> tail doner", s == 200 and b["exit"] == 0 and "STATE" in b["tail"])
+        s, b = run_intent("status", {"decision_id": "D-125"}, {"run": lambda a, t=TIMEOUT, c=None: {"code": -9, "out": "TIMEOUT", "timeout": True}}); seen.append(b)
+        chk("C9 timeout simulasyonu (mock) -> 504", s == 504 and b["error"] == "timeout")
+        jp = base / "ev.jsonl"
+        chk("C13 token response/journal'da YOK", TOKEN not in json.dumps(seen, ensure_ascii=False) and TOKEN not in (jp.read_text(encoding="utf-8") if jp.exists() else ""))
+    finally:
+        srv.shutdown(); srv.server_close(); th.join(5)
+        os.environ.pop(stream.ENV, None)
+        if old is not None: os.environ[stream.ENV] = old
+        shutil.rmtree(base, ignore_errors=True)
+    ok.append(("C14 tum testler gecti (--self-test exit 0)", all(p for _, p in ok)))
+    for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
+    return 0 if all(p for _, p in ok) else 1
+def main(argv):
+    global TOKEN
+    if "--self-test" in argv: return self_test()
+    if "--serve" not in argv:
+        print("kullanim: python tools/office_control.py --serve [--port 8767] | --self-test"); return 2
+    TOKEN = secrets.token_urlsafe(24)
+    port = int(argv[argv.index("--port") + 1]) if "--port" in argv else PORT
+    srv = make_server(port)
+    print("control: http://%s:%d  X-Office-Token: %s" % (HOST, srv.server_address[1], TOKEN))
+    try: srv.serve_forever()
+    except KeyboardInterrupt: pass
+    finally: srv.server_close()
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+# [CAPABILITY_GAP: single_machine_trust] tek makine; coklu kullanici/rol yok; token terminalde gorunur (local risk kabul)
+# [CAPABILITY_GAP: poll_not_push] SSE/WebSocket yok; UI polling yapar; subprocess tail 40 satir sinirli
+# [CAPABILITY_GAP: chat_yok] chat D-126 bekliyor; konsol yalniz niyet calistirir; ofis_view.py DONMUS (konsol yalniz 3D viewer)
+# [CAPABILITY_GAP: no_rollback] commit geri alma yok; gate DENY onleyici; keyfi shell/path/exec intenti YOK (T15)
