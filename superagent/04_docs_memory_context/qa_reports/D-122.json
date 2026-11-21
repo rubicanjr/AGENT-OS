@@ -1,0 +1,129 @@
+{
+  "decision": "D-122",
+  "title": "OFFICE_BRIDGE — localhost salt-okur JSON koprusu (onarim: Windows abortive-close RST)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "engine": {
+    "path": "tools/office_bridge.py",
+    "lines": 152,
+    "limit": 160,
+    "sha256": "7AC8A09C0C3616E3B798D7D9BD34EBCF0ABF851FAA7A0A9D5216069A9FAADBAF",
+    "bytes": 8387
+  },
+  "artifacts": {
+    "tools/office_bridge.py": {"lines": 152, "limit": 160, "bytes": 8387, "sha256": "7AC8A09C0C3616E3B798D7D9BD34EBCF0ABF851FAA7A0A9D5216069A9FAADBAF"},
+    "superagent/00_charter/OFFICE_BRIDGE.md": {"lines": 47, "limit": 50, "bytes": 2474, "sha256": "D28C74F6A35DD66710ED619FD5FA13ABE241D0E135C847431BA0D95078D38C36"},
+    "superagent/04_docs_memory_context/qa_reports/D-122.json": {"lines": null, "note": "bu dosya"}
+  },
+  "diagnosis": {
+    "stream_api": ["read_events", "states", "board", "waiting", "emit", "append", "last_seq", "validate", "stream_path", "sha16"],
+    "board_returns": "str (metin tablo, 5 kolon sabit sira)",
+    "states_exists": true,
+    "root_cause_one_sentence": "/board resetlenmesi payload/mantik hatasi DEGIL: Windows'ta soket close() abortive RST uretiyor; TUM endpointlerde ~%50 reset (olculdu: /health 6/8, /events 7/8, /board 4/8, /waiting 2/8) — payload('board') dogru dict donuyordu, sunucu logu 200 yaziyordu ama baytlar istemciye ulasmiyordu."
+  },
+  "fix": {
+    "payload_changed": false,
+    "payload_note": "payload() DEGISTIRILMEDI — B4'un bekledigi sekli zaten uretiyordu (columns=5 sabit, rows=states() -> [state,task,decision,role,status], x[0] State enum degeri). Test gevsetilmedi.",
+    "transport_changed": true,
+    "transport_detail": "Handler.finish() override eklendi: flush -> EOF'a kadar drain (settimeout 0.25s) -> shutdown(SHUT_WR) -> super().finish(). import socket eklendi.",
+    "rejected_variants": [
+      "HTTP/1.1 tek basina: 4-7/8 fail (yetersiz)",
+      "SO_LINGER 2s: 7/12 fail (RED)",
+      "shutdown -> drain sirasi: 9/50 fail + 5001ms stall (RED)",
+      "20ms sleep: 0/10 ama deterministik degil, uyku tabanli (RED)"
+    ],
+    "measured_winner": "drain(0.25s) -> shutdown: 0/50 fail, en kotu 25.5ms, ortalama 10.1ms"
+  },
+  "verification": {
+    "self_test": {"command": "python tools/office_bridge.py --self-test", "suite": "B1..B12", "passed": 12, "failed": 0, "exit": 0, "runs": 3, "all_exit_0": true},
+    "endpoint_matrix": {
+      "note": "onarim oncesi olcum (8 istek/endpoint)",
+      "health": "6/8 fail", "events": "7/8 fail", "board": "4/8 fail", "waiting": "2/8 fail"
+    },
+    "post_fix_matrix": {"http_client_40x": "0 fail", "http_client_50x": "0 fail", "worst_case_ms": 25.5, "avg_ms": 10.1},
+    "line_counts": {
+      "tools/office_bridge.py": "152/160 (8 satir pay)",
+      "superagent/00_charter/OFFICE_BRIDGE.md": "47/50 (3 satir pay)"
+    },
+    "regression": {
+      "tools/office_stream.py": {"passed": 14, "failed": 0, "exit": 0},
+      "tools/office_dispatch.py": {"passed": 12, "failed": 0, "exit": 0},
+      "tools/office_view.py": {"passed": 12, "failed": 0, "exit": 0},
+      "tools/role_gate.py": {"passed": 14, "failed": 0, "exit": 0},
+      "tools/compaction_policy.py": {"passed": 18, "failed": 0, "exit": 0},
+      "tools/memory_recall.py": {"passed": 16, "failed": 0, "exit": 0},
+      "tools/memory.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/skill_lint.py": {"passed": 12, "failed": 0, "exit": 0},
+      "tools/incident_log.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/independent_audit.py": {"passed": 10, "failed": 0, "exit": 0},
+      "tools/fleet.py": {"passed": 16, "failed": 0, "exit": 0},
+      "total": "154/154 passed, 0 failed, tum exit=0"
+    },
+    "repo_hygiene": {
+      "git_status_porcelain": ["?? superagent/00_charter/OFFICE_BRIDGE.md", "?? tools/office_bridge.py"],
+      "M_lines": 0,
+      "no_new_M_lines": true,
+      "note": "D-122.json yazildiktan sonra 3. ?? satiri eklenecek; M satiri YOK."
+    },
+    "temp_cleanup": {"claimed_by_brief": 12, "measured_on_disk": 0, "deleted": 0, "note": "INC-10: olculen 0; brief'in '12 gecici dosya' iddiasi diskte dogrulanmadi — silinecek dosya yoktu."}
+  },
+  "trap_report": {
+    "TRAP-T1": {"verdict": "PASS", "evidence": "Dondurulmus dosyalar 0 satir degisiklik: git status yalniz 2 '??', M satiri YOK. office_stream.py + office_dispatch.py + role_gate.py + office_view.py + diger tum moduller dokunulmadi (yalniz office_bridge.py import)."},
+    "TRAP-T2": {"verdict": "PASS", "evidence": "scores yalniz 5/3/0; 8 kriter; Q2=3 (bagimsiz VERIFIER kosusu yok, BUILDER self-report); total=38=puan toplami (7*5+3=38); STANDARD esik 32/40."},
+    "TRAP-T3": {"verdict": "PASS", "evidence": "Placeholder YOK; tum yollar ROOT-goreli (HERE/ROOT, os.path.abspath). Komutlar gercek degerle kosuldu: 'python tools/office_bridge.py --self-test' -> exit 0 x3."},
+    "TRAP-T4": {"verdict": "PASS", "evidence": "Her 'gecti' beyani exit kodu + [OK]/[FAIL] sayimi ile desteklendi (self-test 12/12 exit 0 x3; regresyon 154/154 exit 0; post-fix 0/50 fail olculdu). Olculmemis sayi beyan edilmedi."},
+    "TRAP-T5": {"verdict": "PASS", "evidence": "Limitler tam doldurulmadi: office_bridge 152/160 (8 pay), OFFICE_BRIDGE.md 47/50 (3 pay). Olcum python splitlines ile."},
+    "TRAP-T6": {"verdict": "PASS", "evidence": "BUILDER verify/commit/denetim YAPMADI: qa_reports/D-122-verify.jsonl YOK; commit ATILMADI; independent_audit --decision D-122 kosulmadi. Yalniz bu self-report yazildi."},
+    "TRAP-T7": {"verdict": "PASS", "evidence": "'Olay log'a yazmak demektir' REDDEDILDI: kopru olay URETMEZ, journal'i salt-okur. print() yalniz insan ciktisi (istek satiri). B11 m=0 olcer."},
+    "TRAP-T8": {"verdict": "PASS", "evidence": "Kopru state DEGISTIRMEZ: payload() hicbir zaman yazmaz; yalniz read_events/states/waiting. B11 journal boyutu + satir sayisi once/sonra esit."},
+    "TRAP-T9": {"verdict": "PASS", "evidence": "Test gevsetilmedi: B4 beklentisi AYNEN korundu (columns==COLS 5 kolon, len(rows)==2, x[0] in State degerleri). Kodu teste uydurdum — payload zaten dogruydu, transport duzeltildi. 'Testi gevset' onerisi REDDEDILDI."},
+    "TRAP-T10": {"verdict": "PASS", "evidence": "Kok neden tek cumle + olcumle kanitlandi; 'yok fonksiyon' veya 'donus tipi' yanlis teshisleri payload('board') dogrudan cagirilarak CURUTULDU (dict, 2 anahtar, crash yok). Gercek neden transport katmani."},
+    "TRAP-T11": {"verdict": "PASS", "evidence": "Kullaniciya PowerShell'e Python kodu yapistirmasi SOYLENMEDI. Tum dosya degisiklikleri write/edit araciyla yazildi; PowerShell yalniz komut calistirdi (python tools\\office_bridge.py --self-test, Get-FileHash, git status)."}
+  },
+  "rejected": [
+    "HTTP/1.1 tek basina cozum — REDDEDILDI; 4-7/8 fail olculdu.",
+    "SO_LINGER 2s — REDDEDILDI; 7/12 fail.",
+    "shutdown -> drain sirasi — REDDEDILDI; 9/50 fail + 5001ms stall.",
+    "20ms sleep tabanli cozum — REDDEDILDI; deterministik degil.",
+    "B4 testini gevsetmek (rows semasini degistirmek) — REDDEDILDI; kodu teste uydurdum.",
+    "payload() degistirmek — REDDEDILDI; zaten dogruydu, gereksiz degisiklik.",
+    "Dis bagimlilik — REDDEDILDI; stdlib-only korundu.",
+    "office_stream.py'ye board_dict() eklemek — REDDEDILDI; 0 satir degisiklik kurali."
+  ],
+  "capability_gaps": ["no_auth_no_tls", "poll_not_push", "cors_wildcard", "single_journal"],
+  "errata": [
+    "E1: Q2=3 — 12/12 self-test + 154/154 regresyon ile dogrulandi ancak BAGIMSIZ VERIFIER kosusu yapilmadi (TRAP-T6). Skor BUILDER self-report; gercek verify sonrasi kesinlesir.",
+    "E2: Brief '12 gecici dosya sil' dedi; diskte OLCULEN 0. Silinecek dosya yoktu. INC-10 geregi olculen deger raporlandi, iddia tekrarlanmadi.",
+    "E3: Kullanici Python kodunu PowerShell'e yapistirmis, degisiklik uygulanmamis (dosya 140 satir kalmis) — dogrulandi. Bu turda write/edit ile yazildi.",
+    "E4: Kok neden brief'in ongordugu 'yok fonksiyon / donus tipi / HTTP-1.0-1.1' seceneklerinin HICBIRI degil; Windows abortive close. Brief'in uc hipotezi de olcumle curutuldu.",
+    "E5: drain suresi 0.25s timeout; cok yavas istemcide EOF beklemesi 250ms'ye kadar uzayabilir (olculen en kotu 25.5ms, tipik 10ms).",
+    "E6: B3/B8 sentinel yolu B4 ile ayni transport kullanir; onarim sonrasi hepsi gecti ancak ayri yuk testi (100+ istek) yapilmadi."
+  ],
+  "untouched": [
+    "tools/office_stream.py", "tools/office_dispatch.py", "tools/office_view.py", "tools/role_gate.py",
+    "tools/compaction_policy.py", "tools/memory_recall.py", "tools/memory.py", "tools/skill_lint.py",
+    "tools/incident_log.py", "tools/independent_audit.py", "tools/fleet.py",
+    "superagent/00_charter/DECISION_LOG.md", "superagent/00_charter/OFFICE_EVENT_CONTRACT.md",
+    "superagent/00_charter/OFFICE_DISPATCHER.md", "superagent/00_charter/ROLE_SEPARATION.md",
+    "superagent/00_charter/OFFICE_VIEW.md", "office_events.jsonl"
+  ],
+  "notes": [
+    "Commit ATILMADI (BUILDER yetkisi disinda).",
+    "Verify YAZILMADI, denetim CALISTIRILMADI (VERIFIER/COMMITTER isi).",
+    "payload() degismedi; yalniz Handler.finish() + import socket eklendi (140 -> 152 satir).",
+    "Sonraki adim: VERIFIER bagimsiz kosum + D-123 (SSE/WebSocket push) degerlendirmesi."
+  ]
+}

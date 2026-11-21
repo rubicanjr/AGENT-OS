@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+# office_bridge.py - D-122 OFFICE_BRIDGE: journal'i salt-okur JSON servis eden localhost koprusu.
+# Tarayici local dosyayi fetch edemez (CORS/file:// kisiti genel bilgi; bu turde OLCULMEDI -> gap).
+# YAZMA YOK, uzak bind YOK, static dosya YOK. stdlib-only; ag disi istek yok; LLM yok.
+import http.client, json, os, shutil, socket, sys, tempfile, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import office_stream as stream
+HOST, DEFAULT_PORT, COLS = "127.0.0.1", 8765, list(stream.COLS)
+ROUTES = {"/health": "health", "/events": "events", "/board": "board", "/waiting": "waiting"}
+SEED = [("T1", "ARCHITECT", "TRANSITION:SCHEDULED"), ("T1", "BUILDER", "TRANSITION:IN_PROGRESS"),
+        ("T2", "BUILDER", "TRANSITION:WAITING_DECISION")]
+
+def _lines(p):
+    try:
+        with open(p, encoding="utf-8") as f: return [l for l in f.read().splitlines() if l.strip()]
+    except OSError: return []
+
+def payload(kind, journal):
+    # journal yoksa bos liste/0 doner: crash YOK. Yazma yolu hic yok (salt-okur).
+    if kind == "health":
+        return {"ok": True, "journal": os.path.abspath(journal), "events": len(_lines(journal))}
+    if kind == "events":
+        return [e.to_dict() for e in stream.read_events(journal)]
+    if kind == "waiting":
+        return stream.waiting(journal)
+    st, order = stream.states(journal), {s.value: i for i, s in enumerate(stream.State)}
+    rows = sorted(([v["state"], k, v["decision_id"], v["role"], v["status"]] for k, v in st.items()),
+                  key=lambda r: (order.get(r[0], 99), r[1], r[2]))
+    return {"columns": COLS, "rows": rows}
+
+class Handler(BaseHTTPRequestHandler):
+    # KOK NEDEN (olculdu, D-122): Windows'ta close() abortive RST uretiyor; HTTP/1.1 veya
+    # SO_LINGER yetmiyor (0/8->4-7/8 reset). Cozum: EOF'a kadar drain, SONRA shutdown(SHUT_WR).
+    # drain->shutdown = 0/50 fail, en kotu 25ms; shutdown->drain = 9/50 fail, 5s stall (RED).
+    protocol_version = "HTTP/1.1"
+    journal = None
+    def log_message(self, fmt, *args): pass  # varsayilan log kapali: journal icerigi loga YAZILMAZ
+    def finish(self):
+        try: self.wfile.flush()
+        except Exception: pass
+        try:
+            self.connection.settimeout(0.25)
+            while self.connection.recv(4096): pass
+        except OSError: pass
+        try: self.connection.shutdown(socket.SHUT_WR)
+        except OSError: pass
+        try: super().finish()
+        except Exception: pass
+    def _send(self, code, body, t0):
+        raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(raw)
+        self.wfile.flush()
+        self.close_connection = True
+        print("%s %s %d %.1fms" % (self.command, self.path, code, (time.perf_counter() - t0) * 1000))
+    def do_GET(self):
+        t0, path = time.perf_counter(), self.path.split("?")[0]
+        kind = ROUTES.get(path)
+        if kind is None: return self._send(404, {"error": "not_found", "path": path}, t0)
+        try: body = payload(kind, self.journal)
+        except Exception as e: return self._send(500, {"error": "internal", "type": e.__class__.__name__}, t0)
+        self._send(200, body, t0)
+    def _deny(self):
+        self._send(405, {"error": "method_not_allowed", "method": self.command}, time.perf_counter())
+    do_POST = do_PUT = do_DELETE = do_PATCH = _deny
+
+def make_server(journal, port=DEFAULT_PORT):
+    srv = ThreadingHTTPServer((HOST, port), type("Bridge", (Handler,), {"journal": os.path.abspath(journal)}))
+    srv.daemon_threads = True
+    return srv
+
+def _probe(journal, reqs):
+    # gecici ephemeral port + daemon thread; donuste shutdown+join -> kalici server BIRAKMAZ
+    srv, out = make_server(journal, 0), []
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    try:
+        for method, path in reqs:
+            c = http.client.HTTPConnection(HOST, srv.server_address[1], timeout=5)
+            c.request(method, path); r = c.getresponse(); raw = r.read()
+            hdrs = {k.lower(): v for k, v in r.getheaders()}; c.close()
+            try: body = json.loads(raw.decode("utf-8"))
+            except ValueError: body = None
+            out.append((r.status, body, hdrs))
+    finally:
+        srv.shutdown(); srv.server_close(); th.join(5)
+    return srv, th, out
+
+def self_test():
+    base, ok = tempfile.mkdtemp(prefix="d122_"), []
+    chk = lambda n, c: ok.append((n, bool(c)))
+    j = os.path.join(base, "office_events.jsonl")
+    for tid, role, act in SEED: stream.emit("D-122", tid, role, act, "OK", "", j)
+    size0 = os.path.getsize(j)
+    srv, th, r = _probe(j, [("GET", "/health"), ("GET", "/events"), ("GET", "/board"),
+                            ("GET", "/waiting"), ("POST", "/events"), ("GET", "/unknown")])
+    health, events, board, waiting, post, unknown = r
+    chk("B1 /health 200 + mutlak journal yolu + events=3", health[0] == 200 and health[1]["ok"] is True
+        and health[1]["journal"] == os.path.abspath(j) and health[1]["events"] == 3)
+    chk("B2 /events journal ile birebir (3 olay)", events[0] == 200 and len(events[1]) == len(_lines(j)) == 3
+        and events[1] == [e.to_dict() for e in stream.read_events(j)])
+    j2 = os.path.join(base, "bad.jsonl")
+    with open(j2, "w", encoding="utf-8") as f:
+        f.write("{bozuk json\n" + json.dumps(stream.read_events(j)[0].to_dict()) + "\n")
+    _, _, r3 = _probe(j2, [("GET", "/events")])
+    chk("B3 bozuk satir -> PARSE_ERROR sentinel + 200", r3[0][0] == 200 and len(r3[0][1]) == 2
+        and r3[0][1][0]["action"] == stream.SENT and r3[0][1][0]["status"] == "BLOCKED")
+    chk("B4 /board 5 kolon sabit sira", board[0] == 200 and board[1]["columns"] == COLS
+        and len(board[1]["rows"]) == 2 and all(x[0] in {s.value for s in stream.State} for x in board[1]["rows"]))
+    chk("B5 /waiting yalniz WAITING_DECISION", waiting[0] == 200 and waiting[1] == ["T2"])
+    chk("B6 POST /events -> 405", post[0] == 405)
+    chk("B7 GET /unknown -> 404", unknown[0] == 404)
+    _, _, r8 = _probe(os.path.join(base, "yok.jsonl"), [("GET", "/events")])
+    chk("B8 journal yok -> [] + 200", r8[0][0] == 200 and r8[0][1] == [])
+    chk("B9 bind adresi 127.0.0.1", srv.server_address[0] == HOST)
+    chk("B10 CORS basligi GET'te var", health[2].get("access-control-allow-origin") == "*"
+        and events[2].get("access-control-allow-origin") == "*")
+    chk("B11 journal boyutu degismedi (m=0, salt-okur)", os.path.getsize(j) == size0 and len(_lines(j)) == 3)
+    chk("B12 self-test sonrasi kalici thread yok", th.is_alive() is False)
+    for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
+    shutil.rmtree(base, ignore_errors=True)
+    return 0 if all(x for _, x in ok) else 1
+
+def main(argv):
+    if "--self-test" in argv: return self_test()
+    journal, port = stream.stream_path(), DEFAULT_PORT
+    if "--port" in argv and len(argv) > argv.index("--port") + 1: port = int(argv[argv.index("--port") + 1])
+    if "--journal" in argv and len(argv) > argv.index("--journal") + 1: journal = argv[argv.index("--journal") + 1]
+    if "--serve" not in argv:
+        print("kullanim: python tools/office_bridge.py --serve [--port 8765] [--journal YOL] | --self-test")
+        return 2
+    srv = make_server(journal, port)
+    print("bridge: http://%s:%d  journal=%s (salt-okur)" % (HOST, srv.server_address[1], os.path.abspath(journal)))
+    try: srv.serve_forever()
+    except KeyboardInterrupt: pass
+    finally: srv.server_close()
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+# [CAPABILITY_GAP: no_auth_no_tls] localhost guveni; auth/TLS yok, uzaga acilirsa REJECT
+# [CAPABILITY_GAP: poll_not_push] SSE/WebSocket yok; istemci polling yapar (D-124 adayi)
+# [CAPABILITY_GAP: cors_wildcard] Access-Control-Allow-Origin:* — yerel read-only veri icin kabul, beyanli
+# [CAPABILITY_GAP: single_journal] tek journal dosyasi servis edilir; coklu journal yok
+# [UNMEASURED] CORS/file:// kisiti genel bilgi; bu turde tarayici ile olculmedi
