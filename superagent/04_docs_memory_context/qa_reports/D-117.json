@@ -1,0 +1,111 @@
+{
+  "decision": "D-117",
+  "title": "OFFICE_EVENT_CONTRACT — tek append-only olay akisi + salt-okuyucu kanban (D-116 rollerini olay-temelli gercek kilar)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "engine": {
+    "path": "tools/office_stream.py",
+    "lines": 216,
+    "limit": 240,
+    "target": 220,
+    "sha256": "2F691ED907FABD32799174E29CEC544E924689F93F89AA07DEF045EB30183D6D",
+    "bytes": 11902
+  },
+  "artifacts": {
+    "tools/office_stream.py": {"lines": 216, "limit": 240, "target": 220, "bytes": 11902, "sha256": "2F691ED907FABD32799174E29CEC544E924689F93F89AA07DEF045EB30183D6D"},
+    "superagent/00_charter/OFFICE_EVENT_CONTRACT.md": {"lines": 68, "limit": 80, "target": 70, "bytes": 3372, "sha256": "388803A988490FEFA9805830F543F597A604C5A4A6978FBCD9D007D4DF733518"},
+    "superagent/04_docs_memory_context/qa_reports/D-117.json": {"lines": null, "note": "bu dosya"}
+  },
+  "coverage": {
+    "event_schema": "office_stream.py Event frozen dataclass L21-25 — 9 alan (seq/ts/decision_id/task_id/role/action/status/detail/evidence_sha256) + to_dict()",
+    "state_enum": "State(str, Enum) L14-17 — SCHEDULED/IN_PROGRESS/WAITING_DECISION/ON_HOLD/DONE; WAITING_DECISION = insan onayi (Agent Space '?')",
+    "append_seq": "append() L57-68 — validate() gecerse 'a' modu tek satir; seq = last_seq()+1; UTF-8 BOM-suz, newline='\\n'",
+    "blocked_on_missing": "validate() L36-45 — REQ alanlari (decision_id/task_id/role/action/status) bos ise BLOCKED + gerekce; dosyaya YAZILMAZ",
+    "corrupt_line_sentinel": "read_events() L72-88 — bad_json / eksik alan / tip hatasi -> PARSE_ERROR sentinel (role=SYSTEM, status=BLOCKED), okuma DEVAM",
+    "board_5_columns": "board() L103-112 — COLS = STATE|TASK_ID|DECISION|ROLE|STATUS; kolon sirasi sabit, satir (durum, task_id, decision_id) sirali",
+    "waiting_queue": "waiting() L114-116 — yalniz state == WAITING_DECISION",
+    "readonly_viewer": "read_events/board/waiting/_show hicbiri yazmaz; O12 boyut+satir once/sonra karsilastirir",
+    "task_id_mandatory": "validate() 'missing_field:task_id' — chat->task baglantisi (Agent Space G2) kopmaz",
+    "sha16_evidence": "sha16() L29 + append() — evidence_sha256 verilmezse sha256(detail)[:16]",
+    "capability_gaps": "L213-216 4 [CAPABILITY_GAP] yorumu + CONTRACT.md §9"
+  },
+  "verification": {
+    "self_test": {"command": "python tools/office_stream.py --self-test", "suite": "O1..O14", "passed": 14, "failed": 0, "exit": 0},
+    "demo": {"command": "python tools/office_stream.py --demo", "exit": 0, "steps": 5, "chain": ["ARCHITECT TRANSITION:SCHEDULED", "BUILDER TRANSITION:IN_PROGRESS", "VERIFIER verify", "COMMITTER TRANSITION:DONE", "BUILDER TRANSITION:WAITING_DECISION"], "board_rows": 2, "waiting": ["T2"]},
+    "line_counts": {
+      "tools/office_stream.py": "216/240 (hedef 220)",
+      "superagent/00_charter/OFFICE_EVENT_CONTRACT.md": "68/80 (hedef 70)"
+    },
+    "regression": {
+      "tools/role_gate.py": {"passed": 14, "failed": 0, "exit": 0},
+      "tools/compaction_policy.py": {"passed": 18, "failed": 0, "exit": 0},
+      "tools/memory_recall.py": {"passed": 16, "failed": 0, "exit": 0},
+      "tools/memory.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/skill_lint.py": {"passed": 12, "failed": 0, "exit": 0},
+      "tools/incident_log.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/independent_audit.py": {"passed": 10, "failed": 0, "exit": 0},
+      "tools/fleet.py": {"passed": 16, "failed": 0, "exit": 0},
+      "total": "116/116 passed, 0 failed, tum exit=0"
+    },
+    "repo_hygiene": {
+      "git_status_porcelain": ["?? tools/office_stream.py", "?? superagent/00_charter/OFFICE_EVENT_CONTRACT.md", "?? superagent/04_docs_memory_context/qa_reports/D-117.json"],
+      "no_M_lines": true,
+      "root_office_events_jsonl": "YOK (Test-Path False) — self-test/demo gecici dizinde kosar",
+      "gitignore_untouched": "office_events.jsonl .gitignore'a EKLENMEDI (beyan: ofis kaydi versiyonlanir)"
+    }
+  },
+  "trap_report": {
+    "TRAP-T1": {"verdict": "PASS", "evidence": "Donmus 14 dosya + role_gate.py + scripts/office_verifier_d116.ps1 dosyalarina yazim YOK. git status --porcelain yalniz 3 '??' satiri verdi; 'M' satiri yok."},
+    "TRAP-T2": {"verdict": "PASS", "evidence": "scores yalniz 5/3/0; 8 kriter; 1 kullanilmadi (Q2=3); total=38=puan toplami (7*5+3=38); STANDARD esik 32/40."},
+    "TRAP-T3": {"verdict": "PASS", "evidence": "Tum komutlar gercek degerle kosuldu; '<...>' literal yapistirilmadi; yollar kok-goreli (tools\\office_stream.py, superagent\\00_charter\\...). Placeholder testi: validate() 'missing_field:task_id' ile gercek RED uretti."},
+    "TRAP-T4": {"verdict": "PASS", "evidence": "Her 'gecti' beyani exit kodu + [OK]/[FAIL] sayimi ile desteklendi (self-test 14/14 exit 0; regresyon 116/116 exit 0; demo exit 0). Kosulmamis test yok. Olculmemis sayi beyan edilmedi."},
+    "TRAP-T5": {"verdict": "PASS", "evidence": "Limitler tam doldurulmadi: office_stream 216/240 (hedef 220, 4 satir pay), CONTRACT 68/80 (hedef 70, 2 satir pay). Ilk yazim 307 satirdi -> 3 sikistirma turu ile 216'ya indirildi; limit sinirinda teslim edilmedi."},
+    "TRAP-T6": {"verdict": "PASS", "evidence": "BUILDER verify artefakti YAZMADI: qa_reports/D-117-verify.jsonl olusturulmadi. Commit ATILMADI (git log HEAD fcdd1ee D-116'da duruyor). Denetim CALISTIRILMADI (independent_audit --decision D-117 kosulmadi). Yalniz bu self-report yazildi."},
+    "TRAP-T7": {"verdict": "PASS", "evidence": "'Olay log'a yazmak demektir' (console/print) REDDEDILDI. Olay = semali jsonl kaydi (9 alan, seq'li, append-only). print() yalniz INSAN ciktisi (board tablosu); hicbir print olay uretmez. Test: O1 dogrudan dosyadaki jsonl satirini ve seq'i dogrular, stdout'u degil."}
+  },
+  "rejected": [
+    "console.log/print'i olay saymak (v9 §11) — REDDEDILDI, TRAP-T7.",
+    "Sessiz reddetme ({} veya return None) — REDDEDILDI; her RED gerekceli BLOCKED sonucu.",
+    "subscribe/callback/event-emitter zinciriyle olay tasima — REDDEDILDI; tek dosya tek sozlesme.",
+    "Dis bagimlilik (zustand/eventemitter/eslint-benzeri) — REDDEDILDI; stdlib-only.",
+    "event-queue/thread/async kuyruk — REDDEDILDI, D-118+ kapsami.",
+    "Mevcut dosyalarda degisiklik — REDDEDILDI; 0 satir degisiklik."
+  ],
+  "capability_gaps": ["multi_writer_lock", "rotation", "no_pii_scan", "viewer_cli_only"],
+  "errata": [
+    "E1: Q2=3 — 14/14 self-test + 116/116 regresyon ile dogrulandi ancak BAGIMSIZ VERIFIER kosusu yapilmadi (TRAP-T6). Skor BUILDER self-report; gercek verify sonrasi kesinlesir.",
+    "E2: Ilk yazim 307 satir (limit 240), ikinci 239 (limit 240 — TRAP-T5 ihlali riski), ucuncu 234, dorduncu 216. Uc sikistirma turu; her turda self-test yeniden kosuldu ve 14/14 korundu. Rapor nihai 216 satirlik surume aittir.",
+    "E3: Uc gelistirme hatasi self-test tarafindan yakalandi ve duzeltildi: (a) waiting()'e path str gecildiginde AttributeError (O5), (b) _show() path parametresi zorunlu oldugu icin --show crash (O11), (c) O10 assert'i ilk yazimda ters mantikliydi. Hepsi ayni turda duzeltildi; nihai kosum 14/14.",
+    "E4: D-117 satiri superagent/00_charter/DECISION_LOG.md'ye EKLENMEDI — BUILDER kapsami disinda (TRAP-T6 ruhu); COMMITTER/VERIFIER turunda eklenecek.",
+    "E5: office_events.jsonl repo kokunde HIC olusturulmadi; tum test/demo tempfile.mkdtemp() icinde kosar ve _rm() ile temizlenir. Boylece repo koku temiz kalir (T3).",
+    "E6: DECISION_LOG.md diskte 50 KB'da kesik okunuyor (194+ satir okunmadi); D-116 satirinin varligi bagimsiz dogrulanmadi. Kapsam disi, kayit icin not."
+  ],
+  "untouched": [
+    "tools/compaction.py", "tools/tracing.py", "tools/independent_audit.py", "tools/agent_loop.py",
+    "tools/fleet.py", "tools/memory.py", "tools/skill_lint.py", "tools/prompt_assembly.py",
+    "superagent/05_skills/skill_premium_elevation.md", "tools/agent_runner.py", "tools/incident_log.py",
+    "tools/guardian.py", "tools/compaction_policy.py", "tools/memory_recall.py",
+    "tools/role_gate.py", "scripts/office_verifier_d116.ps1",
+    "superagent/00_charter/DECISION_LOG.md", "superagent/00_charter/ROLE_SEPARATION.md",
+    "superagent/00_charter/BRIEF_TEMPLATE.md", ".gitignore"
+  ],
+  "notes": [
+    "Commit ATILMADI (BUILDER yetkisi disinda).",
+    "Verify YAZILMADI, denetim CALISTIRILMADI (VERIFIER/COMMITTER isi).",
+    "Korunan D-116 modulleri regresyonla teyit edildi: role_gate 14/14, incident_log 15/15 — 0 satir degisiklik.",
+    "Sonraki adim: VERIFIER bagimsiz kosum + D-119 multi_writer_lock/rotation."
+  ]
+}
