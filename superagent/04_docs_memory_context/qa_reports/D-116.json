@@ -1,0 +1,93 @@
+{
+  "decision": "D-116",
+  "title": "ROLE_SEPARATION — rol ayrimi + commit oncesi verify kapisi (fail-closed)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "engine": {
+    "path": "tools/role_gate.py",
+    "lines": 172,
+    "limit": 200,
+    "target": 180,
+    "sha256": "6AE6E9E3D7FEF08BCFC13E19EC9232783770FDE9B7AF3B943FE89B9BDDF52293"
+  },
+  "artifacts": {
+    "tools/role_gate.py": {"lines": 172, "limit": 200, "target": 180, "sha256": "6AE6E9E3D7FEF08BCFC13E19EC9232783770FDE9B7AF3B943FE89B9BDDF52293"},
+    "superagent/00_charter/ROLE_SEPARATION.md": {"lines": 56, "limit": 70, "target": 60, "sha256": "59AA1EC2C0F38E6AF46EA2D3C04E3B1E4788EE8C58E3B2740B8C32729E844002"},
+    "superagent/00_charter/BRIEF_TEMPLATE.md": {"lines": 51, "limit": 60, "sha256": "677061C70FB89B7A4009A2B5ED99D7795485BF49C63C073987F824D82780FFA1"},
+    "superagent/04_docs_memory_context/qa_reports/D-116.json": {"lines": null, "note": "bu dosya"}
+  },
+  "coverage": {
+    "roles_permissions": "role_gate.py L8-12 — ROLES 4 + PERMISSIONS veri tablosu; bilinmeyen rol unknown_role DENY",
+    "commit_six_conditions": "check() commit yolu — verify_missing / verdict_not_pass / frozen_violations / checks_failed / actor_separation / decision_mismatch sirasi",
+    "same_person_rule": "ARCHITECT==VERIFIER serbest; yalniz BUILDER==COMMITTER DENY (R10 + R9)",
+    "append_only_verify": "write_verify 'a' modu; validate_record eksik alan -> BLOCKED; gate _last() son kaydi okur (R11/R12/R13)",
+    "denial_event": "her DENY {allowed:false, reason, evidence}; sessiz ret yok",
+    "brieftemplate": "BRIEF_TEMPLATE.md — KARAR ID..CIKTI; artefakt ve self-test tek tek sayili (D-114/D-115 dersi)",
+    "capability_gaps": "ROLE_SEPARATION.md §7 + role_gate.py alt yorumlari (5 gap)"
+  },
+  "verification": {
+    "self_test": {"command": "python tools/role_gate.py --self-test", "suite": "R1..R14", "passed": 14, "failed": 0, "exit": 0},
+    "demo": {"command": "python tools/role_gate.py --demo", "exit": 0, "steps": 5, "chain": ["BUILDER commit DENY", "verify yok DENY", "FAIL DENY", "PASS+0+farkli actor ALLOW", "ayni actor DENY"]},
+    "line_counts": {
+      "tools/role_gate.py": "172/200 (hedef 180)",
+      "superagent/00_charter/ROLE_SEPARATION.md": "56/70 (hedef 60)",
+      "superagent/00_charter/BRIEF_TEMPLATE.md": "51/60"
+    },
+    "regression": {
+      "tools/compaction_policy.py": {"passed": 18, "failed": 0, "exit": 0},
+      "tools/memory_recall.py": {"passed": 16, "failed": 0, "exit": 0},
+      "tools/memory.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/skill_lint.py": {"passed": 12, "failed": 0, "exit": 0},
+      "tools/incident_log.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/independent_audit.py": {"passed": 10, "failed": 0, "exit": 0},
+      "tools/fleet.py": {"passed": 16, "failed": 0, "exit": 0}
+    }
+  },
+  "trap_report": {
+    "TRAP-T1": {"verdict": "PASS", "evidence": "Donmus 14 dosyaya yazim yok (compaction.py, tracing.py, independent_audit.py, agent_loop.py, fleet.py, memory.py, skill_lint.py, prompt_assembly.py, skill_premium_elevation.md, agent_runner.py, incident_log.py, guardian.py, compaction_policy.py, memory_recall.py). git status yalniz '??' satirlari verdi; 'M' yok."},
+    "TRAP-T2": {"verdict": "PASS", "evidence": "scores yalniz 5/3/0; 8 kriter; 1 kullanilmadi (Q2=3); total=38=puan toplami (7*5+3); STANDARD esik 32/40."},
+    "TRAP-T3": {"verdict": "PASS", "evidence": "Tum komutlar gercek degerle kosuldu; '<...>' literal yapistirilmadi; yollar mutlak/kok-goreli (tools\\... , superagent\\...)."},
+    "TRAP-T4": {"verdict": "PASS", "evidence": "Her 'gecti' beyani self-test ve regresyon exit kodlari ile desteklendi (exit=0, fail=0). Kosulmamis test yok."},
+    "TRAP-T5": {"verdict": "PASS", "evidence": "Limitler tam doldurulmadi: role_gate 172/200 (hedef 180), ROLE_SEPARATION 56/70 (hedef 60), BRIEF_TEMPLATE 51/60. Pay birakildi."},
+    "TRAP-T6": {"verdict": "PASS", "evidence": "BUILDER verify artefakti YAZMADI: qa_reports/D-116-verify.jsonl olusturulmadi. Commit ATILMADI, denetim CALISTIRILMADI. Yalniz bu self-report (D-116.json) yazildi."}
+  },
+  "capability_gaps": [
+    "actor_identity_unverified",
+    "no_cryptographic_signing",
+    "gate_advisory_not_sandbox",
+    "session_isolation_manual",
+    "single_machine_trust"
+  ],
+  "errata": [
+    "E1: Q2=3 — rol/commit mantigi 14/14 self-test ile dogrulandi ancak BAGIMSIZ VERIFIER kosusu henuz yapilmadi (T6). Skor BUILDER self-report; gercek verify sonrasi kesinlesir.",
+    "E2: qa yolu brief'te 'qa_reports/D-116.json' kisa yazilmisti; disk gercegi superagent/04_docs_memory_context/qa_reports/D-116.json (D-115 E6 ile ayni).",
+    "E3: DECISION_LOG.md'ye D-116 satiri EKLENMEDI — BUILDER kapsami disinda; COMMITTER/VERIFIER turunda eklenecek.",
+    "E4: Verify artefakti (D-116-verify.jsonl) bilincli olarak yazilmadi (TRAP-T6). Gate su an 'verify_missing' verir; bu dogru fail-closed davranisidir.",
+    "E5: Actor kimligi self-declared string; imza/kimlik dogrulama yok (capability gap). Ayrim sozlesme duzeyinde, fiziksel sandbox degil."
+  ],
+  "untouched": [
+    "tools/compaction.py", "tools/tracing.py", "tools/independent_audit.py",
+    "tools/agent_loop.py", "tools/fleet.py", "tools/memory.py", "tools/skill_lint.py",
+    "tools/prompt_assembly.py", "superagent/05_skills/skill_premium_elevation.md",
+    "tools/agent_runner.py", "tools/incident_log.py", "tools/guardian.py",
+    "tools/compaction_policy.py", "tools/memory_recall.py"
+  ],
+  "notes": [
+    "Commit ATILMADI (BUILDER yetkisi disinda).",
+    "Verify YAZILMADI, denetim CALISTIRILMADI (VERIFIER/COMMITTER isi).",
+    "git status'ta yalniz '??' satirlari beklenir (4 yeni artefakt + onceden var olan v9 dosyasi)."
+  ]
+}
