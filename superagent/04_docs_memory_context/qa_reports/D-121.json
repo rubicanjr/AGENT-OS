@@ -1,0 +1,111 @@
+{
+  "decision": "D-121",
+  "title": "OFFICE_VIEW_DESKTOP — tkinter masaustu ofis penceresi (saf mantik / cizim ayrimi; salt-okuyucu)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "engine": {
+    "path": "tools/office_view.py",
+    "lines": 208,
+    "limit": 240,
+    "target": 220,
+    "sha256": "C05B8C4346AAE1672954384D328B5D70C5EEBF92DECC093D3EEA59906880433A",
+    "bytes": 10369
+  },
+  "artifacts": {
+    "tools/office_view.py": {"lines": 208, "limit": 240, "target": 220, "bytes": 10369, "sha256": "C05B8C4346AAE1672954384D328B5D70C5EEBF92DECC093D3EEA59906880433A"},
+    "superagent/00_charter/OFFICE_VIEW.md": {"lines": 46, "limit": 70, "target": 60, "bytes": 2327, "sha256": "8B1731561A081FF9A2632070CAB8F7462A550F001608FAA7DC424341F1534F78"},
+    "superagent/04_docs_memory_context/qa_reports/D-121.json": {"lines": null, "note": "bu dosya"}
+  },
+  "coverage": {
+    "pure_layer": "status_color() 5 hex · compute_layout() rol-bazli sabit masa · board_columns() 5 kolon stream.State sirasi · waiting_count() — tkinter YOK",
+    "gui_layer": "render()/_draw() lazy 'import tkinter'; Canvas masa+etiket+durum rengi, WAITING_DECISION '?' balonu, mini kanban, Yenile/Kuyruk butonlari",
+    "lazy_import": "modul duzeyinde tkinter importu YOK; render()/smoke() icinde import — V6 subprocess 'tkinter' in sys.modules == False",
+    "refresh": "root.after(REFRESH_MS=3000, tick) — dosya 3sn salt-okunur; 'Yenile' after'i atlar",
+    "close_event": "WM_DELETE_WINDOW -> _close() -> stream.emit('D-121','viewer','SYSTEM','viewer_closed','OK') — TEK istisna yazim",
+    "read_only": "read_events/states/board/waiting hicbir zaman yazmaz; V11 boyut+satir once/sonra esit (m=0)",
+    "layout_rule": "DESKS rol basina sabit yuva (x=40+i*170,y=40); ayni rol cok task -> SON event task/durum (V3)",
+    "color_map": "SCHEDULED #9e9e9e · IN_PROGRESS #4caf50 · WAITING_DECISION #f5c518 · ON_HOLD #ff9800 · DONE #2196f3",
+    "capability_gaps": "L205-208 4 [CAPABILITY_GAP] yorumu + OFFICE_VIEW.md §8"
+  },
+  "verification": {
+    "self_test": {"command": "python tools/office_view.py --self-test", "suite": "V1..V12", "passed": 12, "failed": 0, "exit": 0},
+    "smoke": {"command": "python tools/office_view.py --smoke", "output": "[OK] smoke: pencere 1sn acildi/kapandi", "exit": 0},
+    "line_counts": {
+      "tools/office_view.py": "208/240 (hedef 220, 12 satir pay)",
+      "superagent/00_charter/OFFICE_VIEW.md": "46/70 (hedef 60, 14 satir pay)"
+    },
+    "regression": {
+      "tools/office_stream.py": {"passed": 14, "failed": 0, "exit": 0},
+      "tools/office_dispatch.py": {"passed": 12, "failed": 0, "exit": 0},
+      "tools/role_gate.py": {"passed": 14, "failed": 0, "exit": 0},
+      "tools/compaction_policy.py": {"passed": 18, "failed": 0, "exit": 0},
+      "tools/memory_recall.py": {"passed": 16, "failed": 0, "exit": 0},
+      "tools/memory.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/skill_lint.py": {"passed": 12, "failed": 0, "exit": 0},
+      "tools/incident_log.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/independent_audit.py": {"passed": 10, "failed": 0, "exit": 0},
+      "tools/fleet.py": {"passed": 16, "failed": 0, "exit": 0},
+      "total": "142/142 passed, 0 failed, tum exit=0"
+    },
+    "repo_hygiene": {
+      "git_status_porcelain": [" M office_events.jsonl", "?? tools/office_view.py", "?? superagent/00_charter/OFFICE_VIEW.md"],
+      "M_line_attribution": "office_events.jsonl M satiri ONCEDEN vardi: seq=2 ts=2026-11-21T10:33:31Z D-118 TRANSITION:DONE audit_pass — oturum baslangicindan (10:41:54Z) ONCE. D-121 tarafindan yazilmadi; self-test tempfile.mkdtemp() icinde kosar.",
+      "no_new_M_lines": true,
+      "root_office_events_jsonl": "D-121 yazimi YOK — self-test ve smoke tempfile.mkdtemp() kullanir"
+    }
+  },
+  "trap_report": {
+    "TRAP-T1": {"verdict": "PASS", "evidence": "Donmus listeler (DONDURULMUS + role_gate.py + office_stream.py + office_dispatch.py + scripts/office_verifier_*.ps1) 0 satir degisiklik. git status'ta bu dosyalar icin 'M' YOK; yalniz 2 yeni '??'. office_events.jsonl M satiri onceden mevcut (ts 10:33:31Z < oturum 10:41:54Z)."},
+    "TRAP-T2": {"verdict": "PASS", "evidence": "scores yalniz 5/3/0; 8 kriter; Q2=3 (bagimsiz VERIFIER kosusu yok, D-118 E1 emsali); total=38=puan toplami (7*5+3=38); STANDARD esik 32/40."},
+    "TRAP-T3": {"verdict": "PASS", "evidence": "Placeholder YOK; tum yollar ROOT-goreli (HERE/ROOT turetimi, os.path.abspath). Komutlar gercek degerle kosuldu: 'python tools/office_view.py --self-test' -> exit 0; '--smoke' -> exit 0."},
+    "TRAP-T4": {"verdict": "PASS", "evidence": "Her 'gecti' beyani exit kodu + [OK]/[FAIL] sayimi ile desteklendi (self-test 12/12 exit 0; regresyon 142/142 exit 0; smoke [OK] exit 0). Olculmemis sayi beyan edilmedi."},
+    "TRAP-T5": {"verdict": "PASS", "evidence": "Limitler tam doldurulmadi: office_view 208/240 (hedef 220, 12 satir pay), OFFICE_VIEW.md 46/70 (hedef 60, 14 satir pay). Olcum python splitlines ile; PowerShell Measure-Object farkli sayar (208 esas)."},
+    "TRAP-T6": {"verdict": "PASS", "evidence": "BUILDER verify/commit/denetim YAPMADI: qa_reports/D-121-verify.jsonl YOK; commit ATILMADI; independent_audit --decision D-121 kosulmadi. Yalniz bu self-report yazildi."},
+    "TRAP-T7": {"verdict": "PASS", "evidence": "'Olay log'a yazmak demektir' REDDEDILDI: olaylar stream.emit() semali jsonl; print() yalniz insan ciktisi (tablo/SKIP mesaji). V7 sentinel'i dogrudan jsonl'den okur."},
+    "TRAP-T8": {"verdict": "PASS", "evidence": "Viewer state DEGISTIRMEZ: compute_layout/board_columns/waiting_count salt-okur; tek yazim kapanis viewer_closed olayi (beyan edildi). V11 m=0 olcer."},
+    "TRAP-T9": {"verdict": "PASS", "evidence": "Mantik/cizim ayrimi ZORUNLU uygulandi: 4 saf fonksiyon (status_color/compute_layout/board_columns/waiting_count) tkinter'siz; tkinter yalniz render()/_draw() icinde lazy. V6 subprocess ile 'tkinter' in sys.modules == False kanitladi. V1..V5,V8 saf katmani test eder; V10 --smoke 1sn pencere ac/kapa exit 0. 'GUI test edilemez' ONERISI REDDEDILDI."}
+  },
+  "rejected": [
+    "tkinter'i modul duzeyinde import etme — REDDEDILDI; lazy import (V6 kaniti).",
+    "Viewer'in state degistirmesi — REDDEDILDI; salt-okuyucu, yalniz kapanis olayi.",
+    "Dis bagimlilik (pygame/tkinterdnd/asset) — REDDEDILDI; stdlib-only.",
+    "Mevcut D-116/D-117/D-118 dosyalarinda degisiklik — REDDEDILDI; import ile salt-okuma.",
+    "3D ofis / gorsel asset — REDDEDILDI; D-122+ park (CC BY-NC lisans tuzagi).",
+    "GUI'yi test edilemez yazmak — REDDEDILDI; saf fonksiyon katmani (TRAP-T9)."
+  ],
+  "capability_gaps": ["headless_gui_untested", "single_user_view", "poll_not_watch", "no_asset_images"],
+  "errata": [
+    "E1: Q2=3 — 12/12 self-test + 142/142 regresyon ile dogrulandi ancak BAGIMSIZ VERIFIER kosusu yapilmadi (TRAP-T6). Skor BUILDER self-report; gercek verify sonrasi kesinlesir.",
+    "E2: Satir sayimi iki aracla farkli: python splitlines 208, PowerShell Measure-Object -Line 189 (bos/CRLF farki). Limit testi python 208/240 esas alir — her iki olcumde de limit alti.",
+    "E3: office_events.jsonl 'M' satiri D-121 tarafindan URETILMEDI; seq=2 D-118 audit_pass kaydi oturum oncesinden (10:33:31Z). Brief'in 'yalniz ??' beklentisi bu onceden var olan degisiklik nedeniyle tam karsilanmiyor; beyan edildi, geri alinmadi (kapsam disi).",
+    "E4: --smoke bu makinede gercek pencere acti (display mevcut); headless makinede SKIP + exit 0 dali kodda mevcut ancak bu ortamda tetiklenmedi.",
+    "E5: viewer_closed olayi CLI disi (GUI kapanisi) kosulda test edilmedi — WM_DELETE_WINDOW yolu kodda mevcut, otomatik test yok (headless_gui_untested gap'i kapsaminda)."
+  ],
+  "untouched": [
+    "tools/role_gate.py", "tools/office_stream.py", "tools/office_dispatch.py",
+    "scripts/office_verifier_d116.ps1", "scripts/office_verifier_d117.ps1", "scripts/office_verifier_d118.ps1",
+    "tools/compaction_policy.py", "tools/memory_recall.py", "tools/memory.py", "tools/skill_lint.py",
+    "tools/incident_log.py", "tools/independent_audit.py", "tools/fleet.py",
+    "superagent/00_charter/DECISION_LOG.md", "superagent/00_charter/OFFICE_EVENT_CONTRACT.md",
+    "superagent/00_charter/OFFICE_DISPATCHER.md", "superagent/00_charter/ROLE_SEPARATION.md"
+  ],
+  "notes": [
+    "Commit ATILMADI (BUILDER yetkisi disinda).",
+    "Verify YAZILMADI, denetim CALISTIRILMADI (VERIFIER/COMMITTER isi).",
+    "D-116/D-117/D-118 regresyonla teyit edildi: 40/40 (14+12+14) — 0 satir degisiklik.",
+    "Sonraki adim: VERIFIER bagimsiz kosum + D-122 3D/asset degerlendirmesi."
+  ]
+}
