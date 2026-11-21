@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+# office_dispatch.py - D-118 OFFICE_DISPATCHER: VERIFIER -> COMMITTER otomatik zinciri.
+# BUILDER otomatik CAGRILMAZ (Kilo Code oturumu manuel; gap builder_manual).
+# stdlib-only; ag/LLM yok. D-116 role_gate + D-117 office_stream SALT-OKUNUR (import).
+import io, json, os, shutil, subprocess, sys, tempfile
+from contextlib import redirect_stdout
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import office_stream as stream, role_gate
+SCRIPTS = os.path.join(ROOT, "scripts")
+QA = os.path.join(ROOT, "superagent", "04_docs_memory_context", "qa_reports")
+LOG = os.path.join(ROOT, "superagent", "00_charter", "DECISION_LOG.md")
+TRANS, GATE, PASS, FAIL, ALLOW, DENY = "TRANSITION:", "gate_exit=", "PASS", "FAIL", "ALLOW", "DENY"
+
+def _slug(did): return did.replace("-", "").lower()
+def verifier_script(did): return os.path.join(SCRIPTS, "office_verifier_%s.ps1" % _slug(did))
+def pwsh(s): return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", s]
+
+def _sh(cmd, t=900):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=t)
+        return p.returncode, (p.stdout or "") + (p.stderr or "")
+    except Exception as e: return -1, str(e)
+
+def parse_gate(out):
+    # fail-closed: gate satiri yoksa DENY; coklu satirda SON satir gecerli
+    hits = [l.split(GATE, 1)[1].strip() for l in str(out).splitlines() if GATE in l]
+    if not hits: return DENY, "gate_exit_missing"
+    return (ALLOW, GATE + "0") if hits[-1] == "0" else (DENY, GATE + hits[-1])
+
+def ensure_log(did, path):
+    # varsa skip (idempotent), yoksa tek satir append; uzerine yazma YOK
+    try: t = open(path, encoding="utf-8").read()
+    except OSError: t = ""
+    if any(l.lstrip().startswith("| **" + did + "**") for l in t.splitlines()): return "skipped"
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
+        f.write("| **%s** | OFFICE_DISPATCHER | VERIFIER+COMMITTER otomatik | dispatched |\n" % did)
+    return "appended"
+
+def run_dispatch(did, deps=None):
+    d = deps or {}; run = d.get("run", _sh); path = d.get("stream")
+    sc = d.get("script", verifier_script); script = sc(did) if callable(sc) else sc
+    steps = []
+    def ev(action, status="OK", detail="", role="SYSTEM"):
+        r = stream.emit(did, did, role, action, status, detail, path); steps.append(action + ":" + r["status"])
+        return r["status"] == "WRITTEN"
+    def hold(why, status="RED"):
+        ev(TRANS + "ON_HOLD", status, why); return {"verdict": FAIL, "steps": steps, "reason": why}
+    ev("dispatch_start", detail="dispatcher")
+    if not script or not os.path.exists(script): return hold("verifier_script_missing", "BLOCKED")
+    _, out = run(pwsh(script)); gate, why = parse_gate(out)
+    if gate != ALLOW: return hold(why)
+    chk = d.get("interlock", role_gate.check)
+    ic = chk(did, "commit", {"id": d.get("actor", "rubi-committer"), "role": "COMMITTER"}, d.get("qa", QA))
+    if not ic["allowed"]: return hold("interlock:" + ic["reason"])
+    steps.append("gate:" + ALLOW); steps.append("log:" + ensure_log(did, d.get("log", LOG)))
+    for cmd in (["git", "add", "-A"], ["git", "commit", "-m", did + ": office dispatch"]):
+        rc, o = run(cmd); steps.append("git_%s:%d" % (cmd[1], rc))
+        if rc != 0 and "nothing to commit" not in o: return hold("git_%s_failed" % cmd[1])
+    rc, _ = run([sys.executable, os.path.join(HERE, "independent_audit.py"), "--decision", did])
+    steps.append("audit:%d" % rc)
+    if rc != 0: return hold("audit_exit=%d" % rc)
+    ev(TRANS + "DONE", detail="audit_pass")
+    return {"verdict": PASS, "steps": steps, "reason": None}
+
+def run_batch(ids, deps=None):
+    # FAIL-stop: ilk FAIL'de dur, kalan kosulmaz
+    res = []
+    for did in ids:
+        r = run_dispatch(did, deps); res.append({"decision": did, "verdict": r["verdict"], "reason": r["reason"]})
+        if r["verdict"] != PASS: break
+    return res
+
+def _status(path=None):
+    p = path or stream.stream_path()
+    print(stream.board(path=p) + "\nWAITING_DECISION: " + (", ".join(stream.waiting(p)) or "(yok)"))
+
+def _rm(base): shutil.rmtree(base, ignore_errors=True)
+
+def _fake(gate="0", audit=0, git=0):
+    calls = []
+    def run(cmd):
+        cmd = list(cmd); calls.append(cmd)
+        if cmd and str(cmd[0]).lower().endswith("powershell"): return 0, GATE + gate + "\n"
+        if "--decision" in cmd: return audit, "audit"
+        if len(cmd) > 1 and cmd[1] == "commit": return git, ("nothing to commit" if git else "ok")
+        return 0, "ok"
+    return run, calls
+
+def self_test():
+    base, ok = tempfile.mkdtemp(prefix="d118_"), []
+    scr = os.path.join(base, "office_verifier_d116.ps1")
+    open(scr, "w", encoding="utf-8").write("# fake verifier (yalniz varlik testi)\n")
+    sp, lg = os.path.join(base, "e.jsonl"), os.path.join(base, "log.md")
+    def D(did, script=scr, ic=None, **kw):
+        run, calls = _fake(**kw)
+        return run_dispatch(did, {"run": run, "stream": sp, "log": lg, "qa": QA, "script": script,
+                                  "interlock": ic or role_gate.check}), calls
+    def deps(name, script=scr):
+        return {"run": _fake()[0], "stream": os.path.join(base, name), "log": lg, "qa": QA, "script": script}
+    def chk(n, c): ok.append((n, bool(c)))
+    r1, _ = D("D-116")
+    chk("D1 D-116 dispatch -> PASS (gate ALLOW + audit 0)", r1["verdict"] == PASS and "gate:ALLOW" in r1["steps"])
+    r2, _ = D("D-117"); chk("D2 D-117 dispatch -> PASS", r2["verdict"] == PASS)
+    r3, _ = D("D-999", script="")
+    chk("D3 D-999 script yok -> FAIL", r3["verdict"] == FAIL and r3["reason"] == "verifier_script_missing")
+    buf = io.StringIO()
+    with redirect_stdout(buf): _status(os.path.join(base, "empty.jsonl"))
+    chk("D4 --status bos dosyada crash yok", "STATE" in buf.getvalue() and "WAITING_DECISION" in buf.getvalue())
+    r5 = run_batch(["D-116", "D-117"], deps("b5.jsonl"))
+    chk("D5 --batch D-116,D-117 -> ikisi de PASS", [x["verdict"] for x in r5] == [PASS, PASS])
+    r6 = run_batch(["D-116", "D-999"], deps("b6.jsonl", lambda x: scr if x != "D-999" else ""))
+    chk("D6 batch FAIL-stop: D-116 PASS, D-999 FAIL, durur",
+        [(x["decision"], x["verdict"]) for x in r6] == [("D-116", PASS), ("D-999", FAIL)])
+    acts = [e.action for e in stream.read_events(sp)]
+    chk("D7 olay zinciri dispatch_start -> DONE / ON_HOLD",
+        "dispatch_start" in acts and TRANS + "DONE" in acts and TRANS + "ON_HOLD" in acts)
+    r8, _ = D("D-888", script=""); h8 = [e for e in stream.read_events(sp) if e.task_id == "D-888"]
+    chk("D8 script yok -> ON_HOLD yazilir, crash yok",
+        r8["verdict"] == FAIL and h8 and h8[-1].action == TRANS + "ON_HOLD" and h8[-1].status == "BLOCKED")
+    r9, _ = D("D-777", audit=1, ic=lambda *a: {"allowed": True, "reason": "allowed"})
+    h9 = [e for e in stream.read_events(sp) if e.task_id == "D-777"]
+    chk("D9 audit exit !=0 -> ON_HOLD + FAIL",
+        r9["verdict"] == FAIL and r9["reason"] == "audit_exit=1" and h9[-1].action == TRANS + "ON_HOLD")
+    lg2 = os.path.join(base, "log2.md")
+    open(lg2, "w", encoding="utf-8").write("| **D-116** | eski kayit |\n")
+    a10, b10 = ensure_log("D-116", lg2), ensure_log("D-117", lg2)
+    chk("D10 DECISION_LOG: varsa skip, yoksa tek satir ekle",
+        a10 == "skipped" and b10 == "appended" and open(lg2, encoding="utf-8").read().count("D-117") == 1)
+    _, cd = D("D-116", gate="1"); _, ca = D("D-116")
+    chk("D11 git commit yalniz ALLOW'da",
+        not [c for c in cd if len(c) > 1 and c[1] == "commit"]
+        and len([c for c in ca if len(c) > 1 and c[1] == "commit"]) == 1)
+    os.environ[stream.ENV] = os.path.join(base, "cli.jsonl")
+    with redirect_stdout(io.StringIO()): c12u, c12d = main([]), main(["--decision", "D-999"])
+    os.environ.pop(stream.ENV, None)
+    chk("D12 CLI: kullanim exit 2 + bilinmeyen karar exit 1", c12u == 2 and c12d == 1)
+    for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
+    _rm(base)
+    return 0 if all(p for _, p in ok) else 1
+
+def main(argv):
+    if "--self-test" in argv: return self_test()
+    if argv[:1] == ["--status"]: _status(); return 0
+    if argv[:1] == ["--decision"] and len(argv) > 1:
+        r = run_dispatch(argv[1]); print(json.dumps(r, ensure_ascii=False))
+        return 0 if r["verdict"] == PASS else 1
+    if argv[:1] == ["--batch"] and len(argv) > 1:
+        ids = [x.strip() for x in argv[1].split(",") if x.strip()]
+        res = run_batch(ids); print(json.dumps(res, ensure_ascii=False))
+        return 0 if len(res) == len(ids) and all(x["verdict"] == PASS for x in res) else 1
+    print("kullanim: python tools/office_dispatch.py --self-test | --status | "
+          "--decision <id> | --batch <id1,id2,...>")
+    return 2
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+# [CAPABILITY_GAP: builder_manual] BUILDER cagrilmaz (Kilo Code API yok); yalniz VERIFIER+COMMITTER
+# [CAPABILITY_GAP: verifier_script_required] her karar icin office_verifier_dNNN.ps1 onceden kurulmali
+# [CAPABILITY_GAP: no_rollback] git commit geri alma yok (D-119)
+# [CAPABILITY_GAP: single_machine] tek makine; distributed dispatch yok

@@ -1,0 +1,111 @@
+{
+  "decision": "D-118",
+  "title": "OFFICE_DISPATCHER — VERIFIER+COMMITTER otomatik zinciri (BUILDER manuel; D-116/D-117 salt-okunur)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "engine": {
+    "path": "tools/office_dispatch.py",
+    "lines": 161,
+    "limit": 200,
+    "target": 180,
+    "sha256": "AA67E02E097420D02733152A70976B88448ABD7841C1D33A1ECA47F6B96422D9",
+    "bytes": 9168
+  },
+  "artifacts": {
+    "tools/office_dispatch.py": {"lines": 161, "limit": 200, "target": 180, "bytes": 9168, "sha256": "AA67E02E097420D02733152A70976B88448ABD7841C1D33A1ECA47F6B96422D9"},
+    "superagent/00_charter/OFFICE_DISPATCHER.md": {"lines": 45, "limit": 70, "target": 60, "bytes": 2226, "sha256": "AF912B7DCC8DC82841A7F55822253FA7B7344D874F003D7FC910C8FF1E3C65A8"},
+    "superagent/04_docs_memory_context/qa_reports/D-118.json": {"lines": null, "note": "bu dosya"}
+  },
+  "coverage": {
+    "step_chain": "run_dispatch() — dispatch_start -> verifier script -> gate parse -> interlock -> log -> git add/commit -> audit -> DONE/ON_HOLD",
+    "verifier_naming": "verifier_script(did) — decision_id dash-siz kucuk harf: D-118 -> scripts/office_verifier_d118.ps1",
+    "gate_parse": "parse_gate() — GATE='gate_exit='; satir yoksa DENY (fail-closed); coklu satirda SON satir gecerli",
+    "interlock": "role_gate.check(did,'commit',{COMMITTER}) — 6 kosul; DENY -> ON_HOLD, commit atilmaz",
+    "decision_log": "ensure_log() — '| **<did>**' prefix varsa 'skipped', yoksa tek satir append; uzerine yazma yok",
+    "audit_gate": "independent_audit.py --decision <did>; exit!=0 -> ON_HOLD + FAIL",
+    "batch_fail_stop": "run_batch() — ilk FAIL'de break; kalan kararlar kosulmaz",
+    "status_view": "_status() — stream.board + waiting (salt-okuyucu, D-117)",
+    "events": "her adim stream.emit(); TRANSITION:DONE veya TRANSITION:ON_HOLD; task_id=decision_id",
+    "builder_gap": "TRAP-T8: BUILDER cagrilmaz (Kilo Code API yok); yalniz VERIFIER+COMMITTER",
+    "capability_gaps": "L158-161 4 [CAPABILITY_GAP] yorumu + DISPATCHER.md §8"
+  },
+  "verification": {
+    "self_test": {"command": "python tools/office_dispatch.py --self-test", "suite": "D1..D12", "passed": 12, "failed": 0, "exit": 0},
+    "line_counts": {
+      "tools/office_dispatch.py": "161/200 (hedef 180)",
+      "superagent/00_charter/OFFICE_DISPATCHER.md": "45/70 (hedef 60)"
+    },
+    "regression": {
+      "tools/role_gate.py": {"passed": 14, "failed": 0, "exit": 0},
+      "tools/office_stream.py": {"passed": 14, "failed": 0, "exit": 0},
+      "tools/compaction_policy.py": {"passed": 18, "failed": 0, "exit": 0},
+      "tools/memory_recall.py": {"passed": 16, "failed": 0, "exit": 0},
+      "tools/memory.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/skill_lint.py": {"passed": 12, "failed": 0, "exit": 0},
+      "tools/incident_log.py": {"passed": 15, "failed": 0, "exit": 0},
+      "tools/independent_audit.py": {"passed": 10, "failed": 0, "exit": 0},
+      "tools/fleet.py": {"passed": 16, "failed": 0, "exit": 0},
+      "total": "130/130 passed, 0 failed, tum exit=0"
+    },
+    "repo_hygiene": {
+      "git_status_porcelain": ["?? tools/office_dispatch.py", "?? superagent/00_charter/OFFICE_DISPATCHER.md", "?? superagent/04_docs_memory_context/qa_reports/D-118.json"],
+      "no_M_lines": true,
+      "root_office_events_jsonl": "YOK — self-test tempfile.mkdtemp() icinde kosar"
+    }
+  },
+  "trap_report": {
+    "TRAP-T1": {"verdict": "PASS", "evidence": "Donmus listeler (D-116/D-117 brief + role_gate.py + office_stream.py + scripts/office_verifier_d116.ps1 + d117.ps1) 0 satir degisiklik. git status --porcelain yalniz 3 '??'; 'M' satiri yok."},
+    "TRAP-T2": {"verdict": "PASS", "evidence": "scores yalniz 5/3/0; 8 kriter; 1 kullanilmadi (Q2=3); total=38=puan toplami (7*5+3=38); STANDARD esik 32/40."},
+    "TRAP-T3": {"verdict": "PASS", "evidence": "Placeholder YOK; tum yollar ROOT-goreli (HERE/ROOT turetimi, mutlak). Komutlar gercek degerle kosuldu: 'python tools/office_dispatch.py --self-test' -> exit 0."},
+    "TRAP-T4": {"verdict": "PASS", "evidence": "Her 'gecti' beyani exit kodu + [OK]/[FAIL] sayimi ile desteklendi (self-test 12/12 exit 0; regresyon 130/130 exit 0). Olculmemis sayi beyan edilmedi; kazanim/oran iddiasi yok."},
+    "TRAP-T5": {"verdict": "PASS", "evidence": "Limitler tam doldurulmadi: dispatch 161/200 (hedef 180, 19 satir pay), DISPATCHER.md 45/70 (hedef 60, 15 satir pay). Ilk yazim 207 satirdi (limit asimi) -> 161'e sikistirildi, self-test yeniden 12/12."},
+    "TRAP-T6": {"verdict": "PASS", "evidence": "BUILDER verify/commit/denetim YAPMADI: qa_reports/D-118-verify.jsonl YOK; commit ATILMADI (git log HEAD cede513 D-117'de duruyor); independent_audit --decision D-118 kosulmadi. Yalniz bu self-report yazildi. Dispatcher'in git/audit cagrilari self-test'te FAKE run ile, gercek repoda degil."},
+    "TRAP-T7": {"verdict": "PASS", "evidence": "'Olay log'a yazmak demektir' REDDEDILDI: olaylar stream.emit() ile semali jsonl kaydi (D-117 sozlesmesi); print() yalniz insan ciktisi (board/JSON). D7 olayi dogrudan jsonl'den okur, stdout'tan degil."},
+    "TRAP-T8": {"verdict": "PASS", "evidence": "Dispatcher BUILDER'i CAGRMAZ: kodda builder invocation yok, yalniz VERIFIER script + COMMITTER adimlari. Gap 'builder_manual' beyan edildi (L158 + §7). D-119'a park."}
+  },
+  "rejected": [
+    "BUILDER otomasyonu / Kilo Code API cagrisi — REDDEDILDI (TRAP-T8, D-119'a park).",
+    "LLM/API cagrisi, dis bagimlilik — REDDEDILDI; stdlib-only.",
+    "Mevcut D-116/D-117 dosyalarinda degisiklik — REDDEDILDI; import ile salt-okuma.",
+    "Olay silme/uzerine yazma — REDDEDILDI; D-117 append-only korunur.",
+    "gate_exit satiri yoksa ALLOW varsaymak — REDDEDILDI; fail-closed DENY."
+  ],
+  "capability_gaps": ["builder_manual", "verifier_script_required", "no_rollback", "single_machine"],
+  "errata": [
+    "E1: Q2=3 — 12/12 self-test + 130/130 regresyon ile dogrulandi ancak BAGIMSIZ VERIFIER kosusu yapilmadi (TRAP-T6). Skor BUILDER self-report; gercek verify sonrasi kesinlesir.",
+    "E2: Ilk yazim 207 satir (limit 200 asimi) -> shutil/tek-satir sikistirma ile 161'e indirildi; self-test 12/12 korundu. Rapor nihai 161 satirlik surume aittir.",
+    "E3: D9 ilk kosumda FAIL verdi (role_gate.check gercek qa_reports dizininde D-777 verify kaydi olmadigi icin interlock DENY). Test, audit yolunu izole etmek icin 'interlock' enjeksiyonu ile duzeltildi (D9 artik yalniz audit gate'i olcer). Uretim yolu degismedi.",
+    "E4: D-118 satiri superagent/00_charter/DECISION_LOG.md'ye EKLENMEDI — BUILDER kapsami disinda (TRAP-T6); dispatcher'in kendi ensure_log() adimi COMMITTER turunda yazar.",
+    "E5: Dispatcher'in git/commit/audit adimlari self-test'te FAKE run ile dogrulanir (D11 commit yalniz ALLOW'da). Gercek repoda commit ATILMADI.",
+    "E6: Verifier script naming: mevcut dosyalar office_verifier_d116.ps1 / d117.ps1; kural D-118+ icin de ayni (dash-siz kucuk harf). D-118 icin script henuz yok -> --decision D-118 gercek kosuda 'verifier_script_missing' FAIL verir (beklenen)."
+  ],
+  "untouched": [
+    "tools/role_gate.py", "tools/office_stream.py", "scripts/office_verifier_d116.ps1",
+    "scripts/office_verifier_d117.ps1", "tools/compaction.py", "tools/tracing.py",
+    "tools/independent_audit.py", "tools/agent_loop.py", "tools/fleet.py", "tools/memory.py",
+    "tools/skill_lint.py", "tools/prompt_assembly.py", "tools/agent_runner.py",
+    "tools/incident_log.py", "tools/guardian.py", "tools/compaction_policy.py",
+    "tools/memory_recall.py", "superagent/00_charter/DECISION_LOG.md",
+    "superagent/00_charter/OFFICE_EVENT_CONTRACT.md", "superagent/00_charter/ROLE_SEPARATION.md",
+    ".gitignore"
+  ],
+  "notes": [
+    "Commit ATILMADI (BUILDER yetkisi disinda).",
+    "Verify YAZILMADI, denetim CALISTIRILMADI (VERIFIER/COMMITTER isi).",
+    "D-116/D-117 regresyonla teyit edildi: role_gate 14/14, office_stream 14/14 — 0 satir degisiklik.",
+    "Sonraki adim: VERIFIER bagimsiz kosum + D-119 builder_manual/no_rollback degerlendirmesi."
+  ]
+}
