@@ -11,7 +11,7 @@ VERIFIER: GitHub Actions. Bagimsiz review: ayri Devin oturumu. COMMITTER: guvenl
 Kullanicinin elle kostugu Faz C'yi (verifier + commit) bagimsiz ve otomatik bir kapiya tasimak: her PR ve `master` push'unda
 ubuntu-24.04 + windows-2025 uzerinde olcum; verifier'lara kayit yazmayan `-DryRun`; errata E2'nin kapatilmasi (FAIL olcumu kayda gecer);
 sozlesmenin (AGENTS.md, ROLE_SEPARATION.md) otonom moda cekilmesi; `OFIS_AC`'nin guncellemeyi kendiliginden almasi.
-Kanit: Actions run URL'si (iki job yesil), E2 testi E1-E12, kapi self-test'leri (G01-G33, U01-U12), bagimsiz review raporu + kaydi.
+Kanit: Actions run URL'si (iki job yesil), E2 testi E1-E12, kapi self-test'leri (G01-G35, U01-U12), bagimsiz review raporu + kaydi.
 
 ## KANIT
 - Repoda CI yok: `.github/workflows` bulunmuyor (olcum, master `a11c484`).
@@ -43,7 +43,7 @@ Not: `role_gate.py` DEGISMEZ; otonom mod sozlesme + CI ile kurulur.
 | `scripts/office_verifier_d139.ps1` | <=115 | 105 |
 | `scripts/office_verifier_e2_test.ps1` | <=65 (R1: 60->65) | 57 |
 | `scripts/ofis_ac.ps1` | <=90 | 70 (onceki 54) |
-| `scripts/ci_gate.py` | <=600 (R1: yeni) | 528 |
+| `scripts/ci_gate.py` | <=600 (R1: yeni) | 541 |
 | `scripts/ofis_guncelle.py` | <=190 (R1: yeni) | 163 |
 | `AGENTS.md` | <16384 byte | 15870 byte (CI olcer) |
 R1 = bagimsiz review sonrasi limit supersession (bulgularin kapatilmasi icin); DECISION_LOG D-139 satirinda beyan edilir.
@@ -66,7 +66,7 @@ D-129 kod limitleri (6 dosya) allowlist'te korunur; kod dosyasi degismez.
 14. `superagent/04_docs_memory_context/qa_reports/D-139.json` — QA self-report.
 15. `superagent/04_docs_memory_context/qa_reports/D-139-verify.jsonl` — CI yesilden SONRA, `verifier_actor="github-actions"`.
 16. `agentos22-23.11.md` — saatlik calisma gunlugu (kullanici istegi).
-17. `scripts/ci_gate.py` — R1 YENI, PR karar kapisi (stdlib, fail-closed, G01-G33).
+17. `scripts/ci_gate.py` — R1 YENI, PR karar kapisi (stdlib, fail-closed, G01-G35).
 18. `scripts/ofis_guncelle.py` — R1 YENI, acilis guncellemesi (U01-U12).
 19. `scripts/ci_protected_paths.txt` — R1 YENI, korunan yol listesi (CI base'den okur).
 20. `.github/CODEOWNERS` — R1 YENI.
@@ -83,7 +83,7 @@ D-129 kod limitleri (6 dosya) allowlist'te korunur; kod dosyasi degismez.
 - E4 PASS varken FAIL olcum -> FAIL kaydi eklenir, son kayit FAIL. - E5 FAIL kaydinda `pass=false` check var. - E6 ilk kayit korunur.
 - E7 `-DryRun` + PASS -> kayit sayisi ayni. - E8 FAIL sonrasi PASS -> PASS eklenir. - E9 repo disi `-TestDir` -> exit 2.
 - R1: E10 frozen ihlali -> FAIL. - E11 `-VerifierActor github-actions` elle verilemez -> exit 2. - E12 cozulemeyen `-BaseRef` -> exit 2.
-- R1 `ci_gate.py --self-test` G01-G33 (ubuntu + windows): SKIP-yesil yok, eski verifier sahte PASS yok, kapanmis karar, unfrozen disi, rename, harf farki, journal, verify append-only, korunan yol + review kaydi, YUKSEK>0, delta review, kapanis yollari, dal guncelligi, regresyon zayiflatma, CI kanitli verify kaydi (run sonucu / head_sha / agac / ozet / aktor), fail-closed run kontrolu.
+- R1 `ci_gate.py --self-test` G01-G35 (ubuntu + windows): SKIP-yesil yok, eski verifier sahte PASS yok, kapanmis karar, unfrozen disi, rename, harf farki, journal, verify append-only, korunan yol + review kaydi, YUKSEK>0, delta review, kapanis yollari, dal guncelligi, regresyon zayiflatma, CI kanitli verify kaydi (run sonucu / head_sha / agac / ozet / aktor), fail-closed run kontrolu.
 - R1 `ofis_guncelle.py --self-test` U01-U12 (ubuntu + windows): guncel, ileri-sarma, onceki surum ref'i, liste ciktisi, kirli agac, runtime journal, ileri-sarilamaz, veto, dal, stable yok, promote edilmemis master cekilmez.
 - R1 ubuntu: regresyon modullerinde asgari `[OK]` sayisi tabani; python >=3.9, node >=18; journal yoksa FAIL.
 
@@ -108,7 +108,7 @@ Kullanici karari (2026-11-22): "tüm bulguları kapat düzelt ondan sonra push e
 | O-3 rename gorunmez, FAIL yolu testsiz | `--no-renames`; ihlal ve rename vakalari | G07, G08, E10 |
 | O-4 runtime jsonl muafiyeti | PR'da journal degisikligi ihlal; verify kaydi yalniz kendi karari + append-only | G10, G11 |
 | O-5 verify kaydini BUILDER yazar | kayit satirini CI uretir; sonraki kosu run sonucu + SHA'lari olcer; CI kanitsiz PASS eklenemez; yerel verifier `github-actions` aktorunu reddeder | G22-G29, E11 |
-| O-6 review commit'e bagli degil | `reviewed_sha` + delta review kurali + sabit sablon + filtresiz rapor (`report_sha256`) | G14-G17 |
+| O-6 review commit'e bagli degil | `reviewed_sha` + delta review kurali + sabit sablon + filtresiz rapor (`report_sha256`); review sonrasi DECISION_LOG yeniden yazimi da delta ister (Devin Review 603af23 bulgusu) | G14-G17, G35 |
 | O-7 platform zorlamasi yok | AJAN KAPATAMAZ (API 403). `.github/CODEOWNERS` hazir; kullanici ayari bekliyor -> PARK | — |
 | D-1 `ci_verify.sh` zayifliklari | journal yoksa FAIL; newline'siz son satir okunur; asgari `[OK]` tabani; regresyon ust kume sarti; ozet log'da | G20, G21 |
 | D-2 sozlesme celiskileri | AGENTS.md:5 ustunluk notu; roller/T6/Faz C otonom-yerel ayrimiyla yeniden yazildi; ROLE_SEPARATION §8 | — (dokuman) |
