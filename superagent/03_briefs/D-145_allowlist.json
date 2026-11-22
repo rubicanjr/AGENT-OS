@@ -20,7 +20,7 @@
     "scripts/ofis_kapat.ps1": "YENI: OFIS_KAPAT; yalniz ofis_servis.py --kapat cagirir.",
     "scripts/ofis_ac.ps1": "Servis baslatma blogu (Start-Process powershell -NoExit x3) -> ofis_servis.py --baslat; guncelleme sonrasi kendi servislerini yeniden baslatir. Token bekleme ve tarayici mantigi degismez.",
     "scripts/ci_verify.sh": "Yalniz: ofis_servis --self-test satiri.",
-    "scripts/ci_verify.ps1": "Yalniz: ofis_servis --self-test satiri + parse dosya sayisi tabani 16->17.",
+    "scripts/ci_verify.ps1": "Yalniz: ofis_servis --self-test satiri + parse dosya sayisi tabani 16->18 (R1: olculen sayi).",
     "scripts/office_verifier_d145.ps1": "YENI: office_verifier_d139.ps1'in D-139 -> D-145 kopyasi (bayt-esit sablon).",
     "superagent/03_briefs/D-145_BRIEF.md": "YENI: brief.",
     "superagent/03_briefs/D-145_allowlist.json": "YENI: bu dosya.",
@@ -42,10 +42,10 @@
     "scripts/ci_verify.ps1": 85,
     "scripts/office_verifier_d139.ps1": 115,
     "scripts/office_verifier_e2_test.ps1": 65,
-    "scripts/ofis_ac.ps1": 90,
+    "scripts/ofis_ac.ps1": 100,
     "scripts/ci_gate.py": 720,
     "scripts/ofis_guncelle.py": 240,
-    "scripts/ofis_servis.py": 340,
+    "scripts/ofis_servis.py": 560,
     "scripts/ofis_kapat.ps1": 15,
     "scripts/office_verifier_d145.ps1": 115
   },
@@ -78,5 +78,6 @@
     "fleet",
     "cors_H18_H23",
     "journal_sha_unchanged"
-  ]
+  ],
+  "limits_note": "R1 (bagimsiz review 78ffb40 sonrasi) limit supersession: ofis_servis.py 340->560 (kilit, log pompasi, tek tanitici ile sonlandirma, S18-S26), ofis_ac.ps1 90->100. verify.yml / ci_gate.py / ofis_guncelle.py limitleri D-139 R2'den devralinir (bu kararda donmus). DECISION_LOG D-145 satirinda beyan."
 }

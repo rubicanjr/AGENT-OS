@@ -18,12 +18,23 @@ $servis = Join-Path $root 'scripts\ofis_servis.py'
 if ($script:Guncellendi) {
   Write-Host 'guncelleme alindi: OFIS_AC''in onceden baslattigi servisler yeni kodla yeniden baslatiliyor...'
   & python $servis --kapat
+  $kapatKod = $LASTEXITCODE
+  if ($kapatKod -ne 0) {
+    Write-Host ('UYARI: onceki servisler KAPATILAMADI (exit=' + $kapatKod + '); ESKI kodla calismaya devam ediyor olabilirler. Durum: python scripts\ofis_servis.py --durum')
+  }
+  Write-Host 'yeni kodla (gizli) baslatilan servisler ve PID''leri:'
 }
 $t0 = Get-Date
 $bas = @(& python $servis --baslat)
-foreach ($l in $bas) { if (-not ([string]$l).StartsWith('YENI=')) { Write-Host $l } }
-if ($script:Guncellendi -and (@($bas | Where-Object { ([string]$_).Contains('PID kaydi yok') }).Count -gt 0)) {
-  Write-Host 'UYARI: guncelleme alindi ama OFIS_AC''in baslatmadigi ACIK servis(ler) ESKI kodla calisiyor. O pencereyi elle kapatip OFIS_AC''a tekrar tikla.'
+$basKod = $LASTEXITCODE
+# Makine-okur satirlar (insan-okur mesaj metnine bagli DEGIL): YENI=<yeni baslayanlar>  KAYITSIZ=<portu acik ama OFIS_AC'in baslatmadiklari>
+foreach ($l in $bas) { if (-not (([string]$l).StartsWith('YENI=') -or ([string]$l).StartsWith('KAYITSIZ='))) { Write-Host $l } }
+if ($basKod -ne 0) {
+  Write-Host ('UYARI: servis baslatma tam basarili degil (exit=' + $basKod + '; 1=baslamayan servis, 3=bozuk PID dosyasi saklandi, 4=baska OFIS_AC calisiyor). Loglar: %LOCALAPPDATA%\agent_os\logs')
+}
+$kayitsizSatir = [string](@($bas | Where-Object { ([string]$_).StartsWith('KAYITSIZ=') }) | Select-Object -Last 1)
+if ($script:Guncellendi -and ($kayitsizSatir.Replace('KAYITSIZ=', '').Trim().Length -gt 0)) {
+  Write-Host ('UYARI: guncelleme alindi ama OFIS_AC''in baslatmadigi ACIK servis(ler) ESKI kodla calisiyor: ' + $kayitsizSatir.Replace('KAYITSIZ=', '') + '. O sureci elle kapatip OFIS_AC''a tekrar tikla.')
 }
 $yeniSatir = [string](@($bas | Where-Object { ([string]$_).StartsWith('YENI=') }) | Select-Object -Last 1)
 $kontrolYeni = (@($yeniSatir.Replace('YENI=', '').Split(',')) -ccontains 'kontrol')

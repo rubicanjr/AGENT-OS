@@ -24,7 +24,7 @@ foreach($f in $ps1){
   Chk ('parse:' + $f.Name) (@($err).Count -eq 0)
   foreach($e in @($err)){ Write-Host ('  satir ' + $e.Extent.StartLineNumber + ': ' + $e.Message) }
 }
-Chk ('parse dosya sayisi >=17 (olculen=' + $ps1.Count + ')') ($ps1.Count -ge 17)
+Chk ('parse dosya sayisi >=18 (olculen=' + $ps1.Count + ')') ($ps1.Count -ge 18)
 
 $journal = Join-Path $root 'office_events.jsonl'
 $jVar = Test-Path -LiteralPath $journal
