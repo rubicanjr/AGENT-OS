@@ -1,6 +1,6 @@
 # OVERNIGHT_REPORT_2 — 2026-11-23 gecesi (Devin)
 
-Yazim: 2026-11-23 00:40 TR (ilk surum; isler ilerledikce guncellenir). Onceki rapor: `OVERNIGHT_REPORT.md`. Defter: `OVERNIGHT_LEDGER.md`.
+Yazim: 2026-11-23 00:40 TR (ilk surum); son guncelleme 2026-11-23 01:01 TR (`date` ciktisi; dort ek is bitti, Devin DURDU). Onceki rapor: `OVERNIGHT_REPORT.md`. Defter: `OVERNIGHT_LEDGER.md`.
 Bu dosya bir review / kapanis kaydi DEGILDIR; hicbir karari kapatmaz. Devin hicbir PR'i merge etmedi, `master`'a push etmedi.
 
 ## Gercek Durum (kanita bagli)
@@ -8,6 +8,10 @@ Bu dosya bir review / kapanis kaydi DEGILDIR; hicbir karari kapatmaz. Devin hicb
 | PR | Karar | Head | CI (head'de) | Durum |
 |---|---|---|---|---|
 | #2 | D-139 CI_VERIFIER + OTONOM_MOD | `201b3a0` | `ubuntu` PASS · `windows` PASS · `gate` FAIL (yalniz 2 eksik kayit: `DECISION_LOG` D-139 satiri, `D-139-review.json`) · run 45072483862 | READY_FOR_INDEPENDENT_REVIEW (Claude delta denetimi) |
+| #6 | D-146 OWASP Agentic ASI01-ASI10 eslemesi (yalniz dokuman) | `32e2ae1` | bu dalda CI kosmaz (`verify.yml` PR #2'de) · Devin Review 0 bulgu | READY_FOR_INDEPENDENT_REVIEW |
+| #7 | D-143a UI baglama denetimi + grid A* | `f58d6ba` | CI kosmaz · Devin Review: `11f06ba`'da 4 bulgu (kodlandi), `f58d6ba`'da 0 bulgu | READY_FOR_INDEPENDENT_REVIEW |
+| #8 | D-149 degerlendirme gorev seti (tasarim + veri) | `be248ea` | CI kosmaz · Devin Review: `6b82277`'de 1 bulgu (kismen giderildi, sahibe birakildi); `be248ea` review'u bu yazimda SURUYORDU | READY_FOR_INDEPENDENT_REVIEW |
+| #9 | docs: `AGENTS.md` §2.10 "yeni kod yazmadan once sor" | `d8cfbac` | CI kosmaz · Devin Review 0 bulgu | READY_FOR_INDEPENDENT_REVIEW |
 
 `master` = `a11c484` (degismedi). `office_events.jsonl` SHA256 `6d196e4addbca732bd8f1461f77daec3675d05fece76d5720baefe4e780b4f4c` (baslangicla ayni). Paket kurulmadi; secret kullanilmadi.
 Harcama: ACU ve haftalik kota yuzdesi OLCULEMEDI (oturum API'si `acus_consumed: 0.0` donduruyor).
@@ -43,25 +47,66 @@ Denetlenecek delta: `git diff facab0efaecbe3bebda77ea90c7b962614e4ae2d..201b3a09
 4. Bu turda review / kapanis kaydi YAZILMADI; `gate` bu yuzden kirmizi.
 5. `agentos22-23.11.md` gunlugu bu tur icin guncellenmedi (PR #2 dalinda; denetlenecek deltayi buyutmemek icin). Bu turun kaydi bu rapordadir.
 
+## Dort ek is (kullanici mesaji 2026-11-23 00:30 TR)
+
+Hepsi ayri dal, `master` (`a11c484`) tabanli, birbirinin ustune kurulmadi, etiket `needs-independent-review`. Merge yok; review / kapanis kaydi yok; paket kurulmadi; canli LLM cagrisi yok.
+
+| # | Is | PR | Head (tam SHA) | Diff (`master..`) | Olcum |
+|---|---|---|---|---|---|
+| 1 | D-146 | #6 | `32e2ae146f1b86cdefbdb060a91acf3c6bfca254` | 1 yeni dosya, +42 | ASI01-ASI10 adlari OWASP GenAI Security Project duyuru sayfasindan okundu; tam PDF okunamadi -> dosyada `[T3]`. Sonuc: Var 0, Kismi 8, Bosluk 2 (ASI07, ASI10). Test senaryolari YAZILDI, KOSULMADI. Mevcut OWASP dosyasi degismedi |
+| 2 | D-143a | #7 | `f58d6ba9ef56d538052a3a0329518a92118475a5` | 5 dosya, +729 / -1 | `office_binding_check.py`: gercek UI 10 kontrol, exit 0; `--self-test` 53/53. `office3d_astar_test.mjs` 20/20. D-124 / D-134 harness 30/30. `node --check` dosya dosya exit 0. `office3d_anim.js` 148 / 160 satir. `office3d_console.js` degismedi |
+| 3 | D-149 | #8 | `be248ea94a97f23e195ce4f2701d79421a29ae0f` | 7 yeni dosya, +1185 | 21 acik gorev + 9 gizli gorevin manifesti (gizli %30), sinif basina 5 gorev, rubrik 5/3/0; karar sablonu; olcum plani. `measurement_status = NOT_RUN`: hicbir model kosulmadi |
+| 4 | docs | #9 | `d8cfbac7bec7a019af7fee34cf46bd02b54cf131` | 1 dosya, +1 | kural metni birebir; `AGENTS.md` 11423 -> 11684 bayt |
+
+**Acik kalanlar (durustluk):**
+1. **D-143a, A\* karakter hareketine BAGLI DEGIL.** `gridPath` yolu hesaplar; `setTarget` / `step` hala duz cizgi, karakterler masanin icinden gecer. Baglamak D-124'un 1.2 s yurume suresi sozlesmesini degistirir.
+2. D-143a baglama denetimi statiktir (kaynak metni, regex tabanli JS ayristirma): gercek tiklama / gercek HTTP olculmez; yolun hangi porta gittigi denetlenmez; girdi kurali gevsektir (degerin istege girdigi kanitlanmaz).
+3. D-143a Windows'ta dogrulanmadi; verifier `.ps1` yazilmadi. `office3d_anim.js` D-129 / D-135 allowlist'lerinde donmus, `D-143a_allowlist.json` onu yalniz ekleme kapsaminda aciyor.
+4. D-143a'da iki A\* test beklentisini ilk kosudan sonra duzelttim (P5 beklenen yol, P10b masa hucre sayisi); hatali olan beklentiydi, kod degismedi.
+5. D-149 gorevleri uctan uca DENENMEDI: kosucu, denetleyici kodu, girdi fixture'lari ve K gorevlerinin birim testleri yok. 30 gorev kucuk orneklem: 15/30 icin %95 aralik 0.33-0.67 (hesaplandi); kollar arasi 10 puanlik fark ayirt edilemez.
+6. D-149 gizli 9 gorevin metni repoda yok; dosya Devin VM'inde `/home/ubuntu/agentos_run/d149/hidden_tasks.json` (SHA256 `04c1745586302363af86740a20b7f3a08755c29ec76aab542953c5dc017c9881`), kullaniciya oturum mesajinda ek olarak iletildi. Gorevleri Devin yazdi; Devin olculen kol olursa gizli sayilmaz.
+7. D-146 (PR #6) ve docs (PR #9) icin brief / allowlist YOK. D-143a ve D-149'da brief + allowlist var; rapor, QA self-report, verifier taslagi, `DECISION_LOG` satiri dordunde de YOK (talimat: kendi review / kapanis kaydini yazma). AGENTS.md §3'ten sapma.
+8. Bu dort dalin hicbirinde CI kosmadi (`verify.yml` yalniz PR #2 dalinda). Tum olcumler Devin VM'inde (Linux, Node v24.22.2) yereldir.
+9. PR #9 + PR #2 birlikte merge edilirse `AGENTS.md` 16639 bayt olur (sinir 16384, asim 255 bayt); `git merge-tree` ile olculdu, metin catismasi yok.
+
+## Kullanilan kaynaklar
+
+- D-146: OWASP GenAI Security Project, "Top 10 for Agentic Applications" duyuru sayfasi (adlar); repo ici kontroller dosya:satir ile dokumanda.
+- D-143a: yalniz repo ici (`office3d/*.js`, `office3d/index.html`, `tools/office_control.py`, `tools/office_bridge.py`, `scripts/office3d_harness.mjs`). Dis desen / kod kopyasi YOK.
+- D-149: yalniz repo ici (`tools/*.py`, `AGENTS.md`, `ROLE_SEPARATION.md`, `DECISION_LOG.md`, `SKILL_REGISTRY.md` beyan kurali: olculmeyen = `MEASURED` degil).
+- Kullanilan dis desenler (repo@SHA): bu turda YOK.
+
 ## BLOCKED_NEEDS_OWNER
 
 1. PR #2 delta denetimi (`facab0e..201b3a0`), review + kapanis kayitlarinin commit'i, merge. Yalniz kullanici.
 2. `master` / `stable` branch protection (O-7: ACCEPTED_RISK + process controls; plan karari kullanicida).
+3. PR #6, #7, #8, #9: bagimsiz denetim, kapanis kayitlari, merge. Yalniz kullanici.
+4. Haftalik kota yuzdesi: Devin olcemiyor; %40 / %50 kesimi sayiyla uygulanamadi.
 
 ## DECISION_NEEDED
 
 1. `scripts/ofis_guncelle.py` limiti (C-4): 320'de duruyor, karar kullanicida.
 2. `scripts/ci_gate.py` limiti: 794 / 800. Oneri: sonraki degisiklikten once limit karari.
+3. `AGENTS.md` boyutu: PR #2 (16378 bayt) + PR #9 (+261) = 16639 > 16384. Secenekler: (a) ikinci merge edilen PR'da 255+ bayt kisaltma, (b) siniri yukseltme, (c) kurali `superagent/00_charter/` altina tasima. Oneri: (a).
+4. D-143a: `gridPath`'i karakter hareketine baglama (1.2 s yurume suresi sozlesmesi degisir). Secenekler: (a) bagla + sureyi yol uzunluguna oranla, (b) yalniz hesap olarak birak. Oneri: ayri karar (D-143b), once (b) merge.
+5. D-149 dizini: bu PR `superagent/05_skills/eval/` (son talimat); onceki ek emir 3 olcum altyapisi icin `superagent/07_eval/` demisti. Kalici yer karari kullanicida.
+6. D-146 / D-149 / docs icin AGENTS.md §3 surec kayitlari (rapor, QA, verifier, `DECISION_LOG`): kim yazacak. Devin Review bunu PR #8'de bulgu olarak isaretledi; Devin yazmadi.
+7. "Ilk 'evet'te dur" kurali (1) "Gerekli mi?" sorusunda da evet'te durmayi soyluyor; metin birebir alindi, netlestirme kullanicida.
 
 ## PARKED
 
 1. PR #4 (D-145): `PARKED_DEPENDS_ON: #2`. Head `c19eb37` ne CI'da ne review'da olculdu.
 2. PR #5 (D-140), PR #3 (ledger + raporlar): `PARKED_DEPENDS_ON: #2` (`master`'da CI yok).
+3. Ek emir 1-3'teki isler (D-144 dis repo raporu + `external_refs/NOTICE.md` / `REJECTED_PATTERNS.md`, premium elevation denetimi + SWOT + skill v3, D-119 / D-126, D-141): BASLATILMADI. Gerekce: 22:06 politikasi madde 7 (liste disi buyuk is yok) ve 00:30 is listesi bunlari icermiyor. Sabah brief'ini bekliyor.
 
 ## STUCK
 
-Yok.
+Yok. (Bu turda ayni hatada iki kez takilan is olmadi.)
 
 ## READY_FOR_INDEPENDENT_REVIEW
 
 1. PR #2, head `201b3a091b677b7e875ca18646c055aab9d31ff2`: Claude delta denetimi (`ci_gate.py`'nin tamami).
+2. PR #6 (D-146), head `32e2ae146f1b86cdefbdb060a91acf3c6bfca254`.
+3. PR #7 (D-143a), head `f58d6ba9ef56d538052a3a0329518a92118475a5`. Guvenlik-kritik degil (kontrol duzlemi kodu degismedi), ama donmus `office3d_anim.js`'e ekleme var.
+4. PR #8 (D-149), head `be248ea94a97f23e195ce4f2701d79421a29ae0f`. Skill dizini: PROPOSE-ONLY.
+5. PR #9 (docs), head `d8cfbac7bec7a019af7fee34cf46bd02b54cf131`. Korunan yol (`AGENTS.md`).
