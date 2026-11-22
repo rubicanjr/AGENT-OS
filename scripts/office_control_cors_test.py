@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # office_control_cors_test.py - D-135 tarayici katmani (CORS/preflight) olcumu. Yalniz stdlib.
 # Gercek HTTP istekleri: ephemeral port, make_server(port=0). Sunucu-sunucu degil, baslik duzeyi olcum.
-import http.client, json, os, sys, tempfile, threading
+import http.client, json, os, shutil, sys, tempfile, threading
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
@@ -43,9 +43,9 @@ def hdr(hs, name):
 def main():
     ok = []
     chk = lambda n, c: ok.append((n, bool(c)))
-    base = Path(tempfile.mkdtemp(prefix="d135_"))
+    base = Path(tempfile.mkdtemp(prefix="d135_", dir=str(oc.ROOT)))
     old = os.environ.get(stream.ENV)
-    os.environ[stream.ENV] = str(base / "ev.jsonl")   # gercek journal'a YAZILMAZ
+    os.environ[stream.ENV] = str(base / "ev.jsonl")   # repo ici gecici; gercek journal'a YAZILMAZ
     srv = oc.make_server(0, TOK, {"run": mock_run})
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
@@ -96,6 +96,7 @@ def main():
             os.environ.pop(stream.ENV, None)
         else:
             os.environ[stream.ENV] = old
+        shutil.rmtree(base, ignore_errors=True)
     for name, passed in ok:
         print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(p for _, p in ok) else 1

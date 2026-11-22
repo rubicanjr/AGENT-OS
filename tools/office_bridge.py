@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import office_stream as stream
 HOST, DEFAULT_PORT, COLS = "127.0.0.1", 8765, list(stream.COLS)
+ORIGIN = "http://127.0.0.1:8899"
 ROUTES = {"/health": "health", "/events": "events", "/board": "board", "/waiting": "waiting"}
 SEED = [("T1", "ARCHITECT", "TRANSITION:SCHEDULED"), ("T1", "BUILDER", "TRANSITION:IN_PROGRESS"),
         ("T2", "BUILDER", "TRANSITION:WAITING_DECISION")]
@@ -53,7 +54,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        o = self.headers.get("Origin")
+        if o is not None: self.send_header("Vary", "Origin")
+        if o == ORIGIN: self.send_header("Access-Control-Allow-Origin", ORIGIN)
         self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(raw)
@@ -82,9 +85,10 @@ def _probe(journal, reqs):
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
     try:
-        for method, path in reqs:
+        for req in reqs:
+            method, path = req[0], req[1]
             c = http.client.HTTPConnection(HOST, srv.server_address[1], timeout=5)
-            c.request(method, path); r = c.getresponse(); raw = r.read()
+            c.request(method, path, headers={"Origin": req[2]} if len(req) > 2 else {}); r = c.getresponse(); raw = r.read()
             hdrs = {k.lower(): v for k, v in r.getheaders()}; c.close()
             try: body = json.loads(raw.decode("utf-8"))
             except ValueError: body = None
@@ -120,8 +124,10 @@ def self_test():
     _, _, r8 = _probe(os.path.join(base, "yok.jsonl"), [("GET", "/events")])
     chk("B8 journal yok -> [] + 200", r8[0][0] == 200 and r8[0][1] == [])
     chk("B9 bind adresi 127.0.0.1", srv.server_address[0] == HOST)
-    chk("B10 CORS basligi GET'te var", health[2].get("access-control-allow-origin") == "*"
-        and events[2].get("access-control-allow-origin") == "*")
+    _, _, rc = _probe(j, [("GET", "/board", ORIGIN), ("GET", "/waiting", ORIGIN), ("GET", "/health", "http://evil.example")])
+    chk("B10 CORS ACAO=ORIGIN + Vary; yanlis Origin'de ACAO YOK",
+        rc[0][2].get("access-control-allow-origin") == ORIGIN and rc[0][2].get("vary") == "Origin"
+        and "access-control-allow-origin" not in rc[2][2] and rc[1][0] == 200 and rc[1][2].get("access-control-allow-origin") == ORIGIN)
     chk("B11 journal boyutu degismedi (m=0, salt-okur)", os.path.getsize(j) == size0 and len(_lines(j)) == 3)
     chk("B12 self-test sonrasi kalici thread yok", th.is_alive() is False)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)

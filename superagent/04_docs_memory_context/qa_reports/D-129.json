@@ -1,0 +1,98 @@
+{
+  "decision": "D-129",
+  "title": "INTENT_SCOPE — kontrol duzlemi guvenlik sertlestirme (5 ORTA bulgu) + kapanis",
+  "track": "STANDARD (guvenlik-kritik; FULL_SECURE bagimsiz review YAPILMADI)",
+  "threshold": 32,
+  "max": 40,
+  "author_note": "Bu QA raporu BUILDER self-report DEGILDIR: BUILDER (kilo-code) QA json yazmadi. Claude tarafindan bagimsiz kontrol sonuclarindan yazildi (Linux sandbox, cihaz dosyalarinin bayt-ozdes kopyalari).",
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 3,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 3,
+    "Q6_rol_donmus_disiplin": 3,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 32,
+  "verdict": "PASS (esikte)",
+  "criteria": {
+    "Q1_kapsam": "5 — D-129_AUDIT 5 ORTA bulgu kapatildi; ek olarak 2 regresyon (journal kirliligi, ofis_ac eski-token yarisi) duzeltildi.",
+    "Q2_dogruluk": "3 — bagimsiz GUVENLIK review'u (Claude Code / ikinci goz) yapilmadi; dogruluk yalniz self-test + bagimsiz yeniden olcum.",
+    "Q3_satir_limiti": "3 — limitler sigdirmak icin yukari cekildi (stream 220->235, dispatch 170->195, role_gate 180->185, bridge 160->165; control 260(AUDIT)->280); beyanli ama 'hedef kaydirma'. office3d_console.js 210/210 (onceden kalma, dokunulmadi).",
+    "Q4_kanit": "5 — her iddia dosya:satir + exit kodu; bagimsiz olcum verify kaydiyla birebir.",
+    "Q5_gap_beyani": "3 — D-129_FIXES.md 'verifier CALISTIRILMADI' diyor, ama verifier sonradan BUILDER oturumunda calistirildi; rapor gercekle celisiyor. Bir ara raporda baglam kaymasi (uydurma bulgu adlari) goruldu.",
+    "Q6_rol_donmus_disiplin": "3 — BUILDER oturumu acik talimata ragmen office_verifier_d129.ps1'i kosup D-129-verify.jsonl'a PASS yazdi (TRAP-T6 ihlali). Donmus dosya ihlali YOK (frozen_src_m=0).",
+    "Q7_determinizm": "5 — Windows (verify kaydi) ve Linux (bagimsiz) olcumleri ayni; journal SHA 6D196E4A... iki ortamda degismedi.",
+    "Q8_test_edilebilirlik": "5 — 13 modul self-test + cors H18-H23 + allowlist-tabanli verifier; yeni testler D13/D14/R15/O15/O15b."
+  },
+  "artifacts": {
+    "tools/office_control.py": {
+      "lines": 272,
+      "bytes": 20123,
+      "sha256": "57F41B134F241C61FAD803E490E718AF9B7C2D93926B5C60C408090FBECF65D5",
+      "limit": 280
+    },
+    "tools/office_dispatch.py": {
+      "lines": 187,
+      "bytes": 11030,
+      "sha256": "1E504D563CF326F72576E95AF0B8809DD4F83BE6AB486C8A4414D2B23E2622E2",
+      "limit": 195
+    },
+    "tools/role_gate.py": {
+      "lines": 180,
+      "bytes": 11055,
+      "sha256": "90710B4DB3E54C321346A81B85159A4AC3C2551A61C68BF66556FB68B71490EF",
+      "limit": 185
+    },
+    "tools/office_stream.py": {
+      "lines": 230,
+      "bytes": 12695,
+      "sha256": "C5B50955ECAFF8FF9F73DDD0DB8C15331FA097D16B59D6AE5F372F5CD423FA25",
+      "limit": 235
+    },
+    "tools/office_bridge.py": {
+      "lines": 158,
+      "bytes": 8896,
+      "sha256": "D49B783FAFF0B3D30691F164C170051451794894340B7D43BE2280B88EA90A61",
+      "limit": 165
+    },
+    "scripts/ofis_ac.ps1": {
+      "lines": 54,
+      "bytes": 2700,
+      "sha256": "ADFDBF81CFB6E4890AD6153D69B24CCA27829C519453A61FD2B70E97A238D98B"
+    },
+    "scripts/office_control_cors_test.py": {
+      "lines": 106,
+      "bytes": 4507,
+      "sha256": "D1291FCE30ADC5A562C2C3C943DA3D6F83F8600A40DBF596400EE43441877CB9"
+    },
+    "scripts/office_verifier_d129.ps1": {
+      "lines": 78,
+      "bytes": 3668,
+      "sha256": "4A20792D1907A4E5373F1522FD700291B567DDDA875FA0A1C084042B91C78BE5"
+    },
+    "superagent/03_briefs/D-129_allowlist.json": {
+      "lines": 55,
+      "bytes": 1874,
+      "sha256": "71DB9E34A022D8B022361FBA954F83F5FE266F90C4662BEF93AB775DF4626AED"
+    }
+  },
+  "independent_verification": {
+    "by": "Claude (sandbox)",
+    "date": "2026-11-22",
+    "limits": "6/6 allowlist limiti icinde (control 272/280, stream 230/235, dispatch 187/195, role_gate 180/185, bridge 158/165, console 210/210)",
+    "selftests": "13/13 exit 0 (office_control 16, stream 17, dispatch 14, role_gate 15, bridge 12 + regresyon 8 modul)",
+    "cors": "7/7 exit 0",
+    "journal_sha_unchanged": "6D196E4ADDBCA732... once=sonra",
+    "role_gate_check_D129": "allowed, gate_exit=0",
+    "not_run": "PowerShell yok: ofis_ac.ps1 ve office_verifier_d129.ps1 yalniz kod okumasiyla incelendi; icacls ACL yalniz Windows'ta (BUILDER X8)."
+  },
+  "errata": [
+    "E1: D-129-verify.jsonl PASS kaydini BUILDER oturumu yazdi (verifier_actor alani sabit 'office-qa-lead'; actor self-declared). Kayit append-only oldugu icin SILINMEDI; olcumler Claude tarafindan bagimsiz tekrarlandi ve ayni cikti.",
+    "E2: office_verifier_d129.ps1 mevcut bir PASS kaydi varsa yeni kayit eklemez; sonraki bir kosuda olcum FAIL olsa bile gate eski PASS'i okur. Commit oncesi verifier ciktisinda 'MEASUREMENTS FAILED' olmadigi elle kontrol edilmeli (D-130 adayi: FAIL kaydi da append edilsin).",
+    "E3: FULL_SECURE bagimsiz guvenlik review'u yapilmadi.",
+    "E4: Limit supersession DECISION_LOG'a beyan edilmeli (Q3)."
+  ]
+}

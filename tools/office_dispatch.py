@@ -2,7 +2,7 @@
 # office_dispatch.py - D-118 OFFICE_DISPATCHER: VERIFIER -> COMMITTER otomatik zinciri.
 # BUILDER otomatik CAGRILMAZ (Kilo Code oturumu manuel; gap builder_manual).
 # stdlib-only; ag/LLM yok. D-116 role_gate + D-117 office_stream SALT-OKUNUR (import).
-import io, json, os, shutil, subprocess, sys, tempfile
+import io, json, os, re, shutil, subprocess, sys, tempfile
 from contextlib import redirect_stdout
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -11,9 +11,19 @@ SCRIPTS = os.path.join(ROOT, "scripts")
 QA = os.path.join(ROOT, "superagent", "04_docs_memory_context", "qa_reports")
 LOG = os.path.join(ROOT, "superagent", "00_charter", "DECISION_LOG.md")
 TRANS, GATE, PASS, FAIL, ALLOW, DENY = "TRANSITION:", "gate_exit=", "PASS", "FAIL", "ALLOW", "DENY"
+DID_RE = re.compile(r"^D-[0-9]{3}$")
 
 def _slug(did): return did.replace("-", "").lower()
-def verifier_script(did): return os.path.join(SCRIPTS, "office_verifier_%s.ps1" % _slug(did))
+def verifier_script(did):
+    b = os.path.realpath(SCRIPTS); p = os.path.realpath(os.path.join(b, "office_verifier_%s.ps1" % _slug(did)))
+    if not DID_RE.match(str(did)) or os.path.dirname(p) != b: raise ValueError("bad_decision_id")
+    return p
+def stage_paths(did, log=None, extra=(), allowdir=None):
+    try:
+        with open(os.path.join(allowdir or os.path.join(ROOT, "superagent", "03_briefs"), did + "_allowlist.json"), encoding="utf-8") as f: spec = json.load(f)
+    except (OSError, ValueError): spec = {}
+    cand = [log or LOG] + list(extra) + [os.path.join(ROOT, str(x).replace("/", os.sep)) for x in spec.get("unfrozen", [])]
+    return list(dict.fromkeys(p for p in cand if p and os.path.exists(p)))
 def pwsh(s): return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", s]
 
 def _sh(cmd, t=900):
@@ -54,7 +64,8 @@ def run_dispatch(did, deps=None):
     ic = chk(did, "commit", {"id": d.get("actor", "rubi-committer"), "role": "COMMITTER"}, d.get("qa", QA))
     if not ic["allowed"]: return hold("interlock:" + ic["reason"])
     steps.append("gate:" + ALLOW); steps.append("log:" + ensure_log(did, d.get("log", LOG)))
-    for cmd in (["git", "add", "-A"], ["git", "commit", "-m", did + ": office dispatch"]):
+    stage = ["git", "add", "--"] + stage_paths(did, d.get("log", LOG), d.get("files") or (), d.get("allowdir"))
+    for cmd in (stage, ["git", "commit", "-m", did + ": office dispatch"]):
         rc, o = run(cmd); steps.append("git_%s:%d" % (cmd[1], rc))
         if rc != 0 and "nothing to commit" not in o: return hold("git_%s_failed" % cmd[1])
     rc, _ = run([sys.executable, os.path.join(HERE, "independent_audit.py"), "--decision", did])
@@ -75,7 +86,11 @@ def _status(path=None):
     p = path or stream.stream_path()
     print(stream.board(path=p) + "\nWAITING_DECISION: " + (", ".join(stream.waiting(p)) or "(yok)"))
 
-def _rm(base): shutil.rmtree(base, ignore_errors=True)
+def _rm(base):
+    def one(func, p, exc):
+        try: os.chmod(p, 0o700); func(p)
+        except OSError: pass
+    shutil.rmtree(base, onerror=one)
 
 def _fake(gate="0", audit=0, git=0):
     calls = []
@@ -88,7 +103,7 @@ def _fake(gate="0", audit=0, git=0):
     return run, calls
 
 def self_test():
-    base, ok = tempfile.mkdtemp(prefix="d118_"), []
+    base, ok = tempfile.mkdtemp(prefix="d118_", dir=ROOT), []
     scr = os.path.join(base, "office_verifier_d116.ps1")
     open(scr, "w", encoding="utf-8").write("# fake verifier (yalniz varlik testi)\n")
     sp, lg = os.path.join(base, "e.jsonl"), os.path.join(base, "log.md")
@@ -135,6 +150,17 @@ def self_test():
     with redirect_stdout(io.StringIO()): c12u, c12d = main([]), main(["--decision", "D-999"])
     os.environ.pop(stream.ENV, None)
     chk("D12 CLI: kullanim exit 2 + bilinmeyen karar exit 1", c12u == 2 and c12d == 1)
+    def raises(f):
+        try: f(); return False
+        except ValueError: return True
+    chk("D13 verifier_script traversal reddedilir", raises(lambda: verifier_script("../../x")) and raises(lambda: verifier_script("D-1/../x")))
+    repo = os.path.join(base, "repo"); os.makedirs(repo)
+    g = lambda c: subprocess.run(c, cwd=repo, capture_output=True, text=True).stdout
+    g(["git", "init", "-q"]); g(["git", "config", "user.email", "d@l"]); g(["git", "config", "user.name", "d"])
+    for n in ("keep.txt", "noise.txt", "DECISION_LOG.md"): open(os.path.join(repo, n), "w").write(n + "\n")
+    add = ["git", "add", "--"] + stage_paths("D-116", os.path.join(repo, "DECISION_LOG.md"), [os.path.join(repo, "keep.txt")], os.path.join(base, "noallow"))
+    g(add); staged = sorted(g(["git", "diff", "--cached", "--name-only"]).split())
+    chk("D14 git add yalniz izinli yollar (noise disarida)", add[:3] == ["git", "add", "--"] and "-A" not in add and staged == ["DECISION_LOG.md", "keep.txt"])
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     _rm(base)
     return 0 if all(p for _, p in ok) else 1

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # role_gate.py - D-116 ROLE_SEPARATION. Yalniz stdlib; ag/LLM yok. Fail-closed.
-import json, os, sys, tempfile, time
+import json, os, re, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 QA = os.path.join(ROOT, "superagent", "04_docs_memory_context", "qa_reports")
@@ -11,6 +11,7 @@ VFIELDS = ("decision_id", "verdict", "frozen_violations", "builder_actor",
            "verifier_actor", "verified_at", "checks")
 CFIELDS = ("name", "expected", "actual", "pass")
 VERDICTS = ("PASS", "FAIL")
+DID_RE = re.compile(r"^D-[0-9]{3}$")
 
 def _now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -24,7 +25,10 @@ def _ident(a):
 
 def _deny(r, **e): return {"allowed": False, "reason": r, "evidence": e}
 def _allow(**e): return {"allowed": True, "reason": "allowed", "evidence": e}
-def verify_path(did, qa=None): return os.path.join(qa or QA, "%s-verify.jsonl" % did)
+def verify_path(did, qa=None):
+    base = os.path.realpath(qa or QA); p = os.path.realpath(os.path.join(base, "%s-verify.jsonl" % did))
+    if not DID_RE.match(str(did)) or os.path.dirname(p) != base: raise ValueError("bad_decision_id")
+    return p
 
 def validate_record(rec):
     if not isinstance(rec, dict): return False, "record_not_object"
@@ -144,6 +148,10 @@ def self_test():
     p2 = d(); write_verify(_mk(did="D-999"), verify_path("D-116", p2)); deny = check("D-116", "commit", C, p2)["reason"] == "decision_mismatch"
     ok.append(("R13 eksik checks -> BLOCKED + decision_id uyusmaz -> DENY", blocked and deny))
     ok.append(("R14 --demo exit 0", demo(verbose=False) == 0))
+    def denied(x):
+        try: verify_path(x, base); return False
+        except ValueError: return True
+    ok.append(("R15 traversal did reddedilir", denied("../../x") and denied("D-1/../x")))
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     _rm(base)
     return 0 if all(p for _, p in ok) else 1

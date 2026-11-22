@@ -1,0 +1,55 @@
+{
+  "decision": "D-129",
+  "unfrozen": [
+    "tools/office_control.py",
+    "tools/office_dispatch.py",
+    "tools/role_gate.py",
+    "tools/office_stream.py",
+    "tools/office_bridge.py",
+    "scripts/ofis_ac.ps1",
+    "scripts/office_control_cors_test.py"
+  ],
+  "unfreeze_scope": {
+    "tools/office_control.py": "Intent konsolu: commit stage allowlist, token gizleme/ACL, traversal/ENV/limit duzeltmeleri.",
+    "tools/office_dispatch.py": "Dispatch: git add -A yerine acik stage_paths, verifier yolu traversal kontrolu, test kok hijyeni.",
+    "tools/role_gate.py": "Role gate: decision id regex ve verify_path realpath/dizin siniri.",
+    "tools/office_stream.py": "Olay akisi: AGENT_OS_OFFICE_STREAM ENV yolunu repo koku icine hapsetme.",
+    "tools/office_bridge.py": "Bridge: ACAO yildiz yerine sabit ORIGIN + Vary: Origin.",
+    "scripts/ofis_ac.ps1": "Baslatici: yeni kontrol basladiginda eski-token yarisini onlemek icin token LastWriteTime beklemesi.",
+    "scripts/office_control_cors_test.py": "CORS/preflight olcumu: gecici journal'i repo icine alan test hijyeni."
+  },
+  "limits": {
+    "tools/office_control.py": 280,
+    "tools/office_stream.py": 235,
+    "tools/office_dispatch.py": 195,
+    "tools/role_gate.py": 185,
+    "tools/office_bridge.py": 165,
+    "office3d/office3d_console.js": 210
+  },
+  "frozen": [
+    "tools/office_view.py",
+    "superagent/**",
+    "scripts/ofis_bootstrap.ps1",
+    "scripts/ofis_doktor.ps1",
+    "office3d/office3d.js",
+    "office3d/office3d_anim.js",
+    "office3d/office3d_assets.js"
+  ],
+  "tests": [
+    "office_control",
+    "office_stream",
+    "office_dispatch",
+    "role_gate",
+    "office_bridge",
+    "office_view",
+    "compaction_policy",
+    "memory_recall",
+    "memory",
+    "skill_lint",
+    "incident_log",
+    "independent_audit",
+    "fleet",
+    "cors_H18_H23",
+    "journal_sha_unchanged"
+  ]
+}

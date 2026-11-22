@@ -4,6 +4,7 @@
 import hashlib, io, json, os, sys, tempfile, time
 from contextlib import redirect_stdout
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from enum import Enum
 HERE, ENV = os.path.dirname(os.path.abspath(__file__)), "AGENT_OS_OFFICE_STREAM"
 ROOT = os.path.dirname(HERE)
@@ -21,7 +22,11 @@ class Event:
     action: str; status: str; detail: str; evidence_sha256: str
     def to_dict(self): return asdict(self)
 
-def stream_path(): return os.environ.get(ENV) or os.path.join(ROOT, "office_events.jsonl")
+def stream_path():
+    p, d = os.environ.get(ENV), os.path.join(ROOT, "office_events.jsonl")
+    if not p: return d
+    if Path(p).resolve().is_relative_to(Path(ROOT).resolve()): return p
+    raise ValueError("stream_env_outside_root")
 def _now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 def sha16(t): return hashlib.sha256(str(t).encode("utf-8")).hexdigest()[:16]
 
@@ -53,7 +58,8 @@ def last_seq(path=None):
     return n
 
 def append(rec, path=None):
-    path = path or stream_path()
+    try: path = path or stream_path()
+    except ValueError as e: return {"status": "BLOCKED", "reason": str(e), "record": None}
     d = rec.to_dict() if isinstance(rec, Event) else (dict(rec) if isinstance(rec, dict) else {})
     ok, why = validate(d)
     if not ok: return {"status": "BLOCKED", "reason": why, "record": None}
@@ -146,7 +152,7 @@ def demo():
     return 0 if ok else 1
 
 def self_test():
-    base, ok = tempfile.mkdtemp(prefix="d117_"), []
+    base, ok = tempfile.mkdtemp(prefix="d117_", dir=ROOT), []
     q, s3, w5, b7, e8, m9, cli = (os.path.join(base, n) for n in
                                   ("e.jsonl", "s.jsonl", "w.jsonl", "bad.jsonl", "empty.jsonl", "multi.jsonl", "cli.jsonl"))
     o1 = emit("D-117", "T1", "BUILDER", TRANS + "SCHEDULED", "OK", "basla", q)
@@ -191,6 +197,14 @@ def self_test():
                emit("D-117", "T8", "BUILDER", "x", "OK", "govde", s3)["record"].evidence_sha256 == sha16("govde")))
     with redirect_stdout(io.StringIO()): d14 = demo()
     ok.append(("O14 --demo zinciri exit 0", d14 == 0))
+    os.environ[ENV] = os.path.join(tempfile.gettempdir(), "d129_outside.jsonl")
+    def denied():
+        try: stream_path(); return False
+        except ValueError: return True
+    ok.append(("O15 repo disi ENV -> ValueError (fallback YOK)", denied()))
+    ok.append(("O15c repo disi ENV -> emit BLOCKED", emit("D-117", "T1", "BUILDER", "x", "OK", "", None)["status"] == "BLOCKED"))
+    os.environ[ENV] = os.path.join(base, "in.jsonl")
+    ok.append(("O15b repo ici ENV -> kabul", stream_path() == os.environ[ENV]))
     os.environ.pop(ENV, None); _rm(base)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(x for _, x in ok) else 1
