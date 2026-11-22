@@ -119,7 +119,8 @@ def baslat(dizin, servisler=None, out=print, py=None):
             lf = open(log, "ab")
             lf.write(("\n=== %s baslatiliyor: %s ===\n" % (ad, time.strftime("%Y-%m-%d %H:%M:%S"))).encode("utf-8")); lf.flush()
             kw = {"creationflags": 0x08000000 | 0x00000200} if WIN else {"start_new_session": True}  # CREATE_NO_WINDOW | NEW_PROCESS_GROUP
-            p = subprocess.Popen([py or sys.executable] + list(argv), cwd=os.path.join(ROOT, cwd) if cwd else ROOT,
+            # -u: tamponsuz cikti; servis az yazsa ya da sonlandirilsa bile satirlar log'a ulasir.
+            p = subprocess.Popen([py or sys.executable, "-u"] + list(argv), cwd=os.path.join(ROOT, cwd) if cwd else ROOT,
                                  stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT, close_fds=True, **kw)
             lf.close()
         except OSError as e:
@@ -176,7 +177,7 @@ def durum(dizin, servisler=None, out=print):
 
 
 # ---------------------------------------------------------------- self-test
-SAHTE = ("import http.server,sys;print('hazir',flush=True);"
+SAHTE = ("import http.server,sys;print('hazir');"  # flush YOK: log'a ulasmasi -u bayragini olcer
          "http.server.ThreadingHTTPServer(('127.0.0.1',int(sys.argv[1])),http.server.BaseHTTPRequestHandler).serve_forever()")
 
 
@@ -222,7 +223,7 @@ def self_test():
         k, hata = pid_oku(d)
         t("S02 PID dosyasi: 2 kayit, surecler canli, olusturma zamani kayitli", hata is None and sorted(k) == ["a", "b"] and all(canli(v) for v in k.values()))
         la = os.path.join(d, "logs", "a.log")
-        t("S03 servis ciktisi repo-ici test durum dizinindeki log'a yazildi", os.path.exists(la) and b"hazir" in open(la, "rb").read())
+        t("S03 servis ciktisi (flush'siz print) surec CALISIRKEN log'a ulasti (tamponsuz)", os.path.exists(la) and b"hazir" in open(la, "rb").read())
         log = []
         t("S04 ikinci baslat: acik port yeniden baslatilmaz, PID'ler ayni", baslat(d, srv, out=log.append) == [] and pid_oku(d)[0] == k
           and sum("zaten acik" in l for l in log) == 2)
