@@ -19,6 +19,25 @@ Butce kesimi: haftalik kota ~%40'ta yeni buyuk is yok; ~%50'de DUR + sabah rapor
 - Skill dosyasi ekleyen/degistiren PR: merge yok (skill_factory PROPOSE-ONLY, G11).
 - Acik review bulgusu varken push / merge / sonraki is yok (kullanici, 20:37).
 
+## GUNCEL KARARLAR (kullanici, 2026-11-22 22:0x) — asagidaki eski satirlarla celisirse BU BOLUM gecerlidir
+Kaynak: kullanici mesajlari (22:0x kararlar + 22:06 varsayilan karar politikasi). Sabah ozeti: `superagent/03_briefs/OVERNIGHT_REPORT.md`.
+
+- **O-7: ACCEPTED_RISK + process controls.** Repo public olmayacak; GitHub Pro kararini kullanici verecek; o zamana kadar risk kabul edildi. Process controls: Devin hicbir PR'i merge etmez, `master`'a push etmez, PR kapatmaz, etiket kaldirmaz; merge yalniz kullanicinindir.
+- **BLOCKED_NEEDS_OWNER: `master` / `stable` branch protection** — private + kisisel hesapta kapali (olcum: rulesets API HTTP 403 "Upgrade to GitHub Pro or make this repository public to enable this feature"); Devin entegrasyonunun repo ayarina yetkisi yok (403 "Resource not accessible by integration").
+- **BLOCKED_NEEDS_OWNER: D-139 review + kapanis kayitlari** — O-6 karari: Devin kendi isinin review / kapanis kaydini YAZMAZ (review JSON, rapor, REPORT, QA, `DECISION_LOG` satiri, verify kaydi). Bagimsiz kayit ayrica uretilir, kullanici commit eder. Kayitlar gelene kadar PR #2 ve PR #4'te `gate` job'u kirmizi kalir (tasarim geregi).
+- **PARKED_DEPENDS_ON: #2** — D-145 (PR #4). D-139 bagimsiz denetimden gecip merge edilince yeniden test edilecek. O zamana kadar PR #4'e push / CI tetikleme yok.
+- **PARKED_DEPENDS_ON: #2** — PR #3 (bu defter) ve PR #5 (D-140): `master`'da CI yok (`verify.yml` D-139 ile geliyor); merge karari kullanicinin.
+- **READY_FOR_INDEPENDENT_REVIEW** — D-139 (PR #2), head `facab0efaecbe3bebda77ea90c7b962614e4ae2d`. Bagimsiz review'un inceledigi son commit `d1c3d9802345fe32d0ccc05b168aebd52671e4b7`; rapor SHA256 `d02ef745b5ed628340f81f2368d4fdad802640358bef8f90aedbd0e3b71cb4ae`. `facab0e` (sessiz silme duzeltmesi) bagimsiz review GORMEDI.
+- **Bu gece BASLATILMAYANLAR:** D-146, D-147, D-148, D-144, D-149, D-119/D-126, D-143, D-141 (politika madde 7; yarinki brief'le gelecek). Asagidaki "Merge kurallari (a)" ve "Devam talimati" 2-4 GECERSIZDIR: Devin hicbir PR'i merge etmez ve kapanis kaydi yazmaz.
+
+| Saat (TR) | Olay | Kanit |
+|---|---|---|
+| 22:02 | D-139 3. delta review (`d1c3d98`): YUKSEK 0 · ORTA 2 (O-6, O-7) · DUSUK 2 (N-8 kalani, N-10) | review oturumu `2399a927c2ee45a48887873d9e705e33` |
+| 22:10 | D-139 R4 `facab0e`: `ofis_guncelle.py` yerel icerigi ASLA silmez; cakismada HATA + exit 1; negatif U21-U24 | yerel + CI `ubuntu` + `windows`: `ofis_guncelle` 24/24, `ci_gate` 58/58, `CI_VERIFY PASS`; mutasyonda 19/24 |
+| 22:12 | PR #2 CI (`facab0e`): `ubuntu` PASS · `windows` PASS · `gate` FAIL (yalniz 2 eksik kayit) · Devin Review 0 bulgu | PR #2 check'leri |
+| 22:12 | PR #2 aciklamasina rapor SHA256 + incelenen commit SHA + R4 kaniti yazildi | PR #2 |
+| 22:00 | D-145 R2 `c19eb37` push edildi (park kararindan ONCE); yerel `ofis_servis` 32/32. CI sonucu ve bagimsiz review: OLCULMEDI | PR #4 |
+
 ## Durum tablosu
 | Saat (TR) | Karar | Durum | PR | CI | Not |
 |---|---|---|---|---|---|
