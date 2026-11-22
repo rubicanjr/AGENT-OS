@@ -24,7 +24,7 @@ foreach($f in $ps1){
   Chk ('parse:' + $f.Name) (@($err).Count -eq 0)
   foreach($e in @($err)){ Write-Host ('  satir ' + $e.Extent.StartLineNumber + ': ' + $e.Message) }
 }
-Chk ('parse dosya sayisi >=16 (olculen=' + $ps1.Count + ')') ($ps1.Count -ge 16)
+Chk ('parse dosya sayisi >=17 (olculen=' + $ps1.Count + ')') ($ps1.Count -ge 17)
 
 $journal = Join-Path $root 'office_events.jsonl'
 $jVar = Test-Path -LiteralPath $journal
@@ -47,6 +47,7 @@ python scripts\office_control_cors_test.py | Out-Null
 Chk 'cors_H18_H23' ($LASTEXITCODE -eq 0)
 Sub 'ci_gate --self-test' 'scripts\ci_gate.py'
 Sub 'ofis_guncelle --self-test' 'scripts\ofis_guncelle.py'
+Sub 'ofis_servis --self-test' 'scripts\ofis_servis.py'
 $after = 'NOFILE'; if(Test-Path -LiteralPath $journal){ $after = (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash }
 Chk ('journal_sha_unchanged (' + $before + ')') ($jVar -and ($before -ceq $after))
 
