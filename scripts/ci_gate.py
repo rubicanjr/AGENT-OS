@@ -154,7 +154,13 @@ def contributed(root, base, since, head, num):
     """since..head arasinda degisen, kapanis yolu OLMAYAN ve PR'in katkisi olan yollar (None = olculemedi)."""
     after = names(root, since + ".." + head)
     if after is None: return None
-    return [p for p in after if not is_closing(p, num) and blob(root, head, p) != blob(root, base, p)]
+    out = []
+    for p in after:
+        if blob(root, head, p) == blob(root, base, p): continue
+        # DECISION_LOG yalniz EKLEME ise kapanis yoludur; eski satirin yeniden yazilmasi incelenmis sayilmaz.
+        if is_closing(p, num) and (p != LOG or append_only(root, since, head, p)): continue
+        out.append(p)
+    return out
 
 
 def gh_run(repo, run_id):
@@ -418,6 +424,7 @@ class _Repo:
 def self_test():
     tmp = tempfile.mkdtemp(prefix="_gate_tmp_", dir=ROOT)
     res = []
+    ci_repo = os.environ.pop("GITHUB_REPOSITORY", None)  # test kayitlari o/r reposunu gosterir; CI ortami sonucu etkilemesin
 
     def t(name, ok):
         res.append(bool(ok)); print(("[OK]   " if ok else "[FAIL] ") + name, flush=True)
@@ -512,12 +519,18 @@ def self_test():
         t("G29 olcumden sonra kod degisti -> FAIL", failed(p.run("d-200-sonra", good(x)), "olculen commit'ten sonra"))
         t("G30 pmatch: dizin deseni ve harf duyarliligi", pmatch("scripts/a/b.ps1", ["scripts/**"]) and not pmatch("Scripts/a.ps1", ["scripts/**"]) and pmatch("AGENTS.md", ["AGENTS.md"]))
         t("G31 rec_hash record_sha256 alanindan bagimsiz", rec_hash({"a": 1}) == rec_hash({"a": 1, "record_sha256": "x"}))
+        p, x = recorded("d-200-repo"); os.environ["GITHUB_REPOSITORY"] = "baska/repo"
+        r = p.run("d-200-repo", good(x)); os.environ.pop("GITHUB_REPOSITORY", None)
+        t("G34 run_url baska repoya ait -> FAIL", failed(r, "run_url bu repoya ait"))
+        p = reviewed("d-200-logyaz"); p.commit({LOG: "| ID | Karar |\n| **D-100** | DEGISTI | ICRA | CLOSED |\n| **D-200** | yeni | ICRA | CLOSED |\n"})
+        t("G35 review'dan sonra DECISION_LOG'da eski satir yeniden yazildi -> FAIL (delta review)", failed(p.run("d-200-logyaz"), "DELTA REVIEW"))
         t("G32 secenek gibi baslayan ya da cozulemeyen ref reddedilir", resolve(p.root, "--output=x") is None and resolve(p.root, "yok") is None
           and resolve(p.root, "HEAD") is not None)
     except Exception as e:  # self-test asla sessiz gecmez
         t("self-test istisnasi: %r" % (e,), False)
     finally:
         _rmtree(tmp)
+        if ci_repo is not None: os.environ["GITHUB_REPOSITORY"] = ci_repo
     t("G33 gecici dizin silindi", not os.path.exists(tmp))
     ok = all(res)
     print("SELFTEST %s (%d/%d)" % ("PASS" if ok else "FAIL", sum(res), len(res)))
