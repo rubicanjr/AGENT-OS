@@ -30,7 +30,7 @@ Bu dosya master'a dogrudan push edilmez; her kararin dali + PR'i ile girer.
 - PowerShell bu Linux VM'de yok (`pwsh` bulunamadi): `.ps1` dosyalari yalniz GitHub Actions windows job'unda dogrulanabilir.
 - `master` icin branch protection kapali (`gh api`: `protected: false`).
 
-## 2026-11-22 20:10 - 20:45
+## 2026-11-22 20:10 - 20:35
 
 ### Yapilanlar
 | Is | Sonuc | Kanit |
