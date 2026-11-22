@@ -70,12 +70,13 @@ Faz B uygula + self-test + rapor -> DUR -> Faz C kullanici: verifier -> gate -> 
 ## 6. Yol haritasi ve kredi plani (anlik goruntu 2026-11-22; DECISION_LOG kazanir)
 | # | Karar | Durum |
 |---|---|---|
-| P1 | D-129 INTENT_SCOPE | kod tamam, commit bekliyor (QA 32/40, FULL_SECURE review yok) |
+| P1 | D-129 INTENT_SCOPE | commit'li cef96b4, CLOSED_WITH_GAPS (QA 32/40, FULL_SECURE review yok) |
+| - | D-137 REPO_PREP | commit'li 3b60dd8, CLOSED |
 | P1b | OFIS_AC sessiz baslatma (PowerShell pencereleri gizli) | istendi, baslanmadi |
 | P2 | D-130 SKILL_PACK (MEMORY TR indeksinden, yeni fetch yok) | bekliyor |
 | P3 | D-119 provider registry + D-126 ofis chat | D-129 sonrasi; .env ancak burada |
 | P4 | D-127 video learn (caption-first, local whisper) | D-130 sonrasi |
-| P5 | D-136 dis repo taramasi | prompt hazir |
+| P5 | D-136 dis repo taramasi | prompt hazir (prompt Qwen dokumunde, repoda yok) |
 | - | D-128 batch/fleet, D-131 scheduler | planli |
 Sira gerekcesi: yurutme gucu ve ag yuzeyi eklemeden once kapsami sertlestir; skill uretmeden once pack-gate kur.
 Arac dagilimi: Kilo (ucretsiz) rutin is; Devin (Fable 5.2) buyuk is, dal+PR; Claude Code FULL_SECURE bagimsiz review.

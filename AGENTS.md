@@ -49,6 +49,7 @@ Sablon: `superagent/00_charter/BRIEF_TEMPLATE.md`. Ders kurallari: `superagent/0
 6. DUR: hedef, dosyalar (tek tek), limitler, testler, riskler -> kullanicidan acik ONAY.
 
 Mikro is istisnasi: tek dosya, <30 satir, donmus/guvenlik disi -> 5 satirlik plan + onay yeterli.
+Docs-only mikro islerde verifier script ve QA json GEREKMEZ; Faz C = kullanici PR diff'ini inceler, GitHub'da merge eder, sonra yerelde `git pull`.
 Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, path, egress) HER ZAMAN tam brief + FULL_SECURE.
 
 **Faz B — BUILDER (onaydan sonra)**
@@ -80,7 +81,8 @@ Durum her zaman olculur: `DECISION_LOG.md`, `git log --oneline -10`, `git status
 
 - **Birincil ortam Windows 11 + PowerShell 5.1**, repo OneDrive icinde (`C:\Users\rubic\OneDrive\Masaüstü\RUBI OS\QWENPROJELER\AGENT OS`). OneDrive .git icin yedek DEGIL -> `git bundle`.
 - Portlar (yalniz 127.0.0.1): bridge 8765 · control 8767 · viewer 8899. Ofis ritueli: masaustu `OFIS_AC` cift tik -> KONSOL token kutusu Ctrl+V -> BAGLAN.
-- **Linux ajanlarinda (Devin vb.) calisan:** `python3 tools/<modul>.py --self-test`, `python3 scripts/office_control_cors_test.py`, `node --check office3d/*.js`. Python >=3.9, git gerekli. Paket kurulumu YOK.
+- **Linux ajanlarinda (Devin vb.) calisan:** `python3 tools/<modul>.py --self-test`, `python3 scripts/office_control_cors_test.py`, her JS dosyasi AYRI: `for f in office3d/*.js; do node --check "$f" || exit 1; done`. Python >=3.9, git gerekli. Paket kurulumu YOK.
+  Neden: `node --check` yalniz ilk dosyayi denetler; sonrakiler arguman sayilir.
 - **Linux'ta CALISMAYAN:** `*.ps1` (verifier/launcher/doktor), `clip.exe`, `icacls`, masaustu kisayolu. Bunlari degistirdiysen raporda "Windows'ta dogrulanmadi" yaz.
 - Regresyon seti: office_control, office_stream, office_dispatch, role_gate, office_bridge, office_view, compaction_policy, memory_recall, memory, skill_lint, incident_log, independent_audit, fleet.
 - Gecici journal gerekiyorsa repo ICINDE gecici dizin (`tempfile.mkdtemp(dir=ROOT)`), sonunda sil. `AGENT_OS_OFFICE_STREAM` repo disini gosterirse `office_stream` hata verir (D-129, bilincli).
@@ -90,7 +92,7 @@ Durum her zaman olculur: `DECISION_LOG.md`, `git log --oneline -10`, `git status
 
 **YASAK (istense bile reddet, kullaniciya birak):** `git commit` (Devin: yalniz kendi dalinda + PR), `git push` master'a, `--force`, `git reset --hard`, `git clean`, commit'siz agacta `git checkout -- <dosya>`; verify kaydi yazmak; `role_gate --check ... commit`, `independent_audit` kosmak; `pip/npm install`, `winget`, `choco`; `rm -rf` / `Remove-Item -Recurse` (silme gerekiyorsa `_to_delete/`'e tasi); `.env`, token dosyasi (`%LOCALAPPDATA%\agent_os\control.token`), pano icerigini okumak/yazdirmak; `Invoke-Expression`, internetten script indirip kosmak; donmus dosyaya 1 satir bile yazmak.
 
-**Onay gerektirir:** sunucu baslat/durdur, `Stop-Process`, dosya tasima/yeniden adlandirma, kisayol olusturma, repo disina yazma.
+**Onay gerektirir:** sunucu baslat/durdur, `Stop-Process`, dosya tasima/yeniden adlandirma, kisayol olusturma, kullanicinin bilgisayarinda repo disina yazma. Bulut ajaninin KENDI gecici VM'indeki repo disi scratch (log/gecici dosya) onay GEREKTIRMEZ.
 
 **PowerShell yazim kurallari:** ilk satir `Set-Location -LiteralPath "<repo koku>"` (INC-01); placeholder YOK (INC-02); BOM'suz UTF-8: `[System.IO.File]::WriteAllText($p,$c,[System.Text.UTF8Encoding]::new($false))`; append oncesi tekillik (INC-03); her kritik komuttan sonra `exit=$LASTEXITCODE`; PS 5.1 uyumlu (`??`, `?.`, ternary yok); grep desenleri ASCII-safe (INC-08); bloklar `& { ... }` icinde, durma kosulu `return` ile.
 
