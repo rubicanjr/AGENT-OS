@@ -82,3 +82,8 @@ Kaynak: kullanici mesajlari (22:0x kararlar + 22:06 varsayilan karar politikasi)
 - O-7: ACCEPTED_RISK + process controls (degismedi).
 - **Yukaridaki "Devam talimati" bolumunun 2-4. maddeleri GECERSIZDIR** (kullanici kararlari 22:00 / 22:06 / 00:23 / 00:30): Devin review ya da kapanis kaydi yazmaz, hicbir PR'i merge etmez, PR'lari birbirinin ustune kurmaz. Siradaki isler sabah brief'iyle gelir.
 - Kullanilan kaynaklar (bu tur): OWASP GenAI Security Project duyuru sayfasi (D-146, adlar; tam PDF okunamadi -> `[T3]`); `SKILL_REGISTRY.md` beyan kurali (D-149: olculmeyen = `NOT_RUN`). Kullanilan dis desenler: YOK.
+
+## 2026-11-23 01:50 TR — C-1/C-2 yeniden dogrulandi, Devin DURDU
+- PR #2 head `201b3a0` DEGISMEDI; C-1 (`201b3a0`) ve C-2 (`263661a`) dalda mevcut, `ci_gate.py --self-test` 68/68, CI `ubuntu`/`windows` success, `gate` failure (2 kapanis kaydi yok). Yeni commit yok.
+- Kullanici kararlari (01:46): PR #9 `PARKED_DEPENDS_ON: #2` (birlesik `AGENTS.md` <= 15500 bayt); PR #6-#9'a brief + allowlist izinli, QA + `DECISION_LOG` YASAK (baslanmadi); D-149 gizli 9 gorev kullanilmaz, gercek seti Claude hazirlar; A* baglama ayri karar.
+- READY_FOR_INDEPENDENT_REVIEW (degismedi): PR #2, #6, #7, #8, #9. O-7: ACCEPTED_RISK + process controls.

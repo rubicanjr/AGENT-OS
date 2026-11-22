@@ -28,6 +28,27 @@ Kaynak: Claude bagimsiz denetimi, PR #2, sonuc `CHANGES_REQUESTED` (kullanici me
 
 Denetlenecek delta: `git diff facab0efaecbe3bebda77ea90c7b962614e4ae2d..201b3a091b677b7e875ca18646c055aab9d31ff2` (6 dosya).
 
+### Yeniden dogrulama (2026-11-23 01:50 TR; kullanici mesaji 01:46: "C-1 ve C-2 yapilmamis gorunuyor")
+
+Olculen: `origin/d-139-ci-verifier` = `201b3a091b677b7e875ca18646c055aab9d31ff2`; C-1 ve C-2 bu dalda ZATEN var, 01:46'dan sonra PR #2'ye YENI COMMIT GONDERILMEDI. Yanlis anlamanin kaynagi Devin'in 01:01 mesajindaki "PR #2 ... onceki durumunda" ifadesi (kastedilen: 00:30 raporundan beri degismedi).
+
+| Madde | Kanit (`201b3a0` uzerinde) |
+|---|---|
+| C-1 `AGENTS.md` §1b | satir 32: "Platform zorlamasi (branch protection) aktif olana kadar TUM merge'ler kullanicinindir; Devin hicbir PR'i merge etmez" (repo yazimi ASCII; Turkce karakter yok) |
+| C-1 `ROLE_SEPARATION.md` §8 | satir 62 (ayni cumle), satir 69 (COMMITTER = kullanici, TUM PR'lar), satir 78 |
+| C-1 `D-139_BRIEF.md` | satir 4 ve 8: COMMITTER = kullanici, TUM PR'lar |
+| C-2 alanlar | `scripts/ci_gate.py` satir 29-32: `REVIEWERS` (claude / human / devin-separate-session, ture ozel `session_url` deseni), `KRITIK_REVIEWER = ("claude", "human")`, `ACTOR_RE` |
+| C-2 negatif testler | G61 reviewer == builder -> FAIL; G63 guvenlik-kritik + devin-separate-session -> FAIL; G65 human + bos URL + gecerli `report_sha256` -> PASS; G66 human + `report_sha256` yok/yanlis -> FAIL |
+| Self-test | `python3 scripts/ci_gate.py --self-test` -> `SELFTEST PASS (68/68)`, exit 0 (temiz worktree, 01:50) |
+| CI | run 45072483862: `ubuntu` success, `windows` success, `gate` failure (yalniz 2 satir: `DECISION_LOG` D-139 satiri yok, `D-139-review.json` yok), `promote` skipped |
+
+### Kullanici kararlari (01:46) — asagidaki DECISION_NEEDED maddelerini gunceller
+
+- Madde 3 (`AGENTS.md` boyutu) KARARLANDI: PR #9'a simdi dokunulmaz; PR #2 merge edildikten sonra PR #9 `master`'a gore yeniden duzenlenir, birlesik dosya <= 15500 bayt, gerekirse kural metni kisaltilir. Durum: `PARKED_DEPENDS_ON: #2`.
+- Madde 6 (surec kayitlari) KARARLANDI: PR #6-#9'a `D-NNN_BRIEF.md` + allowlist JSON eklenebilir (ARCHITECT isi); QA kaydi ve `DECISION_LOG` satiri Devin tarafindan YAZILMAZ (kapanis kaydi). Bu gece BASLANMADI (talimat: 1 bitince DUR). Eksik olan: PR #6 ve PR #9 (brief + allowlist yok); PR #7 ve PR #8'de var.
+- Madde 4 (A* baglama) KARARLANDI: ayri karar; dokunulmaz.
+- D-149 gizli set: Devin'in yazdigi 9 gorev GIZLI SAYILMAZ; repoya konmaz, Devin kendi degerlendirmesinde kullanmaz. Gercek gizli seti Claude hazirlar. Sonuc: PR #8'deki `hidden_manifest.json` (SHA256 `04c17455...c9881`) gecersiz kalir ve Claude'un setiyle degistirilmelidir; bu gece DEGISTIRILMEDI.
+
 **C-1 — ne degisti:** `AGENTS.md` §1 rol tablosu, §1b "Kim merge eder", Faz C, YASAK listesi; `ROLE_SEPARATION.md` §8 (yeni "Merge yetkisi" paragrafi, COMMITTER satiri, kosul 6, kosul 5 aciklamasi, gap'ler); `D-139_BRIEF.md` KARAR ID / ROL satirlari + REVIZYON R5. Kural metni: "Platform zorlamasi (branch protection) aktif olana kadar TUM merge'ler kullanicinindir; Devin hicbir PR'i merge etmez." Otonom merge yalniz branch protection acildiktan sonra AYRI bir kararla geri acilir.
 
 **C-2 — ne degisti (`check_review`):**
