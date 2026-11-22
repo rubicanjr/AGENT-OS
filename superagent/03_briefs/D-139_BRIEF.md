@@ -1,11 +1,11 @@
 # D-139 BRIEF — CI_VERIFIER + OTONOM_MOD
 
 ## KARAR ID
-D-139 · CI verifier (GitHub Actions) + otonom mod (Devin = BUILDER; COMMITTER = guvenlik-disi PR'da Devin, guvenlik-kritik PR'da kullanici; kullanici = veto).
+D-139 · CI verifier (GitHub Actions) + otonom mod (Devin = BUILDER; COMMITTER = TUM PR'larda kullanici — branch protection aktif olana kadar Devin hicbir PR'i merge etmez (R5 / C-1); kullanici = veto).
 
 ## ROL
 ARCHITECT + BUILDER: Devin (bulut ajani), tek oturum; Faz A -> B arasi onay beklenmez (kullanici karari 2026-11-22).
-VERIFIER: GitHub Actions. Bagimsiz review: ayri Devin oturumu. COMMITTER: guvenlik-disi PR Devin, guvenlik-kritik PR kullanici (R1).
+VERIFIER: GitHub Actions. Bagimsiz review: korunan yolda `claude` ya da `human` (R5 / C-2; R1-R4 turlari ayri Devin oturumuyla yapildi). COMMITTER: kullanici, TUM PR'lar (R5 / C-1; R1'deki "guvenlik-disi PR Devin" hukmu KALDIRILDI).
 
 ## HEDEF
 Kullanicinin elle kostugu Faz C'yi (verifier + commit) bagimsiz ve otomatik bir kapiya tasimak: her PR ve `master` push'unda
@@ -43,7 +43,7 @@ Not: `role_gate.py` DEGISMEZ; otonom mod sozlesme + CI ile kurulur.
 | `scripts/office_verifier_d139.ps1` | <=115 | 105 |
 | `scripts/office_verifier_e2_test.ps1` | <=65 (R1: 60->65) | 57 |
 | `scripts/ofis_ac.ps1` | <=90 | 70 (onceki 54) |
-| `scripts/ci_gate.py` | <=800 (R1: yeni 600, R2: ->720, R3: ->800) | 747 |
+| `scripts/ci_gate.py` | <=800 (R1: yeni 600, R2: ->720, R3: ->800) | 794 |
 | `scripts/ofis_guncelle.py` | <=320 (R1: yeni 190, R2: ->240, R3: ->280, R4: ->320) | 300 |
 | `AGENTS.md` | <16384 byte | 16275 byte (CI olcer) |
 R1 = bagimsiz review sonrasi limit supersession (bulgularin kapatilmasi icin); DECISION_LOG D-139 satirinda beyan edilir.
@@ -148,6 +148,14 @@ Iterasyon notu: bu, AGENTS.md §2.6'daki "iterasyon tavani 3"un USTUNDE 4. turdu
 | **R4 — 3. delta review (`d1c3d98`) N-8 kalani: SESSIZ SILME (YUKSEK sayildi; kullanici karari 2026-11-22)** | `7c259d6`'nin "dizin sayilmaz" istisnasi `.gitignore`'lu yerel dizinin sessizce silinmesine yol aciyordu. Yeni `yerel_cakisma()`: gelen surumun ekledigi yol (ya da ust bileseni) diskte yerel icerikle cakisiyorsa HATA + exit 1, hicbir sey silinmez. Tek izin: onceki commit'te izlenen, icinde izlenmeyen / ignore'lu dosya OLMAYAN gercek dizinin dosyaya donusmesi. Olculemeyen durum = cakisma | U21-U24 (negatif; denetim devre disi birakilinca 4'u de FAIL), U17, U20 |
 | Devin Review (cfc762a) 2 bug | `ofis_guncelle.py`: izlenen dizinin dosyaya donusmesi "ustune yazma" sayilmaz; `ci_gate.py`: regresyon tabani `origin/master` ile base dalin birlesimi | U20, G58 |
 | N-9 belge/kod tutarsizligi | `AGENTS.md` §1b (gate job'u, dokuman dizinleri, terfi kosulu, "3D gorsel" artik korunan yol), `verify.yml` basligi ve mesaji kodla esitlendi | — (dokuman) |
+
+## REVIZYON R5 — Claude bagimsiz denetimi (CHANGES_REQUESTED, 2026-11-23) sonrasi
+Bu tur icin review / kapanis kaydi BUILDER tarafindan YAZILMADI; delta denetimi Claude yapar, kaydi kullanici commit eder.
+| Bulgu | Kapatma | Kanit (test) |
+|---|---|---|
+| C-1 (YUKSEK) otonom merge platform zorlamasi olmadan acik | `AGENTS.md` §1 tablosu + §1b, `ROLE_SEPARATION.md` §8 (tablo, kosul 6, kosul 5 aciklamasi, gap'ler), bu brief'in KARAR ID / ROL satirlari: "Platform zorlamasi (branch protection) aktif olana kadar TUM merge'ler kullanicinindir; Devin hicbir PR'i merge etmez." Otonom merge yalniz branch protection acildiktan sonra AYRI bir kararla geri acilir. R3 tablosundaki "Devin'in kod merge yetkisi" ifadesi bu satirla GECERSIZ | — (dokuman; kural platformca zorlanmaz, O-7: ACCEPTED_RISK + process controls) |
+| C-2 (YUKSEK) review kaydi reviewer kimligini tasimiyor; builder kendi review'unu yazabilir | `ci_gate.py` `check_review`: zorunlu `reviewer` (`claude` \| `human` \| `devin-separate-session`) ve `builder`; `reviewer != builder` (alt kimlik dahil); korunan yolda reviewer yalniz `claude` \| `human`; `session_url` deseni reviewer turune gore (`claude`: `https://claude.ai/code/session_<id>`; `human`: bos olabilir; `report_sha256` her turde zorunlu). Korunan yola dokunmayan kararli PR'daki istege bagli kayit da olculur. KALAN: alanlar beyandir, kapi kimligi dogrulayamaz (ROLE_SEPARATION §8 `review_kaydi_builder_yazar`) | G59-G68 (G61: reviewer == builder -> FAIL; G63: guvenlik-kritik + `devin-separate-session` -> FAIL); G14/G45/G46 yeni semayla |
+| C-4 `ofis_guncelle.py` limiti | limit 320'de BIRAKILDI; karar kullanicida; `DECISION_LOG`'a YAZILMADI | allowlist `limits` |
 
 ## CIKTI
 `superagent/03_briefs/D-139_REPORT.md` (yollar + satir + SHA256 + CI run URL'si + TRAP raporu) ve `qa_reports/D-139.json`.
