@@ -9,7 +9,7 @@ ARCHITECT + BUILDER: Devin (otonom mod, AGENTS.md §1b). VERIFIER: GitHub Action
 ## HEDEF
 Kullanici emri (2026-11-22, gece emri 1.3): `scripts/ofis_ac.ps1` sunuculari GIZLI baslatsin (tek pencere, sekme cogalmasin), loglar repo disina
 (`%LOCALAPPDATA%\agent_os\logs`), kapatmak icin `scripts/ofis_kapat.ps1` (yalniz kendi baslattigi surecler, PID dosyasindan). CI windows job'u ile dogrula.
-Kanit: `ofis_servis.py --self-test` S01-S16 iki OS'ta (gercek surec baslatma/kapatma), ps1 parse, verifier dry-run.
+Kanit: `ofis_servis.py --self-test` S01-S17 iki OS'ta (gercek surec baslatma/kapatma), ps1 parse, verifier dry-run.
 
 ## KANIT
 - Mevcut davranis: `scripts/ofis_ac.ps1` (D-139 dalinda satir 15-21) her servis icin `Start-Process powershell -NoExit` ile GORUNUR pencere/sekme aciyor; servisleri kapatan betik yok.
@@ -32,7 +32,7 @@ Kanit: `ofis_servis.py --self-test` S01-S16 iki OS'ta (gercek surec baslatma/kap
 ## LIMIT + HEDEF
 | Dosya | Limit | Olculen |
 |---|---|---|
-| `scripts/ofis_servis.py` | <=340 | 302 |
+| `scripts/ofis_servis.py` | <=340 | 312 |
 | `scripts/ofis_kapat.ps1` | <=15 | 10 |
 | `scripts/ofis_ac.ps1` | <=90 | 71 |
 | `scripts/ci_verify.sh` | <=75 | 62 |
@@ -58,6 +58,7 @@ Kanit: `ofis_servis.py --self-test` S01-S16 iki OS'ta (gercek surec baslatma/kap
 - S05 PID kaydi olmayan acik port bildirilir, kayda girmez. - S06 kapat: kayitli servisler kapanir. - S07 yabanci surece dokunulmaz.
 - S08 PID yeniden kullanimi: surec oldurulmez. - S09 bozuk PID dosyasi: exit 1, dokunulmaz. - S10 bitmis surec: kayit temizlenir.
 - S11 baslatan surec ciktiktan sonra servis yasar (ayrik surec) ve cagiranin stdout borusunu tutmaz. - S12 ayri surecten baslatilan kapanir.
+- S17 ust uste tiklama: kayitli surec canliyken (port henuz kapali) ikinci surec baslatilmaz. - S03 ayni zamanda tamponsuz (`python -u`) ciktiyi olcer.
 - S13 repo disi `--state-dir` reddedilir. - S14 gercek servis tablosu (3 servis, portlar, betikler mevcut). - S15 surec zamani. - S16 gecici dizin silinir.
 - CI: ps1 parse (17 dosya), 13 modul regresyonu, CORS, journal SHA, `office_verifier_d145.ps1 -DryRun`, karar kapisi.
 
