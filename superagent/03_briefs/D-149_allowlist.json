@@ -1,0 +1,28 @@
+{
+  "decision": "D-149",
+  "unfrozen": [
+    "superagent/05_skills/eval/README.md",
+    "superagent/05_skills/eval/tasks_public.json",
+    "superagent/05_skills/eval/hidden_manifest.json",
+    "superagent/05_skills/eval/DECISION_TEMPLATE.md",
+    "superagent/05_skills/eval/MEASUREMENT_PLAN.md",
+    "superagent/03_briefs/D-149_BRIEF.md",
+    "superagent/03_briefs/D-149_allowlist.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/05_skills/eval/": "YALNIZ yeni dosya (tasarim + veri). Calistirilabilir kod, kosucu, denetleyici, model cagrisi YOK."
+  },
+  "limits": {},
+  "frozen": [
+    "tools/**",
+    "scripts/**",
+    "office3d/**",
+    "superagent/05_skills/*.md",
+    "superagent/05_skills/*.json",
+    "superagent/07_eval/**",
+    "superagent/00_charter/**",
+    "AGENTS.md",
+    "office_events.jsonl"
+  ],
+  "tests": ["yapisal sayim: 21 acik + 9 gizli = 30, sinif basina 5, gizli %30", "her gorevde rubrik {5,3,0} + en az bir Z olcut", "hidden_manifest SHA256 = repo disi gizli dosya", "gizli gorev basligi repoda gecmez"]
+}
