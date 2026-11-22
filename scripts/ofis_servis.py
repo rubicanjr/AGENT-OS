@@ -10,7 +10,7 @@
 --baslat cikis: 0 tamam, 1 baslatilamayan servis var, 3 bozuk PID dosyasi .bozuk olarak saklandi, 4 kilit alinamadi (hicbir sey baslatilmadi).
 Durum dizini: %LOCALAPPDATA%\\agent_os (token ile ayni yer); loglar: <durum>\\logs\\<servis>.log
 """
-import argparse, json, os, shutil, signal, socket, stat, subprocess, sys, tempfile, time
+import argparse, json, os, shutil, signal, socket, stat, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOST = "127.0.0.1"
@@ -124,6 +124,12 @@ def canli(kayit):
     return z is not None and z != ERISIM and z == kayit.get("olusturma")
 
 
+def pompa_canli(kayit):
+    """Kayitta pompa bilgisi yoksa (eski kayit) True: bilinmeyen 'olu' diye raporlanmaz."""
+    pm = kayit.get("pompa")
+    return True if not isinstance(pm, dict) else canli(pm)
+
+
 def sonlandir(kayit):
     """Kimlik denetimi ile sonlandirmayi AYNI surec taniticisi uzerinden yapar (PID yeniden kullanimi yarisi yok).
     'ok' | 'yok' | 'baska' | 'erisim' | 'hata: ...'"""
@@ -196,26 +202,43 @@ class Kilit:
 
 
 def log_pompa(yol, limit=LOG_MAX, oku=None):
-    """stdin'i `yol`a yazar; dosya `limit`i asmadan `.1`e doner -> toplam disk kullanimi <= 2 x limit."""
+    """stdin'i `yol`a yazar; dosya `limit`i asmadan `.1`e doner -> toplam disk kullanimi <= 2 x limit.
+    Acma/yazma hatasinda OLMEZ: veriyi atar, okumaya devam eder (servisin borusu kirilmaz, servis bloklanmaz)."""
     oku = oku or (lambda: os.read(0, 65536))
-    f = open(yol, "ab"); boy = os.path.getsize(yol)
+
+    def ac(mod="ab"):
+        try: return open(yol, mod)
+        except OSError: return None
+    f = ac()
+    try: boy = os.path.getsize(yol)
+    except OSError: boy = 0
     while True:
         try: veri = oku()
         except OSError: break
         if not veri: break
-        while veri:
-            if boy >= limit:
-                f.close()
-                try: os.replace(yol, yol + ".1"); f = open(yol, "ab")
-                except OSError: f = open(yol, "wb")  # yedek alinamadiysa (dosya baska yerde acik) kes
-                boy = 0
-            parca = veri[:limit - boy]
-            f.write(parca); f.flush(); boy += len(parca); veri = veri[len(parca):]
-    f.close()
+        try:
+            while veri:
+                f = f or ac()
+                if f is None: break  # log yazilamiyor: bu parca atilir
+                if boy >= limit:
+                    f.close(); f = None
+                    try: os.replace(yol, yol + ".1"); f = ac()
+                    except OSError: f = ac("wb")  # yedek alinamadiysa (dosya baska yerde acik) kes
+                    boy = 0
+                    if f is None: break
+                parca = veri[:limit - boy]
+                f.write(parca); f.flush(); boy += len(parca); veri = veri[len(parca):]
+        except (OSError, ValueError):  # disk dolu vb.: parca atilir, dosya bir sonraki parcada yeniden acilir
+            try: f.close()
+            except (OSError, ValueError, AttributeError): pass
+            f = None
+    if f is not None:
+        try: f.close()
+        except OSError: pass
     return 0
 
 
-def baslat(dizin, servisler=None, out=print, py=None, rapor=None, log_max=LOG_MAX, kilit_bekle=20.0):
+def baslat(dizin, servisler=None, out=print, py=None, rapor=None, log_max=LOG_MAX, kilit_bekle=20.0, env=None):
     """Yeni baslatilan servis adlarini dondurur. rapor (dict) verilirse: kod (cikis kodu), kayitsiz (portu acik ama kaydi olmayanlar)."""
     rapor = {} if rapor is None else rapor
     rapor.update(kod=0, kayitsiz=[])
@@ -223,10 +246,10 @@ def baslat(dizin, servisler=None, out=print, py=None, rapor=None, log_max=LOG_MA
         if not tamam:
             out("UYARI: baska bir OFIS_AC / OFIS_KAPAT calisiyor (kilit %.0f sn icinde alinamadi); hicbir servis BASLATILMADI." % kilit_bekle)
             rapor["kod"] = 4; return []
-        return _baslat(dizin, SERVISLER if servisler is None else servisler, out, py, rapor, log_max)
+        return _baslat(dizin, SERVISLER if servisler is None else servisler, out, py, rapor, log_max, env)
 
 
-def _baslat(dizin, servisler, out, py, rapor, log_max):
+def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
     kayitlar, hata = pid_oku(dizin)
     if hata:  # bozuk dosya SILINMEZ: canli servislerin sahiplik kaniti olabilir
         yol = os.path.join(dizin, "ofis_pids.json")
@@ -235,9 +258,18 @@ def _baslat(dizin, servisler, out, py, rapor, log_max):
         rapor["kod"] = 3
     logdir = os.path.join(dizin, "logs"); os.makedirs(logdir, exist_ok=True)
     yeni, surecler = [], {}
+    # Boruya giden cikti her yerelde ayni kodlanir (ASCII disi karakter servisi cokertmez); log'lar UTF-8.
+    cevre = dict(os.environ if env is None else env, PYTHONIOENCODING="utf-8")
     for ad, port, argv, cwd in servisler:
+        if ad in kayitlar and surec_zamani(kayitlar[ad]["pid"]) == ERISIM:  # sorgulanamayan surec "olu" SAYILMAZ (kapat ile ayni kural)
+            out("%s: kayitli pid %d sorgulanamadi (erisim reddi); calisiyor OLABILIR, kayit KORUNDU, yeniden BASLATILMADI." % (ad, kayitlar[ad]["pid"]))
+            rapor["kod"] = rapor["kod"] or 1; continue
         if port_acik(port):
-            if ad in kayitlar and canli(kayitlar[ad]): out("%s zaten acik (%d, pid %d)" % (ad, port, kayitlar[ad]["pid"]))
+            if ad in kayitlar and canli(kayitlar[ad]):
+                out("%s zaten acik (%d, pid %d)" % (ad, port, kayitlar[ad]["pid"]))
+                if not pompa_canli(kayitlar[ad]):
+                    out("UYARI: %s log pompasi CALISMIYOR; servis ciktisi yazilamaz ve servis yanit vermeyebilir. OFIS_KAPAT, sonra OFIS_AC." % ad)
+                    rapor["kod"] = rapor["kod"] or 1
             else:
                 kayitlar.pop(ad, None); rapor["kayitsiz"].append(ad)
                 out("%s zaten acik (%d) ama PID kaydi yok: OFIS_AC'in baslatmadigi bir surec; OFIS_KAPAT onu kapatmaz." % (ad, port))
@@ -253,14 +285,15 @@ def _baslat(dizin, servisler, out, py, rapor, log_max):
             pompa.stdin.write(("\n=== %s baslatiliyor: %s ===\n" % (ad, time.strftime("%Y-%m-%d %H:%M:%S"))).encode("utf-8")); pompa.stdin.flush()
             # -u: tamponsuz cikti; servis az yazsa ya da sonlandirilsa bile satirlar log'a ulasir.
             p = subprocess.Popen([py or sys.executable, "-u"] + list(argv), cwd=os.path.join(ROOT, cwd) if cwd else ROOT,
-                                 stdin=subprocess.DEVNULL, stdout=pompa.stdin, stderr=subprocess.STDOUT, close_fds=True, **kw)
+                                 stdin=subprocess.DEVNULL, stdout=pompa.stdin, stderr=subprocess.STDOUT, close_fds=True, env=cevre, **kw)
             pompa.stdin.close()  # pompa, servis kapaninca (boru EOF) kendiliginden cikar
         except OSError as e:
             out("%s BASLATILAMADI: %s" % (ad, e)); rapor["kod"] = rapor["kod"] or 1; continue
         z = surec_zamani(p.pid)
         if z is None or z == ERISIM:
             out("%s BASLAMADI (hemen kapandi); log: %s" % (ad, log)); rapor["kod"] = rapor["kod"] or 1; continue
-        kayitlar[ad] = {"pid": p.pid, "olusturma": z, "port": port, "baslangic": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        kayitlar[ad] = {"pid": p.pid, "olusturma": z, "port": port, "baslangic": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                        "pompa": {"pid": pompa.pid, "olusturma": surec_zamani(pompa.pid)}}
         yeni.append(ad); surecler[ad] = (p, log)
     if yeni: time.sleep(0.4)
     for ad in list(yeni):  # kaydi yazmadan once: surec HALA canli mi (portu baskasi kaptiysa hemen olur)
@@ -318,7 +351,8 @@ def durum(dizin, servisler=None, out=print):
     for ad, port, _a, _c in (SERVISLER if servisler is None else servisler):
         k = kayitlar.get(ad)
         out("%s port %d: %s; kayit: %s" % (ad, port, "ACIK" if port_acik(port) else "kapali",
-                                          ("pid %d %s" % (k["pid"], "canli" if canli(k) else "olu")) if k else "yok"))
+                                          ("pid %d %s; log pompasi %s" % (k["pid"], "canli" if canli(k) else "olu",
+                                                                           "canli" if pompa_canli(k) else "OLU")) if k else "yok"))
     return 0
 
 
@@ -340,6 +374,13 @@ def _bekle(port, acik, sure=20.0):
         if port_acik(port, 0.2) == acik: return True
         time.sleep(0.1)
     return False
+
+
+def _oku(dizin, ad):
+    try:
+        with open(os.path.join(dizin, "logs", ad + ".log"), "rb") as f: return f.read()
+    except OSError:
+        return b""
 
 
 def _rm_ro(func, path, _exc):
@@ -463,6 +504,51 @@ def self_test():
           and sonlandir({"pid": olu.pid, "olusturma": "sahte"}) == "yok")
         t("S26 olusturma zamani yeniden baslatmaya dayanikli (Linux: boot_id eki; Windows: mutlak FILETIME)",
           WIN or surec_zamani(os.getpid()).count(":") == 2 and (not _boot_id() or surec_zamani(os.getpid()).endswith(_boot_id())))
+        pid_yaz(d10, {"e": {"pid": yabanci.pid, "olusturma": surec_zamani(yabanci.pid), "port": p3, "baslangic": "-"}}); log, rp = [], {}
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM
+            y27 = baslat(d10, [_sahte("e", p3)], out=log.append, rapor=rp)
+        finally:
+            globals()["surec_zamani"] = gercek
+        t("S27 baslat: kayitli surec sorgulanamiyor (erisim reddi) -> kayit SILINMEZ, yeniden baslatilmaz, kod 1",
+          y27 == [] and rp.get("kod") == 1 and "e" in pid_oku(d10)[0] and any("KORUNDU" in l for l in log))
+        pid_yaz(d10, {})
+        d11 = yeni_dizin("d11"); p11 = _bos_port(); os.makedirs(os.path.join(d11, "logs", "x.log"))  # log yolu DIZIN: pompa dosyayi acamaz
+        baslat(d11, [_sahte("x", p11)], out=sus); a11 = _bekle(p11, True)
+        yanit = 0
+        for _ in range(30):  # her istek stderr'e bir log satiri yazar; pompa okumaya devam etmeli
+            try: urllib.request.urlopen("http://%s:%d/" % (HOST, p11), timeout=5)
+            except urllib.error.HTTPError: yanit += 1
+            except OSError: pass
+        k11 = pid_oku(d11)[0].get("x", {})
+        t("S28 log yazilamiyor (yol dizin): pompa OLMEZ, servis 30/30 istege yanit verir", a11 and yanit == 30 and canli(k11) and pompa_canli(k11))
+        pm = k11.get("pompa", {}); sonlandir(pm) if pm else None
+        son = time.time() + 10
+        while time.time() < son and pompa_canli(k11):
+            if not WIN:
+                try: os.waitpid(pm["pid"], os.WNOHANG)
+                except OSError: pass
+            time.sleep(0.1)
+        log, lg2, rp = [], [], {}
+        durum(d11, [_sahte("x", p11)], out=log.append); baslat(d11, [_sahte("x", p11)], out=lg2.append, rapor=rp)
+        t("S29 pompa olduruldu: --durum 'log pompasi OLU' der, --baslat UYARI verir ve kod 1 doner",
+          any("log pompasi OLU" in l for l in log) and any("log pompasi CALISMIYOR" in l for l in lg2) and rp.get("kod") == 1)
+        kapat(d11, out=sus)
+        lp2 = os.path.join(d9, "dizin.log"); os.makedirs(lp2); veri = [b"a" * 10, b"b" * 10, b""]
+        t("S30 log_pompa: acilamayan yol -> istisna yok, tum veri tuketilir, exit 0", log_pompa(lp2, 128, oku=lambda: veri.pop(0)) == 0 and veri == [])
+        d12 = yeni_dizin("d12"); tdir = os.path.join(d12, "token"); jr = os.path.join(d12, "j.jsonl"); os.makedirs(d12); open(jr, "w").close()
+        pv, pb, pk = _bos_port(), _bos_port(), _bos_port()
+        gs = [(ad, port, list(argv) + ["--port", str(port)] + (["--journal", jr] if ad == "bridge" else []), cwd)
+              for (ad, _p, argv, cwd), port in zip(SERVISLER, (pb, pv, pk))]
+        y31 = baslat(d12, gs, out=sus, env=dict(os.environ, AGENT_OS_TOKEN_DIR=tdir, AGENT_OS_OFFICE_STREAM=jr))
+        ac31 = all(_bekle(p_, True, 30.0) for p_ in (pb, pv, pk)); tf = os.path.join(tdir, "control.token")
+        son = time.time() + 15
+        while time.time() < son and not (os.path.exists(tf) and os.path.getsize(tf) and b"token dosyasi" in _oku(d12, "kontrol")): time.sleep(0.2)
+        tok = open(tf, "rb").read().strip() if os.path.exists(tf) else b""
+        t("S31 GERCEK uc servis (gecici port, repo ici token dizini) gizli baslar; log'lari yazilir; kontrol.log'da TAM token YOK, maskeli satir var",
+          y31 == ["bridge", "viewer", "kontrol"] and ac31 and len(tok) >= 16 and tok not in _oku(d12, "kontrol")
+          and b"X-Office-Token: " + tok[:4] in _oku(d12, "kontrol") and b"bridge:" in _oku(d12, "bridge") and b"viewer:" in _oku(d12, "viewer"))
+        t("S32 gercek servisler kapatilir, portlar kapanir", kapat(d12, out=sus) == 0 and all(_bekle(p_, False) for p_ in (pb, pv, pk)))
         t("S15 surec_zamani: kendi surecimiz canli, gecersiz pid None", surec_zamani(os.getpid()) is not None and surec_zamani(-1) is None)
     except Exception as e:
         t("self-test istisnasi: %r" % (e,), False)

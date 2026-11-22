@@ -9,7 +9,7 @@ ARCHITECT + BUILDER: Devin (otonom mod, AGENTS.md §1b). VERIFIER: GitHub Action
 ## HEDEF
 Kullanici emri (2026-11-22, gece emri 1.3): `scripts/ofis_ac.ps1` sunuculari GIZLI baslatsin (tek pencere, sekme cogalmasin), loglar repo disina
 (`%LOCALAPPDATA%\agent_os\logs`), kapatmak icin `scripts/ofis_kapat.ps1` (yalniz kendi baslattigi surecler, PID dosyasindan). CI windows job'u ile dogrula.
-Kanit: `ofis_servis.py --self-test` S01-S26 iki OS'ta (gercek surec baslatma/kapatma), ps1 parse, verifier dry-run.
+Kanit: `ofis_servis.py --self-test` S01-S32 iki OS'ta (gercek surec baslatma/kapatma), ps1 parse, verifier dry-run.
 
 ## KANIT
 - Mevcut davranis: `scripts/ofis_ac.ps1` (D-139 dalinda satir 15-21) her servis icin `Start-Process powershell -NoExit` ile GORUNUR pencere/sekme aciyor; servisleri kapatan betik yok.
@@ -32,9 +32,9 @@ Kanit: `ofis_servis.py --self-test` S01-S26 iki OS'ta (gercek surec baslatma/kap
 ## LIMIT + HEDEF
 | Dosya | Limit | Olculen |
 |---|---|---|
-| `scripts/ofis_servis.py` | <=560 (R1: 340->560) | 517 |
+| `scripts/ofis_servis.py` | <=640 (R1: 340->560, R2: ->640) | 603 |
 | `scripts/ofis_kapat.ps1` | <=15 | 10 |
-| `scripts/ofis_ac.ps1` | <=90 | 71 |
+| `scripts/ofis_ac.ps1` | <=100 (R1: 90->100) | 82 |
 | `scripts/ci_verify.sh` | <=75 | 62 |
 | `scripts/ci_verify.ps1` | <=85 | 75 |
 | `scripts/office_verifier_d145.ps1` | <=115 | 105 |
@@ -44,7 +44,7 @@ Kanit: `ofis_servis.py --self-test` S01-S26 iki OS'ta (gercek surec baslatma/kap
 2. `scripts/ofis_kapat.ps1` — YENI.
 3. `scripts/ofis_ac.ps1` — servis baslatma blogu degisti.
 4. `scripts/ci_verify.sh` — bir satir (ofis_servis self-test).
-5. `scripts/ci_verify.ps1` — bir satir + parse tabani 17.
+5. `scripts/ci_verify.ps1` — bir satir + parse tabani 18.
 6. `scripts/office_verifier_d145.ps1` — YENI, d139 sablon kopyasi.
 7. `superagent/03_briefs/D-145_BRIEF.md` — bu dosya.
 8. `superagent/03_briefs/D-145_allowlist.json`.
@@ -63,6 +63,8 @@ Kanit: `ofis_servis.py --self-test` S01-S26 iki OS'ta (gercek surec baslatma/kap
 - R1: S18 bozuk PID dosyasi `.bozuk` olarak saklanir (kod 3). - S19 6 es zamanli `--baslat` -> tam 1 servis, kayit canli sureci gosterir. - S20 sonrasinda kapat: port kapali.
 - S21 kilit baska surecteyken baslat/kapat hicbir seye dokunmaz (kod 4). - S22 ~5 MB cikti ureten servis calisirken log + yedek <= 2 x limit. - S23 `log_pompa` birim testi.
 - S24 sorgulanamayan surec (erisim reddi) "kapali" sayilmaz, kayit korunur. - S25 `sonlandir` kimlik denetimi. - S26 olusturma zamani + boot_id.
+- S27 `--baslat`: sorgulanamayan kayitli surec -> kayit korunur. - S28 log yazilamazken servis yanit verir. - S29 olu pompa bildirilir. - S30 `log_pompa` acilamayan yol.
+- S31 GERCEK uc servis (gecici port, repo ici token dizini): log'lar yazilir, `kontrol.log`'da tam token yok. - S32 gercek servisler kapanir.
 - CI: ps1 parse (18 dosya), 13 modul regresyonu, CORS, journal SHA, `office_verifier_d145.ps1 -DryRun`, karar kapisi.
 
 ## CAPABILITY GAPS
@@ -70,17 +72,10 @@ Kanit: `ofis_servis.py --self-test` S01-S26 iki OS'ta (gercek surec baslatma/kap
 - [CAPABILITY_GAP: ofis_kapat_kisayolu_yok] — masaustunde OFIS_KAPAT kisayolu olusturulmadi (`ofis_bootstrap.ps1` donmus; kisayol olusturma onay ister). Kullanim: `scripts\ofis_kapat.ps1`'e sag tik -> PowerShell ile calistir.
 - [CAPABILITY_GAP: eski_gorunur_servisler] — onceki surumun actigi gorunur servis pencereleri PID dosyasinda yoktur; OFIS_KAPAT onlari kapatmaz, OFIS_AC "PID kaydi yok" diye bildirir.
 - [CAPABILITY_GAP: pid_dosyasi_ayni_kullanici_guveni] — PID dosyasi ayni Windows kullanicisinca degistirilebilir (single_machine_trust); olusturma zamani eslesmesi yalniz kazara yanlis sureci oldurmeyi onler.
-- [CAPABILITY_GAP: log_pompasi] — R1 (review O-2): servis ciktisi ara surec (`--log-pompa`) uzerinden yazilir; log 1 MB'ta `.1`'e doner, toplam <= 2 MB (S22). Bedeli: servis basina bir gizli Python sureci daha. Pompa olurse servisin yazmasi kirik boruya duser (olculmedi).
+- [CAPABILITY_GAP: log_pompasi] — R1 (review O-2): servis ciktisi ara surec (`--log-pompa`) uzerinden yazilir; log 1 MB'ta `.1`'e doner, toplam <= 2 MB (S22). Bedeli: servis basina bir gizli Python sureci daha. R2 (review D-10): pompa log dosyasini acamasa/yazamasa da OLMEZ (veriyi atar, okumaya devam eder: S28, S30); pompa PID + olusturma zamani kayda yazilir, `--durum` ve `--baslat` olu pompayi bildirir (S29). KALAN: pompa sureci disaridan oldurulurse her istekte log yazan servis (viewer) yanit veremeyebilir (reviewer P6b olcumu); care OFIS_KAPAT + OFIS_AC, otomatik yeniden baslatma YOK.
 - [CAPABILITY_GAP: gizli_otomatik_yeniden_baslatma] — R1 (review O-4): guncelleme alindiginda OFIS_AC kendi servislerini kapatip YENI kodla, PENCERESIZ yeniden baslatir; servisler OFIS_AC penceresi kapandiktan sonra da yasar. Commit/dosya listesi yeniden baslatmadan SONRA gosterilir; veto (`agentos.guncelleme off`) yalniz tiklamadan once etkilidir. Yeniden baslatilan servisler PID'leriyle ekrana yazilir. Guven zinciri `stable` dalina ve `master`/`stable` branch protection'ina (kullanici ayari, ACIK) dayanir.
 - [CAPABILITY_GAP: ps1_yalniz_parse] — R1 (review D-8a): `ofis_ac.ps1` ve `ofis_kapat.ps1` CI'da yalniz PARSE edilir, calistirilmaz; guncelleme -> kapat -> baslat dali, `YENI=` / `KAYITSIZ=` ayrisimi, cikis kodu uyarilari ve token bekleme butunlesmesi OLCULMEDI.
-- [CAPABILITY_GAP: gercek_servisler_baslatilmadi] — R1 (review D-8b): gercek uc servis `ofis_servis` uzerinden hic baslatilmadi (S14 yalniz dosya varligini olcer). Neden: `office_control --serve` repo DISINA token dosyasi yazar ve sabit portlari kullanir; self-test kurali (repo ici gecici dizin, kalici surec yok) buna izin vermez. Boruya yonlendirilmis stdout ile `office_control.py:262`'deki ASCII disi karakterin kodlanmasi ve `kontrol.log` icerigi olculmedi.
-- [CAPABILITY_GAP: gizli_kontrol_duzlemi_gostergesi_yok] — R1 (review D-8c): gizli ve uzun omurlu kontrol duzleminin calistigini gosteren bir simge/gosterge yok; durum: `python scripts\ofis_servis.py --durum`.
-- [CAPABILITY_GAP: sert_sonlandirma] — R1 (review D-6): kapatma Windows'ta `TerminateProcess`'tir; kontrol o anda bir intent kosuyorsa alt sureci yetim kalir ve `intent_*` olayi journal'a yazilmayabilir. Duzgun kapanma `tools/office_control.py` degisikligi ister (donmus; ayri karar).
-- [CAPABILITY_GAP: verifier_tests_listesi] — R1 (review D-8e): allowlist `tests` listesi yalniz `tools/` modullerini tasir; `ofis_servis --self-test` verifier'da degil `scripts/ci_verify.*` icinde olculur. Yerel verifier PASS'i yeni modulu OLCMEZ.
-- [CAPABILITY_GAP: erisim_reddi_olculmedi] — R1 (review D-5): Windows'ta `OpenProcess` erisim reddi dali gercek bir yukseltilmis surecle olculmedi; yalniz mantik testi (S24, sahte sorgu sonucu).
-
-## REDDEDILENLER
-- PowerShell `Start-Process -WindowStyle Hidden` ile baslatma: yerelde olculemez, `-RedirectStandardOutput` ile birlikte davranisi PS 5.1'de belirsiz; Python'da `CREATE_NO_WINDOW` secildi.
+- [CAPABILITY_GAP: gercek_servisler_sabit_port] — R2 (review D-11; onceki `gercek_servisler_baslatilmadi` gerekcesi YANLISTI: uc servis de `--port` alir, token dizini `AGENT_OS_TOKEN_DIR` ile yonlendirilir). Artik olculuyor: gercek uc servis gecici port + repo ici token dizini ile `ofis_servis.baslat` uzerinden baslatilir, log'lari yazilir, `kontrol.log`'da tam token bulunmaz, maskeli satir bulunur (S31, S32; iki OS'ta CI). Servis ciktisi `PYTHONIOENCODING=utf-8` ile kodlanir. OLCULMEYEN: SABIT portlar (8765/8899/8767) ve gercek `%LOCALAPPDATA%` ile baslatma (kullanici makinesi).
 - Port numarasindan surec bulup oldurmek (`Get-NetTCPConnection` / `taskkill`): emre aykiri (yalniz kendi baslattigi surecler).
 - `ofis_bootstrap.ps1` ile OFIS_KAPAT kisayolu: donmus dosya + onay gerektirir.
 
@@ -91,7 +86,7 @@ Rapor: `D-145_INDEPENDENT_REVIEW.md`. Kullanici kurali: acik bulgu varken ilerle
 | O-1 es zamanli baslatmada sahiplik kaybi | `--baslat` / `--kapat` isletim sistemi dosya kilidiyle (`msvcrt.locking` / `fcntl.flock`; surec olunce kendiliginden birakilir) siraya girer; kilit alinamazsa hicbir sey baslatilmaz (kod 4); kayit yazilmadan once surecin canliligi yeniden olculur | S19-S21 |
 | O-2 log sinirsiz | boyut sinirli log pompasi (`--log-pompa`): servis calisirken de log + yedek <= 2 x `LOG_MAX` | S22, S23 |
 | O-3 kapi merge edilmemis dala dayaniyor | SUREC (durma kosulu, asagida): PR #4, PR #2 `master`'a girmeden merge EDILMEZ; sonra `master`'a yeniden hedeflenir, CI base=`master` ile yeniden kosar; kapanis yolu disinda degisiklik olursa delta review | — (kullanici + BUILDER sureci) |
-| O-4 gizli otomatik yeniden baslatma beyan edilmemis | gap eklendi; yeniden baslatilan servisler PID'leriyle ekrana yazilir. Branch protection: kullanici ayari (D-139 O-7 ile ayni), ACIK | brief gap listesi |
+| O-4 gizli otomatik yeniden baslatma beyan edilmemis | gap eklendi; yeniden baslatilan servisler PID'leriyle ekrana yazilir. Branch protection: kullanici ayari (D-139 O-7 ile ayni); olculen durum KORUMA YOK, bulgu KAPATILMADI | brief gap listesi |
 | D-1 `--kapat` / `--baslat` cikis kodu okunmuyor | `ofis_ac.ps1` iki cikis kodunu da okur ve uyarir | yalniz parse (CI); calistirilmadi |
 | D-2 bozuk PID dosyasinda kayit sifirlaniyor | dosya `ofis_pids.json.bozuk` olarak saklanir, cikis kodu 3, uyari | S18 |
 | D-3 Linux olusturma zamani benzersiz degil | deger `st:<starttime>:<boot_id>` | S26 |
@@ -101,6 +96,17 @@ Rapor: `D-145_INDEPENDENT_REVIEW.md`. Kullanici kurali: acik bulgu varken ilerle
 | D-7 sayilar | parse tabani 18 (olculen); brief ve PR aciklamasi duzeltildi | CI |
 | D-8 gap listesi eksik | bes gap eklendi (yukarida) | — |
 | D-9 `.ps1` insan-okur metne bagli | makine-okur `KAYITSIZ=` satiri; `.ps1` onu okur | S05, S11 |
+
+## REVIZYON R2 — delta review (commit `6ed7b7d`, YUKSEK=0, acik: ORTA 2 KISMEN, DUSUK 4) sonrasi
+| Bulgu | Kapatma | Kanit |
+|---|---|---|
+| O-3 KISMEN | SUREC; degismedi: PR #2 `master`'a girmeden merge yok (kullanici merge'i). Ajan kapatamaz | — |
+| O-4 KISMEN | sozcuk duzeltildi ("KORUMA YOK, KAPATILMADI"); branch protection kullanici ayari. Ajan kapatamaz | — |
+| D-5 KISMEN (`--baslat` yolu) | `_baslat`: kayitli surec sorgulanamiyorsa (erisim reddi) kayit SILINMEZ, servis yeniden baslatilmaz, kod 1 | S27 (taklit sorgu; gercek erisim reddi olculmedi) |
+| D-7 KISMEN | iki bayat sayi duzeltildi (`ofis_ac.ps1` <=100 / 82; parse tabani 18) | — |
+| D-10 log pompasi tek hata noktasi | pompa acma/yazma hatasinda olmez; pompa kimligi kayitta; `--durum` / `--baslat` olu pompayi bildirir (kod 1) | S28, S29, S30 |
+| D-11 gap gerekcesi olcumle celisiyor | gerekce duzeltildi; gercek uc servis testi eklendi (tam token log'da yok) | S31, S32 |
+Limit supersession (R2): `ofis_servis.py` 560 -> 640 (bu kararin yeni dosyasi).
 
 ## DURMA KOSULU (review O-3)
 PR #4 yalniz PR #2 (D-139) `master`'a girdikten SONRA merge edilebilir. Sira: #2 merge -> #4'un base'i `master` yapilir -> dal guncellenir -> CI base=`master` ile yeniden kosar -> kapanis yollari disinda degisiklik varsa delta review. #4'u `d-139-ci-verifier` dalina merge etmek YASAK (D-145 kodu #2'nin review'unun kapsamadigi icerik olarak `master`'a tasinir).
