@@ -35,6 +35,7 @@ Ajan-ozel:
 7. **Kesinti sonrasi:** "devam" demeden once diskteki durumu OLC (git status, satir sayilari, son rapor). Yarim kaldiysa raporda "iteration N yarim" yaz. Baglanti kopmasinda tek retry; ikinci kopmada DUR.
 8. **Kendi hatani acikca duzelt:** onceki talimatin yanlissa "Durustluk notu" ile soyle ve duzelt. Ozur yerine mekanizma + kalici onlem.
 9. **Rapordan sonra DUR.** Kapsam disi dosyaya dokunma; ek is teklif etme, kullanici istesin.
+10. **Yeni kod yazmadan önce sırayla sor:** (1) Gerekli mi? (2) Repoda var mı? (3) stdlib veya vanilla JS yapıyor mu? (4) Platformun yerleşik bir özelliği çözüyor mu? İlk 'evet'te dur. Doğrulama, hata yönetimi, güvenlik ve testlerden asla kısma.
 
 ## 3. Karar (D-NNN) yasam dongusu
 
