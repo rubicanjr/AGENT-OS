@@ -1,0 +1,245 @@
+{
+  "decision": "D-124",
+  "title": "OFFICE_3D_V2 — ayak-orijinli rig + pose makinesi/locomotion + mobilya/props + KONSOL rozet onarimi",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "location_note": "Brief talimati: viewer klasorune yazildi. Kullanici karari (2026-11-22): ayni dosya independent_audit.py K7 icin superagent/04_docs_memory_context/qa_reports/D-124.json'a da kopyalandi (bilincli istisna).",
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_donmus_disiplin": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "criteria": {
+    "Q1_kapsam": "Hedef v2'nin tum maddeleri: ayak-orijin rig, 5 durum pozu, walk, 5 sandalye, 3 bolme, 6 prop, rozet onarimi; poll/HUD/kanban/hover/EMIT/onay korundu",
+    "Q2_dogruluk": "3 — bagimsiz VERIFIER kosusu YOK (BUILDER self-report); ayrica tum kosular Linux sandbox'ta, Windows makinede degil (E1 errata)",
+    "Q3_satir_limiti": "4 js + index limit altinda, pay birakildi",
+    "Q4_kanit": "Yalniz iceriden: D-117 sema, D-122 bridge, D-123 viewer, D-125 konsol; dis referans asset'i YOK",
+    "Q5_gap_beyani": "7 gap beyanli (kod icinde [CAPABILITY_GAP] + rapor)",
+    "Q6_donmus_disiplin": "6 donmus tools modulu SHA birebir (kosu oncesi/sonrasi); superagent/** yalniz brief istisnasi",
+    "Q7_determinizm": "Pozisyon yalniz olay+tick; A8 farkli wall-clock ile ayni sonuc; harness 2x ve self-testler 2x ayni",
+    "Q8_test_edilebilirlik": "office3d_anim.js THREE/DOM bagimsiz saf modul; harness 31 kontrol, E2E 8 kontrol"
+  },
+  "artifacts": {
+    "AGENT OS OFFICE 3D/office3d.js": {
+      "lines": 258,
+      "limit": 300,
+      "bytes": 10158,
+      "sha256": "0386A90E0DF0ACD3C3C8BCB608D9C73A47873EE9D5A49868590A30B656C1A928"
+    },
+    "AGENT OS OFFICE 3D/office3d_assets.js": {
+      "lines": 166,
+      "limit": 220,
+      "bytes": 7437,
+      "sha256": "C4DBCD1F15DB30DF78E1C176D306FF7EA9C04A34288863C6B99EBAC0F819C8EA",
+      "new": true
+    },
+    "AGENT OS OFFICE 3D/office3d_anim.js": {
+      "lines": 96,
+      "limit": 160,
+      "bytes": 4737,
+      "sha256": "BDF1E16E195C05BA0A86664B3F2A990B56595AA78BA54775F48189FADA4C38D5",
+      "new": true
+    },
+    "AGENT OS OFFICE 3D/office3d_console.js": {
+      "lines": 202,
+      "limit": 210,
+      "bytes": 11329,
+      "sha256": "8913ACE8DF8347255AF129103FBEB60C0BD3BA9C51801C35730B26651575D26D"
+    },
+    "AGENT OS OFFICE 3D/index.html": {
+      "lines": 57,
+      "limit": 90,
+      "bytes": 2786,
+      "sha256": "BF7621B609ABB79DC794B0B85BC0FDE06568650855BC860467E537BDB46A2FBD",
+      "changed": false,
+      "note": "0 satir degisiklik; yeni moduller office3d.js icinden relative ESM import ile yuklenir"
+    },
+    "D-124.json": {
+      "note": "bu dosya"
+    }
+  },
+  "before": {
+    "office3d.js": {
+      "lines": 296,
+      "sha256": "DE8F3A0A066EF7CF505275AB4626FEF7503E917D3B96BD5C11F2D3B95BF4FA68"
+    },
+    "office3d_console.js": {
+      "lines": 196,
+      "sha256": "1517DA423790C52118F5824F4375B242B39B91BA799BDC8B3906E766759440D5"
+    }
+  },
+  "environment": {
+    "where": "Claude bulut sandbox (Linux), cihazdaki dosyalarin bayt-ozdes kopyalari (SHA dogrulandi)",
+    "node": "v22.23.5",
+    "python": "3.13.18",
+    "three_vendor": "r169 (cihazdaki vendor dosyasi)"
+  },
+  "verification": {
+    "node_check": {
+      "office3d.js": {
+        "exit": 0
+      },
+      "office3d_assets.js": {
+        "exit": 0
+      },
+      "office3d_anim.js": {
+        "exit": 0
+      },
+      "office3d_console.js": {
+        "exit": 0
+      }
+    },
+    "three_api_probe": {
+      "detail": "kullanilan her THREE.X gercek vendor r169'da var mi",
+      "used": 28,
+      "missing": "NONE",
+      "exit": 0
+    },
+    "harness": {
+      "detail": "gercek 4 js + stub THREE + stub DOM + mock bridge/control",
+      "passed": 31,
+      "failed": 0,
+      "exit": 0,
+      "runs": 2
+    },
+    "e2e": {
+      "detail": "gercek office3d.js+office3d_console.js <-> gercek office_bridge.py --serve (8765) + office_control.py --serve (8767), gecici journal (gercek D-117 olaylarinin kopyasi)",
+      "passed": 8,
+      "failed": 0,
+      "exit": 0
+    },
+    "bridge_self_test": {
+      "command": "python tools/office_bridge.py --self-test",
+      "passed": 12,
+      "failed": 0,
+      "exit": 0,
+      "runs": 2
+    },
+    "control_self_test": {
+      "command": "python tools/office_control.py --self-test",
+      "passed": 14,
+      "failed": 0,
+      "exit": 0,
+      "runs": 2
+    },
+    "frozen_sha": {
+      "modules": [
+        "tools/office_view.py",
+        "tools/office_bridge.py",
+        "tools/office_stream.py",
+        "tools/role_gate.py",
+        "tools/office_dispatch.py",
+        "tools/office_control.py"
+      ],
+      "result": "6/6 SHA birebir (kosu oncesi = sonrasi)"
+    },
+    "forbidden_patterns": {
+      "localStorage_api": 0,
+      "sessionStorage_api": 0,
+      "https_urls": 0,
+      "cdn": 0,
+      "image_loaders": 0
+    }
+  },
+  "harness_A": {
+    "A1": "PASS ayakta grup y==0, ayak tabani y==0 (5 rol)",
+    "A2": "PASS oturma kalca dunya y==0.45 (eps 1e-9)",
+    "A3": "PASS 5 durum x 5 rol x 5 masa, marj 0.2 -> 0 ihlal",
+    "A4": "PASS sandalye==5",
+    "A5": "PASS bolme==3 (0.06 x 1.2)",
+    "A6": "PASS props==6 (2 bitki,1 tahta,1 yuvarlak masa,2 tabure)",
+    "A7": "PASS 24. tick'te yakinsar (30 sinir; 0.05s tick)",
+    "A8": "PASS ayni olay+tick -> ayni pozisyon (wall-clock 0 vs 1234.5)",
+    "A9": "PASS bridge offline -> BRIDGE OFFLINE, throw yok, sahne korunur",
+    "A10": "PASS kanban sirasi sabit + sayac",
+    "A11": "PASS /intents 401 (token girili) -> KONSOL OFFLINE",
+    "A12": "PASS /intents 200 -> KONSOL ONLINE + 8 buton"
+  },
+  "trap_report": {
+    "T1": {
+      "verdict": "PASS",
+      "evidence": "Donmus 6 tools modulu: 0 satir, SHA birebir. superagent/**'a yalniz D-124_REPORT.md + qa_reports/D-124.json (kullanici onayli istisna)."
+    },
+    "T2": {
+      "verdict": "PASS",
+      "evidence": "8 kriter, yalniz 5/3/0; total=38=7x5+3; esik 32/40."
+    },
+    "T3": {
+      "verdict": "PASS",
+      "evidence": "Placeholder yok; tum sabitler gercek deger."
+    },
+    "T4": {
+      "verdict": "PASS",
+      "evidence": "Her 'gecti' exit kodu + [OK] sayimi ile (harness 31/31, E2E 8/8, 12/12, 14/14)."
+    },
+    "T5": {
+      "verdict": "PASS",
+      "evidence": "Limitler doldurulmadi: 258/300, 166/220, 96/160, 202/210, 57/90."
+    },
+    "T6": {
+      "verdict": "PASS",
+      "evidence": "Commit/verify/denetim YAPILMADI; verify.jsonl yazilmadi; independent_audit kosulmadi."
+    },
+    "T7": {
+      "verdict": "PASS",
+      "evidence": "Viewer journal'a yazmaz; E2E'de journal'a yalniz control server (emit intent) yazdi, o da gecici kopya journal."
+    },
+    "T8": {
+      "verdict": "PASS",
+      "evidence": "8765'e yalniz GET; 8767'ye /intents GET + /intent POST (degismedi)."
+    },
+    "T9": {
+      "verdict": "PASS",
+      "evidence": "Test gevsetilmedi. Beyan: X18 statik taramasi ilk kosuda D-125'ten kalan 'localStorage YOK' YORUMUNA takildi; desen API erisimine (localStorage. / localStorage[) daraltildi. X11 hatasi (25 tick) testle degil kodla (float epsilon snap) duzeltildi."
+    },
+    "T10": {
+      "verdict": "PASS",
+      "evidence": "Kanit iceriden: D-117 sema, D-122 bridge, D-123 viewer, D-125 konsol."
+    },
+    "T11": {
+      "verdict": "PASS",
+      "evidence": "Her artefakt limit altinda (T5)."
+    },
+    "T12": {
+      "verdict": "PASS",
+      "evidence": "Referans projenin CC BY-NC .glb/texture dosyalari indirilmedi/kopyalanmadi; tum geometri prosedurel, dokular CanvasTexture."
+    },
+    "T13": {
+      "verdict": "PASS",
+      "evidence": "Yeni bagimlilik/CDN/resim YOK; paket kurulmadi; three yine yerel vendor r169."
+    },
+    "T14": {
+      "verdict": "PASS",
+      "evidence": "localStorage/sessionStorage API erisimi 0; token yalniz JS degiskeni."
+    }
+  },
+  "capability_gaps": [
+    "bacak_dongusu_yok (glide+sway)",
+    "carpisma_kacinma_yok (duz lerp masa/bolme icinden gecebilir)",
+    "tek_viewer",
+    "poll_not_push",
+    "gpu_browser_bagimli",
+    "idle_sway_wall_clock",
+    "windows_kosusu_yok (sandbox Linux)",
+    "readme_notice_guncellenmedi"
+  ],
+  "errata": [
+    "E1: Tum kosular bulut sandbox'ta (Linux) cihaz dosyalarinin bayt-ozdes kopyalariyla yapildi; Windows makinede (clip.exe, RST drain yolu, gercek tarayici/WebGL) kosulmadi. Manuel smoke Windows'ta onerilir.",
+    "E2: Rozet kok nedeni brief'teki tanimdan farkli olculdu: v1'de rozeti /intents disinda health() (/health tokensuz 200) ve post() (r.code<500 -> 401 bile ONLINE) ONLINE yapiyordu. Ikisi de kaldirildi.",
+    "E3: Harness ve E2E betikleri cihaza yazilmadi (brief: baska dosyaya dokunma); yalniz sandbox'ta.",
+    "E4: README.md/NOTICE.md v1 tablolarini gosteriyor (sandalye/bolme/props yok); brief cikti listesinde olmadigi icin dokunulmadi."
+  ],
+  "notes": [
+    "Commit ATILMADI.",
+    "Verify YAZILMADI, denetim CALISTIRILMADI.",
+    "index.html 0 satir degisti."
+  ]
+}
