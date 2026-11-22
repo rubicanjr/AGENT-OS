@@ -44,6 +44,28 @@ def harf_cakismasi(yollar):
     return None
 
 
+def yerel_cakisma(repo, once, eklenen):
+    """Gelen surumun ekledigi yollardan, diskteki YEREL icerigi (izlenmeyen ya da .gitignore'lu) silecek / ezecek ilki; yoksa None.
+    Olculemeyen her durum cakisma sayilir (fail-closed). Tek izin: `once`de izlenen, icinde yerel dosya olmayan gercek dizinin dosyaya donusmesi."""
+    def tur(yol):
+        rc, o = git(repo, "cat-file", "-t", "%s:%s" % (once, yol))
+        return o if rc == 0 else None
+    bakilan = set()
+    for y in eklenen:
+        parca = y.split("/")
+        for i in range(1, len(parca)):  # ust bilesen diskte DOSYA ise git onu dizine yer acmak icin siler
+            ust = "/".join(parca[:i])
+            if ust in bakilan: continue
+            bakilan.add(ust); tam = os.path.join(repo, *parca[:i])
+            if os.path.lexists(tam) and (os.path.islink(tam) or not os.path.isdir(tam)) and tur(ust) != "blob": return ust
+        tam = os.path.join(repo, *parca)
+        if not os.path.lexists(tam): continue
+        if os.path.islink(tam) or not os.path.isdir(tam) or tur(y) != "tree": return y
+        rc, yerel = git(repo, "ls-files", "--others", "-z", "--", y)  # --exclude YOK: ignore'lu dosyalar da listelenir
+        if rc != 0 or yerel.strip("\0"): return y + "/"
+    return None
+
+
 def git(repo, *a, timeout=60):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
     try:
@@ -95,11 +117,10 @@ def guncelle(repo, remote="origin", ref="stable", out=print):
     if kotu:
         out("UYARI: gelen surumde Windows'ta guvensiz yol adi var (%s); Guncelleme YAPILMADI." % temiz(kotu[0])); return 1
     rc, eklenen = git(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", once, yeni)
-    # Dizin sayilmaz: izlenen dizinin dosyaya donusmesi olagan guncellemedir (izlenmeyen icerik varsa git zaten reddeder).
-    ezilen = [y for y in eklenen.split("\0") if y and os.path.lexists(os.path.join(repo, *y.split("/")))
-              and not os.path.isdir(os.path.join(repo, *y.split("/")))] if rc == 0 else ["?"]
-    if ezilen:  # git, .gitignore'lu izlenmeyen yerel dosyanin (ornegin .env) ustune SESSIZCE yazar
-        out("UYARI: gelen surum diskteki izlenmeyen yerel dosyanin ustune yazacak (%s); Guncelleme YAPILMADI." % temiz(ezilen[0])); return 1
+    cak = yerel_cakisma(repo, once, [y for y in eklenen.split("\0") if y]) if rc == 0 else "?"
+    if cak:  # git, .gitignore'lu yerel dosyanin ustune SESSIZCE yazar; ignore'lu dizini / dosyayi yer acmak icin SESSIZCE siler
+        out("HATA: gelen surum diskteki yerel (izlenmeyen / .gitignore'lu) icerigi silecek ya da ustune yazacak (%s); hicbir sey SILINMEDI, guncelleme YAPILMADI." % temiz(cak))
+        return 1
     _, log = git(repo, "log", "--oneline", "--no-decorate", "-n", "20", once + ".." + yeni)
     _, sayi = git(repo, "rev-list", "--count", once + ".." + yeni)
     _, dosya = git(repo, "diff", "--name-status", "--no-renames", once, yeni)
@@ -229,6 +250,26 @@ def self_test():
         g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable")
         t("U20 izlenen dizin dosyaya donustu (temiz agac) -> guncelleme ALINIR (yanlis 'ustune yazacak' reddi yok)", guncelle(w, out=lambda *_: None) == 10
           and os.path.isfile(os.path.join(w, "pkg")))
+        def senaryo(ad, ignore, yerel, sil, ekle):
+            """Kullanici klonunda yerel dosya `yerel`; gelen surum `sil`i kaldirip `ekle`yi izlenen dosya olarak getirir. (kod, HEAD ayni mi, yerel dosya duruyor mu, log)"""
+            up, w = kur(ad); yaz(up, ".gitignore", ignore); yaz(up, "pkg/m.py", "m = 1\n"); g(up, "add", "-A"); g(up, "commit", "-q", "-m", "hazirlik")
+            g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable"); guncelle(w, out=lambda *_: None)
+            yaz(w, yerel, "YEREL VERI\n")
+            if sil: g(up, "rm", "-q", "-r", sil)
+            yaz(up, ekle, "gelen\n"); g(up, "add", "-f", ekle); g(up, "commit", "-q", "-m", "cakisan yol"); g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable")
+            once = g(w, "rev-parse", "HEAD"); log = []
+            kod = guncelle(w, out=log.append); tam = os.path.join(w, *yerel.split("/"))
+            cli = subprocess.run([sys.executable, os.path.abspath(__file__), "--repo", w], stdout=subprocess.PIPE, stderr=subprocess.STDOUT).returncode
+            return (kod, cli, g(w, "rev-parse", "HEAD") == once, os.path.isfile(tam) and open(tam, "rb").read() == b"YEREL VERI\n",
+                    any(l.startswith("HATA:") and "SILINMEDI" in l for l in log))
+        t("U21 .gitignore'lu yerel DIZIN yerine ayni adli izlenen dosya geliyor -> exit 1 (CLI dahil), HATA, HEAD ayni, yerel dosya SILINMEZ",
+          senaryo("u21", "_to_delete/\n", "_to_delete/onemli.txt", "", "_to_delete") == (1, 1, True, True, True))
+        t("U22 izlenen dizin dosyaya donusuyor ama icinde .gitignore'lu yerel dosya var -> exit 1, HATA, HEAD ayni, yerel dosya SILINMEZ",
+          senaryo("u22", "__pycache__/\n", "pkg/__pycache__/a.pyc", "pkg", "pkg") == (1, 1, True, True, True))
+        t("U23 .gitignore'lu yerel DOSYA yerine ayni adli dizin geliyor -> exit 1, HATA, HEAD ayni, yerel dosya SILINMEZ",
+          senaryo("u23", "veri\n", "veri", "", "veri/x.txt") == (1, 1, True, True, True))
+        t("U24 izlenmeyen (ignore'suz) yerel dizin yerine dosya geliyor -> exit 1, HATA, HEAD ayni, yerel dosya SILINMEZ",
+          senaryo("u24", "baska\n", "notlar/n.txt", "", "notlar") == (1, 1, True, True, True))
         t("U19 guvensiz_ad / temiz", all(guvensiz_ad(a) for a in ("tools/OFFICE~1.PY", "tools/a.py.", "tools/a.py::$DATA", "docs/nul.md"))
           and not guvensiz_ad("tools/office_control.py") and temiz("a\x1b[2Jb\x07") == "a?[2Jb?")
         t("U16 kod_mu / harf_cakismasi: harf duyarsiz on ek, dizin varyanti", kod_mu("Tools/x.py") and kod_mu("OFIS_AC.cmd") and not kod_mu("docs/x.md")
