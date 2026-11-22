@@ -106,3 +106,33 @@ PowerShell degisiklikleri (`ci_verify.ps1`, `office_verifier_d139.ps1`, `office_
 ### Acik durum
 - PR #2 acik, uzak dal hala `5b4d410`. Sirada: yerel dogrulama -> push -> CI -> ayni review oturumuna delta review -> review kaydi.
 - O-7 kullanici ayari bekliyor. Harcanan ACU olculmedi.
+
+## 21:02 – 21:35 — D-139 CI + delta review (R2), D-145 PR'i, ledger PR'i
+
+### Yapilanlar
+| Is | Sonuc | Kanit |
+|---|---|---|
+| D-139 push (R1 duzeltmeleri) | PR #2 head `5ecc9cc`; iki job'da olcum adimi `CI_VERIFY PASS`, kapi yalniz "review kaydi yok" ile kirmizi | Windows log: 16 `.ps1` parse, E1-E12, `ci_gate` 35/35, `ofis_guncelle` 12/12, dry-run D-139 PASS (30 check) |
+| Bagimsiz delta review (ayni oturum, `5ecc9cc`) | YUKSEK=0, ORTA=7, DUSUK=3; onceki 14 bulgudan 10'u KAPANDI, 3'u KISMEN, O-7 ACIK | rapor 34328 bayt, SHA256 `87a74fff…953b` |
+| R2: delta bulgularinin kapatilmasi | N-1..N-7, O-5, O-6 (ara onlem) kodlandi; commit `b1f7153` | yerelde `ci_gate` 50/50, `ofis_guncelle` 16/16, `ci_verify.sh` (agac temiz haric) yesil |
+| OVERNIGHT_LEDGER | PR #3 acildi (docs-only, `master` tabanli) | https://github.com/rubicanjr/AGENT-OS/pull/3 |
+| D-145 OFIS_AC_SILENT (P1b) | PR #4 acildi (D-139 dalina stacked, `needs-independent-review`); head `78ffb40`; iki job'da olcum PASS (`ofis_servis` 17/17, dry-run D-145 PASS 33 check) | https://github.com/rubicanjr/AGENT-OS/pull/4 |
+| D-145 bagimsiz review | ayri oturum acildi, sonuc bekleniyor | https://app.devin.ai/sessions/64108a1fbcfb43cdb691de1e516ee956 |
+
+### Hatalar ve sapmalar
+| # | Ne oldu | Etki | Onlem |
+|---|---|---|---|
+| H24 | `ci_gate.py` self-test G22, CI'daki `GITHUB_REPOSITORY` ortam degiskenine bagliydi (yerelde yok, CI'da var). | D-139 CI 2. denemesi iki job'da kirmizi (benim hatam; kod degil test hatasi). | Self-test degiskeni gecici kaldirip geri koyuyor; G34 eklendi. |
+| H25 | `contributed()` kapanis yollarinin TAMAMINI delta review'dan muaf tutuyordu; review'dan sonra DECISION_LOG'da eski bir satirin yeniden yazilmasi gizli kalirdi. | Devin Review (otomatik) yakaladi; merge edilmedi. | DECISION_LOG yalniz append-only ise kapanis yolu; G35. |
+| H26 | Ledger'in devam talimati `git fetch` sonrasi review kaydini calisma dalinda ariyordu (fetch dal degistirmez). | Yeni oturum kaydi "yok" sanardi. Devin Review yakaladi. | `git show origin/d-139-ci-verifier:...` ile duzeltildi (`a03d6b1`). Ayni review'un diger 3 bulgusu gerekceyle reddedildi (kullanicinin gece emri kural (a)/(b)'yi ve ledger'i acikca istiyor). |
+| H27 | `ofis_servis.py` ilk surumu: (1) port acilmadan ikinci `OFIS_AC` cagrisi canli PID kaydinin ustune yaziyordu -> `OFIS_KAPAT` servisi kapatamazdi; (2) servis ciktisi tamponlu oldugu icin sonlandirmada log satirlari kayboluyordu. | Devin Review PR #4'te yakaladi; merge edilmedi. | Canli kayit varken yeniden baslatma yok (S17); servisler `python -u` ile basliyor (S03 flush'siz ciktiyi olcer). |
+| H28 | R1 duzeltmelerim yeni acik birakti (delta review): N-1 harf duyarli karsilastirmaya gecerken ters yonu actim (harf varyanti yol korunan listeyi atliyor, Windows diskinde korunan dosyanin ustune yaziyordu); N-4 `contributed()` review sonrasi GERI ALMAYI ve yeni dosya silmeyi "degisiklik yok" sayiyordu; N-5 kapi PR'in kendi `ci_gate.py`'siyle ve PR kodunun kostugu job'da kosuyordu (PR kapiyi tek satirla etkisizlestirebilirdi); N-2 viewer JS/HTML (token bu sayfada) ve ajan talimat dosyalari korunan listede yoktu, "docs-only" her dizindeki her `.md` idi; N-3 `stable`'in `master`'in atasi oldugu olculmuyordu. | Hicbiri `master`'a girmedi. "Review kaydi olmadan yesil olmaz" beyanim fazla iddialiydi. | R2 (`b1f7153`): ayrintili tablo `D-139_BRIEF.md` "REVIZYON R2". Beyan daraltildi (ROLE_SEPARATION §8). |
+| H29 | N-6'daki "korunan yol degisen guncellemede Enter onayi" onerisini UYGULAMADIM. | Bulgu KISMEN kapali. | Gerekce: kullanici karari "guncelleme kendiliginden, manuel adim yok". Kod dosyalari artik once ve kesilmeden listeleniyor; veto anahtari + `refs/ofis/onceki` var. Kullanici isterse eklenir. |
+| H30 | Limit supersession R2: `verify.yml` 90->110, `ci_gate.py` 600->720 (olculen 670), `ofis_guncelle.py` 190->240 (olculen 215). | D-139 yine buyudu. | Brief + allowlist `limits_note`. |
+| H31 | SAPMA: P1b icin istenen `-WindowStyle Hidden` yerine Python `CREATE_NO_WINDOW` kullandim (`scripts/ofis_servis.py`). | Davranis ayni hedefe (pencere yok) gider ama talimatin harfi degil. | Gerekce: PowerShell bu VM'de yok; Python yolu iki OS'ta test edilebiliyor. Gercek masaustunde pencerenin gorunmedigi DOGRULANMADI. |
+| H32 | D-145'e, D-139'un delta review sonucu gelmeden basladim (o anda bilinen acik bulgu yoktu; sonuc gelince D-139'a dondum). | D-145 dali R2'den onceki D-139 ucuna dayaniyor; R2 merge edilecek. | D-139 R2 push'undan sonra `d-139-ci-verifier` -> `d-145-ofis-ac-silent` merge (rebase yok). |
+| H33 | Harcanan ACU / haftalik kota yuzdesi OLCULEMIYOR (oturum API'si `acus_consumed: 0.0` donduruyor). | %40 / %50 butce kesimini sayiyla uygulayamiyorum. | Ledger'da beyan; is hacmini kucuk tutuyorum. Kullanici arayuzdeki kota gostergesine bakmali. |
+
+### Acik durum
+- PR #2: R2 push edildi; ayni review oturumundan `5ecc9cc..R2` delta bekleniyor. O-7 (branch protection) kullanici ayari; ACIK.
+- PR #4: bagimsiz review bekleniyor. PR #3: acik.
