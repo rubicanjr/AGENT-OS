@@ -37,14 +37,14 @@
     "tools/role_gate.py": 185,
     "tools/office_bridge.py": 165,
     "office3d/office3d_console.js": 210,
-    ".github/workflows/verify.yml": 110,
+    ".github/workflows/verify.yml": 125,
     "scripts/ci_verify.sh": 75,
     "scripts/ci_verify.ps1": 85,
     "scripts/office_verifier_d139.ps1": 115,
     "scripts/office_verifier_e2_test.ps1": 65,
     "scripts/ofis_ac.ps1": 100,
-    "scripts/ci_gate.py": 720,
-    "scripts/ofis_guncelle.py": 240,
+    "scripts/ci_gate.py": 800,
+    "scripts/ofis_guncelle.py": 280,
     "scripts/ofis_servis.py": 560,
     "scripts/ofis_kapat.ps1": 15,
     "scripts/office_verifier_d145.ps1": 115
@@ -79,5 +79,5 @@
     "cors_H18_H23",
     "journal_sha_unchanged"
   ],
-  "limits_note": "R1 (bagimsiz review 78ffb40 sonrasi) limit supersession: ofis_servis.py 340->560 (kilit, log pompasi, tek tanitici ile sonlandirma, S18-S26), ofis_ac.ps1 90->100. verify.yml / ci_gate.py / ofis_guncelle.py limitleri D-139 R2'den devralinir (bu kararda donmus). DECISION_LOG D-145 satirinda beyan."
+  "limits_note": "R1 (bagimsiz review 78ffb40 sonrasi) limit supersession: ofis_servis.py 340->560 (kilit, log pompasi, tek tanitici ile sonlandirma, S18-S26), ofis_ac.ps1 90->100. verify.yml / ci_gate.py / ofis_guncelle.py limitleri D-139 R2/R3'ten devralinir (bu kararda donmus). DECISION_LOG D-145 satirinda beyan."
 }
