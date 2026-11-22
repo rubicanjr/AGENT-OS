@@ -61,6 +61,8 @@ def mask(src):
         i += 1
     return "".join(code), "".join(nc)
 
+DATA_SCRIPT = ("importmap", "application/json")        # calistirilmayan veri bloklari
+
 def close(code, i):
     """code[i] acan parantez; eslesen kapananin indeksi."""
     pairs, stack = {"(": ")", "[": "]", "{": "}"}, []
@@ -94,6 +96,7 @@ class Unit:
     @property
     def key(self): return (self.f, self.name)
 
+BASE = r"%s(?:\.%s)*" % (ID, ID)                    # yol oncesi taban: CTL, cfg.base
 FN_RE = re.compile(r"\bfunction\s+(%s)\s*\(" % ID)
 ARROW_RE = re.compile(r"(?:\b(?:const|let|var)\s+|,\s*)(%s)\s*=\s*(?:async\s+)?(?:\(([^()]*)\)|(%s))\s*=>\s*" % (ID, ID))
 CALL_RE = re.compile(r"(?<![\w$.])(%s)(?:\.(%s))?\s*\(" % (ID, ID))
@@ -124,10 +127,10 @@ class JS:
             ar = args(c, m.end() - 1)
             ev = self.nc[ar[0][0]:ar[0][1]].strip().strip("\"'") if ar else ""
             if len(ar) < 2: raise ParseError("%s: addEventListener handler'siz @%d" % (name, m.start()))
-            self.handlers.append((m.group(1).rstrip("."), ev, Unit(name, "<handler:%s@%d>" % (ev, self.line(m.start())), [], ar[1][0], ar[1][1], "handler"), m.start()))
+            self.handlers.append((m.group(1).rstrip("."), ev, Unit(name, "<handler:%s@%d:%d>" % (ev, self.line(m.start()), m.start()), [], ar[1][0], ar[1][1], "handler"), m.start()))
         for m in ONPROP_RE.finditer(c):
             a = m.end(); b = expr_end(c, a); ev = c[m.start():m.end()].rstrip("= ").rsplit(".", 1)[-1]
-            self.handlers.append((m.group(1).rstrip("."), ev, Unit(name, "<handler:%s@%d>" % (ev, self.line(m.start())), [], a, b, "handler"), m.start()))
+            self.handlers.append((m.group(1).rstrip("."), ev, Unit(name, "<handler:%s@%d:%d>" % (ev, self.line(m.start()), m.start()), [], a, b, "handler"), m.start()))
     def line(self, pos): return self.src.count("\n", 0, pos) + 1
     def enclosing(self, pos, units):
         best = None
@@ -185,10 +188,11 @@ def check(files, routes, intents):
             if not isfetch: cs.add(k)
             if k in net:
                 ar = args(j.code, m.end() - 1)
-                first = j.nc[ar[0][0]:ar[0][1]] if ar else ""
-                lits = [s for s in re.findall(r"[\"'`]([^\"'`]*)[\"'`]", first) if ROUTE_RE.fullmatch(s)]
-                if lits: rs |= set(lits)
-                elif set(re.findall(ID, j.code[ar[0][0]:ar[0][1]] if ar else "")) & set(u.params): wraps = True
+                first = j.nc[ar[0][0]:ar[0][1]].strip() if ar else ""
+                lit = re.fullmatch(r"(?:%s\s*\+\s*)?([\"'])([^\"'`\\]*)\1" % BASE, first)   # yolun ARDINDAN hicbir sey eklenemez
+                par = re.fullmatch(r"(?:%s\s*\+\s*)?(%s)" % (BASE, ID), first)
+                if lit and ROUTE_RE.fullmatch(lit.group(2)): rs.add(lit.group(2))
+                elif par and par.group(1) in u.params: wraps = True
                 else: rs.add(DYN)
         return cs, rs, wraps
     for _ in range(len(units) + 2):                       # sarmalayici (path parametresini fetch'e tasiyan) sabit noktasi
@@ -207,8 +211,9 @@ def check(files, routes, intents):
         """dinleyici -> (kapanis, yollar, sorun)."""
         tgt, ev, hu, pos = target_handler
         body = j.code[hu.a:hu.b].strip()
-        if re.fullmatch(ID, body):
-            k = resolve(j, body)
+        ref = re.fullmatch(r"(%s)(?:\.(%s))?" % (ID, ID), body)
+        if ref:
+            k = resolve(j, ref.group(1), ref.group(2))
             if k is None: return set(), set(), "handler_unresolved '%s'" % body
             cl = closure(k)
         else: cl = closure(hu.key)
@@ -240,6 +245,10 @@ def check(files, routes, intents):
         for m in re.finditer(r"<\s*(%s|form)\b" % "|".join(CONTROL_TAGS), j.nc, re.I):
             bad("html_in_js", "%s:%d" % (j.name, j.line(m.start())), "JS string'i icinde <%s>: izlenemez" % m.group(1))
     for name, src in html:
+        for m in re.finditer(r"(?is)<script\b([^>]*)>(.*?)</script\s*>", re.sub(r"(?s)<!--.*?-->", lambda m: re.sub(r"[^\n]", " ", m.group(0)), src)):
+            typ = re.search(r"(?i)\stype\s*=\s*[\"']([^\"']*)[\"']", m.group(1))
+            if m.group(2).strip() and (typ.group(1).strip().lower() if typ else "") not in DATA_SCRIPT:
+                bad("inline_script", "%s:%d" % (name, src.count("\n", 0, m.start()) + 1), "satir ici <script> govdesi denetlenemez; kodu office3d/*.js'e tasi")
         body = re.sub(r"(?is)<!--.*?-->|<(script|style)\b.*?</\1\s*>", lambda m: re.sub(r"[^\n]", " ", m.group(0)), src)
         for m in re.finditer(r"(?is)<\s*([a-z][a-z0-9]*)\b([^>]*)>", body):
             tag, attrs, where = m.group(1).lower(), m.group(2), "%s:%d" % (name, src.count("\n", 0, m.start()) + 1)
@@ -385,6 +394,21 @@ def self_test():
     case("N24 dugme handler'i yalniz baska bir dinleyiciyi KAYDEDEN fonksiyonu cagiriyor (kayit != cagri)",
          sub('ui.b.addEventListener("click", go);', 'function reg() { document.body.addEventListener("click", go); }\nui.b.addEventListener("click", reg);'), "no_route")
     case("N25 sunucu /intent yolunu sunmuyor", FX_JS, "unknown_route", routes=R - {"/intent"})
+    case("N26 yola dinamik ek: call(\"/intent\" + ui.t.value)", sub('call("/intent", {', 'call("/intent" + ui.t.value, {'), "unknown_route")
+    case("N27 yola sabit ek: call(\"/intent\" + \"/events\") (sunucu /intent/events sunmuyor)", sub('call("/intent", {', 'call("/intent" + "/events", {'), "unknown_route")
+    case("N28 sarmalayici yola ek yapiyor: fetch(CTL + path + \"x\")", sub('fetch(CTL + path, init)', 'fetch(CTL + path + "x", init)'), "unknown_route")
+    case("N29 sablon dizgisi yolu: fetch(`${CTL}/intent`)", sub('await call("/intent", { body: v });', 'await fetch(`${CTL}/intent`);'), "unknown_route")
+    case("N30 ayni satirda iki dinleyici: bos dugme handler'i, yandaki ag yapan dinleyiciden onay ALAMAZ",
+         sub('ui.b.addEventListener("click", go);', 'ui.b.addEventListener("click", () => {}); document.body.addEventListener("click", () => { go(); });'), "no_route")
+    case("B07 ayni satirda iki dinleyici, ters sira: gecerli dugme REDDEDILMEZ",
+         sub('ui.b.addEventListener("click", go);', 'ui.b.addEventListener("click", () => { go(); }); document.body.addEventListener("click", () => {});'), None)
+    case("N31 HTML satir ici <script> handler'siz dugme olusturuyor", FX_JS, "inline_script", html=FX_HTML.replace("</body>", '<script>const z = document.createElement("button"); document.body.append(z);</script></body>'))
+    case("N32 HTML satir ici <script type=module> govdesi", FX_JS, "inline_script", html=FX_HTML.replace("</body>", '<script type="module">import "./a.js";</script></body>'))
+    case("B08 veri blogu <script type=importmap> ve bos src'li script serbest", FX_JS, None, html=FX_HTML.replace("</body>", '<script type="importmap">{"imports": {}}</script></body>'))
+    NS = 'import * as api from "./b.js";\nconst x = document.createElement("button");\nx.addEventListener("click", %s);\n'
+    BJS = {"b.js": 'const H = "http://127.0.0.1:8767";\nexport async function go() { await fetch(H + "/intent"); }\n'}
+    case("B09 namespace referansi handler: addEventListener(\"click\", api.go)", NS % "api.go", None, extra=BJS)
+    case("N33 namespace referansi cozulemiyor: api.missing", NS % "api.missing", "handler_unresolved", extra=BJS)
     # ---- gercek repo ----
     try:
         routes, intents = served(); real = load()

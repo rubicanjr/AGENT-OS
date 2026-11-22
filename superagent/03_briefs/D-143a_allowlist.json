@@ -25,5 +25,5 @@
     "tools/**",
     "office_events.jsonl"
   ],
-  "tests": ["P1-P13 + N1-N6 (scripts/office3d_astar_test.mjs, 20)", "B01-B06 + N01-N25 + R01-R10 (scripts/office_binding_check.py --self-test, 42)", "D-124/D-134 harness (30)", "node --check (dosya dosya)"]
+  "tests": ["P1-P13 + N1-N6 (scripts/office3d_astar_test.mjs, 20)", "B01-B09 + N01-N33 + R01-R10 (scripts/office_binding_check.py --self-test, 53)", "D-124/D-134 harness (30)", "node --check (dosya dosya)"]
 }

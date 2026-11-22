@@ -30,7 +30,7 @@ Rapor / QA / verify / `DECISION_LOG` satiri: YAZILMADI (kullanici talimati: revi
 
 ## SELF-TEST LISTESI
 - `node scripts/office3d_astar_test.mjs` -> `[SUMMARY] pass=20 fail=0`, exit 0.
-- `python3 scripts/office_binding_check.py --self-test` -> `SELFTEST PASS (42/42)`, exit 0.
+- `python3 scripts/office_binding_check.py --self-test` -> `SELFTEST PASS (53/53)`, exit 0.
 - `python3 scripts/office_binding_check.py` -> 10 kontrol, `"allowed": true`, exit 0.
 - `node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs` -> `pass=30 fail=0` (D-124 / D-134 testleri).
 - `node --check` dosya dosya: `office3d.js`, `office3d_anim.js`, `office3d_assets.js`, `office3d_console.js`, iki `.mjs` -> exit 0.
