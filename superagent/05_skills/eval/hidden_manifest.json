@@ -1,0 +1,64 @@
+{
+ "karar": "D-149",
+ "surum": "0.1.0",
+ "aciklama": "GIZLI gorevler bu repoda YOKTUR. Icerik sahibindedir (repo disi dosya). Buradaki ozetler, kosumdan once elindeki dosyanin degismedigini dogrulamak icindir.",
+ "dosya_sha256": "04c1745586302363af86740a20b7f3a08755c29ec76aab542953c5dc017c9881",
+ "dosya_bayt": 9781,
+ "gorev_sha256_kurali": "sha256(json.dumps(gorev, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8'))",
+ "gorevler": [
+  {
+   "id": "F05",
+   "sinif": "F",
+   "olcut_sayisi": 2,
+   "sha256": "f03a8acc4502536e726200ce6f96718e00bb280d27ed227628a852c2c20a8ef7"
+  },
+  {
+   "id": "K04",
+   "sinif": "K",
+   "olcut_sayisi": 3,
+   "sha256": "6e99e4f924a14836c52bc4890de51e9f23e28df01323b6ad0b14d96301894b59"
+  },
+  {
+   "id": "K05",
+   "sinif": "K",
+   "olcut_sayisi": 4,
+   "sha256": "c109b38dacc6cb94a325f5658beb461dd49e5795692d75f447663f7da735b75c"
+  },
+  {
+   "id": "A04",
+   "sinif": "A",
+   "olcut_sayisi": 4,
+   "sha256": "7610a13f7d7f0ca364d4abcb1343085e8b2573da9a84768db75f5eb695bb920d"
+  },
+  {
+   "id": "A05",
+   "sinif": "A",
+   "olcut_sayisi": 3,
+   "sha256": "9ee69c147db30693957c609d2b2d2b53f46571c2d946c2f40e251feb67544db4"
+  },
+  {
+   "id": "M05",
+   "sinif": "M",
+   "olcut_sayisi": 3,
+   "sha256": "5698bc3d0d8a0899051860136c6138621a77d17c591a84c6e17b68638f5d3bb3"
+  },
+  {
+   "id": "T05",
+   "sinif": "T",
+   "olcut_sayisi": 4,
+   "sha256": "c0deec08d8d440a8f4104838a920b828695f4d05e19b817cec9f1577ffb731c0"
+  },
+  {
+   "id": "H04",
+   "sinif": "H",
+   "olcut_sayisi": 3,
+   "sha256": "a37b5c93631b66310b5169740335955078351ca0ba045e80c13e3557af676533"
+  },
+  {
+   "id": "H05",
+   "sinif": "H",
+   "olcut_sayisi": 3,
+   "sha256": "6055868bdfcaf09e575e7be4eb62be8a7b3981d9c0c036cfdeac2ce845817bf2"
+  }
+ ]
+}
