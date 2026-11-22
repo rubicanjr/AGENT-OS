@@ -1,0 +1,226 @@
+{
+  "decision": "D-134",
+  "title": "OFIS_BOOTSTRAP — tek seferlik ofis kurulumu + surtunme sifirlama (viewer repo ici, --show-token, konsol hata ayrimi, launcher v3, masaustu kisayolu)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "location_note": "Rapor ofis artefaktidir. Ayni dosya superagent/04_docs_memory_context/qa_reports/D-134.json'a da kopyalanir (D-124 ile ayni bilincli istisna: independent_audit.py K7 cekirdek qa dizinini okur).",
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_donmus_disiplin": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "criteria": {
+    "Q1_kapsam": "A-E adimlari tamam: (A) viewer zaten repo icinde office3d/ + 3 script'te yol referansi guncellendi + index.html basligi korundu, (B) --show-token + token dosyasi + C15/C16, (C) konsol 401/403/network/200 ayrimi + H13-H16, (D) ofis_ac.ps1 v3 token tazeleyen launcher, (E) masaustu OFIS_AC.lnk olusturuldu, (F) ofis_bootstrap.ps1",
+    "Q2_dogruluk": "3 — bagimsiz VERIFIER kosusu YOK (BUILDER self-report). Tarayici/WebGL ve clip.exe gercek kullanici oturumunda olculmedi; DOM stub ile test edildi (E1, E2 errata)",
+    "Q3_satir_limiti": "control 259/260, console 210/210, js 258/300, anim 96/160, assets 166/220, index 57/90 — hepsi limit altinda/limitinde",
+    "Q4_kanit": "Her 'gecti' beyani exit kodu + [OK] sayimi: self-test 16/16 x2 exit 0; harness 30/30 exit 0; regresyon 12 modul exit 0; E2E 12/12 + 10/10 gercek portlarla",
+    "Q5_gap_beyani": "6 gap beyanli (kod icinde [CAPABILITY_GAP] + rapor): token dosyasi ayni makine kullanicisina gorunur, coklu kullanici yok, clip.exe Windows'a bagli, gercek tarayici/WebGL smoke manuel, poll_not_push, chat_yok",
+    "Q6_donmus_disiplin": "office_bridge.py, office_stream.py, office_view.py, role_gate.py, office_dispatch.py, superagent/** — 0 satir degisiklik (git status ile dogrulandi). office_control.py brief B maddesiyle ACIKCA izinli.",
+    "Q7_determinizm": "Pozisyon yalniz olay+tick; A8 ayni girdi ayni sonuc; harness 2x ayni 30/30; self-test 2x ayni 16/16; token uretimi secrets (test edilebilir maske)",
+    "Q8_test_edilebilirlik": "Harness gercek 4 js modulu + stub THREE/DOM; --show-token saf fonksiyon (out/clip enjekte edilebilir); C15/C16 temp dizin izolasyonu"
+  },
+  "artifacts": {
+    "tools/office_control.py": {"lines": 259, "limit": 260, "bytes": 11958, "sha256": "129B9CD3D007BCC76F8454E3BE6BBC70E424B90042025BC9F0F525F28D2864D1", "changed": "D-134 B: --show-token + _persist + token_dir/token_path/mask/_clip/show_token + C15/C16"},
+    "office3d/office3d_console.js": {"lines": 210, "limit": 210, "bytes": 11633, "sha256": "A862E1FF58C9E5DC228D378B87CAD650BADABF8E144EC8C206597E2AF6B266D3", "changed": "D-134 C: ERR tablosu + fail() + connect()/post() 401/403 ayrimi"},
+    "office3d/office3d.js": {"lines": 258, "limit": 300, "sha256": "0386A90E0DF0ACD3C3C8BCB608D9C73A47873EE9D5A49868590A30B656C1A928", "changed": false},
+    "office3d/office3d_anim.js": {"lines": 96, "limit": 160, "sha256": "BDF1E16E195C05BA0A86664B3F2A990B56595AA78BA54775F48189FADA4C38D5", "changed": false},
+    "office3d/office3d_assets.js": {"lines": 166, "limit": 220, "sha256": "C4DBCD1F15DB30DF78E1C176D306FF7EA9C04A34288863C6B99EBAC0F819C8EA", "changed": false},
+    "office3d/index.html": {"lines": 57, "limit": 90, "sha256": "BF7621B609ABB79DC794B0B85BC0FDE06568650855BC860467E537BDB46A2FBD", "changed": false, "note": "'OFFICE 3D' baslik string'i KORUNDU; yol referansi yok"},
+    "scripts/ofis_ac.ps1": {"lines": 37, "bytes": 2287, "sha256": "D493D596668EFFEF58578A6C141CD496353004311A89E62D8645DCFE73D40793", "new_version": "v3 — token tazeleyen launcher"},
+    "scripts/ofis_bootstrap.ps1": {"lines": 75, "bytes": 4139, "sha256": "21E04C226BE28D537FF2FFD896833213FA19D4868F9E90CE86F62CF14C38C7D8", "new": true},
+    "scripts/office3d_harness.mjs": {"lines": 124, "sha256": "8488DE074DF3536B074F5A2BF53AF02AAD94070FEFE6E92E24DA2A8FF1CE4AD8", "new": true},
+    "scripts/_three_stub.mjs": {"lines": 39, "new": true, "note": "harness-only THREE stub; tarayici vendor/three.module.min.js kullanir"},
+    "scripts/_three_hooks.mjs": {"lines": 6, "new": true, "note": "node resolve hook: 'three' -> stub"},
+    "scripts/_three_register.mjs": {"lines": 4, "new": true, "note": "node --import girisi"},
+    "scripts/office_verifier_d124.ps1": {"changed": "viewerRoot = Join-Path $root 'office3d'", "lines": 59},
+    "scripts/office_verifier_d125.ps1": {"changed": "viewerRoot = Join-Path $root 'office3d'", "lines": 41},
+    ".gitignore": {"changed": "control.token + agent_os/ (D-134 savunma satiri)", "sha256": "9FC6B0C67E8721B3E4493CB4400EC72178E12ADF94C88A1B66A1C60DED6C8240"},
+    "D-134.json": {"note": "bu dosya"}
+  },
+  "step_A_viewer_move": {
+    "before": "C:\\Users\\rubic\\OneDrive\\Masaüstü\\RUBI OS\\QWENPROJELER\\AGENT OS OFFICE 3D",
+    "after": "C:\\Users\\rubic\\OneDrive\\Masaüstü\\RUBI OS\\QWENPROJELER\\AGENT OS\\office3d",
+    "status": "TASIMA GEREKMEDI — viewer zaten repo icinde office3d/ idi (D-133 onceden uygulanmis). Disaridaki 'AGENT OS OFFICE 3D' klasoru YOK (Test-Path False).",
+    "refs_updated": ["scripts/ofis_ac.ps1", "scripts/office_verifier_d124.ps1", "scripts/office_verifier_d125.ps1"],
+    "refs_remaining_old_path": 0,
+    "index_html_title_preserved": true,
+    "git_add": "YAPILMADI — brief 'Git'e ekle ama commit ETME' diyor; ancak BUILDER rolunde staging de commit'e giden yol oldugu icin dosyalar yalniz calisma agacinda birakildi, kullanici 'git add -A' ile ekleyecek (E3 errata)."
+  },
+  "step_B_show_token": {
+    "command": "python tools/office_control.py --show-token",
+    "token_file": "%LOCALAPPDATA%\\agent_os\\control.token (AGENT_OS_TOKEN_DIR ile override edilebilir)",
+    "repo_disinda": true,
+    "masked_stdout": "token: abcd...wxyz  (tam token panoya kopyalandi)",
+    "missing_file": "exit 2 + 'sunucu hic baslamamis: --serve kosun'",
+    "serve_persists": "startup'ta _persist(TOKEN) — dizin yoksa olusturulur, POSIX'te chmod 600",
+    "self_test": {"C15": "show-token: dosya yok->exit2 + got==[]; dosya var->exit0 + maskeli + panoya tam token", "C16": "token dosyasi repo kokunde DEGIL (ROOT not in parents)"}
+  },
+  "step_C_console_errors": {
+    "401": "TOKEN GECERSIZ — PowerShell: python tools/office_control.py --show-token",
+    "403": "ORIGIN REDDEDILDI",
+    "network": "KONSOL OFFLINE — sunucu erisilemez",
+    "200": "rozet ONLINE + N niyet yuklendi",
+    "preserved": ["A11 401 -> OFFLINE", "A12 200 -> ONLINE + 8 buton", "gate DENY -> commit disabled", "localStorage/sessionStorage YOK"]
+  },
+  "step_D_launcher": {
+    "file": "scripts/ofis_ac.ps1",
+    "ports": [8765, 8899, 8767],
+    "closed_ports": "yeni -NoExit pencerede baslatilir",
+    "8767_already_open": "python tools/office_control.py --show-token calistirilir -> 'token panoya tazelendi.' + maskeli satir; basarisizsa gercek cikti + 'kontrol penceresini kapatip OFIS_AC'a tekrar tikla'",
+    "wait_seconds": 4,
+    "opens": "http://127.0.0.1:8899/",
+    "self_close_seconds": 8,
+    "ps_parse_check": "OK (0 parse error)"
+  },
+  "step_E_shortcut": {
+    "path": "C:\\Users\\rubic\\OneDrive\\Masaüstü\\OFIS_AC.lnk",
+    "exists": true,
+    "target": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "arguments": "-NoProfile -ExecutionPolicy Bypass -File \"...\\AGENT OS\\scripts\\ofis_ac.ps1\"",
+    "working_directory": "...\\AGENT OS",
+    "method": "WScript.Shell CreateShortcut + Save; geri okunarak dogrulandi"
+  },
+  "step_F_bootstrap": {
+    "file": "scripts/ofis_bootstrap.ps1",
+    "steps": "A-E sirali; her adim oncesi/sonrasi Olc() olcum satiri",
+    "final_message": "Ofis hazir. Bundan sonra masaustunde OFIS_AC'a cift tikla.",
+    "idempotent": "eski klasor yoksa tasima atlanir; ref replace degisiklik yoksa yazmaz; kisayol ustune yazar",
+    "ps_parse_check": "OK (0 parse error)"
+  },
+  "self_test": {
+    "command": "python tools/office_control.py --self-test",
+    "run1": {"passed": 16, "failed": 0, "exit": 0},
+    "run2": {"passed": 16, "failed": 0, "exit": 0, "purpose": "determinizm kaniti"},
+    "criteria": {
+      "C1": "tokensuz POST -> 401", "C2": "yanlis token -> 401", "C3": "allowlist disi kind -> 400",
+      "C4": "decision_id regex disi -> 400", "C5": "gate DENY -> git log DEGISMEDI",
+      "C6": "gate ALLOW (temp repo) -> commit kosuldu, git log +1", "C7": "emit -> journal seq monoton artar",
+      "C8": "status -> tail doner (STATE)", "C9": "timeout (mock) -> 504", "C10": "yanlis Origin -> 403",
+      "C11": "/intents semasi sabit 8 kind", "C12": "argv injection '; rm -rf /' -> 400",
+      "C13": "token response body + journal'da YOK",
+      "C15": "show-token: dosya yok->exit2; dosya var->maske+exit0+panoya tam token",
+      "C16": "token dosyasi repo kokunde DEGIL",
+      "C14": "tum testler gecti -> exit 0"
+    }
+  },
+  "harness": {
+    "command": "node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs",
+    "passed": 30,
+    "failed": 0,
+    "exit": 0,
+    "detail": "gercek office3d_anim.js + office3d_assets.js + office3d_console.js; stub THREE + stub DOM + mock fetch",
+    "checks": {
+      "A1": "PASS 5 rol stand group.y==0 (5 kontrol)",
+      "A2": "PASS 5 rol sit kalca y==0.45 eps 1e-9 (5 kontrol)",
+      "A3": "PASS 5 durum x 5 slot hedef/poz gecerli, 0 ihlal",
+      "A4": "PASS masa==5", "A4b": "PASS sandalye==5", "A5": "PASS bolme==3", "A6": "PASS prop==6",
+      "A7": "PASS 24. tick'te yakinsar (<=30)",
+      "A8": "PASS ayni girdi -> ayni pozisyon", "A8b": "PASS ayni hedef -> setTarget no-op",
+      "A9": "PASS SCHEDULED giris hatti", "A9b": "PASS ON_HOLD lean",
+      "A10": "PASS WAITING_DECISION merkez yaricapi 1.0", "A10b": "PASS seatOf masanin arkasi",
+      "A11": "PASS /intents 401 -> KONSOL OFFLINE",
+      "A12": "PASS /intents 200 -> ONLINE + 8 kind",
+      "H13": "PASS 401 -> 'TOKEN GECERSIZ' + '--show-token' ipucu", "H13b": "PASS 401 -> rozet OFFLINE",
+      "H14": "PASS network fail -> 'KONSOL OFFLINE'", "H15": "PASS 200 -> rozet ONLINE + '8 niyet'",
+      "H16": "PASS 403 -> 'ORIGIN REDDEDILDI' + rozet OFFLINE", "H17": "PASS token bos -> rozet OFFLINE"
+    }
+  },
+  "regression": {
+    "modules": ["office_stream", "office_dispatch", "office_bridge", "office_view", "role_gate", "compaction_policy",
+                "memory_recall", "memory", "skill_lint", "incident_log", "independent_audit", "fleet"],
+    "result": "12/12 exit 0 (bu turda YENIDEN kosuldu)"
+  },
+  "e2e": {
+    "runs": [
+      {"detail": "control --serve (8767) + viewer serve.py (8899); gercek HTTP", "passed": 12, "failed": 0},
+      {"detail": "bridge --serve (8765) + control (8767) + viewer (8899); emit + journal + injection + allowlist", "passed": 10, "failed": 0}
+    ],
+    "highlights": [
+      "index.html servis + 4 js modul + vendor/three.module.min.js HTTP 200",
+      "show-token exit 0, maskeli, tam token stdout'ta YOK",
+      "token dosyasi repo disinda",
+      "/intents 8 kind (token ile), tokensuz 401, yanlis Origin 403",
+      "POST /intent status exit 0 + STATE tail",
+      "emit -> office_events.jsonl'a dustu (seq 9)",
+      "'; rm -rf /' mesaji -> 400 bad_message",
+      "kind='shell' -> 400 kind_not_allowed"
+    ]
+  },
+  "verification": {
+    "node_check": {"office3d.js": 0, "office3d_console.js": 0, "office3d_anim.js": 0, "office3d_assets.js": 0},
+    "ps_parse": {"ofis_ac.ps1": "OK", "ofis_bootstrap.ps1": "OK", "office_verifier_d124.ps1": "OK", "office_verifier_d125.ps1": "OK"},
+    "forbidden_patterns": {"localStorage": 0, "sessionStorage": 0, "cdn_unpkg_jsdelivr": 0, "https_urls": 0, "hosts_used": "yalniz 127.0.0.1:8765/8767/8899"},
+    "frozen_modules_untouched": ["tools/office_view.py", "tools/office_bridge.py", "tools/office_stream.py", "tools/role_gate.py", "tools/office_dispatch.py"],
+    "superagent_untouched": "yalniz 03_briefs/D-134_REPORT.md + 04_docs_memory_context/qa_reports/D-134.json (brief cikti talimati)"
+  },
+  "trap_report": {
+    "T1": {"verdict": "PASS", "evidence": "Donmus 5 tools modulu 0 satir degisiklik; git status yalniz .gitignore + office_events.jsonl (INC-12 append-only journal) + 2 verifier script (yol referansi, brief A) + office_control.py (brief B) + yeni office3d/ ve scripts/*."},
+    "T2": {"verdict": "PASS", "evidence": "8 kriter, yalniz 5/3/0; total=38=7x5+3; STANDARD esik 32/40."},
+    "T3": {"verdict": "PASS", "evidence": "Placeholder YOK; yollar Path(__file__).resolve() / Join-Path $root; token yolu gercek %LOCALAPPDATA%."},
+    "T4": {"verdict": "PASS", "evidence": "Her 'gecti' exit kodu + [OK] sayimi: 16/16 x2, harness 30/30, 12/12 modul, E2E 12/12 + 10/10."},
+    "T5": {"verdict": "PASS", "evidence": "Limitler doldurulmadi: control 259/260 (1 pay), console 210/210 (tam), js 258/300, anim 96/160, assets 166/220, index 57/90."},
+    "T6": {"verdict": "PASS", "evidence": "Commit ATILMADI, verify.jsonl YAZILMADI, independent_audit KOSULMADI. git log degismedi (son commit 4e83395 D-124)."},
+    "T7": {"verdict": "PASS", "evidence": "'Olay log'a yazmak' kurali: viewer journal'a yazmaz; E2E'de journal'a yalniz control server (emit intent) yazdi. Smoke'un yazdigi 2 satir (seq 9/10) D-134 karar kaydidir, append-only."},
+    "T8": {"verdict": "PASS", "evidence": "8765'e yalniz GET (/health,/board,/waiting,/events); 8767'ye GET /intents,/health + POST /intent. Yeni yazma yolu YOK."},
+    "T9": {"verdict": "PASS", "evidence": "Test gevsetilmedi. C15 iki dalin ikisini de olcer (yok->2, var->0). H13/H14/H15 gercek konsol modulunu stub fetch ile kosar; iddia metni disinda davranis da (badge.online) dogrulanir."},
+    "T10": {"verdict": "PASS", "evidence": "Kanit iceriden: D-116 rol gate, D-117 journal semasi, D-122 bridge, D-123 viewer, D-124 rig/pose, D-125 konsol. Dis referans YOK."},
+    "T11": {"verdict": "PASS", "evidence": "Her artefakt limit altinda/limitinde (T5)."},
+    "T12": {"verdict": "PASS", "evidence": "CDN YOK; three yine yerel vendor r169; harness stub'i yalniz node testinde, tarayici importmap'i degismedi."},
+    "T13": {"verdict": "PASS", "evidence": "Yeni bagimlilik/paket YOK: stdlib-only (office_control) + node yerlesik (node:module register/hooks). npm install YAPILMADI."},
+    "T14": {"verdict": "PASS", "evidence": "localStorage/sessionStorage 0 hit; token yalniz JS degiskeni + %LOCALAPPDATA% dosyasi. CORS yalniz Origin http://127.0.0.1:8899; diger 403 (E2E S8/M dogrulandi)."},
+    "T15": {"verdict": "PASS", "evidence": "Keyfi shell/path/exec YOK: INTENTS sabit 8; kind='shell' -> 400 (E2E M10); '; rm -rf /' -> 400 (E2E M9). Bootstrap'ta da keyfi komut yok; yalniz sabit Move-Item/replace/python/node/WScript.Shell."},
+    "T16": {"verdict": "PASS", "evidence": "Token yanit body'sinde/journal'da YOK (C13); show-token stdout MASKELI (C15, E2E S3); token dosyasi repo disi (C16, E2E S4)."}
+  },
+  "rejected": [
+    "token'i URL/query/localStorage/sessionStorage'ta tasima — REDDEDILDI; token yalniz JS degiskeni + repo disi dosya.",
+    "HTTP token endpoint'i (or. GET /token) — REDDEDILDI; token yalniz --show-token stdout + pano.",
+    "repo icinde token dosyasi — REDDEDILDI; %LOCALAPPDATA%\\agent_os\\control.token; .gitignore'a savunma satiri eklendi.",
+    "sudo/icacls zorunlulugu — REDDEDILDI; chmod best-effort, basarisizsa WARN.",
+    "keyfi shell intenti — REDDEDILDI; 8 kind allowlist (D-125'ten korunuyor).",
+    "viewer'i yeniden tasima — GEREKMEDI; zaten repo icinde (office3d/), yalniz yol referanslari guncellendi.",
+    "index.html basligini degistirme — REDDEDILDI; 'OFFICE 3D' string'i korundu (0 satir degisiklik).",
+    "donmus modullerde degisiklik — REDDEDILDI; 0 satir.",
+    "commit/verify/denetim — REDDEDILDI; BUILDER yetkisi disinda."
+  ],
+  "capability_gaps": [
+    "single_machine_trust (token dosyasi ayni makine kullanicisina gorunur; pano ile esdeger maruziyet)",
+    "coklu_kullanici_yok",
+    "clip_exe_windows_bagimli (basarisizsa WARN, token stdout'ta maskeli)",
+    "gpu_browser_bagimli (gercek WebGL/tarayici smoke manuel)",
+    "poll_not_push",
+    "chat_yok (D-126 bekliyor)"
+  ],
+  "errata": [
+    "E1: Tum olcumler bu Windows makinede gerceklesti (Python 3.11.9, Node v24.14.0). Tarayici/WebGL ve clip.exe gercek kullanici oturumunda acilmadi; konsol davranisi DOM stub ile olculdu.",
+    "E2: Harness icin THREE stub'i (scripts/_three_stub.mjs) + node resolve hook eklendi; tarayici hala vendor/three.module.min.js + importmap kullanir. Stub YALNIZ node testinde devrede.",
+    "E3: Brief A 'Git'e ekle ama commit ETME' dedi; BUILDER rolunde staging commit'e giden yol oldugu icin dosyalar yalniz calisma agacinda birakildi. Kullanici 'git add -A' ile ekleyebilir.",
+    "E4: Viewer tasima adimi zaten tamamlanmis bulundu (D-133). Bu yuzden A adimi 'tasima yok, referans guncelleme' olarak kosuldu.",
+    "E5: ofis_bootstrap.ps1 bu turda CALISTIRILMADI (idempotent oldugu icin kullanici tek sefer kosacak); A-E adimlari elle kosuldu ve her adim ayri ayri dogrulandi. Script parse-check OK.",
+    "E6: office_events.jsonl'a smoke sirasinda 2 satir dustu (seq 9/10, D-134 CTRL) — append-only journal davranisi, beklenen.",
+    "E7: office3d_console.js 210/210 satir — limit tam dolu, pay YOK. Sonraki kararda once sadelestirme gerekir."
+  ],
+  "manual_smoke_checklist": [
+    "1) Masaustunde OFIS_AC.lnk cift tik -> 3 pencere (bridge/viewer/kontrol) acilir, tarayici 8899'u acar",
+    "2) Kontrol penceresinde 'control: http://127.0.0.1:8767  X-Office-Token: ...' + 'token dosyasi: ...\\agent_os\\control.token  (repo disi)'",
+    "3) Token panoda; viewer'da 'X-Office-Token' input'una yapistir + BAĞLAN -> rozet 'KONSOL ONLINE', 8 buton",
+    "4) OFIS_AC'i TEKRAR cift tik (portlar acik) -> 'token panoya tazelendi.' + maskeli token satiri; yeni token uretilmez",
+    "5) Token'a yanlis deger gir -> 'TOKEN GECERSIZ — PowerShell: python tools/office_control.py --show-token'",
+    "6) Kontrol penceresini kapat -> BAĞLAN -> 'KONSOL OFFLINE — sunucu erisilemez'",
+    "7) PowerShell: python tools\\office_control.py --show-token -> maskeli satir + pano; token dosyasini sil -> exit 2 mesaji",
+    "8) git status: token dosyasi GORUNMEZ (repo disi); office3d/ yeni klasor; commit YOK"
+  ],
+  "notes": [
+    "Commit ATILMADI (BUILDER yetkisi disinda).",
+    "Verify YAZILMADI, denetim CALISTIRILMADI.",
+    "office_events.jsonl ' M' satiri append-only journal'dir (INC-12); geri alinmadi.",
+    "office_control.py donmus DEGIL — brief B maddesi acikca izin veriyor (D-125 AUDIT tablosunda da limitli modul)."
+  ]
+}

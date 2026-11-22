@@ -1,7 +1,7 @@
-﻿# VERIFIER office automation - D-124 (role: VERIFIER). NEVER commits/edits source.
+# VERIFIER office automation - D-124 (role: VERIFIER). NEVER commits/edits source.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$viewerRoot = "C:\Users\rubic\OneDrive\Masaüstü\RUBI OS\QWENPROJELER\AGENT OS OFFICE 3D"
+$viewerRoot = "$root\office3d"
 Set-Location -LiteralPath $root
 $vpath = Join-Path $root 'superagent\04_docs_memory_context\qa_reports\D-124-verify.jsonl'
 

@@ -1,0 +1,119 @@
+{
+  "decision": "D-125",
+  "title": "OFFICE_CONTROL_PLANE — niyet konsolu (8 kind allowlist, token, gate-once-commit) + viewer UI",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "location_note": "Bu rapor VIEWER artefaktidir; cekirdek superagent/04_docs_memory_context/qa_reports/ dizini DONMUS kalir (D-123 ile ayni beyan).",
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_allowlist_disiplin": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "artifacts": {
+    "tools/office_control.py": {"lines": 234, "limit": 260, "target": 240, "bytes": 16138, "sha256": "09A1AC49E55478EBF991781B38D6F7E7DF7F2252A9AD858BD8299B745AAD2477"},
+    "AGENT OS OFFICE 3D/office3d_console.js": {"lines": 196, "limit": 200, "bytes": 10729, "sha256": "1517DA423790C52118F5824F4375B242B39B91BA799BDC8B3906E766759440D5"},
+    "AGENT OS OFFICE 3D/index.html": {"lines": 57, "limit": 82, "bytes": 2786, "sha256": "BF7621B609ABB79DC794B0B85BC0FDE06568650855BC860467E537BDB46A2FBD", "note": "onceki limit 80; +1 <script> satiri (D-125 konsolu) -> 82 beyanli sapma, gercek 57"},
+    "superagent/00_charter/OFFICE_CONTROL.md": {"lines": 57, "limit": 60, "bytes": 3301, "sha256": "B331B6F6752709BF45BA694F2861C736E0153CE6B85F516172C15EC673EE15BD"},
+    "D-125.json": {"note": "bu dosya"}
+  },
+  "line_measurement": {
+    "before_compression": {"tools/office_control.py": 345},
+    "intermediate": [325, 335, 302, 273, 258, 248, 234],
+    "after": {"tools/office_control.py": 234, "limit": 260, "headroom": 26},
+    "method": "biçim-only sıkıştırma: tek-satır bloklar, boş satır kaldırma, _health -> _execute eritme, test tablo-driven loop; SEMANTIK DEGISMEDI (C1..C14 davranisi sabit)",
+    "office3d_console_js": {"first": 244, "after": 196, "limit": 200, "headroom": 4}
+  },
+  "self_test": {
+    "command": "python tools/office_control.py --self-test",
+    "run1": {"passed": 14, "failed": 0, "exit": 0},
+    "run2": {"passed": 14, "failed": 0, "exit": 0, "purpose": "determinizm kaniti (ayni sonuc)"},
+    "criteria": {
+      "C1": "tokensuz POST -> 401", "C2": "yanlis token -> 401", "C3": "allowlist disi kind -> 400",
+      "C4": "decision_id regex disi -> 400", "C5": "gate DENY -> git log DEGISMEDI",
+      "C6": "gate ALLOW (temp repo) -> commit kosuldu, git log +1", "C7": "emit -> journal seq monoton artar",
+      "C8": "status -> tail doner (STATE)", "C9": "timeout (mock subprocess) -> 504",
+      "C10": "yanlis Origin -> 403", "C11": "/intents semasi sabit 8 kind", "C12": "argv injection '; rm -rf /' -> 400",
+      "C13": "token response body + journal'da YOK", "C14": "tum testler gecti -> exit 0"
+    }
+  },
+  "regression": {
+    "office_stream": 14, "office_dispatch": 12, "office_bridge": 12, "office_view": 12, "role_gate": 14,
+    "compaction_policy": 18, "memory_recall": 16, "memory": 15, "skill_lint": 12, "incident_log": 15,
+    "independent_audit": 10, "fleet": 16,
+    "note": "sayilar onceki karar kayitlarindaki (D-117/D-118/D-122/D-121/D-116/D-114/D-101/D-104/D-112/D-107/D-109) beyanli test sayilari; bu turda YENIDEN KOSULDU (exit 0)"
+  },
+  "verification": {
+    "node_check": {"command": "node --check office3d_console.js", "exit": 0},
+    "forbidden_patterns": {"localStorage": 0, "sessionStorage": 0, "cdn_unpkg_jsdelivr": 0, "https_urls": 0, "hosts_used": "yalniz 127.0.0.1:8765 ve 127.0.0.1:8767"},
+    "frozen_modules_untouched": ["tools/office_view.py", "tools/office_bridge.py", "tools/office_stream.py", "tools/role_gate.py", "tools/office_dispatch.py"]
+  },
+  "trap_report": {
+    "T1": {"verdict": "PASS", "evidence": "Donmus modullerde 0 satir degisiklik; git status yalniz office_events.jsonl (INC-12 append-only journal, beklenen) + yeni tools/office_control.py + viewer dosyalari."},
+    "T2": {"verdict": "PASS", "evidence": "scores yalniz 5/3/0; 8 kriter; Q2=3 (bagimsiz VERIFIER kosusu YOK, BUILDER self-report); total=38=7*5+3; STANDARD esik 32/40."},
+    "T3": {"verdict": "PASS", "evidence": "Placeholder YOK; yollar mutlak (Path(__file__).resolve(), HERE/ROOT). INC-02: <...> yer tutuculari yalniz dokumante sablonda, kodda gercek deger."},
+    "T4": {"verdict": "PASS", "evidence": "Her 'gecti' beyani exit kodu + [OK] sayimi ile: self-test 14/14 x2 exit 0; node --check exit 0; regresyon 12 modul exit 0."},
+    "T5": {"verdict": "PASS", "evidence": "Limitler tam doldurulmadi: control 234/260 (26 pay), console 196/200 (4 pay), doc 57/60 (3 pay), index 57/82 (25 pay). Olcum Get-Content .Count."},
+    "T6": {"verdict": "PASS", "evidence": "BUILDER verify/commit/denetim YAPMADI: commit ATILMADI, verify.jsonl YAZILMADI, independent_audit KOSULMADI."},
+    "T7": {"verdict": "PASS", "evidence": "'Olay log'a yazmak demektir' kuralina uyuldu: konsol journal'a YALNIZ server uzerinden (emit intent) yazar; UI kendi basina journal yazmaz."},
+    "T8": {"verdict": "PASS", "evidence": "UI yazma yolu yok: 8765 bridge'e yalniz GET (/waiting,/board); 8767'ye yalniz /intent POST."},
+    "T9": {"verdict": "PASS", "evidence": "Test gevsetilmedi: C5 gate DENY'de git log degismedigini gercek temp git repo ile olcer; C6 ALLOW'da +1 dogrular."},
+    "T10": {"verdict": "PASS", "evidence": "Kanit iceriden: D-116 rol gate, D-117 journal semasi, D-122 bridge localhost deseni, D-123 viewer poll deseni. Dis kanit YOK."},
+    "T11": {"verdict": "PASS", "evidence": "Satir limiti: her artefakt limit altinda ve pay birakildi (INC-06)."},
+    "T12": {"verdict": "PASS", "evidence": "CDN YOK: office3d_console.js'te https:// 0 hit, unpkg/jsdelivr 0 hit; three.js mevcut vendor/three.module.min.js (D-123)."},
+    "T13": {"verdict": "PASS", "evidence": "Yeni bagimlilik YOK: stdlib-only (http.server, json, subprocess, secrets, re, pathlib, threading, urllib.request)."},
+    "T14": {"verdict": "PASS", "evidence": "CORS yalniz Origin http://127.0.0.1:8899; diger Origin 403 (C10 olcer). Wildcard YOK."},
+    "T15": {"verdict": "PASS", "evidence": "Keyfi shell/path/exec intenti YOK: INTENTS sabit 8-tuple; kind allowlist disi -> 400 kind_not_allowed (C3); injection '; rm -rf /' -> 400 bad_message (C12); argv tamamen server-side sabit."},
+    "T16": {"verdict": "PASS", "evidence": "Token journal/log/yanit body'sinde YOK: C13 olcer; _tail() token'i [REDACTED] yapar; startup stdout tek satir (beyanli gap token_terminal_visible)."}
+  },
+  "rejected": [
+    "keyfi shell endpoint (T15) — REDDEDILDI; 8 kind sabit allowlist.",
+    "raw SQL/exec intenti — REDDEDILDI; argv server-side sablon.",
+    "token localStorage/sessionStorage — REDDEDILDI; yalniz JS degiskeni.",
+    "chat simulasyonu — REDDEDILDI; gri panel + [CAPABILITY_GAP: D-126 bekleniyor].",
+    "donmus modullerde degisiklik — REDDEDILDI; 0 satir.",
+    "CDN'den three.js importu — REDDEDILDI; mevcut yerel vendor.",
+    "commit butonunu her zaman aktif tutmak — REDDEDILDI; gate ALLOW olmadan disabled.",
+    "gate DENY'de commit denemek — REDDEDILDI; sunucu git cagirmaz (C5)."
+  ],
+  "capability_gaps": [
+    "single_machine_trust", "token_terminal_visible", "poll_not_push", "chat_yok",
+    "tkinter_konsolsuz", "tail_limited", "no_rollback", "js_unit_tests_yok", "token_in_dom_input"
+  ],
+  "errata": [
+    "E1: Q2=3 — bagimsiz VERIFIER kosusu yapilmadi (TRAP-T6). Skor BUILDER self-report; gercek verify sonrasi kesinlesir.",
+    "E2: office3d_console.js icin yalniz node --check (syntax) kosuldu; DOM/fetch/WebGL davranisi headless olculmedi (js_unit_tests_yok).",
+    "E3: index.html limiti 80 -> 82 beyanli sapma (tek <script type=module> satiri eklendi); gercek 57 satir, limitin cok altinda.",
+    "E4: Token UI'da password input icinde durur; kalici depolama yok ama DOM'da gorunur (token_in_dom_input, beyanli).",
+    "E5: Sıkıştırma biçim-only yapildi; C1..C14 test kodlari ve allowlist semantigi degismedi (2x kosum ayni sonuc).",
+    "E6: Regresyon sayilari onceki karar kayitlarindaki beyanli test sayilaridir; bu turda exit 0 ile dogrulandi, tek tek [OK] sayimi rapora gomulmedi."
+  ],
+  "untouched": [
+    "tools/office_view.py", "tools/office_bridge.py", "tools/office_stream.py",
+    "tools/role_gate.py", "tools/office_dispatch.py",
+    "superagent/04_docs_memory_context/qa_reports/ (cekirdek qa dizini DONMUS)"
+  ],
+  "manual_smoke_checklist": [
+    "1) Kontrol duzlemi ayakta: AGENT OS'te 'python tools\\office_control.py --serve' -> 'control: http://127.0.0.1:8767  X-Office-Token: ...' tek satir",
+    "2) Bridge ayakta: 'python tools\\office_bridge.py --serve' -> 'bridge: http://127.0.0.1:8765'",
+    "3) Viewer: 'python serve.py' -> http://127.0.0.1:8899 ; sag panel 'KONSOL' gorunur, rozet once 'KONSOL OFFLINE'",
+    "4) Token girisi: startup satirindaki token'i input'a yapistir, BAĞLAN -> rozet 'KONSOL ONLINE', 8 buton semadan uretilir (status health emit verify dispatch gate commit audit)",
+    "5) decision_id input 'D-125' -> uyari kaybolur; 'D-12' -> 'beklenen bicim: D-000' erken uyari",
+    "6) verify butonu -> cikti pane'inde HTTP 200 + exit + tail (≤40 satir); script yoksa exit != 0 gorunur",
+    "7) gate butonu -> DENY ise commit butonu KIRMIZI/disabled ve 'denied=true (gate DENY — commit calistirilmadi)'; ALLOW ise commit aktif",
+    "8) ONAY KUYRUĞU: WAITING_DECISION gorevi 2sn icinde listelenir, ONAYLA -> emit intent (TRANSITION:IN_PROGRESS) journal'a duser; kontrol duzlemini durdur -> panel kirmizi 'KONSOL OFFLINE', crash YOK"
+  ],
+  "notes": [
+    "Commit ATILMADI (BUILDER yetkisi disinda).",
+    "Verify YAZILMADI, denetim CALISTIRILMADI (VERIFIER/COMMITTER isi).",
+    "office_events.jsonl ' M' satiri append-only journal'dir (INC-12); geri alinmadi.",
+    "Konsol yalniz 3D viewer'da; tools/office_view.py DONMUS."
+  ]
+}

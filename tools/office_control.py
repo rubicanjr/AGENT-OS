@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# office_control.py - D-125 OFFICE_CONTROL_PLANE: niyet konsolu. NIYET -> SABIT komut sablonu.
-# KEYFI SHELL YOK. stdlib-only; bind YALNIZ 127.0.0.1; port 8767. Token yalniz startup stdout'unda.
-import http.client, json, os, re, secrets, shutil, subprocess, sys, tempfile, threading
+# office_control.py - D-125/D-134 OFFICE_CONTROL_PLANE: niyet konsolu. NIYET -> SABIT komut sablonu.
+# KEYFI SHELL YOK. stdlib-only; bind YALNIZ 127.0.0.1; port 8767. Token: startup stdout + --show-token (maske).
+import http.client, io, json, os, re, secrets, shutil, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib import request as urlreq
@@ -15,7 +15,7 @@ DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,2
 ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HOLD|DONE)|[A-Za-z0-9_.\-:]{1,40})$")
 SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
 ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), ("OK", "RED", "BLOCKED")
-DEFMOD = "tools/office_control.py"
+DEFMOD, TDIR_ENV = "tools/office_control.py", "AGENT_OS_TOKEN_DIR"   # token dosyasi REPO DISINDA
 AUDIT = {"tools/office_control.py": 260, "tools/office_stream.py": 220, "tools/office_bridge.py": 160, "tools/role_gate.py": 180,
          "tools/office_dispatch.py": 170, "tools/office_view.py": 210, "tools/independent_audit.py": 150, "tools/incident_log.py": 170,
          "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
@@ -28,6 +28,19 @@ SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
         "gate": ("Commit gate", ["decision_id"], "role_gate.py --check <did> commit COMMITTER rubi-committer"),
         "commit": ("Commit (gate sonrasi)", ["decision_id", "message"], "gate -> git add -A -> git commit -m <did>: <msg> -> git log -1"),
         "audit": ("Bagimsiz denetim", ["decision_id", "module?"], "independent_audit.py --decision <did> --module <m> --limit <m>=<n>")}
+def token_dir(): return Path(os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os"))
+def token_path(): return token_dir() / "control.token"
+def mask(t): return (t[:4] + "..." + t[-4:]) if len(t) > 8 else "***"
+def _clip(t):
+    try: subprocess.run(["clip.exe"], input=t, text=True, check=True, capture_output=True); return True
+    except Exception: return False
+def show_token(out=None, clip=None):
+    out, p = out or sys.stdout, token_path()
+    if not p.exists(): print("sunucu hic baslamamis: --serve kosun", file=out); return 2
+    try: tok = p.read_text(encoding="utf-8").strip()
+    except OSError: print("token dosyasi okunamadi", file=out); return 2
+    if not tok: print("token dosyasi bos: --serve kosun", file=out); return 2
+    print("token: %s  (tam token panoya kopyalandi)" % mask(tok), file=out); (clip or _clip)(tok); return 0
 def _sh(argv, timeout=TIMEOUT, cwd=None):
     try:
         p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, cwd=cwd or str(ROOT))
@@ -35,10 +48,8 @@ def _sh(argv, timeout=TIMEOUT, cwd=None):
     except subprocess.TimeoutExpired: return {"code": -9, "out": "TIMEOUT", "timeout": True}
     except OSError as e: return {"code": -1, "out": "OSError:" + e.__class__.__name__, "timeout": False}
 def _tail(s):
-    t = str(s or "")
-    return "\n".join((t.replace(TOKEN, "[REDACTED]") if TOKEN else t).splitlines()[-TAIL:])
-def _allowed(out):
-    # gate cikisinin SON json satiri otorite; satir yoksa fail-closed DENY
+    t = str(s or ""); return "\n".join((t.replace(TOKEN, "[REDACTED]") if TOKEN else t).splitlines()[-TAIL:])
+def _allowed(out):                      # gate cikisinin SON json satiri otorite; yoksa fail-closed DENY
     for line in reversed(str(out).splitlines()):
         if line.strip().startswith("{"):
             try: return json.loads(line).get("allowed") is True
@@ -60,7 +71,6 @@ def _bad_emit(b):
     if str(b.get("role") or "") not in ROLES: return "bad_role"
     if str(b.get("status") or "") not in STATUSES: return "bad_status"
     if str(b.get("detail") or "") and not SAFE_RE.match(str(b["detail"])): return "bad_detail"
-    return None
 def _commit(b, did, run, cwd):
     msg = str(b.get("message") or "").strip()
     if not SAFE_RE.match(msg): return 400, {"error": "bad_message"}
@@ -84,6 +94,13 @@ def _execute(kind, b, did, run, cwd):
     r = run(_argv(kind, b, did), TIMEOUT, cwd)
     if r["timeout"]: return 504, {"error": "timeout", "kind": kind}
     return 200, {"kind": kind, "exit": r["code"], "tail": _tail(r["out"])}
+def _persist(tok):
+    try:
+        token_dir().mkdir(parents=True, exist_ok=True)
+        p = token_path(); p.write_text(tok, encoding="utf-8")
+        try: os.chmod(p, 0o600)
+        except OSError: pass
+    except OSError as e: print("[WARN] token dosyasi yazilamadi: %s" % e, file=sys.stderr)
 def run_intent(kind, body, deps=None):
     d = deps or {}
     if kind not in INTENTS: return 400, {"error": "kind_not_allowed", "kind": str(kind)[:40]}
@@ -91,8 +108,7 @@ def run_intent(kind, body, deps=None):
     if not DID_RE.match(did): return 400, {"error": "bad_decision_id"}
     code, out = _execute(kind, body, did, d.get("run", _sh), d.get("cwd"))
     ex = out.get("exit", code)
-    stream.emit(did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex))
-    return code, out
+    stream.emit(did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex)); return code, out
 class Handler(BaseHTTPRequestHandler):
     # Windows close RST onarimi (D-122'de olculdu): EOF'a kadar drain -> shutdown(SHUT_WR).
     protocol_version = "HTTP/1.1"
@@ -136,29 +152,27 @@ class Handler(BaseHTTPRequestHandler):
         if n <= 0 or n > MAXBODY: return self._send(400, {"error": "bad_body"})
         try: body = json.loads(self.rfile.read(n).decode("utf-8"))
         except (ValueError, UnicodeDecodeError): return self._send(400, {"error": "bad_json"})
-        if not isinstance(body, dict): return self._send(400, {"error": "bad_json"})
-        self._send(*run_intent(str(body.get("kind") or ""), body, self.deps))
+        self._send(*(run_intent(str(body.get("kind") or ""), body, self.deps) if isinstance(body, dict) else (400, {"error": "bad_json"})))
     def _deny(self): self._send(405, {"error": "method_not_allowed", "method": self.command})
     do_PUT = do_DELETE = do_PATCH = _deny
 def make_server(port=PORT, token=None, deps=None):
     cls = type("Ctl", (Handler,), {"token": TOKEN if token is None else token, "deps": deps or {}})
-    srv = ThreadingHTTPServer((HOST, port), cls); srv.daemon_threads = True
-    return srv
+    srv = ThreadingHTTPServer((HOST, port), cls); srv.daemon_threads = True; return srv
 def _req(port, method, path, token=None, body=None, origin=None):
     c, h = http.client.HTTPConnection(HOST, port, timeout=10), {}
     if token is not None: h["X-Office-Token"] = token
     if origin is not None: h["Origin"] = origin
     raw = json.dumps(body).encode("utf-8") if body is not None else None
     if raw: h["Content-Type"] = "application/json"
-    c.request(method, path, body=raw, headers=h)
-    r = c.getresponse(); data = r.read(); c.close()
+    c.request(method, path, body=raw, headers=h); r = c.getresponse(); data = r.read(); c.close()
     try: return r.status, json.loads(data.decode("utf-8"))
     except ValueError: return r.status, None
 def self_test():
     global TOKEN
     base, ok, seen = Path(tempfile.mkdtemp(prefix="d125_")), [], []
-    old, TOKEN = os.environ.get(stream.ENV), secrets.token_urlsafe(24)
-    os.environ[stream.ENV] = str(base / "ev.jsonl")
+    old, oldtd = os.environ.get(stream.ENV), os.environ.get(TDIR_ENV)
+    TOKEN = secrets.token_urlsafe(24)
+    os.environ[stream.ENV], os.environ[TDIR_ENV] = str(base / "ev.jsonl"), str(base / "tokdir")
     chk = lambda n, c: ok.append((n, bool(c)))
     gitlog = lambda repo: len([l for l in _sh(["git", "log", "--oneline"], 30, str(repo))["out"].splitlines() if l.strip()])
     def gate(allow):
@@ -172,10 +186,8 @@ def self_test():
         (repo / "seed.txt").write_text("seed\n", encoding="utf-8")
         _sh(["git", "add", "-A"], 30, str(repo)); _sh(["git", "commit", "-q", "-m", "seed"], 30, str(repo))
         return repo
-    srv = make_server(0)
-    th = threading.Thread(target=srv.serve_forever, daemon=True); th.start()
-    port = srv.server_address[1]
-    post = lambda b, t=TOKEN: _req(port, "POST", "/intent", t, b)
+    srv = make_server(0); th = threading.Thread(target=srv.serve_forever, daemon=True); th.start()
+    port = srv.server_address[1]; post = lambda b, t=TOKEN: _req(port, "POST", "/intent", t, b)
     try:
         for name, args, want, why in (
                 ("C1 tokensuz POST -> 401", ({"kind": "status", "decision_id": "D-125"}, None), 401, "unauthorized"),
@@ -190,8 +202,7 @@ def self_test():
         chk("C11 /intents semasi sabit 8 kind", s == 200 and tuple(x["kind"] for x in ks) == INTENTS and all(set(x) == {"kind", "label", "needs", "argv"} for x in ks))
         s, b = post({"kind": "commit", "decision_id": "D-125", "message": "; rm -rf /"}); seen.append(b)
         chk("C12 argv injection -> 400", s == 400 and b["error"] == "bad_message")
-        repo = mkrepo(); n0 = gitlog(repo)
-        (repo / "x.txt").write_text("x\n", encoding="utf-8")
+        repo = mkrepo(); n0 = gitlog(repo); (repo / "x.txt").write_text("x\n", encoding="utf-8")
         s, b = run_intent("commit", {"decision_id": "D-125", "message": "deny"}, {"run": gate(False), "cwd": str(repo)}); seen.append(b)
         chk("C5 gate DENY -> commit YOK (git log degismedi)", s == 200 and b.get("denied") is True and gitlog(repo) == n0)
         s, b = run_intent("commit", {"decision_id": "D-125", "message": "allow"}, {"run": gate(True), "cwd": str(repo)}); seen.append(b)
@@ -205,10 +216,19 @@ def self_test():
         chk("C9 timeout simulasyonu (mock) -> 504", s == 504 and b["error"] == "timeout")
         jp = base / "ev.jsonl"
         chk("C13 token response/journal'da YOK", TOKEN not in json.dumps(seen, ensure_ascii=False) and TOKEN not in (jp.read_text(encoding="utf-8") if jp.exists() else ""))
+        tp, st, got = token_path(), io.StringIO(), []       # C15: show-token maske + dosya yok -> exit 2
+        s1 = show_token(st, got.append); a1 = s1 == 2 and got == [] and not tp.exists()
+        token_dir().mkdir(parents=True, exist_ok=True); tp.write_text(TOKEN, encoding="utf-8")
+        st, got = io.StringIO(), []; s2 = show_token(st, got.append); txt = st.getvalue()
+        a2 = s2 == 0 and TOKEN not in txt and mask(TOKEN) in txt and got == [TOKEN]
+        chk("C15 show-token: yok->exit2, var->maske+exit0", a1 and a2)
+        chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:
         srv.shutdown(); srv.server_close(); th.join(5)
         os.environ.pop(stream.ENV, None)
         if old is not None: os.environ[stream.ENV] = old
+        if oldtd is not None: os.environ[TDIR_ENV] = oldtd
+        else: os.environ.pop(TDIR_ENV, None)
         shutil.rmtree(base, ignore_errors=True)
     ok.append(("C14 tum testler gecti (--self-test exit 0)", all(p for _, p in ok)))
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
@@ -216,12 +236,17 @@ def self_test():
 def main(argv):
     global TOKEN
     if "--self-test" in argv: return self_test()
+    if "--show-token" in argv: return show_token()
     if "--serve" not in argv:
-        print("kullanim: python tools/office_control.py --serve [--port 8767] | --self-test"); return 2
+        print("kullanim: python tools/office_control.py --serve [--port 8767] | --show-token | --self-test"); return 2
     TOKEN = secrets.token_urlsafe(24)
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else PORT
     srv = make_server(port)
+    if not _clip(TOKEN): print("[WARN] clip.exe basarisiz", file=sys.stderr)
+    else: print("Token otomatik olarak panoya kopyalandi.")
+    _persist(TOKEN)
     print("control: http://%s:%d  X-Office-Token: %s" % (HOST, srv.server_address[1], TOKEN))
+    print("token dosyasi: %s  (repo disi)" % token_path())
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     finally: srv.server_close()

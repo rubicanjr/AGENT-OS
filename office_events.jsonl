@@ -4,3 +4,7 @@
 {"seq": 4, "ts": "2026-11-21T19:00:14Z", "decision_id": "D-123", "task_id": "T-3D-2", "role": "BUILDER", "action": "TRANSITION:IN_PROGRESS", "status": "OK", "detail": "office3d.js yaziliyor", "evidence_sha256": "507fdd6bdad0f91d"}
 {"seq": 5, "ts": "2026-11-21T19:00:14Z", "decision_id": "D-123", "task_id": "T-3D-3", "role": "VERIFIER", "action": "TRANSITION:WAITING_DECISION", "status": "OK", "detail": "insan onayi bekliyor", "evidence_sha256": "022b24743d976dc9"}
 {"seq": 6, "ts": "2026-11-21T19:00:17Z", "decision_id": "D-123", "task_id": "T-3D-4", "role": "COMMITTER", "action": "TRANSITION:ON_HOLD", "status": "OK", "detail": "audit bekliyor", "evidence_sha256": "d225f2acd2fbf479"}
+{"seq": 7, "ts": "2026-11-22T09:12:15Z", "decision_id": "D-134", "task_id": "CTRL", "role": "SYSTEM", "action": "intent_status", "status": "OK", "detail": "0", "evidence_sha256": "5feceb66ffc86f38"}
+{"seq": 8, "ts": "2026-11-22T09:12:34Z", "decision_id": "D-134", "task_id": "T134", "role": "BUILDER", "action": "TRANSITION:IN_PROGRESS", "status": "OK", "detail": "smoke D-134", "evidence_sha256": "84d00b18c8388382"}
+{"seq": 9, "ts": "2026-11-22T09:12:34Z", "decision_id": "D-134", "task_id": "CTRL", "role": "SYSTEM", "action": "intent_emit", "status": "OK", "detail": "0", "evidence_sha256": "5feceb66ffc86f38"}
+{"seq": 10, "ts": "2026-11-22T09:12:34Z", "decision_id": "D-134", "task_id": "CTRL", "role": "SYSTEM", "action": "intent_commit", "status": "RED", "detail": "400", "evidence_sha256": "26d228663f13a885"}

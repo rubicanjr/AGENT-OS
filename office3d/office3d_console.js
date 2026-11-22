@@ -1,0 +1,210 @@
+/* D-125/D-134 OFFICE_CONTROL_PLANE konsolu — yalniz NIYET gonderir; keyfi shell/path/exec YOK.
+   D-124 rozet onarimi: KONSOL rozeti = SON /intents (8767) fetch sonucu. 200+kinds -> ONLINE,
+   aksi/hata -> OFFLINE. Token varligi, /health veya POST kodu tek basina ONLINE YAPMAZ.
+   D-134 hata ayrimi: 401 -> TOKEN GECERSIZ (--show-token), 403 -> ORIGIN REDDEDILDI,
+   network -> KONSOL OFFLINE, 200 -> rozet ONLINE.
+   Token YALNIZ oturum belleginde (JS degiskeni). localStorage/sessionStorage YOK.
+   Veri: 8767 kontrol duzlemi (POST /intent) + 8765 bridge (salt-okur /waiting,/board). */
+const CTL = "http://127.0.0.1:8767", BRIDGE = "http://127.0.0.1:8765";
+const DID_RE = /^D-[0-9]{3}$/, TAIL_MAX = 40, CHAT_GAP = "[CAPABILITY_GAP: D-126 bekleniyor]";
+const ERR = { 0: "KONSOL OFFLINE — sunucu erisilemez", 401: "TOKEN GECERSIZ — PowerShell: python tools/office_control.py --show-token", 403: "ORIGIN REDDEDILDI" };
+let token = "", kinds = [], gateAllowed = false;
+export const badge = { online: false, lastCode: null };
+const mk = (tag, cls, txt) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt != null) n.textContent = txt;
+  return n;
+};
+const CSS = [
+  "#ctlPanel{position:fixed;top:52px;right:12px;width:330px;max-height:calc(100vh - 175px);overflow:auto;z-index:15;padding:12px;border:1px solid #dbe3ef;border-radius:12px;background:rgba(255,255,255,.95);font:12px/1.5 system-ui,sans-serif;color:#0f172a;box-shadow:0 10px 30px rgba(15,23,42,.16)}",
+  "#ctlPanel h2{font-size:11px;letter-spacing:.1em;margin:0;text-transform:uppercase}",
+  ".ctl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}",
+  ".ctl-dot{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fef2f2;color:#ef4444}",
+  ".ctl-dot.on{background:#ecfdf3;color:#15803d}",
+  ".ctl-row{display:flex;align-items:center;gap:5px;margin-bottom:5px}",
+  ".ctl-row input{flex:1;min-width:0;padding:5px 7px;border:1px solid #dbe3ef;border-radius:7px;font:inherit}",
+  ".ctl-row button,.ctl-btns button,.ctl-q button{padding:5px 9px;border:1px solid #dbe3ef;border-radius:7px;background:#f8fafc;font:inherit;cursor:pointer}",
+  ".ctl-btns{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}",
+  ".ctl-btns button.run{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}",
+  ".ctl-btns button:disabled{opacity:.45;cursor:not-allowed}",
+  ".ctl-sec{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin:8px 0 4px}",
+  "#ctlOut{max-height:150px;overflow:auto;margin:0;padding:7px;border-radius:8px;background:#0f172a;color:#e2e8f0;font:11px/1.45 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all}",
+  "#ctlOut.deny{background:#450a0a;color:#fecaca}",
+  ".ctl-q{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed #e2e8f0}",
+  ".ctl-q span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+  ".ctl-chat{padding:8px;border-radius:8px;background:#f1f5f9;color:#64748b;font-style:italic}",
+  ".ctl-warn{color:#b91c1c;font-size:11px}",
+  ".ctl-empty{color:#94a3b8;font-size:11px;padding:3px 0}"
+].join("");
+function install() {
+  const st = mk("style"); st.textContent = CSS; document.head.append(st);
+  const p = mk("section"); p.id = "ctlPanel";
+  const head = mk("div", "ctl-head"), dot = mk("span", "ctl-dot", "KONSOL OFFLINE");
+  dot.id = "ctlState"; head.append(mk("h2", null, "KONSOL"), dot);
+  const row = mk("div", "ctl-row"), tk = mk("input"), btnC = mk("button", null, "BAĞLAN");
+  tk.type = "password"; tk.id = "ctlToken"; tk.placeholder = "X-Office-Token"; btnC.type = "button";
+  row.append(tk, btnC);
+  const fDid = mk("div", "ctl-row"), did = mk("input"), warn = mk("span", "ctl-warn");
+  did.id = "ctlDid"; did.placeholder = "D-125"; fDid.append(did, warn);
+  const fMsg = mk("div", "ctl-row"), msg = mk("input");
+  msg.value = "office console commit"; msg.placeholder = "commit mesaji"; fMsg.append(msg);
+  const fEmit = mk("div", "ctl-row"), eTask = mk("input"), eRole = mk("input"), eAct = mk("input"), eSt = mk("input");
+  eTask.placeholder = "T1"; eTask.size = 3; eRole.placeholder = "BUILDER"; eRole.size = 5;
+  eAct.placeholder = "TRANSITION:IN_PROGRESS"; eAct.size = 8; eSt.value = "OK"; eSt.size = 3;
+  fEmit.append(mk("span", "ctl-sec", "emit"), eTask, eRole, eAct, eSt);
+  const btns = mk("div", "ctl-btns"), out = mk("pre"), queue = mk("div");
+  btns.id = "ctlBtns"; out.id = "ctlOut"; out.textContent = "(cikti yok)"; queue.id = "ctlQueue";
+  const chat = mk("div", "ctl-chat", CHAT_GAP);
+  p.append(head, row, fDid, fMsg, fEmit, mk("div", "ctl-sec", "NİYET"), btns,
+           mk("div", "ctl-sec", "ÇIKTI (tail ≤40)"), out,
+           mk("div", "ctl-sec", "ONAY KUYRUĞU"), queue, mk("div", "ctl-sec", "CHAT"), chat);
+  document.body.append(p);
+  return { dot, tk, btnC, did, warn, msg, eTask, eRole, eAct, eSt, btns, out, queue };
+}
+const ui = install();
+function setOnline(on) {
+  badge.online = on;
+  ui.dot.className = "ctl-dot" + (on ? " on" : "");
+  ui.dot.textContent = on ? "KONSOL ONLINE" : "KONSOL OFFLINE";
+}
+const tail = (t) => String(t || "").split("\n").slice(-TAIL_MAX).join("\n") || "(bos)";
+function render(code, body) {
+  const lines = ["HTTP " + code];
+  if (body && body.kind) lines.push("kind=" + body.kind + "  exit=" + body.exit);
+  if (body && body.denied) lines.push("denied=true  (gate DENY — commit calistirilmadi)");
+  if (body && body.error) lines.push("error=" + body.error);
+  lines.push("", tail(body && body.tail));
+  ui.out.textContent = lines.join("\n");
+  ui.out.className = body && body.denied ? "deny" : "";
+}
+function fail(code) {
+  ui.out.className = "deny"; ui.out.textContent = ERR[code] || ("KONSOL HATASI — HTTP " + code);
+  if (code === 401 || code === 403) setOnline(false);
+}
+function offline() { checkIntents(); fail(0); }   // rozet yalniz /intents sonucundan; POST hatasi rozeti dogrudan DEGISTIRMEZ
+async function call(path, init) {
+  const res = await fetch(CTL + path, Object.assign({ cache: "no-store", signal: AbortSignal.timeout(120000) }, init));
+  let body = null;
+  try { body = await res.json(); } catch { body = null; }
+  return { code: res.status, body };
+}
+const authHeaders = () => (token ? { "X-Office-Token": token } : {});
+function gateVerdict(body) {
+  // gate ciktisinin SON json satiri otorite; satir yoksa fail-closed DENY (server ile ayni kural)
+  for (const l of String((body && body.tail) || "").split("\n").reverse()) {
+    const s = l.trim();
+    if (s.startsWith("{")) { try { return JSON.parse(s).allowed === true; } catch { return false; } }
+  }
+  return false;
+}
+function syncCommit() {
+  const b = ui.btns.querySelector('[data-kind="commit"]');
+  if (!b) return;
+  b.disabled = !gateAllowed;
+  b.title = gateAllowed ? "gate ALLOW — commit edilebilir" : "once gate intent'i ALLOW dondurmeli";
+}
+function buildButtons(list) {
+  ui.btns.textContent = "";
+  for (const k of list) {
+    const b = mk("button", "run", k.kind);
+    b.type = "button"; b.dataset.kind = k.kind; b.title = k.argv || "";
+    b.addEventListener("click", () => run(k.kind));
+    ui.btns.append(b);
+  }
+  syncCommit();
+}
+function intentBody(kind, did) {
+  const b = { kind, decision_id: did };
+  if (kind === "commit") b.message = ui.msg.value.trim();
+  if (kind === "emit") {
+    b.task_id = ui.eTask.value.trim(); b.role = ui.eRole.value.trim();
+    b.action = ui.eAct.value.trim(); b.status = ui.eSt.value.trim();
+    b.detail = "konsol emit (D-125)";
+  }
+  return b;
+}
+async function post(kind, did) {
+  const r = await call("/intent", {
+    method: "POST",
+    headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+    body: JSON.stringify(intentBody(kind, did))
+  });
+  render(r.code, r.body);
+  if (r.code === 401 || r.code === 403) { fail(r.code); ui.warn.textContent = ERR[r.code]; }
+  if (kind === "gate") { gateAllowed = gateVerdict(r.body); syncCommit(); }
+  return r;
+}
+async function run(kind) {
+  const did = ui.did.value.trim();
+  if (!DID_RE.test(did)) { ui.warn.textContent = "gecersiz karar kimligi (D-000)"; return; }
+  ui.warn.textContent = "";
+  try { await post(kind, did); } catch { offline(); }
+}
+/* ROZET OTORITESI: son /intents fetch'i. token yok -> fetch yok -> OFFLINE. */
+export async function checkIntents() {
+  if (!token) { badge.lastCode = null; setOnline(false); return null; }
+  try {
+    const r = await call("/intents", { headers: authHeaders(), signal: AbortSignal.timeout(1500) });
+    const ok = (badge.lastCode = r.code) === 200 && !!r.body && Array.isArray(r.body.kinds);
+    setOnline(ok); return ok ? r.body : null;
+  } catch { badge.lastCode = 0; setOnline(false); return null; }
+}
+export async function connect() {
+  token = ui.tk.value.trim();
+  if (!token) { setOnline(false); ui.warn.textContent = "token gerekli"; return; }
+  const body = await checkIntents();
+  if (!body) {
+    const c = badge.lastCode;
+    if (c === 401 || c === 403) { ui.warn.textContent = ERR[c]; fail(c); }
+    else offline();
+    return;
+  }
+  ui.warn.textContent = "";
+  kinds = body.kinds; buildButtons(kinds);
+  ui.out.textContent = kinds.length + " niyet yuklendi: " + kinds.map((k) => k.kind).join(", ");
+}
+function renderQueue(tasks, rows) {
+  ui.queue.textContent = "";
+  if (!tasks.length) { ui.queue.append(mk("div", "ctl-empty", "onay bekleyen yok")); return; }
+  for (const task of tasks) {
+    const row = rows.find((r) => r[1] === task && r[0] === "WAITING_DECISION");
+    if (!row) { ui.queue.append(mk("div", "ctl-empty", task + " — board satiri yok")); continue; }
+    const line = mk("div", "ctl-q"), b = mk("button", null, "ONAYLA");
+    b.type = "button"; b.addEventListener("click", () => approve(task, row[3], row[2]));
+    line.append(mk("span", null, task + " · " + row[3] + " · " + row[2]), b);
+    ui.queue.append(line);
+  }
+}
+async function approve(task, role, did) {
+  if (!DID_RE.test(did)) { ui.warn.textContent = "kuyruk karari gecersiz: " + did; return; }
+  ui.did.value = did;
+  const body = { kind: "emit", decision_id: did, task_id: task, role,
+                 action: "TRANSITION:IN_PROGRESS", status: "OK", detail: "insan onayi (D-125 konsol)" };
+  try {
+    const r = await call("/intent", { method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+      body: JSON.stringify(body) });
+    render(r.code, r.body);
+    if (r.code === 200) pollQueue();
+  } catch { offline(); }
+}
+async function pollQueue() {
+  try {
+    const [w, b] = await Promise.all([
+      fetch(BRIDGE + "/waiting", { cache: "no-store", signal: AbortSignal.timeout(1800) }).then((r) => r.json()),
+      fetch(BRIDGE + "/board", { cache: "no-store", signal: AbortSignal.timeout(1800) }).then((r) => r.json())
+    ]);
+    renderQueue(Array.isArray(w) ? w : [], Array.isArray(b && b.rows) ? b.rows : []);
+  } catch { renderQueue([], []); }   // bridge offline: kuyruk bos, crash YOK (HUD'u office3d.js yonetir)
+}
+ui.btnC.addEventListener("click", connect);
+ui.did.addEventListener("input", () => { ui.warn.textContent = DID_RE.test(ui.did.value.trim()) ? "" : "beklenen bicim: D-000"; });
+ui.tk.addEventListener("keydown", (e) => { if (e.key === "Enter") connect(); });
+checkIntents(); pollQueue();
+setInterval(checkIntents, 5000); setInterval(pollQueue, 2000);
+export { ui };
+/* [CAPABILITY_GAP: js_unit_tests_yok] yalniz node --check; DOM/fetch davranisi headless olculmedi
+   [CAPABILITY_GAP: poll_not_push] 5sn /intents rozet + 2sn kuyruk polling; SSE/WebSocket yok
+   [CAPABILITY_GAP: token_in_dom_input] token input alaninda durur; kalici depolama YOK ama DOM'da gorunur
+   [CAPABILITY_GAP: chat_yok] chat paneli gri + D-126 etiketi; simulasyon YAPILMAZ */

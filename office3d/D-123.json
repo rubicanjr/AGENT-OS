@@ -1,0 +1,126 @@
+{
+  "decision": "D-123",
+  "title": "OFFICE_3D_VIEWER — tarayici 3D ofis sahnesi (prosedurel geometri, salt-okur, bridge-bagli)",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "location_note": "Bu rapor VIEWER artefaktidir; cekirdek superagent/04_docs_memory_context/qa_reports/ dizini DONMUS kalir (bilincli beyan).",
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_append_only": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "artifacts": {
+    "index.html": {"lines": 56, "limit": 80, "bytes": 2726, "sha256": "0BE7AB89D66686B47C6ABDDE58508AF84CA7E6A6BD1CE6AAC14762BC30E100E7"},
+    "office3d.js": {"lines": 296, "limit": 420, "bytes": 11646, "sha256": "DE8F3A0A066EF7CF505275AB4626FEF7503E917D3B96BD5C11F2D3B95BF4FA68"},
+    "serve.py": {"lines": 58, "bytes": 1658, "sha256": "5E57838833CCC3E03B33D78713D654E9D739123E910A6E401B38A34B7ADE5174", "note": "brief'te artefakt listesinde yok; ESM/file:// CORS zorunlulugu nedeniyle eklendi (beyanli)"},
+    "NOTICE.md": {"lines": 55, "bytes": 2270, "sha256": "DFFA0650441EB76A120426305A5998688F4BF9BD96917F3A43DB12A85C4D4922"},
+    "README.md": {"lines": 36, "limit": 40, "bytes": 1808},
+    "D-123.json": {"note": "bu dosya"}
+  },
+  "vendor": {
+    "path": "vendor/three.module.min.js",
+    "library": "three.js",
+    "revision": "r169",
+    "license": "MIT",
+    "source": "https://unpkg.com/three@0.169.0/build/three.module.min.js",
+    "bytes": 687458,
+    "sha256": "F7CEE3C7533449A1505CC12CB5128B89E3D4FD3D7EA62B05F9F5464A217472EE",
+    "download": "tek seferlik curl (build zamani); CDN runtime import YOK",
+    "license_header": "Copyright 2010-2024 Three.js Authors / SPDX-License-Identifier: MIT"
+  },
+  "coverage": {
+    "scene": "beyaz PlaneGeometry zemin + GridHelper + mavi EdgesGeometry cerceve; Hemisphere + 2 Directional isik, shadow map",
+    "desks": "5 rol icin sabit yuva (SLOTS); masa=Box tabla+4 ayak, monitor=Box, koltuk=Box oturak+sirt",
+    "characters": "CapsuleGeometry govde + SphereGeometry kafa; rol rengi ARCHITECT mor/BUILDER mavi/VERIFIER yesil/COMMITTER turuncu/SYSTEM gri",
+    "status_visual": "SCHEDULED soluk(opacity .45) · IN_PROGRESS renkli+bob(sin) · WAITING_DECISION sari+? sprite · ON_HOLD egik(rot.z=.2) · DONE mavi",
+    "state_source": "KRITIK: durum YALNIZ action='TRANSITION:<STATE>' alanindan okunur; status=OK/RED/BLOCKED kayit durumudur, state DEGILDIR (D-117 semasi)",
+    "poll": "/events + /board 2sn; rol basina SON olay kazanir; sayfa yenilemeden guncelleme",
+    "hover": "Raycaster + Vector2 -> bilgi karti (role, task_id, decision_id, status, ts)",
+    "kanban": "/board rows -> 5 STATE kolonu sabit sira + sayac + task id listesi (DOM)",
+    "orbit": "manuel ~40 satir: pointerdown/move/up + wheel; theta/phi/radius clamp",
+    "offline": "fetch fail -> HUD 'BRIDGE OFFLINE' kirmizi; sahne korunur; crash YOK; sonraki poll toparlanir",
+    "read_only": "yalniz GET; yazma yolu kodda yok; bridge POST->405 (D-122 B6)",
+    "procedural": "harici model/doku/sprite dosyasi YOK; balon CanvasTexture ile canvas 2D'de cizilir"
+  },
+  "verification": {
+    "node_check": {"command": "node --check office3d.js", "exit": 0, "node_version": "v24.14.0"},
+    "vendor_import_probe": {"detail": "node ile file:// ESM import", "revision": "169", "exports": 419, "required_missing": "NONE", "exit": 0},
+    "three_api_presence": {"checked": 26, "missing": "NONE"},
+    "logic_harness": {
+      "detail": "gercek office3d.js + stub THREE + stub DOM + stub bridge; durum/balon/kanban/offline mantigi",
+      "suite": "T1..T15", "passed": 15, "failed": 0, "exit": 0
+    },
+    "e2e_live_bridge": {
+      "detail": "gercek office3d.js + GERCEK bridge HTTP (tools/office_bridge.py --serve, gercek D-117 olaylari)",
+      "suite": "E1..E6", "passed": 6, "failed": 0, "exit": 0,
+      "observed": "HUD=BRIDGE ONLINE; ARCHITECT DONE, BUILDER IN_PROGRESS, VERIFIER WAITING_DECISION+balon, COMMITTER ON_HOLD; kanban sayac 1/1/1/1/0"
+    },
+    "bridge_contract": {"command": "python tools/office_bridge.py --self-test", "passed": 12, "failed": 0, "exit": 0},
+    "bridge_live_probe": {"endpoints": ["/health", "/waiting", "/board", "/events"], "all_ok": true, "health_events": 4, "waiting": ["T3"]},
+    "serve_integrity": {"detail": "curl ile sunulan bayt vs disk sha256", "office3d_js": "match", "three_js": "match", "note": "index.html farki AdGuard eklentisinin localhost HTML'e script enjekte etmesinden; disk dosyasi TEMIZ (sha256 0BE7AB89...)"},
+    "core_untouched": {"command": "git status --porcelain (AGENT OS)", "output": "(bos)", "core_changes": 0}
+  },
+  "trap_report": {
+    "TRAP-T1": {"verdict": "PASS", "evidence": "Cekirdek 0 satir degisiklik: AGENT OS'te 'git status --porcelain' ciktisi BOS. tools/*.py ve superagent/* dokunulmadi; viewer ayri klasorde."},
+    "TRAP-T2": {"verdict": "PASS", "evidence": "scores yalniz 5/3/0; 8 kriter; Q2=3 (bagimsiz VERIFIER kosusu yok, BUILDER self-report); total=38=7*5+3 puan toplami; STANDARD esik 32/40."},
+    "TRAP-T3": {"verdict": "PASS", "evidence": "Placeholder YOK; tum komutlar gercek degerle kosuldu (node --check, python tools\\office_bridge.py --self-test, Invoke-RestMethod 127.0.0.1:8765/health). Yollar mutlak (os.path.abspath / HERE)."},
+    "TRAP-T4": {"verdict": "PASS", "evidence": "Her 'gecti' beyani exit kodu + [OK]/[FAIL] sayimi ile desteklendi: node --check exit 0; harness 15/15 exit 0; E2E 6/6 exit 0; bridge 12/12 exit 0. Olculmemis sayi beyan edilmedi."},
+    "TRAP-T5": {"verdict": "PASS", "evidence": "Limitler tam doldurulmadi: index.html 56/80 (24 pay), office3d.js 296/420 (124 pay), README 36/40 (4 pay). Olcum python/Get-Content splitlines."},
+    "TRAP-T6": {"verdict": "PASS", "evidence": "BUILDER verify/commit/denetim YAPMADI: commit ATILMADI, verify.jsonl YAZILMADI, independent_audit kosulmadi. Yalniz bu self-report + viewer artefaktlari yazildi."},
+    "TRAP-T7": {"verdict": "PASS", "evidence": "'Olay log'a yazmak demektir' REDDEDILDI: viewer olay URETMEZ, yalniz GET ile okur. HUD metni DOM, olay degil."},
+    "TRAP-T8": {"verdict": "PASS", "evidence": "Viewer journal'a YAZMAZ: kodda yalniz fetch GET var; POST/PUT/DELETE/PATCH yolu yok. Bridge tarafinda 405 (D-122 B6)."},
+    "TRAP-T9": {"verdict": "PASS", "evidence": "Test gevsetilmedi; harness gercek kodu kosturdu ve GERCEK BIR HATA buldu (status vs action karisikligi) -> viewer duzeltildi, test degil. Bu, testin dislerinin oldugunun kanitidir."},
+    "TRAP-T10": {"verdict": "PASS", "evidence": "Kanit iceriden: D-117 9 alan/5 durum semasi + D-122 endpoint sozlesmesi; E2E gercek bridge ile dogrulandi. DIS KANIT (ekran goruntusu projesinin .glb'leri) KULLANILMADI."},
+    "TRAP-T12": {"verdict": "PASS", "evidence": "CC BY-NC asset REDDEDILDI: hicbir .glb/.gltf/model/doku indirilmedi veya kopyalanmadi; tum geometri prosedurel. JS'ten cekirdek Python import EDILMEDI (yalniz HTTP fetch). CDN runtime import REDDEDILDI: three.js vendor edildi (sha256 NOTICE'de), importmap yerel dosyaya isaret eder."}
+  },
+  "rejected": [
+    "CC BY-NC 4.0 .glb modellerini indirmek/kopyalamak — REDDEDILDI (T12).",
+    "CDN'den runtime three.js importu — REDDEDILDI; vendor + importmap.",
+    "Viewer'in journal'a yazmasi — REDDEDILDI; yalniz GET.",
+    "JS'ten cekirdek Python modul importu — REDDEDILDI; veri yalniz HTTP.",
+    "harici asset dosyalari (model/doku) — REDDEDILDI; tamami prosedurel.",
+    "testi gevsetip status alanini state saymak — REDDEDILDI; viewer action'a gore duzeltildi.",
+    "Python -m http.server ile sunmak — REDDEDILDI; Windows RST nedeniyle serve.py (D-122 onarimi)."
+  ],
+  "capability_gaps": ["js_unit_tests_yok", "poll_not_push", "gpu_browser_bagimli", "tek_viewer", "walk_animasyon_yok"],
+  "errata": [
+    "E1: Q2=3 — bagimsiz VERIFIER kosusu yapilmadi (TRAP-T6). Skor BUILDER self-report; gercek verify sonrasi kesinlesir.",
+    "E2: Harness stub THREE kullanir; gercek WebGL render, golge, doku ve piksel dogrulanmadi (gpu_browser_bagimli gap'i). E2E gercek bridge HTTP + gercek viewer mantigi kullanir ama render yok.",
+    "E3: serve.py brief artefakt listesinde yoktu; ESM importun file:// CORS'a takilmasi nedeniyle eklendi. Alternatif (tek dosya inline bundle) three.module.min.js'i elle paketlemeyi gerektirirdi; vendor bozulmadi.",
+    "E4: AdGuard eklentisi localhost HTML yanitina script enjekte ediyor (olculdu: index.html disk 2726 B vs servis 3225 B, fark enjekte edilen script). Disk dosyasi temiz; tarayicida eklenti devre disi birakilmali. Ortam kosulu, kod hatasi degil.",
+    "E5: node --check yalniz syntax dogrular; davranis icin stub harness (15/15) + E2E (6/6) kosuldu. Gercek tarayici smoke testi MANUAL SMOKE CHECKLIST'e birakildi.",
+    "E6: Orbit kamera manuel (~40 satir) OrbitControls yerine; damping/inertia yok. Brief 'ek dosya YOK' kuralina uyum icin bilincli."
+  ],
+  "untouched": [
+    "tools/office_stream.py", "tools/office_bridge.py", "tools/role_gate.py", "tools/office_dispatch.py",
+    "tools/office_view.py", "tools/fleet.py", "tools/incident_log.py", "tools/independent_audit.py",
+    "superagent/00_charter/DECISION_LOG.md", "superagent/00_charter/OFFICE_BRIDGE.md",
+    "superagent/04_docs_memory_context/qa_reports/ (cekirdek qa dizini DONMUS)"
+  ],
+  "manual_smoke_checklist": [
+    "1) Bridge ayakta: AGENT OS'te 'python tools\\office_bridge.py --serve' -> 'bridge: http://127.0.0.1:8765' satiri gorulur",
+    "2) HUD yesil 'BRIDGE ONLINE' (sag ust) — bridge kapaliysa kirmizi 'BRIDGE OFFLINE'",
+    "3) Bes masa + bes kapsul karakter gorunur; her masa beyaz, karakterler rol renginde",
+    "4) Sol tus surukle -> sahne doner; tekerlek -> yakinlasir/uzaklasir (11..44 clamp)",
+    "5) Bir karakterin uzerine gel -> koyu bilgi karti: role / task_id / decision_id / status / ts",
+    "6) WAITING_DECISION karakterinin ustunde sari '?' balonu gorunur",
+    "7) IN_PROGRESS karakteri hafifce yukari-asagi bob yapar; ON_HOLD egik durur",
+    "8) Alt kanban seridinde 5 kolon SABIT sirada: SCHEDULED, IN_PROGRESS, WAITING_DECISION, ON_HOLD, DONE + sayaclar",
+    "9) Yeni olay yaz (baska terminalde office_stream --emit) -> 2 sn icinde sahne ve kanban sayfayi yenilemeden guncellenir",
+    "10) Bridge'i durdur -> HUD kirmizi OFFLINE, sahne DONMAZ/crash yok; bridge'i geri ac -> 2 sn icinde ONLINE"
+  ],
+  "notes": [
+    "Commit ATILMADI (BUILDER yetkisi disinda).",
+    "Verify YAZILMADI, denetim CALISTIRILMADI (VERIFIER/COMMITTER isi).",
+    "Klasor: 'C:\\Users\\rubic\\OneDrive\\Masaüstü\\RUBI OS\\QWENPROJELER\\AGENT OS OFFICE 3D' (cekirdegin YANINDA, icinde degil).",
+    "Harness gecici dosyalari %TEMP%\\d123_harness altinda; viewer klasorunde degil."
+  ]
+}
