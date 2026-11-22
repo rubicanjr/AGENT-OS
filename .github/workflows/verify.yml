@@ -1,7 +1,9 @@
 # D-139 CI_VERIFIER: bagimsiz VERIFIER = GitHub Actions. Paket kurulumu YOK, repo secret'i YOK.
 # Ag: actions/checkout + (yalniz `gate` ve `promote` job'larinda) gh api (otomatik github.token).
-# `gate` job'u PR KODU KOSTURMAZ: karar kapisini BASE daldaki scripts/ci_gate.py ile olcer (delta review N-5). GH_TOKEN yalniz orada.
-# Yazma izni YALNIZ `promote` job'unda: repo kodu kosmaz, checkout yok; merge edilmis PR'dan gelen CI-yesil master commit'ini `stable`a ileri sarar.
+# `gate` job'u PR KODU KOSTURMAZ: karar kapisini origin/master'daki scripts/ci_gate.py ile olcer (master'da yoksa base dal, o da yoksa
+# BOOTSTRAP). GH_TOKEN yalniz `gate` (salt okunur) ve `promote` job'larinda; PR kodu kosan `ubuntu` / `windows` job'larinda token YOK.
+# Yazma izni YALNIZ `promote` job'unda: repo kodu kosmaz, checkout yok; master'a merge edilmis VE uc check'i (gate, ubuntu, windows)
+# success olan PR'dan gelen commit'i `stable`a ileri sarar.
 name: verify
 on:
   pull_request:
@@ -55,17 +57,19 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: karar kapisi (BASE'deki ci_gate.py; PR kodu kosmaz)
+      - name: karar kapisi (origin/master'daki ci_gate.py; PR kodu kosmaz)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           G="$RUNNER_TEMP/ci_gate_base.py"
-          if git show "origin/$CI_BASE_REF:scripts/ci_gate.py" > "$G" 2>/dev/null; then
-            echo "[OK]   kapi kodu BASE daldan okundu (origin/$CI_BASE_REF)"
+          if git show "origin/master:scripts/ci_gate.py" > "$G" 2>/dev/null; then
+            echo "[OK]   kapi kodu origin/master'dan okundu"
+          elif git show "origin/$CI_BASE_REF:scripts/ci_gate.py" > "$G" 2>/dev/null; then
+            echo "[BOOTSTRAP] master'da scripts/ci_gate.py yok; PR'in base dalindaki kullanildi (origin/$CI_BASE_REF)"
           else
             git show "$CI_HEAD_SHA:scripts/ci_gate.py" > "$G"
-            echo "[BOOTSTRAP] base dalda scripts/ci_gate.py yok; head'deki kullanildi (yalniz kapiyi ilk getiren PR)"
+            echo "[BOOTSTRAP] master'da ve base dalda scripts/ci_gate.py yok; head'deki kullanildi (yalniz kapiyi ilk getiren PR)"
           fi
           python3 "$G" --root "$GITHUB_WORKSPACE" --from-env
   promote:
@@ -76,6 +80,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
+      checks: read
     steps:
       - name: stable dalini CI-yesil commit'e ileri sar (force YOK)
         env:
@@ -84,10 +89,14 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -eu
-          n=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null and .base.ref == "master")] | length')
-          if [ "$n" -lt 1 ]; then
-            echo "stable ILERLETILMEDI: $SHA master'a merge edilmis bir PR'a ait degil (dogrudan push; karar kapisindan gecmedi)"; exit 1
-          fi
+          # Hata/bos deger = terfi YOK (fail-closed): her kosul "saglanmiyorsa cik" bicimindedir.
+          H=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null and .base.ref == "master")][0].head.sha // ""')
+          case "$H" in
+            [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) ;;
+            *) echo "stable ILERLETILMEDI: $SHA master'a merge edilmis bir PR'a ait degil (dogrudan push)"; exit 1 ;;
+          esac
+          OK=$(gh api "repos/$REPO/commits/$H/check-runs?per_page=100" --jq '[.check_runs[] | select(.conclusion == "success") | .name | select(. == "gate" or . == "ubuntu" or . == "windows")] | unique | length')
+          [ "${OK:-0}" -eq 3 ] || { echo "stable ILERLETILMEDI: PR head $H icin gate/ubuntu/windows check'lerinin ucu de success degil (olculen=${OK:-?})"; exit 1; }
           if gh api "repos/$REPO/git/ref/heads/stable" > /dev/null 2>&1; then
             gh api -X PATCH "repos/$REPO/git/refs/heads/stable" -f sha="$SHA" -F force=false > /dev/null
           else

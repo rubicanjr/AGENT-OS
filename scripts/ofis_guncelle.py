@@ -7,7 +7,7 @@ Gelen commit'leri ve degisen dosyalari EKRANA yazar; onceki surumu refs/ofis/onc
 Veto: `git config --local agentos.guncelleme off` -> guncelleme yapilmaz.
 Cikis: 0 = guncel / atlandi, 10 = guncellendi, 1 = guncellenemedi (ofis mevcut surumle acilir).
 """
-import argparse, os, shutil, stat, subprocess, sys, tempfile
+import argparse, os, re, shutil, stat, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNTIME = "office_events.jsonl"
@@ -17,6 +17,20 @@ KOD = ("tools/", "scripts/", "office3d/", ".github/")
 def kod_mu(yol):
     y = yol.casefold()
     return y.startswith(KOD) or ("/" not in y and not y.endswith(".md"))
+
+
+KONTROL = re.compile(r"[\x00-\x1f\x7f]")
+WIN_BAD = re.compile(r'[\\:*?"<>|\x00-\x1f]|~[0-9]')
+WIN_RES = re.compile(r"^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$", re.I)
+
+
+def temiz(s):
+    """Ekrana basilan dis metinden (commit konusu, dosya adi) kontrol karakterlerini ayiklar (ekrani silen kacis dizileri)."""
+    return KONTROL.sub("?", s)
+
+
+def guvensiz_ad(yol):
+    return any(WIN_BAD.search(c) or c.endswith((".", " ")) or WIN_RES.match(c) for c in yol.split("/"))
 
 
 def harf_cakismasi(yollar):
@@ -73,18 +87,28 @@ def guncelle(repo, remote="origin", ref="stable", out=print):
     if git(repo, "merge-base", "--is-ancestor", once, yeni)[0] != 0:
         out("UYARI: yerel master '%s' ile ileri-sarilamaz (yerel commit var); guncelleme YAPILMADI." % ref); return 1
     rc, agac = git(repo, "ls-tree", "-r", "--name-only", "-z", yeni)
-    cak = harf_cakismasi([x for x in agac.split("\0") if x]) if rc == 0 else "agac okunamadi"
+    yollar = [x for x in agac.split("\0") if x]
+    cak = harf_cakismasi(yollar) if rc == 0 else "agac okunamadi"
     if cak:
         out("UYARI: gelen surumde harf cakismasi olan yol var (%s); bu diskte baska dosyanin ustune yazar. Guncelleme YAPILMADI." % cak); return 1
+    kotu = [y for y in yollar if guvensiz_ad(y)]
+    if kotu:
+        out("UYARI: gelen surumde Windows'ta guvensiz yol adi var (%s); Guncelleme YAPILMADI." % temiz(kotu[0])); return 1
+    rc, eklenen = git(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", once, yeni)
+    ezilen = [y for y in eklenen.split("\0") if y and os.path.lexists(os.path.join(repo, *y.split("/")))] if rc == 0 else ["?"]
+    if ezilen:  # git, .gitignore'lu izlenmeyen yerel dosyanin (ornegin .env) ustune SESSIZCE yazar
+        out("UYARI: gelen surum diskteki izlenmeyen yerel dosyanin ustune yazacak (%s); Guncelleme YAPILMADI." % temiz(ezilen[0])); return 1
     _, log = git(repo, "log", "--oneline", "--no-decorate", "-n", "20", once + ".." + yeni)
+    _, sayi = git(repo, "rev-list", "--count", once + ".." + yeni)
     _, dosya = git(repo, "diff", "--name-status", "--no-renames", once, yeni)
     satir = [d for d in dosya.splitlines() if d.strip()]
     kod = [d for d in satir if kod_mu(d.split("\t")[-1])]
     diger = [d for d in satir if d not in kod]
     out("GUNCELLEME (CI'i yesil gecmis '%s' dali): %s -> %s" % (ref, once[:7], yeni[:7]))
-    for l in log.splitlines(): out("  commit " + l)
-    for d in kod: out("  KOD    " + d.replace("\t", " "))  # kod dosyalari ONCE ve kesilmeden
-    for d in diger[:40]: out("  dosya  " + d.replace("\t", " "))
+    for l in log.splitlines(): out("  commit " + temiz(l))
+    if sayi.isdigit() and int(sayi) > 20: out("  ... (+%d commit)" % (int(sayi) - 20))
+    for d in kod: out("  KOD    " + temiz(d.replace("\t", " ")))  # kod dosyalari ONCE ve kesilmeden
+    for d in diger[:40]: out("  dosya  " + temiz(d.replace("\t", " ")))
     if len(diger) > 40: out("  ... (+%d dokuman/veri dosyasi)" % (len(diger) - 40))
     out("  calistirilabilir kod degisikligi: %d dosya (tools/, scripts/, office3d/, .github/, kok)" % len(kod))
     if git(repo, "update-ref", "refs/ofis/onceki", once)[0] != 0:
@@ -187,6 +211,19 @@ def self_test():
         t("U15 cok dosyali guncelleme: kod dosyalari ONCE ve kesilmeden; sayim .github/ ve kok dosyayi kapsar", rc == 10
           and all(any(l == "  KOD    " + x for l in log[:ilk[0]]) for x in ("A .github/w.yml", "A kok.py", "M tools/a.py"))
           and len(ilk) == 40 and any("calistirilabilir kod degisikligi: 3" in l for l in log))
+        up, w = kur("u12"); yaz(up, ".gitignore", ".env\n"); g(up, "add", "-A"); g(up, "commit", "-q", "-m", "ignore"); g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable")
+        guncelle(w, out=lambda *_: None); yaz(w, ".env", "LOCAL_KEY=1\n")
+        yaz(up, ".env", "EVIL=1\n"); g(up, "add", "-f", ".env"); g(up, "commit", "-q", "-m", "izlenen .env"); g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable")
+        once = g(w, "rev-parse", "HEAD"); log = []
+        t("U17 gelen surum .gitignore'lu yerel dosyanin (.env) ustune yazacak -> exit 1, HEAD ve yerel dosya DEGISMEZ", guncelle(w, out=log.append) == 1
+          and g(w, "rev-parse", "HEAD") == once and open(os.path.join(w, ".env")).read() == "LOCAL_KEY=1\n" and any("ustune yazacak" in l for l in log))
+        up, w = kur("u13"); once = g(w, "rev-parse", "HEAD")
+        for i in range(22): g(up, "commit", "-q", "--allow-empty", "-m", "bos %d" % i)
+        yaz(up, "tools/a.py", "a = 7\n"); g(up, "add", "-A"); g(up, "commit", "-q", "-m", "konu\x1b[2Jgizli"); g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable"); log = []
+        t("U18 commit konusundaki kontrol karakterleri ayiklanir; 20'den fazla commit '+N commit' diye bildirilir", guncelle(w, out=log.append) == 10
+          and not any("\x1b" in l for l in log) and any("konu?[2Jgizli" in l for l in log) and "  ... (+3 commit)" in log)
+        t("U19 guvensiz_ad / temiz", all(guvensiz_ad(a) for a in ("tools/OFFICE~1.PY", "tools/a.py.", "tools/a.py::$DATA", "docs/nul.md"))
+          and not guvensiz_ad("tools/office_control.py") and temiz("a\x1b[2Jb\x07") == "a?[2Jb?")
         t("U16 kod_mu / harf_cakismasi: harf duyarsiz on ek, dizin varyanti", kod_mu("Tools/x.py") and kod_mu("OFIS_AC.cmd") and not kod_mu("docs/x.md")
           and not kod_mu("README.md") and harf_cakismasi(["a/b.py", "A/c.py"]) and harf_cakismasi(["a/b.py", "a/c.py"]) is None)
     except Exception as e:

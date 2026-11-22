@@ -37,15 +37,15 @@ Not: `role_gate.py` DEGISMEZ; otonom mod sozlesme + CI ile kurulur.
 ## LIMIT + HEDEF
 | Dosya | Limit | Olculen |
 |---|---|---|
-| `.github/workflows/verify.yml` | <=110 (R1: 50->90, R2: ->110) | 96 |
+| `.github/workflows/verify.yml` | <=125 (R1: 50->90, R2: ->110, R3: ->125) | 105 |
 | `scripts/ci_verify.sh` | <=75 (R1: 45->75) | 61 |
 | `scripts/ci_verify.ps1` | <=85 (R1: 65->85) | 74 |
 | `scripts/office_verifier_d139.ps1` | <=115 | 105 |
 | `scripts/office_verifier_e2_test.ps1` | <=65 (R1: 60->65) | 57 |
 | `scripts/ofis_ac.ps1` | <=90 | 70 (onceki 54) |
-| `scripts/ci_gate.py` | <=720 (R1: yeni 600, R2: ->720) | 670 |
-| `scripts/ofis_guncelle.py` | <=240 (R1: yeni 190, R2: ->240) | 215 |
-| `AGENTS.md` | <16384 byte | 16119 byte (CI olcer) |
+| `scripts/ci_gate.py` | <=800 (R1: yeni 600, R2: ->720, R3: ->800) | 741 |
+| `scripts/ofis_guncelle.py` | <=280 (R1: yeni 190, R2: ->240, R3: ->280) | 252 |
+| `AGENTS.md` | <16384 byte | 16275 byte (CI olcer) |
 R1 = bagimsiz review sonrasi limit supersession (bulgularin kapatilmasi icin); DECISION_LOG D-139 satirinda beyan edilir.
 D-129 kod limitleri (6 dosya) allowlist'te korunur; kod dosyasi degismez.
 
@@ -132,6 +132,20 @@ Ayni kullanici karari gecerli: acik bulgu varken ilerleme yok. Rapor: `D-139_IND
 | O-5 (kalan) run bu PR'a bagli degil | `gh api`: run olayi `pull_request` ve PR base dali esit | G47, G48 |
 | N-6 guncelleme ekrani yaniltabilir | kod dosyalari once ve kesilmeden, sayim harf duyarsiz + `.github/` + kok dosyalar. Enter onayi EKLENMEDI: kullanici karari "guncelleme kendiliginden, manuel adim yok" ile celisir (veto + geri donus ref'i var) -> beyanli KISMEN | U15, U16 |
 | N-7 self-test artiklari, gercek liste testi, `init -b`, DECISION_LOG satiri | `.gitignore` desenleri; gercek korunan liste testi; `init` + `symbolic-ref`; karar PR'inda head DECISION_LOG'da `D-NNN` satiri sarti | G49, G50 |
+
+## REVIZYON R3 — 2. delta review (commit `b1f7153`, YUKSEK=0 ORTA=2 DUSUK=7) sonrasi
+Iterasyon notu: bu, AGENTS.md §2.6'daki "iterasyon tavani 3"un USTUNDE 4. turdur. Gerekce: kullanicinin acik kurali "bulgulari kapatmadan ilerleme hicbir zaman"; kalan DUSUK bulgular ajanin kapatabilecegi turdendi. Bu turdan sonra yeni kapatilabilir bulgu cikarsa PARK edilir ve kullaniciya birakilir.
+| Bulgu | Kapatma | Kanit (test) |
+|---|---|---|
+| O-7 platform zorlamasi yok | AJAN KAPATAMAZ. Yeni olcum: repo private, `rulesets` API 403 "Upgrade to GitHub Pro or make this repository public" -> ayar mevcut planda buyuk olasilikla acilamaz. ROLE_SEPARATION §8'e yazildi; KULLANICI KARARI (Pro / public / riski kabul) -> ACIK | `gh api` ciktisi |
+| O-6 review kaydini BUILDER yazar / yeniden yazabilir | AJAN KAPATAMAZ (kayit repoda durur, yazan BUILDER'dir). Telafi: kullanici merge oncesi rapor SHA256 + `reviewed_sha`'yi review oturumunun son mesajiyla karsilastirir -> ACIK | — |
+| N-2 (kalan) liste "bilinen adlar" | `scripts/**`, nokta ile baslayan her kok girdi (`.*`), kok dizindeki `*.md` olmayan her dosya (kod kurali), `tools/approvals.py`, `tools/exec_policy.json`, `QWEN.md` korunan yol. `tools/**`'in tamami varsayilan korumali YAPILMADI (Devin'in kod merge yetkisini tumuyle kaldirir; kullanici karari) -> beyanli KISMEN | G50, G57 |
+| N-3 (kalan) `promote` kapi sonucunu olcmuyor; fail-open bicim | terfi icin merge edilmis PR + o PR head'inin `gate`/`ubuntu`/`windows` check'lerinin ucu de `success`; kosullar "saglanmiyorsa cik" biciminde | okuma tarafi gercek API'ye karsi olculdu (0/3 ve 2/3 -> terfi yok; bos deger -> cikis); yazma tarafi UNVERIFIED |
+| N-5 (kalan) kapisiz base dalda PR'in kendi kapisi | kapi kodu + listeler once `origin/master`'dan; yoksa base, o da yoksa head (bootstrap) | CI `gate` log'u; `trusted()` |
+| O-5 (kalan) `pull_requests` tetikleyen PR degil | TEK acik PR + base esit + `head_branch` esit + kosudaki `gate` job'u `success` (jobs API) | G47, G48, G51-G53 |
+| N-6 (kalan) commit konusu filtresiz | kontrol karakterleri ayiklanir; "+N commit". Enter onayi yok (kullanici talimati) -> beyanli | U18, U19 |
+| N-8 `.gitignore`'lu yol / NTFS takma adlari | kapi: yeni eklenen yol `.gitignore` desenine uyuyorsa FAIL; Windows'ta guvensiz ad FAIL. `ofis_guncelle.py`: izlenmeyen yerel dosyanin ustune yazacak ya da guvensiz adli surumu almaz | G54-G56, U17, U19 |
+| N-9 belge/kod tutarsizligi | `AGENTS.md` §1b (gate job'u, dokuman dizinleri, terfi kosulu, "3D gorsel" artik korunan yol), `verify.yml` basligi ve mesaji kodla esitlendi | — (dokuman) |
 
 ## CIKTI
 `superagent/03_briefs/D-139_REPORT.md` (yollar + satir + SHA256 + CI run URL'si + TRAP raporu) ve `qa_reports/D-139.json`.

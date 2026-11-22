@@ -25,6 +25,9 @@ REGRESSION = "scripts/ci_regression.txt"
 TEMPLATE = "scripts/office_verifier_d139.ps1"
 WORKFLOW = ".github/workflows/verify.yml"
 SESSION_RE = re.compile(r"^https://app\.devin\.ai/sessions/[0-9a-f]{32}$")
+TRUST = "origin/master"  # kapi girdileri (korunan liste, regresyon tabani, verifier sablonu) once buradan okunur
+WIN_BAD = re.compile(r'[\\:*?"<>|\x00-\x1f]|~[0-9]')
+WIN_RES = re.compile(r"^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$", re.I)
 DOCS = ("superagent/", "external_refs/")  # kararsiz (docs-only) PR'in *.md degistirebilecegi dizinler
 VFIELDS = ("decision_id", "verdict", "frozen_violations", "builder_actor", "verifier_actor", "verified_at", "checks")
 
@@ -108,6 +111,36 @@ def case_problems(base_tree, head_tree, changed):
             v = bfold.get(x.casefold())
             if v and x not in v: out.add("base'deki yolun harf varyanti: %s ~ %s" % (x, sorted(v)[0]))
     return sorted(out)
+
+
+def trusted(root, base, path):
+    """Kapi girdisi: once origin/master, yoksa PR'in base dali (None = ikisinde de yok -> cagiran bootstrap'e karar verir)."""
+    for ref in (TRUST, base):
+        raw = show(root, ref, path) if resolve(root, ref) else None
+        if raw is not None: return raw
+    return None
+
+
+def unsafe_name(path):
+    """Windows'ta baska bir dosyaya dusen / olusturulamayan yol bileseni (8.3 takma adi, sonu nokta-bosluk, ADS, ayrilmis ad)."""
+    return any(WIN_BAD.search(c) or c.endswith((".", " ")) or WIN_RES.match(c) for c in path.split("/"))
+
+
+def ignored(root, paths):
+    """.gitignore desenine uyan yollar (None = olculemedi). Izlenen ama ignore'lu dosya, kullanicinin yerel dosyasinin ustune sessizce yazar."""
+    if not paths: return []
+    try:
+        p = subprocess.run(["git", "-C", root, "-c", "core.quotepath=off", "check-ignore", "--no-index", "-z", "--stdin"],
+                           input=("\0".join(paths) + "\0").encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    except OSError:
+        return None
+    if p.returncode not in (0, 1): return None
+    return [x for x in p.stdout.decode("utf-8", "replace").split("\0") if x]
+
+
+def is_protected(path, pats):
+    """Korunan liste + kod kurali: kok dizindeki *.md OLMAYAN her dosya (baslatici, yapilandirma, journal)."""
+    return pmatch(path, pats) or ("/" not in path and not path.casefold().endswith(".md"))
 
 
 def is_doc(p):
@@ -210,16 +243,21 @@ def contributed(root, base, since, head, num):
 
 
 def gh_run(repo, run_id):
+    """Run bilgisi + job sonuclari (info['jobs']); okunamazsa None."""
     try:
-        p = subprocess.run(["gh", "api", "repos/%s/actions/runs/%s" % (repo, run_id)],
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
-        if p.returncode != 0: return None
-        return json.loads(p.stdout.decode("utf-8", "replace"))
-    except (OSError, ValueError, subprocess.SubprocessError):
+        out = []
+        for path in ("repos/%s/actions/runs/%s" % (repo, run_id), "repos/%s/actions/runs/%s/jobs?per_page=100" % (repo, run_id)):
+            p = subprocess.run(["gh", "api", path], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+            if p.returncode != 0: return None
+            out.append(json.loads(p.stdout.decode("utf-8", "replace")))
+        info = out[0]
+        info["jobs"] = [{"name": j.get("name"), "conclusion": j.get("conclusion")} for j in out[1].get("jobs", [])]
+        return info
+    except (OSError, ValueError, AttributeError, TypeError, subprocess.SubprocessError):
         return None
 
 
-def check_record(r, root, base, head, num, line, run_check, base_branch=""):
+def check_record(r, root, base, head, num, line, run_check, base_branch="", branch=""):
     try: rec = json.loads(line)
     except ValueError: rec = None
     if not r.chk("verify kaydi JSON nesnesi", isinstance(rec, dict)): return
@@ -255,8 +293,12 @@ def check_record(r, root, base, head, num, line, run_check, base_branch=""):
     r.chk("run head_sha = commit_sha", info.get("head_sha") == sha)
     r.chk("run workflow'u %s (olculen=%s)" % (WORKFLOW, info.get("path")), str(info.get("path", "")).split("@")[0] == WORKFLOW)
     bases = [str((x.get("base") or {}).get("ref")) for x in (info.get("pull_requests") or []) if isinstance(x, dict)]
-    r.chk("run bir pull_request kosusu ve PR'in base dali '%s' (olculen olay=%s, base=%s)" % (base_branch, info.get("event"), ",".join(bases)),
-          info.get("event") == "pull_request" and bool(base_branch) and base_branch in bases)
+    # pull_requests = sorgu aninda ayni dal adiyla ACIK PR'lar: TEK kayit sart (ayni daldan baska base'e acilmis ikinci PR -> FAIL)
+    r.chk("run bir pull_request kosusu, dali '%s' ve bu dalin TEK acik PR'inin base'i '%s' (olculen olay=%s, dal=%s, base=%s)"
+          % (branch, base_branch, info.get("event"), info.get("head_branch"), ",".join(bases)),
+          info.get("event") == "pull_request" and bool(base_branch) and bases == [base_branch] and bool(branch) and info.get("head_branch") == branch)
+    r.chk("run'in `gate` job'u success (karar kapisi o kosuda gecti)",
+          any(isinstance(j, dict) and j.get("name") == "gate" and j.get("conclusion") == "success" for j in (info.get("jobs") or [])))
 
 
 def check_review(r, root, base, head, num):
@@ -299,14 +341,20 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
     odd = [p for p in changed if p in ht and ht[p] not in ("100644", "100755")]
     for p in odd: r.say("  normal dosya degil (mod %s): %s" % (ht[p], p))
     r.chk("degisen yollar normal dosya (symlink/gitlink yok; ihlal=%d)" % len(odd), not odd)
-    breg, hreg = regression(show(root, base, REGRESSION)), regression(show(root, head, REGRESSION))
+    bad = [p for p in changed if p in ht and unsafe_name(p)]
+    for p in bad: r.say("  Windows'ta guvensiz yol adi: %r" % p)
+    r.chk("degisen yol adlari Windows'ta guvenli (8.3 takma adi, sonu nokta/bosluk, ADS, ayrilmis ad yok; ihlal=%d)" % len(bad), not bad)
+    ign = ignored(root, [p for p in changed if p in ht and p not in bt])
+    for p in ign or []: r.say("  .gitignore'lu yol izlenmeye alindi: " + p)
+    r.chk("yeni eklenen yollar .gitignore desenine uymuyor (yerel dosyanin ustune yazma; ihlal=%s)" % ("?" if ign is None else len(ign)), ign == [])
+    breg, hreg = regression(trusted(root, base, REGRESSION)), regression(show(root, head, REGRESSION))
     weak = sorted(m for m in breg if m not in hreg or hreg[m] < breg[m])
     r.chk("regresyon listesi base'in ust kumesi, asgari OK sayilari dusmedi (zayiflayan=%s)" % ",".join(weak), not weak)
 
     num, al_raw, vs_raw = decision_of(root, head, branch)
     if num and al_raw is not None and vs_raw is not None:
         r.chk("D-%s base DECISION_LOG'da kayitli DEGIL (kapanmis karar yeniden kullanilamaz)" % num,
-              ("| **D-%s** |" % num).encode() not in (show(root, base, LOG) or b""))
+              ("| **D-%s** |" % num).encode() not in (show(root, base, LOG) or b"") + (trusted(root, base, LOG) or b""))
         r.chk("verifier -DryRun ve -BaseRef destekliyor (office_verifier_d%s.ps1)" % num, verifier_ok(vs_raw))
         r.chk("head DECISION_LOG'da D-%s satiri var (yoksa karar KAPANMAMIS; merge yok)" % num,
               ("| **D-%s** |" % num).encode() in (show(root, head, LOG) or b""))
@@ -323,7 +371,7 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
         if vp in changed and append_only(root, base, head, vp):
             new = (show(root, head, vp) or b"")[len(show(root, base, vp) or b""):]
             for ln in [x for x in new.decode("utf-8", "replace").splitlines() if x.strip()]:
-                check_record(r, root, base, head, num, ln, run_check, base_ref.split("origin/", 1)[-1])
+                check_record(r, root, base, head, num, ln, run_check, base_ref.split("origin/", 1)[-1], branch)
     else:
         if num: r.say("  karar D-%s icin allowlist ya da verifier yok" % num)
         num = ""
@@ -331,16 +379,16 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
         for p in bad: r.say("  karar/allowlist olmadan degisen kod-veri ya da dokuman dizini disi yol: " + p)
         r.chk("karar ID'li dal + allowlist + verifier yok -> yalniz dokuman dizinlerinde *.md degisebilir (docs-only); ihlal=%d" % len(bad), not bad)
 
-    praw = show(root, base, PROTECTED)
+    praw = trusted(root, base, PROTECTED)
     if praw is None:
         praw = show(root, head, PROTECTED)
-        r.say("[BOOTSTRAP] korunan yol listesi base'de yok; head'den okundu (yalniz listeyi ilk getiren PR icin)")
+        r.say("[BOOTSTRAP] korunan yol listesi origin/master'da ve base'de yok; head'den okundu (yalniz listeyi ilk getiren PR icin)")
     pats = lines_of(praw)
     if not r.chk("korunan yol listesi okundu (%s, desen=%d)" % (PROTECTED, len(pats)), bool(pats)): return r
-    tmpl = show(root, base, TEMPLATE) or show(root, head, TEMPLATE) or b""
+    tmpl = trusted(root, base, TEMPLATE) or show(root, head, TEMPLATE) or b""
     touched = []
     for p in changed:
-        hit = pmatch(p, pats) or (p.endswith("_allowlist.json") and blob(root, base, p) is not None)
+        hit = is_protected(p, pats) or (p.endswith("_allowlist.json") and blob(root, base, p) is not None)
         if hit and p == LOG and append_only(root, base, head, p): hit = False
         if hit and num and p == "scripts/office_verifier_d%s.ps1" % num and blob(root, base, p) is None:
             if (show(root, head, p) or b"").replace(("D-" + num).encode(), b"D-NNN") == tmpl.replace(b"D-139", b"D-NNN"): hit = False
@@ -455,7 +503,7 @@ class _Repo:
         self.commit({LOG: self.LOG0, PROTECTED: "scripts/**\ntools/office_control.py\nsuperagent/00_charter/**\n*CLAUDE.md\n",
                      REGRESSION: "a 3\nb 2\n", TEMPLATE: self.VER.replace("D-NNN", "D-139"),
                      "scripts/office_verifier_d100.ps1": "$did = 'D-100'\n", BRIEFS + "D-100_allowlist.json": '{"decision":"D-100","unfrozen":["tools/x.py"]}',
-                     QA + "D-100-verify.jsonl": '{"verdict":"FAIL"}\n{"verdict":"PASS"}\n', JOURNAL: '{"e":1}\n',
+                     QA + "D-100-verify.jsonl": '{"verdict":"FAIL"}\n{"verdict":"PASS"}\n', JOURNAL: '{"e":1}\n', "superagent/.gitignore": ".env\n*.token\n",
                      "tools/x.py": "x = 1\n", "tools/office_control.py": "c = 1\n", "docs/readme.md": "# r\n"})
 
     def g(self, *a):
@@ -587,28 +635,33 @@ def self_test():
             if mut: mut(rec)
             q.commit({vp: json.dumps(rec) + "\n"})
             return q, x
-        PRS = [{"base": {"ref": "master"}}]
-        good = lambda x: (lambda repo_, rid: {"conclusion": "success", "head_sha": x, "path": WORKFLOW, "event": "pull_request", "pull_requests": PRS})
+        PRS, JOBS = [{"base": {"ref": "master"}}], [{"name": "gate", "conclusion": "success"}, {"name": "ubuntu", "conclusion": "success"}]
+
+        def info(x, **kw):
+            d = {"conclusion": "success", "head_sha": x, "path": WORKFLOW, "event": "pull_request", "pull_requests": PRS, "jobs": JOBS,
+                 "head_branch": "d-200-kayit"}
+            d.update(kw); return d
+        good = lambda x, **kw: (lambda repo_, rid: info(x, **kw))
         p, x = recorded("d-200-kayit")
         t("G22 CI kanitli verify kaydi + run success/head_sha esit -> PASS", p.run("d-200-kayit", good(x)).fail == 0)
         t("G23 ayni kayit, run conclusion=failure -> FAIL",
-          failed(p.run("d-200-kayit", lambda a, b: {"conclusion": "failure", "head_sha": x, "path": WORKFLOW, "event": "pull_request", "pull_requests": PRS}), "conclusion=success"))
+          failed(p.run("d-200-kayit", good(x, conclusion="failure")), "conclusion=success"))
         t("G24 ayni kayit, run baska commit'e ait -> FAIL", failed(p.run("d-200-kayit", good("0" * 40)), "head_sha"))
         t("G25 run bilgisi okunamiyor (token/gh yok) -> FAIL (fail-closed)", failed(p.run("d-200-kayit", None), "run bilgisi"))
         p, x = recorded("d-200-sahte", mut=lambda rec: rec.update(tree_sha="1" * 40))
-        r = p.run("d-200-sahte", good(x))
+        r = p.run("d-200-sahte", good(x, head_branch="d-200-sahte"))
         t("G26 kayit govdesi degistirildi -> FAIL (record_sha256 + tree_sha)", failed(r, "record_sha256") and failed(r, "tree_sha"))
         p, x = recorded("d-200-aktor", actor="rubi-verifier")
-        t("G27 PR'da CI kanitsiz PASS kaydi (baska verifier_actor) -> FAIL", failed(p.run("d-200-aktor", good(x)), "yalniz CI kanitli"))
+        t("G27 PR'da CI kanitsiz PASS kaydi (baska verifier_actor) -> FAIL", failed(p.run("d-200-aktor", good(x, head_branch="d-200-aktor")), "yalniz CI kanitli"))
         p, x = recorded("d-200-failkayit", actor="rubi-verifier", verdict="FAIL")
-        t("G28 FAIL kaydi eklemek serbest -> PASS", p.run("d-200-failkayit", good(x)).fail == 0)
+        t("G28 FAIL kaydi eklemek serbest -> PASS", p.run("d-200-failkayit", good(x, head_branch="d-200-failkayit")).fail == 0)
         p, x = recorded("d-200-sonra"); p.commit({"tools/x.py": "x = 3\n"})
-        t("G29 olcumden sonra kod degisti -> FAIL", failed(p.run("d-200-sonra", good(x)), "olculen commit'ten sonra"))
+        t("G29 olcumden sonra kod degisti -> FAIL", failed(p.run("d-200-sonra", good(x, head_branch="d-200-sonra")), "olculen commit'ten sonra"))
         t("G30 pmatch: dizin deseni; korunan yol eslesmesi harf DUYARSIZ", pmatch("scripts/a/b.ps1", ["scripts/**"]) and pmatch("Scripts/a.ps1", ["scripts/**"])
           and pmatch("AGENTS.md", ["AGENTS.md"]) and pmatch("agents.MD", ["AGENTS.md"]) and not pmatch("tools/x.py", ["scripts/**", "AGENTS.md"]))
         t("G31 rec_hash record_sha256 alanindan bagimsiz", rec_hash({"a": 1}) == rec_hash({"a": 1, "record_sha256": "x"}))
         p, x = recorded("d-200-repo"); os.environ["GITHUB_REPOSITORY"] = "baska/repo"
-        r = p.run("d-200-repo", good(x)); os.environ.pop("GITHUB_REPOSITORY", None)
+        r = p.run("d-200-repo", good(x, head_branch="d-200-repo")); os.environ.pop("GITHUB_REPOSITORY", None)
         t("G34 run_url baska repoya ait -> FAIL", failed(r, "run_url bu repoya ait"))
         p = reviewed("d-200-logyaz"); p.commit({LOG: "| ID | Karar |\n| **D-100** | DEGISTI | ICRA | CLOSED |\n| **D-200** | yeni | ICRA | CLOSED |\n"})
         t("G35 review'dan sonra DECISION_LOG'da eski satir yeniden yazildi -> FAIL (delta review)", failed(p.run("d-200-logyaz"), "DELTA REVIEW"))
@@ -639,20 +692,38 @@ def self_test():
         p = reviewed("d-200-atif", cite=False)
         t("G46 review raporu reviewed_sha'yi icermiyor -> FAIL", failed(p.run("d-200-atif"), "metin olarak"))
         p, x = recorded("d-200-olay")
-        t("G47 verify kaydindaki run push olayina ait -> FAIL", failed(p.run("d-200-olay",
-          lambda a, b: {"conclusion": "success", "head_sha": x, "path": WORKFLOW, "event": "push", "pull_requests": []}), "pull_request kosusu"))
-        t("G48 verify kaydindaki run baska base'e acilmis PR'a ait -> FAIL", failed(p.run("d-200-olay",
-          lambda a, b: {"conclusion": "success", "head_sha": x, "path": WORKFLOW, "event": "pull_request", "pull_requests": [{"base": {"ref": "baska"}}]}), "pull_request kosusu"))
+        ol = lambda **kw: good(x, **dict({"head_branch": "d-200-olay"}, **kw))
+        t("G47 verify kaydindaki run push olayina ait -> FAIL", failed(p.run("d-200-olay", ol(event="push", pull_requests=[])), "pull_request kosusu"))
+        t("G48 verify kaydindaki run baska base'e acilmis PR'a ait -> FAIL",
+          failed(p.run("d-200-olay", ol(pull_requests=[{"base": {"ref": "baska"}}])), "pull_request kosusu"))
+        t("G51 ayni daldan IKI acik PR (biri baska base'e) -> FAIL (tek kayit sarti)",
+          failed(p.run("d-200-olay", ol(pull_requests=PRS + [{"base": {"ref": "baska"}}])), "pull_request kosusu"))
+        t("G52 run baska dalin kosusu -> FAIL", failed(p.run("d-200-olay", ol(head_branch="baska-dal")), "pull_request kosusu"))
+        t("G53 run'da gate job'u yok ya da success degil -> FAIL", failed(p.run("d-200-olay", ol(jobs=[{"name": "gate", "conclusion": "failure"}])), "`gate` job'u")
+          and failed(p.run("d-200-olay", ol(jobs=[{"name": "ubuntu", "conclusion": "success"}])), "`gate` job'u") and p.run("d-200-olay", ol()).fail == 0)
+        p = repo(); p.branch("d-200-ignore"); p.commit(p.decision("200", [al, vs, "superagent/.env", "superagent/x.token"]))
+        p.raw_commit({"superagent/.env": "K=1\n", "superagent/x.token": "t\n"})
+        r = p.run("d-200-ignore")
+        t("G54 .gitignore'lu yol izlenmeye alindi (.env, *.token) -> FAIL", failed(r, ".gitignore desenine") and sum(".gitignore'lu yol" in l for l in r.lines) == 2)
+        adlar = ["tools/OFFICE~1.PY", "tools/office_control.py.", "tools/x.py ", "tools/x.py::$DATA", "tools\\x.py", "docs/aux.md", "docs/a?.md"]
+        t("G55 unsafe_name: 8.3 takma adi, sonu nokta/bosluk, ADS, ters bolu, ayrilmis ad, joker -> guvensiz; normal yollar guvenli",
+          all(unsafe_name(a) for a in adlar) and not any(unsafe_name(a) for a in ["tools/office_control.py", "agentos22-23.11.md", ".github/CODEOWNERS", "a b/c-d_e.f.md"]))
+        p = repo(); p.branch("d-200-takma"); p.commit(p.decision("200", [al, vs, "tools/OFFICE~1.PY"])); p.raw_commit({"tools/OFFICE~1.PY": "EVIL = 1\n"})
+        t("G56 8.3 takma adli yol eklendi -> FAIL", failed(p.run("d-200-takma"), "Windows'ta guvenli"))
+        p = repo(); p.branch("d-200-kok"); f = p.decision("200", [al, vs, "OFIS_AC.cmd"]); f["OFIS_AC.cmd"] = "@echo off\n"; p.commit(f)
+        t("G57 kok dizinde *.md olmayan dosya = korunan yol (review kaydi ister)", failed(p.run("d-200-kok"), "review kaydi var"))
         p = repo(); p.branch("d-200-logsuz"); f = p.decision("200", [al, vs, "tools/x.py"]); f["tools/x.py"] = "x = 2\n"; del f[LOG]; p.commit(f)
         t("G49 karar PR'inda DECISION_LOG satiri yok -> FAIL (karar kapanmamis)", failed(p.run("d-200-logsuz"), "KAPANMAMIS"))
         with open(os.path.join(ROOT, *PROTECTED.split("/")), "rb") as fh: real = lines_of(fh.read())
         must = [".github/workflows/verify.yml", ".github/CODEOWNERS", "AGENTS.md", "scripts/ci_gate.py", "scripts/ofis_ac.ps1", "scripts/ci_protected_paths.txt",
                 "tools/office_control.py", "Tools/Office_Control.py", "tools/role_gate.py", "office3d/office3d_console.js", "office3d/index.html",
                 "office3d/vendor/three.module.min.js", "office3d/serve.py", "superagent/00_charter/ROLE_SEPARATION.md", "superagent/05_skills/skill_x.md",
-                "CLAUDE.md", "alt/dizin/CLAUDE.md", "superagent/03_briefs/SKILL.md", ".kilocode/rules/x.md", ".claude/settings.json", ".devin/skills/x.md", ".gitignore"]
+                "CLAUDE.md", "alt/dizin/CLAUDE.md", "superagent/03_briefs/SKILL.md", ".kilocode/rules/x.md", ".claude/settings.json", ".devin/skills/x.md", ".gitignore",
+                ".mcp.json", ".vscode/tasks.json", "QWEN.md", ".qwen/settings.json", ".clinerules", ".kilocodemodes", ".windsurfrules", ".roo/rules/x.md", ".gitattributes",
+                "scripts/x.cmd", "scripts/yeni.py", "scripts/office3d_harness.mjs", "tools/approvals.py", "tools/exec_policy.json", ".env"]
         free = ["superagent/03_briefs/D-200_BRIEF.md", "tools/memory.py", "external_refs/NOTICE.md", "agentos22-23.11.md"]
         t("G50 GERCEK korunan liste: kapi, kontrol duzlemi, viewer, skill ve ajan talimat yollari korunur; brief/rapor korunmaz",
-          all(pmatch(x, real) for x in must) and not any(pmatch(x, real) for x in free))
+          all(is_protected(x, real) for x in must) and is_protected("OFIS_AC.cmd", real) and not any(is_protected(x, real) for x in free))
         t("G32 secenek gibi baslayan ya da cozulemeyen ref reddedilir", resolve(p.root, "--output=x") is None and resolve(p.root, "yok") is None
           and resolve(p.root, "HEAD") is not None)
     except Exception as e:  # self-test asla sessiz gecmez
