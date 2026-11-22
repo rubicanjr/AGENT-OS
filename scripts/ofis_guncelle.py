@@ -95,7 +95,9 @@ def guncelle(repo, remote="origin", ref="stable", out=print):
     if kotu:
         out("UYARI: gelen surumde Windows'ta guvensiz yol adi var (%s); Guncelleme YAPILMADI." % temiz(kotu[0])); return 1
     rc, eklenen = git(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", once, yeni)
-    ezilen = [y for y in eklenen.split("\0") if y and os.path.lexists(os.path.join(repo, *y.split("/")))] if rc == 0 else ["?"]
+    # Dizin sayilmaz: izlenen dizinin dosyaya donusmesi olagan guncellemedir (izlenmeyen icerik varsa git zaten reddeder).
+    ezilen = [y for y in eklenen.split("\0") if y and os.path.lexists(os.path.join(repo, *y.split("/")))
+              and not os.path.isdir(os.path.join(repo, *y.split("/")))] if rc == 0 else ["?"]
     if ezilen:  # git, .gitignore'lu izlenmeyen yerel dosyanin (ornegin .env) ustune SESSIZCE yazar
         out("UYARI: gelen surum diskteki izlenmeyen yerel dosyanin ustune yazacak (%s); Guncelleme YAPILMADI." % temiz(ezilen[0])); return 1
     _, log = git(repo, "log", "--oneline", "--no-decorate", "-n", "20", once + ".." + yeni)
@@ -222,6 +224,11 @@ def self_test():
         yaz(up, "tools/a.py", "a = 7\n"); g(up, "add", "-A"); g(up, "commit", "-q", "-m", "konu\x1b[2Jgizli"); g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable"); log = []
         t("U18 commit konusundaki kontrol karakterleri ayiklanir; 20'den fazla commit '+N commit' diye bildirilir", guncelle(w, out=log.append) == 10
           and not any("\x1b" in l for l in log) and any("konu?[2Jgizli" in l for l in log) and "  ... (+3 commit)" in log)
+        up, w = kur("u14"); yaz(up, "pkg/m.py", "m = 1\n"); g(up, "add", "-A"); g(up, "commit", "-q", "-m", "dizin"); g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable")
+        guncelle(w, out=lambda *_: None); g(up, "rm", "-q", "-r", "pkg"); yaz(up, "pkg", "artik dosya\n"); g(up, "add", "-A"); g(up, "commit", "-q", "-m", "dizin -> dosya")
+        g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable")
+        t("U20 izlenen dizin dosyaya donustu (temiz agac) -> guncelleme ALINIR (yanlis 'ustune yazacak' reddi yok)", guncelle(w, out=lambda *_: None) == 10
+          and os.path.isfile(os.path.join(w, "pkg")))
         t("U19 guvensiz_ad / temiz", all(guvensiz_ad(a) for a in ("tools/OFFICE~1.PY", "tools/a.py.", "tools/a.py::$DATA", "docs/nul.md"))
           and not guvensiz_ad("tools/office_control.py") and temiz("a\x1b[2Jb\x07") == "a?[2Jb?")
         t("U16 kod_mu / harf_cakismasi: harf duyarsiz on ek, dizin varyanti", kod_mu("Tools/x.py") and kod_mu("OFIS_AC.cmd") and not kod_mu("docs/x.md")
