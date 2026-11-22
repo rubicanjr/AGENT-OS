@@ -43,8 +43,8 @@ Not: `role_gate.py` DEGISMEZ; otonom mod sozlesme + CI ile kurulur.
 | `scripts/office_verifier_d139.ps1` | <=115 | 105 |
 | `scripts/office_verifier_e2_test.ps1` | <=65 (R1: 60->65) | 57 |
 | `scripts/ofis_ac.ps1` | <=90 | 70 (onceki 54) |
-| `scripts/ci_gate.py` | <=800 (R1: yeni 600, R2: ->720, R3: ->800) | 741 |
-| `scripts/ofis_guncelle.py` | <=280 (R1: yeni 190, R2: ->240, R3: ->280) | 252 |
+| `scripts/ci_gate.py` | <=800 (R1: yeni 600, R2: ->720, R3: ->800) | 747 |
+| `scripts/ofis_guncelle.py` | <=280 (R1: yeni 190, R2: ->240, R3: ->280) | 259 |
 | `AGENTS.md` | <16384 byte | 16275 byte (CI olcer) |
 R1 = bagimsiz review sonrasi limit supersession (bulgularin kapatilmasi icin); DECISION_LOG D-139 satirinda beyan edilir.
 D-129 kod limitleri (6 dosya) allowlist'te korunur; kod dosyasi degismez.
@@ -145,6 +145,7 @@ Iterasyon notu: bu, AGENTS.md §2.6'daki "iterasyon tavani 3"un USTUNDE 4. turdu
 | O-5 (kalan) `pull_requests` tetikleyen PR degil | TEK acik PR + base esit + `head_branch` esit + kosudaki `gate` job'u `success` (jobs API) | G47, G48, G51-G53 |
 | N-6 (kalan) commit konusu filtresiz | kontrol karakterleri ayiklanir; "+N commit". Enter onayi yok (kullanici talimati) -> beyanli | U18, U19 |
 | N-8 `.gitignore`'lu yol / NTFS takma adlari | kapi: yeni eklenen yol `.gitignore` desenine uyuyorsa FAIL; Windows'ta guvensiz ad FAIL. `ofis_guncelle.py`: izlenmeyen yerel dosyanin ustune yazacak ya da guvensiz adli surumu almaz | G54-G56, U17, U19 |
+| Devin Review (cfc762a) 2 bug | `ofis_guncelle.py`: izlenen dizinin dosyaya donusmesi "ustune yazma" sayilmaz; `ci_gate.py`: regresyon tabani `origin/master` ile base dalin birlesimi | U20, G58 |
 | N-9 belge/kod tutarsizligi | `AGENTS.md` §1b (gate job'u, dokuman dizinleri, terfi kosulu, "3D gorsel" artik korunan yol), `verify.yml` basligi ve mesaji kodla esitlendi | — (dokuman) |
 
 ## CIKTI
