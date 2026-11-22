@@ -122,15 +122,23 @@ class Handler(BaseHTTPRequestHandler):
         except Exception: pass
         try: super().finish()
         except Exception: pass
-    def _send(self, code, body):
-        raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    def _send(self, code, obj=None, extra=None):
+        # D-135 KURAL-1/2: ACAO + Vary YALNIZ burada uretilir (tek kaynak, cift baslik yasak).
+        raw = b"" if obj is None else json.dumps(obj).encode("utf-8")
         self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", ORIGIN)
+        self.send_header("Vary", "Origin")
+        if obj is not None:
+            self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(raw)))
-        if self.headers.get("Origin") == ORIGIN:
-            self.send_header("Access-Control-Allow-Origin", ORIGIN); self.send_header("Vary", "Origin")
         self.send_header("Connection", "close")
-        self.end_headers(); self.wfile.write(raw); self.wfile.flush(); self.close_connection = True
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        if raw:
+            self.wfile.write(raw)
+        self.wfile.flush()
+        self.close_connection = True
     def _pre(self, need_token):
         o = self.headers.get("Origin")
         if o is not None and o != ORIGIN: self._send(403, {"error": "origin_denied"}); return False
@@ -153,6 +161,13 @@ class Handler(BaseHTTPRequestHandler):
         try: body = json.loads(self.rfile.read(n).decode("utf-8"))
         except (ValueError, UnicodeDecodeError): return self._send(400, {"error": "bad_json"})
         self._send(*(run_intent(str(body.get("kind") or ""), body, self.deps) if isinstance(body, dict) else (400, {"error": "bad_json"})))
+    def do_OPTIONS(self):
+        # D-135 KURAL-1: preflight govdesiz 204; ACAO'yu _send uretir (burada TEKRAR gonderilmez).
+        if not self._pre(False):
+            return
+        self._send(204, None, {"Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+                               "Access-Control-Allow-Headers": "x-office-token, content-type",
+                               "Access-Control-Max-Age": "600"})
     def _deny(self): self._send(405, {"error": "method_not_allowed", "method": self.command})
     do_PUT = do_DELETE = do_PATCH = _deny
 def make_server(port=PORT, token=None, deps=None):

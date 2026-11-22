@@ -1,0 +1,27 @@
+{
+  "decision": "D-135",
+  "unfrozen": ["tools/office_control.py", "scripts/ofis_doktor.ps1"],
+  "unfreeze_scope": {
+    "tools/office_control.py": "CORS/preflight only",
+    "scripts/ofis_doktor.ps1": "preflight+ACAO signals only"
+  },
+  "limits": {
+    "tools/office_control.py": 280,
+    "office3d/office3d_console.js": 210
+  },
+  "frozen": [
+    "tools/office_bridge.py",
+    "tools/office_stream.py",
+    "tools/office_view.py",
+    "tools/role_gate.py",
+    "tools/office_dispatch.py",
+    "superagent/**",
+    "scripts/ofis_ac.ps1",
+    "scripts/ofis_bootstrap.ps1",
+    "office3d/office3d.js",
+    "office3d/office3d_anim.js",
+    "office3d/office3d_assets.js"
+  ],
+  "tests": ["H18", "H19", "H20", "H21", "H22", "H23"],
+  "console_change_allowed": "only fetch-error message fields; prefer NO change"
+}

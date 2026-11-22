@@ -1,0 +1,154 @@
+{
+  "decision": "D-135",
+  "title": "OFFICE_BROWSER_E2E — CORS/preflight onarimi (tek-kaynak ACAO) + tarayici katmani olcumu",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "location_note": "Brief talimati: cift kopya. Asil: superagent/04_docs_memory_context/qa_reports/D-135.json (independent_audit.py K7 bu yolu okur). Kopya: office3d/D-135.json.",
+  "resume": {
+    "baseline_sha_tools_office_control_py": "129B9CD3D007BCC76F8454E3BE6BBC70E424B90042025BC9F0F525F28D2864D1",
+    "disk_state_found": "git diff tools/office_control.py BOS; yarim diff yok; do_OPTIONS yok; _send kosullu ACAO (L125/L131)",
+    "branch_taken": "A",
+    "iterations_used": 1,
+    "iteration_ceiling": 3
+  },
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_donmus_disiplin": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "PASS",
+  "criteria": {
+    "Q1_kapsam": "Brief ADIM 0-4 tamam: CORS bolgesi tek-kaynak _send + do_OPTIONS 204, allowlist JSON, H18-H23 testi, doktor CORS sinyali, rapor + cift kopya QA",
+    "Q2_dogruluk": "3 — bagimsiz VERIFIER kosusu YOK (BUILDER self-report); tarayici-ici gercek fetch insan kapisi (F12+BAĞLAN) henuz kosulmadi",
+    "Q3_satir_limiti": "office_control.py 274/280 (beyanli limit artisi 260->280, allowlist'te makine-okunur); console.js 210/210 degismedi",
+    "Q4_kanit": "Her sonuc gercek exit kodu + [OK] sayimi: CORS 7/7 exit 0, self-test 16/16 x2, regresyon 12 modul exit 0, py_compile 0, node --check 0, PS parser PARSE OK",
+    "Q5_gap_beyani": "5 gap beyanli (tarayici_ici_fetch_insan_kapisi, preflight_cache, https_yok, cors_test_baglanti_disi, tek_makine)",
+    "Q6_donmus_disiplin": "5 donmus tools modulu + 3 office3d modulu SHA birebir (degismedi); console.js degismedi; superagent/** yalniz brief ciktilari",
+    "Q7_determinizm": "Test ephemeral port + mock run; ayni girdi ayni sonuc; self-test 2 kosu ayni; journal gercek dosyaya yazilmadi (ENV gecici)",
+    "Q8_test_edilebilirlik": "scripts/office_control_cors_test.py bagimsiz kosulabilir, stdlib-only, 7 kontrol; H22 cift-ACAO regresyon kilidi"
+  },
+  "artifacts": {
+    "tools/office_control.py": {
+      "lines": 274,
+      "limit": 280,
+      "limit_before": 260,
+      "bytes": 19401,
+      "sha256": "99D826161EDEB70F9F9CD3D01CCFFB979E793F9231BF4BB1199DB31B8FE7D755",
+      "changed": true,
+      "scope": "CORS/preflight only (_send imzasi + do_OPTIONS)"
+    },
+    "scripts/ofis_doktor.ps1": {
+      "lines": 45,
+      "bytes": 3480,
+      "sha256": "D61E4CE843B653E55BCC72886435708BE659EE37F489E457B4396CD5BB1B90FD",
+      "changed": true,
+      "scope": "preflight+ACAO sinyalleri + CORS kirik verdict dali"
+    },
+    "scripts/office_control_cors_test.py": {
+      "lines": 105,
+      "bytes": 4416,
+      "sha256": "6639DA87FA3845D371FBC121F6F7A3100C2E0A7C511F3ADBDFE7B03A3CEA1BBD",
+      "new": true
+    },
+    "superagent/03_briefs/D-135_allowlist.json": {
+      "lines": 27,
+      "bytes": 811,
+      "sha256": "0F00B58AAD9557BB910A2415A5C85EF617935543684C1D4FAB175FCFBB34E99F",
+      "new": true
+    },
+    "office3d/office3d_console.js": {
+      "lines": 210,
+      "limit": 210,
+      "bytes": 11732,
+      "sha256": "A862E1FF58C9E5DC228D378B87CAD650BADABF8E144EC8C206597E2AF6B266D3",
+      "changed": false
+    },
+    "superagent/03_briefs/D-135_REPORT.md": {
+      "note": "ayrintili rapor"
+    }
+  },
+  "verification": {
+    "cors_test": {
+      "command": "python scripts/office_control_cors_test.py",
+      "checks": ["H18", "H19", "H19b", "H20", "H21", "H22", "H23"],
+      "passed": 7,
+      "failed": 0,
+      "exit": 0
+    },
+    "control_self_test": {
+      "command": "python tools/office_control.py --self-test",
+      "passed": 16,
+      "failed": 0,
+      "runs": 2,
+      "exit": [0, 0]
+    },
+    "regression": {
+      "modules": ["office_stream", "office_dispatch", "office_bridge", "office_view", "role_gate", "compaction_policy", "memory_recall", "memory", "skill_lint", "incident_log", "independent_audit", "fleet"],
+      "count": 12,
+      "all_exit_0": true
+    },
+    "static": {
+      "py_compile_office_control": 0,
+      "node_check_office3d_console": 0,
+      "powershell_parse_ofis_doktor": "PARSE OK"
+    },
+    "frozen_sha": {
+      "unchanged": {
+        "tools/office_bridge.py": "7AC8A09C0C3616E3B798D7D9BD34EBCF0ABF851FAA7A0A9D5216069A9FAADBAF",
+        "tools/office_stream.py": "2F691ED907FABD32799174E29CEC544E924689F93F89AA07DEF045EB30183D6D",
+        "tools/office_view.py": "C05B8C4346AAE1672954384D328B5D70C5EEBF92DECC093D3EEA59906880433A",
+        "tools/role_gate.py": "6AE6E9E3D7FEF08BCFC13E19EC9232783770FDE9B7AF3B943FE89B9BDDF52293",
+        "tools/office_dispatch.py": "AA67E02E097420D02733152A70976B88448ABD7841C1D33A1ECA47F6B96422D9",
+        "office3d/office3d.js": "0386A90E0DF0ACD3C3C8BCB608D9C73A47873EE9D5A49868590A30B656C1A928",
+        "office3d/office3d_anim.js": "BDF1E16E195C05BA0A86664B3F2A990B56595AA78BA54775F48189FADA4C38D5",
+        "office3d/office3d_assets.js": "C4DBCD1F15DB30DF78E1C176D306FF7EA9C04A34288863C6B99EBAC0F819C8EA"
+      }
+    },
+    "forbidden_patterns": {
+      "localStorage_api": 0,
+      "sessionStorage_api": 0,
+      "double_acao_headers": 0,
+      "token_in_response_body": 0
+    }
+  },
+  "cors_contract": {
+    "acao_source": "tek kaynak: Handler._send (do_OPTIONS ACAO gondermez)",
+    "preflight": "OPTIONS /intents -> 204, govdesiz, Content-Type YOK",
+    "allow_methods": "GET,POST,OPTIONS",
+    "allow_headers": "x-office-token, content-type",
+    "max_age": "600",
+    "origin_allowlist": "tek sabit ORIGIN (http://127.0.0.1:8899)"
+  },
+  "limit_decision": {
+    "file": "tools/office_control.py",
+    "from": 260,
+    "to": 280,
+    "used": 274,
+    "rationale": "preflight + tek-kaynak ACAO yuzeyi ~+15 satir; sikistirma davranis riski tasir",
+    "machine_readable": "superagent/03_briefs/D-135_allowlist.json -> limits"
+  },
+  "capability_gaps": [
+    "tarayici_ici_fetch_insan_kapisi (F12 + BAGLAN ekran goruntusu gerekli)",
+    "preflight_cache (Max-Age 600; eski basarisiz preflight onbellegi icin Ctrl+F5)",
+    "https_yok (yalniz http://127.0.0.1, tek ORIGIN)",
+    "cors_test_baglanti_disi (mock run; git/powershell gercek yolu kosmaz)",
+    "tek_makine (D-125 gap'i aynen)"
+  ],
+  "errata": [
+    "E1: Brief H19'da 'POST /intents' yaziyor; gercek sozlesme POST /intent, /intents GET (office_control.py L148-149). Ikisi de olculdu (H19 + H19b); sozlesme degistirilmedi.",
+    "E2: ofis_doktor.ps1 bu oturum basinda untracked ama diskte vardi (33 satir) -> 45 satira cikarildi; 'yeni dosya' degil 'guncellendi'."
+  ],
+  "notes": [
+    "Commit ATILMADI.",
+    "Verify YAZILMADI, denetim CALISTIRILMADI.",
+    "office3d_console.js 0 satir degisti.",
+    "Token HTTP govdesinde/logda YOK."
+  ]
+}
