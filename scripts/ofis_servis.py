@@ -111,6 +111,8 @@ def baslat(dizin, servisler=None, out=print, py=None):
                 kayitlar.pop(ad, None)
                 out("%s zaten acik (%d) ama PID kaydi yok: OFIS_AC'in baslatmadigi bir surec; OFIS_KAPAT onu kapatmaz." % (ad, port))
             continue
+        if ad in kayitlar and canli(kayitlar[ad]):  # ust uste tiklama: onceki surec yasiyor, portu henuz acmadi
+            out("%s baslatiliyor (pid %d canli, port %d henuz acilmadi); yeniden BASLATILMADI." % (ad, kayitlar[ad]["pid"], port)); continue
         log = os.path.join(logdir, ad + ".log")
         try:
             if os.path.exists(log) and os.path.getsize(log) > LOG_MAX: os.replace(log, log + ".1")
@@ -257,6 +259,13 @@ def self_test():
         t("S13 repo disi --state-dir reddedilir (exit 2)", r.returncode == 2)
         t("S14 gercek servis tablosu: 3 servis, portlar 8765/8899/8767, betikler mevcut",
           [s[1] for s in SERVISLER] == [8765, 8899, 8767] and all(os.path.isfile(os.path.join(ROOT, s[3], s[2][0])) for s in SERVISLER))
+        d6 = yeni_dizin("d6"); p6 = _bos_port(); log = []
+        kayit = {"pid": yabanci.pid, "olusturma": surec_zamani(yabanci.pid), "port": p6, "baslangic": "-"}
+        pid_yaz(d6, {"z": dict(kayit)})
+        t("S17 ust uste tiklama: kayitli surec canli ama portu henuz kapali -> ikinci surec BASLATILMAZ, kayit degismez",
+          baslat(d6, [_sahte("z", p6)], out=log.append) == [] and pid_oku(d6)[0] == {"z": kayit} and not port_acik(p6)
+          and any("yeniden BASLATILMADI" in l for l in log))
+        pid_yaz(d6, {})
         t("S15 surec_zamani: kendi surecimiz canli, gecersiz pid None", surec_zamani(os.getpid()) is not None and surec_zamani(-1) is None)
     except Exception as e:
         t("self-test istisnasi: %r" % (e,), False)
