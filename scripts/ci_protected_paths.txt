@@ -1,14 +1,9 @@
 # D-139 korunan yollar. Bu yollara dokunan PR guvenlik-kritiktir: bagimsiz review kaydi olmadan CI YESIL OLMAZ.
-# scripts/ci_gate.py bu listeyi PR'dan degil BASE daldan okur. Desen: fnmatch ("*" "/" dahil her seyi esler), harf DUYARSIZ; "dizin/**" = dizinin alti.
+# scripts/ci_gate.py bu listeyi PR'dan DEGIL, once origin/master'dan (yoksa PR'in base dalindan) okur. Desen: fnmatch ("*" "/" dahil her seyi esler), harf DUYARSIZ; "dizin/**" = dizinin alti.
 # Ayrica kod icinde: base'de var olan *_allowlist.json; DECISION_LOG.md'de append-only OLMAYAN degisiklik.
-.github/**
-.gitignore
 AGENTS.md
 superagent/00_charter/**
-scripts/*.ps1
-scripts/ci_*
-scripts/ofis_*
-scripts/office_control_cors_test.py
+scripts/**
 tools/office_control.py
 tools/role_gate.py
 tools/office_stream.py
@@ -24,8 +19,9 @@ superagent/05_skills/**
 *SKILL.md
 *.cursorrules
 *copilot-instructions.md
-.kilocode/**
-.claude/**
-.cursor/**
-.devin/**
-.agents/**
+*QWEN.md
+# R3 (2. delta review N-2): nokta ile baslayan HER kok dizin/dosya (ajan/editor yapilandirmasi, .mcp.json, .vscode, .gitattributes, .env ...),
+# scripts/ altinin TAMAMI ve onay politikasi. Kod kurali (ci_gate.is_protected): kok dizindeki *.md olmayan her dosya da korunur.
+.*
+tools/approvals.py
+tools/exec_policy.json

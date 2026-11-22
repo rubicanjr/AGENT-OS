@@ -22,3 +22,9 @@ SKILL.md @rubicanjr
 /.cursor/ @rubicanjr
 /.devin/ @rubicanjr
 /.agents/ @rubicanjr
+# R3 (2. delta review N-2): nokta ile baslayan kok girdileri, kok dizin dosyalari, onay politikasi
+/.* @rubicanjr
+/* @rubicanjr
+QWEN.md @rubicanjr
+/tools/approvals.py @rubicanjr
+/tools/exec_policy.json @rubicanjr
