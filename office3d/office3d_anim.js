@@ -91,6 +91,58 @@ export function applyPose(rig, m, state, clock, seed = 0) {
 /* rig'in dunya-uzayi kalca yuksekligi (test/hud icin; grup y + hips y) */
 export const hipWorldY = (rig) => rig.group.position.y + rig.hips.position.y;
 
+/* ---------- D-143a: grid A* (saf, deterministik; THREE/DOM/saat/rastgelelik YOK) ----------
+   grid = {cols, rows, cell, x0, z0}; hucre (c, r) merkezi = (x0 + (c + 0.5) * cell, z0 + (r + 0.5) * cell).
+   rects = [{x, z, w, d}] mobilya ayak izleri (merkez + en/boy); margin = govde yaricapi. */
+export const GRID_MAX = 65536;
+export const cellOf = (x, z, g) => [Math.floor((x - g.x0) / g.cell), Math.floor((z - g.z0) / g.cell)];
+export const cellCenter = (c, r, g) => ({ x: g.x0 + (c + 0.5) * g.cell, z: g.z0 + (r + 0.5) * g.cell });
+export const deskRects = (desks) => desks.map(([x, z]) => ({ x, z, w: DESK_W, d: DESK_D }));
+/* hucre KARESI, margin kadar genisletilmis mobilya dikdortgeniyle ortusuyorsa mobilya (ince bolme de hucre kapatir);
+   yalniz kenar temasi ortusme DEGIL (EPS: izgara mobilya kenarina hizaliyken float kararsizligi olmasin) */
+export function rectBlocked(rects, g, margin = 0, EPS = 1e-9) {
+  return (c, r) => {
+    const p = cellCenter(c, r, g), half = g.cell / 2 + margin - EPS;
+    return rects.some((q) => Math.abs(p.x - q.x) < q.w / 2 + half && Math.abs(p.z - q.z) < q.d / 2 + half);
+  };
+}
+
+/* 4-komsu A*, adim maliyeti 1, sezgisel = Manhattan (tutarli -> en kisa yol). blocked(c, r) true ise hucre MOBILYA.
+   Donus: [[c, r], ...] (start ve goal dahil) ya da null (yol yok / gecersiz girdi / start-goal mobilyada).
+   Determinizm: acik kumeden secim (kucuk f, sonra kucuk h, sonra kucuk hucre indeksi); komsu sirasi sabit. */
+const NEIGH = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+export function gridPath(cols, rows, blocked, start, goal) {
+  if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 1 || rows < 1 || cols * rows > GRID_MAX) return null;
+  if (typeof blocked !== "function" || !Array.isArray(start) || !Array.isArray(goal)) return null;
+  const free = (c, r) => Number.isInteger(c) && Number.isInteger(r) && c >= 0 && r >= 0 && c < cols && r < rows && !blocked(c, r);
+  const [sc, sr] = start, [gc, gr] = goal;
+  if (!free(sc, sr) || !free(gc, gr)) return null;
+  const cellAt = (i) => [i % cols, (i - (i % cols)) / cols], h = (i) => Math.abs((i % cols) - gc) + Math.abs((i - (i % cols)) / cols - gr);
+  const s0 = sr * cols + sc, cost = new Map([[s0, 0]]), from = new Map(), open = new Set([s0]), closed = new Set();
+  while (open.size) {
+    let cur = -1, bf = Infinity, bh = Infinity;
+    for (const i of open) {
+      const hi = h(i), f = cost.get(i) + hi;
+      if (f < bf || (f === bf && (hi < bh || (hi === bh && i < cur)))) { cur = i; bf = f; bh = hi; }
+    }
+    const [c, r] = cellAt(cur);
+    if (c === gc && r === gr) {
+      const out = [[c, r]];
+      for (let k = cur; from.has(k);) { k = from.get(k); out.push(cellAt(k)); }
+      return out.reverse();
+    }
+    open.delete(cur); closed.add(cur);
+    for (const [dc, dr] of NEIGH) {
+      const nc = c + dc, nr = r + dr, n = nr * cols + nc;
+      if (!free(nc, nr) || closed.has(n)) continue;
+      const ng = cost.get(cur) + 1;
+      if (!cost.has(n) || ng < cost.get(n)) { cost.set(n, ng); from.set(n, cur); open.add(n); }
+    }
+  }
+  return null;
+}
+
 /* [CAPABILITY_GAP: bacak_dongusu_yok] yurume = glide + govde sway; bacak salinimi YOK (v3 adayi)
-   [CAPABILITY_GAP: carpisma_kacinma_yok] duz cizgi lerp; masa/bolme icinden gecebilir (yol planlama yok)
+   [CAPABILITY_GAP: carpisma_kacinma_yok] mover HALA duz cizgi lerp (masa/bolme icinden gecebilir); D-143a gridPath
+     yolu HESAPLAR ama setTarget/step'e BAGLI DEGIL (baglama ayri karar: 1.2s yurume suresi sozlesmesini degistirir)
    [CAPABILITY_GAP: idle_sway_wall_clock] idle sway/bob gercek saate bagli; pozisyonu ETKILEMEZ */
