@@ -347,7 +347,9 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
     ign = ignored(root, [p for p in changed if p in ht and p not in bt])
     for p in ign or []: r.say("  .gitignore'lu yol izlenmeye alindi: " + p)
     r.chk("yeni eklenen yollar .gitignore desenine uymuyor (yerel dosyanin ustune yazma; ihlal=%s)" % ("?" if ign is None else len(ign)), ign == [])
-    breg, hreg = regression(trusted(root, base, REGRESSION)), regression(show(root, head, REGRESSION))
+    # Taban = origin/master VE PR'in base dalindaki listelerin birlesimi (modul basina en yuksek asgari): ikisinden biri zayiflatilamaz.
+    breg, hreg = regression(show(root, base, REGRESSION)), regression(show(root, head, REGRESSION))
+    for m, n in regression(show(root, TRUST, REGRESSION) if resolve(root, TRUST) else None).items(): breg[m] = max(n, breg.get(m, 0))
     weak = sorted(m for m in breg if m not in hreg or hreg[m] < breg[m])
     r.chk("regresyon listesi base'in ust kumesi, asgari OK sayilari dusmedi (zayiflayan=%s)" % ",".join(weak), not weak)
 
@@ -712,6 +714,10 @@ def self_test():
         t("G56 8.3 takma adli yol eklendi -> FAIL", failed(p.run("d-200-takma"), "Windows'ta guvenli"))
         p = repo(); p.branch("d-200-kok"); f = p.decision("200", [al, vs, "OFIS_AC.cmd"]); f["OFIS_AC.cmd"] = "@echo off\n"; p.commit(f)
         t("G57 kok dizinde *.md olmayan dosya = korunan yol (review kaydi ister)", failed(p.run("d-200-kok"), "review kaydi var"))
+        p = repo(); p.g("checkout", "-q", "-b", "hedef", "master"); p.commit({REGRESSION: "a 3\nb 2\nc 4\n"}); p.g("update-ref", "refs/remotes/origin/master", "master")
+        p.g("checkout", "-q", "-b", "d-200-alt", "hedef"); f = p.decision("200", [al, vs, REGRESSION]); f[REGRESSION] = "a 3\nb 2\n"; p.commit(f)
+        r = gate(p.root, "hedef", "HEAD", "d-200-alt", r=R(quiet=True))
+        t("G58 hedef dal (master degil) regresyon tabanini artirmis, PR onu dusurdu -> FAIL (taban = master ile base'in birlesimi)", failed(r, "regresyon listesi"))
         p = repo(); p.branch("d-200-logsuz"); f = p.decision("200", [al, vs, "tools/x.py"]); f["tools/x.py"] = "x = 2\n"; del f[LOG]; p.commit(f)
         t("G49 karar PR'inda DECISION_LOG satiri yok -> FAIL (karar kapanmamis)", failed(p.run("d-200-logsuz"), "KAPANMAMIS"))
         with open(os.path.join(ROOT, *PROTECTED.split("/")), "rb") as fh: real = lines_of(fh.read())
