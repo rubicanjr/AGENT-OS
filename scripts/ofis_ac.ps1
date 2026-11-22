@@ -5,6 +5,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $viewer = Join-Path $root 'office3d'
 # D-139: acilista guncelleme. Yalniz master dalinda, yalniz ileri-sarma (--ff-only).
 # Izlenen dosyalarda degisiklik varsa (runtime jsonl haric) PULL YAPILMAZ, uyari yazilir. Hata ofisi DURDURMAZ.
+$script:Guncellendi = $false
 function Guncelle {
   try {
     $env:GIT_TERMINAL_PROMPT = '0'; $env:GCM_INTERACTIVE = 'never'
@@ -25,7 +26,7 @@ function Guncelle {
     $kod = $LASTEXITCODE
     $sonra = (& git -C $root rev-parse --short HEAD 2>$null)
     if ($kod -ne 0) { Write-Host ('UYARI: git pull --ff-only basarisiz (exit=' + $kod + '); mevcut surumle devam (' + $once + ').') }
-    elseif ($once -ne $sonra) { Write-Host ('guncellendi: ' + $once + ' -> ' + $sonra) }
+    elseif ($once -ne $sonra) { $script:Guncellendi = $true; Write-Host ('guncellendi: ' + $once + ' -> ' + $sonra) }
     else { Write-Host ('guncel (' + $once + ').') }
   } catch { Write-Host ('UYARI: guncelleme denetimi hata verdi: ' + $_.Exception.Message) }
 }
@@ -37,6 +38,9 @@ function Basilat($p, $cmd, $etiket) {
     Write-Host ("{0} baslatildi ({1})" -f $etiket, $p)
   } else { Write-Host ("{0} zaten acik ({1})" -f $etiket, $p); return $false }
   return $true
+}
+if ($script:Guncellendi -and ((Port-Acik 8765) -or (Port-Acik 8899) -or (Port-Acik 8767))) {
+  Write-Host 'UYARI: guncelleme alindi ama ACIK servisler ESKI kodla calisiyor. Servis pencerelerini kapatip OFIS_AC''a tekrar tikla.'
 }
 Basilat 8765 ("Set-Location '" + $root + "'; python tools/office_bridge.py --serve") 'bridge' | Out-Null
 Basilat 8899 ("Set-Location '" + $viewer + "'; python serve.py") 'viewer' | Out-Null
