@@ -44,6 +44,6 @@ Butce kesimi: haftalik kota ~%40'ta yeni buyuk is yok; ~%50'de DUR + sabah rapor
 - Henuz yok. Dogrulanacak adaylar: langgraph, pydantic-ai, tenacity, temporal, litellm, instructor, langfuse, apscheduler, tool-ui, openinference; browser-use'tan yalniz desenler (a-f). RED: phoenix, crawl4ai, LLMLingua, llama_index, pgvector, redis, browser-use (cekirdek).
 
 ## Devam talimati (yeni oturum icin)
-1. `git fetch`; PR #2'nin son commit'ini ve CI'ini olc. `qa_reports/D-139-review.json` yoksa bagimsiz delta review bekleniyor demektir.
+1. `git fetch origin`; PR #2'nin son commit'ini ve CI'ini olc. Review kaydini PR DALINDA ara (calisma dalinda degil): `git show origin/d-139-ci-verifier:superagent/04_docs_memory_context/qa_reports/D-139-review.json`. Komut hata veriyorsa kayit yoktur = bagimsiz delta review bekleniyor.
 2. Review kaydi gelince: rapor + kayit commit'i -> CI yesil -> windows log'undaki `VERIFY_RECORD` satiri + REPORT + QA + DECISION_LOG commit'i -> CI yesil. Merge YOK.
 3. Sonra oncelik sirasinin 1. maddesindeki OFIS_AC sessiz baslatma (D-139 dalina stacked PR), ardindan 2..6.
