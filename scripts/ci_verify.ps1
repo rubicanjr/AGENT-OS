@@ -33,17 +33,28 @@ Chk ('journal_sha_unchanged (' + $before + ')') ($before -eq $after)
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'scripts\office_verifier_e2_test.ps1')
 Chk 'E2 testi (FAIL kaydi eklenir, DryRun yazmaz)' ($LASTEXITCODE -eq 0)
 
-$ref = $env:CI_HEAD_REF
-if($ref -and $ref -match '^d-([0-9]{3})-[a-z0-9-]+$'){
-  $num = $Matches[1]
+# Karar kapisi (yalniz pull_request): kod degistiren PR, karar ID'li dal + allowlist + -DryRun destekli verifier ister.
+if($env:CI_EVENT -eq 'pull_request'){
+  $changed = @(git diff --name-only origin/master...HEAD | Where-Object { $_ -ne '' })
+  Chk 'degisen dosyalar olculdu (git diff exit 0)' ($LASTEXITCODE -eq 0)
+  $num = ''; if($env:CI_HEAD_REF -match '^d-([0-9]{3})-[a-z0-9-]+$'){ $num = $Matches[1] }
   $alf = Join-Path $root ('superagent\03_briefs\D-' + $num + '_allowlist.json')
   $vs = Join-Path $root ('scripts\office_verifier_d' + $num + '.ps1')
-  if((Test-Path -LiteralPath $alf) -and (Test-Path -LiteralPath $vs)){
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $vs -DryRun -BaseRef origin/master
-    Chk ('dryrun:D-' + $num) ($LASTEXITCODE -eq 0)
-  } elseif(Test-Path -LiteralPath $alf){ Chk ('dryrun:D-' + $num + ' verifier script eksik') $false }
-  else { Write-Host ('[SKIP] dryrun: D-' + $num + ' icin allowlist yok') }
-} else { Write-Host '[SKIP] dryrun: karar ID yok (dal adi d-NNN-kisa-ad degil)' }
+  if($num -ne '' -and (Test-Path -LiteralPath $alf) -and (Test-Path -LiteralPath $vs)){
+    $closed = @(git show origin/master:superagent/00_charter/DECISION_LOG.md | Where-Object { $_.Contains('| **D-' + $num + '** |') })
+    Chk ('D-' + $num + ' master DECISION_LOG''da kayitli DEGIL (kapanmis karar yeniden kullanilamaz)') ($LASTEXITCODE -eq 0 -and $closed.Count -eq 0)
+    $dr = ((Get-Content -LiteralPath $vs -Raw) -match '\[switch\]\$DryRun')
+    Chk ('verifier -DryRun destekliyor: office_verifier_d' + $num + '.ps1') $dr
+    if($dr){
+      & powershell -NoProfile -ExecutionPolicy Bypass -File $vs -DryRun -BaseRef origin/master
+      Chk ('dryrun:D-' + $num) ($LASTEXITCODE -eq 0)
+    }
+  } else {
+    $kod = @($changed | Where-Object { $_ -notmatch '\.md$' })
+    foreach($k in $kod){ Write-Host ('  allowlist''siz kod/veri degisikligi: ' + $k) }
+    Chk ('karar allowlist''i + verifier yok -> yalniz *.md degisebilir (docs-only); ihlal=' + $kod.Count) ($kod.Count -eq 0)
+  }
+} else { Write-Host ('[SKIP] karar kapisi: olay pull_request degil (' + $env:CI_EVENT + ')') }
 
 $dirty = @(git status --porcelain).Count
 Chk ('calisma agaci temiz (git status satir=' + $dirty + ')') ($dirty -eq 0)
