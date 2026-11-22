@@ -3,6 +3,33 @@
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $viewer = Join-Path $root 'office3d'
+# D-139: acilista guncelleme. Yalniz master dalinda, yalniz ileri-sarma (--ff-only).
+# Izlenen dosyalarda degisiklik varsa (runtime jsonl haric) PULL YAPILMAZ, uyari yazilir. Hata ofisi DURDURMAZ.
+function Guncelle {
+  try {
+    $env:GIT_TERMINAL_PROMPT = '0'; $env:GCM_INTERACTIVE = 'never'
+    $dal = (& git -C $root rev-parse --abbrev-ref HEAD 2>$null)
+    if ($LASTEXITCODE -ne 0) { Write-Host 'guncelleme atlandi: git calismadi veya repo degil.'; return }
+    if ($dal -ne 'master') { Write-Host ('guncelleme atlandi: dal master degil (' + $dal + ').'); return }
+    $kirli = @(& git -C $root status --porcelain --untracked-files=no 2>$null | Where-Object {
+      $y = $_.Substring(3).Trim().Trim('"')
+      -not (($y -eq 'office_events.jsonl') -or ($y -match '-verify\.jsonl$'))
+    })
+    if ($kirli.Count -gt 0) {
+      Write-Host ('UYARI: calisma agaci temiz degil (' + $kirli.Count + ' dosya); guncelleme YAPILMADI.')
+      $kirli | Select-Object -First 5 | ForEach-Object { Write-Host ('  ' + $_) }
+      return
+    }
+    $once = (& git -C $root rev-parse --short HEAD 2>$null)
+    & git -C $root pull --ff-only origin master 2>&1 | Out-Null
+    $kod = $LASTEXITCODE
+    $sonra = (& git -C $root rev-parse --short HEAD 2>$null)
+    if ($kod -ne 0) { Write-Host ('UYARI: git pull --ff-only basarisiz (exit=' + $kod + '); mevcut surumle devam (' + $once + ').') }
+    elseif ($once -ne $sonra) { Write-Host ('guncellendi: ' + $once + ' -> ' + $sonra) }
+    else { Write-Host ('guncel (' + $once + ').') }
+  } catch { Write-Host ('UYARI: guncelleme denetimi hata verdi: ' + $_.Exception.Message) }
+}
+Guncelle
 function Port-Acik($p){ $c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1',$p); $true } catch { $false } finally { $c.Close() } }
 function Basilat($p, $cmd, $etiket) {
   if (-not (Port-Acik $p)) {

@@ -1,0 +1,41 @@
+# D-139 CI_VERIFIER: bagimsiz VERIFIER = GitHub Actions. Paket kurulumu YOK, secret YOK, yazma izni YOK.
+name: verify
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: surumler
+        run: python3 --version && node --version && git --version
+      - name: ci_verify.sh
+        run: bash scripts/ci_verify.sh
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONIOENCODING: utf-8
+      CI_HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: surumler
+        shell: powershell
+        run: python --version; node --version; git --version
+      - name: ci_verify.ps1
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\ci_verify.ps1; exit $LASTEXITCODE
