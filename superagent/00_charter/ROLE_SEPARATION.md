@@ -57,29 +57,36 @@ Herhangi biri saglanmazsa `DENY` + gerekce; sessiz ret YOK.
 
 ## 8. OTONOM MOD (D-139, kullanici karari 2026-11-22)
 
-Bulut akisinda (Devin + GitHub) roller su sekilde atanir; §1-§7 yerel `role_gate.py` icin gecerli kalir, kod DEGISMEDI.
+Bulut akisinda (Devin + GitHub) roller su sekilde atanir. §1-§7 yerel `role_gate.py` akisi (Kilo/yerel ajan + kullanici) icin gecerli kalir; `tools/role_gate.py` DEGISMEDI. §1 tablosundaki "BUILDER verify/commit YASAK" bulut akisinda su anlama gelir: BUILDER kendi olcumunu kanit sayamaz ve guvenlik-kritik PR'i merge edemez.
 
 | Rol | Kim | Kanit |
 |---|---|---|
 | ARCHITECT + BUILDER | Devin (ayni oturum) | dal `d-NNN-kisa-ad`, PR |
-| VERIFIER | GitHub Actions `verify` workflow'u (ubuntu + windows-latest) | Actions run URL'si + olculen commit SHA |
-| Bagimsiz review (guvenlik-kritik) | taze baglamli AYRI Devin oturumu, kod yazmaz | tehdit listesi + YUKSEK/ORTA/DUSUK bulgular (PR yorumu / rapor) |
-| COMMITTER | Devin | squash merge; YALNIZ asagidaki kosullarla |
-| OPERATOR (veto) | kullanici | her an durdurur / geri aldirir |
+| VERIFIER | GitHub Actions `verify` workflow'u (ubuntu-24.04 + windows-2025) | Actions run URL'si + olculen commit SHA + agac SHA |
+| Bagimsiz review (korunan yola dokunan PR) | taze baglamli AYRI oturum, kod yazmaz; sablon `REVIEW_BRIEF_TEMPLATE.md` | `qa_reports/D-NNN-review.json` (`reviewed_sha`, bulgu sayilari, `report_sha256`) + filtresiz rapor `superagent/03_briefs/D-NNN_INDEPENDENT_REVIEW.md` |
+| COMMITTER | guvenlik-disi PR: Devin (squash) · guvenlik-kritik PR: kullanici | `needs-independent-review` etiketi; Devin guvenlik-kritik PR'i merge ETMEZ |
+| OPERATOR (veto) | kullanici | her an durdurur / geri aldirir; `git config --local agentos.guncelleme off` guncellemeyi dondurur |
 
-**Merge kosullari (hepsi zorunlu):**
-1. PR'in SON commit'inde `verify` workflow'unun iki job'u yesil.
-2. Windows job'u PR kararinin verifier'ini `-DryRun -BaseRef origin/master` ile kosmus ve PASS vermis (limitler, `frozen_src_m=0`, self-test'ler, journal SHA).
-3. Is guvenlik-kritikse bagimsiz review'da YUKSEK bulgu YOK. Review yapilamadiysa merge YOK.
-4. `qa_reports/D-NNN-verify.jsonl` son kaydi `verdict=PASS`, `verifier_actor="github-actions"`, `checks` icinde run URL'si.
+**Merge kosullari (hepsi zorunlu; 1-5'i `scripts/ci_gate.py` + `scripts/ci_verify.*` MEKANIK olcer):**
+1. PR'in SON commit'inde `verify` workflow'unun iki job'u yesil; dal base ile guncel.
+2. Karar kapisi PASS: karar ID'siz PR yalniz `*.md`; kod icin dal `d-NNN-ad` + allowlist + `-DryRun/-BaseRef` destekli verifier; karar ID'si base `DECISION_LOG.md`'de kayitli degil; `frozen_src_m=0` (`--no-renames`, harf duyarli; journal degisemez; verify kaydi append-only); regresyon listesi kuculmemis.
+3. Windows job'u kararin verifier'ini `-DryRun -BaseRef origin/<base>` ile KOSMUS ve PASS vermis (limitler, frozen, self-test'ler, journal SHA). Atlanan olcum yesil sayilmaz.
+4. PR korunan yola (`scripts/ci_protected_paths.txt`, BASE daldan okunur) dokunuyorsa: review kaydi var, `yuksek=0`, `reviewed_sha` head'in atasi ve review'dan sonra yalniz kapanis yollari degismis (aksi halde delta review).
+5. PR'a eklenen PASS verify kaydi CI kanitlidir: `verifier_actor="github-actions"`, `commit_sha`, `tree_sha`, `run_url`, `record_sha256`; CI bu run'in `conclusion=success` ve `head_sha=commit_sha` oldugunu `gh api` ile olcer.
+6. Guvenlik-kritik PR'i kullanici merge eder (Devin etmez).
 
-**Kosul 5 (BUILDER != COMMITTER) nasil karsilanir:** Bulut akisinda BUILDER ve COMMITTER ayni kimliktir (`devin`); yerel `role_gate --check D-NNN commit COMMITTER devin` bu yuzden `actor_separation` ile DENY verir ve bu BEKLENEN davranistir. Ayrim, olcen tarafin (VERIFIER = `github-actions`) ve guvenlik-kritik islerde inceleyen tarafin (ayri oturum) BUILDER'dan farkli olmasiyla saglanir. Kimlikler sahte ayristirilmaz (`devin-builder` / `devin-committer` gibi adlar YASAK).
+**Kosul 5 (BUILDER != COMMITTER) nasil karsilanir:** Guvenlik-disi PR'da BUILDER ve COMMITTER ayni kimliktir (`devin`); yerel `role_gate --check D-NNN commit COMMITTER devin` bu yuzden `actor_separation` ile DENY verir ve bu BEKLENEN davranistir. Ayrim, olcen tarafin (VERIFIER = `github-actions`) BUILDER'dan farkli olmasiyla; guvenlik-kritik PR'da ayrica inceleyen (ayri oturum) ve merge eden (kullanici) tarafin farkli olmasiyla saglanir. Kimlikler sahte ayristirilmaz (`devin-builder` / `devin-committer` gibi adlar YASAK).
 
-**Verifier kayit kurali (errata E2, D-139):** olcum FAIL ise FAIL kaydi HER ZAMAN eklenir (gate SON kaydi okur -> eski PASS gecersiz kalir). `-DryRun` hicbir zaman kayit yazmaz ve gate kosmaz. Test: `scripts/office_verifier_e2_test.ps1` (E1-E9, CI windows job'u).
+**Verify kaydini kim yazar:** satiri CI uretir (`ci_gate.py --emit-record`, windows job log'unda `VERIFY_RECORD_BEGIN/END` arasi); BUILDER yalniz bu satiri dosyaya ekler ve `written_by` alani bunu beyan eder. Yerel verifier (`office_verifier_dNNN.ps1`) `-VerifierActor github-actions` degerini REDDEDER; `github-actions` etiketli kaydin tek kaynagi CI'dir. Kayit commit'i yeni bir HEAD uretir: kayit ONCEKI commit'in kosusunu gosterir, CI o commit'ten sonra yalniz kapanis yollarinin degistigini olcer. Squash sonrasi `commit_sha` `master`'da bulunmaz; `tree_sha` ve `run_url` kalici kanittir.
+
+**Verifier kayit kurali (errata E2, D-139):** yerel akista olcum FAIL ise FAIL kaydi HER ZAMAN eklenir (gate SON kaydi okur -> eski PASS gecersiz kalir). `-DryRun` hicbir zaman kayit yazmaz ve gate kosmaz. PR'a FAIL kaydi eklemek her zaman serbesttir. Test: `scripts/office_verifier_e2_test.ps1` (E1-E12, CI windows job'u).
+
+**Guncelleme kanali:** `OFIS_AC` -> `scripts/ofis_guncelle.py` yalniz `stable` dalini ileri sarar. `stable`, `master` push'unda iki job yesilse `promote` job'u tarafindan ilerletilir (job repo kodu kosmaz, checkout yapmaz; `contents: write` yalniz bu job'da). Kirmizi CI'li ya da olculmemis `master` commit'i kullanici makinesine INMEZ.
 
 **Capability gaps (otonom mod):**
-- [CAPABILITY_GAP: otonom_committer_equals_builder] — merge eden ile yazan ayni ajan; telafi = CI + bagimsiz review + kullanici vetosu.
-- [CAPABILITY_GAP: ci_tanimi_pr_icinden] — `pull_request` olayinda workflow ve verifier PR'in kendi surumunden kosar; BUILDER kapiyi zayiflatabilir. Telafi: `.github/workflows/**`, `scripts/ci_verify.*`, verifier degisiklikleri guvenlik-kritiktir (bagimsiz review zorunlu).
-- [CAPABILITY_GAP: branch_protection_yok] — `master` icin GitHub branch protection / zorunlu status check kapali; kosullar ajan disipliniyle uygulanir, platform zorlamaz.
-- [CAPABILITY_GAP: verify_kaydi_imzasiz] — verify kaydini BUILDER kimligi yazar; dogrulugu yalniz kayittaki run URL'sinden denetlenebilir.
-- [CAPABILITY_GAP: ofis_ac_auto_pull_guveni] — `OFIS_AC` acilista `master`'i ceker ve calistirir; `master`'a giren her sey kullanici makinesinde kosar.
+- [CAPABILITY_GAP: branch_protection_yok] — `master` icin branch protection / zorunlu status check'i ajan AYARLAYAMAZ (entegrasyon erisimi yok, olculdu: API 403). Kapali oldugu surece `master`'a dogrudan push ve kirmizi CI ile merge teknik olarak mumkundur; yukaridaki kosullar yalniz ajan disiplinidir. Kapatma = kullanici ayari (zorunlu check `ubuntu` + `windows`, force-push kapali, `.github/CODEOWNERS` onayi). Bu ayar acilana kadar otonom mod "kapi" SAYILMAZ.
+- [CAPABILITY_GAP: ci_tanimi_pr_icinden] — `pull_request` olayinda workflow, `ci_gate.py`, `ci_verify.*`, allowlist ve self-test'ler PR'in kendi surumunden kosar; BUILDER kapiyi zayiflatabilir. Telafi: bu yollar korunan yoldur (liste BASE'den okunur) -> review kaydi olmadan yesil olmaz, merge kullanicinindir. Kalan risk: korunan liste disindaki yeni bir modulun guvenlik-kritik olup olmadigina BUILDER karar verir.
+- [CAPABILITY_GAP: review_kaydi_builder_yazar] — review kaydini ve rapor kopyasini repoya BUILDER ekler; CI yalniz tutarliligi (SHA, rapor ozeti, sonraki degisiklikler) olcer, raporun gercekten bagimsiz oturumdan geldigini olcemez. Telafi: `session_url` + kullanicinin merge oncesi kontrolu.
+- [CAPABILITY_GAP: verify_kaydi_imzasiz] — kayit imzali degildir; CI run sonucunu ve SHA'lari olcer ama kayit govdesinin log'daki satirla byte-esitligini olcmez (`record_sha256` yalniz ic tutarlilik).
+- [CAPABILITY_GAP: otonom_committer_equals_builder] — guvenlik-disi PR'da merge eden ile yazan ayni ajan; telafi = CI + karar kapisi + kullanici vetosu.
+- [CAPABILITY_GAP: ofis_ac_stable_guveni] — `stable`'a giren her sey kullanici makinesinde kosar ve kontrol token'ina erisir; `stable` yalniz CI-yesil `master` commit'idir ama `master`'a ne girecegi branch protection olmadan zorlanmaz. `promote` job'u ve `ofis_guncelle.py` gercek Windows masaustunde DOGRULANMADI (yalniz CI self-test'i).

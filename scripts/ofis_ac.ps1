@@ -3,34 +3,14 @@
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $viewer = Join-Path $root 'office3d'
-# D-139: acilista guncelleme. Yalniz master dalinda, yalniz ileri-sarma (--ff-only).
-# Izlenen dosyalarda degisiklik varsa (runtime jsonl haric) PULL YAPILMAZ, uyari yazilir. Hata ofisi DURDURMAZ.
+# D-139: acilista guncelleme = scripts\ofis_guncelle.py (CI'da iki OS'ta test edilir). Yalniz CI'i yesil gecmis `stable` dali,
+# yalniz ileri-sarma; agac temiz degilse guncelleme YOK. Gelen commit'ler + degisen dosyalar ekrana yazilir.
+# Veto: git config --local agentos.guncelleme off. Guncelleme hatasi ofisi DURDURMAZ.
 $script:Guncellendi = $false
-function Guncelle {
-  try {
-    $env:GIT_TERMINAL_PROMPT = '0'; $env:GCM_INTERACTIVE = 'never'
-    $dal = (& git -C $root rev-parse --abbrev-ref HEAD 2>$null)
-    if ($LASTEXITCODE -ne 0) { Write-Host 'guncelleme atlandi: git calismadi veya repo degil.'; return }
-    if ($dal -ne 'master') { Write-Host ('guncelleme atlandi: dal master degil (' + $dal + ').'); return }
-    $kirli = @(& git -C $root status --porcelain --untracked-files=no 2>$null | Where-Object {
-      $y = $_.Substring(3).Trim().Trim('"')
-      -not (($y -eq 'office_events.jsonl') -or ($y -match '-verify\.jsonl$'))
-    })
-    if ($kirli.Count -gt 0) {
-      Write-Host ('UYARI: calisma agaci temiz degil (' + $kirli.Count + ' dosya); guncelleme YAPILMADI.')
-      $kirli | Select-Object -First 5 | ForEach-Object { Write-Host ('  ' + $_) }
-      return
-    }
-    $once = (& git -C $root rev-parse --short HEAD 2>$null)
-    & git -C $root pull --ff-only origin master 2>&1 | Out-Null
-    $kod = $LASTEXITCODE
-    $sonra = (& git -C $root rev-parse --short HEAD 2>$null)
-    if ($kod -ne 0) { Write-Host ('UYARI: git pull --ff-only basarisiz (exit=' + $kod + '); mevcut surumle devam (' + $once + ').') }
-    elseif ($once -ne $sonra) { $script:Guncellendi = $true; Write-Host ('guncellendi: ' + $once + ' -> ' + $sonra) }
-    else { Write-Host ('guncel (' + $once + ').') }
-  } catch { Write-Host ('UYARI: guncelleme denetimi hata verdi: ' + $_.Exception.Message) }
-}
-Guncelle
+try {
+  & python (Join-Path $root 'scripts\ofis_guncelle.py') --repo $root
+  if ($LASTEXITCODE -eq 10) { $script:Guncellendi = $true }
+} catch { Write-Host ('UYARI: guncelleme denetimi calismadi: ' + $_.Exception.Message) }
 function Port-Acik($p){ $c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1',$p); $true } catch { $false } finally { $c.Close() } }
 function Basilat($p, $cmd, $etiket) {
   if (-not (Port-Acik $p)) {
@@ -81,5 +61,10 @@ if (-not (Test-Path -LiteralPath $tf)) {
 
 Start-Sleep -Seconds 4
 Start-Process 'http://127.0.0.1:8899/'
-Write-Host 'Ofis hazir. Bu pencere 8 sn icinde kapanacak.'
-Start-Sleep -Seconds 8
+if ($script:Guncellendi) {
+  Write-Host 'Ofis hazir. GUNCELLEME alindi: yukaridaki listeyi okuyabilmen icin bu pencere 45 sn acik kalacak.'
+  Start-Sleep -Seconds 45
+} else {
+  Write-Host 'Ofis hazir. Bu pencere 8 sn icinde kapanacak.'
+  Start-Sleep -Seconds 8
+}

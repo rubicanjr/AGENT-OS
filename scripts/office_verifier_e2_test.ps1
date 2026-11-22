@@ -1,4 +1,4 @@
-# D-139 errata E2 testi: PASS kaydi varken olcum FAIL olursa FAIL kaydi EKLENIR; -DryRun hic yazmaz.
+# D-139 errata E2 testi: PASS kaydi varken olcum FAIL olursa FAIL kaydi EKLENIR; -DryRun hic yazmaz; frozen ihlali FAIL verir.
 # Gercek verify.jsonl'a YAZMAZ: repo icinde gecici dizin (-TestDir), sonunda silinir.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -41,6 +41,13 @@ try {
   T 'E8 FAIL sonrasi PASS olcum -> PASS kaydi EKLENIR (3 kayit)' ($e -eq 0 -and $r.Count -eq 3 -and ($r[2] | ConvertFrom-Json).verdict -eq 'PASS')
   & powershell -NoProfile -ExecutionPolicy Bypass -File $ver -DryRun -TestDir $env:TEMP | Out-Null
   T 'E9 repo disi -TestDir -> RED (exit 2)' ($LASTEXITCODE -eq 2)
+  # -BaseRef YOK = yerel mod: bu testin izlenmeyen gecici dosyalari unfrozen'da degil -> frozen ihlali olculmeli.
+  $o = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $ver -DryRun -TestDir $td); $e = $LASTEXITCODE
+  T 'E10 frozen ihlali (allowlist disi dosya) -> FAIL (exit 1)' ($e -eq 1 -and @($o | Where-Object { ([string]$_).Contains('FAIL: frozen_src_m') }).Count -eq 1)
+  $e = Run @('-DryRun', '-VerifierActor', 'github-actions')
+  T 'E11 VerifierActor=github-actions elle verilemez -> RED (exit 2)' ($e -eq 2)
+  & powershell -NoProfile -ExecutionPolicy Bypass -File $ver -DryRun -TestDir $td -BaseRef 'yok-boyle-bir-ref' | Out-Null
+  T 'E12 cozulemeyen -BaseRef -> RED (exit 2)' ($LASTEXITCODE -eq 2)
 } finally {
   foreach($f in @($alp, $vp)){ if(Test-Path -LiteralPath $f){ Remove-Item -LiteralPath $f } }
   if(Test-Path -LiteralPath $td){ Remove-Item -LiteralPath $td }

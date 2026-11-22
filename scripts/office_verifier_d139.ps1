@@ -1,10 +1,13 @@
 # D-139 verifier (d129 deseni + -DryRun + errata E2: FAIL olcumu de kayda gecer).
 # -DryRun : yalniz OLCUM; verify.jsonl'a YAZMAZ, gate KOSMAZ; exit 0=PASS, 1=FAIL (CI bunu kullanir).
-# -BaseRef: degisen dosyalar `git diff --name-only <BaseRef>...HEAD` ile olculur (yoksa git status).
+# -BaseRef: degisen dosyalar `git diff --name-only --no-renames <BaseRef>...HEAD` ile olculur (yoksa git status).
+#           Frozen olcumu TEK kaynakta: scripts/ci_gate.py --frozen-only (harf duyarli; CI'da negatif testleri kosar).
 # -TestDir: test modu; allowlist.json + verify.jsonl bu dizinden okunur/yazilir (repo ICINDE olmali), gate KOSMAZ.
 param([switch]$DryRun, [string]$BaseRef = '', [string]$TestDir = '', [string]$BuilderActor = 'devin', [string]$VerifierActor = 'rubi-verifier')
 $ErrorActionPreference = 'Stop'
 $did = 'D-139'
+if(@('devin','kilo-code','claude-code','cowork') -cnotcontains $BuilderActor){ Write-Host 'RED: BuilderActor izinli listede degil'; exit 2 }
+if(@('rubi-verifier','office-qa-lead') -cnotcontains $VerifierActor){ Write-Host 'RED: VerifierActor izinli listede degil (github-actions kaydini yalniz ci_gate.py --emit-record uretir)'; exit 2 }
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location -LiteralPath $root
 $vp = Join-Path $root ('superagent\04_docs_memory_context\qa_reports\' + $did + '-verify.jsonl')
@@ -17,7 +20,7 @@ if($TestDir -ne ''){
 }
 if(-not (Test-Path -LiteralPath $alPath)){ Write-Host ('RED: allowlist yok: ' + $alPath); exit 2 }
 $al = Get-Content -LiteralPath $alPath -Raw -Encoding UTF8 | ConvertFrom-Json
-if($al.decision -ne $did){ Write-Host 'RED: allowlist decision alani uyusmuyor'; exit 2 }
+if($al.decision -cne $did){ Write-Host 'RED: allowlist decision alani uyusmuyor'; exit 2 }
 $checks = New-Object System.Collections.ArrayList
 function AddChk($n,$e,$a,$ok){ [void]$checks.Add([pscustomobject]@{name=$n;expected=$e;actual=$a;pass=[bool]$ok}) }
 
@@ -30,22 +33,21 @@ foreach($p in $al.limits.PSObject.Properties){
   } else { AddChk ('line:' + $f) ('<=' + $lim) 'MISSING' $false }
 }
 
-# 2) frozen_src_m = 0: degisen her dosya `unfrozen` icinde olmali (runtime jsonl haric).
-$unfrozen = @($al.unfrozen)
-$changed = @(); $diffOk = $true
+# 2) frozen_src_m = 0: degisen her dosya `unfrozen` icinde olmali. Olcum ci_gate.py'de (rename gorunur, harf duyarli;
+#    -BaseRef modunda journal degisikligi ihlal, verify kaydi yalniz append-only; yerel modda runtime jsonl muaf).
 if($BaseRef -ne ''){
-  $changed = @(git diff --name-only ($BaseRef + '...HEAD'))
-  if($LASTEXITCODE -ne 0){ $diffOk = $false }
-} else {
-  $changed = @(git status --porcelain --untracked-files=all | ForEach-Object { $_.Substring(3).Trim() })
-  if($LASTEXITCODE -ne 0){ $diffOk = $false }
+  if($BaseRef.StartsWith('-')){ Write-Host 'RED: BaseRef secenek gibi baslayamaz'; exit 2 }
+  git rev-parse --verify --quiet ($BaseRef + '^{commit}') | Out-Null
+  if($LASTEXITCODE -ne 0){ Write-Host ('RED: BaseRef cozulemedi: ' + $BaseRef); exit 2 }
 }
-$viol = @($changed | Where-Object { $_ -ne '' } | Where-Object {
-  $isRuntime = ($_ -eq 'office_events.jsonl') -or ($_ -match '-verify\.jsonl$')
-  -not (($unfrozen -contains $_) -or $isRuntime)
-})
-if($diffOk){ AddChk 'frozen_src_m' '0' "$($viol.Count)" ($viol.Count -eq 0) } else { AddChk 'frozen_src_m' '0' 'GIT_FAILED' $false }
-foreach($v in $viol){ Write-Host ('allowlist disi degisiklik: ' + $v) }
+$ga = @('scripts/ci_gate.py', '--frozen-only', '--allowlist', $alPath)
+if($BaseRef -ne ''){ $ga += @('--base', $BaseRef) }
+$fo = @(python @ga); $foExit = $LASTEXITCODE
+$violN = -1
+foreach($l in $fo){
+  if(([string]$l) -cmatch '^FROZEN_VIOLATIONS=([0-9]+)$'){ $violN = [int]$Matches[1] } else { Write-Host $l }
+}
+if($foExit -eq 0 -and $violN -ge 0){ AddChk 'frozen_src_m' '0' "$violN" ($violN -eq 0) } else { $violN = 1; AddChk 'frozen_src_m' '0' 'GIT_FAILED' $false }
 
 # 3) Journal SHA256 testlerden ONCE.
 $journal = Join-Path $root 'office_events.jsonl'
@@ -53,12 +55,12 @@ $shaBefore = if(Test-Path -LiteralPath $journal){ (Get-FileHash -LiteralPath $jo
 
 # 4) Testler: allowlist `tests` listesinden (ozel adlar: cors_H18_H23, journal_sha_unchanged).
 foreach($t in @($al.tests)){
-  if($t -eq 'journal_sha_unchanged'){ continue }
-  if($t -eq 'cors_H18_H23'){
+  if($t -ceq 'journal_sha_unchanged'){ continue }
+  if($t -ceq 'cors_H18_H23'){
     python scripts/office_control_cors_test.py | Out-Null
     AddChk 'cors_H18_H23' 'exit0' "exit=$LASTEXITCODE" ($LASTEXITCODE -eq 0); continue
   }
-  if($t -notmatch '^[a-z0-9_]+$'){ AddChk ('selftest:' + $t) 'exit0' 'BAD_NAME' $false; continue }
+  if($t -cnotmatch '^[a-z0-9_]+$'){ AddChk ('selftest:' + $t) 'exit0' 'BAD_NAME' $false; continue }
   $mod = 'tools\' + $t + '.py'
   if(Test-Path -LiteralPath $mod){
     python $mod --self-test | Out-Null
@@ -89,7 +91,7 @@ if(Test-Path -LiteralPath $vp){
 }
 $need = (-not $all) -or ($null -eq $last) -or ($last.verdict -ne 'PASS') -or ($last.decision_id -ne $did)
 if($need){
-  $rec = [ordered]@{decision_id=$did;verdict=$verdict;frozen_violations=[int]$viol.Count;builder_actor=$BuilderActor;verifier_actor=$VerifierActor;verified_at=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ');checks=$checks}
+  $rec = [ordered]@{decision_id=$did;verdict=$verdict;frozen_violations=[int]$violN;builder_actor=$BuilderActor;verifier_actor=$VerifierActor;verified_at=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ');checks=$checks}
   [System.IO.File]::AppendAllText($vp, ($rec | ConvertTo-Json -Depth 6 -Compress) + "`n", (New-Object System.Text.UTF8Encoding($false)))
   Write-Host ('VERIFY ' + $verdict + ' appended')
 } else { Write-Host 'PASS record present' }

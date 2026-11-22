@@ -1,4 +1,6 @@
-# D-139 CI_VERIFIER: bagimsiz VERIFIER = GitHub Actions. Paket kurulumu YOK, secret YOK, yazma izni YOK.
+# D-139 CI_VERIFIER: bagimsiz VERIFIER = GitHub Actions. Paket kurulumu YOK, repo secret'i YOK.
+# Ag: actions/checkout + (yalniz "karar kapisi" adiminda) gh api ile run sonucu okuma (otomatik github.token, salt okunur).
+# Yazma izni YALNIZ `promote` job'unda: repo kodu kosmaz, checkout yok; CI-yesil master commit'ini `stable` dalina ileri sarar.
 name: verify
 on:
   pull_request:
@@ -6,37 +8,71 @@ on:
     branches: [master]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: verify-${{ github.ref }}
   cancel-in-progress: true
+env:
+  PYTHONIOENCODING: utf-8
+  CI_EVENT: ${{ github.event_name }}
+  CI_HEAD_REF: ${{ github.head_ref }}
+  CI_BASE_REF: ${{ github.base_ref }}
+  CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 jobs:
   ubuntu:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           persist-credentials: false
           fetch-depth: 0
       - name: surumler
         run: python3 --version && node --version && git --version
-      - name: ci_verify.sh
+      - name: ci_verify.sh (olcum)
         run: bash scripts/ci_verify.sh
+      - name: karar kapisi (ci_gate.py)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci_gate.py --from-env
   windows:
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 15
-    env:
-      PYTHONIOENCODING: utf-8
-      CI_HEAD_REF: ${{ github.head_ref }}
-      CI_EVENT: ${{ github.event_name }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           persist-credentials: false
           fetch-depth: 0
       - name: surumler
         shell: powershell
         run: python --version; node --version; git --version
-      - name: ci_verify.ps1
+      - name: ci_verify.ps1 (olcum)
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\ci_verify.ps1; exit $LASTEXITCODE
+      - name: karar kapisi (ci_gate.py)
+        if: always()
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts\ci_gate.py --from-env; exit $LASTEXITCODE
+  promote:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [ubuntu, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: stable dalini CI-yesil commit'e ileri sar (force YOK)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          if gh api "repos/$REPO/git/ref/heads/stable" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$REPO/git/refs/heads/stable" -f sha="$SHA" -F force=false > /dev/null
+          else
+            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/stable" -f sha="$SHA" > /dev/null
+          fi
+          echo "stable -> $SHA"

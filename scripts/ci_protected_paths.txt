@@ -1,0 +1,18 @@
+# D-139 korunan yollar. Bu yollara dokunan PR guvenlik-kritiktir: bagimsiz review kaydi olmadan CI YESIL OLMAZ.
+# scripts/ci_gate.py bu listeyi PR'dan degil BASE daldan okur. Desen: fnmatch, harf duyarli; "dizin/**" = dizinin alti.
+# Ayrica kod icinde: base'de var olan *_allowlist.json; DECISION_LOG.md'de append-only OLMAYAN degisiklik.
+.github/**
+.gitignore
+AGENTS.md
+superagent/00_charter/**
+scripts/*.ps1
+scripts/ci_*
+scripts/ofis_*
+scripts/office_control_cors_test.py
+tools/office_control.py
+tools/role_gate.py
+tools/office_stream.py
+tools/office_dispatch.py
+tools/office_bridge.py
+tools/independent_audit.py
+office3d/serve.py

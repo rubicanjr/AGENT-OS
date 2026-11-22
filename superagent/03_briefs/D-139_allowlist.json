@@ -15,16 +15,23 @@
     "superagent/03_briefs/D-139_allowlist.json",
     "superagent/03_briefs/D-139_REPORT.md",
     "superagent/04_docs_memory_context/qa_reports/D-139.json",
-    "agentos22-23.11.md"
+    "agentos22-23.11.md",
+    "scripts/ci_gate.py",
+    "scripts/ofis_guncelle.py",
+    "scripts/ci_protected_paths.txt",
+    ".github/CODEOWNERS",
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md",
+    "superagent/03_briefs/D-139_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-139-review.json"
   ],
   "unfreeze_scope": {
     ".github/workflows/verify.yml": "YENI: CI verifier (ubuntu + windows-latest); secret yok, paket kurulumu yok, contents:read.",
     "scripts/ci_verify.sh": "YENI: ubuntu olcumu (13 self-test, CORS, JS tek tek node --check, journal SHA, agac temiz).",
     "scripts/ci_verify.ps1": "YENI: windows olcumu (ps1 parse, self-test, E2 testi, karar verifier'i -DryRun).",
-    "scripts/ci_regression.txt": "YENI: regresyon modul listesi (tek kaynak).",
+    "scripts/ci_regression.txt": "YENI: regresyon modul listesi + asgari [OK] sayilari (tek kaynak).",
     "scripts/office_verifier_d139.ps1": "YENI: d129 deseni + -DryRun/-BaseRef/-TestDir; errata E2 (FAIL kaydi eklenir).",
     "scripts/office_verifier_e2_test.ps1": "YENI: E2 davranis testi (E1-E9), repo ici gecici dizin.",
-    "scripts/ofis_ac.ps1": "Acilista git pull --ff-only origin master; agac kirliyse pull yok + uyari. Baska davranis degismez.",
+    "scripts/ofis_ac.ps1": "Acilista scripts/ofis_guncelle.py (CI-yesil stable, ileri-sarma; agac kirliyse guncelleme yok + uyari); guncelleme sonrasi acik servis uyarisi. Baska davranis degismez.",
     "AGENTS.md": "OTONOM MOD (roller, 1b, Faz A/C, mikro is, CI, yasaklar). <16384 byte.",
     "superagent/00_charter/ROLE_SEPARATION.md": "Yalniz sona \u00a78 OTONOM MOD eklenir; \u00a71-\u00a77 degismez.",
     "superagent/00_charter/DECISION_LOG.md": "Sona tek D-139 satiri (tekillik kontrollu, BOM korunur).",
@@ -32,7 +39,14 @@
     "superagent/03_briefs/D-139_allowlist.json": "YENI: bu dosya.",
     "superagent/03_briefs/D-139_REPORT.md": "YENI: rapor.",
     "superagent/04_docs_memory_context/qa_reports/D-139.json": "YENI: QA self-report.",
-    "agentos22-23.11.md": "YENI: saatlik calisma gunlugu (kullanici istegi 2026-11-22 20:06)."
+    "agentos22-23.11.md": "YENI: saatlik calisma gunlugu (kullanici istegi 2026-11-22 20:06).",
+    "scripts/ci_gate.py": "YENI (review Y-1,O-1,O-3..O-6,D-1,D-3,D-5,D-6): PR karar kapisi, stdlib, fail-closed, --self-test negatif vakalar.",
+    "scripts/ofis_guncelle.py": "YENI (review O-2,D-4): OFIS_AC acilis guncellemesi; yalniz CI-yesil stable dali, veto, --self-test.",
+    "scripts/ci_protected_paths.txt": "YENI (review O-1): korunan yol listesi; CI base daldan okur.",
+    ".github/CODEOWNERS": "YENI (review O-7): kapi yollari icin kod sahibi; branch protection acilinca zorlanir.",
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md": "YENI (review O-6): sabit bagimsiz review sablonu.",
+    "superagent/03_briefs/D-139_INDEPENDENT_REVIEW.md": "YENI: bagimsiz review raporu, filtresiz kopya.",
+    "superagent/04_docs_memory_context/qa_reports/D-139-review.json": "YENI: review kaydi (reviewed_sha, bulgu sayilari, rapor SHA256)."
   },
   "limits": {
     "tools/office_control.py": 280,
@@ -41,12 +55,14 @@
     "tools/role_gate.py": 185,
     "tools/office_bridge.py": 165,
     "office3d/office3d_console.js": 210,
-    ".github/workflows/verify.yml": 50,
-    "scripts/ci_verify.sh": 45,
-    "scripts/ci_verify.ps1": 65,
+    ".github/workflows/verify.yml": 90,
+    "scripts/ci_verify.sh": 75,
+    "scripts/ci_verify.ps1": 85,
     "scripts/office_verifier_d139.ps1": 115,
-    "scripts/office_verifier_e2_test.ps1": 60,
-    "scripts/ofis_ac.ps1": 90
+    "scripts/office_verifier_e2_test.ps1": 65,
+    "scripts/ofis_ac.ps1": 90,
+    "scripts/ci_gate.py": 600,
+    "scripts/ofis_guncelle.py": 190
   },
   "frozen": [
     "tools/**",
@@ -74,5 +90,7 @@
     "fleet",
     "cors_H18_H23",
     "journal_sha_unchanged"
-  ]
+  ],
+  "limits_note": "R1 (bagimsiz review sonrasi) limit supersession: verify.yml 50->90, ci_verify.sh 45->75, ci_verify.ps1 65->85, e2_test 60->65; yeni: ci_gate.py 600, ofis_guncelle.py 190. Gerekce: review bulgularinin kapatilmasi; DECISION_LOG D-139 satirinda beyan.",
+  "tests_note": "Kapi self-test'leri (ci_gate G01-G33, ofis_guncelle U01-U12, E2 E1-E12) verifier'in degil scripts/ci_verify.* 'in olcumudur; `tests` yalniz tools/ modul adlari + iki ozel ad icerir."
 }

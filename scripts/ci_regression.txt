@@ -1,13 +1,13 @@
-office_control
-office_stream
-office_dispatch
-role_gate
-office_bridge
-office_view
-compaction_policy
-memory_recall
-memory
-skill_lint
-incident_log
-independent_audit
-fleet
+office_control 16
+office_stream 17
+office_dispatch 14
+role_gate 15
+office_bridge 12
+office_view 12
+compaction_policy 18
+memory_recall 16
+memory 15
+skill_lint 12
+incident_log 15
+independent_audit 10
+fleet 16

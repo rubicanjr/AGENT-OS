@@ -63,3 +63,46 @@ Sonuc: D-139 MERGE EDILMEDI, kullaniciya donuldu.
 - PR #2 ACIK, merge edilmedi. Uzak dal `5b4d410`'da; yerelde 2 push edilmemis commit var.
 - Bagimsiz review'un 7 ORTA + 6 DUSUK bulgusu icin duzeltme yapilmadi (Y-1 ve Devin Review bulgulari haric).
 - Harcanan ACU olculmedi.
+
+## 2026-11-22 20:35 - 21:02
+
+### Kullanici emirleri (bu aralikta gelen)
+| Saat | Emir | Uygulama |
+|---|---|---|
+| 20:36 | "tüm bulguları kapat düzelt ondan sonra push et" | 14 review bulgusu + 2 Devin Review bulgusu kapatilmadan push YOK |
+| 20:37 | "bulguları kapatmadan ilerleme hiçbir zaman" | acik bulgu varken push / merge / sonraki is yok (AGENTS.md §1b durma kosuluna yazildi) |
+| 20:41 | GECE OTONOM CALISMA EMRI (ledger, butce, merge kurali a/b, park kosullari, is sirasi 1-4, sabah raporu) | guvenlik-kritik PR'i Devin merge ETMEZ; D-139 = kural (b) |
+| 20:45 | Ek: `superagent/05_skills/` kaynaklari, skill PR'lari merge edilmez | ilgili adimda uygulanacak |
+| 20:55 | Ek emir: dis repo incelemesi (D-144) | ilgili adimda; her iddia dosya:satir ile dogrulanacak |
+| 20:58 | Ek emir 2: Phoenix + browser-use + OpenInference | D-144 raporuna eklenecek |
+
+### Yapilanlar (hepsi YEREL; bu kayit yazilirken PUSH YOK)
+| Bulgu | Kapatma | Yerel kanit |
+|---|---|---|
+| Y-1 | `scripts/ci_gate.py` (yeni, stdlib): karar ID'siz PR yalniz `*.md`; `-DryRun/-BaseRef` tanimayan verifier FAIL; kapanmis karar FAIL; SKIP-yesil yok | `--self-test` G01-G06 |
+| O-1 | korunan yol listesi `scripts/ci_protected_paths.txt` BASE'den okunur; korunan yola dokunan PR review kaydi olmadan yesil olmaz | G12-G14, G18 |
+| O-2, D-4 | `scripts/ofis_guncelle.py` (yeni): yalniz CI-yesil `stable` dali, liste ekrana, `refs/ofis/onceki`, veto ayari; workflow'a `promote` job'u | `--self-test` U01-U12 |
+| O-3, O-4, D-3 | frozen olcumu Python'a tasindi: `--no-renames`, harf duyarli, journal PR'da degisemez, verify kaydi append-only | G07-G11 |
+| O-5 | verify kaydi satirini CI uretir (`--emit-record`); sonraki kosu run sonucunu ve SHA'lari olcer | G22-G29 |
+| O-6 | `reviewed_sha` + delta review kurali + `REVIEW_BRIEF_TEMPLATE.md` + filtresiz rapor | G14-G17 |
+| D-1, D-5, D-6 | `ci_verify.sh/.ps1`, `verify.yml` (imaj pin, surum tabani, asgari `[OK]` sayilari, checkout v5.0.0), verifier parametre dogrulamasi | G19-G21, G32 |
+| D-2 | AGENTS.md (15870 byte) + ROLE_SEPARATION §8 yeniden yazildi | dokuman |
+| O-7 | KAPATILAMADI: branch protection'a erisimim yok (API 403). `.github/CODEOWNERS` hazirlandi; kullanici ayari bekliyor (PARK) | `gh api .../branches/master/protection` -> 403 |
+
+Yerel olcum: `ci_gate.py --self-test` 33/33, `ofis_guncelle.py --self-test` 12/12, 13 modul self-test + CORS + 4 JS exit 0, journal SHA degismedi.
+PowerShell degisiklikleri (`ci_verify.ps1`, `office_verifier_d139.ps1`, `office_verifier_e2_test.ps1`, `ofis_ac.ps1`) bu VM'de KOSULAMADI; yalniz CI windows job'unda dogrulanacak.
+
+### Hatalar ve sapmalar
+| # | Ne oldu | Etki | Onlem |
+|---|---|---|---|
+| H17 | `ofis_guncelle.py` ilk surumunde `git status -z` ciktisini `strip()` ile kirptim; ilk satirin durum sutunu kayiyor, runtime journal muafiyeti calismiyordu. | Commit'ten once kendi testim (U06) yakaladi; repoya girmedi. | Duzeltildi; U05 dosya adini da olcuyor. |
+| H18 | Allowlist `tests` listesine modul olmayan 3 ad ekledim; verifier bunlari `tools/<ad>.py` sanip MISSING -> FAIL verecekti. | Commit'ten once fark ettim; CI denemesi harcanmadi. | Geri alindi, `tests_note` eklendi. |
+| H19 | E2 testine `-BaseRef '--output=x'` vakasi yazdim; PowerShell'in bu argumani nasil baglayacagindan emin degildim (yerelde kosulamiyor). | Belirsiz test CI'i bosuna kirmizi yapabilirdi. | Vaka Python testine (G32) tasindi; PS testi cozulemeyen ref ile yapiliyor (E12). |
+| H20 | SAPMA (kullaniciya 20:39'da bildirildi): `OFIS_AC` artik `origin master`'i degil CI-yesil `stable` dalini cekiyor. Kullanici talimati "git pull --ff-only origin master" idi. | `stable` dali D-139 merge edilip `master` CI'i yesil olana kadar YOK -> o zamana kadar otomatik guncelleme calismaz. `promote` job'u merge oncesi olculemez. | Review O-2'nin geregi; itiraz edilirse tek satirla `--ref master` yapilabilir. |
+| H21 | SAPMA: workflow artik tamamen "yazma izinsiz / tokensiz" degil. `promote` job'unda `contents: write`, karar kapisi adiminda salt okunur otomatik `github.token` var. Repo secret'i yok. | Ilk tasarimdaki "yazma izni YOK" beyani artik gecerli degil. | `promote` repo kodu kosmaz, checkout yapmaz, force kullanmaz; brief TRAP-CI1 guncellendi. |
+| H22 | Limit supersession: verify.yml 50->90, ci_verify.sh 45->75, ci_verify.ps1 65->85, e2 testi 60->65; iki yeni dosya (ci_gate.py 528 satir, ofis_guncelle.py 163 satir). | D-139 ilk planin ~3 kati buyudu. | Brief R1 tablosu + allowlist `limits_note`. |
+| H23 | Yeni kapi, bagimsiz review kaydi gelene kadar D-139 PR'ini bilerek KIRMIZI tutar. | Push sonrasi ilk CI kosusu "review kaydi yok" yuzunden kirmizi olacak (olcum adimi yesil olmali). | AGENTS.md §1b: bu durum "CI denemesi" sayilmaz. |
+
+### Acik durum
+- PR #2 acik, uzak dal hala `5b4d410`. Sirada: yerel dogrulama -> push -> CI -> ayni review oturumuna delta review -> review kaydi.
+- O-7 kullanici ayari bekliyor. Harcanan ACU olculmedi.

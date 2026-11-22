@@ -1,12 +1,21 @@
-# D-139 CI_VERIFIER (windows-latest, Windows PowerShell 5.1). Paket kurulumu YOK, secret YOK.
-# 1) scripts/*.ps1 parse  2) python self-test + CORS + journal SHA  3) E2 testi  4) PR kararinin verifier'i -DryRun.
+# D-139 CI_VERIFIER (windows, Windows PowerShell 5.1). Paket kurulumu YOK, secret YOK; bu script aga CIKMAZ.
+# 1) scripts/*.ps1 parse  2) python self-test + CORS + journal SHA  3) kapi self-test'leri + E2 testi  4) PR kararinin verifier'i -DryRun.
+# PR karar kapisi (frozen, korunan yol, review, verify kaydi) bu job'un AYRI adimidir: scripts\ci_gate.py --from-env
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
 $script:fail = 0
 function Chk($n, $ok){ if($ok){ Write-Host ('[OK]   ' + $n) } else { Write-Host ('[FAIL] ' + $n); $script:fail = 1 } }
+function Sub($ad, $dosya){
+  $o = @(python $dosya --self-test); $rc = $LASTEXITCODE
+  $son = ''; if($o.Count -gt 0){ $son = [string]$o[$o.Count - 1] }
+  Chk ($ad + ' (' + $son + ')') ($rc -eq 0)
+  if($rc -ne 0){ foreach($l in $o){ if(-not ([string]$l).StartsWith('[OK]')){ Write-Host ('  ' + $l) } } }
+}
 Write-Host ('PSVersion=' + $PSVersionTable.PSVersion.ToString())
 Chk 'Windows PowerShell 5.x' ($PSVersionTable.PSVersion.Major -eq 5)
+python -c "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)"
+Chk 'python >=3.9' ($LASTEXITCODE -eq 0)
 
 $ps1 = @(Get-ChildItem -LiteralPath (Join-Path $root 'scripts') -Filter '*.ps1' | Sort-Object Name)
 foreach($f in $ps1){
@@ -18,46 +27,48 @@ foreach($f in $ps1){
 Chk ('parse dosya sayisi >=16 (olculen=' + $ps1.Count + ')') ($ps1.Count -ge 16)
 
 $journal = Join-Path $root 'office_events.jsonl'
-$before = (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash
-foreach($m in @(Get-Content -LiteralPath (Join-Path $root 'scripts\ci_regression.txt') -Encoding UTF8 | Where-Object { $_.Trim() -ne '' })){
-  $m = $m.Trim()
-  if($m -notmatch '^[a-z0-9_]+$'){ Chk ('selftest:' + $m + ' gecersiz modul adi') $false; continue }
-  python ('tools\' + $m + '.py') --self-test | Out-Null
-  Chk ('selftest:' + $m) ($LASTEXITCODE -eq 0)
+$jVar = Test-Path -LiteralPath $journal
+Chk 'journal mevcut (office_events.jsonl)' $jVar
+$before = 'NOFILE'; if($jVar){ $before = (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash }
+# scripts\ci_regression.txt: "modul asgari_OK". Asgari OK tabani ubuntu job'unda zorlanir; burada sayi log'a yazilir.
+$nm = 0
+foreach($line in @(Get-Content -LiteralPath (Join-Path $root 'scripts\ci_regression.txt') -Encoding UTF8)){
+  $line = $line.Trim()
+  if($line -eq '' -or $line.StartsWith('#')){ continue }
+  $m = @($line -split '\s+')[0]
+  if($m -cnotmatch '^[a-z0-9_]+$'){ Chk ('selftest:' + $m + ' gecersiz modul adi') $false; continue }
+  $o = @(python ('tools\' + $m + '.py') --self-test); $rc = $LASTEXITCODE
+  $okN = @($o | Where-Object { ([string]$_).Contains('[OK]') }).Count
+  Chk ('selftest:' + $m + ' (exit=' + $rc + ', OK=' + $okN + ')') ($rc -eq 0)
+  $nm = $nm + 1
 }
+Chk ('regresyon modul sayisi >=13 (olculen=' + $nm + ')') ($nm -ge 13)
 python scripts\office_control_cors_test.py | Out-Null
 Chk 'cors_H18_H23' ($LASTEXITCODE -eq 0)
-$after = (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash
-Chk ('journal_sha_unchanged (' + $before + ')') ($before -eq $after)
+Sub 'ci_gate --self-test' 'scripts\ci_gate.py'
+Sub 'ofis_guncelle --self-test' 'scripts\ofis_guncelle.py'
+$after = 'NOFILE'; if(Test-Path -LiteralPath $journal){ $after = (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash }
+Chk ('journal_sha_unchanged (' + $before + ')') ($jVar -and ($before -ceq $after))
 
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'scripts\office_verifier_e2_test.ps1')
-Chk 'E2 testi (FAIL kaydi eklenir, DryRun yazmaz)' ($LASTEXITCODE -eq 0)
+Chk 'E2 testi (FAIL kaydi eklenir, DryRun yazmaz, frozen ihlali FAIL verir)' ($LASTEXITCODE -eq 0)
 
-# Karar kapisi (yalniz pull_request): kod degistiren PR, karar ID'li dal + allowlist + -DryRun destekli verifier ister.
-if($env:CI_EVENT -eq 'pull_request'){
-  $changed = @(git diff --name-only origin/master...HEAD | Where-Object { $_ -ne '' })
-  Chk 'degisen dosyalar olculdu (git diff exit 0)' ($LASTEXITCODE -eq 0)
-  $num = ''; if($env:CI_HEAD_REF -match '^d-([0-9]{3})-[a-z0-9-]+$'){ $num = $Matches[1] }
-  $alf = Join-Path $root ('superagent\03_briefs\D-' + $num + '_allowlist.json')
-  $vs = Join-Path $root ('scripts\office_verifier_d' + $num + '.ps1')
-  if($num -ne '' -and (Test-Path -LiteralPath $alf) -and (Test-Path -LiteralPath $vs)){
-    $closed = @(git show origin/master:superagent/00_charter/DECISION_LOG.md | Where-Object { $_.Contains('| **D-' + $num + '** |') })
-    Chk ('D-' + $num + ' master DECISION_LOG''da kayitli DEGIL (kapanmis karar yeniden kullanilamaz)') ($LASTEXITCODE -eq 0 -and $closed.Count -eq 0)
-    $dr = ((Get-Content -LiteralPath $vs -Raw) -match '\[switch\]\$DryRun')
-    Chk ('verifier -DryRun destekliyor: office_verifier_d' + $num + '.ps1') $dr
-    if($dr){
-      & powershell -NoProfile -ExecutionPolicy Bypass -File $vs -DryRun -BaseRef origin/master
-      Chk ('dryrun:D-' + $num) ($LASTEXITCODE -eq 0)
-    }
+# Karar verifier'i -DryRun (limitler + frozen + testler). Kararin varligi/gecerliligi ci_gate.py'den sorulur (tek kaynak).
+if($env:CI_EVENT -ceq 'pull_request'){
+  $num = ([string](python scripts\ci_gate.py --decision --from-env)).Trim()
+  Chk 'karar sorgusu (ci_gate --decision) exit 0' ($LASTEXITCODE -eq 0)
+  if($num -cmatch '^[0-9]{3}$'){
+    $vs = Join-Path $root ('scripts\office_verifier_d' + $num + '.ps1')
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $vs -DryRun -BaseRef ('origin/' + $env:CI_BASE_REF)
+    Chk ('dryrun KOSULDU ve PASS: D-' + $num) ($LASTEXITCODE -eq 0)
   } else {
-    $kod = @($changed | Where-Object { $_ -notmatch '\.md$' })
-    foreach($k in $kod){ Write-Host ('  allowlist''siz kod/veri degisikligi: ' + $k) }
-    Chk ('karar allowlist''i + verifier yok -> yalniz *.md degisebilir (docs-only); ihlal=' + $kod.Count) ($kod.Count -eq 0)
+    Write-Host '[OK]   dryrun yok: PR''da gecerli karar (dal d-NNN-ad + allowlist + -DryRun verifier) yok; boyle bir PR yalniz docs-only olabilir, kod varsa ci_gate adimi FAIL verir'
   }
-} else { Write-Host ('[SKIP] karar kapisi: olay pull_request degil (' + $env:CI_EVENT + ')') }
+} else { Write-Host ('[OK]   dryrun yok: olay pull_request degil (' + $env:CI_EVENT + ')') }
 
 $dirty = @(git status --porcelain).Count
 Chk ('calisma agaci temiz (git status satir=' + $dirty + ')') ($dirty -eq 0)
 if($script:fail -ne 0){ Write-Host 'CI_VERIFY FAIL'; exit 1 }
+if($env:CI_EVENT -ceq 'pull_request'){ python scripts\ci_gate.py --emit-record --from-env }
 Write-Host 'CI_VERIFY PASS'
 exit 0
