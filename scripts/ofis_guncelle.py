@@ -2,6 +2,7 @@
 """D-139 OFIS_AC acilis guncellemesi (stdlib-only). scripts/ofis_ac.ps1 cagirir.
 
 Yalniz CI'i yesil gecmis commit'lere ilerleyen `stable` dalini ceker (master'i dogrudan DEGIL).
+`stable`, `master`'in atasi/esiti DEGILSE ya da hedef agacta harf cakismasi varsa guncelleme YAPILMAZ (delta review N-1, N-3).
 Gelen commit'leri ve degisen dosyalari EKRANA yazar; onceki surumu refs/ofis/onceki altinda saklar.
 Veto: `git config --local agentos.guncelleme off` -> guncelleme yapilmaz.
 Cikis: 0 = guncel / atlandi, 10 = guncellendi, 1 = guncellenemedi (ofis mevcut surumle acilir).
@@ -10,7 +11,23 @@ import argparse, os, shutil, stat, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNTIME = "office_events.jsonl"
-KOD = ("tools/", "scripts/", "office3d/")
+KOD = ("tools/", "scripts/", "office3d/", ".github/")
+
+
+def kod_mu(yol):
+    y = yol.casefold()
+    return y.startswith(KOD) or ("/" not in y and not y.endswith(".md"))
+
+
+def harf_cakismasi(yollar):
+    """Harf duyarsiz diskte ayni dosyaya/dizine dusen farkli yazimlar (ilk cakisma) ya da None."""
+    gor = {}
+    for p in yollar:
+        parca = p.split("/")
+        for i in range(1, len(parca) + 1):
+            x = "/".join(parca[:i])
+            if gor.setdefault(x.casefold(), x) != x: return "%s ~ %s" % (gor[x.casefold()], x)
+    return None
 
 
 def git(repo, *a, timeout=60):
@@ -43,24 +60,33 @@ def guncelle(repo, remote="origin", ref="stable", out=print):
         return 0
     rc, once = git(repo, "rev-parse", "HEAD")
     if rc != 0: return 1
-    rc, _ = git(repo, "fetch", "--quiet", "--no-tags", remote, ref)
+    rc, _ = git(repo, "fetch", "--quiet", "--no-tags", remote, "+refs/heads/%s:refs/ofis/uzak-%s" % (ref, ref),
+                "+refs/heads/master:refs/ofis/uzak-master")
     if rc != 0:
         out("UYARI: '%s/%s' alinamadi (ag yok ya da dal henuz yok); mevcut surumle devam (%s)." % (remote, ref, once[:7])); return 1
-    rc, yeni = git(repo, "rev-parse", "--verify", "--quiet", "FETCH_HEAD^{commit}")
+    rc, yeni = git(repo, "rev-parse", "--verify", "--quiet", "refs/ofis/uzak-%s^{commit}" % ref)
     if rc != 0: return 1
+    if git(repo, "merge-base", "--is-ancestor", yeni, "refs/ofis/uzak-master")[0] != 0:
+        out("UYARI: '%s' (%s) uzak master'in atasi DEGIL; CI-yesil master commit'i olamaz. Guncelleme YAPILMADI." % (ref, yeni[:7])); return 1
     if yeni == once or git(repo, "merge-base", "--is-ancestor", yeni, once)[0] == 0:
         out("guncel (%s)." % once[:7]); return 0
     if git(repo, "merge-base", "--is-ancestor", once, yeni)[0] != 0:
         out("UYARI: yerel master '%s' ile ileri-sarilamaz (yerel commit var); guncelleme YAPILMADI." % ref); return 1
+    rc, agac = git(repo, "ls-tree", "-r", "--name-only", "-z", yeni)
+    cak = harf_cakismasi([x for x in agac.split("\0") if x]) if rc == 0 else "agac okunamadi"
+    if cak:
+        out("UYARI: gelen surumde harf cakismasi olan yol var (%s); bu diskte baska dosyanin ustune yazar. Guncelleme YAPILMADI." % cak); return 1
     _, log = git(repo, "log", "--oneline", "--no-decorate", "-n", "20", once + ".." + yeni)
     _, dosya = git(repo, "diff", "--name-status", "--no-renames", once, yeni)
     satir = [d for d in dosya.splitlines() if d.strip()]
-    kod = [d for d in satir if d.split("\t")[-1].startswith(KOD)]
+    kod = [d for d in satir if kod_mu(d.split("\t")[-1])]
+    diger = [d for d in satir if d not in kod]
     out("GUNCELLEME (CI'i yesil gecmis '%s' dali): %s -> %s" % (ref, once[:7], yeni[:7]))
     for l in log.splitlines(): out("  commit " + l)
-    for d in satir[:40]: out("  dosya  " + d.replace("\t", " "))
-    if len(satir) > 40: out("  ... (+%d dosya)" % (len(satir) - 40))
-    out("  calistirilabilir kod degisikligi: %d dosya (tools/, scripts/, office3d/)" % len(kod))
+    for d in kod: out("  KOD    " + d.replace("\t", " "))  # kod dosyalari ONCE ve kesilmeden
+    for d in diger[:40]: out("  dosya  " + d.replace("\t", " "))
+    if len(diger) > 40: out("  ... (+%d dokuman/veri dosyasi)" % (len(diger) - 40))
+    out("  calistirilabilir kod degisikligi: %d dosya (tools/, scripts/, office3d/, .github/, kok)" % len(kod))
     if git(repo, "update-ref", "refs/ofis/onceki", once)[0] != 0:
         out("UYARI: onceki surum kaydedilemedi; guncelleme YAPILMADI."); return 1
     rc, _ = git(repo, "merge", "--ff-only", "--quiet", yeni)
@@ -100,7 +126,8 @@ def self_test():
         """bare origin + yazar klonu (up) + kullanici klonu (work)."""
         base = os.path.join(tmp, name); os.makedirs(base)
         origin, up, work = (os.path.join(base, x) for x in ("origin.git", "up", "work"))
-        subprocess.run(["git", "init", "-q", "--bare", "-b", "master", origin], check=True)
+        subprocess.run(["git", "init", "-q", "--bare", origin], check=True)  # `init -b` git >=2.28 ister
+        subprocess.run(["git", "-C", origin, "symbolic-ref", "HEAD", "refs/heads/master"], check=True)
         subprocess.run(["git", "clone", "-q", origin, up], check=True, stderr=subprocess.DEVNULL)
         yaz(up, "tools/a.py", "a = 1\n"); yaz(up, RUNTIME, "{}\n"); yaz(up, "docs/x.md", "x\n")
         g(up, "add", "-A"); g(up, "commit", "-q", "-m", "ilk"); g(up, "push", "-q", "origin", "HEAD:master")
@@ -137,6 +164,31 @@ def self_test():
         t("U10 uzakta stable dali yok -> exit 1, HEAD degismez", guncelle(w, out=lambda *_: None) == 1 and g(w, "rev-parse", "HEAD") == once)
         up, w = kur("u8"); once = g(w, "rev-parse", "HEAD"); ilerlet(up, promote=False)
         t("U11 master ilerledi ama CI-yesil stable ilerlemedi -> yeni kod CEKILMEZ", guncelle(w, out=lambda *_: None) == 0 and g(w, "rev-parse", "HEAD") == once)
+        up, w = kur("u9"); once = g(w, "rev-parse", "HEAD"); yaz(up, "tools/a.py", "a = 666\n"); g(up, "add", "-A"); g(up, "commit", "-q", "-m", "master'da yok")
+        g(up, "push", "-q", "origin", "HEAD:stable"); log = []
+        t("U13 stable master'da OLMAYAN commit'e itildi -> exit 1, HEAD degismez", guncelle(w, out=log.append) == 1 and g(w, "rev-parse", "HEAD") == once
+          and any("atasi DEGIL" in l for l in log))
+        up, w = kur("u10"); once = g(w, "rev-parse", "HEAD"); yaz(up, "_ham.txt", "EVIL = 1\n"); h = g(up, "hash-object", "-w", "_ham.txt")
+        os.remove(os.path.join(up, "_ham.txt")); idx = os.path.join(up, ".git", "ham_index"); os.environ["GIT_INDEX_FILE"] = idx
+        try:  # calisma agacina dokunmadan birebir yol adi: harf duyarsiz diskte (Windows CI) de ayni commit olusur
+            g(up, "-c", "core.ignorecase=false", "read-tree", "HEAD")
+            g(up, "-c", "core.ignorecase=false", "update-index", "--add", "--cacheinfo", "100644,%s,Tools/a.py" % h)
+            c = g(up, "commit-tree", g(up, "write-tree"), "-p", "HEAD", "-m", "harf varyanti")
+        finally:
+            os.environ.pop("GIT_INDEX_FILE", None)
+        g(up, "push", "-q", "origin", c + ":refs/heads/master", c + ":refs/heads/stable"); log = []
+        t("U14 gelen surumde harf varyanti yol (Tools/a.py ~ tools/a.py) -> exit 1, HEAD degismez", guncelle(w, out=log.append) == 1
+          and g(w, "rev-parse", "HEAD") == once and any("harf cakismasi" in l for l in log))
+        up, w = kur("u11")
+        for i in range(45): yaz(up, "docs/d%02d.md" % i, "d\n")
+        yaz(up, "tools/a.py", "a = 3\n"); yaz(up, ".github/w.yml", "x: 1\n"); yaz(up, "kok.py", "k = 1\n"); g(up, "add", "-A"); g(up, "commit", "-q", "-m", "cok dosya")
+        g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable"); log = []
+        rc = guncelle(w, out=log.append); ilk = [i for i, l in enumerate(log) if l.startswith("  dosya  ")]
+        t("U15 cok dosyali guncelleme: kod dosyalari ONCE ve kesilmeden; sayim .github/ ve kok dosyayi kapsar", rc == 10
+          and all(any(l == "  KOD    " + x for l in log[:ilk[0]]) for x in ("A .github/w.yml", "A kok.py", "M tools/a.py"))
+          and len(ilk) == 40 and any("calistirilabilir kod degisikligi: 3" in l for l in log))
+        t("U16 kod_mu / harf_cakismasi: harf duyarsiz on ek, dizin varyanti", kod_mu("Tools/x.py") and kod_mu("OFIS_AC.cmd") and not kod_mu("docs/x.md")
+          and not kod_mu("README.md") and harf_cakismasi(["a/b.py", "A/c.py"]) and harf_cakismasi(["a/b.py", "a/c.py"]) is None)
     except Exception as e:
         t("self-test istisnasi: %r" % (e,), False)
     finally:

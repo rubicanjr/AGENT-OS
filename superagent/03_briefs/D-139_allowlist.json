@@ -20,6 +20,7 @@
     "scripts/ofis_guncelle.py",
     "scripts/ci_protected_paths.txt",
     ".github/CODEOWNERS",
+    ".gitignore",
     "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md",
     "superagent/03_briefs/D-139_INDEPENDENT_REVIEW.md",
     "superagent/04_docs_memory_context/qa_reports/D-139-review.json"
@@ -43,6 +44,7 @@
     "scripts/ci_gate.py": "YENI (review Y-1,O-1,O-3..O-6,D-1,D-3,D-5,D-6): PR karar kapisi, stdlib, fail-closed, --self-test negatif vakalar.",
     "scripts/ofis_guncelle.py": "YENI (review O-2,D-4): OFIS_AC acilis guncellemesi; yalniz CI-yesil stable dali, veto, --self-test.",
     "scripts/ci_protected_paths.txt": "YENI (review O-1): korunan yol listesi; CI base daldan okur.",
+    ".gitignore": "R2 (delta review N-7): yalniz self-test gecici dizin desenleri eklenir.",
     ".github/CODEOWNERS": "YENI (review O-7): kapi yollari icin kod sahibi; branch protection acilinca zorlanir.",
     "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md": "YENI (review O-6): sabit bagimsiz review sablonu.",
     "superagent/03_briefs/D-139_INDEPENDENT_REVIEW.md": "YENI: bagimsiz review raporu, filtresiz kopya.",
@@ -55,14 +57,14 @@
     "tools/role_gate.py": 185,
     "tools/office_bridge.py": 165,
     "office3d/office3d_console.js": 210,
-    ".github/workflows/verify.yml": 90,
+    ".github/workflows/verify.yml": 110,
     "scripts/ci_verify.sh": 75,
     "scripts/ci_verify.ps1": 85,
     "scripts/office_verifier_d139.ps1": 115,
     "scripts/office_verifier_e2_test.ps1": 65,
     "scripts/ofis_ac.ps1": 90,
-    "scripts/ci_gate.py": 600,
-    "scripts/ofis_guncelle.py": 190
+    "scripts/ci_gate.py": 720,
+    "scripts/ofis_guncelle.py": 240
   },
   "frozen": [
     "tools/**",
@@ -91,6 +93,6 @@
     "cors_H18_H23",
     "journal_sha_unchanged"
   ],
-  "limits_note": "R1 (bagimsiz review sonrasi) limit supersession: verify.yml 50->90, ci_verify.sh 45->75, ci_verify.ps1 65->85, e2_test 60->65; yeni: ci_gate.py 600, ofis_guncelle.py 190. Gerekce: review bulgularinin kapatilmasi; DECISION_LOG D-139 satirinda beyan.",
-  "tests_note": "Kapi self-test'leri (ci_gate G01-G35, ofis_guncelle U01-U12, E2 E1-E12) verifier'in degil scripts/ci_verify.* 'in olcumudur; `tests` yalniz tools/ modul adlari + iki ozel ad icerir."
+  "limits_note": "R1 (bagimsiz review sonrasi) limit supersession: verify.yml 50->90, ci_verify.sh 45->75, ci_verify.ps1 65->85, e2_test 60->65; yeni: ci_gate.py 600, ofis_guncelle.py 190. Gerekce: review bulgularinin kapatilmasi; DECISION_LOG D-139 satirinda beyan. R2 (delta review 5ecc9cc sonrasi): verify.yml 90->110, ci_gate.py 600->720, ofis_guncelle.py 190->240.",
+  "tests_note": "Kapi self-test'leri (ci_gate G01-G50, ofis_guncelle U01-U16, E2 E1-E12) verifier'in degil scripts/ci_verify.* 'in olcumudur; `tests` yalniz tools/ modul adlari + iki ozel ad icerir."
 }
