@@ -94,5 +94,5 @@
     "journal_sha_unchanged"
   ],
   "limits_note": "R1 (bagimsiz review sonrasi) limit supersession: verify.yml 50->90, ci_verify.sh 45->75, ci_verify.ps1 65->85, e2_test 60->65; yeni: ci_gate.py 600, ofis_guncelle.py 190. Gerekce: review bulgularinin kapatilmasi; DECISION_LOG D-139 satirinda beyan. R2 (delta review 5ecc9cc sonrasi): verify.yml 90->110, ci_gate.py 600->720, ofis_guncelle.py 190->240. R3 (2. delta review b1f7153 sonrasi): verify.yml 110->125, ci_gate.py 720->800, ofis_guncelle.py 240->280.",
-  "tests_note": "Kapi self-test'leri (ci_gate G01-G58, ofis_guncelle U01-U24, E2 E1-E12) verifier'in degil scripts/ci_verify.* 'in olcumudur; `tests` yalniz tools/ modul adlari + iki ozel ad icerir."
+  "tests_note": "Kapi self-test'leri (ci_gate G01-G68, ofis_guncelle U01-U24, E2 E1-E12) verifier'in degil scripts/ci_verify.* 'in olcumudur; `tests` yalniz tools/ modul adlari + iki ozel ad icerir."
 }
