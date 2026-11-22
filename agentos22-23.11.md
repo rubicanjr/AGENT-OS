@@ -136,3 +136,32 @@ PowerShell degisiklikleri (`ci_verify.ps1`, `office_verifier_d139.ps1`, `office_
 ### Acik durum
 - PR #2: R2 push edildi; ayni review oturumundan `5ecc9cc..R2` delta bekleniyor. O-7 (branch protection) kullanici ayari; ACIK.
 - PR #4: bagimsiz review bekleniyor. PR #3: acik.
+
+## 21:35 – 22:45 — D-139 2. delta review (R3), D-145 review (R1), D-140 denetimi
+
+### Yapilanlar
+| Is | Sonuc | Kanit |
+|---|---|---|
+| D-139 R2 CI | `ubuntu` + `windows` yesil (`ci_gate` 50/50, `ofis_guncelle` 16/16 iki OS'ta); `gate` beklenen kirmizi | PR #2 head `0cc4457` |
+| D-139 2. delta review (`b1f7153`) | YUKSEK=0, ORTA=2 (O-6, O-7), DUSUK=7; N-1, N-4, N-7 KAPANDI | rapor 52459 bayt, SHA256 `a1313dd1…3e83` |
+| D-139 R3 | N-2, N-3, N-5, N-6, N-8, N-9, O-5 kodlandi (`9fa196f`); yerelde `ci_gate` 57/57, `ofis_guncelle` 19/19, `ci_verify.sh` PASS | brief "REVIZYON R3" |
+| D-145 bagimsiz review (`78ffb40`) | YUKSEK=0, ORTA=4, DUSUK=9 | rapor 20888 bayt, SHA256 `d094ccde…db27` |
+| D-145 R1 | 13 bulgu kodlandi/beyan edildi (`6ed7b7d`); CI iki OS'ta olcum PASS (`ofis_servis` 26/26, dry-run PASS); delta review bekleniyor | PR #4 |
+| D-140 CRITERIA_AUDIT | rapor yazildi: VAR 1, KISMI 8, YOK 4, KAPSAM DISI 1 | https://github.com/rubicanjr/AGENT-OS/pull/5 |
+
+### Hatalar ve sapmalar
+| # | Ne oldu | Etki | Onlem |
+|---|---|---|---|
+| H34 | Reviewer'in gozlemi DOGRU: D-139'da acik review bulgusu varken PR #3, #4, #5'i actim. Kullanici kurali (20:37) "acik bulgu varken push / merge / sonraki is yok". Gece emrinin "engelde PARK et, sonrakine gec" maddesine dayandim; iki kural celisiyor ve daha siki olani uygulamam gerekirdi. | Hicbiri merge edilmedi. Kural ihlali kayitli. | Bu noktadan sonra D-139 ve D-145 review'lari kapanana kadar YENI is (D-146 vb.) acmiyorum. |
+| H35 | D-139 review dongusu 4. tura girdi (AGENTS.md §2.6 iterasyon tavani 3). | Tavan asildi. | Gerekce: kalan DUSUK bulgular ajanin kapatabilecegi turdendi ve kullanici "tum bulgulari kapat" dedi. Bu turdan sonra yeni kapatilabilir bulgu cikarsa PARK. |
+| H36 | O-7 icin kullaniciya "Settings -> Branches'ten ac" demistim. Olcum (`gh api .../rulesets`): HTTP 403 "Upgrade to GitHub Pro or make this repository public". Repo private + kisisel hesap. | Onerdigim ayar mevcut planda buyuk olasilikla ACILAMAZ; onceki mesajim eksik/yaniltici. | ROLE_SEPARATION §8'e olcum yazildi. Kullanici karari: GitHub Pro / public repo / riski kabul. |
+| H37 | SAPMA (daha siki yonde): gece emri kural (a) "3D gorsel" PR'larini Devin'in merge edebilecegini soyluyordu. Review N-2 geregi `office3d/**` (kontrol token'i bu sayfada) ve `scripts/**` korunan yol oldu. | 3D/viewer PR'lari artik bagimsiz review + kullanici merge'i ister. Devin'in merge edebildigi: docs, rapor, korunmayan `tools/` modulu. | AGENTS.md §1b guncellendi. Kullanici geri almak isterse `scripts/ci_protected_paths.txt`. |
+| H38 | D-145 ilk surumunde es zamanli iki `--baslat` cagrisi 15 turun 7'sinde canli servisi kayitsiz birakiyordu (reviewer olctu); log boyutu servis calisirken sinirsizdi. S17 testim yalniz ardisik durumu olcuyordu. | Merge edilmedi. | OS dosya kilidi (S19-S21), log pompasi (S22-S23). |
+| H39 | D-145 allowlist'ine D-139'un ESKI limitlerini kopyalamistim; D-139 R2 merge'inden sonra windows dry-run FAIL verdi (CI 3. kosu). | Bir CI kosusu bosa gitti. | Limitler hizalandi; `limits_note`. |
+| H40 | PR #5 (D-140) icin Devin Review "brief/allowlist/verifier yok" dedi; REDDETTIM. | `master` sozlesmesinde rapor-only PR istisnasi D-139 merge edilene kadar YOK; D-140 bu bosluga dayaniyor. | Gerekce: kullanici 2.1'de bu dosyayi rapor olarak istedi; olculecek kod yok. Sabah raporunda beyan. |
+| H41 | PR #4'te Devin Review'un 2 bulgusunu REDDETTIM: (1) Linux'ta eski `st:` kayit bicimi (o bicimi yazan surum hic merge edilmedi); (2) limit artisinin DECISION_LOG kaydi (satir kapanis commit'inde eklenir; kapi satirsiz yesil vermez). | — | Gerekceler PR'da. |
+
+### Acik durum
+- D-139 (PR #2): R3 push edildi; 3. delta review istenecek. O-6 ve O-7 ajan tarafindan KAPATILAMAZ.
+- D-145 (PR #4): delta review bekleniyor.
+- Harcama hala olculemiyor.
