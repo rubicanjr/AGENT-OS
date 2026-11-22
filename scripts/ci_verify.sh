@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # D-139 CI_VERIFIER (ubuntu): regresyon self-test + CORS + JS sozdizimi + journal SHA + kapi self-test'leri.
 # Paket kurulumu YOK, secret YOK; bu script aga CIKMAZ. Yerelde de kosar: bash scripts/ci_verify.sh
-# PR karar kapisi (frozen, korunan yol, review, verify kaydi) CI'da AYRI adimdir: scripts/ci_gate.py --from-env
+# PR karar kapisi (frozen, korunan yol, review, verify kaydi) CI'da AYRI `gate` job'udur (BASE'deki ci_gate.py, PR kodu kosmaz).
 set -u
 cd "$(dirname "$0")/.." || exit 2
 PY="${PYTHON:-python3}"
@@ -53,7 +53,7 @@ after="$(sha)"
 if [ -z "${CI_EVENT:-}" ]; then
   "$PY" scripts/ci_gate.py --event local; chk "karar kapisi (yerel: origin/master...HEAD)" $?
 else
-  echo "[OK]   karar kapisi bu job'un ayri adiminda kosar (olay=$CI_EVENT)"
+  echo "[OK]   karar kapisi ayri gate job'unda kosar (olay=$CI_EVENT)"
 fi
 dirty="$(git status --porcelain | wc -l)"
 [ "$dirty" -eq 0 ]; chk "calisma agaci temiz (git status satir=$dirty)" $?

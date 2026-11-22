@@ -37,15 +37,15 @@ Not: `role_gate.py` DEGISMEZ; otonom mod sozlesme + CI ile kurulur.
 ## LIMIT + HEDEF
 | Dosya | Limit | Olculen |
 |---|---|---|
-| `.github/workflows/verify.yml` | <=90 (R1: 50->90) | 78 |
+| `.github/workflows/verify.yml` | <=110 (R1: 50->90, R2: ->110) | 96 |
 | `scripts/ci_verify.sh` | <=75 (R1: 45->75) | 61 |
 | `scripts/ci_verify.ps1` | <=85 (R1: 65->85) | 74 |
 | `scripts/office_verifier_d139.ps1` | <=115 | 105 |
 | `scripts/office_verifier_e2_test.ps1` | <=65 (R1: 60->65) | 57 |
 | `scripts/ofis_ac.ps1` | <=90 | 70 (onceki 54) |
-| `scripts/ci_gate.py` | <=600 (R1: yeni) | 541 |
-| `scripts/ofis_guncelle.py` | <=190 (R1: yeni) | 163 |
-| `AGENTS.md` | <16384 byte | 15870 byte (CI olcer) |
+| `scripts/ci_gate.py` | <=720 (R1: yeni 600, R2: ->720) | 670 |
+| `scripts/ofis_guncelle.py` | <=240 (R1: yeni 190, R2: ->240) | 215 |
+| `AGENTS.md` | <16384 byte | 16119 byte (CI olcer) |
 R1 = bagimsiz review sonrasi limit supersession (bulgularin kapatilmasi icin); DECISION_LOG D-139 satirinda beyan edilir.
 D-129 kod limitleri (6 dosya) allowlist'te korunur; kod dosyasi degismez.
 
@@ -117,6 +117,21 @@ Kullanici karari (2026-11-22): "tüm bulguları kapat düzelt ondan sonra push e
 | D-5 workflow sertlestirme | imaj pin (ubuntu-24.04, windows-2025), surum tabani, yorum duzeltildi, dal guncelligi sarti, checkout v5.0.0 (SHA `git ls-remote` ile dogrulandi) | G19 |
 | D-6 verifier parametreleri | `-BaseRef` `rev-parse --verify` + secenek reddi; aktor izinli listeleri | G32, E11, E12 |
 | Devin Review SEC_0001 / BUG_0001 | Y-1 ve D-4 ile ayni kapatma | yukaridaki |
+
+## REVIZYON R2 — delta review (commit `5ecc9cc`, YUKSEK=0 ORTA=7 DUSUK=3) sonrasi
+Ayni kullanici karari gecerli: acik bulgu varken ilerleme yok. Rapor: `D-139_INDEPENDENT_REVIEW.md` (delta bolumu sonda).
+| Bulgu | Kapatma | Kanit (test) |
+|---|---|---|
+| N-1 harf farkli yol korunan yolu atlar, harf duyarsiz diskte ustune yazar | kapi: head agacinda harf cakismasi FAIL, base yolunun harf varyanti FAIL, korunan yol eslesmesi harf duyarsiz; `ofis_guncelle.py` cakismali agaci almaz, kod sayimi harf duyarsiz | G30, G36-G38, U14, U16 |
+| N-2 korunan liste viewer/skill/talimat dosyalarini kapsamiyor; docs-only = her `*.md` | liste + CODEOWNERS: `office3d/**`, `superagent/05_skills/**`, `CLAUDE.md`/`AGENTS.md`/`GEMINI.md`/`SKILL.md` (her dizinde), `.kilocode/**`, `.claude/**`, `.cursor/**`, `.devin/**`, `.agents/**`; karar ID'siz PR yalniz dokuman dizinlerinde `*.md`; symlink/gitlink FAIL | G01, G39-G41, G50 |
+| N-3 `stable` ⊆ `master` olculmuyor | `ofis_guncelle.py` uzak `master`'i da ceker, `stable` atasi degilse guncelleme yok; `promote` yalniz merge edilmis PR'a ait commit'i terfi ettirir; `stable`'a push YASAK (AGENTS.md); `stable` dal korumasi kullanici ayarina eklendi | U13 (`promote` UNVERIFIED: merge oncesi kosulamaz) |
+| N-4 review sonrasi geri alma / yeni dosya silme gizli | `contributed()`: yol yalniz PR review anina kadar hic dokunmadiysa VE head = base ise atlanir | G42-G44 |
+| N-5 kapi PR'in kendi koduyla, PR kodunun kostugu job'da | ayri `gate` job'u: PR kodu kosmaz, `ci_gate.py` BASE daldan okunur (`--root`); `GH_TOKEN` yalniz bu job'da; belgelerdeki garanti cumlesi daraltildi | CI (`gate` job log'u: "kapi kodu BASE daldan okundu" / BOOTSTRAP) |
+| O-6 (kalan) review kaydini BUILDER yazar | ara onlem: `session_url` Devin oturumu bicimi + rapor `reviewed_sha`'yi icerir; asil kapatma O-7 | G45, G46 |
+| O-7 platform zorlamasi yok | AJAN KAPATAMAZ; kullanici ayari (ROLE_SEPARATION §8'de tam liste, `gate` ve `stable` dahil) -> ACIK / PARK | — |
+| O-5 (kalan) run bu PR'a bagli degil | `gh api`: run olayi `pull_request` ve PR base dali esit | G47, G48 |
+| N-6 guncelleme ekrani yaniltabilir | kod dosyalari once ve kesilmeden, sayim harf duyarsiz + `.github/` + kok dosyalar. Enter onayi EKLENMEDI: kullanici karari "guncelleme kendiliginden, manuel adim yok" ile celisir (veto + geri donus ref'i var) -> beyanli KISMEN | U15, U16 |
+| N-7 self-test artiklari, gercek liste testi, `init -b`, DECISION_LOG satiri | `.gitignore` desenleri; gercek korunan liste testi; `init` + `symbolic-ref`; karar PR'inda head DECISION_LOG'da `D-NNN` satiri sarti | G49, G50 |
 
 ## CIKTI
 `superagent/03_briefs/D-139_REPORT.md` (yollar + satir + SHA256 + CI run URL'si + TRAP raporu) ve `qa_reports/D-139.json`.

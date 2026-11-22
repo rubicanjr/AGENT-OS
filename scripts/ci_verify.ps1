@@ -1,6 +1,6 @@
 # D-139 CI_VERIFIER (windows, Windows PowerShell 5.1). Paket kurulumu YOK, secret YOK; bu script aga CIKMAZ.
 # 1) scripts/*.ps1 parse  2) python self-test + CORS + journal SHA  3) kapi self-test'leri + E2 testi  4) PR kararinin verifier'i -DryRun.
-# PR karar kapisi (frozen, korunan yol, review, verify kaydi) bu job'un AYRI adimidir: scripts\ci_gate.py --from-env
+# PR karar kapisi (frozen, korunan yol, review, verify kaydi) AYRI `gate` job'udur (BASE'deki ci_gate.py, PR kodu kosmaz).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
