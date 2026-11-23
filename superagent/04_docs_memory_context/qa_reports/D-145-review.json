@@ -1,0 +1,64 @@
+{
+  "decision_id": "D-145",
+  "reviewed_sha": "02eb74bad1899051ac99572f9d5b16c46d022d39",
+  "reviewer": "claude",
+  "builder": "devin",
+  "reviewed_at": "2026-11-23T11:40:00Z",
+  "yuksek": 0,
+  "orta": 1,
+  "dusuk": 3,
+  "verdict": "PASS_WITH_CONDITIONS",
+  "scope_check": {
+    "changed_files": 8,
+    "outside_allowlist_unfrozen": 0,
+    "decision_log_touched_by_builder": false,
+    "review_records_touched_by_builder": false
+  },
+  "findings": [
+    {
+      "id": "O-1",
+      "severity": "ORTA",
+      "file": "superagent/03_briefs/D-145_allowlist.json",
+      "claim": "limits_note 'DECISION_LOG D-145 satirinda beyan' diyor, fakat DECISION_LOG'da D-145 satiri henuz yok (0 esleme, master 29095fb).",
+      "required_action": "COMMITTER'in yazacagi D-145 DECISION_LOG satiri, ofis_guncelle.py 280->320 supersession cumlesini ICERMELI. Icermezse beyan askida kalir (Qwen md.9 / md.99)."
+    },
+    {
+      "id": "D-1",
+      "severity": "DUSUK",
+      "file": "superagent/03_briefs/D-139_allowlist.json (master)",
+      "claim": "limits blogu ofis_guncelle.py=320 derken limits_note son supersession'i R3 240->280 olarak kaydediyor; 320 adimi kendi notunda yok.",
+      "required_action": "Ayri bir karar numarasiyla D-139 allowlist limits_note'una R4 (280->320) satiri eklenmeli. D-145 kapsaminda DEGIL."
+    },
+    {
+      "id": "D-2",
+      "severity": "DUSUK",
+      "file": "superagent/03_briefs/D-145_allowlist.json",
+      "claim": "scripts/ofis_guncelle.py bu kararda frozen listesinde, PR dosyaya dokunmuyor, ancak limit kaydi 280->320 degistirildi.",
+      "required_action": "Kabul edilebilir (sahte basarisizligi onler, INC/md.99 deseni). Kayit icin not: donmus ve degistirilmemis bir dosyanin limiti bu kararda guncellendi."
+    },
+    {
+      "id": "D-3",
+      "severity": "DUSUK",
+      "file": "scripts/office_verifier_d145.ps1",
+      "claim": "'bayt-esit sablon' iddiasi bayt duzeyinde dogrulanamadi: diff kaynagi tarayici metni oldugu icin basta bosluklar normalize edildi. Satir sayisi (105 = 105) ve D-139->D-145 cevrimi sonrasi mantik esitligi dogrulandi.",
+      "required_action": "Bayt esitligi gerekiyorsa yerel git ile dogrulanmali. Hukum degistirmez."
+    }
+  ],
+  "verified": [
+    "Kapsam: 8 degisen dosyanin 8'i de D-145_allowlist unfrozen listesinde; disari tasma 0.",
+    "BUILDER kapanis kaydi yazmamis: DECISION_LOG, D-145-review.json, D-145_REPORT.md, qa_reports/D-145.json PR'da yok.",
+    "Limit degisikligi 02eb74b'de tek dosya, +2/-2: ofis_guncelle.py 280->320 + limits_note cumlesi.",
+    "Gerekce bagimsiz dogrulandi: master D-139_allowlist.json limits.ofis_guncelle.py = 320.",
+    "Gerekce bagimsiz dogrulandi: master DECISION_LOG D-139 satiri 'Limit supersession: ofis_guncelle.py 280->320 (olculen 300, kullanici onayi 2026-11-23)' iceriyor.",
+    "ofis_guncelle.py master'da 300 satir olculdu; 320 limitinde 20 satir pay.",
+    "ofis_kapat.ps1, ofis_servis.py, office_verifier_d145.ps1 master'da YOK: gercekten yeni dosyalar.",
+    "ci_verify.ps1 (74), ci_verify.sh (61), ofis_ac.ps1 (70) master'da mevcut; PR diff'i merge-base'e gore alindigi icin gosterilen fark PR'in kendi katkisidir.",
+    "gate FAIL beklenen durumdur: korunan 5 yol degistigi icin D-139 C-2 uyarinca reviewer=claude|human review kaydi sart; o kayit henuz yazilmadi."
+  ],
+  "not_verified": [
+    "Testler bagimsiz yeniden kosulmadi; ubuntu/windows PASS sonuclari CI'in ve BUILDER'in kanitidir, VERIFIER'in kendi olcumu degildir.",
+    "Master referansi olarak 201b3a09 anlik goruntusu kullanildi (D-139 dali); merge commit 29095fb ile bayt karsilastirmasi yapilmadi.",
+    "D-145_BRIEF.md diff'i tam okunmadi: tarayici metni 917/1057 satirda kesildi."
+  ],
+  "note_commit_author": "ead88cf, 6ed7b7d, b31644d, 152d5a3, c19eb37 commit'lerinin git author alani 'Rubi Can' gorunuyor; BUILDER Devin'dir. Rol ayrimi acisindan builder=devin olarak kaydedildi; git kimligi oturum ayariyla kullaniciya ayarli."
+}
