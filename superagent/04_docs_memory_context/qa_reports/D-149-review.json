@@ -1,0 +1,27 @@
+{
+  "decision_id": "D-149",
+  "reviewed_sha": "d1d89cd575ae0e7a5faf100e3e61ce9ec79ab99b",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "dc060113017af0816d357963daeb463a8e79ef7a3a9ae0de527a5e12f621ff77",
+  "reviewed_at": "2026-11-23T16:24:00Z",
+  "yuksek": 0,
+  "orta": 0,
+  "dusuk": 1,
+  "verdict": "APPROVE",
+  "findings": {
+    "D-1": "Gizli gorev icerigi dogru sekilde repo disi (VERIFIER makinesinde); kalici yedek beyanli degil (surdurulebilirlik)."
+  },
+  "hidden_set_integrity": {
+    "file_sha256_match": true,
+    "file_bytes": 4284,
+    "task_hashes_matched": "12/12",
+    "content_in_repo": false,
+    "set_id": "PE-HIDDEN-002"
+  },
+  "not_verified": [
+    "Acik eval dosyalari dosya dosya okunmadi (ekonomi); kapsam icin ci_gate frozen/dal-guncel + Devin beyanina dayanildi.",
+    "Hicbir model kosulmadi (olcum D-154)."
+  ]
+}
