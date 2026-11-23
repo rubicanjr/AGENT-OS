@@ -36,6 +36,7 @@ done < scripts/ci_regression.txt
 "$PY" scripts/office_control_cors_test.py > /dev/null 2>&1; chk "cors_H18_H23" $?
 sub "ci_gate --self-test" "$PY" scripts/ci_gate.py --self-test
 sub "ofis_guncelle --self-test" "$PY" scripts/ofis_guncelle.py --self-test
+sub "ofis_servis --self-test" "$PY" scripts/ofis_servis.py --self-test
 
 # node --check yalniz ILK dosyayi denetler; her dosya AYRI kosulur.
 n=0

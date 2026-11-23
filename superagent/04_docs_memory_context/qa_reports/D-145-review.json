@@ -1,0 +1,31 @@
+{
+  "decision_id": "D-145",
+  "reviewed_sha": "02eb74bad1899051ac99572f9d5b16c46d022d39",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "d9e98e69cfdc6e7c59edd7d4918c2f0e64f17f9d2fbaf708460fe0bed5a3057a",
+  "reviewed_at": "2026-11-23T11:45:00Z",
+  "yuksek": 0,
+  "orta": 2,
+  "dusuk": 3,
+  "verdict": "APPROVE_WITH_CONDITIONS",
+  "findings": {
+    "O-1": "DECISION_LOG beyani askidaydi; 04a7e4c ile kapatildi.",
+    "O-2": "ACIK: pid_yaz hatasinda kayitsiz kalan gizli servisler (Devin Review 🔴, bu denetimde ORTA). Ayri kararda duzeltilecek.",
+    "D-1": "master D-139_allowlist.json limits/limits_note tutarsizligi (D-145 kapsami disi).",
+    "D-2": "Donmus ofis_guncelle.py icin limit kaydi 280->320 guncellendi; beyanli.",
+    "D-3": "office_verifier_d145.ps1 bayt-esitligi olculemedi; satir sayisi ve mantik esitligi dogrulandi."
+  },
+  "scope_check": {
+    "changed_files": 8,
+    "outside_allowlist_unfrozen": 0,
+    "decision_log_touched_by_builder": false,
+    "review_records_touched_by_builder": false
+  },
+  "not_verified": [
+    "Testler bagimsiz yeniden kosulmadi; ubuntu/windows PASS CI ve BUILDER kanitidir.",
+    "master referansi 201b3a09 anlik goruntusu; 29095fb ile bayt karsilastirmasi yok.",
+    "D-145_BRIEF.md diff tam okunmadi (917/1057 satir)."
+  ]
+}
