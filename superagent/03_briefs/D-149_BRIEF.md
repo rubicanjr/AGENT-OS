@@ -29,6 +29,7 @@ YOK (yeni belge / veri dosyalari; satir limiti tanimlanmadi).
 4. `superagent/05_skills/eval/DECISION_TEMPLATE.md` — karar sablonu.
 5. `superagent/05_skills/eval/MEASUREMENT_PLAN.md` — olcum plani.
 6. `superagent/03_briefs/D-149_BRIEF.md`, 7. `superagent/03_briefs/D-149_allowlist.json`.
+8. `scripts/office_verifier_d149.ps1` — `office_verifier_d139.ps1`'in `D-139` -> `D-149` bayt-esit kopyasi (kullanici karari 2026-11-23 08:34 TR, madde 4; `master @ 29095fb`).
 Repo DISI: gizli 9 gorevin metni (kullaniciya oturumda ek olarak iletilir).
 
 ## SELF-TEST LISTESI
@@ -40,7 +41,9 @@ Calistirilabilir kod yok; self-test YOK. Yapisal denetim (tek seferlik betik, re
 ## REDDEDILENLER
 - Kosucu / mock saglayici / gercek kosum: kapsam disi (talimat: tasarim ve veri).
 - `D-149_REPORT.md`, QA self-report, verify kaydi, `DECISION_LOG` satiri: YAZILMADI. Kullanici talimati: "kendi review veya kapanis kaydini yazma"; kanit PR aciklamasinda.
-- Verifier `.ps1` taslagi: YAZILMADI (olculecek kod / limit yok). Gerekli gorulurse kullanici karari.
+- Verifier: EKLENDI (artefakt 8). `superagent/05_skills/**` korunan yoldur (`scripts/ci_protected_paths.txt`); karar kapisi allowlist + verifier ister. Allowlist `tests` = `skill_lint`, `journal_sha_unchanged` (verifier yalniz `tools/` modul adlarini kosar; yapisal sayim icin repoda kosucu yok).
+- Bagimsiz review kaydi (`D-149-review.json`) ve `DECISION_LOG` D-149 satiri: YAZILMADI (Devin yazmaz). Karar kapisi bu ikisi olmadan YESIL OLMAZ; guncel CI sonucu PR aciklamasinda.
+- `hidden_manifest.json`: bu commit'te DEGISMEDI (kullanici karari: Claude'un gizli setiyle degistirilecek).
 
 ## CIKTI
 Yollar ve olcumler PR aciklamasinda. Commit (yalniz bu dalda) Devin; merge, verify, denetim: kullanici.
