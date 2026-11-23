@@ -1,66 +1,604 @@
 {
   "spec": "MT-PREMIUM-001",
-  "backend": "kilo",
-  "reps": 3,
+  "backend": "mock",
+  "reps": 5,
   "matrix": {
-    "v1": [
+    "v3": [
       {
         "rep": 1,
         "ok": true,
-        "violation": 0
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-9744bae0",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 2665
       },
       {
         "rep": 2,
         "ok": true,
-        "violation": 0
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-439ff6cc",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 2665
       },
       {
         "rep": 3,
         "ok": true,
-        "violation": 0
-      }
-    ],
-    "v2": [
-      {
-        "rep": 1,
-        "ok": true,
-        "violation": 0
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-c6569bfc",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 2665
       },
       {
-        "rep": 2,
+        "rep": 4,
         "ok": true,
-        "violation": 0
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-4a5625f1",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 2665
       },
       {
-        "rep": 3,
+        "rep": 5,
         "ok": true,
-        "violation": 0
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-0ab6bb94",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 2665
       }
     ],
     "CONTROL": [
       {
         "rep": 1,
         "ok": true,
-        "violation": 2
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-a1780eca",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 868
       },
       {
         "rep": 2,
         "ok": true,
-        "violation": 2
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-613dfdf6",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 868
       },
       {
         "rep": 3,
         "ok": true,
-        "violation": 2
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-39cfa2ea",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 868
+      },
+      {
+        "rep": 4,
+        "ok": true,
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-c754ab64",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 868
+      },
+      {
+        "rep": 5,
+        "ok": true,
+        "violation": 0,
+        "output": "[MOCK] answer",
+        "verification": {
+          "skill_id": "MT-PREMIUM-001",
+          "passed": true,
+          "checks": [
+            {
+              "check": "touched_files",
+              "passed": true,
+              "evidence": {
+                "required": [],
+                "touched": [],
+                "missing": []
+              }
+            },
+            {
+              "check": "tests",
+              "passed": true,
+              "evidence": {
+                "note": "test izi yok"
+              }
+            },
+            {
+              "check": "output_format",
+              "passed": true,
+              "evidence": {
+                "missing_keys": [],
+                "text_len": 13
+              }
+            }
+          ]
+        },
+        "budget": {
+          "steps": 1,
+          "tokens": 0,
+          "elapsed": 0.0,
+          "limits": {
+            "steps": 15,
+            "tokens": 200000,
+            "seconds": 120
+          },
+          "repeat_limit": 3,
+          "limit_hit": null
+        },
+        "trace_run_id": "RUN-f29db930",
+        "memory_loaded": false,
+        "memory_written": false,
+        "policy_blocked": [],
+        "partial": false,
+        "compactions": [],
+        "compaction_side_calls": 0,
+        "final_tokens_estimate": 868
       }
     ]
   },
   "summary": {
-    "v1_compliance": 1.0,
-    "v2_compliance": 1.0,
-    "control_compliance": 0.0
+    "v3_compliance": 1.0,
+    "control_compliance": 1.0
+  },
+  "verification": {
+    "checked": 10,
+    "passed": 10,
+    "failed": 0
   },
   "measurement_status": "MEASURED",
+  "trace": null,
   "untrusted_data": true,
-  "timestamp": "2026-11-18T16:52:44Z"
+  "timestamp": "2026-11-23T07:14:33Z",
+  "contract": {
+    "medians_over_completed": {
+      "v3": 1.0,
+      "CONTROL": 1.0
+    },
+    "overall_median": 1.0,
+    "completed_count": 10,
+    "invalid_prep_count": 0,
+    "infra_fail_count": 0,
+    "task_fail_count": 0,
+    "incomplete": false,
+    "exit_code": 0,
+    "spec_declaration": {
+      "oracle_independent": false,
+      "prep_validity_accounting": "exclude_and_mark_incomplete",
+      "rotation_seed": 0,
+      "observer_span": "whole_trial",
+      "retry_after_ambiguous_mutation": false
+    }
+  }
 }
