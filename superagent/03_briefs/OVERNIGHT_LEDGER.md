@@ -106,3 +106,15 @@ Kaynak: kullanici mesajlari (22:0x kararlar + 22:06 varsayilan karar politikasi)
 - PR #8 (D-149) `7305f87`: verifier kopyasi + kapanis yollari. CI `gate` FAIL (yalniz `DECISION_LOG` D-149 satiri + `D-149-review.json` eksik), `ubuntu` / `windows` PASS. `hidden_manifest.json` DEGISMEDI.
 - Kapatilan PR: #7, #9 (yeni PR linki yorumda). #8 kapatilmadi (ayni PR'da devam).
 - READY_FOR_INDEPENDENT_REVIEW: PR #6, #8, #10, #11. PARKED: PR #4 (D-145) yeniden testi talimat bekliyor.
+
+## 2026-11-23 10:15 TR — sabah kararlari (09:44, 09:49, 10:00) uygulandi; siradaki D-152, D-153
+
+- Devin merge ETMEDI; review / kapanis kaydi, `DECISION_LOG` satiri YAZMADI. `master` = `29095fb`.
+- PR #10 (D-150) `ec2862c`: silme yok; §10 -> `PITFALLS.md`, TRAP listesi -> `TRAP_LIST.md` (bayt-esit), `AGENTS.md` 15402 bayt, allowlist + verifier kopyasi. CI `gate` FAIL (yalniz 2 kayit eksik), `ubuntu` / `windows` PASS.
+- PR #11 (D-151) `ff172ea`: A* (20/20) ve binding check self-test (76/76) CI'da kosuyor. CI `gate` FAIL (yalniz 2 kayit eksik), `ubuntu` / `windows` PASS.
+- PR #6 (D-146) `440071b`: `AGENTS.md` atiflari bolum + sabit ifade. CI tamamen PASS.
+- PR #8 (D-149) `c78fadf`: `hidden_manifest.json` = PE-HIDDEN-001 (12 gorev, birebir); README + MEASUREMENT_PLAN 33 gorev / %36. `4ff90be`'de CI `gate` FAIL (yalniz 2 kayit eksik), `ubuntu` / `windows` PASS.
+- PR #12 (D-155) `20e4460`: yalniz brief, duzeltme yok. CI tamamen PASS.
+- PR #4 (D-145) `2d61fec`: `master` merge edildi, yeniden test. `ubuntu` PASS, `windows` FAIL (`ofis_guncelle.py` limiti 280, dosya 300), `gate` FAIL. Duzeltilmedi (limit karari kullanicida).
+- DECISION_NEEDED: 15 (PR #4 limiti), 16 (PR #8 kimlik cakismasi H01-H03), 17 (PR #4 x PR #11 `ci_verify.*` cakismasi), 18 (PR #8 kalan "9 gizli" ifadeleri).
+- READY_FOR_INDEPENDENT_REVIEW: PR #6, #8, #10, #11, #12. PARKED: yok. STUCK: yok.

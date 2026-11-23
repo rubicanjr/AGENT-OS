@@ -1,6 +1,6 @@
 # OVERNIGHT_REPORT_2 — 2026-11-23 gecesi (Devin)
 
-Yazim: 2026-11-23 00:40 TR (ilk surum); son guncelleme 2026-11-23 09:23 TR (`date` ciktisi; PR #2 merge sonrasi adim 1-5 bitti, Devin DURDU). Onceki rapor: `OVERNIGHT_REPORT.md`. Defter: `OVERNIGHT_LEDGER.md`.
+Yazim: 2026-11-23 00:40 TR (ilk surum); son guncelleme 2026-11-23 10:15 TR (sabah kararlari 09:44 / 09:49 / 10:00 uygulandi; siradaki: D-152, D-153). Onceki rapor: `OVERNIGHT_REPORT.md`. Defter: `OVERNIGHT_LEDGER.md`.
 Bu dosya bir review / kapanis kaydi DEGILDIR; hicbir karari kapatmaz. Devin hicbir PR'i merge etmedi, `master`'a push etmedi.
 
 ## Gercek Durum (kanita bagli)
@@ -15,6 +15,40 @@ Bu dosya bir review / kapanis kaydi DEGILDIR; hicbir karari kapatmaz. Devin hicb
 
 `master` = `a11c484` (degismedi). `office_events.jsonl` SHA256 `6d196e4addbca732bd8f1461f77daec3675d05fece76d5720baefe4e780b4f4c` (baslangicla ayni). Paket kurulmadi; secret kullanilmadi.
 Harcama: ACU ve haftalik kota yuzdesi OLCULEMEDI (oturum API'si `acus_consumed: 0.0` donduruyor).
+
+## Sabah kararlari 09:44 / 09:49 / 10:00 TR: uygulananlar ve CI sonuclari (yazim 2026-11-23 10:15 TR)
+
+Devin merge ETMEDI, review / kapanis kaydi ve `DECISION_LOG` satiri YAZMADI. Asagidaki CI sonuclari GitHub Actions'tan okundu (yerel olcum degil).
+
+| PR | Karar | Head | `gate` | `ubuntu` | `windows` | `gate` / FAIL nedeni |
+|---|---|---|---|---|---|---|
+| #10 | D-150 | `ec2862c` | FAIL (job 137532269286) | PASS | PASS (dry-run D-150 PASS) | yalniz `DECISION_LOG` D-150 satiri + `D-150-review.json` eksik |
+| #11 | D-151 | `ff172ea` | FAIL (job 137532709886) | PASS | PASS | yalniz `DECISION_LOG` D-151 satiri + `D-151-review.json` eksik |
+| #6 | D-146 | `440071b` | PASS | PASS | PASS | - |
+| #8 | D-149 | `4ff90be` | FAIL (job 137533351467) | PASS | PASS | yalniz `DECISION_LOG` D-149 satiri + `D-149-review.json` eksik |
+| #8 | D-149 | `c78fadf` | FAIL (job 137537266740, run 45128181835) | PASS | PASS | yalniz `DECISION_LOG` D-149 satiri + `D-149-review.json` eksik (10:00 karari: README + MEASUREMENT_PLAN sayilari) |
+| #12 | D-155 | `20e4460` | PASS | PASS | PASS | - (yalniz brief; docs-only kolu) |
+| #4 | D-145 | `2d61fec` | FAIL (job 137534460883) | PASS | **FAIL** (job 137534460852) | `gate`: iki kayit eksik. `windows`: `FAIL: line:scripts/ofis_guncelle.py expected=<=280 actual=300` |
+
+### Ne yapildi
+
+1. **PR #10 (D-150), 09:44 karari 1.** `AGENTS.md`'den metin SILINMEDI. §10 (671 bayt) `superagent/00_charter/PITFALLS.md`'ye, §3 TRAP listesi paragrafi (592 bayt) `superagent/00_charter/TRAP_LIST.md`'ye bayt-esit tasindi; yerlerinde birer atif satiri. Onceki surumde cikarilan kaynak satiri, §4 ve §5 satirlari GERI kondu; `PROCESS_RULES.md` `master` ile ayni. Yeni kural tek satir (Scope Ladder atfi). `AGENTS.md` 16378 -> 15402 bayt. `D-150_allowlist.json` + `office_verifier_d150.ps1` eklendi. Olcum: `AGENTS.md` eksi 3 yeni satir == `master` eksi 2 tasinan blok (bayt-esit).
+   - Sapma: yalniz §10'u tasimak 15916 bayt birakiyordu (416 fazla). "Baska bir bolumu daha tasi" karari geregi ikinci bolumu (TRAP listesi) Devin secti; alternatif §8 (584 bayt).
+2. **PR #11 (D-151), 09:44 karari 2.** `ci_verify.sh`: `office_binding_check.py --self-test` (76/76), `office_binding_check.py` (10 kontrol, 0 hata), `office3d_astar_test.mjs` (20/20). `ci_verify.ps1`: `office_binding_check.py --self-test` (76/76). Uc satir de CI log'unda `[OK]`. Allowlist guncellendi. CI'da KOSMAYAN: D-124/D-134 harness (30 test), A* testinin windows kosumu.
+3. **PR #6 (D-146), Claude denetimi 09:49.** `AGENTS.md` satir-numarasi atiflari (6 yer, 5 tablo satiri) bolum + sabit ifadeye cevrildi; her ifade `master @ 29095fb`'de `grep -cF` ile olculdu. Kod atiflari degismedi.
+4. **PR #8 (D-149), 09:49 + 10:00.** `hidden_manifest.json` Claude'un `PE-HIDDEN-001` manifestiyle birebir degistirildi (12 gorev; Devin icerigi gormedi). README'ye "Puanlama `a11c484` anlik goruntusuyle yapilir." eklendi. README + `MEASUREMENT_PLAN.md` 21 + 12 = 33 gorev, %36'ya guncellendi; Wilson %95 araliklari yeniden hesaplandi (17/33: 0.35-0.67, 26/33: 0.62-0.89, 6/12: 0.25-0.75).
+5. **D-155 (PR #12), 09:44 karari 4.** Yalniz `D-155_BRIEF.md`: kapinin `DECISION_LOG.md` eklemelerini satir icerigine bakmadan kapanis saymasi (`ci_gate.py:245`, self-test G17 bunu BEKLENEN olarak olcer). Duzeltme YOK.
+6. **PR #4 (D-145), 09:44 karari 5.** `origin/master` dala merge edildi (`2d61fec`, rebase yok, cakisma yok); baska degisiklik yok. Sonuc tabloda.
+
+### Sahibin bilmesi gerekenler
+
+- **PR #4 `windows` FAIL gercek bir hata:** `D-145_allowlist.json` `limits` icinde `scripts/ofis_guncelle.py: 280` var; D-145 o dosyayi degistirmiyor, `master`'daki hali 300 satir (`D-139_allowlist.json`: 320). Duzeltme tek satir; limit karari kullanicida oldugu icin YAPILMADI.
+- **PR #4 ve PR #11 birbiriyle cakisir:** ikisi de `scripts/ci_verify.sh` ve `scripts/ci_verify.ps1`'de ayni satirin altina ekleme yapiyor (`git merge-tree`: CONFLICT). Ikinci merge edilen elle birlestirme ister.
+- **PR #8 kimlik cakismasi (Devin Review, dogrulandi):** acik gorevler `H01`-`H03`, gizli manifest `H01`-`H12`; 33 kayitta 30 benzersiz kimlik. Manifest birebir kaldigi icin DEGISTIRILMEDI.
+- **PR #8 kalan tutarsizlik:** `DECISION_TEMPLATE.md` ("gizli (9)"), `tasks_public.json` aciklamasi ve brief'in ust bolumleri hala 9 gizli / 30 gorev yazar (10:00 karari yalniz README + MEASUREMENT_PLAN dedi).
+- **PR #10 `PITFALLS.md` / `TRAP_LIST.md` ajanlara otomatik yuklenmez;** yalniz atif izlenirse okunur.
+- **PR #6 x PR #10:** PR #10 merge edilirse PR #6'daki "`AGENTS.md` §3 TRAP listesi, 'T13'" atfi `TRAP_LIST.md`'ye giden atif satirina denk gelir.
+- Devin Review: PR #10, #11, #6, #12 son commit'te bulgu yok. PR #8: 1 yeni bulgu (kimlik cakismasi, kullaniciya birakildi). PR #4: yeni bulgu yok (3 eski bulgu onceki kararlariyla duruyor).
 
 ## PR #2 merge sonrasi: adim 1-5 ve CI kapi sonuclari (kullanici kararlari 2026-11-23 08:34 ve 08:51 TR)
 
@@ -200,6 +234,11 @@ Hepsi ayri dal, `master` (`a11c484`) tabanli, birbirinin ustune kurulmadi, etike
 11. (08:51 sonrasi, CI'da olculdu) D-150 kapisi: `AGENTS.md` korunan yol, allowlist'siz PASS vermez. Secenekler: (a) PR #10'a `D-150_allowlist.json` + `office_verifier_d150.ps1` kopyasi eklenir (Devin), review kaydi + `DECISION_LOG` satirini kullanici commit eder; (b) kural `AGENTS.md` yerine `superagent/` altinda bir `*.md` dosyasina yazilir (docs-only kolu, PASS; `AGENTS.md` 16378 baytta kalir). Oneri: (a); kural metni `AGENTS.md`'de istendi.
 12. (08:51 sonrasi) `DECISION_LOG.md` kapanis yolu olarak tumuyle acik: review sonrasi eklenen ilgisiz satirlar delta review'a girmiyor (Devin Review, PR #8). Secenekler: (a) `ci_gate.py`'de review sonrasi `DECISION_LOG` farkini yalniz ilgili karar satiriyla sinirlayan denetim (korunan yol, ayri karar), (b) riski kabul. Oneri: (a).
 13. Madde 3, 8, 9, 10 KAPANDI (08:34 kararlari uygulandi; bkz. "PR #2 merge sonrasi" bolumu).
+14. Madde 11 KAPANDI (09:44: secenek (a), tasima ile). Madde 12 D-155 olarak kayda alindi (PR #12); uygulama onayi kullanicida.
+15. (10:15) PR #4 `D-145_allowlist.json` `scripts/ofis_guncelle.py` limiti 280; `master`'da dosya 300 satir -> `windows` FAIL. Secenekler: (a) 280 -> 320 (D-139 ile ayni), (b) satiri allowlist `limits`'ten cikar (D-145 dosyayi degistirmiyor). Oneri: (a).
+16. (10:15) PR #8 kimlik cakismasi `H01`-`H03`. Secenekler: (a) gizli set kimlikleri cakismayan onekle yeniden uretilir (Claude), (b) kosucu `(set_id, id)` ciftini anahtar alir, (c) acik H gorevleri yeniden adlandirilir. Oneri: (a).
+17. (10:15) PR #4 / PR #11 `ci_verify.*` cakismasi: hangi PR once merge edilecek. Ikincisi `master`'a gore guncellenmeli.
+18. (10:15) PR #8 `DECISION_TEMPLATE.md`, `tasks_public.json` aciklamasi, `D-149_BRIEF.md`: 9 gizli / 30 gorev ifadeleri guncellensin mi.
 
 ## PARKED
 
@@ -207,6 +246,7 @@ Hepsi ayri dal, `master` (`a11c484`) tabanli, birbirinin ustune kurulmadi, etike
 2. PR #5 (D-140), PR #3 (ledger + raporlar): `PARKED_DEPENDS_ON: #2` (`master`'da CI yok).
 3. Ek emir 1-3'teki isler (D-144 dis repo raporu + `external_refs/NOTICE.md` / `REJECTED_PATTERNS.md`, premium elevation denetimi + SWOT + skill v3, D-119 / D-126, D-141): BASLATILMADI. Gerekce: 22:06 politikasi madde 7 (liste disi buyuk is yok) ve 00:30 is listesi bunlari icermiyor. Sabah brief'ini bekliyor.
 4. (08:51 sonrasi) PR #4 (D-145): PR #2 merge edildi; talimat geregi yeniden test edilecek, ama bu turun is listesinde degildi. BASLATILMADI, talimat bekliyor.
+5. (10:15) Madde 4 KAPANDI: PR #4 yeniden test edildi (`2d61fec`); DECISION_NEEDED 15'i bekliyor.
 
 ## STUCK
 
@@ -226,3 +266,12 @@ Guncel liste (08:51 sonrasi; yukaridaki 2-5'in yerine gecer):
 7. PR #8 (D-149), head `7305f87e2b9e56cdc2b09681568882941a8a7f1b`. Skill dizini: PROPOSE-ONLY. Kapi: review kaydi + `DECISION_LOG` satiri bekliyor.
 8. PR #10 (D-150), head `86cb26178168653837f7c447377d0d2747c4b596`. Korunan yol (`AGENTS.md`); once DECISION_NEEDED 11.
 9. PR #11 (D-151), head `58ca0301273ff57695c87b93209714e6946383fa`. Korunan yol (`office3d/`, `scripts/`). Kapi: review kaydi + `DECISION_LOG` satiri bekliyor.
+
+Guncel liste (10:15; yukaridaki 6-9'un yerine gecer):
+
+10. PR #6 (D-146), head `440071b9a9b7d1657a79ad1983d1b14790560928`. CI tamamen yesil; docs-only.
+11. PR #8 (D-149), head `c78fadff9b7e2bd08e60a18f292d1e3647292738`. Kapi: review kaydi + `DECISION_LOG` satiri bekliyor.
+12. PR #10 (D-150), head `ec2862cfd65d26ee71090b11e90b4c5b8ced1bd0`. Korunan yol (`AGENTS.md`, `superagent/00_charter/`). Kapi: review kaydi + `DECISION_LOG` satiri bekliyor.
+13. PR #11 (D-151), head `ff172ea4648f768b926f4cbf0e4467106aaadd41`. Denetlenecek delta `58ca030..ff172ea` (4 dosya). Kapi: review kaydi + `DECISION_LOG` satiri bekliyor.
+14. PR #12 (D-155), head `20e446010888db337875ccd38cc5a14e7174be70`. Yalniz brief; CI tamamen yesil.
+15. PR #4 (D-145), head `2d61fec7473984d2b356bab5adc3708a096d1249`. `windows` KIRMIZI (DECISION_NEEDED 15); denetim ondan sonra.
