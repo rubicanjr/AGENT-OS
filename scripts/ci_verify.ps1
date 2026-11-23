@@ -48,6 +48,12 @@ Chk 'cors_H18_H23' ($LASTEXITCODE -eq 0)
 Sub 'ci_gate --self-test' 'scripts\ci_gate.py'
 Sub 'ofis_guncelle --self-test' 'scripts\ofis_guncelle.py'
 Sub 'ofis_servis --self-test' 'scripts\ofis_servis.py'
+Sub 'premium_eval_check --self-test (D-152)' 'scripts\premium_eval_check.py'
+$o = @(python scripts\premium_eval_check.py); $rc = $LASTEXITCODE
+$son = ''; if($o.Count -gt 0){ $son = [string]$o[$o.Count - 1] }
+Chk ('premium_eval_check (repo) (' + $son + ')') ($rc -eq 0)
+if($rc -ne 0){ foreach($l in $o){ if(-not ([string]$l).StartsWith('[OK]')){ Write-Host ('  ' + $l) } } }
+Sub 'office_binding_check --self-test (D-151)' 'scripts\office_binding_check.py'
 $after = 'NOFILE'; if(Test-Path -LiteralPath $journal){ $after = (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash }
 Chk ('journal_sha_unchanged (' + $before + ')') ($jVar -and ($before -ceq $after))
 

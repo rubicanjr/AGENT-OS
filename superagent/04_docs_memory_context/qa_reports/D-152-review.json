@@ -1,0 +1,35 @@
+{
+  "decision_id": "D-152",
+  "reviewed_sha": "5865bc0b17974ef2042d1c29c27fd454088c358e",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "cd4aa0316dcd8606e1eedda784fda1f0094790022c321e0cbdad7aacdfc22caf",
+  "reviewed_at": "2026-11-23T12:26:00Z",
+  "yuksek": 0,
+  "orta": 0,
+  "dusuk": 3,
+  "verdict": "APPROVE",
+  "findings": {
+    "D-1": "BUILDER head SHA yanlis bildirdi (5865bc8 vs gercek 5865bc0); repoda etki yok, review kaydinda duzeltildi.",
+    "D-2": "brief ASCII olcumu 09e4904 icin dogru (7 satir/18); 5865bc0 icin 8 satir/19 (R7 PE-K5 satirina § girdi). Ayri commit YOK.",
+    "D-3": "skill duzeltme metinlerini (R5/R6/R7, 6 satir) VERIFIER yazdi; o satirlar icin bagimsizlik zayif. BUILDER karsilikli kontrolle R5 hatasini yakaladi."
+  },
+  "independent_measurement": {
+    "self_test": "60/60",
+    "repo_check": "34 kontrol, 0 hata, decoy 0/17, referans 14/14",
+    "spec_v3_byte_equal": true,
+    "skill_lines": 171,
+    "skill_limit": 180
+  },
+  "scope_check": {
+    "decision_log_touched_by_builder": false,
+    "review_records_touched_by_builder": false,
+    "conflict_resolution_clean": true
+  },
+  "not_verified": [
+    "Hicbir model kosulmadi; iddia D-154 olcumune baglidir (brief beyan ediyor).",
+    "7cf12bd anlik goruntusu bu denetimde yoktu; 4-degisti-1-eklendi iddiasi dogrulanmadi, 170->171 satir dogrulandi.",
+    "tools/skill_lint.py bu denetimde kosulmadi (CI da kosmaz; brief beyan)."
+  ]
+}
