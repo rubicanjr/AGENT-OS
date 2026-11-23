@@ -29,7 +29,7 @@ YOK (yeni belge; satir limiti tanimlanmadi). Olculen: 42 satir, 10158 bayt.
 ## ARTEFAKT LISTESI (tek tek sayili)
 1. `superagent/03_security_governance/owasp_agentic_asi_mapping.md` — esleme tablosu. `32e2ae1`'de SHA256 `ed55714a4a59b75d1e2887d8aefe1a2e314e77a5e02bd77061dc88cec00cca00`.
 2. `superagent/03_briefs/D-146_BRIEF.md` — bu dosya.
-3. `superagent/03_briefs/D-146_allowlist.json`.
+3. `superagent/03_briefs/D-146_allowlist.json` — GERI ALINDI (kullanici karari 2026-11-23 08:34 TR): yalniz dokuman; karar kapisi allowlist'siz halde docs-only kolundan gecer. `b6aeb50`'de eklenmisti.
 
 ## SELF-TEST LISTESI
 Calistirilabilir kod yok; self-test YOK. Dokumandaki 10 test senaryosu ONERIDIR ve KOSULMADI (`UNVERIFIED (kosulmadi)`).
@@ -39,15 +39,15 @@ Olculenler (PR aciklamasi): `git diff --stat master` = 1 dosya, 42 ekleme (brief
 - `[CAPABILITY_GAP: owasp_pdf_okunamadi]` — tam belge okunamadi; uzun baslik varyantlari ve resmi azaltim listesi karsilastirmasi yapilmadi (`[T3]`).
 - `[CAPABILITY_GAP: test_senaryolari_kosulmadi]` — beklenen sonuclar kod okumasina dayanir.
 - `[CAPABILITY_GAP: harness_baglantisi_olculmedi]` — `tools/approvals.py`, `tools/budget.py`, `tools/agent_loop.py` modullerinin ofis kontrol duzlemine bagli olup olmadigi olculmedi.
-- `[CAPABILITY_GAP: verifier_taslagi_yok]` — `scripts/office_verifier_d146.ps1` YOK. `PARKED_DEPENDS_ON: #2`: PR #2'nin AGENTS.md §3 Faz A-5 kuralina gore verifier `office_verifier_d139.ps1`'in `D-139` -> `D-NNN` kopyasidir; o dosya `master @ a11c484`'te yok ve PR'lar birbirinin ustune kurulmaz.
-  Olculen sonuc (PR #2'nin `scripts/ci_gate.py`'si @ `201b3a0`, yerel benzetim: taban = PR #2 dali, head = taban + bu dal; push edilmedi): allowlist JSON'u OLMADAN `CI_GATE PASS` (docs-only kolu); allowlist JSON'u ILE, verifier yokken `CI_GATE FAIL` ("yalniz dokuman dizinlerinde *.md degisebilir", ihlal=1: `D-146_allowlist.json`). Yani bu commit, PR #2 merge edildikten SONRA bu PR'i verifier kopyasi + `DECISION_LOG` D-146 satiri (kullanici yazar) gelene kadar kirmizi yapar. Bugun `master`'da CI yok; etkisi yok.
+- Verifier ve allowlist YOK (bilincli; kullanici karari 2026-11-23 08:34 TR): PR #2 `master`'a girdi (`29095fb`); karar kapisi (`scripts/ci_gate.py`) allowlist + verifier olmayan `d-NNN-ad` dalini docs-only sayar ve yalniz dokuman dizinlerinde `*.md` degisikligine izin verir. Bu dalin `master`'a gore farki 2 `*.md` dosyasidir.
+  Onceki olcum (`201b3a0` kapisi, yerel benzetim): allowlist JSON'u ILE, verifier yokken `CI_GATE FAIL` (ihlal=1: `D-146_allowlist.json`); allowlist'siz `CI_GATE PASS`. Bu yuzden allowlist geri alindi. Guncel CI sonucu PR #6 aciklamasinda.
 - Windows'ta dogrulanmadi (yalniz belge; calisan kod yok).
 
 ## REDDEDILENLER
 - Mevcut `owasp_llm_top10_mapping.md`'yi guncellemek: talimat disi.
 - Bosluklari kapatan kod (ASI07, ASI10): ayri kararlar; bu kararda yalniz oneri.
 - `D-146_REPORT.md`, QA self-report, verify kaydi, `DECISION_LOG` satiri: YAZILMADI (kullanici talimati: kapanis kaydini Devin yazmaz).
-- Verifier `.ps1` taslagi: YAZILMADI (`PARKED_DEPENDS_ON: #2`; yukaridaki gap).
+- Verifier `.ps1` ve allowlist JSON: YOK (docs-only; yukaridaki madde). `DECISION_LOG` satiri: gereksiz (kullanici karari).
 
 ## CIKTI
 Yollar ve olcumler PR #6 aciklamasinda. Commit (yalniz bu dalda) Devin; merge, verify, denetim: kullanici.
