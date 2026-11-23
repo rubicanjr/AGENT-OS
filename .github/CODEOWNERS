@@ -1,0 +1,30 @@
+# D-139 (review O-7): kapi dosyalari ve kullanici makinesinde kosan kontrol duzlemi.
+# master icin branch protection'da "Require review from Code Owners" acildiginda GitHub bu onayi ZORLAR.
+/.github/ @rubicanjr
+/.gitignore @rubicanjr
+/AGENTS.md @rubicanjr
+/superagent/00_charter/ @rubicanjr
+/scripts/ @rubicanjr
+/tools/office_control.py @rubicanjr
+/tools/role_gate.py @rubicanjr
+/tools/office_stream.py @rubicanjr
+/tools/office_dispatch.py @rubicanjr
+/tools/office_bridge.py @rubicanjr
+/tools/independent_audit.py @rubicanjr
+/office3d/ @rubicanjr
+/superagent/05_skills/ @rubicanjr
+CLAUDE.md @rubicanjr
+AGENTS.md @rubicanjr
+GEMINI.md @rubicanjr
+SKILL.md @rubicanjr
+/.kilocode/ @rubicanjr
+/.claude/ @rubicanjr
+/.cursor/ @rubicanjr
+/.devin/ @rubicanjr
+/.agents/ @rubicanjr
+# R3 (2. delta review N-2): nokta ile baslayan kok girdileri, kok dizin dosyalari, onay politikasi
+/.* @rubicanjr
+/* @rubicanjr
+QWEN.md @rubicanjr
+/tools/approvals.py @rubicanjr
+/tools/exec_policy.json @rubicanjr
