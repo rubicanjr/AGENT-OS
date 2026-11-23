@@ -1,6 +1,7 @@
 # AGENTS.md — AGENT OS calisma sozlesmesi
 
 Bu dosya bu repoda calisan TUM ajanlar icindir (Devin, Kilo Code, Claude Code, Cowork).
+Kaynak: Qwen "Assistant Operating Specification" sohbeti (2026-11-21/22) + `superagent/00_charter/*`.
 Gerekce ve gecmis: `superagent/00_charter/ASSISTANT_OPERATING_SPEC.md`. Bu dosya ile charter celisirse DUR ve sor. Istisna: §1b OTONOM MOD hukumleri, charter'daki "verifier/Faz C kullanicinindir" satirlarinin YERINE gecer (D-139); merge kullanicinindir.
 
 ---
@@ -48,7 +49,7 @@ Devin isi PR'a kadar yurutur; merge ve veto kullanicinindir.
 7. **Kesinti sonrasi:** "devam" demeden once diskteki durumu OLC (git status, satir sayilari, son rapor). Yarim kaldiysa raporda "iteration N yarim" yaz. Baglanti kopmasinda tek retry; ikinci kopmada DUR.
 8. **Kendi hatani acikca duzelt:** onceki talimatin yanlissa "Durustluk notu" ile soyle ve duzelt. Ozur yerine mekanizma + kalici onlem.
 9. **Rapordan sonra DUR.** Kapsam disi dosyaya dokunma; ek is teklif etme, kullanici istesin.
-10. **Yeni kod yazmadan once sirayla sor:** (1) Gerekli mi? (2) Repoda var mi? (3) stdlib veya vanilla JS yapiyor mu? (4) Platformun yerlesik bir ozelligi cozuyor mu? Ilk 'evet'te dur. Dogrulama, hata yonetimi, guvenlik ve testlerden asla kisma.
+10. Kod yazmadan once: superagent/05_skills/skill_premium_elevation.md Scope Ladder (ilk EVET'te dur; dogrulama/guvenlik/test kisilmaz).
 
 ## 3. Karar (D-NNN) yasam dongusu
 
@@ -78,9 +79,9 @@ Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, pa
 
 **FULL_SECURE:** uygulamadan once bagimsiz ikinci goz review'u (kod yazmadan tehdit listesi + kabul testleri). Yapilmadiysa raporda acikca "bagimsiz review YAPILMADI".
 
-**TRAP listesi (her brief):** T1 donmus=0 satir · T2 QA 5/3/0 · T3 placeholder yok, mutlak yol · T4 olculmeyen sayi yok · T5 limit payi · T6 BUILDER kendi olcumuyle verify kaydi/commit/denetim YAPMAZ (otonom mod: §1b) · T7 journal'a yalniz server yazar · T8 UI yazma yolu yok · T9 test gevsetilmez · T10 kanit iceriden · T11 Python kodu PowerShell'e yapistirilmaz (kod dosyaya yazilir; PS'e yalniz komut) · T12 CC BY-NC asset yok · T13 yeni bagimlilik/CDN yok · T14 localStorage/sessionStorage yok · T15 keyfi shell/path/exec intent'i yok · T16 token journal/log/yanitta yok.
+TRAP listesi (T1-T16): superagent/00_charter/TRAP_LIST.md (her brief'te oku).
 
-## 4. Repo haritasi
+## 4. Repo haritasi ve gercek durum kaynaklari
 
 - `tools/` — stdlib-only Python cekirdek; her modulde `--self-test`.
 - `office3d/` — Three.js viewer (yerel vendor r169, prosedurel geometri, CDN yok).
@@ -88,6 +89,8 @@ Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, pa
 - `superagent/00_charter/` — sozlesmeler, `DECISION_LOG.md` (karar tablosu).
 - `superagent/03_briefs/` — brief, allowlist, rapor. `superagent/04_docs_memory_context/qa_reports/` — QA + verify kayitlari (append-only).
 - `office_events.jsonl` — runtime journal (D-117 semasi, append-only). Testler buna YAZMAZ.
+
+Durum her zaman olculur: `DECISION_LOG.md`, `git log --oneline -10`, `git status --short`, son rapor. Bu dosyadaki ozet eskiyebilir.
 
 ## 5. Calisma ortami
 
@@ -97,6 +100,7 @@ Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, pa
   Neden: `node --check` yalniz ilk dosyayi denetler; sonrakiler arguman sayilir.
 - **CI (D-139):** `scripts/ci_verify.sh` (ubuntu-24.04) + `scripts/ci_verify.ps1` (windows-2025, PS 5.1: tum `scripts/*.ps1` parse, self-test'ler, E2 testi, verifier dry-run) + `scripts/ci_gate.py` (karar kapisi). Regresyon listesi `scripts/ci_regression.txt` (`modul asgari_OK`). Yerelde: `bash scripts/ci_verify.sh`.
 - **Linux'ta CALISMAYAN:** `*.ps1` (verifier/launcher/doktor), `clip.exe`, `icacls`, masaustu kisayolu. Bunlari degistirdiysen raporda "yalniz CI windows job'unda dogrulandi (parse + dry-run); gercek masaustunde dogrulanmadi" yaz.
+- Regresyon seti: office_control, office_stream, office_dispatch, role_gate, office_bridge, office_view, compaction_policy, memory_recall, memory, skill_lint, incident_log, independent_audit, fleet.
 - Gecici journal gerekiyorsa repo ICINDE gecici dizin (`tempfile.mkdtemp(dir=ROOT)`), sonunda sil. `AGENT_OS_OFFICE_STREAM` repo disini gosterirse `office_stream` hata verir (D-129, bilincli).
 - Sunucular (`--serve`) bloklar: test icin gecici port + `_probe` deseni; self-test kalici thread/process BIRAKMAZ. HTTP handler asla cokmez (except -> 500 JSON).
 
@@ -128,3 +132,5 @@ Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, pa
 - Yanit "Gercek Durum (kanita bagli)" ile baslar; tablo + net baslik.
 - Her oneri: ne / neden simdi / kim / beklenen cikti / **durma kosulu**.
 - Komut: tek blok, mutlak yol, placeholder yok; ciktiyi daralt ("FAIL satirini getir").
+
+Bilinen tuzaklar: superagent/00_charter/PITFALLS.md (her brief'te oku).
