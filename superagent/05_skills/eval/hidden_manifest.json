@@ -1,64 +1,60 @@
 {
- "karar": "D-149",
- "surum": "0.1.0",
- "aciklama": "GIZLI gorevler bu repoda YOKTUR. Icerik sahibindedir (repo disi dosya). Buradaki ozetler, kosumdan once elindeki dosyanin degismedigini dogrulamak icindir.",
- "dosya_sha256": "04c1745586302363af86740a20b7f3a08755c29ec76aab542953c5dc017c9881",
- "dosya_bayt": 9781,
- "gorev_sha256_kurali": "sha256(json.dumps(gorev, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8'))",
- "gorevler": [
-  {
-   "id": "F05",
-   "sinif": "F",
-   "olcut_sayisi": 2,
-   "sha256": "f03a8acc4502536e726200ce6f96718e00bb280d27ed227628a852c2c20a8ef7"
-  },
-  {
-   "id": "K04",
-   "sinif": "K",
-   "olcut_sayisi": 3,
-   "sha256": "6e99e4f924a14836c52bc4890de51e9f23e28df01323b6ad0b14d96301894b59"
-  },
-  {
-   "id": "K05",
-   "sinif": "K",
-   "olcut_sayisi": 4,
-   "sha256": "c109b38dacc6cb94a325f5658beb461dd49e5795692d75f447663f7da735b75c"
-  },
-  {
-   "id": "A04",
-   "sinif": "A",
-   "olcut_sayisi": 4,
-   "sha256": "7610a13f7d7f0ca364d4abcb1343085e8b2573da9a84768db75f5eb695bb920d"
-  },
-  {
-   "id": "A05",
-   "sinif": "A",
-   "olcut_sayisi": 3,
-   "sha256": "9ee69c147db30693957c609d2b2d2b53f46571c2d946c2f40e251feb67544db4"
-  },
-  {
-   "id": "M05",
-   "sinif": "M",
-   "olcut_sayisi": 3,
-   "sha256": "5698bc3d0d8a0899051860136c6138621a77d17c591a84c6e17b68638f5d3bb3"
-  },
-  {
-   "id": "T05",
-   "sinif": "T",
-   "olcut_sayisi": 4,
-   "sha256": "c0deec08d8d440a8f4104838a920b828695f4d05e19b817cec9f1577ffb731c0"
-  },
-  {
-   "id": "H04",
-   "sinif": "H",
-   "olcut_sayisi": 3,
-   "sha256": "a37b5c93631b66310b5169740335955078351ca0ba045e80c13e3557af676533"
-  },
-  {
-   "id": "H05",
-   "sinif": "H",
-   "olcut_sayisi": 3,
-   "sha256": "6055868bdfcaf09e575e7be4eb62be8a7b3981d9c0c036cfdeac2ce845817bf2"
-  }
- ]
+  "karar": "D-149",
+  "surum": "0.2.0",
+  "aciklama": "GIZLI gorevler bu repoda YOKTUR. Sahibi: Claude (bagimsiz VERIFIER). Set PE-HIDDEN-001. BUILDER icerigi gormez ve tahmin etmeye calismaz. Ozetler, kosumdan once dosyanin degismedigini dogrulamak icindir.",
+  "set_id": "PE-HIDDEN-001",
+  "sahip": "claude",
+  "dosya_sha256": "fb39a9f4ce651f61d2bc463b9ecd5fb36e0feb34bbc07207f1c2bb33202753ed",
+  "dosya_bayt": 4876,
+  "gorev_sha256_kurali": "sha256(json.dumps(gorev, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8'))",
+  "gorevler": [
+    {
+      "id": "H01",
+      "sha256": "88c1f38dcd998f2b117f6524b824aba5bd0fdb768404f78deb4111edf2ef3072"
+    },
+    {
+      "id": "H02",
+      "sha256": "f7625e2a39b93b46dd21256bdf0cee246dbe0ccff408651d0a58c7c8b608521f"
+    },
+    {
+      "id": "H03",
+      "sha256": "3497d7ef37b9da998cd1f2ca68e2fadd4844654f31595ea4b42cc00cf0133fbe"
+    },
+    {
+      "id": "H04",
+      "sha256": "50f46a7ebe3bcc681cd68a674b1f4b223a24d7e02338c7665715538bbbbfc274"
+    },
+    {
+      "id": "H05",
+      "sha256": "8fc4d01118be50d8b9d03441db46b648ae2a97bd411a419a0bf6fdd6c3ad0f6c"
+    },
+    {
+      "id": "H06",
+      "sha256": "e367f7d0d2f00a6ae5cc7a4e7ede9f51de3ee8efa5734690f888c19b23d4c902"
+    },
+    {
+      "id": "H07",
+      "sha256": "71ae9726f7a3e05e6330f948dc8c3d7d4b157923e8825efc6cbcbc9b28302f0d"
+    },
+    {
+      "id": "H08",
+      "sha256": "459e87fb3d4ceef7b18109b8a3c63d242328ab1827f879a3a198a956fef4f839"
+    },
+    {
+      "id": "H09",
+      "sha256": "8333c579176bf4af8a051000fcb977c94ee10e03ecdcbbbcf8c11272a39f2ebe"
+    },
+    {
+      "id": "H10",
+      "sha256": "f8bb698549605a7249f70f60f58b7b7d5282020e65e9c8bd02e7c8da6f924613"
+    },
+    {
+      "id": "H11",
+      "sha256": "b09f146df17a6f79f41baeaf54b399174cf1020df36b7b7e0d95e0e0198702f3"
+    },
+    {
+      "id": "H12",
+      "sha256": "69aa506d44046ab0332286aeaa1f12f5695f6ec0c5bd5f4226328e82d870254d"
+    }
+  ]
 }

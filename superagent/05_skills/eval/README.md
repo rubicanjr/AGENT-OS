@@ -25,6 +25,7 @@ duzeyinde oldugunu GOSTERMEZ; boyle bir iddia bu dizine yazilmaz.
 
 Gorevler `master @ a11c484` agacina gore yazildi (dosya yollari, `INTENTS`, `ROUTES`, `actor_separation`, port 8767
 bu commit'te dogrulandi). Agac degisirse gorev beklentileri yeniden dogrulanmalidir.
+Puanlama `a11c484` anlik goruntusuyle yapilir.
 
 ## Gorev semasi
 

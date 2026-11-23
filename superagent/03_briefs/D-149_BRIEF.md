@@ -44,6 +44,7 @@ Calistirilabilir kod yok; self-test YOK. Yapisal denetim (tek seferlik betik, re
 - Verifier: EKLENDI (artefakt 8). `superagent/05_skills/**` korunan yoldur (`scripts/ci_protected_paths.txt`); karar kapisi allowlist + verifier ister. Allowlist `tests` = `skill_lint`, `journal_sha_unchanged` (verifier yalniz `tools/` modul adlarini kosar; yapisal sayim icin repoda kosucu yok).
 - Bagimsiz review kaydi (`D-149-review.json`) ve `DECISION_LOG` D-149 satiri: YAZILMADI (Devin yazmaz). Karar kapisi bu ikisi olmadan YESIL OLMAZ; guncel CI sonucu PR aciklamasinda.
 - `hidden_manifest.json`: bu commit'te DEGISMEDI (kullanici karari: Claude'un gizli setiyle degistirilecek).
+- (2026-11-23 09:49 TR, kullanici talimati) `hidden_manifest.json` Claude'un `PE-HIDDEN-001` setinin manifestiyle BIREBIR degistirildi (surum 0.2.0, 12 gorev H01-H12, sahip `claude`); `README.md`'ye "Puanlama `a11c484` anlik goruntusuyle yapilir." satiri eklendi. BUILDER set icerigini GORMEDI. `[CAPABILITY_GAP: belgeler_9_gizli_gorev_sayiyor]` README, `MEASUREMENT_PLAN.md`, `DECISION_TEMPLATE.md`, `tasks_public.json` aciklamasi ve bu brief hala 9 gizli gorev / %30 / toplam 30 / sinif kimlikleri (F05, K04, ...) yazar; yeni manifest 12 gorev icerir (21 + 12 = 33, %36) ve sinif alani YOKTUR. Bu satirlar talimat disi oldugu icin DEGISTIRILMEDI; karar kullanicida.
 
 ## CIKTI
 Yollar ve olcumler PR aciklamasinda. Commit (yalniz bu dalda) Devin; merge, verify, denetim: kullanici.
