@@ -10,7 +10,7 @@ diger allowlist'ler taranmadi). Satir sayimi verifier ile ayni: satir sonlari \\
 Cikti: [OK]/[FAIL] satirlari, son satir LIMIT_SCAN PASS|FAIL. Exit 0=PASS, 1=FAIL, 2=girdi hatasi (PASS DEGIL).
 Okunamayan / bozuk allowlist FAIL sayilir (limiti bilinmiyor). Yol hicbir allowlist'te yoksa bilgi satiri + PASS.
 """
-import json, os, shutil, sys, tempfile
+import json, os, posixpath, shutil, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRIEFS = "superagent/03_briefs"
@@ -31,7 +31,8 @@ def scan(argv, emit=say):
         else: pos.append(argv[i]); i += 1
     if len(pos) != 1: return bad(USAGE)
     path, root, new = pos[0].replace("\\", "/"), os.path.abspath(opts["--root"]), None
-    if path.startswith("/") or ":" in path or ".." in path.split("/") or not path.strip("/"): return bad("yol repo-goreli olmali: %r" % pos[0])
+    if path.startswith("/") or ":" in path or ".." in path.split("/") or not path.strip("/."): return bad("yol repo-goreli olmali: %r" % pos[0])
+    path = posixpath.normpath(path)  # "./a//b" -> "a/b": allowlist anahtarlari bu yazimla tutulur (aksi halde asim gorulmez)
     if opts["--yeni-limit"]:
         if not opts["--yeni-limit"].isdigit(): return bad("--yeni-limit tam sayi olmali: %r" % opts["--yeni-limit"])
         new = int(opts["--yeni-limit"])
@@ -61,8 +62,8 @@ def scan(argv, emit=say):
         if not isinstance(limits, dict):
             chk("%s okundu (JSON nesnesi + `limits` nesne; okunamayan allowlist'in limiti BILINMEZ)" % name, False); continue
         if path not in limits:
-            low = [k for k in limits if k.lower() == path.lower()]
-            if low: emit("[BILGI] %s: yalniz harf farkiyla eslesen anahtar var (sayilmadi): %s" % (name, low[0]))
+            low = [k for k in limits if isinstance(k, str) and posixpath.normpath(k.replace("\\", "/")).lower() == path.lower()]
+            if low: chk("%s: yol anahtarla birebir ayni yazilmali (harf/yazim farki; anahtar=%r) -> limit OLCULEMEDI" % (name, low[0]), False)
             continue
         hit += 1; lim = limits[path]
         if not isinstance(lim, int) or isinstance(lim, bool):
@@ -115,6 +116,11 @@ def self_test():
         rc, o = run({"D-161_allowlist.json": A(3)}, b"a\r\nb\rc\nd")
         t("L10 satir sayimi verifier ile ayni (CRLF, CR, son satir newline'siz = 4 satir; limit 3) -> FAIL", rc == 1 and any("guncel=4 ASIM=1" in l for l in o))
         t("L11 limit = guncel satir (sinir) -> PASS, pay=0", run({"D-161_allowlist.json": A(96)}, L96)[0] == 0)
+        both = {"D-139_allowlist.json": A(65), "D-161_allowlist.json": A(100)}
+        t("L13 ayni dosyanin farkli yazimi (./, //, ters bolu) asimi GIZLEYEMEZ -> FAIL", all(run(both, L96, path=v)[0] == 1 for v in
+          ("./" + P, "scripts//office_verifier_e2_test.ps1", "scripts\\office_verifier_e2_test.ps1", "scripts/./office_verifier_e2_test.ps1")))
+        rc, o = run({"D-139_allowlist.json": A(65, P.replace("scripts", "Scripts"))}, L96)
+        t("L14 allowlist anahtari yalniz harf farkiyla eslesiyor -> FAIL (sessiz PASS yok)", rc == 1 and o[-1] == "LIMIT_SCAN FAIL")
     except Exception as e:  # self-test asla sessiz gecmez
         t("self-test istisnasi: %r" % (e,), False)
     finally:
