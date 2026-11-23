@@ -1,0 +1,42 @@
+{
+  "decision": "D-151",
+  "unfrozen": [
+    "office3d/office3d_anim.js",
+    "scripts/office_binding_check.py",
+    "scripts/office3d_astar_test.mjs",
+    "superagent/03_briefs/D-151_BRIEF.md",
+    "superagent/03_briefs/D-151_allowlist.json",
+    "scripts/office_verifier_d151.ps1",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-151_REPORT.md",
+    "superagent/03_briefs/D-151_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-151.json",
+    "superagent/04_docs_memory_context/qa_reports/D-151-review.json"
+  ],
+  "unfreeze_scope": {
+    "office3d/office3d_anim.js": "YALNIZ ekleme: grid A* (gridPath) + izgara yardimcilari (GRID_MAX, cellOf, cellCenter, deskRects, rectBlocked) + gap yorumu. Mevcut D-124 fonksiyonlarinin govdesi DEGISMEZ; mover'a baglama YOK.",
+    "scripts/office_binding_check.py": "yeni dosya (stdlib, statik denetim + --self-test)",
+    "scripts/office3d_astar_test.mjs": "yeni dosya (Node testi)",
+    "scripts/office_verifier_d151.ps1": "YENI: office_verifier_d139.ps1'in D-139 -> D-151 bayt-esit kopyasi (AGENTS.md \u00a73 Faz A-5); baska degisiklik YOK.",
+    "superagent/00_charter/DECISION_LOG.md": "KAPANIS (kullanici yazar): sona tek D-151 satiri, append-only. Devin YAZMAZ.",
+    "superagent/03_briefs/D-151_REPORT.md": "KAPANIS: rapor. Bu PR'da YOK (kullanici talimati).",
+    "superagent/03_briefs/D-151_INDEPENDENT_REVIEW.md": "KAPANIS (kullanici commit eder): bagimsiz review raporu, filtresiz kopya. Devin YAZMAZ.",
+    "superagent/04_docs_memory_context/qa_reports/D-151.json": "KAPANIS: QA kaydi. Bu PR'da YOK (kullanici talimati).",
+    "superagent/04_docs_memory_context/qa_reports/D-151-review.json": "KAPANIS (kullanici commit eder): review kaydi. Devin YAZMAZ."
+  },
+  "limits": {
+    "office3d/office3d_anim.js": 160,
+    "office3d/office3d_console.js": 210
+  },
+  "frozen": [
+    "office3d/office3d_console.js",
+    "office3d/office3d.js",
+    "office3d/office3d_assets.js",
+    "office3d/index.html",
+    "scripts/office3d_harness.mjs",
+    "tools/**",
+    "office_events.jsonl"
+  ],
+  "tests": ["office_view", "journal_sha_unchanged"],
+  "tests_note": "Verifier `tests` alaninda yalniz tools/ modul adlarini ve ozel adlari kosar. Bu kararin kendi testleri CI olcum adiminda (scripts/ci_verify.*) YOK, yerelde kosulur: `node scripts/office3d_astar_test.mjs` (20), `python3 scripts/office_binding_check.py --self-test` (53), `node scripts/office3d_harness.mjs` (30), dosya dosya `node --check`. [CAPABILITY_GAP: testler_ci_olcumunde_yok]"
+}
