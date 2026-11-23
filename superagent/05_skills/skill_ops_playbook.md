@@ -72,10 +72,10 @@ Ogrenme = **kural terfisi**. Bu skill kendi kodunu/skill metnini yeniden yazmaz 
 
 ## Verification
 
-- [ ] `python tools/incident_log.py --self-test` → I1..I12 `[OK]`, exit 0
+- [ ] `python tools/incident_log.py --self-test` → I1..I15 `[OK]`, exit 0
 - [ ] `python tools/skill_lint.py superagent/05_skills/skill_ops_playbook.md` → `status: PASS`
 - [ ] `bump()` ikinci tekrarda tek `DRAFT` satiri yazar (idempotent)
-- [ ] `brief_header()` cikitisinda `RULE-*` DRAFT satiri yok
+- [ ] `brief_header()` ciktisinda `RULE-*` DRAFT satiri yok
 - [ ] `--activate` bos `approved_by` ile REJECTED doner
 - [ ] `python tools/independent_audit.py --decision D-112 ...` K2 tek karar satiri
 

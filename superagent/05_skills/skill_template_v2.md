@@ -13,7 +13,7 @@ platforms: []
 
 **skill_id:** SKL-META-002 | **Track:** STANDARD | **Kanonik kısıtlar:** `skill_factory.md` (pointer, G-F14)
 
-Bu dosya **şablon ve sözleşme** taşır; kural metni taşımaz. Mevcut 4 skill v1'dir; migrasyon **ZORUNLU DEĞİLDİR** (`[CAPABILITY_GAP: skill_migration_runtime]`).
+Bu dosya **şablon ve sözleşme** taşır; kural metni taşımaz. Mevcut 3 skill v1'dir; migrasyon **ZORUNLU DEĞİLDİR** (`[CAPABILITY_GAP: skill_migration_runtime]`).
 
 ## When to Use
 
@@ -114,7 +114,7 @@ risk:    <atlamanın olası etkisi veya "yok">
 
 ## Capability Gaps
 
-- `[CAPABILITY_GAP: skill_migration_runtime]` → Mevcut 4 skill v2'ye otomatik göçürülmez; manuel.
+- `[CAPABILITY_GAP: skill_migration_runtime]` → Mevcut 3 skill v2'ye otomatik göçürülmez; manuel.
 - `[CAPABILITY_GAP: evals_stub_executor]` → İskelet üretilir; koşum `eval_runner.py`'a bağlanmaz.
 - `[CAPABILITY_GAP: platform_filtering]` → `platforms` kaydedilir, koşumda filtrelenmez.
 Eksik yetenek varmış gibi sunulmaz; gap kapatılmadıkça ilgili alan `CAPABILITY_GAP` döner.
