@@ -22,7 +22,7 @@
     "superagent/04_docs_memory_context/qa_reports/D-152-review.json"
   ],
   "unfreeze_scope": {
-    "superagent/05_skills/skill_premium_elevation.md": "v3 metni. 7cf12bd'de DONDURULDU (kullanici karari 2026-11-23 10:30). Tek istisna R5 (kullanici 11:20, Claude spesifikasyonu): Early Exit / escalation onceligi icin 3 duzenleme.",
+    "superagent/05_skills/skill_premium_elevation.md": "v3 metni. 7cf12bd'de DONDURULDU (kullanici karari 2026-11-23 10:30). Uc istisna; hepsi kullanici talimatiyla acildi, metni BUILDER secmedi. R5 (kullanici 11:20, Claude spesifikasyonu, commit 2cabc2d): Early Exit / escalation onceligi icin 3 duzenleme (Mekanizma 3 cumlesi, Kalibrasyon 'Oncelik' satiri, Citation satiri). R6 (kullanici 11:39, commit 3ae15a1): Mekanizma 3'teki R5 cumlesi fallback VARSA/YOKSA ayrimiyla degistirildi (1 duzenleme). R7 (kullanici 15:03, Claude metni, commit c11f884): PE-K5 ve Procedure adim 3'e 'neden arac/ag hatasi degilse' kosulu eklendi (2 duzenleme).",
     "superagent/05_skills/skill_premium_elevation_evals.json": "14 gorev (format_checks + correctness_checks). 7cf12bd'de DONDURULDU. Tek istisna R5: PE3-S01 ve PE3-S02 C3 desenleri SIKILASTIRILDI.",
     "superagent/05_skills/skill_premium_elevation_microtest_spec.json": "surum 3.0.0, kollar v3 + CONTROL.",
     "superagent/05_skills/skill_premium_elevation_microtest_spec_report.json": "YALNIZ arac ciktisi (tools/eval_runner.py --backend mock --reps 5); elle yazilmaz.",

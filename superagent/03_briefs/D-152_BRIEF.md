@@ -48,7 +48,7 @@ T1 donmus=0 satir (olculdu) · T4 olculmeyen sayi etiketli (`[ESTIMATED]` / `[UN
 | `superagent/05_skills/skill_premium_elevation.md` | 180 | 171 |
 
 ## ARTEFAKT LISTESI (tek tek sayili)
-1. `superagent/05_skills/skill_premium_elevation.md` — 3.0.0 (`7cf12bd`'de donduruldu; R5 ile 3 duzenleme).
+1. `superagent/05_skills/skill_premium_elevation.md` — 3.0.0 (`7cf12bd`'de donduruldu; sonrasinda 6 duzenleme: R5 ile 3 (`2cabc2d`), R6 ile 1 (`3ae15a1`), R7 ile 2 (`c11f884`). `7cf12bd`'ye gore 5 satir etkilendi: 4 satir degisti, 1 satir eklendi; 170 -> 171 satir).
 2. `superagent/05_skills/skill_premium_elevation_evals.json` — 14 gorev (`7cf12bd`'de donduruldu; R5 ile 2 desen).
 3. `superagent/05_skills/premium_elevation_responses.json` — 14 referans + 14 decoy (BUILDER) + 3 regresyon decoy'u (VERIFIER, R5), hepsi `authored`; eski 9 yanit `legacy_d93` altinda.
 4. `superagent/05_skills/premium_elevation_feed.json` — yalniz `provenance` eklendi.
