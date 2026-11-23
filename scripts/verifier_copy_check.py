@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """D-167 A3 verifier kopya esitligi (stdlib-only, SALT OKUR, ag YOK, subprocess YOK).
 
-Sablon scripts/office_verifier_d139.ps1 ile sablon-turevi her scripts/office_verifier_dNNN.ps1, karar kimligi normalize
-edilerek (D-NNN) bayt bayt karsilastirilir (ci_gate.py'nin yeni verifier icin kullandigi normalizasyon). Ayrisan kopya FAIL.
+Sablon-turevi her scripts/office_verifier_dNNN.ps1, sablon scripts/office_verifier_d139.ps1'in `D-139` -> `D-NNN` ciktisiyla
+bayt bayt karsilastirilir (uretim yonu; ci_gate.py'nin D-NNN indirgemesinden SIKI: yer tutucusu kalmis kopya da FAIL). Ayrisan kopya FAIL.
 Sablon-turevi = `[switch]$DryRun` VE `$TestDir` tasiyan dosya (harf duyarsiz, bosluk toleransli). Tasimayan eski desenler ADIYLA
 "kapsam disi" listelenir, FAIL degildir. Sablon yok/okunamiyor/turev tanimina uymuyor -> FAIL (fail-closed).
 
@@ -27,8 +27,9 @@ def derived(raw):
     return bool(DRY_RE.search(s) and TESTDIR_RE.search(s))
 
 
-def norm(raw, num):
-    return raw.replace(("D-" + num).encode("ascii"), b"D-NNN")
+def expected(tmpl, num):
+    """Kopya = sablonun `D-139` -> `D-<num>` ciktisi (uretim yonu). Ters yon (kopyayi D-NNN'e indirgemek) yer tutucusu kalmis kopyayi esit sayardi."""
+    return tmpl.replace(("D-" + TEMPLATE_NUM).encode("ascii"), ("D-" + num).encode("ascii"))
 
 
 def first_diff(a, b):
@@ -56,7 +57,7 @@ def check(root, emit=say):
     except OSError: names = None
     if chk("sablon okundu: scripts/%s" % tname, tmpl is not None) and chk("scripts dizini listelendi", names is not None) \
             and chk("sablon turev tanimina uyuyor ([switch]$DryRun + $TestDir)", derived(tmpl)):
-        want, same, out_of_scope = norm(tmpl, TEMPLATE_NUM), 0, []
+        same, out_of_scope = 0, []
         for n in names:
             m = NAME_RE.match(n)
             if not m or m.group(1) == TEMPLATE_NUM: continue
@@ -65,9 +66,9 @@ def check(root, emit=say):
             except OSError:
                 chk("okundu: scripts/%s" % n, False); continue
             if not derived(raw): out_of_scope.append(n); continue
-            got = norm(raw, m.group(1))
-            if chk("sablonla bayt-esit (kimlik D-%s -> D-NNN): scripts/%s%s" % (m.group(1), n, "" if got == want else
-                   " | ilk farkli satir=%d, bayt %d/%d" % (first_diff(got, want), len(got), len(want))), got == want): same += 1
+            want = expected(tmpl, m.group(1))
+            if chk("sablonla bayt-esit (sablon D-%s -> D-%s): scripts/%s%s" % (TEMPLATE_NUM, m.group(1), n, "" if raw == want else
+                   " | ilk farkli satir=%d, bayt %d/%d" % (first_diff(raw, want), len(raw), len(want))), raw == want): same += 1
         for n in out_of_scope: emit("[KAPSAM DISI] scripts/%s (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)" % n)
         emit("OZET sablon=%s esit_kopya=%d kapsam_disi=%d" % (tname, same, len(out_of_scope)))
     emit("COPY_CHECK FAIL" if fail[0] else "COPY_CHECK PASS")
@@ -114,6 +115,8 @@ def self_test():
         o = []; t("C08 scripts dizini yok -> FAIL", check(os.path.join(tmp, "yok"), o.append) == 1 and o[-1] == "COPY_CHECK FAIL")
         crlf = dict(five); crlf["office_verifier_d152.ps1"] = cp("152").replace(b"\n", b"\r\n"); rc, o = run(crlf)
         t("C09 kopyada satir sonu farki (CRLF) -> FAIL (bayt esitligi)", rc == 1)
+        ph = dict(five); ph["office_verifier_d145.ps1"] = T.replace(b"$did = 'D-139'", b"$did = 'D-NNN'").replace(b"# D-139", b"# D-145"); rc, o = run(ph)
+        t("C12 kopyada kimlik yerine yer tutucu (D-NNN) kalmis -> FAIL", rc == 1 and any(l.startswith("[FAIL]") and "office_verifier_d145.ps1" in l and "satir=3" in l for l in o))
         sp = lambda old, new: dict(five, **{"office_verifier_d145.ps1": cp("145").replace(old, new)})
         t("C11 parametre yazimi degisti ([string] $TestDir / $testdir / [Switch] $dryrun) -> kapsam disi DEGIL, FAIL",
           all(run(sp(a, b))[0] == 1 for a, b in ((b"[string]$TestDir", b"[string] $TestDir"), (b"$TestDir", b"$testdir"), (b"[switch]$DryRun", b"[Switch] $dryrun"))))
