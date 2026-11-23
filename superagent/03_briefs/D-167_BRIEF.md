@@ -41,13 +41,13 @@ Hepsi stdlib-only, SALT OKUR (dosya/commit/kayit DEGISTIRMEZ), ag YOK, `shell=Tr
 
 **A1 `scripts/review_precheck.py D-NNN [--base origin/master] [--head HEAD] [--branch <dal>] [--root <repo>]`** — `git commit` sonrasi, `git push` ONCESI.
 - Kontrol mantigi YAZILMAZ: `scripts/ci_gate.py --root <repo> --event local --base .. --head .. --branch ..` alt surec olarak kosulur; hukum onun exit kodu + son satiridir (`CI_GATE PASS|FAIL`).
-- A1'in ekledigi (kapi kontrolu DEGIL): girdi dogrulamasi (kimlik `D-NNN`, dal `d-NNN-<ad>`, `--root` repo koku, ref'ler cozuluyor, `base..head` bos degil, review kaydi varsa JSON nesnesi); `[OK]/[FAIL] kapi kodu base ile ayni`; FAIL'de `[TESHIS]` satirlari (reviewed_sha uzunluk/hex/repoda/ata, PR commit'leri arasinda yakin SHA, olculen report_sha256). TESHIS hukme katilmaz.
+- A1'in ekledigi (kapi kontrolu DEGIL): girdi dogrulamasi (kimlik `D-NNN`, dal `d-NNN-<ad>`, `--root` repo koku, ref'ler cozuluyor, `base..head` bos degil, review kaydi varsa JSON nesnesi); `[OK]/[FAIL] kapi kodu origin/master (yoksa base) surumuyle ayni`; FAIL'de `[TESHIS]` satirlari (reviewed_sha uzunluk/hex/repoda/ata, PR commit'leri arasinda yakin SHA, olculen report_sha256). TESHIS hukme katilmaz.
 - Cikti: `[OK]/[FAIL]` satirlari, son satir `PRECHECK PASS|FAIL`; exit 0/1; girdi/ortam hatasi exit 2 (son satir yine `PRECHECK FAIL`).
 - `scripts/on_kontrol.ps1`: PS 5.1; ilk satir betigin konumundan repo kokune `Set-Location`; `python scripts\review_precheck.py @args`; exit kodunu aynen dondurur; python kosulamazsa exit 2.
 
-**A2 `scripts/limit_scan.py <yol> [--yeni-limit N] [--root <repo>]`** — `superagent/03_briefs/*_allowlist.json` icinde yolu `limits`'te tasiyan HER allowlist, limiti, dosyanin guncel satir sayisi. Asim -> FAIL. `--yeni-limit N`: limiti N'den kucuk her allowlist de FAIL (supersession beyani). Son satir `LIMIT_SCAN PASS|FAIL`.
+**A2 `scripts/limit_scan.py <yol> [--yeni-limit N] [--root <repo>]`** — `superagent/03_briefs/*_allowlist.json` icinde yolu `limits`'te tasiyan HER allowlist, limiti, dosyanin guncel satir sayisi. Asim -> FAIL. Yol normalize edilir (`./`, `//`, ters bolu); anahtarla yalniz harf/yazim farkiyla eslesen yol FAIL (R1). `--yeni-limit N`: limiti N'den kucuk her allowlist de FAIL (supersession beyani). Son satir `LIMIT_SCAN PASS|FAIL`.
 
-**A3 `scripts/verifier_copy_check.py [--root <repo>]`** — sablon `office_verifier_d139.ps1` ile sablon-turevi (`[switch]$DryRun` VE `[string]$TestDir` tasiyan) her `office_verifier_dNNN.ps1`, kimlik `D-NNN` normalize edilerek bayt bayt. Ayrisan kopya FAIL; turev olmayanlar ADIYLA `[KAPSAM DISI]`. Sablon yok/okunamiyor/turev tanimina uymuyor -> FAIL. Son satir `COPY_CHECK PASS|FAIL`.
+**A3 `scripts/verifier_copy_check.py [--root <repo>]`** — sablon-turevi (`[switch]$DryRun` VE `$TestDir` tasiyan; harf duyarsiz, bosluk toleransli — R1) her `office_verifier_dNNN.ps1`, sablon `office_verifier_d139.ps1`'in `D-139` -> `D-NNN` ciktisiyla bayt bayt (uretim yonu; yer tutucusu kalmis kopya da FAIL — R1). Ayrisan kopya FAIL; turev olmayanlar ADIYLA `[KAPSAM DISI]`. Sablon yok/okunamiyor/turev tanimina uymuyor -> FAIL. Son satir `COPY_CHECK PASS|FAIL`.
 
 **CI baglantisi:** `ci_verify.sh` +4 satir (uc self-test + A3 repo olcumu), `ci_verify.ps1` +3 satir (uc self-test, A3 repo olcumu, `on_kontrol.ps1` argumansiz -> exit 2). Regresyon listesi (`ci_regression.txt`) DEGISMEZ. A2'nin repo olcumu CI'a BAGLANMAZ (bugun bilerek FAIL: D-161 Secenek A).
 
@@ -55,10 +55,18 @@ Hepsi stdlib-only, SALT OKUR (dosya/commit/kayit DEGISTIRMEZ), ag YOK, `shell=Tr
 1. **A1 = ince sarmalayici (import degil).** `ci_gate.py` yerelde kosulabiliyor (KANIT satir 1) -> gorev metninin birinci kolu. Kapi fonksiyonlari import EDILMEZ; yalniz self-test, test iskelesi icin `ci_gate._Repo` ve `_rmtree`'yi import eder.
 2. **Kimlik argumani zorunlu.** Gorev metni "argumansiz ... exit 2" ve "`on_kontrol.ps1` ... `python scripts/review_precheck.py`" diyor. Birlikte okuma: sarmalayici kendi argumanlarini aynen gecirir (`on_kontrol.ps1 D-161`). Gerekce: yanlis dalda (or. `master`) kapi bos fark gorup PASS verirdi; kimlik + dal eslesmesi bunu exit 2 yapar.
 3. **"Bozuk JSON exit 2".** Kapi bozuk review JSON'una `[FAIL]` (exit 1) verir; gorev metni exit 2 istedigi icin A1 kaydi kapidan ONCE okur ve JSON nesnesi degilse exit 2 doner. Bu bir girdi kontroludur, kapi hukmunu degistirmez (iki yonde de PASS yok).
-4. **Kapi kodu = calisma agacindaki `scripts/ci_gate.py`,** base'deki blob ile (CRLF normalize) esitligi olculur; farkliysa `[FAIL]`. Alternatif (base surumunu gecici dosyaya yazip kosmak) repo disina yazma gerektirir -> secilmedi. Sonuc: `ci_gate.py`'yi degistiren bir PR'da A1 FAIL verir (fail-closed, beyanli sinir).
+4. **Kapi kodu = calisma agacindaki `scripts/ci_gate.py`,** CI ile ayni sirayla (once `origin/master`, yoksa base; `verify.yml:65-72` — R1) okunan blob ile (CRLF normalize) esitligi olculur; farkliysa `[FAIL]`. Alternatif (base surumunu gecici dosyaya yazip kosmak) repo disina yazma gerektirir -> secilmedi. Sonuc: `ci_gate.py`'yi degistiren bir PR'da A1 FAIL verir (fail-closed, beyanli sinir).
 5. **`--yeni-limit` anlami:** "asim varsa FAIL"in planlanan limite uygulanmasi. Limit artiran karar ciktida hangi allowlist'lerin eskidigini gorur.
 6. **A3 satir sonu normalize ETMEZ** ("tek bayt farki FAIL").
 7. **Limit artisi YOK:** `ci_verify.sh` 73/75, `ci_verify.ps1` 84/85 mevcut limitler icinde (ps1'de uc `Sub` cagrisi tek satirda: bicim-only sikistirma).
+
+## R1 (otomatik Devin Review, ilk commit `9e69706`; 4 bulgu, hepsi olculup duzeltildi)
+| Bulgu | Yanlis sonuc veren girdi | Duzeltme | Test |
+|---|---|---|---|
+| 0001 `limit_scan` | `./scripts/office_verifier_e2_test.ps1`: dosya sayiliyor, anahtar eslesmiyor -> asimda PASS | yol `posixpath.normpath`; harf/yazim farkli anahtar FAIL | L13, L14 |
+| 0002 `verifier_copy_check` | kopyada `[string] $TestDir` -> kapsam disi -> karsilastirilmadan PASS | turev tanimi regex (harf duyarsiz, bosluk toleransli) | C11 |
+| 0003 `verifier_copy_check` | kopyada `$did = 'D-NNN'` -> indirgeme sonrasi esit -> PASS | karsilastirma uretim yonunde (`D-139` -> `D-<num>`) | C12 |
+| 0004 `review_precheck` | `--base <baska dal>`: kapi kodu o daldan dogrulaniyor; CI once `origin/master`'i kullanir | once `origin/master`, yoksa base | P19, P20 |
 
 ## DONDURULMUS
 `scripts/ci_gate.py`, `tools/**`, `office3d/**`, `.github/**`, `superagent/05_skills/**`, `superagent/00_charter/**` (DECISION_LOG sonuna kullanicinin tek D-167 satiri haric), mevcut verifier'lar (`scripts/office_verifier_d*.ps1`, `office_verifier_e2_test.ps1`), `scripts/ci_regression.txt`, `scripts/ci_protected_paths.txt`, mevcut `*_allowlist.json`'lar, `AGENTS.md`, `office_events.jsonl`. Tam liste: `D-167_allowlist.json`.
@@ -91,9 +99,9 @@ Limitler gorev metninden, [ESTIMATED] (kullanici/Claude tahmini; teslimde olculu
 
 ## SELF-TEST LISTESI
 Her arac `--self-test`; gercek repo dosyasina YAZMAZ; repo ICINDE gecici dizin (`tempfile.mkdtemp(dir=ROOT)`), sonunda silinir.
-- **A1 (P01-P18):** dogru kayit PASS · salt-okur (agac, ref, stash ayni) · head = base exit 2 · kimlik/dal uyusmazligi exit 2 · kapi kodu okunamiyor exit 2 · kapi ciktisi/exit celiskisi exit 2 · sentinel'siz exit 0 exit 2 · SHA 1 karakter farkli (O1) FAIL + TESHIS dogru SHA · ata olmayan SHA FAIL · 39 hane FAIL · rapor 1 bayt farkli FAIL · DECISION_LOG satiri yok (O2) FAIL · bozuk JSON exit 2 · kapi kodu base'den farkli FAIL · argumansiz/gecersiz kimlik/taninmayan secenek exit 2 · `--root` repo koku degil exit 2 · cozulemeyen/`-` ile baslayan ref exit 2 · gecici dizin silindi.
-- **A2 (L01-L12):** tek allowlist asim yok PASS · ikinci allowlist 65 vs 96 FAIL (O3) · yol hicbir allowlist'te yok bilgi + PASS · `--yeni-limit` supersession FAIL · bozuk JSON FAIL · limit tam sayi degil FAIL · dosya yok exit 2 · dosya yok + `--yeni-limit` PASS · argumansiz/repo disi yol exit 2 · CRLF/CR/newline'siz satir sayimi · sinir (limit = satir) PASS · gecici dizin silindi.
-- **A3 (C01-C10):** bes kopya esit PASS · tek bayt farki FAIL (dosya adiyla) · eski desen kapsam disi · sablon yok FAIL · sablon yolu dizin FAIL · sablon turev tanimina uymuyor FAIL · kopyada `D-139` kalmis FAIL · scripts dizini yok FAIL · CRLF farki FAIL · gecici dizin silindi.
+- **A1 (P01-P20):** dogru kayit PASS · salt-okur (agac, ref, stash ayni) · head = base exit 2 · kimlik/dal uyusmazligi exit 2 · kapi kodu okunamiyor exit 2 · kapi ciktisi/exit celiskisi exit 2 · sentinel'siz exit 0 exit 2 · SHA 1 karakter farkli (O1) FAIL + TESHIS dogru SHA · ata olmayan SHA FAIL · 39 hane FAIL · rapor 1 bayt farkli FAIL · DECISION_LOG satiri yok (O2) FAIL · bozuk JSON exit 2 · kapi kodu base'den farkli FAIL · argumansiz/gecersiz kimlik/taninmayan secenek exit 2 · `--root` repo koku degil exit 2 · cozulemeyen/`-` ile baslayan ref exit 2 · gecici dizin silindi · R1: `origin/master` varsa kapi kodu ondan dogrulanir (base farkli olsa da OK; `origin/master` farkliysa FAIL).
+- **A2 (L01-L14):** tek allowlist asim yok PASS · ikinci allowlist 65 vs 96 FAIL (O3) · yol hicbir allowlist'te yok bilgi + PASS · `--yeni-limit` supersession FAIL · bozuk JSON FAIL · limit tam sayi degil FAIL · dosya yok exit 2 · dosya yok + `--yeni-limit` PASS · argumansiz/repo disi yol exit 2 · CRLF/CR/newline'siz satir sayimi · sinir (limit = satir) PASS · gecici dizin silindi · R1: ayni dosyanin farkli yazimi (`./`, `//`, ters bolu) asimi gizleyemez · yalniz harf farkiyla eslesen anahtar FAIL.
+- **A3 (C01-C12):** bes kopya esit PASS · tek bayt farki FAIL (dosya adiyla) · eski desen kapsam disi · sablon yok FAIL · sablon yolu dizin FAIL · sablon turev tanimina uymuyor FAIL · kopyada `D-139` kalmis FAIL · scripts dizini yok FAIL · CRLF farki FAIL · gecici dizin silindi · R1: parametre yazimi degisen kopya (`[string] $TestDir`, `$testdir`, `[Switch] $dryrun`) kapsam disi DEGIL, FAIL · kimlik yerine `D-NNN` kalmis kopya FAIL.
 - **Genel:** arac kendi hatasinda PASS VERMEZ (P05-P07, P16, L05, L09, C04-C06, C08).
 - **CI:** `ubuntu` + `windows` job'lari uc self-test'i ve A3 repo olcumunu kosar; `windows` ayrica `on_kontrol.ps1`'i argumansiz kosup exit 2 bekler.
 
@@ -101,7 +109,7 @@ Her arac `--self-test`; gercek repo dosyasina YAZMAZ; repo ICINDE gecici dizin (
 - [CAPABILITY_GAP: ps1_yerel_kosum_yok] `on_kontrol.ps1` Linux'ta kosmaz; yalniz CI `windows` job'unda parse + argumansiz exit 2 olculur. Gercek masaustunde ve gercek bir review kaydiyla Windows'ta KOSULMADI.
 - [CAPABILITY_GAP: ag_yok_bayat_base] A1 `git fetch` yapmaz; yerel `origin/master` bayatsa hukum bayat tabana goredir.
 - [CAPABILITY_GAP: ci_run_sonucu_yerelde_yok] Verify kaydinin run sonucu (`gh api`) yerelde olculmez (`ci_gate` `run_check="skip"`).
-- [CAPABILITY_GAP: a3_turev_tanimi_atlatilabilir] `-TestDir` parametresi silinen bir kopya "kapsam disi" listelenir (adiyla gorunur, FAIL olmaz). Tanim gorev metninden; sikilastirma ayri karar.
+- [CAPABILITY_GAP: a3_turev_tanimi_atlatilabilir] `$TestDir`'i TAMAMEN silinen (ya da `$DryRun` switch'i kaldirilan) bir kopya "kapsam disi" listelenir (adiyla gorunur, FAIL olmaz). Yazim farki (bosluk/harf) R1'de kapatildi. Tanim gorev metninden; sikilastirma ayri karar.
 - [CAPABILITY_GAP: araclar_zorlanmiyor] A1 ve A2'yi kosmak insan/ajan disiplinidir; CI yalniz self-test'lerini ve A3'u kosar.
 
 ## REDDEDILENLER
