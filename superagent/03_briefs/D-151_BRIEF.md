@@ -31,7 +31,9 @@ Rapor / QA / verify / review kaydi / `DECISION_LOG` satiri: YAZILMADI (kullanici
 
 ## SELF-TEST LISTESI
 - `node scripts/office3d_astar_test.mjs` -> `[SUMMARY] pass=20 fail=0`, exit 0.
-- `python3 scripts/office_binding_check.py --self-test` -> `SELFTEST PASS (53/53)`, exit 0.
+- `python3 scripts/office_binding_check.py --self-test` -> `SELFTEST PASS (74/74)`, exit 0 (PR #7'de 53; +21: yontem B10-B11 / N34-N38 / R13-R14, parametre sirasi N39 / B12 / R15, fonksiyon olmayan handler N40-N41 / B13 / R12, modul yukleme N42-N44 / B14 / R11).
+- Yeni testlerin yakalama olcumu: ilgili denetim devre disi birakilinca yontem 7, modul 4, handler 3, parametre sirasi 1 test FAIL verdi (gecici kopyada; repo degismedi).
+- PR #7'den FARK (Devin Review, `14b1531`, 4 bulgu): denetim artik (a) istegin HTTP yontemini sunucunun o yolu sundugu yontemle karsilastirir, (b) yolu sarmalayicinin yol parametresinin sirasindan okur, (c) `f()` gibi fonksiyon olmayan handler'i reddeder, (d) kontrolun modulunun `index.html`'den yuklendigini olcer.
 - `python3 scripts/office_binding_check.py` -> 10 kontrol, `"allowed": true`, exit 0.
 - `node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs` -> `pass=30 fail=0` (D-124 / D-134 testleri).
 - `node --check` dosya dosya: `office3d.js`, `office3d_anim.js`, `office3d_assets.js`, `office3d_console.js`, iki `.mjs` -> exit 0.

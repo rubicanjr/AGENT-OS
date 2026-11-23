@@ -4,7 +4,9 @@
 # sunucunun GERCEKTEN sundugu bir yola (kontrol duzlemi /intents, /intent ya da bridge olay yollari) bagli olmali.
 #   dugme : en az bir dinleyici; dinleyicinin cagri kapanisi sunulan bir yola fetch eder
 #   girdi : dugme kurali YA DA degeri (.value/.checked/.files), yola ulasan bir handler'in kapanisindaki kodda okunur
-# Fail-closed: cozulemeyen handler, dinamik yol / etiket, isimsiz kontrol, HTML icinde inline handler, ayristirma hatasi = FAIL.
+#   yol   : sunucu o yolu ISTEGIN HTTP yontemiyle (GET / POST) sunmali; yontem cozulemiyorsa FAIL
+#   modul : kontrolun bulundugu .js, index.html'den (script src / import zinciri) yuklenmeli
+# Fail-closed: cozulemeyen ya da fonksiyon OLMAYAN handler (`f()` cagri sonucu), dinamik yol / yontem / etiket, isimsiz kontrol, HTML icinde inline handler, ayristirma hatasi = FAIL.
 # Kullanim: python3 scripts/office_binding_check.py [--json] | --self-test      exit: 0 PASS, 1 FAIL, 2 kullanim hatasi
 # [CAPABILITY_GAP: statik_ad_tabanli] calisma ani davranisi OLCULMEZ; ad cozumleme dosya ici + `import * as` / `import {}` ile sinirli.
 # [CAPABILITY_GAP: taban_url_denetlenmez] yolun hangi porta (8765 / 8767) gittigi denetlenmez; yalniz yol adi.
@@ -107,8 +109,10 @@ class JS:
     def __init__(self, name, src):
         self.name, self.src = name, src
         self.code, self.nc = mask(src)
-        self.fns, self.handlers, self.ns, self.named = [], [], {}, {}
+        self.fns, self.handlers, self.ns, self.named, self.imports = [], [], {}, {}, set()
         c = self.code
+        for m in re.finditer(r"(?<![\w$.])(?:import|export)\s*(?:[\w$*{},\s]+?\s*from\s*)?([\"'])|(?<![\w$.])import\s*\(\s*([\"'])", c):
+            self.imports.add(os.path.basename(self.nc[m.end():c.index(m.group(1) or m.group(2), m.end())]))
         for m in FN_RE.finditer(c):
             lp = m.end() - 1; rp = close(c, lp); lb = c.find("{", rp)
             if lb < 0 or c[rp + 1:lb].strip(): raise ParseError("%s: function govdesi bulunamadi @%d" % (name, m.start()))
@@ -139,26 +143,32 @@ class JS:
         return best
 
 def served(root=ROOT):
-    """(yollar, intents): sunucu kaynaklarindan ast ile. office_bridge.ROUTES anahtarlari + office_control Handler karsilastirmalari."""
-    routes, intents = set(), None
+    """({yol: {yontem}}, intents): sunucu kaynaklarindan ast ile. office_bridge.ROUTES anahtarlari (ROUTES'u okuyan do_* yontemleri)
+    + office_control Handler do_GET / do_POST karsilastirmalari."""
+    routes, intents, DO = {}, None, ("do_GET", "do_POST")
     with open(os.path.join(root, "tools", "office_bridge.py"), encoding="utf-8") as f: tb = ast.parse(f.read())
     with open(os.path.join(root, "tools", "office_control.py"), encoding="utf-8") as f: tc = ast.parse(f.read())
+    bm = {n.name[3:] for n in ast.walk(tb) if isinstance(n, ast.FunctionDef) and n.name in DO
+          and any(isinstance(x, ast.Name) and x.id == "ROUTES" for x in ast.walk(n))}
     for node in tb.body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "ROUTES" for t in node.targets):
-            routes |= {k for k in ast.literal_eval(node.value) if isinstance(k, str)}
+            for k in ast.literal_eval(node.value):
+                if isinstance(k, str): routes.setdefault(k, set()).update(bm)
     for node in ast.walk(tc):
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "INTENTS" for t in node.targets):
             intents = tuple(ast.literal_eval(node.value))
-        if isinstance(node, ast.FunctionDef) and node.name in ("do_GET", "do_POST"):
+        if isinstance(node, ast.FunctionDef) and node.name in DO:
             for cmp_ in (x for x in ast.walk(node) if isinstance(x, ast.Compare)):
                 for k in [cmp_.left] + list(cmp_.comparators):
-                    if isinstance(k, ast.Constant) and isinstance(k.value, str) and ROUTE_RE.fullmatch(k.value): routes.add(k.value)
+                    if isinstance(k, ast.Constant) and isinstance(k.value, str) and ROUTE_RE.fullmatch(k.value): routes.setdefault(k.value, set()).add(node.name[3:])
     if not routes or not intents: raise ParseError("sunucu yollari / INTENTS okunamadi")
     return routes, intents
 
 def check(files, routes, intents):
-    """files: {ad: metin} (bir .html + .js'ler). Donus: (satirlar, hatalar). hatalar bos = PASS."""
+    """files: {ad: metin} (bir .html + .js'ler). routes: {yol: {yontem}} (kume verilirse her yontem serbest). Donus: (satirlar, hatalar). hatalar bos = PASS."""
     rows, errs, js = [], [], {}
+    methods = routes if isinstance(routes, dict) else {r: ("GET", "POST") for r in routes}
+    routes = set(methods)
     def bad(code, where, msg): errs.append("%s %s: %s" % (code, where, msg))
     try:
         for name, src in sorted(files.items()):
@@ -176,10 +186,39 @@ def check(files, routes, intents):
         holes = [v for v in j.fns if v is not u and u.a <= v.a and v.b <= u.b]
         if u.kind == "fn": holes += [h[2] for h in j.handlers if u.a <= h[2].a and h[2].b <= u.b]
         return lambda pos: not any(v.a <= pos < v.b for v in holes)
-    calls, direct, net = {}, {}, {("*", "fetch")}
+    calls, direct, net = {}, {}, {("*", "fetch"): (0, 1, "GET")}   # ag cagrisi -> (yol arg indeksi, init arg indeksi | None, varsayilan yontem)
     units = [(j, u) for j in js.values() for u in j.fns] + [(j, h[2]) for j in js.values() for h in j.handlers]
+    def method_of(j, u, rng, dflt):
+        """init argumani -> (yontem | "?", yontemi cagri yerine birakan parametrenin indeksi | None). Cozulemeyen = "?" (fail-closed)."""
+        raw = j.nc[rng[0]:rng[1]] if rng else ""
+        txt = raw.strip()
+        if not txt: return dflt, None
+        a = rng[0] + len(raw) - len(raw.lstrip()); end = a + len(txt)
+        st = {"m": None, "ops": [], "unk": False}
+        def obj(lb):                                       # ust duzey anahtarlar: sonraki `method` sabiti onceki yayilimi ezer
+            for x, y in args(j.code, lb):
+                e = j.nc[x:y].strip()
+                if e.startswith("..."): st["ops"].append(e[3:].strip()); continue
+                if e.startswith("["): st["unk"] = True; continue
+                km = re.match(r"(?:method|([\"'])method\1)\s*(?::(.*))?$", e, re.S)
+                if not km: continue
+                lm = re.fullmatch(r"([\"'])(\w+)\1", (km.group(2) or "").strip())
+                if lm: st["m"], st["ops"] = lm.group(2).upper(), []
+                else: st["unk"] = True
+        oa = re.match(r"Object\.assign\s*\(", txt)
+        if txt[0] == "{" and close(j.code, a) == end - 1: obj(a)
+        elif re.fullmatch(BASE, txt): st["ops"].append(txt)
+        elif oa and close(j.code, a + oa.end() - 1) == end - 1:
+            for x, y in args(j.code, a + oa.end() - 1):
+                e = j.nc[x:y].strip(); x0 = x + len(j.nc[x:y]) - len(j.nc[x:y].lstrip())
+                if e.startswith("{") and close(j.code, x0) == x0 + len(e) - 1: obj(x0)
+                elif re.fullmatch(BASE, e): st["ops"].append(e)
+                else: st["unk"] = True
+        else: st["unk"] = True
+        if st["unk"] or any(o not in u.params for o in st["ops"]): return "?", None
+        return st["m"] or dflt, (u.params.index(st["ops"][-1]) if st["ops"] else None)
     def scan(j, u):
-        mine, cs, rs, wraps = own(j, u), set(), set(), False
+        mine, cs, rs, wrap = own(j, u), set(), set(), None
         for m in CALL_RE.finditer(j.code, u.a, u.b):
             if not mine(m.start()) or m.group(1) in KEYWORDS or re.search(r"\bfunction\s+$", j.code[max(0, m.start() - 12):m.start()]): continue
             isfetch = m.group(1) == "fetch" and not m.group(2)
@@ -187,19 +226,25 @@ def check(files, routes, intents):
             if k is None: continue
             if not isfetch: cs.add(k)
             if k in net:
+                pidx, iidx, dflt = net[k]
                 ar = args(j.code, m.end() - 1)
-                first = j.nc[ar[0][0]:ar[0][1]].strip() if ar else ""
+                first = j.nc[ar[pidx][0]:ar[pidx][1]].strip() if len(ar) > pidx else ""   # yol, sarmalayicinin yol PARAMETRESININ sirasindan okunur
+                mth, via = method_of(j, u, ar[iidx] if iidx is not None and len(ar) > iidx else None, dflt)
                 lit = re.fullmatch(r"(?:%s\s*\+\s*)?([\"'])([^\"'`\\]*)\1" % BASE, first)   # yolun ARDINDAN hicbir sey eklenemez
                 par = re.fullmatch(r"(?:%s\s*\+\s*)?(%s)" % (BASE, ID), first)
-                if lit and ROUTE_RE.fullmatch(lit.group(2)): rs.add(lit.group(2))
-                elif par and par.group(1) in u.params: wraps = True
+                if lit and ROUTE_RE.fullmatch(lit.group(2)):
+                    p = lit.group(2)
+                    if via is not None: mth = "?"          # yol sabit ama yontem cagirana birakilmis: cozulemez
+                    rs.add(p if p not in methods or mth in methods[p] else "%s %s" % (mth, p))
+                elif par and par.group(1) in u.params:
+                    if wrap is None: wrap = (u.params.index(par.group(1)), via, mth)
                 else: rs.add(DYN)
-        return cs, rs, wraps
+        return cs, rs, wrap
     for _ in range(len(units) + 2):                       # sarmalayici (path parametresini fetch'e tasiyan) sabit noktasi
         grew = False
         for j, u in units:
             calls[u.key], direct[u.key], w = scan(j, u)
-            if w and u.kind == "fn" and u.key not in net: net.add(u.key); grew = True
+            if w is not None and u.kind == "fn" and u.key not in net: net[u.key] = w; grew = True
         if not grew: break
     def closure(key):
         seen, todo = {key}, [key]
@@ -216,7 +261,11 @@ def check(files, routes, intents):
             k = resolve(j, ref.group(1), ref.group(2))
             if k is None: return set(), set(), "handler_unresolved '%s'" % body
             cl = closure(k)
-        else: cl = closure(hu.key)
+        else:                                              # handler bir FONKSIYON olmali; `f()` kayit aninda calisir, tiklamayi islemez
+            b2 = re.sub(r"^async\s+", "", body)
+            if not (re.match(r"function\b|%s\s*=>" % ID, b2) or (b2.startswith("(") and b2[close(b2, 0) + 1:].lstrip().startswith("=>"))):
+                return set(), set(), "handler_not_function '%s'" % " ".join(body.split())[:24].replace(" ", "")
+            cl = closure(hu.key)
         rs = set().union(*[direct.get(k, set()) for k in cl]) if cl else set()
         return cl, rs, None
 
@@ -262,6 +311,17 @@ def check(files, routes, intents):
             j, (var, scope, ln) = hit[0]
             controls.append((j, ln, tag, var, scope))
     if not controls and not errs: bad("no_controls", UI_DIR, "hic kontrol bulunamadi (bos gecis yasak)")
+    if html:                                               # kontrolun modulu sayfadan yukleniyor mu (script src + import zinciri)
+        loaded, todo = set(), []
+        for name, src in html:
+            for m in re.finditer(r"(?is)<script\b([^>]*)>", re.sub(r"(?s)<!--.*?-->", "", src)):
+                sm = re.search(r"(?i)\ssrc\s*=\s*[\"']([^\"'?#]+)", m.group(1))
+                if sm: todo.append(os.path.basename(sm.group(1)))
+        while todo:
+            n = todo.pop()
+            if n in js and n not in loaded: loaded.add(n); todo += sorted(js[n].imports)
+        for n in sorted({c[0].name for c in controls} - loaded):
+            bad("module_not_loaded", n, "index.html bu modulu yuklemiyor (script src / import zinciri yok); kontrolleri tarayicida OLUSMAZ")
 
     # ---- baglama ----
     def aliases(j, scope, var):
@@ -405,6 +465,25 @@ def self_test():
     case("N31 HTML satir ici <script> handler'siz dugme olusturuyor", FX_JS, "inline_script", html=FX_HTML.replace("</body>", '<script>const z = document.createElement("button"); document.body.append(z);</script></body>'))
     case("N32 HTML satir ici <script type=module> govdesi", FX_JS, "inline_script", html=FX_HTML.replace("</body>", '<script type="module">import "./a.js";</script></body>'))
     case("B08 veri blogu <script type=importmap> ve bos src'li script serbest", FX_JS, None, html=FX_HTML.replace("</body>", '<script type="importmap">{"imports": {}}</script></body>'))
+    RM = {"/intents": {"GET"}, "/intent": {"POST"}, "/health": {"GET"}, "/events": {"GET"}, "/board": {"GET"}, "/waiting": {"GET"}}
+    POST = sub('call("/intent", { body: v })', 'call("/intent", { method: "POST", body: v })')
+    case("B10 yontem: POST /intent, sunucu /intent'i POST ile sunuyor", POST, None, routes=RM)
+    case("N34 yontem: GET /intent (init'te method yok), sunucu yalniz POST sunuyor", FX_JS, "unknown_route", routes=RM)
+    case("N35 yontem: POST /intents, sunucu yalniz GET sunuyor", sub('call("/intent", { body: v })', 'call("/intents", { method: "POST", body: v })'), "unknown_route", routes=RM)
+    case("N36 yontem dinamik: { method: m }", sub('call("/intent", { body: v })', 'const m = "POST"; await call("/intent", { method: m, body: v })'), "unknown_route", routes=RM)
+    case("N37 init opak degisken: call(\"/intent\", opts)", sub('call("/intent", { body: v })', 'const opts = { method: "POST" }; await call("/intent", opts)'), "unknown_route", routes=RM)
+    case("N38 sarmalayici yontemi sabitliyor (GET), cagri POST /intent bekliyor", sub('fetch(CTL + path, init)', 'fetch(CTL + path, { ...init, method: "GET" })', POST), "unknown_route", routes=RM)
+    case("B11 sarmalayici Object.assign({ cache }, init): yontem cagri yerinden", sub('fetch(CTL + path, init)', 'fetch(CTL + path, Object.assign({ cache: "no-store" }, init))', POST), None, routes=RM)
+    SWAP = sub('async function call(path, init) {', 'async function call(init, path) {', POST)
+    case("N39 sarmalayicida yol IKINCI parametre, cagri eski sirada: call(\"/intent\", {...})", SWAP, "unknown_route", routes=RM)
+    case("B12 sarmalayicida yol IKINCI parametre, cagri guncel: call({...}, \"/intent\")", sub('call("/intent", { method: "POST", body: v })', 'call({ method: "POST", body: v }, "/intent")', SWAP), None, routes=RM)
+    case("N40 handler cagri SONUCU: addEventListener(\"click\", go())", sub('ui.b.addEventListener("click", go);', 'ui.b.addEventListener("click", go());'), "handler_not_function")
+    case("N41 onclick = go() (cagri sonucu)", sub('ui.b.addEventListener("click", go);', 'ui.b.onclick = go();'), "handler_not_function")
+    case("B13 handler function ifadesi / async ok", sub('ui.b.addEventListener("click", go);', 'ui.b.addEventListener("click", function () { go(); }); ui.b.addEventListener("click", async (e) => { await go(); });'), None)
+    case("N42 sayfa kontrolun modulunu yuklemiyor (script src yok)", FX_JS, "module_not_loaded", html=FX_HTML.replace('<script type="module" src="./a.js"></script>', ''))
+    case("N43 script etiketi yalniz YORUMDA", FX_JS, "module_not_loaded", html=FX_HTML.replace('<script type="module" src="./a.js"></script>', '<!-- <script type="module" src="./a.js"></script> -->'))
+    case("N44 kontrol, yuklenmeyen ve import edilmeyen ikinci modulde", FX_JS, "module_not_loaded", extra={"c.js": 'const H = "http://127.0.0.1:8767";\nconst z = document.createElement("button");\nz.addEventListener("click", () => { fetch(H + "/events"); });\n'})
+    case("B14 kontrolun modulu import zinciriyle yukleniyor (a.js -> c.js)", 'import "./c.js";\n' + FX_JS, None, extra={"c.js": 'const H = "http://127.0.0.1:8767";\nconst z = document.createElement("button");\nz.addEventListener("click", () => { fetch(H + "/events"); });\n'})
     NS = 'import * as api from "./b.js";\nconst x = document.createElement("button");\nx.addEventListener("click", %s);\n'
     BJS = {"b.js": 'const H = "http://127.0.0.1:8767";\nexport async function go() { await fetch(H + "/intent"); }\n'}
     case("B09 namespace referansi handler: addEventListener(\"click\", api.go)", NS % "api.go", None, extra=BJS)
@@ -418,13 +497,13 @@ def self_test():
         rows, errs = check(real, routes, intents)
         ok = not errs and len(rows) >= 9 and all(r["ok"] for r in rows)
         res.append(ok); print("[%s] R01 gercek office3d: %d kontrol, hepsi bagli, hata=%d" % ("OK" if ok else "FAIL", len(rows), len(errs)))
-        ok = {"/intents", "/intent"} <= routes and {"/events", "/board", "/waiting"} <= routes and "commit" in intents
+        ok = (routes.get("/intents") == {"GET"} and routes.get("/intent") == {"POST"} and "commit" in intents
+              and all(routes.get(k) == {"GET"} for k in ("/events", "/board", "/waiting")))
         res.append(ok); print("[%s] R02 sunucu kaynaklarindan yollar=%s niyet=%d" % ("OK" if ok else "FAIL", sorted(routes), len(intents)))
-        con = real.get("office3d_console.js", "")
-        def mut(name, a, b, want, **kw):
-            m = dict(real); s = sub(a, b, con)
+        def mut(name, a, b, want, target="office3d_console.js", **kw):
+            m = dict(real); s = sub(a, b, real.get(target, ""))
             if s is None: res.append(False); print("[FAIL] %s  (mutasyon hedefi kaynakta YOK: %r)" % (name, a[:50])); return
-            m["office3d_console.js"] = s
+            m[target] = s
             _, e = check(m, kw.get("routes", routes), kw.get("intents", intents))
             codes = sorted({x.split()[0] for x in e}); ok = want in codes
             res.append(ok); print("[%s] %s  (beklenen=%s olculen=%s)" % ("OK" if ok else "FAIL", name, want, ",".join(codes) or "PASS"))
@@ -434,8 +513,13 @@ def self_test():
         mut("R06 mutasyon: POST yolu /intent -> /exec", 'call("/intent", {\n    method: "POST",\n    headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),\n    body: JSON.stringify(intentBody(kind, did))', 'call("/exec", {\n    method: "POST",\n    headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),\n    body: JSON.stringify(intentBody(kind, did))', "unknown_route")
         mut("R07 mutasyon: commit mesaji girdisi artik okunmuyor", 'b.message = ui.msg.value.trim();', 'b.message = "x";', "input_unbound")
         mut("R08 mutasyon: UI olmayan niyeti aniyor", 'if (kind === "gate")', 'if (kind === "nuke")', "unknown_kind")
-        mut("R09 sunucu /intents yolunu sunmuyor olsaydi", 'ui.btnC', 'ui.btnC', "unknown_route", routes=routes - {"/intents"})
+        mut("R09 sunucu /intents yolunu sunmuyor olsaydi", 'ui.btnC', 'ui.btnC', "unknown_route", routes={k: v for k, v in routes.items() if k != "/intents"})
         mut("R10 sunucu INTENTS'ten commit cikarilsaydi", 'ui.btnC', 'ui.btnC', "unknown_kind", intents=tuple(k for k in intents if k != "commit"))
+        mut("R11 mutasyon: index.html konsol modulunu yuklemiyor", '<script type="module" src="./office3d_console.js"></script>', '', "module_not_loaded", target="index.html")
+        mut("R12 mutasyon: BAGLAN dinleyicisi connect() cagri sonucu", 'ui.btnC.addEventListener("click", connect);', 'ui.btnC.addEventListener("click", connect());', "handler_not_function")
+        mut("R13 mutasyon: /intents'e POST (sunucu yalniz GET sunuyor)", 'call("/intents", { headers: authHeaders(),', 'call("/intents", { method: "POST", headers: authHeaders(),', "unknown_route")
+        mut("R14 mutasyon: onay POST'undan method silindi (GET /intent sunulmuyor)", 'const r = await call("/intent", { method: "POST",', 'const r = await call("/intent", {', "unknown_route")
+        mut("R15 mutasyon: call(init, path) parametre sirasi degisti, cagrilar eski sirada", 'async function call(path, init) {', 'async function call(init, path) {', "unknown_route")
     n = sum(1 for x in res if x)
     print("SELFTEST %s (%d/%d)" % ("PASS" if n == len(res) else "FAIL", n, len(res)))
     return 0 if n == len(res) else 1
