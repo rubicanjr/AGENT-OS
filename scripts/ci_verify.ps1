@@ -47,6 +47,7 @@ python scripts\office_control_cors_test.py | Out-Null
 Chk 'cors_H18_H23' ($LASTEXITCODE -eq 0)
 Sub 'ci_gate --self-test' 'scripts\ci_gate.py'
 Sub 'ofis_guncelle --self-test' 'scripts\ofis_guncelle.py'
+Sub 'office_binding_check --self-test (D-151)' 'scripts\office_binding_check.py'
 $after = 'NOFILE'; if(Test-Path -LiteralPath $journal){ $after = (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash }
 Chk ('journal_sha_unchanged (' + $before + ')') ($jVar -and ($before -ceq $after))
 

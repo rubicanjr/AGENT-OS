@@ -43,5 +43,5 @@ Rapor / QA / verify / review kaydi / `DECISION_LOG` satiri: YAZILMADI (kullanici
 - `[CAPABILITY_GAP: statik_ad_tabanli]` baglama denetimi kaynak metni okur; calisma ani davranisini (gercek tiklama, gercek HTTP) OLCMEZ.
 - `[CAPABILITY_GAP: taban_url_denetlenmez]` yolun hangi porta gittigi denetlenmez.
 - Verifier: EKLENDI (artefakt 6); Windows'ta yalniz CI `windows` job'u olcer (parse + `-DryRun`), gercek masaustunde dogrulanmadi. Guncel CI sonucu PR aciklamasinda.
-- `[CAPABILITY_GAP: testler_ci_olcumunde_yok]` Bu kararin testleri (`office3d_astar_test.mjs`, `office_binding_check.py --self-test`, harness) `scripts/ci_verify.*` icinde KOSULMAZ; eklemek korunan yol degisikligi, ayri karar. Allowlist `tests` = `office_view`, `journal_sha_unchanged`.
+- (kullanici karari 2026-11-23 09:44) Bu kararin testleri CI olcum adimina EKLENDI: `scripts/ci_verify.sh` -> `office_binding_check.py --self-test`, `office_binding_check.py` (repo), `office3d_astar_test.mjs`; `scripts/ci_verify.ps1` -> `office_binding_check.py --self-test`. `[CAPABILITY_GAP: harness_ve_windows_astar_ci_disinda]` D-124/D-134 harness (30 test) ve A* testinin windows kosumu CI'da YOK.
 - `rectBlocked` yalniz eksene hizali dikdortgen; yuvarlak masa / bitki / tabure ve sandalye ayak izi testte modellenmedi.

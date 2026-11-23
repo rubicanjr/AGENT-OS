@@ -7,6 +7,8 @@
     "superagent/03_briefs/D-151_BRIEF.md",
     "superagent/03_briefs/D-151_allowlist.json",
     "scripts/office_verifier_d151.ps1",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
     "superagent/00_charter/DECISION_LOG.md",
     "superagent/03_briefs/D-151_REPORT.md",
     "superagent/03_briefs/D-151_INDEPENDENT_REVIEW.md",
@@ -18,6 +20,8 @@
     "scripts/office_binding_check.py": "yeni dosya (stdlib, statik denetim + --self-test)",
     "scripts/office3d_astar_test.mjs": "yeni dosya (Node testi)",
     "scripts/office_verifier_d151.ps1": "YENI: office_verifier_d139.ps1'in D-139 -> D-151 bayt-esit kopyasi (AGENTS.md \u00a73 Faz A-5); baska degisiklik YOK.",
+    "scripts/ci_verify.sh": "YALNIZ ekleme (kullanici karari 2026-11-23 09:44): uc `sub` satiri + bir yorum -> office_binding_check --self-test, office_binding_check (repo), office3d_astar_test.mjs. Mevcut satirlar DEGISMEZ.",
+    "scripts/ci_verify.ps1": "YALNIZ ekleme: bir `Sub` satiri -> office_binding_check --self-test. Node testi windows job'una EKLENMEDI (ci_verify.ps1 node kullanmaz).",
     "superagent/00_charter/DECISION_LOG.md": "KAPANIS (kullanici yazar): sona tek D-151 satiri, append-only. Devin YAZMAZ.",
     "superagent/03_briefs/D-151_REPORT.md": "KAPANIS: rapor. Bu PR'da YOK (kullanici talimati).",
     "superagent/03_briefs/D-151_INDEPENDENT_REVIEW.md": "KAPANIS (kullanici commit eder): bagimsiz review raporu, filtresiz kopya. Devin YAZMAZ.",
@@ -26,7 +30,9 @@
   },
   "limits": {
     "office3d/office3d_anim.js": 160,
-    "office3d/office3d_console.js": 210
+    "office3d/office3d_console.js": 210,
+    "scripts/ci_verify.sh": 75,
+    "scripts/ci_verify.ps1": 85
   },
   "frozen": [
     "office3d/office3d_console.js",
@@ -38,5 +44,5 @@
     "office_events.jsonl"
   ],
   "tests": ["office_view", "journal_sha_unchanged"],
-  "tests_note": "Verifier `tests` alaninda yalniz tools/ modul adlarini ve ozel adlari kosar. Bu kararin kendi testleri CI olcum adiminda (scripts/ci_verify.*) YOK, yerelde kosulur: `node scripts/office3d_astar_test.mjs` (20), `python3 scripts/office_binding_check.py --self-test` (76), `node scripts/office3d_harness.mjs` (30), dosya dosya `node --check`. [CAPABILITY_GAP: testler_ci_olcumunde_yok]"
+  "tests_note": "Verifier `tests` alaninda yalniz tools/ modul adlarini ve ozel adlari kosar. Bu kararin kendi testleri CI olcum adiminda kosar (kullanici karari 2026-11-23 09:44): scripts/ci_verify.sh -> `office_binding_check.py --self-test` (76), `office_binding_check.py` (repo: 10 kontrol, 0 hata), `node scripts/office3d_astar_test.mjs` (20); scripts/ci_verify.ps1 -> `office_binding_check.py --self-test`. CI'da KOSMAYAN: `node scripts/office3d_harness.mjs` (D-124/D-134, 30; `--import ./scripts/_three_register.mjs` ister), A* testi windows job'unda. Limitler (ci_verify.sh 75, ci_verify.ps1 85) D-139 allowlist'indeki degerlerle AYNI."
 }
