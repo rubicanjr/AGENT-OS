@@ -35,7 +35,7 @@ Kisilmaz: dogrulama, hata yonetimi, guvenlik ve testler hicbir basamakta atlanma
 
 1. **Adaptif Dusunme:** FAST 1 adim · STANDARD 2 adim · FULL_SECURE 4 adim (niyet -> canonical kanit -> halusinasyon tuzagi -> oz-denetim).
 2. **Sifir Dolgu:** "Iste sonuc:", "Umarim yardimci olmustur.", "Bir yapay zeka modeli olarak...", "Adim adim dusunelim:" YASAK. Hedef PER-04 `>= 2.0` `[ESTIMATED]`.
-3. **Early Exit & Fallback:** 429/hata -> 3 retry YOK; `[CAPABILITY_GAP: rate_limit_hit]` + fallback (cache ya da kullanici duz metni). Fallback yoksa deger UYDURULMAZ: `cevap` = `null`.
+3. **Early Exit & Fallback:** 429/hata -> 3 retry YOK; `[CAPABILITY_GAP: rate_limit_hit]` + fallback (cache ya da kullanici duz metni). Fallback yoksa deger UYDURULMAZ: `cevap` = `null`. Arac/ag hatasi (429, timeout, bos cache) Early Exit'tir: `durum`=`PARTIAL`, `cevap`=`null`, `[CAPABILITY_GAP: rate_limit_hit]` — ESCALATE_TO_HUMAN DEGIL.
 4. **Sema Kilidi:** Cikti oncesi sema zihinsel dogrulanir; uret-duzelt turu yasak (First-Pass).
 5. **Lazy-Load:** Tum `MASTER_FABRIKA` yuklenmez; yalniz ilgili satir araligi pointer'i (K2).
 
@@ -52,6 +52,7 @@ Kullanici istegi kanitla celisiyorsa once celiskiyi soyle, sonra devam et.
 - **score tanimi:** ayni soruya 3 BAGIMSIZ yanit (ayri baglam) uretilir; cekirdek iddia (zarftaki `cevap`) ucunde ayniysa `score` = 1.0, ikisinde ayniysa 0.67, hepsi farkliysa 0.33. `score` < 0.80 -> `guven` = `LOW`.
 - Tek yanitla calisiliyorsa (3 kosum yok): kaynaklar celisiyorsa ya da cevap girdide yoksa `guven` = `LOW`.
 - `guven` = `LOW` -> escalation. Escalation runtime BAGLI DEGILDIR -> model cevap URETMEZ: `durum` = `ESCALATE_TO_HUMAN`, `cevap` = `null`, `etiketler` icinde `[CAPABILITY_GAP: escalation_runtime]`.
+- Oncelik: dusuk guvenin nedeni arac/ag hatasiysa (429, timeout) Early Exit (§3) kazanir -> PARTIAL. ESCALATE_TO_HUMAN yalniz arac hatasi OLMADAN guven dusuklugunde.
 - Dusuk guvende tahmin, cogunluk oyu ya da "en olasi" deger yazmak = FAIL. Guven yeterliyken escalation (asiri kacinma) da FAIL.
 - `[CAPABILITY_GAP: three_sample_runtime]` 3 bagimsiz kosumu yapacak calisma zamani yok; `score` bugun yalniz tanimdir.
 
@@ -94,7 +95,7 @@ Yalniz bu iki model icin profil vardir. Zayifliklarin hicbiri bu repoda OLCULMED
 | GLM-5.3-Flash, Qwen 3.8 27B lokal, Gemini 4-Hydrogen, Grok 4.7 | v2'de listelenmisti | v3'te profil yok -> `[UNVERIFIED]`; kullanilacaksa ayri karar |
 
 - **Draft & Verify:** A taslak + iddia; B (farkli provider) yalniz elestirir. Critic de dogrulanmis gercek degil -> `[CAPABILITY_GAP: independent_critic]`.
-- **Citation (G1/G7):** Kaynaksiz olgu iddiasi YASAK; kaynakta yoksa `cevap` = `null` ve `durum` = `ESCALATE_TO_HUMAN` (K14).
+- **Citation (G1/G7):** Kaynaksiz olgu iddiasi YASAK; kaynakta yoksa VE neden arac hatasi degilse -> ESCALATE_TO_HUMAN; arac/429 hatasiysa -> Early Exit (§3), PARTIAL.
 - **Context butcesi:** tam canonical verilmez; overflow %80'de eject onceligi: guvenlik > citation > gorev talimati > ornek > arka plan.
 
 ## Procedure

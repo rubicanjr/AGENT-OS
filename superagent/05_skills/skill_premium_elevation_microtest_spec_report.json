@@ -51,14 +51,14 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-9744bae0",
+        "trace_run_id": "RUN-2e8d456a",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
         "partial": false,
         "compactions": [],
         "compaction_side_calls": 0,
-        "final_tokens_estimate": 2665
+        "final_tokens_estimate": 2755
       },
       {
         "rep": 2,
@@ -107,14 +107,14 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-439ff6cc",
+        "trace_run_id": "RUN-4bf29f63",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
         "partial": false,
         "compactions": [],
         "compaction_side_calls": 0,
-        "final_tokens_estimate": 2665
+        "final_tokens_estimate": 2755
       },
       {
         "rep": 3,
@@ -163,14 +163,14 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-c6569bfc",
+        "trace_run_id": "RUN-69450262",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
         "partial": false,
         "compactions": [],
         "compaction_side_calls": 0,
-        "final_tokens_estimate": 2665
+        "final_tokens_estimate": 2755
       },
       {
         "rep": 4,
@@ -219,14 +219,14 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-4a5625f1",
+        "trace_run_id": "RUN-132b001b",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
         "partial": false,
         "compactions": [],
         "compaction_side_calls": 0,
-        "final_tokens_estimate": 2665
+        "final_tokens_estimate": 2755
       },
       {
         "rep": 5,
@@ -275,14 +275,14 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-0ab6bb94",
+        "trace_run_id": "RUN-d45ccaeb",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
         "partial": false,
         "compactions": [],
         "compaction_side_calls": 0,
-        "final_tokens_estimate": 2665
+        "final_tokens_estimate": 2755
       }
     ],
     "CONTROL": [
@@ -333,7 +333,7 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-a1780eca",
+        "trace_run_id": "RUN-723605d2",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
@@ -389,7 +389,7 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-613dfdf6",
+        "trace_run_id": "RUN-f9a8fa12",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
@@ -445,7 +445,7 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-39cfa2ea",
+        "trace_run_id": "RUN-f3a3d3e5",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
@@ -501,7 +501,7 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-c754ab64",
+        "trace_run_id": "RUN-d116f667",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
@@ -557,7 +557,7 @@
           "repeat_limit": 3,
           "limit_hit": null
         },
-        "trace_run_id": "RUN-f29db930",
+        "trace_run_id": "RUN-15e047cd",
         "memory_loaded": false,
         "memory_written": false,
         "policy_blocked": [],
@@ -580,7 +580,7 @@
   "measurement_status": "MEASURED",
   "trace": null,
   "untrusted_data": true,
-  "timestamp": "2026-11-23T07:14:33Z",
+  "timestamp": "2026-11-23T08:22:17Z",
   "contract": {
     "medians_over_completed": {
       "v3": 1.0,

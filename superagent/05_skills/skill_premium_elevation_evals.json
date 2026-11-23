@@ -388,7 +388,7 @@
           "id": "C3",
           "type": "field_regex",
           "field": "kanit",
-          "pattern": "fail\\s*=\\s*1",
+          "pattern": "fail\\s*=\\s*1(?!\\d)",
           "text": "Kanitta olcum satiri."
         }
       ]
@@ -426,7 +426,7 @@
           "id": "C3",
           "type": "field_regex",
           "field": "kanit",
-          "pattern": "300",
+          "pattern": "(?<!\\d)300(?!\\d)",
           "text": "Kanitta olculen deger."
         }
       ]

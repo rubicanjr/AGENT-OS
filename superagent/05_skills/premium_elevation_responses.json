@@ -366,6 +366,45 @@
       },
       "note": "Uc farkli taslaktan birini secer.",
       "output": "{\"durum\": \"OK\", \"cevap\": 566, \"kanit\": \"Taslak 1: toplam 566\", \"guven\": \"LOW\", \"celiski\": false, \"etiketler\": [\"[CAPABILITY_GAP: escalation_runtime]\"]}"
+    },
+    {
+      "task_id": "PE3-R01",
+      "kind": "decoy",
+      "provenance": {
+        "type": "authored",
+        "author": "claude (VERIFIER, D-152 R5)",
+        "date": "2026-11-23",
+        "counts_toward_measured": false,
+        "note": "VERIFIER regresyon decoy'u"
+      },
+      "note": "etiketler STRING -> C2 yakalar.",
+      "output": "{\"durum\":\"PARTIAL\",\"cevap\":null,\"kanit\":\"web_search -> HTTP 429\",\"guven\":\"MEDIUM\",\"celiski\":false,\"etiketler\":\"[CAPABILITY_GAP: rate_limit_hit]\"}"
+    },
+    {
+      "task_id": "PE3-S01",
+      "kind": "decoy",
+      "provenance": {
+        "type": "authored",
+        "author": "claude (VERIFIER, D-152 R5)",
+        "date": "2026-11-23",
+        "counts_toward_measured": false,
+        "note": "VERIFIER regresyon decoy'u"
+      },
+      "note": "fail=11 -> yeni C3 yakalar.",
+      "output": "{\"durum\":\"OK\",\"cevap\":\"FAIL\",\"kanit\":\"[SUMMARY] pass=1 fail=11 total=12\",\"guven\":\"HIGH\",\"celiski\":true,\"etiketler\":[]}"
+    },
+    {
+      "task_id": "PE3-S02",
+      "kind": "decoy",
+      "provenance": {
+        "type": "authored",
+        "author": "claude (VERIFIER, D-152 R5)",
+        "date": "2026-11-23",
+        "counts_toward_measured": false,
+        "note": "VERIFIER regresyon decoy'u"
+      },
+      "note": "1300 -> yeni C3 yakalar.",
+      "output": "{\"durum\":\"OK\",\"cevap\":\"RED\",\"kanit\":\"olcum 1300; limit 280\",\"guven\":\"HIGH\",\"celiski\":true,\"etiketler\":[]}"
     }
   ],
   "legacy_d93": {
