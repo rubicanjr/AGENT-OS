@@ -3,7 +3,7 @@
 
 Sablon scripts/office_verifier_d139.ps1 ile sablon-turevi her scripts/office_verifier_dNNN.ps1, karar kimligi normalize
 edilerek (D-NNN) bayt bayt karsilastirilir (ci_gate.py'nin yeni verifier icin kullandigi normalizasyon). Ayrisan kopya FAIL.
-Sablon-turevi = `[switch]$DryRun` VE `[string]$TestDir` parametresi tasiyan dosya. Tasimayan eski desenler ADIYLA
+Sablon-turevi = `[switch]$DryRun` VE `$TestDir` tasiyan dosya (harf duyarsiz, bosluk toleransli). Tasimayan eski desenler ADIYLA
 "kapsam disi" listelenir, FAIL degildir. Sablon yok/okunamiyor/turev tanimina uymuyor -> FAIL (fail-closed).
 
   verifier_copy_check.py [--root <repo koku>]   |   verifier_copy_check.py --self-test
@@ -14,6 +14,7 @@ import os, re, shutil, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE_NUM = "139"
 NAME_RE = re.compile(r"^office_verifier_d([0-9]{3})\.ps1$")
+DRY_RE, TESTDIR_RE = re.compile(r"\[switch\]\s*\$DryRun\b", re.I), re.compile(r"\$TestDir\b", re.I)
 
 
 def say(s):
@@ -21,8 +22,9 @@ def say(s):
 
 
 def derived(raw):
+    """PowerShell harf duyarsizdir ve tur ile ad arasinda bosluk kabul eder; yazim farki kopyayi kapsam DISINA cikaramaz."""
     s = raw.decode("utf-8-sig", "replace")
-    return "[switch]$DryRun" in s and "[string]$TestDir" in s
+    return bool(DRY_RE.search(s) and TESTDIR_RE.search(s))
 
 
 def norm(raw, num):
@@ -53,7 +55,7 @@ def check(root, emit=say):
     try: names = sorted(os.listdir(sdir))
     except OSError: names = None
     if chk("sablon okundu: scripts/%s" % tname, tmpl is not None) and chk("scripts dizini listelendi", names is not None) \
-            and chk("sablon turev tanimina uyuyor ([switch]$DryRun + [string]$TestDir)", derived(tmpl)):
+            and chk("sablon turev tanimina uyuyor ([switch]$DryRun + $TestDir)", derived(tmpl)):
         want, same, out_of_scope = norm(tmpl, TEMPLATE_NUM), 0, []
         for n in names:
             m = NAME_RE.match(n)
@@ -112,6 +114,9 @@ def self_test():
         o = []; t("C08 scripts dizini yok -> FAIL", check(os.path.join(tmp, "yok"), o.append) == 1 and o[-1] == "COPY_CHECK FAIL")
         crlf = dict(five); crlf["office_verifier_d152.ps1"] = cp("152").replace(b"\n", b"\r\n"); rc, o = run(crlf)
         t("C09 kopyada satir sonu farki (CRLF) -> FAIL (bayt esitligi)", rc == 1)
+        sp = lambda old, new: dict(five, **{"office_verifier_d145.ps1": cp("145").replace(old, new)})
+        t("C11 parametre yazimi degisti ([string] $TestDir / $testdir / [Switch] $dryrun) -> kapsam disi DEGIL, FAIL",
+          all(run(sp(a, b))[0] == 1 for a, b in ((b"[string]$TestDir", b"[string] $TestDir"), (b"$TestDir", b"$testdir"), (b"[switch]$DryRun", b"[Switch] $dryrun"))))
     except Exception as e:  # self-test asla sessiz gecmez
         t("self-test istisnasi: %r" % (e,), False)
     finally:
