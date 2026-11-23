@@ -56,7 +56,7 @@ Sablon: `superagent/00_charter/BRIEF_TEMPLATE.md`. Ders kurallari: `superagent/0
 
 **Faz A — ARCHITECT**
 1. Olc: ilgili dosyalar, satir sayilari, mevcut self-test sayilari, `git status --short`.
-2. Karar ID: `DECISION_LOG.md` + `superagent/03_briefs/` tara; kullanilmamis en kucuk sonraki numara. Rezerve ID'ler yalniz kendi konusu icin: D-119 provider registry, D-126 ofis chat, D-127 video learn, D-128 batch/fleet, D-130 skill pack, D-131 scheduler, D-136 dis repo taramasi.
+2. Karar ID: `DECISION_LOG.md` + `superagent/03_briefs/` tara; kullanilmamis en kucuk sonraki numara. Rezerve ID'ler yalniz kendi konusu icin: D-119 provider registry, D-126 ofis chat, D-127 video learn, D-128 batch/fleet, D-130 skill pack, D-131 scheduler, D-136 dis repo taramasi (D-132/D-133 D-134 icinde kapandi).
 3. `superagent/03_briefs/D-NNN_BRIEF.md` (sablonun TUM basliklari; bos olan `YOK`).
 4. `superagent/03_briefs/D-NNN_allowlist.json` (D-129 semasi: `decision, unfrozen, unfreeze_scope, limits, frozen, tests`). Limit/izin listesi ELLE kopyalanmaz, verifier bu dosyadan okur.
 5. `scripts/office_verifier_dNNN.ps1` = `office_verifier_d139.ps1`'in `D-139` -> `D-NNN` kopyasi (bayt-esitse korunan yol sayilmaz; `-DryRun`: kayit yazmaz, gate kosmaz). Olcumu CI kosar.
@@ -80,7 +80,7 @@ Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, pa
 
 **TRAP listesi (her brief):** T1 donmus=0 satir · T2 QA 5/3/0 · T3 placeholder yok, mutlak yol · T4 olculmeyen sayi yok · T5 limit payi · T6 BUILDER kendi olcumuyle verify kaydi/commit/denetim YAPMAZ (otonom mod: §1b) · T7 journal'a yalniz server yazar · T8 UI yazma yolu yok · T9 test gevsetilmez · T10 kanit iceriden · T11 Python kodu PowerShell'e yapistirilmaz (kod dosyaya yazilir; PS'e yalniz komut) · T12 CC BY-NC asset yok · T13 yeni bagimlilik/CDN yok · T14 localStorage/sessionStorage yok · T15 keyfi shell/path/exec intent'i yok · T16 token journal/log/yanitta yok.
 
-## 4. Repo haritasi ve gercek durum kaynaklari
+## 4. Repo haritasi
 
 - `tools/` — stdlib-only Python cekirdek; her modulde `--self-test`.
 - `office3d/` — Three.js viewer (yerel vendor r169, prosedurel geometri, CDN yok).

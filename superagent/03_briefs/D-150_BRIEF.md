@@ -10,34 +10,34 @@ VERIFIER: CI. COMMITTER: kullanici (Devin merge ETMEZ). Bagimsiz review: YAPILMA
 
 ## HEDEF
 1. Tum ajanlarin okudugu sozlesmeye, gereksiz kod yazimini onleyen bir karar sirasi eklemek.
-2. Kullanici siniri: birlesik `AGENTS.md` <= 15500 bayt (sert sinir 16384'e pay). Olculen: 16378 -> 15482 bayt.
+2. Kullanici siniri: birlesik `AGENTS.md` <= 15500 bayt (sert sinir 16384'e pay). Olculen: 16378 -> 15490 bayt.
 
 ## KANIT
 - Kullanici talimati; kural metni kullanicinin cumlesidir, ASCII'ye cevrildi (dosya duzeni ASCII; kullanici 08:25 "ASCII kalsin"). Kelime degismedi.
 - Olcum (`master @ 29095fb`): `AGENTS.md` 16378 bayt. Kural (246 bayt) eklenince 16624. Yani kural metni tamamen silinse bile 15500 hedefi tutmaz; mevcut metinden cikarma ZORUNLU.
-- Bu dalda: `AGENTS.md` 130 satir, 15482 bayt, SHA256 `61b45bf2b61ccdd0fb4ce6f60b5477bb0d5fd3eb4b8676d1fd7a89ec020a8460`.
+- Bu dalda: `AGENTS.md` 130 satir, 15490 bayt, SHA256 `9357fbb833dc0d481f3a0467e19275299fb6182e73c9f12d22b8ad5597522509`.
 - Dis referans / kod kopyasi YOK.
 
 ## DONDURULMUS
 `AGENTS.md` §1, §1b, §6, §7 (rol, otonom mod, yasaklar, guvenlik): 0 satir degisti. `tools/**`, `scripts/**`, `office3d/**`, `superagent/00_charter/**`, `office_events.jsonl`.
 
 ## TRAP LISTESI
-T1 donmus=0 satir · T4 olculmeyen sayi yok · T5 limit payi (18 bayt, kullanici sinirina gore; sert sinira 902) · T6 BUILDER verify/commit/denetim YAPMAZ · T10 kanit iceriden.
+T1 donmus=0 satir · T4 olculmeyen sayi yok · T5 limit payi (10 bayt, kullanici sinirina gore; sert sinira 894) · T6 BUILDER verify/commit/denetim YAPMAZ · T10 kanit iceriden.
 Ek yasaklar (kullanici): merge yok; review / kapanis kaydi, QA kaydi, `DECISION_LOG` satiri yazilmaz; allowlist JSON ve verifier YOK (08:34, madde 1).
 
 ## LIMIT + HEDEF
-`AGENTS.md` <= 15500 bayt (kullanici), < 16384 (sert). Olculen 15482.
+`AGENTS.md` <= 15500 bayt (kullanici), < 16384 (sert). Olculen 15490.
 
 ## ARTEFAKT LISTESI (tek tek sayili)
-1. `AGENTS.md` — +1 satir (§2 madde 10), -15 satir (asagidaki cikarmalar), 1 satir kisaldi.
+1. `AGENTS.md` — +1 satir (§2 madde 10), -14 satir (asagidaki cikarmalar), 1 baslik kisaldi (numstat bunu +1 -1 sayar).
 2. `superagent/03_briefs/PROCESS_RULES.md` — sona madde 8 ve 9 (AGENTS.md eski §10'un BASKA YERDE OLMAYAN iki maddesi buraya tasindi).
 3. `superagent/03_briefs/D-150_BRIEF.md` — bu dosya.
 
-### AGENTS.md'den cikarilanlar (toplam 1142 bayt; her biri icin kuralin kaldigi yer)
+### AGENTS.md'den cikarilanlar (toplam 1134 bayt; her biri icin kuralin kaldigi yer)
 | # | Cikarilan | Bayt | Kural / bilgi nerede kaldi |
 |---|---|---|---|
 | 1 | Bas kisim: "Kaynak: Qwen ... sohbeti" satiri | 102 | `superagent/00_charter/ASSISTANT_OPERATING_SPEC.md` satir 3 (AGENTS.md satir 4 oraya isaret eder) |
-| 2 | §3 Faz A-2: "(D-132/D-133 D-134 icinde kapandi)" notu | 35 | `DECISION_LOG.md` |
+| 2 | §4 basligi: " ve gercek durum kaynaklari" (baslik `## 4. Repo haritasi` oldu; #3 ile birlikte) | 27 | bilgi tasimaz |
 | 3 | §4: "Durum her zaman olculur: ..." satiri | 134 | §2.1, §2.7, §3 Faz A-1/A-2. KISMI: `git log --oneline -10` ifadesi baska yerde YOK |
 | 4 | §5: "Regresyon seti: office_control, ... fleet" | 199 | `scripts/ci_regression.txt` (tek kaynak; §5 CI maddesi isaret eder) |
 | 5 | §10 basligi + "Commit'siz yamanin git checkout ile kaybi" | 114 | §6 YASAK; PROCESS_RULES #3 |
@@ -51,6 +51,7 @@ Not: §10 tamamen kalkti; `AGENTS.md` artik §9 ile biter. Satir bayt sayilari s
 
 ## SELF-TEST LISTESI
 Calistirilabilir kod yok; self-test YOK. Olculenler: bayt sayisi (yukarida); `git diff --numstat origin/master -- AGENTS.md` = `2 15`.
+Duzeltme (Devin Review bulgusu, `0bf19af` sonrasi): §3 Faz A-2'deki "(D-132/D-133 D-134 icinde kapandi)" notu ilk surumde cikarilmisti; `DECISION_LOG.md` bu iki numarayi ICERMEDIGI icin (olculdu: 0 eslesme) not GERI KONDU. Yerine §4 basligi kisaltildi.
 
 ## CAPABILITY GAPS
 - `[CAPABILITY_GAP: korunan_yol_allowlistsiz]` — `AGENTS.md` korunan yoldur (`scripts/ci_protected_paths.txt`) ve dokuman dizini sayilmaz. Karar kapisi (`scripts/ci_gate.py` @ `29095fb`) allowlist + verifier olmayan dalda iki kontrolde FAIL verir: "yalniz dokuman dizinlerinde *.md degisebilir" ve "korunan yol yalniz karar ID'li dal + allowlist + verifier ile degisebilir". Kullanici karari (08:34, madde 1) allowlist'siz acmakti; "allowlist'siz PASS" olcumu yalniz PR #6 (D-146) icindi. Yesil icin gereken: `D-150_allowlist.json` + `scripts/office_verifier_d150.ps1` (D-139 kopyasi) + bagimsiz review kaydi (`claude` | `human`) + `DECISION_LOG` D-150 satiri (son ikisini Devin yazmaz). Guncel CI sonucu PR aciklamasinda.
