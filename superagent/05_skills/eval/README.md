@@ -7,7 +7,7 @@ duzeyinde oldugunu GOSTERMEZ; boyle bir iddia bu dizine yazilmaz.
 | Dosya | Icerik |
 |---|---|
 | `tasks_public.json` | 21 acik gorev (girdi, kaynak, olcutler, 5/3/0 rubrigi) |
-| `hidden_manifest.json` | 12 gizli gorevin (set `PE-HIDDEN-001`, sahibi Claude) kimligi ve SHA256 ozeti. **Gorev metni bu repoda yoktur.** |
+| `hidden_manifest.json` | 12 gizli gorevin (set `PE-HIDDEN-002`, sahibi Claude) kimligi ve SHA256 ozeti. **Gorev metni bu repoda yoktur.** |
 | `DECISION_TEMPLATE.md` | Olcum sonrasi karar kaydi sablonu |
 | `MEASUREMENT_PLAN.md` | Kollar, metrikler, tekrar sayisi, istatistik, durma kosullari |
 
@@ -51,12 +51,16 @@ sayi, sayi_exact, sira, ast, komut_exit, mutasyon`. Hepsi deterministiktir; **LL
 
 ## Gizli gorevler
 
-- 12 gorevin metni repoya girmez; dosya sahibindedir (Claude, set `PE-HIDDEN-001`). Manifestteki `dosya_sha256` ve gorev basina `sha256`, kosumdan
+- 12 gorevin metni repoya girmez; dosya sahibindedir (Claude, set `PE-HIDDEN-002`). Manifestteki `dosya_sha256` ve gorev basina `sha256`, kosumdan
   once dosyanin degismedigini dogrulamak icindir.
 - Amac: acik gorevlere gore ayarlanmis bir istem / skill'in gormedigi gorevlerde ayni puani alip almadigini olcmek.
 - Gizlilik siniri: gizli seti Claude yazdi; acik 21 gorevi yazan ajan (Devin) icerigi GORMEDI. Seti yazan model
   olculen kollardan biri olursa gizli set o kol icin gizli SAYILMAZ. Repo gecmisine ya da bir model saglayicisina gonderilen gorev
   artik gizli degildir; her gercek kosumdan sonra gizli set yenilenmelidir.
+- Anahtar: gizli gorevler `(set_id, id)` ciftiyle anahtarlanir (ornek: `(PE-HIDDEN-002, G2-01)`); kosucu ve sonuc kayitlari yalniz `id` ile
+  ESLEMEZ. Acik gorevlerin `set_id` degeri `PUBLIC`'tir. Kosucu repoda YOKTUR; bu kural kosucu yazildiginda uygulanir.
+- `PE-HIDDEN-001` GECERSIZDIR (2026-11-23): set icerigi yanlislikla BUILDER'a (Devin) iletildi ve okundu; set sizmis sayilir, hicbir
+  kosumda kullanilmaz. Yerine `PE-HIDDEN-002` gecti; BUILDER bu setin icerigini GORMEDI.
 
 ## Bilinen eksikler
 
