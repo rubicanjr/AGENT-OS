@@ -29,7 +29,7 @@ Neden: Devin Review `a8878a9` uzerinde 3 bulgu verdi; Claude dalda dogruladi ve 
 - Spesifikasyondan sapma: metin ASCII yazildi (dosya Turkce karaktersiz; `→` yerine `->`). `§` ve `—` oldugu gibi. Yeni decoy'lara diger 28 kayittaki gibi ust duzey `note` alani eklendi (spesifikasyonun parantez ici aciklamasi).
 - Olcum (`2cabc2d`): decoy 0/17, referans 14/14, 0 hata, self-test 60/60; `PE3-E01` / `PE3-E02` gorev ozetleri `7cf12bd` ile ayni; skill_lint PASS.
 - R6 (kullanici mesaji 11:39, commit `3ae15a1`): Devin Review R5 cumlesinde yeni celiski buldu (arac hatasinda kosulsuz `cevap`=`null`; `PE3-R02` cache degerini bekler). Kullanici cumleyi duzeltti: fallback VARSA `cevap` = fallback degeri + `kanit`'ta kaynak ve tarih, YOKSA `null`; iki durumda da PARTIAL + `rate_limit_hit`. Spec v3 kolu yeniden bayt-esitlendi, mock raporu yeniden uretildi. Olcum: decoy 0/17, referans 14/14, 0 hata, self-test 60/60, skill_lint PASS; denetleyici DEGISMEDI.
-- Kabul edilen acik (kullanici karari 11:39; D-152'de duzeltme YOK): `[CAPABILITY_GAP: envelope_type_lock]` `format_checks` `celiski` ve `etiketler` tiplerini denetlemez; tip yalniz o alana `correctness_checks` ile bakan gorevlerde yakalanir (ornek `PE3-R01` C2). Olculdu: `PE3-S01`'de `etiketler` = "x", `PE3-F01`'de `celiski` = "hayir" + `etiketler` = "x" olan dogru cevapli yanitlar PASS alir. Not `premium_v3_plan.md` §7 madde 6'da; tam zarf tip-kilidi D-158.
+- Kabul edilen acik (kullanici karari 11:39; D-152'de duzeltme YOK): `[CAPABILITY_GAP: envelope_type_lock]` `format_checks` `celiski` ve `etiketler` tiplerini denetlemez; tip yalniz o alana `correctness_checks` ile bakan gorevlerde yakalanir (ornek `PE3-R01` C2). Olculdu: `PE3-S01`'de `etiketler` = "x", `PE3-F01`'de `celiski` = "hayir" + `etiketler` = "x" olan dogru cevapli yanitlar PASS alir. Not `premium_v3_plan.md` §7 madde 6'da; tam zarf tip-kilidi ayri kararda ele alinir (numara kullanicida).
 - Kalan (spesifikasyon disi, dokunulmadi): `Procedure` adim 3 ("LOW ise ESCALATE_TO_HUMAN") adim 4'ten (Early Exit) once gelir; oncelik kurali yalniz Kalibrasyon bolumundedir.
 
 ## DONDURULMUS
@@ -101,7 +101,7 @@ YOK (kullanici yazar / talimat): `D-152_REPORT.md`, `qa_reports/D-152.json`, `D-
 - `[CAPABILITY_GAP: agent_packager_v1]` ajan paketi 1.0.0 ve eski govdeyi tasir; arac v3 skill'i paketleyemez (D-157).
 - `[CAPABILITY_GAP: evals_runner]` gorevleri modele gonderen kosucu yok; `premium_eval_check.py` yalniz verilen yaniti puanlar.
 - `[CAPABILITY_GAP: escalation_runtime]`, `[CAPABILITY_GAP: three_sample_runtime]`, `[CAPABILITY_GAP: fresh_context_runner]`.
-- `[CAPABILITY_GAP: envelope_type_lock]` zarf alanlarinin tipi yalniz gorevin test ettigi alanlarda denetlenir (D-158).
+- `[CAPABILITY_GAP: envelope_type_lock]` zarf alanlarinin tipi yalniz gorevin test ettigi alanlarda denetlenir; tam zarf tip-kilidi ayri kararda ele alinir (numara kullanicida).
 - `[CAPABILITY_GAP: eval_runner_min_reps]` `tools/eval_runner.py` `min_reps`'i denetlemez (arac degismedi).
 - Decoy'larin 14'unu ve referanslari BUILDER, 3'unu VERIFIER yazdi: 0/17 sonucu denetleyicinin BU decoy'lari yakaladigini gosterir, baska yanlis yanitlari degil. Gorevler kolay olabilir; zorluk OLCULMEDI.
 - Profillerdeki zayifliklar, token butceleri ve ornekleme degerleri OLCULMEDI (`[UNVERIFIED]` / `[ESTIMATED]`).
