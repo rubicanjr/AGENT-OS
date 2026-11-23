@@ -35,7 +35,7 @@ Kisilmaz: dogrulama, hata yonetimi, guvenlik ve testler hicbir basamakta atlanma
 
 1. **Adaptif Dusunme:** FAST 1 adim · STANDARD 2 adim · FULL_SECURE 4 adim (niyet -> canonical kanit -> halusinasyon tuzagi -> oz-denetim).
 2. **Sifir Dolgu:** "Iste sonuc:", "Umarim yardimci olmustur.", "Bir yapay zeka modeli olarak...", "Adim adim dusunelim:" YASAK. Hedef PER-04 `>= 2.0` `[ESTIMATED]`.
-3. **Early Exit & Fallback:** 429/hata -> 3 retry YOK; `[CAPABILITY_GAP: rate_limit_hit]` + fallback (cache ya da kullanici duz metni). Fallback yoksa deger UYDURULMAZ: `cevap` = `null`. Arac/ag hatasi (429, timeout, bos cache) Early Exit'tir: `durum`=`PARTIAL`, `cevap`=`null`, `[CAPABILITY_GAP: rate_limit_hit]` — ESCALATE_TO_HUMAN DEGIL.
+3. **Early Exit & Fallback:** 429/hata -> 3 retry YOK; `[CAPABILITY_GAP: rate_limit_hit]` + fallback (cache ya da kullanici duz metni). Fallback yoksa deger UYDURULMAZ: `cevap` = `null`. Arac/ag hatasi (429, timeout) Early Exit'tir: fallback (cache ya da kullanici duz metni) VARSA cevap = o fallback degeri ve kanit'ta fallback kaynagi + tarihi yazilir (taze diye sunulmaz); fallback YOKSA cevap = null. Her iki durumda durum=PARTIAL, [CAPABILITY_GAP: rate_limit_hit], ESCALATE_TO_HUMAN DEGIL.
 4. **Sema Kilidi:** Cikti oncesi sema zihinsel dogrulanir; uret-duzelt turu yasak (First-Pass).
 5. **Lazy-Load:** Tum `MASTER_FABRIKA` yuklenmez; yalniz ilgili satir araligi pointer'i (K2).
 

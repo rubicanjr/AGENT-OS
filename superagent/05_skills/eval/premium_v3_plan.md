@@ -71,3 +71,4 @@ Bu setle SOYLENEMEYECEKLER: kollar arasi 20 puandan kucuk fark; sinif bazinda hu
 3. `[CAPABILITY_GAP: escalation_runtime]` ESCALATE_TO_HUMAN ciktisini bir insana ileten baglanti yok; cikti yalniz kaydedilir.
 4. `[CAPABILITY_GAP: three_sample_runtime]` kalibrasyon `score`'u icin 3 bagimsiz kosum yok.
 5. API anahtarlari ve butce onayi (kullanici). Anahtar yalniz `.env` + `[ENV:VAR]`; degeri hicbir dosyaya yazilmaz.
+6. `[CAPABILITY_GAP: envelope_type_lock]` Format denetimi zarf alanlarini yalniz ilgili gorevin test ettigi alanlarda tip-denetler; test edilmeyen alanlar (or. R01'de celiski, S01'de etiketler) yanlis tipte olsa da o gorevi gecebilir. Tam zarf tip-kilidi D-158'de ele alinir.
