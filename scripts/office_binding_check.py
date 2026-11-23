@@ -64,6 +64,7 @@ def mask(src):
     return "".join(code), "".join(nc)
 
 DATA_SCRIPT = ("importmap", "application/json")        # calistirilmayan veri bloklari
+RUN_SCRIPT = ("", "module", "text/javascript", "application/javascript")   # tarayicinin CALISTIRDIGI script turleri (src yukleme kaniti yalniz bunlar)
 
 def close(code, i):
     """code[i] acan parantez; eslesen kapananin indeksi."""
@@ -215,7 +216,7 @@ def check(files, routes, intents):
                 elif re.fullmatch(BASE, e): st["ops"].append(e)
                 else: st["unk"] = True
         else: st["unk"] = True
-        if st["unk"] or any(o not in u.params for o in st["ops"]): return "?", None
+        if st["unk"] or len(set(st["ops"])) > 1 or any(o not in u.params for o in st["ops"]): return "?", None   # birden fazla opak kaynak: hangisinin yontemi gecerli, cozulemez
         return st["m"] or dflt, (u.params.index(st["ops"][-1]) if st["ops"] else None)
     def scan(j, u):
         mine, cs, rs, wrap = own(j, u), set(), set(), None
@@ -316,7 +317,8 @@ def check(files, routes, intents):
         for name, src in html:
             for m in re.finditer(r"(?is)<script\b([^>]*)>", re.sub(r"(?s)<!--.*?-->", "", src)):
                 sm = re.search(r"(?i)\ssrc\s*=\s*[\"']([^\"'?#]+)", m.group(1))
-                if sm: todo.append(os.path.basename(sm.group(1)))
+                typ = re.search(r"(?i)\stype\s*=\s*[\"']([^\"']*)[\"']", m.group(1))
+                if sm and (typ.group(1).strip().lower() if typ else "") in RUN_SCRIPT: todo.append(os.path.basename(sm.group(1)))
         while todo:
             n = todo.pop()
             if n in js and n not in loaded: loaded.add(n); todo += sorted(js[n].imports)
@@ -484,6 +486,9 @@ def self_test():
     case("N43 script etiketi yalniz YORUMDA", FX_JS, "module_not_loaded", html=FX_HTML.replace('<script type="module" src="./a.js"></script>', '<!-- <script type="module" src="./a.js"></script> -->'))
     case("N44 kontrol, yuklenmeyen ve import edilmeyen ikinci modulde", FX_JS, "module_not_loaded", extra={"c.js": 'const H = "http://127.0.0.1:8767";\nconst z = document.createElement("button");\nz.addEventListener("click", () => { fetch(H + "/events"); });\n'})
     case("B14 kontrolun modulu import zinciriyle yukleniyor (a.js -> c.js)", 'import "./c.js";\n' + FX_JS, None, extra={"c.js": 'const H = "http://127.0.0.1:8767";\nconst z = document.createElement("button");\nz.addEventListener("click", () => { fetch(H + "/events"); });\n'})
+    case("N45 script src var ama tur calistirilmaz (type=application/json)", FX_JS, "module_not_loaded", html=FX_HTML.replace('type="module" src="./a.js"', 'type="application/json" src="./a.js"'))
+    TWO = sub('async function call(path, init) { const r = await fetch(CTL + path, init); return r; }', 'async function call(path, a, b) { const r = await fetch(CTL + path, Object.assign({}, a, b)); return r; }')
+    case("N46 sarmalayici iki opak secenegi birlestiriyor: call(\"/intents\", { method: \"POST\" }, { cache })", sub('call("/intent", { body: v })', 'call("/intents", { method: "POST" }, { cache: "no-store" })', TWO), "unknown_route", routes=RM)
     NS = 'import * as api from "./b.js";\nconst x = document.createElement("button");\nx.addEventListener("click", %s);\n'
     BJS = {"b.js": 'const H = "http://127.0.0.1:8767";\nexport async function go() { await fetch(H + "/intent"); }\n'}
     case("B09 namespace referansi handler: addEventListener(\"click\", api.go)", NS % "api.go", None, extra=BJS)
