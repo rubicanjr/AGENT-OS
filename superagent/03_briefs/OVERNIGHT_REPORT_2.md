@@ -8,10 +8,10 @@ Bu dosya bir review / kapanis kaydi DEGILDIR; hicbir karari kapatmaz. Devin hicb
 | PR | Karar | Head | CI (head'de) | Durum |
 |---|---|---|---|---|
 | #2 | D-139 CI_VERIFIER + OTONOM_MOD | `201b3a0` | `ubuntu` PASS · `windows` PASS · `gate` FAIL (yalniz 2 eksik kayit: `DECISION_LOG` D-139 satiri, `D-139-review.json`) · run 45072483862 | READY_FOR_INDEPENDENT_REVIEW (Claude delta denetimi) |
-| #6 | D-146 OWASP Agentic ASI01-ASI10 eslemesi (yalniz dokuman) | `32e2ae1` | bu dalda CI kosmaz (`verify.yml` PR #2'de) · Devin Review 0 bulgu | READY_FOR_INDEPENDENT_REVIEW |
+| #6 | D-146 OWASP Agentic ASI01-ASI10 eslemesi (yalniz dokuman) | `b6aeb50` (08:25 oncesi `32e2ae1`) | bu dalda CI kosmaz (`verify.yml` PR #2'de) · Devin Review 0 bulgu | READY_FOR_INDEPENDENT_REVIEW |
 | #7 | D-143a UI baglama denetimi + grid A* | `f58d6ba` | CI kosmaz · Devin Review: `11f06ba`'da 4 bulgu (kodlandi), `f58d6ba`'da 0 bulgu | READY_FOR_INDEPENDENT_REVIEW |
 | #8 | D-149 degerlendirme gorev seti (tasarim + veri) | `be248ea` | CI kosmaz · Devin Review: `6b82277`'de 1 bulgu (kismen giderildi, sahibe birakildi); `be248ea` review'u bu yazimda SURUYORDU | READY_FOR_INDEPENDENT_REVIEW |
-| #9 | docs: `AGENTS.md` §2.10 "yeni kod yazmadan once sor" | `d8cfbac` | CI kosmaz · Devin Review 0 bulgu | READY_FOR_INDEPENDENT_REVIEW |
+| #9 | docs: `AGENTS.md` §2.10 "yeni kod yazmadan once sor" | `6830819` (08:25 oncesi `d8cfbac`) | CI kosmaz · Devin Review 0 bulgu | READY_FOR_INDEPENDENT_REVIEW |
 
 `master` = `a11c484` (degismedi). `office_events.jsonl` SHA256 `6d196e4addbca732bd8f1461f77daec3675d05fece76d5720baefe4e780b4f4c` (baslangicla ayni). Paket kurulmadi; secret kullanilmadi.
 Harcama: ACU ve haftalik kota yuzdesi OLCULEMEDI (oturum API'si `acus_consumed: 0.0` donduruyor).
@@ -68,6 +68,33 @@ Olculen: `origin/d-139-ci-verifier` = `201b3a091b677b7e875ca18646c055aab9d31ff2`
 4. Bu turda review / kapanis kaydi YAZILMADI; `gate` bu yuzden kirmizi.
 5. `agentos22-23.11.md` gunlugu bu tur icin guncellenmedi (PR #2 dalinda; denetlenecek deltayi buyutmemek icin). Bu turun kaydi bu rapordadir.
 
+## Surec kayitlari: PR #6 ve PR #9 (kullanici karari 2026-11-23 08:25 TR)
+
+Talimat: PR #6 ve PR #9'a `D-NNN_BRIEF.md` + allowlist JSON ekle; QA kaydi ve `DECISION_LOG` satiri YAZMA; ASCII kalsin; `hidden_manifest.json`'a ve PR #2'ye dokunma; sonra DUR.
+
+| PR | Yeni head | Eklenen | Degismeyen (olculdu) |
+|---|---|---|---|
+| #6 D-146 | `b6aeb504ee3c23168e174c3778976fb8020f1532` | `superagent/03_briefs/D-146_BRIEF.md` (53 satir), `D-146_allowlist.json` (30 satir) | `owasp_agentic_asi_mapping.md` SHA256 `ed55714a...cca00` |
+| #9 docs | `6830819d82644e23fef836633d258a7d27f09cd6` | `superagent/03_briefs/D-150_BRIEF.md` (53 satir), `D-150_allowlist.json` (22 satir) | `AGENTS.md` (`git diff d8cfbac HEAD -- AGENTS.md` bos; 11684 bayt) |
+
+- Karar numarasi **D-150** (PR #9) ARCHITECT secimidir: D-149'dan sonraki; D-147 / D-148 baska konulara planli. Kullanici baska numara verirse dosya adlari degisir.
+- Iki brief de isten SONRA yazildi (Faz A sirasi izlenmedi); brief'lerde "Durustluk notu" olarak yazili.
+- YAZILMADI: rapor, QA self-report, verify kaydi, verifier `.ps1`, `DECISION_LOG` satiri, review / kapanis kaydi. PR #2 head'i `201b3a0` DEGISMEDI. `office_events.jsonl` SHA256 `6d196e4a...4f4c` (degismedi). `master` `a11c484`.
+
+### Yeni olcum: PR #6-#9, PR #2'nin kapisi `master`'a girdikten sonra (yerel benzetim)
+
+Yontem: PR #2'nin `scripts/ci_gate.py`'si (`201b3a0`), `--event local`, taban = `origin/d-139-ci-verifier`, head = taban + ilgili dalin yerel birlesimi (gecici worktree, push edilmedi, silindi). Bugun `master`'da CI yok; bunlar PR #2 merge edildikten SONRAKI durumun tahmini olcumudur.
+
+| PR | Sonuc | Kapinin gerekcesi |
+|---|---|---|
+| #6 (`32e2ae1`, allowlist yok) | `CI_GATE PASS` | docs-only kolu |
+| #6 (`b6aeb50`, allowlist var) | `CI_GATE FAIL` | allowlist JSON'u `*.md` degil, verifier yok (ihlal=1) |
+| #7 (`f58d6ba`) | `CI_GATE FAIL` | dal `d-143a-...` kapinin `^d-([0-9]{3})-` desenine UYMUYOR ("143a") -> karar yok sayilir; 4 yol ihlal + 3 korunan yol |
+| #8 (`be248ea`) | `CI_GATE FAIL` | verifier yok (ihlal=3: 3 JSON); `superagent/05_skills/eval/**` korunan yol (5 dosya) |
+| #9 (`d8cfbac`) | `CI_GATE FAIL` | dal adi karar ID'si tasimiyor; `AGENTS.md` korunan yol; birlesik `AGENTS.md` 16639 bayt |
+
+Sonuc: PR #2 merge edildikten sonra dort PR'in hicbiri mevcut haliyle yesil olmaz. Ortak eksikler: verifier kopyasi (`office_verifier_d139.ps1` `master`'da olmadigi icin simdi yazilamaz), `DECISION_LOG` satiri (kullanici), #7 / #8 / #9 icin bagimsiz review kaydi (`claude` | `human`).
+
 ## Dort ek is (kullanici mesaji 2026-11-23 00:30 TR)
 
 Hepsi ayri dal, `master` (`a11c484`) tabanli, birbirinin ustune kurulmadi, etiket `needs-independent-review`. Merge yok; review / kapanis kaydi yok; paket kurulmadi; canli LLM cagrisi yok.
@@ -114,6 +141,10 @@ Hepsi ayri dal, `master` (`a11c484`) tabanli, birbirinin ustune kurulmadi, etike
 6. D-146 / D-149 / docs icin AGENTS.md §3 surec kayitlari (rapor, QA, verifier, `DECISION_LOG`): kim yazacak. Devin Review bunu PR #8'de bulgu olarak isaretledi; Devin yazmadi.
 7. "Ilk 'evet'te dur" kurali (1) "Gerekli mi?" sorusunda da evet'te durmayi soyluyor; metin birebir alindi, netlestirme kullanicida.
 
+8. (08:25 sonrasi, olculdu) PR #6: allowlist JSON'u PR #2 sonrasi kapida FAIL uretir. Secenekler: (a) PR #2 merge sonrasi verifier kopyasi eklenir + `DECISION_LOG` D-146 satirini kullanici yazar, (b) allowlist JSON'u geri alinir (docs-only kolu, PASS). Oneri: (a); talimat allowlist istedi.
+9. (olculdu) D-143a karar numarasi: kapinin dal deseni `d-NNN-ad` harf ekini kabul etmiyor; `D-143a_allowlist.json` da bulunmaz. Secenekler: (a) PR #2 sonrasi yeni numarali dal + yeni PR (PR kapatma kullanicinin), (b) kapi deseni harf ekini kabul edecek sekilde degisir (korunan yol, ayri karar). Oneri: (a).
+10. (olculdu) PR #9: dal adi `docs-agents-precode-rule`; kapi icin `d-150-...` gerekir. PR #2 sonrasi yeniden duzenlemede yeni dal + yeni PR mi, yoksa bu PR `master`'a gore guncellenip kapi kirmizi mi kalir: kullanici karari. D-150 numarasi da onay bekler.
+
 ## PARKED
 
 1. PR #4 (D-145): `PARKED_DEPENDS_ON: #2`. Head `c19eb37` ne CI'da ne review'da olculdu.
@@ -127,7 +158,7 @@ Yok. (Bu turda ayni hatada iki kez takilan is olmadi.)
 ## READY_FOR_INDEPENDENT_REVIEW
 
 1. PR #2, head `201b3a091b677b7e875ca18646c055aab9d31ff2`: Claude delta denetimi (`ci_gate.py`'nin tamami).
-2. PR #6 (D-146), head `32e2ae146f1b86cdefbdb060a91acf3c6bfca254`.
+2. PR #6 (D-146), head `b6aeb504ee3c23168e174c3778976fb8020f1532` (08:25 sonrasi; dokuman `32e2ae1`'de, brief + allowlist `b6aeb50`'de).
 3. PR #7 (D-143a), head `f58d6ba9ef56d538052a3a0329518a92118475a5`. Guvenlik-kritik degil (kontrol duzlemi kodu degismedi), ama donmus `office3d_anim.js`'e ekleme var.
 4. PR #8 (D-149), head `be248ea94a97f23e195ce4f2701d79421a29ae0f`. Skill dizini: PROPOSE-ONLY.
-5. PR #9 (docs), head `d8cfbac7bec7a019af7fee34cf46bd02b54cf131`. Korunan yol (`AGENTS.md`).
+5. PR #9 (docs, D-150), head `6830819d82644e23fef836633d258a7d27f09cd6` (08:25 sonrasi; `AGENTS.md` satiri `d8cfbac`'te, brief + allowlist `6830819`'de). Korunan yol (`AGENTS.md`).

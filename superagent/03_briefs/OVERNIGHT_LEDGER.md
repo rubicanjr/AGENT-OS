@@ -87,3 +87,10 @@ Kaynak: kullanici mesajlari (22:0x kararlar + 22:06 varsayilan karar politikasi)
 - PR #2 head `201b3a0` DEGISMEDI; C-1 (`201b3a0`) ve C-2 (`263661a`) dalda mevcut, `ci_gate.py --self-test` 68/68, CI `ubuntu`/`windows` success, `gate` failure (2 kapanis kaydi yok). Yeni commit yok.
 - Kullanici kararlari (01:46): PR #9 `PARKED_DEPENDS_ON: #2` (birlesik `AGENTS.md` <= 15500 bayt); PR #6-#9'a brief + allowlist izinli, QA + `DECISION_LOG` YASAK (baslanmadi); D-149 gizli 9 gorev kullanilmaz, gercek seti Claude hazirlar; A* baglama ayri karar.
 - READY_FOR_INDEPENDENT_REVIEW (degismedi): PR #2, #6, #7, #8, #9. O-7: ACCEPTED_RISK + process controls.
+
+## 2026-11-23 08:45 TR — PR #6 ve PR #9'a brief + allowlist eklendi, Devin DURDU
+- PR #6 D-146: `b6aeb50` (`D-146_BRIEF.md`, `D-146_allowlist.json`). PR #9: `6830819` (`D-150_BRIEF.md`, `D-150_allowlist.json`; D-150 ARCHITECT secimi, onay bekler). QA / `DECISION_LOG` / verifier / review YAZILMADI. `AGENTS.md` ve esleme dosyasi degismedi.
+- PR #2 `201b3a0` DEGISMEDI (Claude delta denetimi bekliyor). `hidden_manifest.json` DEGISMEDI (Claude'un setiyle degisecek).
+- Olculdu (yerel benzetim, PR #2 kapisi): PR #2 merge sonrasi PR #6-#9'un hicbiri mevcut haliyle yesil olmaz (ayrinti + 3 yeni DECISION_NEEDED: `OVERNIGHT_REPORT_2.md`).
+- PARKED_DEPENDS_ON: #2 -> PR #4 (D-145), PR #9 yeniden duzenleme (birlesik `AGENTS.md` <= 15500 bayt), PR #6-#9 verifier kopyalari.
+- READY_FOR_INDEPENDENT_REVIEW: PR #2 (`201b3a0`), PR #6 (`b6aeb50`), PR #7 (`f58d6ba`), PR #8 (`be248ea`), PR #9 (`6830819`). O-7: ACCEPTED_RISK + process controls.
