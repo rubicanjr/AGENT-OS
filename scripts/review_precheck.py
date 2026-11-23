@@ -17,6 +17,7 @@ ROOT = os.path.dirname(HERE)
 GATE, GATE_REL = os.path.join(HERE, "ci_gate.py"), "scripts/ci_gate.py"
 QA, BRIEFS = "superagent/04_docs_memory_context/qa_reports/", "superagent/03_briefs/"
 DID_RE, HEX40 = re.compile(r"^D-([0-9]{3})$"), re.compile(r"^[0-9a-f]{40}$")
+TRUST = "origin/master"  # ci_gate.TRUST ve verify.yml ile ayni: kapi kodu once buradan okunur
 USAGE = "kullanim: review_precheck.py D-NNN [--base origin/master] [--head HEAD] [--branch <dal>] [--root <repo koku>]"
 
 
@@ -111,8 +112,9 @@ def precheck(argv, emit=say, gate_py=GATE):
     emit("[BILGI] karar=D-%s dal=%s base=%s head=%s" % (num, branch, base, head))
     if dirty: emit("[BILGI] commit'lenmemis %d yol OLCULMEDI (kapi yalniz commit'i olcer): %s" % (len(dirty), ", ".join(dirty[:5])))
     if rv is None: emit("[BILGI] review kaydi head'de yok: %s (gerekip gerekmedigine kapi karar verir)" % rvp)
-    theirs = show(root, base, GATE_REL)
-    chk("kapi kodu base ile ayni (%s; CI kapiyi base'deki surumden kosar, farkliysa yerel hukum gecersiz)" % GATE_REL,
+    src = TRUST if res(TRUST) and show(root, TRUST, GATE_REL) is not None else opts["--base"]  # CI ile ayni sira: verify.yml gate adimi
+    theirs = show(root, src, GATE_REL)
+    chk("kapi kodu %s surumuyle ayni (%s; CI kapiyi once origin/master'dan, yoksa base'den kosar; farkliysa yerel hukum gecersiz)" % (src, GATE_REL),
         theirs is not None and mine.replace(b"\r\n", b"\n") == theirs.replace(b"\r\n", b"\n"))
     try:
         p = subprocess.run([sys.executable, gate_py, "--root", root, "--event", "local", "--base", opts["--base"], "--head", opts["--head"],
@@ -189,7 +191,13 @@ def self_test():
         q, x = mk(raw="{bozuk"); rc, o = run(q)
         t("P13 review kaydi bozuk JSON -> exit 2, PASS DEGIL", rc == 2 and o[-1] == "PRECHECK FAIL")
         q, x = mk(gate=gate_src + b"# base'de farkli\n"); rc, o = run(q)
-        t("P14 kapi kodu base'dekinden farkli -> FAIL, exit 1", rc == 1 and has(o, "[FAIL]", "kapi kodu base ile ayni"))
+        t("P14 kapi kodu base'dekinden farkli -> FAIL, exit 1", rc == 1 and has(o, "[FAIL]", "kapi kodu master surumuyle ayni"))
+        q, x = mk(); q.g("checkout", "-q", "-b", "hedef", "master"); q.commit({GATE_REL: gate_src + b"# hedef dalda farkli\n"}); q.g("checkout", "-q", "d-200-on")
+        q.g("update-ref", "refs/remotes/origin/master", "master"); o = []; precheck(["D-200", "--base", "hedef", "--root", q.root], o.append)
+        t("P19 origin/master varsa kapi kodu ONDAN dogrulanir (base farkli olsa da; CI sirasi) -> kapi kodu [OK]", has(o, "[OK]", "kapi kodu origin/master surumuyle ayni"))
+        q, x = mk(); q.g("checkout", "-q", "yan"); q.commit({GATE_REL: gate_src + b"# master ilerledi\n"}); q.g("checkout", "-q", "d-200-on")
+        q.g("update-ref", "refs/remotes/origin/master", "yan"); rc, o = run(q)
+        t("P20 origin/master'daki kapi kodu yereldekinden farkli (base ayni olsa da) -> FAIL", rc == 1 and has(o, "[FAIL]", "kapi kodu origin/master surumuyle ayni"))
         o = []; t("P15 argumansiz / gecersiz kimlik / taninmayan secenek -> exit 2",
                   precheck([], o.append) == 2 and precheck(["D-20"], o.append) == 2 and precheck(["D-200", "--yok"], o.append) == 2
                   and precheck(["D-200", "D-201"], o.append) == 2 and all(l != "PRECHECK PASS" for l in o))
