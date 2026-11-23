@@ -14,7 +14,7 @@ VERIFIER: CI. COMMITTER: kullanici (Devin merge ETMEZ). Bagimsiz review: YAPILMA
 
 ## KANIT
 - Kullanici talimati; kural metni kullanicinin cumlesidir, ASCII'ye cevrildi (dosya duzeni ASCII; kullanici 08:25 "ASCII kalsin"). Kelime degismedi.
-- Olcum (`master @ 29095fb`): `AGENTS.md` 16378 bayt. Kural (243 bayt) eklenince 16621. Yani kural metni tamamen silinse bile 15500 hedefi tutmaz; mevcut metinden cikarma ZORUNLU.
+- Olcum (`master @ 29095fb`): `AGENTS.md` 16378 bayt. Kural (246 bayt) eklenince 16624. Yani kural metni tamamen silinse bile 15500 hedefi tutmaz; mevcut metinden cikarma ZORUNLU.
 - Bu dalda: `AGENTS.md` 130 satir, 15482 bayt, SHA256 `61b45bf2b61ccdd0fb4ce6f60b5477bb0d5fd3eb4b8676d1fd7a89ec020a8460`.
 - Dis referans / kod kopyasi YOK.
 
@@ -33,7 +33,7 @@ Ek yasaklar (kullanici): merge yok; review / kapanis kaydi, QA kaydi, `DECISION_
 2. `superagent/03_briefs/PROCESS_RULES.md` — sona madde 8 ve 9 (AGENTS.md eski §10'un BASKA YERDE OLMAYAN iki maddesi buraya tasindi).
 3. `superagent/03_briefs/D-150_BRIEF.md` — bu dosya.
 
-### AGENTS.md'den cikarilanlar (toplam 1139 bayt; her biri icin kuralin kaldigi yer)
+### AGENTS.md'den cikarilanlar (toplam 1142 bayt; her biri icin kuralin kaldigi yer)
 | # | Cikarilan | Bayt | Kural / bilgi nerede kaldi |
 |---|---|---|---|
 | 1 | Bas kisim: "Kaynak: Qwen ... sohbeti" satiri | 102 | `superagent/00_charter/ASSISTANT_OPERATING_SPEC.md` satir 3 (AGENTS.md satir 4 oraya isaret eder) |
