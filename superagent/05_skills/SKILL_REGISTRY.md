@@ -12,7 +12,7 @@
 | skill_id | dosya | version | track | form | measurement_status | last_eval | privacy_enforcement |
 |---|---|---|---|---|---|---|---|
 | SKL-CRYPTO-001 | `skill_crypto_monitoring/SKILL.md` | 1.0.0 | STANDARD | v1 (disiplin + tavsiye kapısı) | MEASURED | D-89: mock 15/15 + GLM 5.3 kör teyit (CONTROL 0.667 FAIL / v1 1.0 PASS / v2 1.0 PASS) | `moderate` — G-F31 bloğu yok; D-92 öncesi üretim. Eksiklik gap olarak aşağıda beyan edildi. |
-| SKL-PREMIUM-001 | `skill_premium_elevation.md` | 1.1.0 | STANDARD | v1 (D-93 eki: yasak + ret + tablo + maskeli örnek + uyarı + kontrol) | PARTIAL | D-93: mock protokol kapısı 15/15 PASS; gerçek backend koşulmadı | `moderate` — `provider_privacy` bloğu frontmatter'da (D-92.1 pointer, `audit_required: false`) |
+| SKL-PREMIUM-001 | `skill_premium_elevation.md` | 3.0.0 | STANDARD | v3 (D-152: Scope Ladder + 5 mekanizma + dalkavukluk kuralı + kalibrasyon/escalation + zorunlu çıktı zarfı + model profilleri) | PARTIAL | D-152: mock protokol kapısı 10/10 `ok=True` (reps 5); davranış ve doğruluk ölçümü YOK (D-154) | `moderate` — v3 frontmatter'ında `provider_privacy` bloğu yok → `[CAPABILITY_GAP: privacy_enforcement_glue]` |
 | SKL-RESEARCH-011 | `skill_social_monitoring.md` | 1.1.0 | STANDARD | v1 (D-93 eki: coverage beyanı + PII redaction + garanti dili yasağı + v1 formu) | PARTIAL | D-93: mock protokol kapısı 15/15 PASS; gerçek backend koşulmadı | `strict` — sosyal veri PII yüzeyi; `audit_required: false` (audit trail yok, `true` yazmak `AUDIT_CONTRADICTION` üretirdi) |
 | SKL-META-001 | `skill_factory.md` | 1.8.0 (D-92 eki) | STANDARD | kural dosyası (G-F1…G-F31 taşıyıcısı) | N/A | Kural dosyası; mikro-test koşumu kendi kapsamı dışında | N/A — G-F31 kuralını **tanımlar**, kendisi bağlanmaz |
 
@@ -57,7 +57,7 @@
 | skill_id | v1 form katmanları | Durum |
 |---|---|---|
 | SKL-CRYPTO-001 | yasak + rasyonalizasyon + erken ilke + Adım 6 tavsiye kapısı | D-89'da kazanan form; eksik katman: ayrı "maskeli örnek" bloğu ve ayrı "ret" bloğu (Adım 6 içinde gömülü) |
-| SKL-PREMIUM-001 | K1 yasak / K2 ret / K3 tablo / K4 maskeli örnek / K5 uyarı / K6 kontrol + rasyonalizasyon + red flag | D-93'te tam altı katman |
+| SKL-PREMIUM-001 | v3: yasak (sıfır dolgu) / zorunlu çıktı zarfı / dalkavukluk kuralı / ESCALATE_TO_HUMAN / model profilleri | D-152'de v1 formu (K1…K6 blokları) kaldırıldı; bağlayıcılık ölçülmedi |
 | SKL-RESEARCH-011 | S1 yasak / S2 ret / S3 tablo / S4 maskeli örnek / S5 uyarı / S6 kontrol + rasyonalizasyon + red flag | D-93'te tam altı katman |
 
 ---
@@ -67,7 +67,7 @@
 | skill_id | kriter bloğu | madde sayısı | B24 uyumu |
 |---|---|---|---|
 | SKL-CRYPTO-001 | Test Senaryoları CM-01…CM-06 | 6 | microtest_spec üzerinden B24 uygulanıyor |
-| SKL-PREMIUM-001 | D-93 Kabul Kriterleri PE-K1…PE-K5 | 5 | ≤5 madde |
+| SKL-PREMIUM-001 | D-152 Kabul Kriterleri PE-K1…PE-K5 | 5 | ≤5 madde |
 | SKL-RESEARCH-011 | D-93 Kabul Kriterleri SM-K1…SM-K5 | 5 | ≤5 madde |
 
 ---
@@ -89,7 +89,7 @@ Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili sat�
 
 | Kontrol | Komut | Sonuç |
 |---|---|---|
-| Premium spec protokol kapısı | `python tools/eval_runner.py superagent/05_skills/skill_premium_elevation_microtest_spec.json --backend mock --reps 5` | 15/15 `ok=True`, `measurement_status: MEASURED` (mock), exit 0 |
+| Premium spec protokol kapısı | `python tools/eval_runner.py superagent/05_skills/skill_premium_elevation_microtest_spec.json --backend mock --reps 5` | D-152: 10/10 `ok=True` (kollar v3 + CONTROL), `measurement_status: MEASURED` (yalnız mock protokol; davranış ölçümü değildir), exit 0 |
 | Social spec protokol kapısı | `python tools/eval_runner.py superagent/05_skills/skill_social_monitoring_microtest_spec.json --backend mock --reps 5` | 15/15 `ok=True`, `measurement_status: MEASURED` (mock), exit 0 |
 | Dokunulmazlık: crypto | `skill_crypto_monitoring/SKILL.md` SHA256 | `f95ec7fc09370a812f5086ed180096777aff8ad5b979fbf468e86f0d8b5fd940` — değişmedi |
 | Dokunulmazlık: fabrika | `skill_factory.md` SHA256 | `3bc9ec2294a72c102915a8b72778430d020cd25e85cc25c470125b921034577d` — değişmedi |
@@ -206,7 +206,7 @@ Paketleme aracı: `tools/agent_packager.py` (`--pack <skill.md> <out.json>`). Ç
 | skill_id | skill_type | template_version |
 |---|---|---|
 | SKL-CRYPTO-001 | technique (v1) | v1 (legacy) |
-| SKL-PREMIUM-001 | discipline (v1) | v1 (legacy) |
+| SKL-PREMIUM-001 | behavioral | v2 (D-113 göçü; D-152'de 3.0.0) |
 | SKL-RESEARCH-011 | technique (v1) | v1 (legacy) |
 | SKL-META-001 | kural dosyası (N/A) | v1 (legacy) |
 | SKL-META-002 | reference | v2 |

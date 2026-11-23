@@ -37,6 +37,9 @@ done < scripts/ci_regression.txt
 sub "ci_gate --self-test" "$PY" scripts/ci_gate.py --self-test
 sub "ofis_guncelle --self-test" "$PY" scripts/ofis_guncelle.py --self-test
 sub "ofis_servis --self-test" "$PY" scripts/ofis_servis.py --self-test
+# D-152: premium elevation v3 veri denetimi (decoy 0/N, reps >= min_reps, provenance, surum); model cagrisi YOK.
+sub "premium_eval_check --self-test" "$PY" scripts/premium_eval_check.py --self-test
+sub "premium_eval_check (repo)" "$PY" scripts/premium_eval_check.py
 
 # node --check yalniz ILK dosyayi denetler; her dosya AYRI kosulur.
 n=0
