@@ -54,10 +54,10 @@ Orneklem kucuktur; asagidaki sayilar bu oturumda hesaplandi (Wilson %95 araligi,
 
 | Gozlem | %95 aralik |
 |---|---|
-| 15 / 30 gorev | 0.33 - 0.67 |
-| 24 / 30 gorev | 0.63 - 0.91 |
+| 17 / 33 gorev | 0.35 - 0.67 |
+| 26 / 33 gorev | 0.62 - 0.89 |
 | 11 / 21 acik gorev | 0.32 - 0.72 |
-| 5 / 9 gizli gorev | 0.27 - 0.81 |
+| 6 / 12 gizli gorev | 0.25 - 0.75 |
 
 | Farkli sonuclanan gorev cifti | p < 0.05 icin gereken tek yonlu sonuc |
 |---|---|
@@ -67,10 +67,10 @@ Orneklem kucuktur; asagidaki sayilar bu oturumda hesaplandi (Wilson %95 araligi,
 | 10 | 9 / 10 (p = 0.021) |
 
 Sonuclar:
-- Tek kolun orani yaklasik +-17 puan belirsizlikle bilinir (15 / 30 icin). Kollar arasi 10 puanlik fark bu setle
+- Tek kolun orani yaklasik +-16 puan belirsizlikle bilinir (17 / 33 icin). Kollar arasi 10 puanlik fark bu setle
   ayirt EDILEMEZ.
-- Sinif basina 5 gorev vardir; sinif bazinda istatistiksel hukum verilemez, yalniz sayim raporlanir.
-- Gizli alt set (9 gorev) yalniz buyuk bir acik - gizli ucurumunu (asiri uyum isareti) gosterebilir.
+- Acik sette sinif basina 3-4 gorev vardir (gizli setin sinif dagilimi bilinmiyor); sinif bazinda istatistiksel hukum verilemez, yalniz sayim raporlanir.
+- Gizli alt set (12 gorev, toplamin %36'si) yalniz buyuk bir acik - gizli ucurumunu (asiri uyum isareti) gosterebilir.
 - k = 3 deneme ayni gorevin tekraridir; bagimsiz gorev sayisini ARTIRMAZ.
 
 ## 6. Karar esikleri (onceden yazilir, sonuca gore degistirilmez)
