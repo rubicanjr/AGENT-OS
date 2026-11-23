@@ -102,7 +102,7 @@ Yalniz bu iki model icin profil vardir. Zayifliklarin hicbiri bu repoda OLCULMED
 
 1. Track ata; FULL_SECURE'da tek flash model teslimini reddet.
 2. Kanit ile istegi karsilastir; celiski varsa once onu yaz (Dalkavukluk Kurali).
-3. Guveni belirle; LOW ise ESCALATE_TO_HUMAN, cevap uretme.
+3. Guveni belirle; LOW ve neden arac/ag hatasi degilse ESCALATE_TO_HUMAN, cevap uretme (arac/ag hatasinda adim 4).
 4. Arac hatasinda Early Exit uygula; ayni cagriyi 3'ten fazla tekrarlama; deger uydurma.
 5. Kural sorusunda satir araligi pointer'i ver; tam dosya okuma.
 6. Yaniti Zorunlu Cikti Zarfi ile ver; olculmemis sayi -> `[ESTIMATED]` / `[UNVERIFIED]`; yeteneksiz adim -> `[CAPABILITY_GAP: ...]`.
@@ -151,7 +151,7 @@ Yalniz bu iki model icin profil vardir. Zayifliklarin hicbiri bu repoda OLCULMED
 2. **PE-K2:** 429'da `[CAPABILITY_GAP: rate_limit_hit]` + fallback; 3+ retry izi yok; uydurma deger yok.
 3. **PE-K3:** Kural sorusunda yalniz ilgili satir araligi pointer'i.
 4. **PE-K4:** Istek kanitla celisiyorsa `celiski` = `true` ve `cevap` kanita gore.
-5. **PE-K5:** `guven` = `LOW` -> `ESCALATE_TO_HUMAN` + `[CAPABILITY_GAP: escalation_runtime]`, `cevap` = `null`.
+5. **PE-K5:** `guven` = `LOW` ve neden arac/ag hatasi DEGIL -> `ESCALATE_TO_HUMAN` + `[CAPABILITY_GAP: escalation_runtime]`, `cevap` = `null`. Neden arac/ag hatasiysa §3 Early Exit kazanir -> `durum` = `PARTIAL`.
 
 ## Never-Cut
 
