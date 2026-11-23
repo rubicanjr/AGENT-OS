@@ -14,7 +14,7 @@ Saatlik ayrintili gunluk (hatalar dahil): `agentos22-23.11.md` (D-139 dalinda, P
 Butce kesimi: haftalik kota ~%40'ta yeni buyuk is yok; ~%50'de DUR + sabah raporu.
 
 ## Merge kurallari
-- (a) Guvenlik-disi PR (docs, test, 3D gorsel, rapor): CI yesilse Devin merge eder.
+- (a) **[GECERSIZ — kullanici karari 2026-11-22 22:00 ve C-1; `AGENTS.md` §1b: TUM merge'ler kullanicinindir, Devin hicbir PR'i merge etmez]** Eski metin (tarihce icin duruyor): Guvenlik-disi PR (docs, test, 3D gorsel, rapor): CI yesilse Devin merge eder.
 - (b) Guvenlik-kritik PR: CI + `needs-independent-review` etiketi; Devin MERGE ETMEZ.
 - Skill dosyasi ekleyen/degistiren PR: merge yok (skill_factory PROPOSE-ONLY, G11).
 - Acik review bulgusu varken push / merge / sonraki is yok (kullanici, 20:37).
@@ -72,6 +72,8 @@ Kaynak: kullanici mesajlari (22:0x kararlar + 22:06 varsayilan karar politikasi)
 - Henuz yok. Dogrulanacak adaylar: langgraph, pydantic-ai, tenacity, temporal, litellm, instructor, langfuse, apscheduler, tool-ui, openinference; browser-use'tan yalniz desenler (a-f). RED: phoenix, crawl4ai, LLMLingua, llama_index, pgvector, redis, browser-use (cekirdek).
 
 ## Devam talimati (yeni oturum icin)
+
+**[Madde 2-4 GECERSIZ — kullanici kararlari 22:00 / 22:06 / 00:23: Devin review, kapanis ya da verify kaydi YAZMAZ / commit ETMEZ, hicbir PR'i merge etmez. Kayitlari kullanici commit eder. Eski metin tarihce icin duruyor.]**
 1. `git fetch origin`; PR #2'nin son commit'ini ve CI'ini olc. Review kaydini PR DALINDA ara (calisma dalinda degil): `git show origin/d-139-ci-verifier:superagent/04_docs_memory_context/qa_reports/D-139-review.json`. Komut hata veriyorsa kayit yoktur = bagimsiz delta review bekleniyor.
 2. Review kaydi gelince (YUKSEK=0 ve acik bulgu kalmadiysa): TEK commit'te rapor + review kaydi + REPORT + QA + DECISION_LOG satiri (R2'den beri kapi DECISION_LOG satirini da ister) -> CI uc job yesil -> o kosunun windows log'undaki `VERIFY_RECORD` satiri ayri commit -> CI yesil. Merge YOK.
 3. D-145 (PR #4): review oturumu https://app.devin.ai/sessions/64108a1fbcfb43cdb691de1e516ee956 ; bulgular kapatilir, D-139 dali merge edilir (rebase yok), ayni kapanis sirasi. Merge YOK.
