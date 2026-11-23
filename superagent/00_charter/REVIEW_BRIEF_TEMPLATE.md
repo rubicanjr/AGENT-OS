@@ -1,7 +1,7 @@
 # REVIEW BRIEF TEMPLATE — bagimsiz guvenlik review'u (D-139, sabit sablon)
 
 Bu sablon DEGISTIRILMEDEN kullanilir; BUILDER yalniz `<...>` alanlarini doldurur. Sablonu degistiren PR korunan yola dokunur (kendisi review ister).
-Review'u BUILDER'in baglamini GORMEYEN ayri bir oturum yapar. Reviewer kod YAZMAZ, commit/push/PR yorumu YAPMAZ, paket kurmaz, `.env`/token okumaz.
+Review'u BUILDER'in baglamini GORMEYEN ayri bir reviewer yapar (`reviewer`: `claude` | `human` | `devin-separate-session`; korunan yola dokunan PR'da yalniz `claude` ya da `human`). Reviewer kod YAZMAZ, commit/push/PR yorumu YAPMAZ, paket kurmaz, `.env`/token okumaz.
 
 ## Reviewer'a verilecek metin
 
@@ -35,10 +35,11 @@ degisikligi incele; onceki her bulgunun KAPANDI / KISMEN / ACIK durumunu dosya:s
 Ayni cikti bicimi; rapor adi `D-NNN_INDEPENDENT_REVIEW.md` (tam rapor, delta bolumu sonda).
 ```
 
-## Raporun repoya girisi (BUILDER)
+## Raporun repoya girisi (kullanici commit eder; BUILDER review kaydi YAZMAZ)
 
 1. Rapor eki BAYT DEGISMEDEN `superagent/03_briefs/D-NNN_INDEPENDENT_REVIEW.md` olarak eklenir (ozetleme/filtreleme YOK).
 2. `superagent/04_docs_memory_context/qa_reports/D-NNN-review.json`:
-   `{"decision_id":"D-NNN","reviewed_sha":"<40 hane>","yuksek":0,"orta":0,"dusuk":0,"session_url":"https://...","report_sha256":"<raporun SHA256'si>"}`
-3. `scripts/ci_gate.py` olcer: `yuksek=0`, rapor ozeti esit, `reviewed_sha` head'in atasi, sonrasinda yalniz kapanis yollari degismis.
+   `{"decision_id":"D-NNN","reviewed_sha":"<40 hane>","yuksek":0,"orta":0,"dusuk":0,"reviewer":"claude","builder":"devin","session_url":"https://claude.ai/code/session_<id>","report_sha256":"<raporun SHA256'si>"}`
+   `reviewer`: `claude` (session_url `https://claude.ai/code/session_<id>`) | `human` (session_url bos olabilir) | `devin-separate-session` (`https://app.devin.ai/sessions/<32 hex>`; korunan yola dokunan PR'da GECERSIZ). `builder`: isi yazan kimlik (kucuk harf). `report_sha256` her turde zorunlu.
+3. `scripts/ci_gate.py` olcer: `reviewer` gecerli ve `reviewer != builder`, korunan yolda reviewer `claude`/`human`, `session_url` reviewer turunun deseninde, `yuksek=0`, rapor ozeti esit, `reviewed_sha` head'in atasi, sonrasinda yalniz kapanis yollari degismis.
 4. YUKSEK bulgu varsa kayit `yuksek>0` ile yazilir (CI kirmizi kalir) ya da hic yazilmaz; duzeltmeden sonra DELTA review istenir.

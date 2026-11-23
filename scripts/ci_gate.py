@@ -25,6 +25,11 @@ REGRESSION = "scripts/ci_regression.txt"
 TEMPLATE = "scripts/office_verifier_d139.ps1"
 WORKFLOW = ".github/workflows/verify.yml"
 SESSION_RE = re.compile(r"^https://app\.devin\.ai/sessions/[0-9a-f]{32}$")
+# Review kaydi: reviewer turu -> session_url deseni. Guvenlik-kritik PR'da (korunan yol) yalniz KRITIK_REVIEWER gecerlidir.
+REVIEWERS = {"claude": re.compile(r"^https://claude\.ai/code/session_[A-Za-z0-9_-]+$"), "human": re.compile(r"^(https://\S+)?$"),
+             "devin-separate-session": SESSION_RE}
+KRITIK_REVIEWER = ("claude", "human")
+ACTOR_RE = re.compile(r"^[a-z][a-z0-9_-]{0,39}$")
 TRUST = "origin/master"  # kapi girdileri (korunan liste, regresyon tabani, verifier sablonu) once buradan okunur
 WIN_BAD = re.compile(r'[\\:*?"<>|\x00-\x1f]|~[0-9]')
 WIN_RES = re.compile(r"^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$", re.I)
@@ -301,7 +306,7 @@ def check_record(r, root, base, head, num, line, run_check, base_branch="", bran
           any(isinstance(j, dict) and j.get("name") == "gate" and j.get("conclusion") == "success" for j in (info.get("jobs") or [])))
 
 
-def check_review(r, root, base, head, num):
+def check_review(r, root, base, head, num, critical=True):
     rp = QA + "D-%s-review.json" % num
     raw = show(root, head, rp)
     if not r.chk("bagimsiz review kaydi var: %s (yoksa PR review BEKLIYOR)" % rp, raw is not None): return
@@ -311,10 +316,18 @@ def check_review(r, root, base, head, num):
     r.chk("review decision_id=D-%s" % num, rv.get("decision_id") == "D-" + num)
     y = rv.get("yuksek")
     r.chk("review YUKSEK bulgu sayisi = 0 (olculen=%r)" % (y,), isinstance(y, int) and not isinstance(y, bool) and y == 0)
-    r.chk("review session_url bir Devin oturumu (https://app.devin.ai/sessions/<32 hex>)",
-          isinstance(rv.get("session_url"), str) and bool(SESSION_RE.match(rv.get("session_url", ""))))
+    who, bld = rv.get("reviewer"), rv.get("builder")
+    tur = isinstance(who, str) and who in REVIEWERS
+    r.chk("review `reviewer` alani var ve gecerli: %s (olculen=%r)" % (" | ".join(REVIEWERS), who), tur)
+    r.chk("review `builder` alani var ve gecerli kimlik: kucuk harf [a-z0-9_-] (olculen=%r)" % (bld,), isinstance(bld, str) and bool(ACTOR_RE.fullmatch(bld)))
+    r.chk("review reviewer != builder (kendi isini inceleyen kayit gecersiz; builder reviewer'in alt kimligi de olamaz)",
+          tur and isinstance(bld, str) and bld != who and not bld.startswith(who + "-"))
+    if critical: r.chk("guvenlik-kritik PR: reviewer yalniz %s (olculen=%r)" % (" | ".join(KRITIK_REVIEWER), who), tur and who in KRITIK_REVIEWER)
+    url = "" if rv.get("session_url") is None else rv.get("session_url")
+    r.chk("review session_url reviewer turune uygun (claude: https://claude.ai/code/session_<id>; human: bos ya da https://...; "
+          "devin-separate-session: https://app.devin.ai/sessions/<32 hex>)", tur and isinstance(url, str) and bool(REVIEWERS[who].fullmatch(url)))
     rep = show(root, head, BRIEFS + "D-%s_INDEPENDENT_REVIEW.md" % num)
-    r.chk("review raporu repoda ve report_sha256 uyusuyor (rapor filtresiz)",
+    r.chk("review raporu repoda ve report_sha256 uyusuyor (zorunlu, her reviewer turunde; rapor filtresiz)",
           rep is not None and hashlib.sha256(rep).hexdigest() == rv.get("report_sha256"))
     sha = rv.get("reviewed_sha")
     r.chk("review raporu reviewed_sha'yi metin olarak iceriyor", isinstance(sha, str) and rep is not None and sha.encode() in rep)
@@ -396,7 +409,10 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
             if (show(root, head, p) or b"").replace(("D-" + num).encode(), b"D-NNN") == tmpl.replace(b"D-139", b"D-NNN"): hit = False
         if hit: touched.append(p)
     for p in touched: r.say("[KRITIK] korunan yol degisti: " + p)
-    if not touched: r.chk("korunan yola dokunulmadi (bagimsiz review zorunlu degil)", True)
+    if not touched:
+        r.chk("korunan yola dokunulmadi (bagimsiz review zorunlu degil)", True)
+        if num and show(root, head, QA + "D-%s-review.json" % num) is not None:  # istege bagli kayit da olculur; devin-separate-session yalniz burada gecerli
+            check_review(r, root, base, head, num, critical=False)
     elif not num: r.chk("korunan yol yalniz karar ID'li dal + allowlist + verifier ile degisebilir", False)
     else: check_review(r, root, base, head, num)
     return r
@@ -598,13 +614,17 @@ def self_test():
 
         rv, rep = QA + "D-200-review.json", BRIEFS + "D-200_INDEPENDENT_REVIEW.md"
         uf = [al, vs, "tools/office_control.py", "tools/x.py", "scripts/guard.ps1", rv, rep, BRIEFS + "D-200_REPORT.md"]
-        SURL = "https://app.devin.ai/sessions/" + "a" * 32
+        SURL, CURL = "https://app.devin.ai/sessions/" + "a" * 32, "https://claude.ai/code/session_01AbCdEf"
 
-        def reviewed(name, yuksek=0, extra=None, url=SURL, cite=True):
-            q = repo(); q.branch(name); f = q.decision("200", uf); f["tools/office_control.py"] = "c = 2\n"; f.update(extra or {}); x = q.commit(f)
+        def reviewed(name, yuksek=0, extra=None, url=CURL, cite=True, mut=None, kritik=True):
+            """mut: kayit alanlarini ezer (None = alani sil). kritik=False: korunan yola dokunmayan kararli PR."""
+            q = repo(); q.branch(name); f = q.decision("200", uf); f["tools/office_control.py" if kritik else "tools/x.py"] = "c = 2\n"; f.update(extra or {})
+            x = q.commit(f)
             body = ("# review\nincelenen: %s\n" % (x if cite else "-")).encode()
-            q.commit({rep: body, rv: json.dumps({"decision_id": "D-200", "reviewed_sha": x, "yuksek": yuksek, "orta": 0, "dusuk": 0,
-                                                 "session_url": url, "report_sha256": hashlib.sha256(body).hexdigest()})})
+            rec = {"decision_id": "D-200", "reviewed_sha": x, "yuksek": yuksek, "orta": 0, "dusuk": 0, "reviewer": "claude", "builder": "devin",
+                   "session_url": url, "report_sha256": hashlib.sha256(body).hexdigest()}
+            rec.update(mut or {})
+            q.commit({rep: body, rv: json.dumps({a: b for a, b in rec.items() if b is not None})})
             return q
         p = repo(); p.branch("d-200-kritik"); f = p.decision("200", uf); f["tools/office_control.py"] = "c = 2\n"; p.commit(f)
         t("G13 korunan yol degisti, review kaydi yok -> FAIL (PR review BEKLIYOR)", failed(p.run("d-200-kritik"), "review kaydi var"))
@@ -690,7 +710,34 @@ def self_test():
         p.g("merge", "-q", "--no-edit", "master")
         t("G44 review'dan sonra yalniz base ilerledi ve dala merge edildi -> PASS (delta gerekmez)", p.run("d-200-baseileri").fail == 0)
         p = reviewed("d-200-url", url="https://example.invalid/s")
-        t("G45 review session_url Devin oturumu degil -> FAIL", failed(p.run("d-200-url"), "session_url"))
+        t("G45 review session_url reviewer turunun deseninde degil -> FAIL", failed(p.run("d-200-url"), "session_url"))
+        rf = lambda ad, needle, **kw: failed(reviewed(ad, **kw).run(ad), needle)
+        t("G59 review kaydinda `reviewer` alani yok / enum disi -> FAIL",
+          rf("d-200-rv1", "`reviewer` alani", mut={"reviewer": None}) and rf("d-200-rv2", "`reviewer` alani", mut={"reviewer": "gpt"})
+          and rf("d-200-rv3", "`reviewer` alani", mut={"reviewer": "Claude"}))
+        t("G60 review kaydinda `builder` alani yok / gecersiz -> FAIL",
+          rf("d-200-bl1", "`builder` alani", mut={"builder": None}) and rf("d-200-bl2", "`builder` alani", mut={"builder": "Devin "})
+          and rf("d-200-bl3", "`builder` alani", mut={"builder": "devin\n"}))
+        t("G61 reviewer == builder -> FAIL (claude/claude, human/human)",
+          rf("d-200-ayni1", "reviewer != builder", mut={"builder": "claude"})
+          and rf("d-200-ayni2", "reviewer != builder", mut={"reviewer": "human", "builder": "human", "session_url": ""}))
+        t("G62 builder reviewer'in alt kimligi (claude-code / claude) -> FAIL", rf("d-200-alt", "reviewer != builder", mut={"builder": "claude-code"}))
+        p = reviewed("d-200-dss", url=SURL, mut={"reviewer": "devin-separate-session", "builder": "kilo"}); r = p.run("d-200-dss")
+        t("G63 guvenlik-kritik PR'da reviewer = devin-separate-session (gecerli Devin URL'si, farkli builder) -> FAIL",
+          failed(r, "guvenlik-kritik PR: reviewer yalniz") and r.fail == 1)
+        t("G64 session_url baska turun deseninde (claude + Devin URL'si; claude + bos) -> FAIL",
+          rf("d-200-url2", "session_url", url=SURL) and rf("d-200-url3", "session_url", mut={"session_url": None})
+          and rf("d-200-url4", "session_url", url=CURL + "\n"))
+        p = reviewed("d-200-insan", mut={"reviewer": "human", "session_url": None})
+        t("G65 reviewer = human, session_url yok, report_sha256 gecerli -> PASS", p.run("d-200-insan").fail == 0)
+        t("G66 reviewer = human ama report_sha256 yok / yanlis -> FAIL",
+          rf("d-200-insan2", "report_sha256", mut={"reviewer": "human", "session_url": "", "report_sha256": None})
+          and rf("d-200-insan3", "report_sha256", mut={"reviewer": "human", "session_url": "", "report_sha256": "0" * 64}))
+        p = reviewed("d-200-ops", url=SURL, mut={"reviewer": "devin-separate-session"}, kritik=False); r = p.run("d-200-ops")
+        t("G67 korunan yola dokunmayan kararli PR + devin-separate-session kaydi -> PASS (kayit yine de olculur)",
+          r.fail == 0 and any("reviewer != builder" in l for l in r.lines) and not any("guvenlik-kritik PR" in l for l in r.lines))
+        t("G68 korunan yola dokunmayan PR'daki istege bagli kayitta reviewer == builder / YUKSEK > 0 -> FAIL",
+          rf("d-200-ops2", "reviewer != builder", mut={"builder": "claude"}, kritik=False) and rf("d-200-ops3", "YUKSEK", yuksek=1, kritik=False))
         p = reviewed("d-200-atif", cite=False)
         t("G46 review raporu reviewed_sha'yi icermiyor -> FAIL", failed(p.run("d-200-atif"), "metin olarak"))
         p, x = recorded("d-200-olay")

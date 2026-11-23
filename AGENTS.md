@@ -2,7 +2,7 @@
 
 Bu dosya bu repoda calisan TUM ajanlar icindir (Devin, Kilo Code, Claude Code, Cowork).
 Kaynak: Qwen "Assistant Operating Specification" sohbeti (2026-11-21/22) + `superagent/00_charter/*`.
-Gerekce ve gecmis: `superagent/00_charter/ASSISTANT_OPERATING_SPEC.md`. Bu dosya ile charter celisirse DUR ve sor. Istisna: §1b OTONOM MOD hukumleri, charter'daki "merge/verifier/Faz C kullanicinindir" satirlarinin YERINE gecer (kullanici karari 2026-11-22, D-139).
+Gerekce ve gecmis: `superagent/00_charter/ASSISTANT_OPERATING_SPEC.md`. Bu dosya ile charter celisirse DUR ve sor. Istisna: §1b OTONOM MOD hukumleri, charter'daki "verifier/Faz C kullanicinindir" satirlarinin YERINE gecer (D-139); merge kullanicinindir.
 
 ---
 
@@ -15,23 +15,23 @@ Fabrika kurali: **insan gatekeeper, agent worker.** Kullanici (Rubi, GitHub: rub
 | ARCHITECT | ajan | brief + allowlist JSON + verifier taslagi yazar; Kilo/yerel: ONAY ister, Devin: §1b |
 | BUILDER | ajan | yalniz allowlist `unfrozen` dosyalarina kod + self-test + rapor |
 | VERIFIER | GitHub Actions (`.github/workflows/verify.yml`) | her PR + `master` push'unda olcer (ubuntu + windows); BUILDER'dan bagimsiz |
-| COMMITTER | Devin (guvenlik-disi PR) / kullanici (guvenlik-kritik PR) | §1b: CI yesil sart; guvenlik-kritik PR'i Devin MERGE ETMEZ |
+| COMMITTER | kullanici (TUM PR'lar) | §1b: CI yesil sart; Devin MERGE ETMEZ |
 
 Ayni ajan ARCHITECT ve BUILDER olabilir. Otonom modda Devin Faz A -> B'ye onay beklemeden gecer (durma kosullari haric); Kilo/yerel ajanlarda arada **kullanici ONAYI** zorunludur.
 BUILDER kendi olcumunu PASS sayamaz: verify kaydi YALNIZ CI yesil kanitiyla yazilir; yerel gate/denetim kosulmaz (ROLE_SEPARATION §8, TRAP-T6).
 
 Ajan-ozel:
-- **Devin / bulut ajanlari:** her is ayri dalda (`d-NNN-kisa-ad`), PR ile biter. `master`'a dogrudan push, force-push, rebase YASAK. Merge: §1b.
+- **Devin / bulut ajanlari:** her is ayri dalda (`d-NNN-kisa-ad`), PR ile biter. `master`'a dogrudan push, force-push, rebase YASAK. Merge kullanicinin (§1b).
 - **Kilo / yerel ajanlar:** commit/`git add` YASAK; is raporla biter, commit blogunu kullanici kosar.
 
 ## 1b. OTONOM MOD (D-139, kullanici karari 2026-11-22)
 
-Devin isi uctan uca yurutur; kullanici manuel adim yapmaz, veto hakkini korur.
+Devin isi PR'a kadar yurutur; merge ve veto kullanicinindir.
 
 - **Merge kosulu:** PR'in SON commit'inde `verify` workflow'unun uc job'u (ubuntu, windows, gate) yesil ve dal base ile guncel. Kirmizi/eksik/iptal -> merge YOK.
-- **Kim merge eder:** guvenlik-disi PR (korunan yola DOKUNMAYAN: docs, rapor, test; `office3d/` korunur) -> CI yesilse Devin (squash). Guvenlik-kritik PR -> Devin MERGE ETMEZ: `needs-independent-review` etiketi, merge kullanicinin. Skill dosyasi ekleyen/degistiren PR da merge edilmez (skill_factory PROPOSE-ONLY).
+- **Kim merge eder:** Platform zorlamasi (branch protection) aktif olana kadar TUM merge'ler kullanicinindir; Devin hicbir PR'i merge etmez (docs-only dahil). Otonom merge, branch protection acildiktan sonra AYRI bir kararla geri acilir. Korunan yola dokunan PR: `needs-independent-review` etiketi; skill PR'i PROPOSE-ONLY.
 - **PR karar kapisi** (`scripts/ci_gate.py`; ayri `gate` job'u, `master`'daki surum kosar; fail-closed, negatif testli): karar ID'siz PR yalniz dokuman dizinlerinde (`superagent/`, `external_refs/`, kok gunluk/README) `*.md` degistirebilir; kod icin dal `d-NNN-ad` + allowlist + `-DryRun/-BaseRef` destekli verifier sart; kapanmis karar ID'si yeniden kullanilamaz; degisen her yol `unfrozen`'da olmali (rename gorunur, harf duyarli); journal PR'da degisemez; verify kaydi append-only; regresyon listesi kuculemez.
-- **Guvenlik-kritik = korunan yol** (`scripts/ci_protected_paths.txt`; CI listeyi BASE daldan okur) + token, CORS, subprocess, path, egress, LLM/chat backend'e dokunan her is. Korunan yola dokunan PR, **bagimsiz review kaydi** (`qa_reports/D-NNN-review.json`: `reviewed_sha`, `yuksek=0`, `report_sha256`) olmadan `gate` job'unda YESIL OLMAZ (kapi BASE'deki `ci_gate.py` ile kosar; workflow'u degistiren PR'i yalniz CODEOWNERS durdurur); review'dan sonra kapanis yollari (rapor, QA, review, verify, DECISION_LOG, gunluk) disinda degisiklik DELTA REVIEW ister. Review = taze baglamli AYRI oturum, kod yazmaz; sablon `superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md`; rapor filtresiz `superagent/03_briefs/D-NNN_INDEPENDENT_REVIEW.md` olarak repoya girer. YUKSEK bulgu -> merge YOK. Review bekleyen PR'in kirmizi kalmasi "CI denemesi" sayilmaz.
+- **Guvenlik-kritik = korunan yol** (`scripts/ci_protected_paths.txt`; CI listeyi BASE daldan okur) + token, CORS, subprocess, path, egress, LLM/chat backend'e dokunan her is. Korunan yola dokunan PR, **bagimsiz review kaydi** (`qa_reports/D-NNN-review.json`: `reviewer`, `builder`, `reviewed_sha`, `yuksek=0`, `report_sha256`) olmadan `gate` job'unda YESIL OLMAZ (kapi BASE'deki `ci_gate.py` ile kosar; workflow'u degistiren PR'i yalniz CODEOWNERS durdurur); review'dan sonra kapanis yollari (rapor, QA, review, verify, DECISION_LOG, gunluk) disinda degisiklik DELTA REVIEW ister. Reviewer = `claude` ya da `human`, kod yazmaz (kapi olcer: `reviewer != builder`; `devin-separate-session` gecersiz); kaydi kullanici commit eder, BUILDER yazmaz; sablon `superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md`; rapor filtresiz `superagent/03_briefs/D-NNN_INDEPENDENT_REVIEW.md` olarak repoya girer. YUKSEK bulgu -> merge YOK. Review bekleyen PR'in kirmizi kalmasi "CI denemesi" sayilmaz.
 - **Verify kaydi:** satiri CI uretir (`ci_gate.py --emit-record`, windows job log'u: commit SHA, agac SHA, run URL, `record_sha256`); BUILDER yalniz bu satiri `qa_reports/D-NNN-verify.jsonl`'a ekler. Sonraki CI kosusu kaydi olcer (run `conclusion=success` + `head_sha` esit, agac SHA esit, sonrasinda yalniz kapanis yollari). PR'da CI kanitsiz PASS kaydi eklenemez.
 - **DURMA KOSULLARI (kullaniciya don, bekle; kullanici "park et" dediyse PARK et, ledger'a yaz, sonrakine gec):** review'da YUKSEK bulgu · acik review bulgusu varken push/merge/sonraki is · CI 3 denemede yesile donmuyor · allowlist disi donmus dosya gerekiyor · gecmis yeniden yazma / force push / merge edilmemis dal silme · gizli deger, `.env`, token veya API anahtari gerekiyor/gorundu · harcama beklenenin cok uzerinde.
 - **Rapor (her karar sonu):** PR linki, CI run linki, degisen dosyalar, harcanan ACU, acik gap'ler.
@@ -63,7 +63,7 @@ Sablon: `superagent/00_charter/BRIEF_TEMPLATE.md`. Ders kurallari: `superagent/0
 6. Otonom modda (Devin): durma kosulu yoksa Faz B'ye gec. Kilo/yerel ajan: DUR, hedef + dosyalar (tek tek) + limitler + testler + riskler -> kullanicidan acik ONAY.
 
 Mikro is istisnasi: tek dosya (docs-only ise birden fazla dokuman dosyasi olabilir), <30 satir, donmus/guvenlik disi -> 5 satirlik plan yeterli.
-Docs-only mikro islerde verifier script ve QA json GEREKMEZ; Faz C = CI yesil -> merge.
+Docs-only mikro islerde verifier script ve QA json GEREKMEZ; Faz C = CI yesil -> kullanici merge eder.
 Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, path, egress) HER ZAMAN tam brief + FULL_SECURE.
 
 **Faz B — BUILDER (onaydan sonra)**
@@ -74,7 +74,7 @@ Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, pa
 5. QA self-report `superagent/04_docs_memory_context/qa_reports/D-NNN.json`: 8 kriter, puan YALNIZ 5/3/0, `total` = toplam. Bagimsiz verify yoksa dogruluk kriteri 3.
 6. DUR.
 
-**Faz C — CI + COMMITTER:** PR -> `verify` yesil (olcum adimi + karar kapisi; windows job'u verifier'i `-DryRun` kosar) -> korunan yol varsa review kaydi -> verify kaydi -> merge (§1b; yalniz allowlist yollari commit'lenir, `git add -A` YOK). Yerel `role_gate --check`, `independent_audit.py` ve `git bundle` yedegi kullanicinin istegine baglidir; ajan kosmaz.
+**Faz C — CI + COMMITTER:** PR -> `verify` yesil (olcum adimi + karar kapisi; windows job'u verifier'i `-DryRun` kosar) -> korunan yol varsa review kaydi -> verify kaydi -> kullanici merge eder (§1b; yalniz allowlist yollari commit'lenir, `git add -A` YOK). Yerel `role_gate --check`, `independent_audit.py` ve `git bundle` yedegi kullanicinin istegine baglidir; ajan kosmaz.
 
 **FULL_SECURE:** uygulamadan once bagimsiz ikinci goz review'u (kod yazmadan tehdit listesi + kabul testleri). Yapilmadiysa raporda acikca "bagimsiz review YAPILMADI".
 
@@ -105,7 +105,7 @@ Durum her zaman olculur: `DECISION_LOG.md`, `git log --oneline -10`, `git status
 
 ## 6. Yasak / onayli eylemler
 
-**YASAK (istense bile reddet, kullaniciya birak):** `git commit` (Devin: yalniz kendi dalinda + PR), `git push` master'a ya da `stable`'a (merge yalniz PR + §1b), `--force`, `git reset --hard`, `git clean`, commit'siz agacta `git checkout -- <dosya>`; CI yesil kaniti olmadan verify kaydi yazmak; `role_gate --check ... commit`, `independent_audit` kosmak; `pip/npm install`, `winget`, `choco`; `rm -rf` / `Remove-Item -Recurse` (silme gerekiyorsa `_to_delete/`'e tasi); `.env`, token dosyasi (`%LOCALAPPDATA%\agent_os\control.token`), pano icerigini okumak/yazdirmak; `Invoke-Expression`, internetten script indirip kosmak; donmus dosyaya 1 satir bile yazmak.
+**YASAK (istense bile reddet, kullaniciya birak):** `git commit` (Devin: yalniz kendi dalinda + PR), `git push` master'a ya da `stable`'a, PR merge etmek (§1b), `--force`, `git reset --hard`, `git clean`, commit'siz agacta `git checkout -- <dosya>`; CI yesil kaniti olmadan verify kaydi yazmak; `role_gate --check ... commit`, `independent_audit` kosmak; `pip/npm install`, `winget`, `choco`; `rm -rf` / `Remove-Item -Recurse` (silme gerekiyorsa `_to_delete/`'e tasi); `.env`, token dosyasi (`%LOCALAPPDATA%\agent_os\control.token`), pano icerigini okumak/yazdirmak; `Invoke-Expression`, internetten script indirip kosmak; donmus dosyaya 1 satir bile yazmak.
 
 **Onay gerektirir:** sunucu baslat/durdur, `Stop-Process`, dosya tasima/yeniden adlandirma, kisayol olusturma, kullanicinin bilgisayarinda repo disina yazma. Bulut ajaninin KENDI gecici VM'indeki repo disi scratch (log/gecici dosya) onay GEREKTIRMEZ.
 
