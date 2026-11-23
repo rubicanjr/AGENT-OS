@@ -3,6 +3,14 @@
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $viewer = Join-Path $root 'office3d'
+# D-139: acilista guncelleme = scripts\ofis_guncelle.py (CI'da iki OS'ta test edilir). Yalniz CI'i yesil gecmis `stable` dali,
+# yalniz ileri-sarma; agac temiz degilse guncelleme YOK. Gelen commit'ler + degisen dosyalar ekrana yazilir.
+# Veto: git config --local agentos.guncelleme off. Guncelleme hatasi ofisi DURDURMAZ.
+$script:Guncellendi = $false
+try {
+  & python (Join-Path $root 'scripts\ofis_guncelle.py') --repo $root
+  if ($LASTEXITCODE -eq 10) { $script:Guncellendi = $true }
+} catch { Write-Host ('UYARI: guncelleme denetimi calismadi: ' + $_.Exception.Message) }
 function Port-Acik($p){ $c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1',$p); $true } catch { $false } finally { $c.Close() } }
 function Basilat($p, $cmd, $etiket) {
   if (-not (Port-Acik $p)) {
@@ -10,6 +18,9 @@ function Basilat($p, $cmd, $etiket) {
     Write-Host ("{0} baslatildi ({1})" -f $etiket, $p)
   } else { Write-Host ("{0} zaten acik ({1})" -f $etiket, $p); return $false }
   return $true
+}
+if ($script:Guncellendi -and ((Port-Acik 8765) -or (Port-Acik 8899) -or (Port-Acik 8767))) {
+  Write-Host 'UYARI: guncelleme alindi ama ACIK servisler ESKI kodla calisiyor. Servis pencerelerini kapatip OFIS_AC''a tekrar tikla.'
 }
 Basilat 8765 ("Set-Location '" + $root + "'; python tools/office_bridge.py --serve") 'bridge' | Out-Null
 Basilat 8899 ("Set-Location '" + $viewer + "'; python serve.py") 'viewer' | Out-Null
@@ -50,5 +61,10 @@ if (-not (Test-Path -LiteralPath $tf)) {
 
 Start-Sleep -Seconds 4
 Start-Process 'http://127.0.0.1:8899/'
-Write-Host 'Ofis hazir. Bu pencere 8 sn icinde kapanacak.'
-Start-Sleep -Seconds 8
+if ($script:Guncellendi) {
+  Write-Host 'Ofis hazir. GUNCELLEME alindi: yukaridaki listeyi okuyabilmen icin bu pencere 45 sn acik kalacak.'
+  Start-Sleep -Seconds 45
+} else {
+  Write-Host 'Ofis hazir. Bu pencere 8 sn icinde kapanacak.'
+  Start-Sleep -Seconds 8
+}
