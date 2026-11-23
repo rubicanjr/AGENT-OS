@@ -1,0 +1,41 @@
+{
+  "decision": "D-149",
+  "unfrozen": [
+    "superagent/05_skills/eval/README.md",
+    "superagent/05_skills/eval/tasks_public.json",
+    "superagent/05_skills/eval/hidden_manifest.json",
+    "superagent/05_skills/eval/DECISION_TEMPLATE.md",
+    "superagent/05_skills/eval/MEASUREMENT_PLAN.md",
+    "superagent/03_briefs/D-149_BRIEF.md",
+    "superagent/03_briefs/D-149_allowlist.json",
+    "scripts/office_verifier_d149.ps1",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-149_REPORT.md",
+    "superagent/03_briefs/D-149_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-149.json",
+    "superagent/04_docs_memory_context/qa_reports/D-149-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/05_skills/eval/": "YALNIZ yeni dosya (tasarim + veri). Calistirilabilir kod, kosucu, denetleyici, model cagrisi YOK.",
+    "scripts/office_verifier_d149.ps1": "YENI: office_verifier_d139.ps1'in D-139 -> D-149 bayt-esit kopyasi (AGENTS.md \u00a73 Faz A-5); baska degisiklik YOK.",
+    "superagent/00_charter/DECISION_LOG.md": "KAPANIS (kullanici yazar): sona tek D-149 satiri, append-only. Devin YAZMAZ.",
+    "superagent/03_briefs/D-149_REPORT.md": "KAPANIS: rapor. Bu PR'da YOK (kullanici talimati).",
+    "superagent/03_briefs/D-149_INDEPENDENT_REVIEW.md": "KAPANIS (kullanici commit eder): bagimsiz review raporu, filtresiz kopya. Devin YAZMAZ.",
+    "superagent/04_docs_memory_context/qa_reports/D-149.json": "KAPANIS: QA kaydi. Bu PR'da YOK (kullanici talimati).",
+    "superagent/04_docs_memory_context/qa_reports/D-149-review.json": "KAPANIS (kullanici commit eder): review kaydi. Devin YAZMAZ."
+  },
+  "limits": {},
+  "frozen": [
+    "tools/**",
+    "scripts/** (unfrozen'daki verifier kopyasi haric)",
+    "office3d/**",
+    "superagent/05_skills/*.md",
+    "superagent/05_skills/*.json",
+    "superagent/07_eval/**",
+    "superagent/00_charter/** (DECISION_LOG.md sonuna tek D-149 satiri haric)",
+    "AGENTS.md",
+    "office_events.jsonl"
+  ],
+  "tests": ["skill_lint", "journal_sha_unchanged"],
+  "tests_note": "Verifier `tests` alaninda yalniz tools/ modul adlarini ve ozel adlari kosar. Yapisal sayim (21 acik + 9 gizli = 30, sinif basina 5, rubrik {5,3,0}, manifest SHA256, gizli baslik sizintisi yok) tek seferlik betikle olculdu; repoda kosucu YOK (brief: CAPABILITY GAPS)."
+}
