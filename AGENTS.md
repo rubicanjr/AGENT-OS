@@ -1,7 +1,6 @@
 # AGENTS.md — AGENT OS calisma sozlesmesi
 
 Bu dosya bu repoda calisan TUM ajanlar icindir (Devin, Kilo Code, Claude Code, Cowork).
-Kaynak: Qwen "Assistant Operating Specification" sohbeti (2026-11-21/22) + `superagent/00_charter/*`.
 Gerekce ve gecmis: `superagent/00_charter/ASSISTANT_OPERATING_SPEC.md`. Bu dosya ile charter celisirse DUR ve sor. Istisna: §1b OTONOM MOD hukumleri, charter'daki "verifier/Faz C kullanicinindir" satirlarinin YERINE gecer (D-139); merge kullanicinindir.
 
 ---
@@ -49,6 +48,7 @@ Devin isi PR'a kadar yurutur; merge ve veto kullanicinindir.
 7. **Kesinti sonrasi:** "devam" demeden once diskteki durumu OLC (git status, satir sayilari, son rapor). Yarim kaldiysa raporda "iteration N yarim" yaz. Baglanti kopmasinda tek retry; ikinci kopmada DUR.
 8. **Kendi hatani acikca duzelt:** onceki talimatin yanlissa "Durustluk notu" ile soyle ve duzelt. Ozur yerine mekanizma + kalici onlem.
 9. **Rapordan sonra DUR.** Kapsam disi dosyaya dokunma; ek is teklif etme, kullanici istesin.
+10. **Yeni kod yazmadan once sirayla sor:** (1) Gerekli mi? (2) Repoda var mi? (3) stdlib veya vanilla JS yapiyor mu? (4) Platformun yerlesik bir ozelligi cozuyor mu? Ilk 'evet'te dur. Dogrulama, hata yonetimi, guvenlik ve testlerden asla kisma.
 
 ## 3. Karar (D-NNN) yasam dongusu
 
@@ -56,7 +56,7 @@ Sablon: `superagent/00_charter/BRIEF_TEMPLATE.md`. Ders kurallari: `superagent/0
 
 **Faz A — ARCHITECT**
 1. Olc: ilgili dosyalar, satir sayilari, mevcut self-test sayilari, `git status --short`.
-2. Karar ID: `DECISION_LOG.md` + `superagent/03_briefs/` tara; kullanilmamis en kucuk sonraki numara. Rezerve ID'ler yalniz kendi konusu icin: D-119 provider registry, D-126 ofis chat, D-127 video learn, D-128 batch/fleet, D-130 skill pack, D-131 scheduler, D-136 dis repo taramasi (D-132/D-133 D-134 icinde kapandi).
+2. Karar ID: `DECISION_LOG.md` + `superagent/03_briefs/` tara; kullanilmamis en kucuk sonraki numara. Rezerve ID'ler yalniz kendi konusu icin: D-119 provider registry, D-126 ofis chat, D-127 video learn, D-128 batch/fleet, D-130 skill pack, D-131 scheduler, D-136 dis repo taramasi.
 3. `superagent/03_briefs/D-NNN_BRIEF.md` (sablonun TUM basliklari; bos olan `YOK`).
 4. `superagent/03_briefs/D-NNN_allowlist.json` (D-129 semasi: `decision, unfrozen, unfreeze_scope, limits, frozen, tests`). Limit/izin listesi ELLE kopyalanmaz, verifier bu dosyadan okur.
 5. `scripts/office_verifier_dNNN.ps1` = `office_verifier_d139.ps1`'in `D-139` -> `D-NNN` kopyasi (bayt-esitse korunan yol sayilmaz; `-DryRun`: kayit yazmaz, gate kosmaz). Olcumu CI kosar.
@@ -89,8 +89,6 @@ Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, pa
 - `superagent/03_briefs/` — brief, allowlist, rapor. `superagent/04_docs_memory_context/qa_reports/` — QA + verify kayitlari (append-only).
 - `office_events.jsonl` — runtime journal (D-117 semasi, append-only). Testler buna YAZMAZ.
 
-Durum her zaman olculur: `DECISION_LOG.md`, `git log --oneline -10`, `git status --short`, son rapor. Bu dosyadaki ozet eskiyebilir.
-
 ## 5. Calisma ortami
 
 - **Birincil ortam Windows 11 + PowerShell 5.1**, repo OneDrive icinde (`C:\Users\rubic\OneDrive\Masaüstü\RUBI OS\QWENPROJELER\AGENT OS`). OneDrive .git icin yedek DEGIL -> `git bundle`.
@@ -99,7 +97,6 @@ Durum her zaman olculur: `DECISION_LOG.md`, `git log --oneline -10`, `git status
   Neden: `node --check` yalniz ilk dosyayi denetler; sonrakiler arguman sayilir.
 - **CI (D-139):** `scripts/ci_verify.sh` (ubuntu-24.04) + `scripts/ci_verify.ps1` (windows-2025, PS 5.1: tum `scripts/*.ps1` parse, self-test'ler, E2 testi, verifier dry-run) + `scripts/ci_gate.py` (karar kapisi). Regresyon listesi `scripts/ci_regression.txt` (`modul asgari_OK`). Yerelde: `bash scripts/ci_verify.sh`.
 - **Linux'ta CALISMAYAN:** `*.ps1` (verifier/launcher/doktor), `clip.exe`, `icacls`, masaustu kisayolu. Bunlari degistirdiysen raporda "yalniz CI windows job'unda dogrulandi (parse + dry-run); gercek masaustunde dogrulanmadi" yaz.
-- Regresyon seti: office_control, office_stream, office_dispatch, role_gate, office_bridge, office_view, compaction_policy, memory_recall, memory, skill_lint, incident_log, independent_audit, fleet.
 - Gecici journal gerekiyorsa repo ICINDE gecici dizin (`tempfile.mkdtemp(dir=ROOT)`), sonunda sil. `AGENT_OS_OFFICE_STREAM` repo disini gosterirse `office_stream` hata verir (D-129, bilincli).
 - Sunucular (`--serve`) bloklar: test icin gecici port + `_probe` deseni; self-test kalici thread/process BIRAKMAZ. HTTP handler asla cokmez (except -> 500 JSON).
 
@@ -131,13 +128,3 @@ Durum her zaman olculur: `DECISION_LOG.md`, `git log --oneline -10`, `git status
 - Yanit "Gercek Durum (kanita bagli)" ile baslar; tablo + net baslik.
 - Her oneri: ne / neden simdi / kim / beklenen cikti / **durma kosulu**.
 - Komut: tek blok, mutlak yol, placeholder yok; ciktiyi daralt ("FAIL satirini getir").
-
-## 10. Gecmisten bilinen tuzaklar
-
-- Commit'siz yamanin `git checkout` ile kaybi (clip.exe) -> PROCESS_RULES #3.
-- Verifier izin listesini elle kopyalamak -> sahte FAIL -> allowlist JSON zorunlu.
-- Bir ajan donmus dosyaya dokundu (D-124 Cowork) -> donmus liste her turda kontrol.
-- Pano durum kanali degildir; token karsilastirmasini doktor yapar.
-- Testlerin gercek journal'a yazmasi (D-129'da yakalandi) -> gecici journal repo icinde.
-- Uzun oturumda (>150k token) kucuk modeller gorevi karistirir -> yeni oturum + kisa kapanis brief'i.
-- BUILDER'in verifier'i kendisi kosmasi (D-129 errata) -> olcumu CI (GitHub Actions) kosar; BUILDER'in yerel kosumu kanit SAYILMAZ.
