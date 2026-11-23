@@ -1,0 +1,22 @@
+{
+  "decision": "D-150",
+  "unfrozen": [
+    "AGENTS.md",
+    "superagent/03_briefs/D-150_BRIEF.md",
+    "superagent/03_briefs/D-150_allowlist.json"
+  ],
+  "unfreeze_scope": {
+    "AGENTS.md": "YALNIZ §2'ye madde 10 (yeni kod yazmadan once dort soru). Baska satir degismez. < 16384 bayt; PR #2 sonrasi birlesik hedef <= 15500 bayt."
+  },
+  "limits": {},
+  "limits_note": "AGENTS.md siniri SATIR degil BAYT: < 16384 (bu dalda 11684). `limits` alani satir sayisi tasidigi icin bos birakildi.",
+  "frozen": [
+    "tools/**",
+    "scripts/**",
+    "office3d/**",
+    "superagent/00_charter/**",
+    "office_events.jsonl"
+  ],
+  "tests": [],
+  "tests_note": "Calistirilabilir kod yok; regresyon modulu eklenmedi. Olcum: git diff --numstat master -- AGENTS.md = 1 0; wc -c AGENTS.md = 11684."
+}
