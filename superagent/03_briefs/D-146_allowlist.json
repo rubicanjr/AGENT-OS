@@ -1,0 +1,30 @@
+{
+  "decision": "D-146",
+  "unfrozen": [
+    "superagent/03_security_governance/owasp_agentic_asi_mapping.md",
+    "superagent/03_briefs/D-146_BRIEF.md",
+    "superagent/03_briefs/D-146_allowlist.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_security_governance/owasp_agentic_asi_mapping.md": "YENI dosya, yalniz dokuman: ASI01..ASI10 esleme tablosu. Kod, test, mevcut dosya degisikligi YOK."
+  },
+  "limits": {},
+  "frozen": [
+    "tools/**",
+    "scripts/**",
+    "office3d/**",
+    "superagent/00_charter/**",
+    "superagent/03_security_governance/CIRCUIT_STATE_current.yaml",
+    "superagent/03_security_governance/PHASE_GATE_REPORT_FAZ2.md",
+    "superagent/03_security_governance/egress_allowlist_policy.yaml",
+    "superagent/03_security_governance/hitl_incident_audit.md",
+    "superagent/03_security_governance/ipi_defense_interface_isolation.md",
+    "superagent/03_security_governance/owasp_llm_top10_mapping.md",
+    "superagent/03_security_governance/sanitization_redaction_retention.md",
+    "superagent/03_security_governance/threat_model.md",
+    "AGENTS.md",
+    "office_events.jsonl"
+  ],
+  "tests": [],
+  "tests_note": "Calistirilabilir kod yok; regresyon modulu eklenmedi. Olcum: git diff --name-only master = yalniz unfrozen yollari; dokumandaki 10 test senaryosu ONERIDIR, kosulmadi."
+}
