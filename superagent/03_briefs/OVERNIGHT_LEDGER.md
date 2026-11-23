@@ -95,7 +95,7 @@ Kaynak: kullanici mesajlari (22:0x kararlar + 22:06 varsayilan karar politikasi)
 - PARKED_DEPENDS_ON: #2 -> PR #4 (D-145), PR #9 yeniden duzenleme (birlesik `AGENTS.md` <= 15500 bayt), PR #6-#9 verifier kopyalari.
 - READY_FOR_INDEPENDENT_REVIEW: PR #2 (`201b3a0`), PR #6 (`b6aeb50`), PR #7 (`f58d6ba`), PR #8 (`be248ea`), PR #9 (`6830819`). O-7: ACCEPTED_RISK + process controls.
 
-### 2026-11-23 09:23 TR - PR #2 merge sonrasi adim 1-5 (kullanici kararlari 08:34, 08:51)
+## 2026-11-23 09:23 TR — PR #2 merge sonrasi adim 1-5 bitti (kararlar 08:34, 08:51), Devin DURDU
 
 - `master` = `29095fb` (PR #2; kullanici merge etti). Devin merge ETMEDI, review / kapanis kaydi YAZMADI.
 - PR #6 (D-146) `edb92f1`: allowlist geri alindi. CI `gate` PASS, `ubuntu` PASS, `windows` PASS.
