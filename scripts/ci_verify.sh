@@ -36,6 +36,7 @@ done < scripts/ci_regression.txt
 "$PY" scripts/office_control_cors_test.py > /dev/null 2>&1; chk "cors_H18_H23" $?
 sub "ci_gate --self-test" "$PY" scripts/ci_gate.py --self-test
 sub "ofis_guncelle --self-test" "$PY" scripts/ofis_guncelle.py --self-test
+sub "ofis_servis --self-test" "$PY" scripts/ofis_servis.py --self-test
 # D-152: premium elevation v3 veri denetimi (decoy 0/N, reps >= min_reps, provenance, surum); model cagrisi YOK.
 sub "premium_eval_check --self-test" "$PY" scripts/premium_eval_check.py --self-test
 sub "premium_eval_check (repo)" "$PY" scripts/premium_eval_check.py
