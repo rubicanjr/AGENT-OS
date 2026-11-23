@@ -2,7 +2,7 @@
 # -DryRun : yalniz OLCUM; verify.jsonl'a YAZMAZ, gate KOSMAZ; exit 0=PASS, 1=FAIL (CI bunu kullanir).
 # -BaseRef: degisen dosyalar `git diff --name-only --no-renames <BaseRef>...HEAD` ile olculur (yoksa git status).
 #           Frozen olcumu TEK kaynakta: scripts/ci_gate.py --frozen-only (harf duyarli; CI'da negatif testleri kosar).
-# -TestDir: test modu; allowlist.json + verify.jsonl bu dizinden okunur/yazilir (repo ICINDE olmali), gate KOSMAZ.
+# -TestDir: test modu; allowlist.json + verify.jsonl bu dizinden okunur/yazilir, journal bu dizindeki office_events.jsonl'dan OKUNUR (repo ICINDE olmali), gate KOSMAZ.
 param([switch]$DryRun, [string]$BaseRef = '', [string]$TestDir = '', [string]$BuilderActor = 'devin', [string]$VerifierActor = 'rubi-verifier')
 $ErrorActionPreference = 'Stop'
 $did = 'D-152'
@@ -49,9 +49,17 @@ foreach($l in $fo){
 }
 if($foExit -eq 0 -and $violN -ge 0){ AddChk 'frozen_src_m' '0' "$violN" ($violN -eq 0) } else { $violN = 1; AddChk 'frozen_src_m' '0' 'GIT_FAILED' $false }
 
-# 3) Journal SHA256 testlerden ONCE.
+# 3) Journal SHA256 testlerden ONCE. Fail-closed: journal yok / dosya degil / okunamiyor -> SHA256 yerine sentinel doner, kontrol FAIL olur.
 $journal = Join-Path $root 'office_events.jsonl'
-$shaBefore = if(Test-Path -LiteralPath $journal){ (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash } else { 'NOFILE' }
+if($TestDir -ne ''){ $journal = Join-Path $td 'office_events.jsonl'; Write-Host 'TEST MODU (gercek kayit/kapi YOK)' }
+function JSha($p){
+  try {
+    if(-not (Test-Path -LiteralPath $p)){ return 'MISSING' } elseif(-not (Test-Path -LiteralPath $p -PathType Leaf)){ return 'NOT_A_FILE' }
+    $h = [string](Get-FileHash -LiteralPath $p -Algorithm SHA256 -ErrorAction Stop).Hash
+    if($h -cmatch '^[0-9A-F]{64}$'){ return $h } else { return 'UNREADABLE' }
+  } catch { return 'UNREADABLE' }
+}
+$shaBefore = JSha $journal
 
 # 4) Testler: allowlist `tests` listesinden (ozel adlar: cors_H18_H23, journal_sha_unchanged).
 foreach($t in @($al.tests)){
@@ -68,9 +76,9 @@ foreach($t in @($al.tests)){
   } else { AddChk ('selftest:' + $t) 'exit0' 'MISSING' $false }
 }
 
-# 5) Journal SHA256 testlerden SONRA; ONCE ile AYNI olmali.
-$shaAfter = if(Test-Path -LiteralPath $journal){ (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash } else { 'NOFILE' }
-AddChk 'journal_sha_unchanged' 'same' "$shaBefore=$shaAfter" ($shaBefore -eq $shaAfter)
+# 5) Journal SHA256 testlerden SONRA; PASS <=> iki okuma da gecerli SHA256 (64 hex) VE birbirine esit.
+$shaAfter = JSha $journal
+AddChk 'journal_sha_unchanged' 'same' "$shaBefore=$shaAfter" (($shaBefore -cmatch '^[0-9A-F]{64}$') -and ($shaBefore -ceq $shaAfter))
 
 $failed = @($checks | Where-Object { -not $_.pass })
 $all = ($failed.Count -eq 0)

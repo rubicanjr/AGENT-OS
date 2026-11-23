@@ -1,0 +1,22 @@
+{
+  "decision": "D-161",
+  "title": "VERIFIER_JOURNAL_FAIL_CLOSED — verifier sablonu + master'daki 4 kopya: journal yok/dizin/okunamiyor -> FAIL",
+  "track": "FULL_SECURE",
+  "threshold": 32,
+  "max": 40,
+  "scores": {"Q1_kapsam": 3, "Q2_dogruluk": 3, "Q3_satir_limiti": 5, "Q4_kanit": 5, "Q5_gap_beyani": 5, "Q6_donmus_disiplin": 5, "Q7_determinizm": 5, "Q8_test_edilebilirlik": 5},
+  "total": 36,
+  "verdict": "PASS",
+  "criteria": {
+    "Q1_kapsam": "3 — sablon + d145/d149/d151/d152 + d161 + E13-E22 + O-1 uygulandi; ANCAK e2_test limit supersession'inin D-139 ve D-145 allowlist'lerindeki 65 limitine etkisi brief'te ongorulmedi (Devin Review bulgusu, acik).",
+    "Q2_dogruluk": "3 — kod sonrasi bagimsiz review ve verify kaydi YOK; davranis yalniz CI windows job'unda olculdu (E1-E22 22/22), gercek masaustunde olculmedi.",
+    "Q3_satir_limiti": "verifier 113/115 (6 dosya), e2_test 96/100; pay dar (2 ve 4).",
+    "Q4_kanit": "Yollar + satir + SHA256, CI run 45263323274, exit kodlari D-161_REPORT.md'de.",
+    "Q5_gap_beyani": "ps1 yerel kosum yok, d129 kapsam disi, 4 kopya CI'da kosulmuyor, T7, acik Devin Review bulgusu beyanli.",
+    "Q6_donmus_disiplin": "ci_gate --frozen-only FROZEN_VIOLATIONS=0; gercek journal SHA256 degismedi.",
+    "Q7_determinizm": "4 kopya + d161 sablondan mekanik uretildi; normalize SHA256 6 dosyada ayni.",
+    "Q8_test_edilebilirlik": "E1-E22 CI windows'ta 22/22; S1-S6 Linux'ta olculdu."
+  },
+  "independent_review": "KOD ONCESI: Claude ONAY (YUKSEK 0 / ORTA 2 / DUSUK 2). KOD SONRASI: YAPILMADI",
+  "commit_verify_audit": "BUILDER YAPMADI"
+}

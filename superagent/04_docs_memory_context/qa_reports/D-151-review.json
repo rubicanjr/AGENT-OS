@@ -1,0 +1,29 @@
+{
+  "decision_id": "D-151",
+  "reviewed_sha": "4a901aa6af8e391abcc0f8f236b86c6caea9c21f",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "145d73c71e52c1a653bdc58faeae699a8d32d5e05c8f2c821ee7f3dd254fa4c5",
+  "reviewed_at": "2026-11-23T15:52:00Z",
+  "yuksek": 0,
+  "orta": 0,
+  "dusuk": 1,
+  "verdict": "APPROVE",
+  "findings": {
+    "D-1": "A* (gridPath) eklendi ama mover'a baglanmadi; kasitli/beyanli incremental, calistirilmayan kod. Baglama ayri karar."
+  },
+  "independent_measurement": {
+    "binding_self_test": "76/76",
+    "binding_repo": "10 kontrol, 0 hata",
+    "astar_test": "20/20",
+    "conflict_both_sides": true,
+    "frozen_office3d_unchanged": true,
+    "anim_additive_not_wired": true
+  },
+  "not_verified": [
+    "Yerel klon 4a901aa'ya sha-eslenmedi (tarball); uc sayi + diff fonksiyonel eslesmeyi destekler.",
+    "Gercek tarayicida gorsel denenmedi (STATIK denetim).",
+    "office_verifier_d151 bayt-esligi bu denetimde olculmedi (CI -DryRun PASS)."
+  ]
+}
