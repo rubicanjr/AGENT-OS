@@ -1,6 +1,6 @@
 # OVERNIGHT_REPORT_2 — 2026-11-23 gecesi (Devin)
 
-Yazim: 2026-11-23 00:40 TR (ilk surum); son guncelleme 2026-11-23 01:01 TR (`date` ciktisi; dort ek is bitti, Devin DURDU). Onceki rapor: `OVERNIGHT_REPORT.md`. Defter: `OVERNIGHT_LEDGER.md`.
+Yazim: 2026-11-23 00:40 TR (ilk surum); son guncelleme 2026-11-23 09:23 TR (`date` ciktisi; PR #2 merge sonrasi adim 1-5 bitti, Devin DURDU). Onceki rapor: `OVERNIGHT_REPORT.md`. Defter: `OVERNIGHT_LEDGER.md`.
 Bu dosya bir review / kapanis kaydi DEGILDIR; hicbir karari kapatmaz. Devin hicbir PR'i merge etmedi, `master`'a push etmedi.
 
 ## Gercek Durum (kanita bagli)
@@ -15,6 +15,56 @@ Bu dosya bir review / kapanis kaydi DEGILDIR; hicbir karari kapatmaz. Devin hicb
 
 `master` = `a11c484` (degismedi). `office_events.jsonl` SHA256 `6d196e4addbca732bd8f1461f77daec3675d05fece76d5720baefe4e780b4f4c` (baslangicla ayni). Paket kurulmadi; secret kullanilmadi.
 Harcama: ACU ve haftalik kota yuzdesi OLCULEMEDI (oturum API'si `acus_consumed: 0.0` donduruyor).
+
+## PR #2 merge sonrasi: adim 1-5 ve CI kapi sonuclari (kullanici kararlari 2026-11-23 08:34 ve 08:51 TR)
+
+Yazim: 2026-11-23 09:23 TR (`date` ciktisi). Bu bolum, yukaridaki tablonun ve asagidaki DECISION_NEEDED 8-10'un YERINE gecer.
+`master` = `29095fb12869d92537493947d2297b00d0c7508` (PR #2 merge commit'i; kullanici merge etti). Dort dal da `master`'i iceriyor (geride 0 commit).
+Devin merge ETMEDI, `master`'a push ETMEDI, review / QA / verify kaydi ve `DECISION_LOG` satiri YAZMADI. Paket kurulmadi.
+
+| Adim | PR | Dal | Head | CI `gate` | `ubuntu` | `windows` | Devin Review |
+|---|---|---|---|---|---|---|---|
+| 1 | #6 (D-146) https://github.com/rubicanjr/AGENT-OS/pull/6 | `d-146-owasp-asi-mapping` | `edb92f1c879e8613ad795f4e337b61964af24fa0` | **PASS** (job 137515235903) | PASS | PASS | 0 bulgu |
+| 2 | #10 (D-150, #9'un yerine) https://github.com/rubicanjr/AGENT-OS/pull/10 | `d-150-agents-precode-rule` | `86cb26178168653837f7c447377d0d2747c4b596` | **FAIL** (job 137518414472) | PASS | PASS | 2 bulgu: 1 kodlandi, 1 sahibe birakildi |
+| 3 | #11 (D-151, #7'nin yerine) https://github.com/rubicanjr/AGENT-OS/pull/11 | `d-151-binding-check-astar` | `58ca0301273ff57695c87b93209714e6946383fa` | **FAIL** (job 137521648296) | PASS | PASS | 2 turda 6 bulgu, hepsi kodlandi; son commit'te 0 bulgu |
+| 4 | #8 (D-149, ayni PR) https://github.com/rubicanjr/AGENT-OS/pull/8 | `d-149-eval-dataset` | `7305f87e2b9e56cdc2b09681568882941a8a7f1b` | **FAIL** (job 137516623946) | PASS | PASS | 2 bulgu: 1 kodlandi, 1 sahibe birakildi |
+
+`gate` job'unun FAIL satirlari (CI log'undan, birebir):
+
+- **PR #10 (D-150):**
+  - `karar D-150 icin allowlist ya da verifier yok`
+  - `[FAIL] karar ID'li dal + allowlist + verifier yok -> yalniz dokuman dizinlerinde *.md degisebilir (docs-only); ihlal=1`
+  - `[KRITIK] korunan yol degisti: AGENTS.md`
+  - `[FAIL] korunan yol yalniz karar ID'li dal + allowlist + verifier ile degisebilir`
+- **PR #11 (D-151):**
+  - `[FAIL] head DECISION_LOG'da D-151 satiri var (yoksa karar KAPANMAMIS; merge yok)`
+  - `[FAIL] bagimsiz review kaydi var: superagent/04_docs_memory_context/qa_reports/D-151-review.json (yoksa PR review BEKLIYOR)`
+  - `[KRITIK]` korunan yollar: `office3d/office3d_anim.js`, `scripts/office3d_astar_test.mjs`, `scripts/office_binding_check.py`
+- **PR #8 (D-149):**
+  - `[FAIL] head DECISION_LOG'da D-149 satiri var (yoksa karar KAPANMAMIS; merge yok)`
+  - `[FAIL] bagimsiz review kaydi var: superagent/04_docs_memory_context/qa_reports/D-149-review.json (yoksa PR review BEKLIYOR)`
+  - `[KRITIK]` korunan yollar: `superagent/05_skills/eval/` altindaki 5 dosya
+- **PR #6 (D-146):** `[OK] karar ID'li dal + allowlist + verifier yok -> yalniz dokuman dizinlerinde *.md degisebilir (docs-only); ihlal=0`, `CI_GATE PASS`.
+
+Uc FAIL'in ucunde de diger kapi satirlari `[OK]` (`frozen_src_m=0`, harf / symlink / Windows adi / `.gitignore` denetimleri).
+
+### Adim adim ne yapildi
+
+1. **PR #6:** `D-146_allowlist.json` geri alindi, `D-146_BRIEF.md` kaldi. Kapi PASS.
+2. **PR #10 (D-150):** yeni dal + yeni PR; allowlist'siz, brief'li. `AGENTS.md` = 15490 bayt (hedef <= 15500; `master`'da 16378). PR #9, yeni PR linki yorum yazilarak KAPATILDI.
+3. **PR #11 (D-151):** PR #7 icerigi `D-143a` -> `D-151`; `D-151_allowlist.json` + `scripts/office_verifier_d151.ps1` (`office_verifier_d139.ps1`'in `D-139` -> `D-151` kopyasi, `cmp` ile bayt-esit olculdu). PR #7, yeni PR linki yorum yazilarak KAPATILDI. `office3d_console.js`: 0 satir degisti.
+4. **PR #8 (D-149):** dal zaten `d-149-eval-dataset` oldugu icin yeni PR ACILMADI (08:34 yanitinda bildirildi); `scripts/office_verifier_d149.ps1` (bayt-esit kopya) eklendi, allowlist'e verifier + bes kapanis yolu eklendi. `hidden_manifest.json`: ilk commit'ten (`6b82277`) beri DEGISMEDI. PR #8 KAPATILMADI.
+5. Kapatilan PR'lar: yalniz #7 ve #9.
+
+### Talimattan sapmalar ve sahibin bilmesi gerekenler
+
+- **D-150 kapisi kirmizi ve Devin'in yesile ceviremeyecegi bicimde kirmizi.** Talimat "allowlist'siz; kapi PASS veriyor" idi; bu olcum yalniz PR #6 icin dogruydu. `AGENTS.md` kok dizinde ve `ci_gate.py`'de korunan yol: allowlist + verifier + bagimsiz review kaydi + `DECISION_LOG` satiri olmadan PASS vermez. Talimata uyuldu (allowlist yok); karar kullanicida (DECISION_NEEDED 11).
+- **D-150'de kural metnini kisaltmak yetmedi.** `master`'daki `AGENTS.md` kural eklenmeden 16378 bayt. Kural (246 bayt) eklendi ve 1134 bayt mevcut metin cikarildi: bas kisimdaki "Kaynak: Qwen ..." satiri, §4'un baslik ibaresi ve "Durum her zaman olculur" satiri, §5'teki regresyon seti listesi (tek kaynak `scripts/ci_regression.txt`) ve §10 "Gecmisten bilinen tuzaklar"in tamami (baslik + 7 madde). Bir kayip: `git log --oneline -10` ifadesi artik baska yerde yok. §1, §1b, §6, §7 DEGISMEDI. Baska yerde karsiligi olmayan iki satir `PROCESS_RULES.md` #8 ve #9'a tasindi. Cikarilan her satir `D-150_BRIEF.md`'de tek tek listeli. Bu, istenen "tek kural satiri"ndan genis bir degisiklik; bagimsiz review gormedi.
+- **D-151 denetim kodu PR #7'dekinden FARKLI.** Devin Review iki turda 6 bulgu verdi; hepsi yeniden uretildi ve kodlandi (`7af9f6f`, `58ca030`): HTTP yontemi karsilastirmasi, sarmalayicinin yol parametresi sirasi, fonksiyon olmayan handler, yuklenmeyen modul, calistirilmayan script turu, birden fazla opak secenek kaynagi. Self-test 53 -> 76. Yeni testlerin her grubu, ilgili denetim gecici kopyada devre disi birakilinca FAIL verdi. Bu iki commit bagimsiz review GORMEDI.
+- **D-151 testleri CI olcum adiminda yok.** `office3d_astar_test.mjs`, `office_binding_check.py --self-test` ve harness `scripts/ci_verify.*` icinde kosulmaz (eklemek korunan yol degisikligi). CI'daki `ubuntu` / `windows` PASS'i yalniz regresyon setini ve verifier dry-run'ini olcer. Bu testlerin sonuclari Devin'in Linux makinesinden: A* 20/20, self-test 76/76, denetim 10 kontrol 0 hata, D-124/D-134 harness 30/30, `node --check` dosya dosya exit 0.
+- **Devin Review'un sahibe biraktigi iki bulgu:**
+  - PR #8: allowlist `DECISION_LOG.md`'nin tamamini kapanis yolu olarak aciyor; kapi, review'dan sonra o dosyaya eklenen ilgisiz karar satirlarini delta review'a sokmuyor. Bu `ci_gate.py`'nin genel davranisi (D-139 ve D-151 allowlist'lerinde de ayni); duzeltmesi korunan yol, ayri karar.
+  - PR #10: `AGENTS.md` degisikligi FULL_SECURE review gormedi. Dogru; review kaydini Devin yazamaz.
 
 ## C-1/C-2 adresleyen commit SHA'lari
 
@@ -147,12 +197,16 @@ Hepsi ayri dal, `master` (`a11c484`) tabanli, birbirinin ustune kurulmadi, etike
 8. (08:25 sonrasi, olculdu) PR #6: allowlist JSON'u PR #2 sonrasi kapida FAIL uretir. Secenekler: (a) PR #2 merge sonrasi verifier kopyasi eklenir + `DECISION_LOG` D-146 satirini kullanici yazar, (b) allowlist JSON'u geri alinir (docs-only kolu, PASS). Oneri: (a); talimat allowlist istedi.
 9. (olculdu) D-143a karar numarasi: kapinin dal deseni `d-NNN-ad` harf ekini kabul etmiyor; `D-143a_allowlist.json` da bulunmaz. Secenekler: (a) PR #2 sonrasi yeni numarali dal + yeni PR (PR kapatma kullanicinin), (b) kapi deseni harf ekini kabul edecek sekilde degisir (korunan yol, ayri karar). Oneri: (a).
 10. (olculdu) PR #9: dal adi `docs-agents-precode-rule`; kapi icin `d-150-...` gerekir. PR #2 sonrasi yeniden duzenlemede yeni dal + yeni PR mi, yoksa bu PR `master`'a gore guncellenip kapi kirmizi mi kalir: kullanici karari. D-150 numarasi da onay bekler.
+11. (08:51 sonrasi, CI'da olculdu) D-150 kapisi: `AGENTS.md` korunan yol, allowlist'siz PASS vermez. Secenekler: (a) PR #10'a `D-150_allowlist.json` + `office_verifier_d150.ps1` kopyasi eklenir (Devin), review kaydi + `DECISION_LOG` satirini kullanici commit eder; (b) kural `AGENTS.md` yerine `superagent/` altinda bir `*.md` dosyasina yazilir (docs-only kolu, PASS; `AGENTS.md` 16378 baytta kalir). Oneri: (a); kural metni `AGENTS.md`'de istendi.
+12. (08:51 sonrasi) `DECISION_LOG.md` kapanis yolu olarak tumuyle acik: review sonrasi eklenen ilgisiz satirlar delta review'a girmiyor (Devin Review, PR #8). Secenekler: (a) `ci_gate.py`'de review sonrasi `DECISION_LOG` farkini yalniz ilgili karar satiriyla sinirlayan denetim (korunan yol, ayri karar), (b) riski kabul. Oneri: (a).
+13. Madde 3, 8, 9, 10 KAPANDI (08:34 kararlari uygulandi; bkz. "PR #2 merge sonrasi" bolumu).
 
 ## PARKED
 
 1. PR #4 (D-145): `PARKED_DEPENDS_ON: #2`. Head `c19eb37` ne CI'da ne review'da olculdu.
 2. PR #5 (D-140), PR #3 (ledger + raporlar): `PARKED_DEPENDS_ON: #2` (`master`'da CI yok).
 3. Ek emir 1-3'teki isler (D-144 dis repo raporu + `external_refs/NOTICE.md` / `REJECTED_PATTERNS.md`, premium elevation denetimi + SWOT + skill v3, D-119 / D-126, D-141): BASLATILMADI. Gerekce: 22:06 politikasi madde 7 (liste disi buyuk is yok) ve 00:30 is listesi bunlari icermiyor. Sabah brief'ini bekliyor.
+4. (08:51 sonrasi) PR #4 (D-145): PR #2 merge edildi; talimat geregi yeniden test edilecek, ama bu turun is listesinde degildi. BASLATILMADI, talimat bekliyor.
 
 ## STUCK
 
@@ -165,3 +219,10 @@ Yok. (Bu turda ayni hatada iki kez takilan is olmadi.)
 3. PR #7 (D-143a), head `f58d6ba9ef56d538052a3a0329518a92118475a5`. Guvenlik-kritik degil (kontrol duzlemi kodu degismedi), ama donmus `office3d_anim.js`'e ekleme var.
 4. PR #8 (D-149), head `be248ea94a97f23e195ce4f2701d79421a29ae0f`. Skill dizini: PROPOSE-ONLY.
 5. PR #9 (docs, D-150), head `6830819d82644e23fef836633d258a7d27f09cd6` (08:25 sonrasi; `AGENTS.md` satiri `d8cfbac`'te, brief + allowlist `6830819`'de). Korunan yol (`AGENTS.md`).
+
+Guncel liste (08:51 sonrasi; yukaridaki 2-5'in yerine gecer):
+
+6. PR #6 (D-146), head `edb92f1c879e8613ad795f4e337b61964af24fa0`. CI tamamen yesil; docs-only.
+7. PR #8 (D-149), head `7305f87e2b9e56cdc2b09681568882941a8a7f1b`. Skill dizini: PROPOSE-ONLY. Kapi: review kaydi + `DECISION_LOG` satiri bekliyor.
+8. PR #10 (D-150), head `86cb26178168653837f7c447377d0d2747c4b596`. Korunan yol (`AGENTS.md`); once DECISION_NEEDED 11.
+9. PR #11 (D-151), head `58ca0301273ff57695c87b93209714e6946383fa`. Korunan yol (`office3d/`, `scripts/`). Kapi: review kaydi + `DECISION_LOG` satiri bekliyor.
