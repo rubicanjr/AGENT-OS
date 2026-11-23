@@ -91,7 +91,10 @@ Yontem: PR #2'nin `scripts/ci_gate.py`'si (`201b3a0`), `--event local`, taban = 
 | #6 (`b6aeb50`, allowlist var) | `CI_GATE FAIL` | allowlist JSON'u `*.md` degil, verifier yok (ihlal=1) |
 | #7 (`f58d6ba`) | `CI_GATE FAIL` | dal `d-143a-...` kapinin `^d-([0-9]{3})-` desenine UYMUYOR ("143a") -> karar yok sayilir; 4 yol ihlal + 3 korunan yol |
 | #8 (`be248ea`) | `CI_GATE FAIL` | verifier yok (ihlal=3: 3 JSON); `superagent/05_skills/eval/**` korunan yol (5 dosya) |
-| #9 (`d8cfbac`) | `CI_GATE FAIL` | dal adi karar ID'si tasimiyor; `AGENTS.md` korunan yol; birlesik `AGENTS.md` 16639 bayt |
+| #9 (`d8cfbac`) | `CI_GATE FAIL` | dal adi karar ID'si tasimiyor (ihlal=1: `AGENTS.md`); `AGENTS.md` korunan yol |
+| #9 (`6830819`, allowlist var) | `CI_GATE FAIL` | ayni + allowlist JSON'u `*.md` degil (ihlal=2) |
+
+Not: kapi `AGENTS.md` bayt sinirini OLCMEZ; birlesik dosya 16639 bayt (`wc -c`, sinir 16384) kapida FAIL uretmedi, ayri olcumdur. Olcum 08:50 TR'de yeniden kosuldu (6 birlesim, hepsi `merge_exit=0`); sonuclar ayni.
 
 Sonuc: PR #2 merge edildikten sonra dort PR'in hicbiri mevcut haliyle yesil olmaz. Ortak eksikler: verifier kopyasi (`office_verifier_d139.ps1` `master`'da olmadigi icin simdi yazilamaz), `DECISION_LOG` satiri (kullanici), #7 / #8 / #9 icin bagimsiz review kaydi (`claude` | `human`).
 
