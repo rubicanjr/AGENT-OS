@@ -22,12 +22,12 @@
     "superagent/04_docs_memory_context/qa_reports/D-152-review.json"
   ],
   "unfreeze_scope": {
-    "superagent/05_skills/skill_premium_elevation.md": "v3 metni. 7cf12bd'de DONDURULDU (kullanici karari 2026-11-23 10:30); sonraki commit'lerde DEGISMEZ.",
-    "superagent/05_skills/skill_premium_elevation_evals.json": "14 gorev (format_checks + correctness_checks). 7cf12bd'de DONDURULDU.",
+    "superagent/05_skills/skill_premium_elevation.md": "v3 metni. 7cf12bd'de DONDURULDU (kullanici karari 2026-11-23 10:30). Tek istisna R5 (kullanici 11:20, Claude spesifikasyonu): Early Exit / escalation onceligi icin 3 duzenleme.",
+    "superagent/05_skills/skill_premium_elevation_evals.json": "14 gorev (format_checks + correctness_checks). 7cf12bd'de DONDURULDU. Tek istisna R5: PE3-S01 ve PE3-S02 C3 desenleri SIKILASTIRILDI.",
     "superagent/05_skills/skill_premium_elevation_microtest_spec.json": "surum 3.0.0, kollar v3 + CONTROL.",
     "superagent/05_skills/skill_premium_elevation_microtest_spec_report.json": "YALNIZ arac ciktisi (tools/eval_runner.py --backend mock --reps 5); elle yazilmaz.",
     "superagent/05_skills/premium_elevation_feed.json": "YALNIZ `provenance` alani eklendi; yanit metinleri DEGISMEDI.",
-    "superagent/05_skills/premium_elevation_responses.json": "28 authored yanit (14 referans + 14 decoy) + legacy_d93 (eski 9 yanit, provenance ile). 7cf12bd'de DONDURULDU.",
+    "superagent/05_skills/premium_elevation_responses.json": "28 authored yanit (14 referans + 14 decoy, BUILDER) + legacy_d93 (eski 9 yanit, provenance ile); 7cf12bd'de DONDURULDU. Tek istisna R5: 3 VERIFIER regresyon decoy'u EKLENDI (mevcut kayitlar degismedi).",
     "superagent/05_skills/SKILL_REGISTRY.md": "YALNIZ SKL-PREMIUM-001 satirlari (5 satir).",
     "superagent/05_skills/eval/premium_v3_plan.md": "YENI: D-154 olcum plani (kosum yok).",
     "scripts/premium_eval_check.py": "YENI (kullanici karari 10:30, Karar 1 (a)): stdlib denetleyici + --self-test. Model cagirmaz, aga cikmaz, dosya yazmaz.",
@@ -58,5 +58,5 @@
     "office_events.jsonl"
   ],
   "tests": ["skill_lint", "journal_sha_unchanged"],
-  "tests_note": "Verifier `tests` alaninda yalniz tools/ modul adlarini ve ozel adlari kosar. Bu kararin kendi testleri CI olcum adiminda kosar: scripts/ci_verify.sh ve scripts/ci_verify.ps1 -> `premium_eval_check.py --self-test` (60) ve `premium_eval_check.py` (repo: 34 kontrol, decoy 0/14, referans 14/14). skill_lint'in skill dosyasi uzerindeki kosumu (`tools/skill_lint.py <skill.md>`) CI'da YOK; yerelde olculdu (brief)."
+  "tests_note": "Verifier `tests` alaninda yalniz tools/ modul adlarini ve ozel adlari kosar. Bu kararin kendi testleri CI olcum adiminda kosar: scripts/ci_verify.sh ve scripts/ci_verify.ps1 -> `premium_eval_check.py --self-test` (60) ve `premium_eval_check.py` (repo: 34 kontrol, decoy 0/17, referans 14/14). skill_lint'in skill dosyasi uzerindeki kosumu (`tools/skill_lint.py <skill.md>`) CI'da YOK; yerelde olculdu (brief)."
 }

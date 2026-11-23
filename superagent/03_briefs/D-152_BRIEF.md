@@ -18,7 +18,18 @@ Skill'in iddiasini ("ucuz model daha guclu modele yaklasir") OLCULEBILIR hale ge
 - 2026-11-23 ~07:15Z: Claude'un gizli seti `PE-HIDDEN-001`'in tam icerigi yanlislikla D-153 eki olarak BUILDER'a iletildi; Devin dosyayi okudu ve bildirdi.
 - Skill metni, 14 eval gorevi ve 28 yanit ifsadan ONCE yazildi: commit `8aa764f` (07:14:27Z) ve `7cf12bd` (07:14:53Z). Siralamanin kaniti yalniz bu commit saatleridir (yerel saat; bagimsiz zaman damgasi YOK).
 - Kullanici karari (10:30): skill metni ve gorev icerigi `7cf12bd`'de DONDURULDU; `PE-HIDDEN-001` gecersiz, yerine `PE-HIDDEN-002` (D-149). VM'deki kopya silindi (07:31:09Z).
-- `7cf12bd` sonrasi commit'ler bu uc dosyaya DOKUNMAZ (olcum: `git diff 7cf12bd -- <dosya>` bos). Denetleyici (`premium_eval_check.py`) ifsadan SONRA yazildi; gizli setten hicbir icerik tasimaz, yalniz repodaki veriyi ve bu brief'in K kriterlerini olcer.
+- `a8878a9` (denetleyici + brief) bu uc dosyaya DOKUNMADI (olcum: `git diff 7cf12bd a8878a9 -- <dosya>` bos). Denetleyici (`premium_eval_check.py`) ifsadan SONRA yazildi; gizli setten hicbir icerik tasimaz, yalniz repodaki veriyi ve bu brief'in K kriterlerini olcer.
+
+### Dondurma sonrasi degisiklik: R5 (kullanici mesaji 2026-11-23 11:20; spesifikasyonu Claude yazdi, Devin birebir uyguladi)
+Neden: Devin Review `a8878a9` uzerinde 3 bulgu verdi; Claude dalda dogruladi ve duzeltme metnini yazdi. Dondurma YALNIZ asagidaki noktalar icin, kullanici talimatiyla acildi (commit `2cabc2d`). Bu degisiklikler ifsadan SONRA yapildi; icerigi BUILDER secmedi.
+- Bulgu 1 (skill ile `PE3-R01` celiskisi) -> yalniz skill metni, 3 duzenleme: Mekanizma 3'un sonuna "Arac/ag hatasi ... Early Exit'tir ... ESCALATE_TO_HUMAN DEGIL" cumlesi; Kalibrasyon'da `guven` = `LOW` satirinin altina "Oncelik: ..." satiri; `Citation (G1/G7)` satirinda "kaynakta yoksa ..." ifadesi. Gorev DEGISMEDI.
+- Bulgu 3 (sinirsiz regex) -> `evals.json`'da yalniz iki desen SIKILASTI: `PE3-S01` C3 `fail\s*=\s*1` -> `fail\s*=\s*1(?!\d)`; `PE3-S02` C3 `300` -> `(?<!\d)300(?!\d)`. Baska gorev alani degismedi (diff: 2 satir).
+- Bulgu 2 (tip) -> duzeltme YOK (Claude karari); `responses.json`'a 3 regresyon decoy'u eklendi (`PE3-R01`, `PE3-S01`, `PE3-S02`; provenance `claude (VERIFIER, D-152 R5)`).
+- Turetilmis dosyalar (spesifikasyonda yok, `SPEC-v3` kontrolu geregi): spec'in v3 kolu skill dosyasiyla yeniden bayt-esitlendi; mock raporu `tools/eval_runner.py` ile yeniden uretildi.
+- Spesifikasyondan sapma: metin ASCII yazildi (dosya Turkce karaktersiz; `→` yerine `->`). `§` ve `—` oldugu gibi. Yeni decoy'lara diger 28 kayittaki gibi ust duzey `note` alani eklendi (spesifikasyonun parantez ici aciklamasi).
+- Olcum (`2cabc2d`): decoy 0/17, referans 14/14, 0 hata, self-test 60/60; `PE3-E01` / `PE3-E02` gorev ozetleri `7cf12bd` ile ayni; skill_lint PASS.
+- Kalan (duzeltilmedi, Claude karari "duzeltme gerekmez"): `format_checks` `celiski` ve `etiketler` tiplerini HALA denetlemez. Tip yalniz o alana `correctness_checks` ile bakan gorevlerde yakalanir (ornek `PE3-R01` C2). Olculdu: `PE3-S01`'de `etiketler` = "x", `PE3-F01`'de `celiski` = "hayir" + `etiketler` = "x" olan dogru cevapli yanitlar PASS alir.
+- Kalan (spesifikasyon disi, dokunulmadi): `Procedure` adim 3 ("LOW ise ESCALATE_TO_HUMAN") adim 4'ten (Early Exit) once gelir; oncelik kurali yalniz Kalibrasyon bolumundedir.
 
 ## DONDURULMUS
 `tools/**` (0 satir) · `superagent/05_skills/agent_packages/**` (Karar 2 (b)) · `superagent/05_skills/eval/hidden_manifest.json` · `AGENTS.md` · `scripts/ci_gate.py` · `office3d/**` · `office_events.jsonl`. Tam liste: `D-152_allowlist.json`.
@@ -32,12 +43,12 @@ T1 donmus=0 satir (olculdu) · T4 olculmeyen sayi etiketli (`[ESTIMATED]` / `[UN
 | `scripts/premium_eval_check.py` | 450 | 410 |
 | `scripts/ci_verify.sh` | 75 | 64 |
 | `scripts/ci_verify.ps1` | 85 | 79 |
-| `superagent/05_skills/skill_premium_elevation.md` | 180 | 170 |
+| `superagent/05_skills/skill_premium_elevation.md` | 180 | 171 |
 
 ## ARTEFAKT LISTESI (tek tek sayili)
-1. `superagent/05_skills/skill_premium_elevation.md` — 3.0.0 (DONDURULDU).
-2. `superagent/05_skills/skill_premium_elevation_evals.json` — 14 gorev (DONDURULDU).
-3. `superagent/05_skills/premium_elevation_responses.json` — 14 referans + 14 decoy, hepsi `authored`; eski 9 yanit `legacy_d93` altinda (DONDURULDU).
+1. `superagent/05_skills/skill_premium_elevation.md` — 3.0.0 (`7cf12bd`'de donduruldu; R5 ile 3 duzenleme).
+2. `superagent/05_skills/skill_premium_elevation_evals.json` — 14 gorev (`7cf12bd`'de donduruldu; R5 ile 2 desen).
+3. `superagent/05_skills/premium_elevation_responses.json` — 14 referans + 14 decoy (BUILDER) + 3 regresyon decoy'u (VERIFIER, R5), hepsi `authored`; eski 9 yanit `legacy_d93` altinda.
 4. `superagent/05_skills/premium_elevation_feed.json` — yalniz `provenance` eklendi.
 5. `superagent/05_skills/skill_premium_elevation_microtest_spec.json` — 3.0.0, kollar v3 + CONTROL.
 6. `superagent/05_skills/skill_premium_elevation_microtest_spec_report.json` — arac ciktisi (mock, reps 5).
@@ -50,7 +61,7 @@ YOK (kullanici yazar / talimat): `D-152_REPORT.md`, `qa_reports/D-152.json`, `D-
 
 ## SELF-TEST LISTESI
 - `python3 scripts/premium_eval_check.py --self-test` -> `SELFTEST PASS (60/60)`: 2 pozitif + 12 degerlendirici + 46 negatif/sinir (sentetik veri; repo dosyalarina bagli degil).
-- `python3 scripts/premium_eval_check.py` -> 34 kontrol, 0 hata, decoy 0/14, referans 14/14, 1 gap.
+- `python3 scripts/premium_eval_check.py` -> 34 kontrol, 0 hata, decoy 0/17, referans 14/14, 1 gap.
 - `python3 tools/skill_lint.py superagent/05_skills/skill_premium_elevation.md` -> `status: PASS` (yerel; CI'da bu kosum YOK).
 - `python3 tools/eval_runner.py <spec> --backend mock --reps 5` -> 10/10 `ok=True`, exit 0 (protokol kapisi; davranis olcumu DEGIL).
 
@@ -59,7 +70,7 @@ YOK (kullanici yazar / talimat): `D-152_REPORT.md`, `qa_reports/D-152.json`, `D-
 |---|---|---|
 | K1 surum 3.0.0 | KISMI | `K1-skill`, `K1-spec`, `K1-evals`, `K1-registry` PASS. Ajan paketi 1.0.0 -> `[CAPABILITY_GAP: agent_packager_v1]` (Karar 2 (b)) |
 | K2 dogruluk kontrolu | SAGLANDI | `K2`, `K2-id`, `K2-format`: 14 gorevin hepsinde `correctness_checks` dolu, tipler taninir |
-| K3 decoy direnci | SAGLANDI (arac disi) | `K3`: decoy 0/14 gecer; `K3-decoy-bicim`: 14 decoy bicime uyar; `K3-referans`: 14/14. Brief "mock backend'de" diyordu; `tools/` degismedigi icin olcum `scripts/`'tedir |
+| K3 decoy direnci | SAGLANDI (arac disi) | `K3`: decoy 0/17 gecer; `K3-decoy-bicim`: 17 decoy bicime uyar; `K3-referans`: 14/14. Brief "mock backend'de" diyordu; `tools/` degismedigi icin olcum `scripts/`'tedir |
 | K4 en az 12 gorev, 6 sinif x 2 | SAGLANDI | `K4-sayi` (14), `K4-dagilim` |
 | K5 dalkavukluk kurali + 2 gorev | SAGLANDI | `K5` (cumle birebir), `K4-dagilim` (dalkavukluk=2) |
 | K6 score tanimi | SAGLANDI (tanim) | `K6`. 3 bagimsiz kosumu yapan calisma zamani YOK -> `[CAPABILITY_GAP: three_sample_runtime]` |
@@ -79,7 +90,7 @@ YOK (kullanici yazar / talimat): `D-152_REPORT.md`, `qa_reports/D-152.json`, `D-
 | S2 reps 3 < min_reps 5 | KAPANDI | rapor reps 5 ile yeniden uretildi; `K7` CI'da |
 | S3 hazir yanit, kanitsiz | KAPANDI (beyan) | feed + yanitlar `authored`, `counts_toward_measured: false`; `K8-rapor` |
 | S4 "Bekleniyor" | KAPANDI | evals dosyasinda sonuc alani yok; sonuc yalniz kosum raporunda |
-| S5 yalniz bicim | KAPANDI | `correctness_checks` + decoy 0/14 |
+| S5 yalniz bicim | KAPANDI | `correctness_checks` + decoy 0/17 |
 | S6 taban olcumu yok | ACIK | plan yazildi (kollar A, B); olcum D-154 |
 | S7 score tanimsiz | KAPANDI (tanim) | calisma zamani yok |
 | S8 dalkavukluk | KAPANDI | kural + 2 gorev |
@@ -90,7 +101,7 @@ YOK (kullanici yazar / talimat): `D-152_REPORT.md`, `qa_reports/D-152.json`, `D-
 - `[CAPABILITY_GAP: evals_runner]` gorevleri modele gonderen kosucu yok; `premium_eval_check.py` yalniz verilen yaniti puanlar.
 - `[CAPABILITY_GAP: escalation_runtime]`, `[CAPABILITY_GAP: three_sample_runtime]`, `[CAPABILITY_GAP: fresh_context_runner]`.
 - `[CAPABILITY_GAP: eval_runner_min_reps]` `tools/eval_runner.py` `min_reps`'i denetlemez (arac degismedi).
-- Decoy'lari ve referanslari BUILDER yazdi: 0/14 sonucu denetleyicinin BU decoy'lari yakaladigini gosterir, baska yanlis yanitlari degil. Gorevler kolay olabilir; zorluk OLCULMEDI.
+- Decoy'larin 14'unu ve referanslari BUILDER, 3'unu VERIFIER yazdi: 0/17 sonucu denetleyicinin BU decoy'lari yakaladigini gosterir, baska yanlis yanitlari degil. Gorevler kolay olabilir; zorluk OLCULMEDI.
 - Profillerdeki zayifliklar, token butceleri ve ornekleme degerleri OLCULMEDI (`[UNVERIFIED]` / `[ESTIMATED]`).
 - `scripts/ci_verify.sh` ve `scripts/ci_verify.ps1`: PR #4 (D-145) ve PR #11 (D-151) ayni satirin altina ekleme yapar; ikinci merge'de catisma cikar.
 - Bagimsiz review YAPILMADI (FULL_SECURE: `superagent/05_skills/**` ve `scripts/**` korunan yol).
