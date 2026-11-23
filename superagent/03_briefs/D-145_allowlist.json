@@ -44,7 +44,7 @@
     "scripts/office_verifier_e2_test.ps1": 65,
     "scripts/ofis_ac.ps1": 100,
     "scripts/ci_gate.py": 800,
-    "scripts/ofis_guncelle.py": 280,
+    "scripts/ofis_guncelle.py": 320,
     "scripts/ofis_servis.py": 640,
     "scripts/ofis_kapat.ps1": 15,
     "scripts/office_verifier_d145.ps1": 115
@@ -79,5 +79,5 @@
     "cors_H18_H23",
     "journal_sha_unchanged"
   ],
-  "limits_note": "R1 (bagimsiz review 78ffb40 sonrasi) limit supersession: ofis_servis.py 340->560 (kilit, log pompasi, tek tanitici ile sonlandirma, S18-S26), ofis_ac.ps1 90->100. R2 (delta review 6ed7b7d sonrasi): ofis_servis.py 560->640 (pompa dayanikliligi, pompa kimligi, gercek servis testi, S27-S32). verify.yml / ci_gate.py / ofis_guncelle.py limitleri D-139 R2/R3'ten devralinir (bu kararda donmus). DECISION_LOG D-145 satirinda beyan."
+  "limits_note": "R1 (bagimsiz review 78ffb40 sonrasi) limit supersession: ofis_servis.py 340->560 (kilit, log pompasi, tek tanitici ile sonlandirma, S18-S26), ofis_ac.ps1 90->100. R2 (delta review 6ed7b7d sonrasi): ofis_servis.py 560->640 (pompa dayanikliligi, pompa kimligi, gercek servis testi, S27-S32). verify.yml / ci_gate.py / ofis_guncelle.py limitleri D-139 R2/R3'ten devralinir (bu kararda donmus). DECISION_LOG D-145 satirinda beyan. 2026-11-23 (kullanici karari): ofis_guncelle.py 280->320, D-139'un master'daki limitiyle esitlendi (D-139 DECISION_LOG satirinda kullanici onayli; dosya master'da 300 satir)."
 }
