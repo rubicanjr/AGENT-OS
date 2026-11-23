@@ -27,7 +27,7 @@ Ek yasaklar (kullanici): mevcut dosya degismez; review / kapanis kaydi yazilmaz;
 YOK (yeni belge; satir limiti tanimlanmadi). Olculen: 42 satir, 10158 bayt.
 
 ## ARTEFAKT LISTESI (tek tek sayili)
-1. `superagent/03_security_governance/owasp_agentic_asi_mapping.md` — esleme tablosu. `32e2ae1`'de SHA256 `ed55714a4a59b75d1e2887d8aefe1a2e314e77a5e02bd77061dc88cec00cca00`.
+1. `superagent/03_security_governance/owasp_agentic_asi_mapping.md` — esleme tablosu. `32e2ae1`'de SHA256 `ed55714a4a59b75d1e2887d8aefe1a2e314e77a5e02bd77061dc88cec00cca00`. Bagimsiz denetim (Claude, 2026-11-23 09:49 TR) sonrasi: 5 satirda `AGENTS.md` satir-numarasi atiflari bolum + sabit ifadeye cevrildi, sinirlar bolumune 1 madde eklendi; kod atiflari DEGISMEDI. Yeni: 43 satir, 10619 bayt, SHA256 `f25b55fad335e2d9f12395022e15cdb2e28bebde471ef3da92cff3429235b12c`.
 2. `superagent/03_briefs/D-146_BRIEF.md` — bu dosya.
 3. `superagent/03_briefs/D-146_allowlist.json` — GERI ALINDI (kullanici karari 2026-11-23 08:34 TR): yalniz dokuman; karar kapisi allowlist'siz halde docs-only kolundan gecer. `b6aeb50`'de eklenmisti.
 
