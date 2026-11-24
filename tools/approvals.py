@@ -164,7 +164,7 @@ def output_from_messages(messages):
         if d is None:
             try: d = json.loads(c) if isinstance(c, str) else None
             except ValueError: d = None
-        if isinstance(d, dict):
+        if isinstance(d, dict) and m.get("role") == "tool":  # D-168: test izi yalniz arac mesajindan
             tests = d.get("tests") or tests
             touched.extend(d.get("touched_files") or [])
     return {"text": "\n".join(texts), "touched_files": touched, "tests": tests}
@@ -214,13 +214,13 @@ def check_approval(tool_name, messages, approver=None, registry=None, expected_f
         return {"status": "PASS", "tool": tool_name, "decision": "Approved",
                 "reason": "approval not required", "policy": pol}
     cache = SESSION if session is None else session
-    if tool_name in cache:  # ApprovedForSession tekrar sormaz
-        return {"status": "PASS", "tool": tool_name, "decision": "ApprovedForSession",
-                "reason": "session cache", "policy": pol}
     green, detail = tests_status(messages, expected_files, skill_id, evidence)
-    if not green:
+    if not green:  # D-168: test onkosulu HER cagride olculur; oturum onbellegi bunu atlamaz
         return _blocked(tool_name, "tests must pass first", pol,
                         tests=[c for c in detail["checks"] if c["check"] == "tests"])
+    if tool_name in cache:  # ApprovedForSession tekrar sormaz (yalniz insan onayinin yerine gecer)
+        return {"status": "PASS", "tool": tool_name, "decision": "ApprovedForSession",
+                "reason": "session cache", "policy": pol}
     decision, reason = _verdict(approver(tool_name, messages) if callable(approver) else approver)
     out = {"tool": tool_name, "decision": decision, "reason": reason, "policy": pol}
     if decision in PASS_DECISIONS:

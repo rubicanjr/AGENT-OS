@@ -1,0 +1,31 @@
+{
+  "decision": "D-168",
+  "title": "ONAY_KAPISI_FAIL_CLOSED — agent_loop.py beyaz liste, approvals.py onbellek sirasi + rol filtresi, T-A1..T-C4",
+  "track": "FULL_SECURE",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 3,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_donmus_disiplin": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 36,
+  "verdict": "PASS",
+  "criteria": {
+    "Q1_kapsam": "Brief'in uc noktasi, dokuz kabul testi, allowlist, verifier kopyasi, REPORT, QA teslim edildi. Brief birebir commit'lendi. R2 (kullanici talimati 2026-11-24): master merge + ci_regression.txt'e 'approvals 31'.",
+    "Q2_dogruluk": "3 — kod sonrasi bagimsiz review ve verify kaydi YOK. Otomatik Devin Review ilk commit'te 1 gercek hata buldu (allowlist tests'te agent_loop: verifier checkpoint.json'i silerdi); duzeltildi. Brief'in T-A2 senaryosu beyaz listeyi kanitlamiyor (olculdu); T-A2b eklendi.",
+    "Q3_satir_limiti": "3 — tools/agent_loop.py 332, tools/approvals.py 306, tools/test_approvals.py 156: limitleyen allowlist yok (limit_scan: 0), limit konmadi. office_verifier_d168.ps1 113/115, pay 2 (INC-06: pay dar).",
+    "Q4_kanit": "Yollar + satir + SHA256, satir satir diff, once/sonra repro ciktisi, 13 yeni iddianin ciktisi + toplam sayim (31 OK, exit 0), dort agacli mutasyon olcumu, limit_scan x3, verifier_copy_check, frozen-only, yerel ci_verify.sh, CI run 45353349885 D-168_REPORT.md'de.",
+    "Q5_gap_beyani": "harness_disi_cagri_yollari, rol_taklidi, canli_arac_cagrisi_olculmedi, branch_protection_yok, acu_olculemiyor; yorum noktalari REPORT §8'de, R2 ile kapananlar §12'de beyanli.",
+    "Q6_donmus_disiplin": "ci_gate --frozen-only --base origin/master FROZEN_VIOLATIONS=0; tools/** icinde yalniz uc dosya; ci_regression.txt'e yalniz tek satir eklendi (kullanici onayi, allowlist'te beyanli); ci_gate.py, ci_verify.*, mevcut verifier'lar degismedi; journal SHA256 ayni.",
+    "Q7_determinizm": "stdlib-only, ag yok, LLM yok; kapi karari durum degerinin PASS'e esitligi. Verifier kopyasi sablondan mekanik uretildi (bayt-esit).",
+    "Q8_test_edilebilirlik": "13 yeni iddia, 7'si eski kodda FAIL (mutasyon). R2'den itibaren ubuntu job'u 'approvals 31' satiriyla kosuyor (exit 0 + en az 31 OK); eski kod ve eski test dosyasi bu satirda FAIL veriyor (olculdu). Windows yalniz exit 0 olcer."
+  },
+  "independent_review": "KOD ONCESI: brief'i Claude (VERIFIER) yazdi; brief ayri bir gozle sinanmadi (brief ROL NOTU). KOD SONRASI: YAPILMADI",
+  "commit_verify_audit": "Dal commit'i + PR: Devin (BUILDER). Merge, review kaydi, verify kaydi, DECISION_LOG, role_gate --check, independent_audit: BUILDER YAPMADI"
+}
