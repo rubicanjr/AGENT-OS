@@ -132,7 +132,7 @@ Degisen satirlar: Abort (`write` artik kosmuyor), kapi durumu `FUTURE_STATE`, 3 
 
 Mevcut 18 iddia AYNEN duruyor (`git diff`'te silinen/degisen eski satir: baslik yorumu, `import` satiri ve liste kapanisi `]` -> `] + _d168()`). Toplam 18 -> 31 OK, exit 0. `python3 tools/approvals.py --self-test` ayni dosyayi kosar: 31 OK. `python3 tools/agent_loop.py --self-test`: 21 OK (degismedi).
 
-Brief'in dokuz testi (T-A1, T-A2, T-A3, T-B1, T-B2, T-C1, T-C2, T-C3, T-C4) + dort ek (T-A1b, T-A2b, T-A4, T-C2b):
+Brief'in dokuz testi (T-A1, T-A2, T-A3, T-B1, T-B2, T-C1, T-C2, T-C3, T-C4) + dort ek (T-A1b, T-A2b, T-A4, T-C2b). Asagida yalniz 13 YENI satir var; mevcut 18 satir (Test1..Test18, hepsi `[OK]`) kisaltildi, toplam sayim 31 OK / 0 FAIL / exit 0:
 ```
 [OK]  T-A1 Abort: arac cagri sayisi 0, ABORTED JSON
 [OK]  T-A1b Abort kalan plani durdurur (m2 kosmaz)
@@ -146,7 +146,6 @@ Brief'in dokuz testi (T-A1, T-A2, T-A3, T-B1, T-B2, T-C1, T-C2, T-C3, T-C4) + do
 [OK]  T-C2 role=assistant icinde sahte test izi -> BLOCKED
 [OK]  T-C2b role alani olmayan mesajda test izi -> BLOCKED
 [OK]  T-C3 role=tool icinde test izi -> PASS
-[OK]  T-C4 evidence parametresiyle gelen tests -> PASS
 [OK]  T-C4 evidence parametresiyle gelen tests -> PASS
 ```
 
@@ -175,7 +174,7 @@ exit=1
 [FAIL] T-C2b role alani olmayan mesajda test izi -> BLOCKED
 exit=1
 ```
-`eski` = uc dosya da master; `y4` = yalniz `agent_loop.py` eski; `y5` = yalniz onbellek sirasi eski; `y6` = yalniz rol filtresi eski. Her duzeltme geri alindiginda yalniz kendi testleri kiriliyor (3 / 1 / 3); toplam 7.
+`eski` = `agent_loop.py` ve `approvals.py` master, test dosyasi YENI (dort agacta da test dosyasi bu dalinki); `y4` = yalniz `agent_loop.py` eski; `y5` = yalniz onbellek sirasi eski; `y6` = yalniz rol filtresi eski. Her duzeltme geri alindiginda yalniz kendi testleri kiriliyor (3 / 1 / 3); toplam 7.
 Eski kodda da gecen 6 test regresyon testidir: T-A2 (bkz. §8 madde 1), T-A3, T-A4, T-B2, T-C3, T-C4.
 
 T7: T-A testleri `CHECKPOINT_PATH`'i `tempfile.mkdtemp` dizinine alir, sonunda siler ve ortam degiskenlerini geri yukler. Olcum: kosudan sonra `tools/checkpoint.json` yok, `/tmp` altinda `d168_ck_*` 0 adet, `git status --short` bos, `office_events.jsonl` SHA256 `6d196e4addbca732bd8f1461f77daec3675d05fece76d5720baefe4e780b4f4c` (once = sonra).
@@ -320,4 +319,16 @@ bu dal:                             exit=0 OK=31 asgari=31 -> PASS
 Yani uc duzeltmeden biri geri alinirsa ya da yeni testler silinirse ubuntu job'u kirmizi olur. Pay 0: asgari = olculen (31). Yeni iddia eklemek serbest; iddia silmek satiri kirar (istenen davranis).
 
 **Sinir:** windows job'u ayni satir icin yalniz exit 0 olcer, OK sayisini zorlamaz (`ci_verify.ps1:33`, mevcut davranis). Rapor commit'inden sonraki CI sonucu rapora yazilamaz; kullaniciya ayrica bildirilir.
+
+## 13. R3 — otomatik Devin Review (`bdc640e`), 7 isaret
+
+| Isaret | Hukum | Not |
+|---|---|---|
+| Mutasyon tarifinde "uc dosya da master" | DOGRU, duzeltildi (§4) | Test dosyasi dort agacta da yeniydi; cikti dogruydu, tarif yanlisti. **Durustluk notu:** tarifi olcumle karsilastirmadan yazmistim. |
+| §4'te `T-C4` satiri iki kez; QA "31 OK test ciktisi" diyor ama 13 satir var | DOGRU, duzeltildi (§4, QA `Q4_kanit`) | Tekrar eden satir silindi; 18 eski satirin kisaltildigi yazildi. |
+| Harcanan ACU raporda yok (AGENTS.md §1b) | DOGRU, kapatilamadi | `[CAPABILITY_GAP: acu_olculemiyor]` BUILDER oturum icinden ACU'yu olcemiyor; sayi uydurulmadi. Kullanici oturum sayfasindan okur. |
+| `Test5` sureye bagli (`par < 0.5`), artik ubuntu'da zorunlu | DOGRU, UYGULANMADI (kullanici karari) | Mevcut iddia (D-102): uc okuma 0,2 sn'lik sahte aracla paralel kosar, esik 0,5 sn -> pay 0,3 sn. Yuklu bir CI makinesinde esik asilirsa ubuntu job'u kod hatasi olmadan kirmizi olur. Esigi degistirmek mevcut testi gevsetmektir (T9) ve bu talimatin kapsaminda degil. Bu turdaki CI kosularinda gecti. |
+| "approvals testleri yalniz Windows'ta" ifadesi | Giderildi | PR aciklamasi R2 ile guncellendi; §8 madde 3 "R2'de kapandi" notlu, guncel durum §12. |
+| "Windows verifier `agent_loop` self-test'ini kosuyor" ifadesi | REDDEDILDI | §7 cumlesi gecmis kosuyu anlatir ve dogrudur: `d408396` kosusunda `checks=6` (agent_loop dahil), `fed94e4`'ten itibaren `checks=5`. |
+| Brief'te uc kapanis ciktisi tek satirda | REDDEDILDI | Brief Claude'un metni; kullanici talimatiyla birebir commit'lendi, BUILDER degistirmez. |
 
