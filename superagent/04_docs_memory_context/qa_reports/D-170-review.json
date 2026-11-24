@@ -1,0 +1,12 @@
+{
+  "decision_id": "D-170",
+  "reviewed_sha": "d5da93b589f2de7e93eecc9e03d9881b47f3ccc9",
+  "reviewer": "claude",
+  "builder": "devin",
+  "yuksek": 0,
+  "orta": 0,
+  "dusuk": 2,
+  "verdict": "APPROVE",
+  "report_sha256": "5b5663043f20efdb0fb6876cba94c6cb65bee6c404778b869c54ee658c49eaef",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG"
+}
