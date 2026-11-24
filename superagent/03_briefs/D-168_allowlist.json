@@ -14,7 +14,7 @@
     "superagent/04_docs_memory_context/qa_reports/D-168-review.json"
   ],
   "unfreeze_scope": {
-    "tools/agent_loop.py": "TEK NOKTA (brief TASARIM 1; master :173): onay kapisi sonucu kara liste yerine beyaz liste. Yalniz gate status == PASS yurutucuye gecer. PAUSED checkpoint akisi (:167-172) DEGISMEZ; BLOCKED/REJECTED: JSON hata + continue (mevcut); ABORTED ve taninmayan her durum: ayni JSON hata bicimi + break. Baska satir DEGISMEZ.",
+    "tools/agent_loop.py": "TEK NOKTA (brief TASARIM 1; master :173): onay kapisi sonucu kara liste yerine beyaz liste. Yalniz gate status == PASS yurutucuye gecer. PAUSED checkpoint akisi (:168-173) DEGISMEZ; BLOCKED/REJECTED: JSON hata + continue (mevcut); ABORTED ve taninmayan her durum: ayni JSON hata bicimi + break. Baska satir DEGISMEZ.",
     "tools/approvals.py": "IKI NOKTA: (brief TASARIM 2; master :216-223) check_approval'da tests_status oturum onbelleginden ONCE kosar, kirmizi ise onbellekte olsa bile BLOCKED; (brief TASARIM 3; master :167) output_from_messages tests/touched_files'i yalniz role == 'tool' mesajlarindan okur. Metin toplama, evidence yolu ve diger fonksiyonlar DEGISMEZ.",
     "tools/test_approvals.py": "YALNIZ ekleme: _d168() (T-A1..T-C4 + ek T-A1b, T-A2b, T-A4, T-C2b) ve self_test listesine baglanmasi; baslik yorumu + import satiri. Mevcut 18 iddia AYNEN kalir (T9).",
     "scripts/office_verifier_d168.ps1": "YENI: office_verifier_d139.ps1'in D-139 -> D-168 bayt-esit kopyasi; ELLE DUZENLENMEZ.",
