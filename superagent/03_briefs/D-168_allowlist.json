@@ -52,9 +52,8 @@
   "frozen_note": "scripts/ci_regression.txt: brief 'yalniz approvals asgari OK sayisi artarsa' diyor; olcum: dosyada approvals satiri YOK (13 modul). Kosul saglanmadigi icin DONMUS birakildi; satir eklemek brief'te tanimli degil, kullanici karari (REPORT).",
   "tests": [
     "approvals",
-    "agent_loop",
     "role_gate",
     "journal_sha_unchanged"
   ],
-  "tests_note": "Kabul testleri (T-A1..T-C4) tools/test_approvals.py icinde; tools/approvals.py --self-test ayni dosyayi kosar. CI'da olcum: windows job'undaki verifier -DryRun bu listeyi kosar (exit 0 sarti). ubuntu job'u approvals/agent_loop self-test'ini KOSMAZ (ci_regression.txt'te satirlari yok)."
+  "tests_note": "Kabul testleri (T-A1..T-C4) tools/test_approvals.py icinde; tools/approvals.py --self-test ayni dosyayi kosar. CI'da olcum: windows job'undaki verifier -DryRun bu listeyi kosar (exit 0 sarti). ubuntu job'u approvals self-test'ini KOSMAZ (ci_regression.txt'te satiri yok). agent_loop bu listede BILEREK YOK: tools/agent_loop.py --self-test varsayilan checkpoint yoluna (tools/checkpoint.json) yazar ve sonunda siler (mevcut davranis, bu kararda degismedi); verifier gercek masaustunde kosulursa duraklatilmis bir kosumun checkpoint'i kaybolurdu. T-A testleri Harness'i test_approvals icinden, CHECKPOINT_PATH gecici dizine alinarak kosar."
 }
