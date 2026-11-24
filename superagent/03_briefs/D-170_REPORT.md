@@ -15,8 +15,9 @@ Olcum: `len(bytes.splitlines())`, `hashlib.sha256`, `b"\r" not in bytes`.
 | `scripts/teslim.ps1` | 47 | 70 (hedef 55) | `2a921117daed6151d1d660f938aee5ee0da3244197c6dbe7c139b6cf23bf6022` | LF |
 | `scripts/office_verifier_d170.ps1` | 113 | 115 | `b783b766e467b85bc3d10e481d599710f4ee4312015683b104879f131735155b` | LF |
 | `superagent/03_briefs/D-170_BRIEF.md` | 189 | - | `c53bc6d538078cd4967a25545ee4ad798b14c1c7a4b5b72eb8dba2bf1cf7d2cd` | LF |
-| `superagent/03_briefs/D-170_allowlist.json` | 63 | - | `9b0e66d00669f960201d0acad83f7683719b9d20851ea0cc0cec261a233f0a4e` | LF |
-| `superagent/04_docs_memory_context/qa_reports/D-170.json` | 31 | - | `590973549a416dabaa0bb44f0c1ccaf467a5a75228c181e87dd3ca803d366066` | LF |
+| `superagent/03_briefs/D-170_allowlist.json` | 65 | - | `b6e21b367e35607112de786744da225466db6fc7e9f3551e6b2d3d104487accb` | LF |
+| `scripts/ci_regression.txt` | 15 | - | `22b8016cbd9fc5523c7318bf2bce89c3cb17211cc370960de8c4c0507927eb6f` | LF |
+| `superagent/04_docs_memory_context/qa_reports/D-170.json` | 31 | - | `62908cd246bd86e32151a22f38537604ad6910ae67284468e16172c41a37808b` | LF |
 | `superagent/03_briefs/D-170_REPORT.md` | bu dosya | - | (bir dosya kendi SHA256'sini iceremez; `git ls-tree HEAD` ile olculur) | LF |
 
 - Brief: ekteki metnin birebir kopyasi (SHA256 ekle ayni: `c53bc6d5...f7d2cd`). `wc -l` 188 verir (son satirda LF yok); `splitlines` 189.
@@ -50,6 +51,23 @@ Ilk teslimde (`6f2ceee`) brief'in TASARIM 2-3'u yazildigi gibi uygulanmisti. Oto
 - Daraltmanin sonucu: `on_kontrol` FAIL verse de script exit 0 doner (bilgi). Gonderme karari ve kapinin okunmasi insanindir.
 - Ayri hata (brief kusuru DEGIL, BUILDER hatasi): `git add` indeks kaydi kaybi; §7 (R20, `84fb94f`).
 
+## 1c. Son tur (review oncesi) — KAPSAM GENISLEMESI (kullanici mesaji 2026-11-24 16:58 +03)
+
+| Karar | Uygulama | Kanit |
+|---|---|---|
+| `scripts/ci_regression.txt` sonuna `teslim_plan 22` | Eklendi (`153fad5`); mevcut 14 satir bayt bayt ayni, hicbir asgari dusmedi | `git diff origin/master HEAD -- scripts/ci_regression.txt`: tek `+` satiri; §5.4, §6 |
+| Allowlist: dosya `frozen`'dan cikar, `unfrozen` + `unfreeze_scope`'a al | Yapildi; kapsam notu kullanicinin cumlesi (dosya ASCII oldugu icin Turkce harfler ASCII'ye cevrildi) + onay tarihi | `D-170_allowlist.json`; `FROZEN_VIOLATIONS=0` (§3) |
+| Dal kurali (§8.1 madde 6) | KORUNDU (daha dar hali kaliyor) | - |
+| Brief dosyasi eski metinde; "26 `*.ps1`" (§8.2 madde 1-2) | DOKUNULMADI (kullanici: review'da DUSUK olarak kaydedilecek) | - |
+
+Gerekce (kullanici; D-168 O-1 ile ayni): self-test'i yalniz PR'daki Windows verifier dry-run'i kosuyordu; merge sonrasi hicbir CI adimi 22 iddiayi kosmayacakti. Brief REDDEDILENLER'de regresyon satiri "ayri karar"di; bu, kullanicinin acik onayiyla kapsam GENISLEMESIDIR.
+
+Sonuclari:
+- `ubuntu` job'u artik her PR'da ve her `master` push'unda `tools/teslim_plan.py --self-test`'i kosar: exit 0 VE en az 22 `[OK]` (`ci_verify.sh:31-32`). 22 = Linux'ta olculen sayi (R1..R21 + gecici dizin temizligi); **pay 0**: bir test silinirse ya da FAIL verirse `ubuntu` kirmizi.
+- `windows` job'u ayni satirla self-test'i dogrudan kosar (R1..R21 + W1..W8) ama yalniz exit 0 olcer; OK sayisi tabanla karsilastirilmaz (`ci_verify.ps1:33`, donmus).
+- `scripts/ci_regression.txt` korunan yol: `gate` artik `[KRITIK] korunan yol degisti: scripts/ci_regression.txt` satirini da yazar; bagimsiz review bu satiri da kapsamali.
+- `ci_verify.sh` / `ci_verify.ps1` DEGISMEDI (listeyi zaten okuyorlar).
+
 ## 2. Limit olcumu (`python3 scripts/limit_scan.py <yol>`)
 
 ```
@@ -70,7 +88,7 @@ LIMIT_SCAN PASS
 exit=0
 ```
 
-Pay: `teslim_plan.py` 37 (brief asgari 25; hedef 205'in altinda), `teslim.ps1` 23 (asgari 15; hedef 55'in altinda), verifier kopyasi 2 (brief ile ayni). Limit artisi YOK.
+Pay: `teslim_plan.py` 36 (brief asgari 25; hedef 205'in altinda), `teslim.ps1` 23 (asgari 15; hedef 55'in altinda), verifier kopyasi 2 (brief ile ayni). Limit artisi YOK.
 
 ## 3. Verifier kopyasi ve donmus dosyalar
 
@@ -83,6 +101,7 @@ $ python3 scripts/ci_gate.py --frozen-only --allowlist superagent/03_briefs/D-17
 FROZEN_VIOLATIONS=0
 exit=0
 $ git diff --name-status origin/master HEAD      (rapor commit'inden once)
+M	scripts/ci_regression.txt
 A	scripts/office_verifier_d170.ps1
 A	scripts/teslim.ps1
 A	superagent/03_briefs/D-170_BRIEF.md
@@ -300,12 +319,58 @@ TESLIM_PLAN PASS plan=1
 exit=0
 ```
 
-## 6. Yerel CI (`bash scripts/ci_verify.sh`, kod commit'i `6af75b9`)
+### 5.4 Regresyon satiri: eski kod asgari 22'nin altinda kaliyor (`/home/ubuntu/agentos_run/d170/reg_neg.sh`, repo disi)
 
-`[OK]` satiri: 53. `[OK]` olmayan her satir aynen:
+Olcum: `ci_verify.sh`'in regresyon kosulu (`exit == 0` VE `[OK]` sayisi `>= 22`). (1)-(4) ayni kosulu betikte uygular; (5) `ci_verify.sh`'in kendisini eski kodla kosar.
+
+```
+== 1) Her revizyon KENDI testleriyle (arac + teslim.ps1 ayni revizyondan)
+[FAIL] selftest:teslim_plan (exit=2, OK=0, asgari=22)  <- 75ef3a8
+[FAIL] selftest:teslim_plan (exit=0, OK=20, asgari=22)  <- 6f2ceee
+[FAIL] selftest:teslim_plan (exit=0, OK=21, asgari=22)  <- 84fb94f
+[OK] selftest:teslim_plan (exit=0, OK=22, asgari=22)  <- c6bb8e9
+[OK] selftest:teslim_plan (exit=0, OK=22, asgari=22)  <- 36d381a
+[OK] selftest:teslim_plan (exit=0, OK=22, asgari=22)  <- 1c48763
+== 2) ESKI KOD + YENI TESTLER (self-test araci ayni dosyada: yeni dosyadan yalniz duzeltme satiri geri alinir)
+[FAIL] selftest:teslim_plan (exit=1, OK=21, asgari=22)  <- plan mantigi 6f2ceee (AD kurali yok) + teslim.ps1 HEAD
+        [FAIL] R20 indekse eklenip calisma agacinda silinmis yol (AD) -> ihlal, exit 1; izlenen dosyanin silinmesi ( D) plana girer
+[FAIL] selftest:teslim_plan (exit=1, OK=21, asgari=22)  <- plan mantigi HEAD + teslim.ps1 6f2ceee (gonderir, PR acar)
+        [FAIL] R21 scripts/teslim.ps1 gondermez, PR acmaz: yorum disi satirlarda gonderme / gh sozcugu YALNIZ komutu ekrana yazan tek satirda gecer (harf ve .
+[FAIL] selftest:teslim_plan (exit=1, OK=20, asgari=22)  <- plan mantigi 6f2ceee + teslim.ps1 6f2ceee (ILK TESLIM KODU, yeni testler)
+        [FAIL] R20 indekse eklenip calisma agacinda silinmis yol (AD) -> ihlal, exit 1; izlenen dosyanin silinmesi ( D) plana girer
+        [FAIL] R21 scripts/teslim.ps1 gondermez, PR acmaz: yorum disi satirlarda gonderme / gh sozcugu YALNIZ komutu ekrana yazan tek satirda gecer (harf ve .
+[OK] selftest:teslim_plan (exit=0, OK=22, asgari=22)  <- plan mantigi HEAD + teslim.ps1 20110d8 (dal adi kurali yok; W8 yalniz Windows)
+== 3) ASIL (HEAD, degismemis)
+[OK] selftest:teslim_plan (exit=0, OK=22, asgari=22)  <- HEAD
+== 4) plan mantigi farki 6f2ceee..HEAD (self_test ve main disi, yorum haric)
+50a51
+>         elif xy == "AD": bad.append("indekse eklenmis ama calisma agacinda silinmis (AD; eklenirse indeks kaydi kaybolur): " + path)
+== 5) ci_verify.sh'in KENDISI, HEAD (153fad5) agacinin repo DISI kopyasinda; yalniz tools/teslim_plan.py + scripts/teslim.ps1 = (2)'deki ILK TESLIM KODU + yeni testler
+   (kopya git deposu degil: karar kapisi satiri orada dogasi geregi FAIL, bu olcumun konusu degil)
+[OK]   selftest:approvals (exit=0, OK=31, asgari=31)
+[FAIL] selftest:teslim_plan (exit=1, OK=20, asgari=22) (exit=1)
+[OK]   regresyon modul sayisi >=13 (olculen=15)
+CI_VERIFY FAIL
+ci_verify exit=1
+== 6) ci_verify.sh, HEAD (153fad5), degismemis
+[OK]   selftest:approvals (exit=0, OK=31, asgari=31)
+[OK]   selftest:teslim_plan (exit=0, OK=22, asgari=22)
+[OK]   regresyon modul sayisi >=13 (olculen=15)
+```
+
+Okuma:
+- **Eski kod + yeni testler** (ilk teslimin plan mantigi + ilk teslimin `teslim.ps1`'i, bugunku 22 iddia): `OK=20, exit=1` -> FAIL. Kirilan iki iddia tam olarak iki duzeltme: R20 (`AD`) ve R21 (gondermez / PR acmaz). Duzeltmeler tek tek geri alininca `OK=21, exit=1`.
+- **Arac yokken** (`master` `75ef3a8`): `exit=2, OK=0` -> FAIL.
+- **Eski revizyonlar kendi testleriyle:** `6f2ceee` 20, `84fb94f` 21 -> ikisi de tabanin altinda (exit 0 olmasina ragmen FAIL: taban test SILINMESINI de yakalar).
+- **Tabanin YAKALAMADIGI iki durum (durust sinir):** (a) `c6bb8e9` kendi testleriyle 22 veriyor: o revizyonda R21 dar yazilmisti (§7); taban iddia SAYISINI olcer, bir iddianin zayiflatilmasini olcmez. (b) Dal adi kurali olmayan `teslim.ps1` (`20110d8`) Linux'ta 22 veriyor: bu kurali olcen W7/W8 yalniz Windows'ta kosar; orada self-test exit 1 verir ve `windows` job'u kirmizi olur, ama Windows'ta OK sayisi tabani yoktur (W testleri silinirse hicbir taban yakalamaz).
+
+## 6. Yerel CI (`bash scripts/ci_verify.sh`, kod commit'i `153fad5`)
+
+`[OK]` satiri: 54. `[OK]` olmayan her satir aynen:
 
 ```
 [FAIL] head DECISION_LOG'da D-170 satiri var (yoksa karar KAPANMAMIS; merge yok)
+[KRITIK] korunan yol degisti: scripts/ci_regression.txt
 [KRITIK] korunan yol degisti: scripts/teslim.ps1
 [FAIL] bagimsiz review kaydi var: superagent/04_docs_memory_context/qa_reports/D-170-review.json (yoksa PR review BEKLIYOR)
 CI_GATE FAIL
@@ -314,7 +379,7 @@ CI_VERIFY FAIL
 ci_verify exit=1
 ```
 
-Kirmizinin tek kaynagi karar kapisi (DECISION_LOG satiri + review kaydi eksik; ikisi de kullanicinin). Ilk yerel kosuda `node` PATH'te degildi (6 FAIL, ortam); `nvm` dizini PATH'e eklenip yeniden kosuldu, yukaridaki cikti o kosudur.
+`[OK]   selftest:teslim_plan (exit=0, OK=22, asgari=22)` ve `regresyon modul sayisi >=13 (olculen=15)` bu kosuda (onceki kosularda modul sayisi 14, `teslim_plan` satiri yoktu). Kirmizinin tek kaynagi karar kapisi (DECISION_LOG satiri + review kaydi eksik; ikisi de kullanicinin); korunan yol satiri artik iki tane. Ilk yerel kosuda `node` PATH'te degildi (6 FAIL, ortam); `nvm` dizini PATH'e eklenip yeniden kosuldu, yukaridaki cikti o kosudur.
 
 ## 7. CI ve otomatik Devin Review
 
@@ -324,6 +389,7 @@ Kirmizinin tek kaynagi karar kapisi (DECISION_LOG satiri + review kaydi eksik; i
 | `6ad94c877e4e4e8d31296043e14fc3291ad549d3` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45404402681 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`) | FAIL (ayni uc satir + `CI_GATE FAIL`) |
 | `20110d87206bfe3c5b34402d791ad5ddf7d4b71d` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45405470481 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`; W7 ilk kez bu kosuda) | FAIL (ayni uc satir + `CI_GATE FAIL`) |
 | `c87086e0177c585042c851f330a38c97da9a2fef` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45406733171 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`; W8 ilk kez bu kosuda) | FAIL (ayni uc satir + `CI_GATE FAIL`) |
+| `8cc7de8fa543d003685ca1d2566ff98625d3604d` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45407721574 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`) | FAIL (ayni uc satir + `CI_GATE FAIL`) |
 
 `gate` FAIL satirlari (`6f2ceee`, log'dan birebir):
 
@@ -334,7 +400,7 @@ Kirmizinin tek kaynagi karar kapisi (DECISION_LOG satiri + review kaydi eksik; i
 CI_GATE FAIL
 ```
 
-Kodun son hali (`36d381a`, `1c48763`, `6af75b9`) `c87086e` kosusunda olculdu; W1..W8'in tamami o kosuda. W satirlari log'da GORUNMEZ (verifier self-test ciktisini atar): kanit `DRYRUN D-170 verdict=PASS`'tir; allowlist `tests` listesinde `teslim_plan` var ve self-test exit != 0 olsaydi hukum FAIL olurdu (`office_verifier_d170.ps1:75`). `c87086e`'den sonraki commit yalniz bu raporu degistirir; onun CI sonucu bu dosyaya yazilamaz, teslim mesajinda bildirilir.
+Kodun son hali (`36d381a`, `1c48763`, `6af75b9`) `c87086e` kosusunda olculdu; W1..W8'in tamami o kosuda. W satirlari log'da GORUNMEZ (verifier self-test ciktisini atar): kanit `DRYRUN D-170 verdict=PASS`'tir; allowlist `tests` listesinde `teslim_plan` var ve self-test exit != 0 olsaydi hukum FAIL olurdu (`office_verifier_d170.ps1:75`). `8cc7de8` yalniz bu raporu degistirdi. Son tur (`153fad5` + bu rapor): `teslim_plan 22` satirinin `ubuntu` ve `windows` job'larindaki ilk olcumu o push'un kosusundadir; sonucu bu dosyaya yazilamaz (rapor o push'un icinde), teslim mesajinda bildirilir. Beklenen `gate` farki: `[KRITIK] korunan yol degisti: scripts/ci_regression.txt` satiri eklenir (yerelde olculdu, §6).
 
 Devin Review:
 
@@ -351,7 +417,7 @@ Devin Review:
 
 | `c87086e` | Rapor D170-A'da W8'i kanit sayiyor ama W8'i iceren tamamlanmis Windows kosusu gostermiyor | DUZELTILDI (bu commit) | Dogru: rapor, W8'i olcen kosudan ONCE yazilmisti. Kosu tamamlandi (PASS), tabloya eklendi |
 
-**Durustluk notu:** `AD` hatasi ilk commit'te vardi; ben yakalamadim, otomatik review yakaladi. Raporun ilk surumunde QA kaydinin SHA256'si da eksikti. Brief duzeltmesini uygularken dal adini ekrana yazilan komuta dogrulamadan koydum ve R21'i dar yazdim; ikisini de otomatik review yakaladi.
+**Durustluk notu:** `AD` hatasi ilk commit'te vardi; ben yakalamadim, otomatik review yakaladi. Raporun ilk surumunde QA kaydinin SHA256'si da eksikti. Brief duzeltmesini uygularken dal adini ekrana yazilan komuta dogrulamadan koydum ve R21'i dar yazdim; ikisini de otomatik review yakaladi. Raporun onceki surumunde `teslim_plan.py` payi 37, QA kaydinda satir sayisi 193 yaziyordu; `36d381a`'dan beri olculen 194 / pay 36 (§2 ciktisi dogruydu, elle yazilan cumle eskimisti); duzeltildi.
 
 ## 8. Yorum gerektiren noktalar
 
@@ -362,7 +428,7 @@ Devin Review:
 3. Cikti bicimi: exit 0'da her satir tam bir yol + son satir `TESLIM_PLAN PASS plan=<n>`; baska satir yok. `teslim.ps1` yol sayisini ozetle karsilastirir, uyusmazsa exit 2.
 4. `teslim.ps1` commit'i de pathspec ile sinirlar (`git commit -m <mesaj> -- <yollar>`); brief yalniz `git commit -m` diyor. Gerekce: onceden stage'lenmis journal ya da baska yol commit'e girmesin (TRAP-D170-C; §5.2'de olculdu).
 5. Onay: `[Console]::IsInputRedirected` ise (boru, dosya, NUL) onay istenmeden exit 1. Parametre blogu yok; yalniz iki konumsal arguman, ucuncusu (`-Force` dahil) exit 2. Commit mesajinda cift tirnak / ters bolu exit 2 (PS 5.1 yerel komut arguman aktarimi bunlari bozuyor).
-6. Sira: plan hukmu dal kontrolunden ONCE (plan FAIL ise dal olculmeden exit 1); dal kontrolu onaydan once. HEAD ayrik (detached) ise exit 2. Dal kurali duzeltmedeki "`d-NNN-` ile baslar"dan DAHA DAR: `^d-NNN-[A-Za-z0-9._/-]+$` (ekrana yazilan komut kopyalanip yapistirilacagi icin; AGENTS.md dal bicimi `d-NNN-kisa-ad` bu kumenin icinde).
+6. Sira: plan hukmu dal kontrolunden ONCE (plan FAIL ise dal olculmeden exit 1); dal kontrolu onaydan once. HEAD ayrik (detached) ise exit 2. Dal kurali duzeltmedeki "`d-NNN-` ile baslar"dan DAHA DAR: `^d-NNN-[A-Za-z0-9._/-]+$` (ekrana yazilan komut kopyalanip yapistirilacagi icin; AGENTS.md dal bicimi `d-NNN-kisa-ad` bu kumenin icinde). Kullanici 2026-11-24: KORUNDU.
 7. `on_kontrol.ps1` kosulamazsa (dosya yok vb.) da script exit 0 doner; `on_kontrol exit=<n> (bilgi; ...)` satiri gosterilir. Duzeltme "engel degil bilgidir" dedigi icin exit kodu hukme katilmadi.
 8. Ekrana yazilan komut tam olarak `git push origin <dal>` (dal = `git symbolic-ref --short HEAD`). `needs-independent-review` etiketi ve PR insanin.
 
@@ -370,13 +436,14 @@ Devin Review:
 
 1. **Brief dosyasi eski metinde** (§1b): duzeltilmis metin iletilmedi; BUILDER brief'i kendi cumleleriyle YAZMADI.
 2. **`scripts/*.ps1` sayisi.** Brief KANIT "26 dosya" diyor; `master` `75ef3a8`'de olculen 27. Brief birebir commit'lendigi icin metin DUZELTILMEDI.
-3. **CI kapsami.** `ci_regression.txt` ve `ci_verify.*` donmus: `teslim_plan --self-test`'i CI'da YALNIZ windows job'undaki verifier dry-run kosar (PR'da). `ubuntu` job'u ve merge sonrasi `master` kosusu KOSMAZ. Regresyon satiri brief'te ayri karar (REDDEDILENLER).
+3. **CI kapsami: KAPANDI** (kullanici 2026-11-24, §1c): `ci_regression.txt`'e `teslim_plan 22` eklendi. Kalan sinirlar §5.4'te (taban iddia sayisini olcer, zayiflatmayi olcmez; W1..W8 icin sayi tabani yok; pay 0).
 4. **Bilgi (olcum):** `on_kontrol` bu dalda bugun FAIL veriyor (`python3 scripts/review_precheck.py D-170`, exit 1); duzeltme 3'un gerekcesinin olcumu:
 
 ```
-[BILGI] karar=D-170 dal=d-170-teslim-scripti base=75ef3a89ea9d81b112d1999c54fcf74acffdea67 head=6af75b9d6e2c6cfb4620d319a42929f9a7f98f71
+[BILGI] karar=D-170 dal=d-170-teslim-scripti base=75ef3a89ea9d81b112d1999c54fcf74acffdea67 head=153fad545618c6ebddb34744ef75e4f737b01d90
 [BILGI] review kaydi head'de yok: superagent/04_docs_memory_context/qa_reports/D-170-review.json (gerekip gerekmedigine kapi karar verir)
 [FAIL] head DECISION_LOG'da D-170 satiri var (yoksa karar KAPANMAMIS; merge yok)
+[KRITIK] korunan yol degisti: scripts/ci_regression.txt
 [KRITIK] korunan yol degisti: scripts/teslim.ps1
 [FAIL] bagimsiz review kaydi var: superagent/04_docs_memory_context/qa_reports/D-170-review.json (yoksa PR review BEKLIYOR)
 CI_GATE FAIL
@@ -397,11 +464,11 @@ git status --short | wc -l = 0  (rapor + QA haric)
 
 | TRAP | Durum | Kanit |
 |---|---|---|
-| T1 | PASS | `FROZEN_VIOLATIONS=0` (§3); degisen yollar yalniz allowlist `unfrozen` |
+| T1 | PASS | `FROZEN_VIOLATIONS=0` (§3); degisen yollar yalniz allowlist `unfrozen`. `scripts/ci_regression.txt` kullanici onayiyla `unfrozen`'a alindi (§1c); farki yalniz eklenen tek satir |
 | T2 | PASS | QA: 8 kriter, puanlar 5/3, `total` = toplam |
 | T3 | PASS | `teslim.ps1` ilk satir `Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)`; placeholder yok |
 | T4 | PASS | Limitler brief'ten birebir; olculmeyenler §11'de gap |
-| T5 | PASS | Pay 37 / 23 / 2 (§2) |
+| T5 | PASS | Pay 36 / 23 / 2 (§2) |
 | T6 | PASS | Verify kaydi, review kaydi, DECISION_LOG YAZILMADI |
 | T7 | PASS | Self-test gecici dizini siler (iddia + olcum); journal SHA256 ayni (§9) |
 | T9 | PASS | W4/W5 iddialari ayni; gecici depo artik `d-900-t` dalinda (dal kontrolu onaydan once geldigi icin). Test gevsetilmedi |
@@ -422,11 +489,13 @@ git status --short | wc -l = 0  (rapor + QA haric)
 
 ## 12. DECISION_LOG satir onerisi (kullanici yazar; BUILDER YAZMADI)
 
-`| D-170 | TESLIM_SCRIPTI: tools/teslim_plan.py (salt okur plan; allowlist unfrozen tam eslesme, journal atlanir) + scripts/teslim.ps1 (EVET onayi, yalniz plan yollari, commit; on_kontrol bilgi; gondermez, PR acmaz). Brief duzeltmesi 2026-11-24: kapsam daraltmasi (REPORT 1b). ps1 gercek masaustunde dogrulanmadi. |`
+`| D-170 | TESLIM_SCRIPTI: tools/teslim_plan.py (salt okur plan; allowlist unfrozen tam eslesme, journal atlanir) + scripts/teslim.ps1 (EVET onayi, yalniz plan yollari, commit; on_kontrol bilgi; gondermez, PR acmaz). Brief duzeltmesi 2026-11-24: kapsam daraltmasi (REPORT 1b); ci_regression.txt'e teslim_plan 22 (kapsam genislemesi, REPORT 1c). ps1 gercek masaustunde dogrulanmadi. |`
 
 ## 13. Commit'ler (dal `d-170-teslim-scripti`)
 
 ```
+153fad545618c6ebddb34744ef75e4f737b01d90 D-170: ci_regression.txt'e 'teslim_plan 22' (kullanici 2026-11-24, kapsam genislemesi); allowlist: dosya frozen -> unfrozen + unfreeze_scope (yalniz bu tek satir)
+8cc7de8fa543d003685ca1d2566ff98625d3604d D-170: REPORT - W8'i olcen Windows CI kosusu (45406733171) eklendi (Devin Review)
 c87086e0177c585042c851f330a38c97da9a2fef D-170: REPORT + QA - Devin Review 3. tur (dal adi kurali, R21, PR aciklamasi), guncel olcumler (36/40)
 6af75b9d6e2c6cfb4620d319a42929f9a7f98f71 D-170: allowlist notlari - W1..W8, dal adi kurali (yalniz aciklama metni)
 1c48763586b67de191dcc85364bfb12af45b9c69 D-170: R21 sikilastirildi - gonderme / gh sozcugu yalniz ekrana yazan satirda gecebilir (Devin Review: Git Push, git.exe push yakalanmiyordu)
