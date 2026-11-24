@@ -157,21 +157,22 @@ def self_test():
         with open(os.path.join(ROOT, "scripts", "teslim.ps1"), encoding="utf-8") as f: kod = [l.strip() for l in f if not l.lstrip().startswith("#")]
         t("R21 scripts/teslim.ps1 gondermez, PR acmaz: yorum disi satirlarda gonderme / gh komutu KOSULMAZ (komut yalniz ekrana yazilir)",
           not any(re.search(r"(^|[;{(&|]\s*)(git\s+(\S+\s+)*pu" + r"sh\b|gh(\.exe)?\s)", l) for l in kod) and any(l.startswith("Write-Host ('git pu" + "sh origin ' + $dal)") for l in kod))
-        if os.name == "nt":  # W1-W7: scripts/teslim.ps1 onaydan ONCE durur ve depoyu degistirmez (gecici depoda kopya; onay otomatik VERILEMEZ)
+        if os.name == "nt":  # W1-W8: scripts/teslim.ps1 onaydan ONCE durur ve depoyu degistirmez (gecici depoda kopya; onay otomatik VERILEMEZ)
             def ps(d, args, inp=subprocess.DEVNULL):
                 p = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(d, "scripts", "teslim.ps1")] + args,
                                    **({"stdin": inp} if inp is subprocess.DEVNULL else {"input": inp}), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
                 return p.returncode, p.stdout.decode("ascii", "replace")
-            _, _, d = fx(["tools/a.py"], ps="d-900-t"); _, _, d2 = fx(["tools/a.py", "tools/x.py"], ps="d-900-t"); _, _, d3 = fx(["tools/a.py"], ps="d-901-t")
-            s0 = (git_status(d), git_status(d2), git_status(d3))
-            w = [ps(d, []), ps(d, ["D-900", "mesaj", "-Force"]), ps(d2, ["D-900"]), ps(d, ["D-900"]), ps(d, ["D-900"], b"EVET\r\n"), ps(d3, ["D-900"])]
+            _, _, d = fx(["tools/a.py"], ps="d-900-t"); _, _, d2 = fx(["tools/a.py", "tools/x.py"], ps="d-900-t"); _, _, d3 = fx(["tools/a.py"], ps="d-901-t"); _, _, d4 = fx(["tools/a.py"], ps="d-900-t;calc")
+            ds = (d, d2, d3, d4); s0 = [git_status(x) for x in ds]
+            w = [ps(d, []), ps(d, ["D-900", "mesaj", "-Force"]), ps(d2, ["D-900"]), ps(d, ["D-900"]), ps(d, ["D-900"], b"EVET\r\n"), ps(d3, ["D-900"]), ps(d4, ["D-900"])]
             for i, (ad, kod, iz) in enumerate([("W1 argumansiz -> exit 2", 2, "[DUR]"), ("W2 fazla parametre (-Force) -> exit 2", 2, "[DUR]"), ("W3 plan ihlali -> exit 1", 1, "[IHLAL] unfrozen'da yok: tools/x.py"),
                                                ("W4 girdi yonlendirilmis -> onay yok, exit 1", 1, "onay verilmedi"), ("W5 borudan EVET -> onay sayilmaz, exit 1", 1, "onay verilmedi"),
-                                               ("W7 dal bu kararin dali degil (d-901-t, karar D-900) -> onaydan once exit 1", 1, "bu kararin dali degil")]):
-                t(ad, w[i][0] == kod and iz in w[i][1])
+                                               ("W7 dal bu kararin dali degil (d-901-t, karar D-900) -> onaydan once exit 1", 1, "bu kararin dali degil"),
+                                               ("W8 dal adinda komut ayiran karakter (d-900-t;calc) -> onaydan once exit 1, gonderme komutu YAZILMAZ", 1, "bu kararin dali degil")]):
+                t(ad, w[i][0] == kod and iz in w[i][1] and "git pu" + "sh origin" not in w[i][1])
                 if not res[-1]: sys.stderr.write("  exit=%d cikti=%r\n" % w[i])
-            t("W6 alti kosudan sonra uc gecici depo da degismedi (git status ayni, indeks dosyasi yok)", s0 == (git_status(d), git_status(d2), git_status(d3)) and not any(os.path.exists(os.path.join(x, ".git", "index")) for x in (d, d2, d3)))
-        else: say("[BILGI] W1-W7 (scripts/teslim.ps1 onay oncesi durur) yalniz Windows'ta kosar; bu kosuda OLCULMEDI")
+            t("W6 tum kosulardan sonra dort gecici depo da degismedi (git status ayni, indeks dosyasi yok)", s0 == [git_status(x) for x in ds] and not any(os.path.exists(os.path.join(x, ".git", "index")) for x in ds))
+        else: say("[BILGI] W1-W8 (scripts/teslim.ps1 onay oncesi durur) yalniz Windows'ta kosar; bu kosuda OLCULMEDI")
     except Exception as e:
         t("self-test istisnasiz bitti (%s: %s)" % (type(e).__name__, e), False)
     finally:

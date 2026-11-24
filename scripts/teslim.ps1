@@ -25,7 +25,7 @@ if($yol.Count -eq 0 -or ([string]$o[$o.Count - 1]) -cne ('TESLIM_PLAN PASS plan=
 $dal = ([string](git symbolic-ref --short HEAD)).Trim()
 if($LASTEXITCODE -ne 0 -or $dal -eq ''){ Dur 2 'dal okunamadi (detached HEAD?); script dal ACMAZ' }
 Write-Host ('TESLIM ' + $Karar + ': ' + $yol.Count + ' yol eklenecek | dal=' + $dal + ' | commit mesaji=' + $Mesaj)
-if($dal -cnotmatch ('^d-' + $Karar.Substring(2) + '-')){ Dur 1 ('dal "' + $dal + '" bu kararin dali degil (beklenen d-' + $Karar.Substring(2) + '-...); script dal ACMAZ / DEGISTIRMEZ; hicbir sey eklenmedi') }
+if($dal -cnotmatch ('^d-' + $Karar.Substring(2) + '-[A-Za-z0-9._/-]+\z')){ Dur 1 ('dal "' + $dal + '" bu kararin dali degil (beklenen d-' + $Karar.Substring(2) + '-<ad>; adda yalniz harf, rakam, nokta, alt cizgi, egik cizgi, tire); script dal ACMAZ / DEGISTIRMEZ; hicbir sey eklenmedi') }
 
 # 3) Onay: yalniz klavyeden, tam olarak EVET. Yonlendirilmis girdi (boru, dosya, NUL) onay SAYILMAZ.
 if([Console]::IsInputRedirected){ Dur 1 'onay verilmedi: girdi yonlendirilmis (onay yalniz klavyeden okunur); hicbir sey eklenmedi' }
