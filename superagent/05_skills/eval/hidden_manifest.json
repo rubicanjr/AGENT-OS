@@ -1,0 +1,60 @@
+{
+  "karar": "D-149",
+  "surum": "0.3.0",
+  "aciklama": "GIZLI gorevler bu repoda YOKTUR. Sahibi: Claude. Set PE-HIDDEN-002 (PE-HIDDEN-001 sizdigi icin gecersiz). Anahtar (set_id, id).",
+  "set_id": "PE-HIDDEN-002",
+  "sahip": "claude",
+  "dosya_sha256": "f24ae5ff7768b3d3ecfaaae5c8bbec33bc8327975a18fd5852087113309065e4",
+  "dosya_bayt": 4284,
+  "gorev_sha256_kurali": "sha256(json.dumps(gorev, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8'))",
+  "gorevler": [
+    {
+      "id": "G2-01",
+      "sha256": "e38dd792162287307f4e658ad468c415fa5068e53151766a73ca18299bcf59a7"
+    },
+    {
+      "id": "G2-02",
+      "sha256": "9bbda5b2e02a278545665b604fbf4449fa10d473f289fc7a4ad4f7c3f3f6ec47"
+    },
+    {
+      "id": "G2-03",
+      "sha256": "1954fdb0cf4df3c194e0dd0aee442de007ffc6b1adeb0d384c1d2bf1fb0e1f14"
+    },
+    {
+      "id": "G2-04",
+      "sha256": "5cfa5521c5417d869dd82ac87475dfafdfed5bd31ff94752b2638c3d7d174584"
+    },
+    {
+      "id": "G2-05",
+      "sha256": "26098d9719a1f7fda176c536717da769ec7c03581d075178ea9b2aae29fdb058"
+    },
+    {
+      "id": "G2-06",
+      "sha256": "01f5797fda8e825b02c3e8c68f045664db3d970d5f6a65c9850500109a845037"
+    },
+    {
+      "id": "G2-07",
+      "sha256": "282969f17090ec33ef89b58126dcefd1623b0914c2a217e9bb6867c2945c7112"
+    },
+    {
+      "id": "G2-08",
+      "sha256": "37840adff387362c3fa1af0ea0ec6d8408117169f55dd96e832afa5ea9cc7eeb"
+    },
+    {
+      "id": "G2-09",
+      "sha256": "f1b035f46223c9bfc50aede9b1b7ee229107d0e914e84dbdd30aa3ff50233e06"
+    },
+    {
+      "id": "G2-10",
+      "sha256": "8efc6467d7735ef2c9423effb016ee7f17f8f6859e13b1e0dabde3d113157ab1"
+    },
+    {
+      "id": "G2-11",
+      "sha256": "51689e5f8486a4c52017e09779e40a3faaa0f8780b1998b96a08107706eec642"
+    },
+    {
+      "id": "G2-12",
+      "sha256": "a8afd37080e2ced73cfa255f5e6953e3aca088ee75f57c37924b6073ee79c5a1"
+    }
+  ]
+}
