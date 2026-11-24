@@ -7,7 +7,8 @@ scripts/teslim.ps1'dedir. Kural (brief TASARIM 1), sirayla:
   2) git --no-optional-locks status --porcelain -z --untracked-files=all (indeks dahil hicbir sey yazilmaz); kokte .git yoksa
      ya da cikti okunamiyorsa exit 2
   3) degisen her yol: office_events.jsonl ATLANIR (plana girmez, ihlal sayilmaz); `unfrozen`da harf duyarli TAM eslesme -> plan;
-     aksi IHLAL. Yeniden adlandirmada iki yol da olculur. Cakisma (unmerged) ve tek satira guvenle yazilamayan yol
+     aksi IHLAL. Yeniden adlandirmada iki yol da olculur. Cakisma (unmerged), indekse eklenip calisma agacinda silinmis yol (AD:
+     eklenirse indeks kaydi SILINIR, teslim edilecek icerik kalmaz) ve tek satira guvenle yazilamayan yol
      (ASCII disi, kontrol karakteri, cift tirnak, ters bolu, bas/son bosluk) IHLAL sayilir.
   4) ihlal varsa plan URETILMEZ, exit 1; plan bossa exit 1; aksi her satir TAM bir yol + son satir `TESLIM_PLAN PASS plan=<n>`, exit 0.
      Exit 0'da cikti = n yol satiri + ozet satiri; baska satir YOK (ayristirma: son satir haric her satir bir yol).
@@ -76,6 +77,7 @@ def plan(did, root=ROOT, emit=say, status=git_status):
     for xy, path in rows:
         if path == JOURNAL: continue  # TRAP-D170-C: journal ne eklenir ne reddedilir
         if xy in UNMERGED: bad.append("cakisma (%s): %s" % (xy, path))
+        elif xy == "AD": bad.append("indekse eklenmis ama calisma agacinda silinmis (AD; eklenirse indeks kaydi kaybolur): " + path)
         elif path not in unf: bad.append("unfrozen'da yok: " + path)
         elif not SAFE_RE.match(path): bad.append("tek satira guvenle yazilamayan yol: " + path)
         elif path not in todo: todo.append(path)
@@ -141,6 +143,8 @@ def self_test():
         rc, o, _ = fx(raw=(0, b"R  tools/a.py\0tools/eski.py\0"))
         t("R14 yeniden adlandirma: eski yol unfrozen'da yok -> ihlal, exit 1", rc == 1 and "[IHLAL] unfrozen'da yok: tools/eski.py" in o and npass(o))
         rc, o, _ = fx(raw=(0, b"UU tools/a.py\0")); t("R15 cakisma (UU) -> ihlal, exit 1", rc == 1 and npass(o))
+        rc, o, _ = fx(raw=(0, b"AD tools/a.py\0")); rc2, o2, _ = fx(raw=(0, b" D tools/a.py\0"))
+        t("R20 indekse eklenip calisma agacinda silinmis yol (AD) -> ihlal, exit 1; izlenen dosyanin silinmesi ( D) plana girer", rc == 1 and npass(o) and any("(AD;" in l for l in o) and rc2 == 0 and o2[0] == "tools/a.py")
         r16 = [fx(raw=(0, b"?? " + u.encode() + b"\0"), al={"decision": "D-900", "unfrozen": [u]}) for u in ('tools/q".py', "tools/\u015f.py", "tools/a\\b.py", "tools/a.py ", "tools/a\nb.py")]
         t("R16 tek satira guvenle yazilamayan yol (cift tirnak, ASCII disi, ters bolu, son bosluk, satir sonu) -> ihlal, exit 1", all(rc == 1 and npass(o) for rc, o, _ in r16))
         rc, o, _ = fx(raw=(128, b"")); rc2, o2, _ = fx(raw=(0, b"?? tools/a.py")); rc3, o3, _ = fx(raw=(0, b"??tools/a.py\0"))
