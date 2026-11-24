@@ -1,0 +1,23 @@
+{
+  "decision_id": "D-150",
+  "reviewed_sha": "229cf953dc23dbc1b419034bc23b92a8f0a05c08",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "02850cbbdaffe15a96af043d5212e37795e941425d6539281938743e5e121a60",
+  "reviewed_at": "2026-11-24T06:28:00Z",
+  "yuksek": 0,
+  "orta": 0,
+  "dusuk": 2,
+  "verdict": "APPROVE",
+  "review_type": "delta",
+  "content_review_sha": "2b245e77debcefa978e268220142d47f573ec654",
+  "findings": {
+    "D-1": "TRAP listesi ve tuzaklar AGENTS.md disina tasindi; zayif BUILDER pointer'i atlayabilir.",
+    "D-2": "AGENTS.md satirlarini parse eden arac olmadigi grep ile olculmedi (CI yesil, UNVERIFIED)."
+  },
+  "not_verified": [
+    "Gate log'u okunamadi; commit sonrasi gate sonucu dogrulama.",
+    "Icerik bu turda yeniden okunmadi; blob esitligine dayanildi."
+  ]
+}

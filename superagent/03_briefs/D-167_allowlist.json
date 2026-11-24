@@ -1,0 +1,65 @@
+{
+  "decision": "D-167",
+  "unfrozen": [
+    "scripts/review_precheck.py",
+    "scripts/on_kontrol.ps1",
+    "scripts/limit_scan.py",
+    "scripts/verifier_copy_check.py",
+    "scripts/office_verifier_d167.ps1",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "superagent/03_briefs/D-167_BRIEF.md",
+    "superagent/03_briefs/D-167_allowlist.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-167_REPORT.md",
+    "superagent/03_briefs/D-167_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-167.json",
+    "superagent/04_docs_memory_context/qa_reports/D-167-review.json"
+  ],
+  "unfreeze_scope": {
+    "scripts/review_precheck.py": "YENI (A1): scripts/ci_gate.py --event local'i alt surec olarak kosan ince sarmalayici + girdi dogrulamasi + [TESHIS] satirlari + --self-test. Kapi kontrol mantigi YAZILMAZ. Salt okur.",
+    "scripts/on_kontrol.ps1": "YENI (A1 sarmalayicisi, PS 5.1): ilk satir repo kokune Set-Location; python scripts\\review_precheck.py @args; exit kodu aynen doner.",
+    "scripts/limit_scan.py": "YENI (A2): bir yolu limitleyen tum *_allowlist.json'lari, limitlerini ve guncel satir sayisini listeler; asim FAIL. Salt okur, subprocess yok.",
+    "scripts/verifier_copy_check.py": "YENI (A3): sablon-turevi verifier kopyalarini sablonla kimlik normalize bayt-esitlik icin karsilastirir. Salt okur, subprocess yok.",
+    "scripts/office_verifier_d167.ps1": "YENI: office_verifier_d139.ps1'in D-139 -> D-167 bayt-esit kopyasi; baska degisiklik YOK.",
+    "scripts/ci_verify.sh": "YALNIZ ekleme (4 satir): review_precheck / limit_scan / verifier_copy_check --self-test + verifier_copy_check repo olcumu. Mevcut satirlar DEGISMEZ.",
+    "scripts/ci_verify.ps1": "YALNIZ ekleme (3 satir): uc --self-test (tek satir), verifier_copy_check repo olcumu, on_kontrol.ps1 argumansiz -> exit 2. Mevcut satirlar DEGISMEZ.",
+    "superagent/00_charter/DECISION_LOG.md": "KAPANIS (kullanici yazar): sona tek D-167 satiri, append-only. Devin YAZMAZ.",
+    "superagent/03_briefs/D-167_REPORT.md": "KAPANIS: rapor (Faz B sonu).",
+    "superagent/03_briefs/D-167_INDEPENDENT_REVIEW.md": "KAPANIS (kullanici commit eder): bagimsiz review raporu, filtresiz kopya. Devin YAZMAZ.",
+    "superagent/04_docs_memory_context/qa_reports/D-167.json": "KAPANIS: QA self-report (Faz B sonu).",
+    "superagent/04_docs_memory_context/qa_reports/D-167-review.json": "KAPANIS (kullanici commit eder): review kaydi. Devin YAZMAZ."
+  },
+  "limits": {
+    "scripts/review_precheck.py": 250,
+    "scripts/limit_scan.py": 150,
+    "scripts/verifier_copy_check.py": 150,
+    "scripts/on_kontrol.ps1": 30,
+    "scripts/office_verifier_d167.ps1": 115,
+    "scripts/ci_verify.sh": 75,
+    "scripts/ci_verify.ps1": 85
+  },
+  "limits_note": "Yeni dort dosyanin limiti gorev metninden [ESTIMATED]. ci_verify.sh (75) ve ci_verify.ps1 (85) limitleri D-139/D-145/D-151/D-152 ile AYNI: supersession YOK (limit_scan.py ile olculdu).",
+  "frozen": [
+    "tools/**",
+    "office3d/**",
+    ".github/**",
+    "superagent/05_skills/**",
+    "superagent/07_eval/**",
+    "superagent/00_charter/** (DECISION_LOG.md sonuna tek D-167 satiri haric)",
+    "scripts/ci_gate.py",
+    "scripts/ci_protected_paths.txt",
+    "scripts/ci_regression.txt",
+    "scripts/office_verifier_d*.ps1 (yeni office_verifier_d167.ps1 haric)",
+    "scripts/office_verifier_e2_test.ps1",
+    "scripts/** (yalniz review_precheck.py, on_kontrol.ps1, limit_scan.py, verifier_copy_check.py, office_verifier_d167.ps1, ci_verify.sh, ci_verify.ps1 haric)",
+    "superagent/03_briefs/*_allowlist.json (yeni D-167_allowlist.json haric)",
+    "AGENTS.md",
+    "office_events.jsonl"
+  ],
+  "tests": [
+    "role_gate",
+    "journal_sha_unchanged"
+  ],
+  "tests_note": "Bu kararin testleri verifier `tests` alaninda DEGIL, CI olcum adiminda kosar: scripts/ci_verify.sh ve scripts/ci_verify.ps1 -> review_precheck / limit_scan / verifier_copy_check --self-test, verifier_copy_check (repo), on_kontrol.ps1 argumansiz (yalniz windows)."
+}
