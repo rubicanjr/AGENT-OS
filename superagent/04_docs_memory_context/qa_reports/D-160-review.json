@@ -1,0 +1,46 @@
+{
+  "decision_id": "D-160",
+  "reviewed_sha": "c9365fbe3645ce01c64814c038ce911280703be6",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "2802ca4ba28d8721f05194680dd25b41195dc34c962708f2ce9e01bba7dd0fd9",
+  "reviewed_at": "2026-11-24T08:17:59Z",
+  "yuksek": 0,
+  "orta": 1,
+  "dusuk": 3,
+  "verdict": "APPROVE",
+  "pre_code_review": {
+    "reviewer": "gpt-6.2-astra (danisma; repo disi, kimlik raporda yazili degil)",
+    "sha": "42e5907",
+    "yuksek": 1,
+    "orta": 3,
+    "dusuk": 4,
+    "status": "R1'de olculup duzeltildi; negatif kanit 20/20"
+  },
+  "measurements_by_reviewer": {
+    "spec_L20_O1c": "DOGRULANDI",
+    "control_D93_baslik_sayisi": 2,
+    "control_bes_bolum_sayisi": 0,
+    "v1_kolu_skill_ile_bayt_esit": true,
+    "skill_factory_bozuk_dizi": 0,
+    "surum_L6_L16": "1.9.0",
+    "ops_playbook_I1_I15": true,
+    "template_mevcut_3_skill": 2,
+    "allowlist_L20_kapsam_genislemesi": "BEYANLI"
+  },
+  "findings": {
+    "O-1": "Arsiv olcum raporu (MEASURED, kilo, 3 rep) ONCEKI spec metnine ait; guncel spec NOT_RUN. Baglantiyi kuran makine-okunur alan yok; kok neden D-166'ya devredildi, kapanis satirinda beyan edildi.",
+    "D-1": "63 satirlik cp1252 donusumunun her satiri bagimsiz uretilmedi; bozuk dizi imzasi 0 olculdu.",
+    "D-2": "skill_factory.md:19 artigi ve registry bayat satirlari acik; D-169'a devredildi.",
+    "D-3": "On inceleme danisma nitelikliydi (reviewer kimligi raporda yazili degil); 11 bulgunun secimi resmi kayitla iki kez incelenmis sayilmaz."
+  },
+  "ci": "kosu #106 (head c9365fb): tek hata gate; ubuntu ve windows PASS (annotation 1).",
+  "not_verified": [
+    "agent paketi yeniden uretilmedi (agent_packager --pack ile karsilastirma yok).",
+    "Spec'in uc kolundaki dort duzeltme kol kol tek tek dogrulanmadi; v1 bayt-esitligi dolayli kanit.",
+    "skill_factory.md bu head'de tam okunmadi; olculen alanlar kontrol edildi.",
+    "Gate log'u satir satir okunmadi.",
+    "Hicbir model kosulmadi (olcum D-154)."
+  ]
+}
