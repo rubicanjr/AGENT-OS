@@ -1,0 +1,51 @@
+{
+  "decision_id": "D-168",
+  "reviewed_sha": "92557263cabd26f5db1f02597de367f226fbbf1b",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "fcf077d6f9920c8cac25f8bad4b7b2eb5c2b41404beadcaaa9a7864eb6c8d8d3",
+  "reviewed_at": "2026-11-24T12:35:00Z",
+  "yuksek": 0,
+  "orta": 4,
+  "dusuk": 3,
+  "verdict": "APPROVE",
+  "self_tests_run_by_reviewer": {
+    "test_approvals": "31 OK / 0 FAIL / exit 0",
+    "approvals_self_test": "31 OK / exit 0",
+    "agent_loop_self_test": "21 OK / exit 0",
+    "mutasyon_eski": "7 FAIL (T-A1, T-A1b, T-A2b, T-B1, T-C1, T-C2, T-C2b)",
+    "mutasyon_y4": "3 FAIL",
+    "mutasyon_approvals_eski": "4 FAIL (y5=1 + y6=3)",
+    "master_baseline": "18 OK / exit 0",
+    "frozen_only": "FROZEN_VIOLATIONS=0",
+    "verifier_bayt_esitlik": "D-139 -> D-NNN == D-168 -> D-NNN, 6824 bayt, esit",
+    "ci_gate_local": "3 FAIL (dal guncel, DECISION_LOG, review kaydi) - beklenen",
+    "ps1": "KOSULMADI (PowerShell yok)",
+    "delta_ci_regression": "guncel dal exit=0 OK=31 (asgari 31, pay 0); eski kod+yeni testler exit=1 OK=24 KIRMIZI; master'in eski test dosyasi exit=0 OK=18 KIRMIZI (iddia sayisi dustugu icin)",
+    "delta_frozen": "FROZEN_VIOLATIONS=0; 13 mevcut regresyon satiri degismedi"
+  },
+  "claims_verified": "14/14 SAYISAL iddia dogrulandi. DUZELTME: raporun yontem ANLATIMI dogrulanmadi - Devin iki metin hatasi beyan etti (T-C4 satiri iki kez yazilmis; mutasyon tarifi 'uc agac da master' yanlis). Ikisini de reviewer kacirdi; sayilar bagimsiz yontemle uretildigi icin etkilenmedi.",
+  "review_scope": "diff'teki 8 yolun TAMAMI okundu",
+  "findings": {
+    "O-1": "Kabul testleri merge sonrasi CI kapsaminda kalmiyor. Olcum: ci_regression.txt'te approvals ve agent_loop satiri YOK (13 modul); ci_verify.sh yalniz bu dosyayi donuyor (satir 34); ci_verify.ps1 (satir 66-72) PR'IN kararinin verifier'ini kosuyor. D-168 merge edilince hicbir CI adimi test_approvals.py'yi kosmaz -> uc YUKSEK fail-open bulgusunu koruyan 13 iddia korumasiz kalir. Oneri: bu PR'da ci_regression.txt'e 'approvals 31' eklensin (olctum: 31 OK, exit 0). 'agent_loop 21' de ubuntu CI'da guvenli (verifier'dan cikarilmasi masaustu checkpoint yan etkisi icindi; ubuntu agaci gecici).",
+    "O-2": "ABORTED ve taninmayan durumda row['ok'] True kaliyor (agent_loop.py:214 'ok': not err; err yalniz exec_fn basarisizliginda, :188). Yurutme katmani fail-closed, sonuc sinyali degil. Regresyon DEGIL (BLOCKED/REJECTED icin master'da da boyleydi); brief err atamasini tanimlamiyor. ONAY_KAPISI_FAIL_CLOSED adli kararda kayda deger. Ayri karar.",
+    "O-3": "D-168 KAPSAMI DISI. ci_gate.py:488 --event local'de --branch verilmezse karar ID'sini checked-out daldan okur ve yanlis hedefte hata vermez. Bu review sirasinda yasandi: yanlis ref'lerle kapi n=0 olcup CI_GATE PASS yazdi. Fail-closed kapinin yanlis girdiyle PASS uretmesi B-ailesi. Oneri: --event local + --base/--head verilip --branch yoksa exit 2; degisen dosya 0 ise PASS yerine exit 2; yerel tek mesru giris D-167'nin review_precheck.py'si.",
+    "D-1": "Brief'in T-A2 testi beyaz listeyi kanitlamiyordu (_verdict taninmayan onaylayici degerini TimedOut -> PAUSED yapiyor; arac eski kodda da kosmuyordu). BUILDER olcerek buldu ve T-A2b ekledi; mutasyon olcumumde T-A2b eski kodda FAIL. Hata BRIEF YAZARININ (bu review'u yazan taraf).",
+    "D-2": "gate['reason'] -> gate.get('reason') sapmasi: taninmayan durumda reason alani olmayabilir. Savunmaci ve dogru, beyanli.",
+    "D-3": "ci_regression.txt donmus birakma gerekcesi dogru (brief'in kosulu saglanmadi, tanimsiz islem uydurulmadi) ama sonucu O-1'dir.",
+    "O-4": "O-1 onerimin yan etkisi: 'approvals 31' satiri tools/approvals.py --self-test'i ubuntu job'una soktu; o self-test tools/test_approvals.py:131'deki sureye bagli iddiayi (Test5, par < 0.5, _slow 0.2 sn x3 paralel) CI yoluna tasidi. Yuklu CI makinesinde kod hatasi OLMADAN kirmizi verebilir. AGENTS.md §1b'de 'CI 3 denemede yesile donmuyor' bir DURMA KOSULU oldugu icin yanlis pozitif durus uretebilir. Test D-168'den once yazildi, D-168 degistirmedi; Devin'in uygulamama karari DOGRU (mevcut testi gevsetmek + brief disi). Ayri karar: sira-bagimsiz olcum ya da sureye bagli testleri regresyon kapsami disinda tutmak. Flake YENIDEN URETILMEDI (sureye bagli test tek kosumda dogrulanamaz); iddia kod okumasina dayaniyor."
+  },
+  "rol_notu": "D-168 brief'ini bu review'u yazan taraf (Claude, VERIFIER) yazdi. Spesifikasyonu yazan taraf, o spesifikasyona gore uretilen kodu denetliyor; spesifikasyonun kendisi bagimsiz bir gozle sinanmadi. D-167 O-2'nin tekrari; kapatilmis sayilmiyor. Somut sonucu D-1'dir: brief'in hatasini reviewer degil BUILDER buldu.",
+  "merge_sirasi": "1) review raporu + bu kayit commit 2) master PR #18'e MERGE (--no-edit, REBASE DEGIL: rebase 0fdfa453'u gecmisten siler ve reviewed_sha ata kontrolu kirilir) 3) DECISION_LOG satiri 4) CI yesil -> kullanici merge. Merge sonrasi delta review GEREKMEZ: ci_gate.py:243 base ilerlemesinden gelen farki eliyor; D-160/D-168 dosya kesisimi yok.",
+  "ci": "head 0fdfa453: ubuntu success, windows success, gate failure (uc kapanis eksigi; Devin kaynakli hata yok).",
+  "not_verified": [
+    "*.ps1 kosulmadi (PowerShell yok); office_verifier_d168.ps1 yalniz bayt-esitlik ile dogrulandi.",
+    "Gercek masaustunde hicbir sey kosulmadi.",
+    "Canli arac cagrisi akisi olculmedi (tum olcumler sahte yurutucu ile).",
+    "CI log'lari satir satir okunmadi; check-runs job sonuclari okundu.",
+    "REPORT icindeki repro.py ciktilari aynen tekrarlanmadi; mutasyon olcumu bagimsiz olarak yeniden uretildi.",
+    "Rol taklidi (role=tool uretebilen bilesen) sinanmadi."
+  ],
+  "delta_review": "2026-11-24: 0fdfa453 sonrasi iki kapanis-disi yol degisti (scripts/ci_regression.txt, superagent/03_briefs/D-168_allowlist.json). Ikisi de olculdu ve ONAYLANDI; reviewed_sha yeni head'e tasindi. Rapor bolum 8."
+}
