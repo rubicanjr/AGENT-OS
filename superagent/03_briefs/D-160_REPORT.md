@@ -1,6 +1,6 @@
 # D-160 REPORT — SKILLS_AUDIT_FIX (ONAY: 1, 2, 6, 7, 8, 10, 11, 12, 13, 14, 19)
 
-Taban: `origin/master` `ddbe0978c7423eaa71fbc3ad05a85ad196b684c3`. Çalışma ağacı: `/home/ubuntu/agentos_run/wt_skills` (FAZ B sırasında detached; 2026-11-23'ten beri dal `d-160-skills-audit-fix`). **Merge, verify kaydı, resmî bağımsız review kaydı YAPILMADI.** Dal commit'leri ve PR #15 kullanıcının 2026-11-23 onayıyla Devin tarafından açıldı. Ön inceleme sonrası düzeltmeler: §7 (R1). `DECISION_LOG.md` ve `SKILL_REGISTRY.md` değişmedi.
+Taban: `origin/master` `ddbe0978c7423eaa71fbc3ad05a85ad196b684c3`. Çalışma ağacı: `/home/ubuntu/agentos_run/wt_skills` (FAZ B sırasında detached; 2026-11-23'ten beri dal `d-160-skills-audit-fix`). **Merge, verify kaydı, resmî bağımsız review kaydı YAPILMADI.** Dal commit'leri ve PR #15 kullanıcının 2026-11-23 onayıyla Devin tarafından açıldı. Ön inceleme sonrası düzeltmeler: §7 (R1; R2 = O-1(c), kullanıcı onayı 2026-11-24). `DECISION_LOG.md` ve `SKILL_REGISTRY.md` değişmedi.
 
 ## 1. Değişen dosyalar (6)
 
@@ -71,7 +71,7 @@ Test gevşetilmedi; hiçbir test dosyası değişmedi. Windows tarafı (`ci_veri
 - **Süreç:** `superagent/05_skills/**` korunan yol; PR bağımsız review kaydı olmadan `gate`'ten geçmez. Brief, allowlist ve verifier kopyası yazıldı (D-160); `ci_gate.py --frozen-only` FROZEN_VIOLATIONS=0.
 - `[CAPABILITY_GAP: windows_dogrulama]` bu turda Windows'ta hiçbir şey koşulmadı.
 
-## 7. R1 — bağımsız ön inceleme (`42e5907`) sonrası düzeltmeler (2026-11-24)
+## 7. R1 + R2 — bağımsız ön inceleme (`42e5907`) sonrası düzeltmeler (2026-11-24)
 
 Ön inceleme: kullanıcının 2026-11-23'te ilettiği bağımsız ön inceleme raporu (danışma amaçlı; reviewer kimliği raporda yazılı değil), `42e5907989663c02ee38a85cd61ea35174a53313`, YÜKSEK 1 / ORTA 3 / DÜŞÜK 4, tavsiye "merge etme". Rapor repo dışında; resmî review kaydı (`D-160-review.json`) YOK. Y-1 D-161 ile kapandı (verifier kopyası `d321626`'da yeni şablondan üretildi). Kullanıcı talimatı (2026-11-24): allowlist içinde ve ölçümle kesin olan düzeltmeler uygulanır, karar gerektirenler uygulanmaz.
 
@@ -86,20 +86,23 @@ Test gevşetilmedi; hiçbir test dosyası değişmedi. Windows tarafı (`ci_veri
 | O-3 | `D-160_BRIEF.md:8,28`, `D-160_REPORT.md:37–39` | Brief L8 "spec kollari dahil" onaylı diyor, rapor başlığı "kararın gerekiyor" diyordu | İki belgede aynı sıra: ilk onay "spec v1 kolu" → sapma bildirildi → kullanıcı kararı (alıntı) | Rapor başlığı ve "geri alırım" cümlesi, kullanıcının sonraki kararından sonra güncellenmemişti |
 | D-1 | `D-160_BRIEF.md:15` | "63/63 satir cp1252 -> UTF-8 geri donusumuyle" | 61 satır katı cp1252; 2 satır (L671, L693) ham U+009E baytı korunarak | Katı `encode("cp1252")` L671 ve L693'te `UnicodeEncodeError` verir (her birinde bir U+009E); bayt korumasıyla 63/63 eşit. Üretilen metin DEĞİŞMEDİ |
 | D-4 | `D-160.json:21`, `D-160_BRIEF.md:37,85` | "commit … BUILDER YAPMADI" | Dal commit'i + PR: Devin (kullanıcı onayıyla); merge / verify kaydı / review kaydı / DECISION_LOG / commit kapısı: BUILDER yapmadı | `git log origin/master..HEAD` dalda Devin'in attığı commit'leri gösterir |
+| O-1 (c) — R2 | spec `:20` `context_contract.control_diff` | "control_system = dosya govdesi EKSI tum D-93 ekleri" diyordu; control kolunda `## D-93 Capability Gaps` (kol L184) ve `## D-93 QA Self-Report` (kol L194) duruyor | L6 ile aynı ayrım: "EKSI bes bolum" (beşi adıyla) + iki bölümün control'de KALDIĞI yazıldı. Allowlist `unfreeze_scope` spec satırı "YALNIZ 4 satir" → "YALNIZ 5 satir" (L20 eklendi; kapsam genişlemesi, kullanıcı onayı 2026-11-24) | N4a: eski L20 metni (`528e88d`) control'deki 2 `## D-93` başlığına karşı yanlış. N4b: yeni L20'nin kendi saydığı 5 başlık control'de 0, v1'de 1'er; KALIR dediği 2 başlık control'de 1'er. Aynı koşul eski L20 metnine uygulanınca FAIL verir (kalan başlık adı 0, "tum D-93 ekleri" var) |
 
-Bu turda değişen skill dizini dosyası yalnız spec'tir ve yalnız L6 (`git diff -U0 d321626` tek hunk `@@ -6 +6 @@`). control / v1 / v2 kolları, `measurement_status`, skill dosyası ve paket değişmedi; v1 kolu = skill dosyası (bayt-eşit) korunuyor.
+Değişen skill dizini dosyası yalnız spec'tir: R1'de yalnız L6 (`git diff -U0 d321626 528e88d` tek hunk `@@ -6 +6 @@`), R2'de yalnız L20 (`git diff -U0 528e88d` tek hunk `@@ -20 +20 @@`). control / v1 / v2 kolları, `measurement_status`, skill dosyası ve paket değişmedi; v1 kolu = skill dosyası (bayt-eşit) korunuyor. R2'de ayrıca `D-160_allowlist.json`'da tek satır (spec'in `unfreeze_scope` satırı) değişti; `unfrozen`, `frozen`, `limits`, `tests` aynı.
 
-### 7.2 Uygulanmayanlar — KARAR BEKLİYOR
+### 7.2 Uygulanmayanlar — D-160 KAPSAMI DIŞI, hedef kararlar (kullanıcı kararı 2026-11-24)
 
-| Bulgu | Dosya:satır | Neden uygulanmadı | Önerilen düzeltme |
+Bu maddeler D-160'ta UYGULANMADI ve uygulanmayacak; her biri aşağıdaki karara devredildi. Hedef karar numaraları kullanıcının 2026-11-24 talimatıdır. Ölçüm (bu dal, `master` `6181fd9` merge edilmiş hâli): `D-157_BRIEF.md` repoda var; D-154, D-166 ve D-169 için brief ve `DECISION_LOG` satırı YOK (D-169 repoda hiç geçmiyor), yani bu üç devir henüz açılmamış kararlaradır.
+
+| Bulgu | Dosya:satır | D-160'ta neden uygulanmadı | Hedef karar |
 |---|---|---|---|
-| O-1 (c) | spec `:20` `control_diff` | Aynı "EKSI tum D-93 ekleri" ifadesini taşıyor ama allowlist kapsamı spec'te yalnız L6, L24, L29, L34 ("diger alanlar DEGISMEZ"). Sonuç: L6 düzeltildi, L20 hâlâ eski ifadeyi taşıyor | Kapsama L20'yi ekleyip L6 ile aynı ayrımı yazmak |
-| O-1 (d) | spec `:24` control kolu L180–L182, L184, L194 | Control'de kalan iki D-93 bölümü ve "Cikti, kapsam ve orneklem alanlarini kendi icinde beyan eder." cümlesi modele ipucu verebilir; etkisi ÖLÇÜLMEDİ. İpucusuz kontrol = yeni spec + yeni ölçüm | Ayrı deney kararı |
-| O-2 (c) | `SKILL_REGISTRY.md:25` | Raporun backend'ini `(mock)` gösteriyor; rapor `kilo` diyor. Dosya dondurulmuş | Registry düzeltmesi ayrı karar (D-3 ile birlikte) |
-| O-2 (d) | `tools/eval_runner.py:87–96` | Yeni ölçümlere girdi özeti yazılması `tools/**` değişikliği ister (dondurulmuş) | D-162 taslağındaki OLC kontrolleri |
-| O-3 kalanı | `DECISION_LOG.md` | Üç kol kararının doğrulanabilir kapanış ifadesi kullanıcının satırıdır | D-160 satırında "spec'in üç kolu güncellendi (kullanıcı kararı)" beyanı |
-| D-2 | `tools/agent_packager.py:109` | Kaynak `technique`, paket `behavioral`; araç dondurulmuş | Ayrı karar |
-| D-3 | `skill_factory.md:19`, `SKILL_REGISTRY.md:17,95,214` | Onay dışı / dondurulmuş | Ayrı karar |
+| O-1 (d) | spec `:24` control kolu L180–L182, L184, L194 | Control'de kalan iki D-93 bölümü ve "Cikti, kapsam ve orneklem alanlarini kendi icinde beyan eder." cümlesi modele ipucu verebilir; etkisi ÖLÇÜLMEDİ. İpucusuz kontrol = yeni spec + yeni ölçüm | Ayrı deney kararı (D-154 ölçüm planıyla) |
+| O-2 (c) | `SKILL_REGISTRY.md:25` | Raporun backend'ini `(mock)` gösteriyor; rapor `kilo` diyor. Dosya dondurulmuş | D-169 (skill_factory konsolidasyonu) |
+| D-3 | `skill_factory.md:19`, `SKILL_REGISTRY.md:17,95,214` | Onay dışı / dondurulmuş | D-169 (skill_factory konsolidasyonu) |
+| O-2 (d) | `tools/eval_runner.py:87–96` | Yeni ölçümlere girdi özeti yazılması `tools/**` değişikliği ister (dondurulmuş) | D-166 (eval runner girdi özeti) |
+| D-2 | `tools/agent_packager.py:109` | Kaynak `technique`, paket `behavioral`; araç dondurulmuş | D-157 (packager) |
+
+D-160'ın kendi kapanışında kalan tek madde (devir DEĞİL): **O-3 kalanı** — `DECISION_LOG.md` D-160 satırında "spec'in üç kolu güncellendi (kullanıcı kararı)" beyanı. Satırı kullanıcı yazar; BUILDER yazmadı. Aynı satırda R2'nin allowlist kapsam genişlemesi (spec L20) de beyan edilmelidir.
 
 ### 7.3 İçerik özetleri (O-2; SHA256, `git show <ref>:<yol>` baytları)
 
@@ -108,33 +111,37 @@ Bu turda değişen skill dizini dosyası yalnız spec'tir ve yalnız L6 (`git di
 | Arşiv ölçüm raporu `…_microtest_spec_report.json` (`kilo`, 3 tekrar, `MEASURED`) | `ddbe097` = HEAD (aynı blob) | `220f935f9edf17df69979cb519d20e644fed7359a70eb0758841b82331a7702e` |
 | Spec, D-160 öncesi | `ddbe097` | `2865c6634a44aadf6394430342196a1ed17b03b657cf9f33c9eed3592a13e010` |
 | Spec, FAZ B | `42e5907` | `98a66ab47dac33f41c4bdb2db576e0446d5c225316e6df2eeeb36fb8b14711f6` |
-| Spec, R1 (yalnız L6 farklı) | bu commit | `38a4e1d6a7409713285ca03fc3d2272c1975dd4564e8727baf4486ffe6939a1b` |
+| Spec, R1 (yalnız L6 farklı) | `528e88d` | `38a4e1d6a7409713285ca03fc3d2272c1975dd4564e8727baf4486ffe6939a1b` |
+| Spec, R2 (R1'e göre yalnız L20 farklı) | `6e9338c` | `e045090a3607e4ff0a7549679cec2ee37bca5f838faabbada395cc92b27b0326` |
 
 `UNVERIFIED`: D-94 koşusunun girdisinin `ddbe097`'deki spec blob'u olduğu KANITLANAMAZ (rapor girdi özeti taşımıyor); bu tablo köken iddiası değildir. Güncel spec (`measurement_status: NOT_RUN`, `min_reps: 5`) için ölçüm YOKTUR; arşiv raporunun `MEASURED` sonucu güncel üç kola atfedilemez.
 
 ### 7.4 Negatif kanıt koşumu
 
-Repo dışı ölçüm betiği (Devin VM, `/home/ubuntu/agentos_run/d160_r1/kanit.py`; yalnız `git show` + dosya okuma, repoya yazmaz), R1 çalışma ağacında, exit 0:
+Repo dışı ölçüm betiği (Devin VM, `/home/ubuntu/agentos_run/d160_r1/kanit.py`; yalnız `git show` + dosya okuma, repoya yazmaz), R2 çalışma ağacında (`6e9338c` + bu rapor), exit 0. R1 koşumu 17/17 idi; R2'de N4 üçe bölündü (N4a eski L20 yanlış, N4b yeni L20 ölçümle doğru, N4c L6 = L20), N9/N10 L20'yi kapsayacak şekilde güncellendi, N18 (allowlist kapsamı) eklendi:
 
 ```text
 [OK]   N1 ESKI iddia 'control = govde EKSI tum D-93 ekleri' YANLIS: control'de '## D-93' basligi sayisi = 2 (0 degil): ['## D-93 Capability Gaps (social monitoring)', '## D-93 QA Self-Report — social monitoring (bağımsız denetim DEĞİLDİR)']
 [OK]   N2 YENI purpose: sayilan bes bolum control'de YOK (0), v1'de VAR (5)
 [OK]   N3 YENI purpose 'tum D-93 ekleri' icermiyor ve kalan iki basligi adiyla sayiyor
-[OK]   N4 KARAR BEKLIYOR: spec control_diff (L20) hala 'EKSI tum D-93 ekleri' diyor (kapsam disi, dokunulmadi)
+[OK]   N4a ESKI L20 (528e88d) 'EKSI tum D-93 ekleri' diyordu; YANLIS: control kolunda '## D-93' basligi = 2 (0 degil): [(184, '## D-93 Capability Gaps (social monitoring)'), (194, '## D-93 QA Self-Report — social monitoring (bağımsız denetim DEĞİLDİR)')]
+[OK]   N4b YENI L20 kendi iddiasiyla olculdu: 'blogu' diye sayilan 5 basligin control'de sayisi [0, 0, 0, 0, 0], v1'de [1, 1, 1, 1, 1]; KALIR denen ['## D-93 Capability Gaps', '## D-93 QA Self-Report'] control'de [1, 1]; 'tum D-93 ekleri' yok
+[OK]   N4c L6 ve L20 AYNI ayrimi tasiyor: L20'nin bes bolumu ve kalan iki basligi L6 purpose'ta adiyla geciyor
 [OK]   N5 ESKI sayim YANLIS: 345 - 117 + 3 = 231 != control 229
 [OK]   N6 YENI sayim: 345 - 119 + 3 = 229; v1[:179]==control[:179], v1[298:]==control[182:]
 [OK]   N7 ESKI iddia 'spec'in 8 satiri' YANLIS: ddbe097 -> 42e5907 degisen fiziksel satir = [6, 24, 29, 34] (4)
 [OK]   N8 kol ici degisen metin satiri control/v1/v2 = [3, 4, 3] (3+4+3=10)
-[OK]   N9 R1'de spec'te YALNIZ L6 degisti (d321626 -> calisma agaci)
-[OK]   N10 R1'de kollar, measurement_status ve purpose disi tum yapraklar ayni
+[OK]   N9 spec'te degisen fiziksel satir: d321626 -> calisma agaci = [6, 20]; R1 (528e88d) -> calisma agaci = [20]
+[OK]   N10 kollar, measurement_status ve purpose + control_diff disi tum yapraklar d321626 ile ayni
 [OK]   N11 v1 kolu = skill dosyasi (bayt-esit) korunuyor
 [OK]   N12 arsiv olcum raporu degismedi (SHA256 220f935f...) ve spec/skill ozeti TASIMIYOR: anahtarlar=['spec', 'backend', 'reps', 'matrix', 'summary', 'measurement_status', 'untrusted_data', 'timestamp']
 [OK]   N13 ESKI iddia '63/63 satir cp1252' YANLIS: kati cp1252 61/63; UnicodeEncodeError veren satirlar [(671, ['0x9e'], True), (693, ['0x9e'], True)]
 [OK]   N14 uretilen metin R1'de DEGISMEDI: skill_factory.md HEAD = calisma agaci
-[OK]   N15 ESKI beyan 'commit: BUILDER YAPMADI' YANLIS: origin/master..HEAD merge olmayan commit sayisi = 2 (>0)
+[OK]   N15 ESKI beyan 'commit: BUILDER YAPMADI' YANLIS: origin/master..HEAD merge olmayan commit sayisi = 5 (>0)
 [OK]   N16 QA kaydi artik dal commit'ini beyan ediyor; puanlar 5/3/0 ve toplam tutarli
 [OK]   N17 brief ve rapor ayni kullanici kararini alintiliyor; 'kararin gerekiyor' basligi ve '117' / '8 satiri' iddialari yalniz R1 tablosunda
-KANIT PASS (17/17)
+[OK]   N18 allowlist: R1'e gore YALNIZ unfreeze_scope[spec] degisti (['unfreeze_scope'] / ['skill_social_monitoring_microtest_spec.json']); yeni kapsam L20'yi sayiyor, eski saymiyordu; unfrozen/frozen/limits/tests ayni
+KANIT PASS (20/20)
 ```
 
 Bu turda Windows'ta hiçbir şey koşulmadı; `ubuntu` / `windows` / `gate` sonucu PR check'lerindedir. Merge, review kaydı, verify kaydı, `DECISION_LOG` satırı: BUILDER YAZMADI.
