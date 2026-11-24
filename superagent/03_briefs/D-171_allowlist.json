@@ -48,9 +48,7 @@
   ],
   "frozen_note": "scripts/ci_gate.py OZELLIKLE DONMUS: kapinin verify kaydi kodu (VFIELDS satir 37, kontrol satir 269, emit_record satir 421-437, --emit-record satir 475/493) KALIR. Bu karar YUKUMLULUGU kaldirir, YETENEGI kaldirmaz. Kodu silmek ci_gate --self-test 68/68 iddia sayisini dusurur. verify.yml de donmus: 'baglama' secenegi reddedildi (bkz. brief REDDEDILENLER 2-3). office_events.jsonl append-only journal, PR'da degisemez.",
   "tests": [
-    "ci_gate",
-    "verifier_copy_check",
     "journal_sha_unchanged"
   ],
-  "tests_note": "Yeni kod yok -> yeni self-test yok. Kosulacaklar: (1) ci_gate --self-test = 68/68 (DUSERSE DUR: ci_gate.py'ye dokunulmus demektir), (2) verifier_copy_check -> COPY_CHECK PASS esit_kopya=11, (3) limit_scan AGENTS.md ve .gitignore -> PASS, (4) bash scripts/ci_verify.sh -> exit 0, (5) TRAP-D171-A: grep -in 'verify kayd|emit-record' AGENTS.md ciktisi raporda aynen, (6) TRAP-D171-C: git ls-files | grep -i serena -> BOS, (7) TRAP-D171-D: REVIEW.md disk SHA256 == git show SHA256 (CRLF kacagi yok). ci_regression.txt DEGISMEZ."
+  "tests_note": "Yeni kod yok ve HICBIR tools/ modulune dokunulmuyor -> verifier'in kosacagi self-test YOK. ERRATA (D-171 Faz B): bu alan once ['ci_gate','verifier_copy_check','journal_sha_unchanged'] yazilmisti; YANLIS. office_verifier_d139.ps1 satir 72 test adini 'tools\\<ad>.py' olarak cozer; ci_gate ve verifier_copy_check scripts/ altindadir, bu yuzden CI windows job'u 'selftest:ci_gate expected=exit0 actual=MISSING' verdi ve verifier -DryRun verdict=FAIL dondu. Duzeltildi. Bu ikisi zaten ci_verify.sh ve ci_verify.ps1 tarafindan ayrica kosuluyor; verifier'in tekrar kosmasina gerek yok. Elle kosulan ve raporda sayisiyla beyan edilen olcumler: ci_gate --self-test 68/68, verifier_copy_check PASS esit_kopya=11, limit_scan AGENTS.md + .gitignore PASS, bash ci_verify.sh (15/15 selftest OK), TRAP-D171-A grep ciktisi, TRAP-D171-C git ls-files serena -> 0, TRAP-D171-D REVIEW.md disk SHA256 == git blob. ci_regression.txt DEGISMEZ."
 }

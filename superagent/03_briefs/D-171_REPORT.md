@@ -109,6 +109,24 @@ Mevcut 39 satirin hicbiri degistirilmedi.
 
 **K-3 (gozlem, kapsam disi): `.gitattributes`'ta `*.ps1` kurali yok.** Faz A push'unda git uyardi: `warning: in the working copy of 'scripts/office_verifier_d171.ps1', LF will be replaced by CRLF`. Olculdu: `.gitattributes` `*.json`, `*.md`, `*.yaml` icin `eol=lf` tanimliyor, `*.ps1` icin **tanimlamiyor**; blob LF kaldi (CR=0) ve sablonla bayt-esitlik korundu (`94fc1c41...` = `94fc1c41...`), cunku d139 ve d171 ayni kurala tabi. **Aktif kusur degil, ortulu bagimlilik.** `.gitattributes` korunan yol ve `unfrozen`'da degil -> ayri karar adayi.
 
+**K-5 (brief/allowlist kusuru, CI'da yakalandi, duzeltildi): `tests` alani `tools/` disi modul adi iceriyordu.**
+
+Faz A'da yazdigim `D-171_allowlist.json`'da `tests` alani `["ci_gate", "verifier_copy_check", "journal_sha_unchanged"]` idi. **Yanlis.** `office_verifier_d139.ps1` satir 72 test adini `tools\<ad>.py` olarak cozer; `ci_gate` ve `verifier_copy_check` `scripts/` altindadir. CI windows job'u (run `45455228760`, head `f478d8c`) bunu yakaladi:
+
+```
+FAIL: selftest:ci_gate expected=exit0 actual=MISSING
+FAIL: selftest:verifier_copy_check expected=exit0 actual=MISSING
+DRYRUN D-171 verdict=FAIL checks=8 (verify kaydi YAZILMADI, gate KOSULMADI)
+[FAIL] dryrun KOSULDU ve PASS: D-171
+CI_VERIFY FAIL
+```
+
+**Duzeltme:** `tests` -> `["journal_sha_unchanged"]`. D-171 hicbir `tools/` modulune dokunmuyor, dolayisiyla verifier'in kosacagi self-test yoktur. Emsal dogrulandi: D-150 `['skill_lint','journal_sha_unchanged']`, D-160 `['skill_lint','incident_log','journal_sha_unchanged']`, D-167 `['role_gate','journal_sha_unchanged']` — **hepsi `tools/` modul adi**. `ci_gate` ve `verifier_copy_check` zaten `ci_verify.sh`/`ci_verify.ps1` tarafindan ayrica kosuluyor; verifier'in tekrar kosmasina gerek yok.
+
+Duzeltme sonrasi verifier kontrol sayisi **8 -> 6** olur (4 `line:` limiti + `frozen_src_m` + `journal_sha_unchanged`) ve altisinin da gecmesi beklenir.
+
+**Ders:** Faz A artefaktlari (`tests` alani dahil) bu kararda CI'dan once hicbir makine kontrolunden gecmedi; `limit_scan` ve `verifier_copy_check` allowlist'in **limits** ve verifier **bayt-esitligini** olcer, ama `tests` alanindaki adlarin cozulup cozulmedigini **hicbir yerel arac olcmez**. Bunu yalniz CI windows job'u yakalar. Bu, §9'a `[CAPABILITY_GAP: allowlist_tests_yerel_dogrulanmiyor]` olarak eklendi.
+
 **K-4 (gap, kapsam disi): `ci_regression.txt`'te `ci_gate` satiri yok.** `ci_gate --self-test` 68/68 veriyor ama hicbir taban bu sayiyi korumuyor; duserse yakalanmaz. Brief'te `[CAPABILITY_GAP: ci_gate_regresyon_tabani_yok]` olarak beyan edildi, bu kararda kapatilmadi.
 
 ## 7. TRAP raporu
@@ -134,5 +152,6 @@ Mevcut 39 satirin hicbiri degistirilmedi.
 
 - `[CAPABILITY_GAP: denetim_izi_yok]` — **bu kararin bilincli bedeli.** Verify kaydi emekliye ayrildiktan sonra bir kararin CI-yesil oldugunun repo-ici kalici kaniti kalmaz; kanit yalniz GitHub Actions gecmisinde durur ve o da saklama suresine tabidir. DECISION_LOG supersession satirinda acikca beyan edilecektir.
 - `[CAPABILITY_GAP: ci_gate_regresyon_tabani_yok]` — K-4.
+- `[CAPABILITY_GAP: allowlist_tests_yerel_dogrulanmiyor]` — K-5. Allowlist `tests` alanindaki adlarin `tools/<ad>.py` olarak cozulup cozulmedigini hicbir yerel arac olcmez; yalniz CI windows job'u (verifier -DryRun) yakalar. Bu kararda bir kez gerceklesti ve CI yakaladi.
 - `[CAPABILITY_GAP: branch_protection_yok]` — olculdu 2026-11-24: GitHub API 403, "Upgrade to GitHub Pro or make this repository public". Zorunlu check'ler mekanik olarak dayatilamiyor.
 - `[CAPABILITY_GAP: builder_reviewer_ayni_taraf_degil_ama_architect_builder_ayni]` — ARCHITECT = BUILDER = claude. Reviewer human oldugu icin kapi sarti saglanir, ancak spesifikasyon ile uygulama arasinda bagimsiz goz yoktur (bkz. BEYAN ve §6).
