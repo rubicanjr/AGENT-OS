@@ -11,12 +11,12 @@ Olcum: `len(bytes.splitlines())`, `hashlib.sha256`, `b"\r" not in bytes`.
 
 | Yol | Satir | Limit | SHA256 | Satir sonu |
 |---|---|---|---|---|
-| `tools/teslim_plan.py` | 193 | 230 (hedef 205) | `d05691e5c6bfb6c6f1a0b18f85e41ea2ea195ab1e9955711fff662e7fc348a87` | LF |
-| `scripts/teslim.ps1` | 47 | 70 (hedef 55) | `a650fcd446ae4d8cb78020205ba536176afa4eb64785a29d7435b4c14fdfc524` | LF |
+| `tools/teslim_plan.py` | 194 | 230 (hedef 205) | `a17e992e25d025b082eea251b10ac2a14c9d8f9339013bd694cc77377600e6a8` | LF |
+| `scripts/teslim.ps1` | 47 | 70 (hedef 55) | `2a921117daed6151d1d660f938aee5ee0da3244197c6dbe7c139b6cf23bf6022` | LF |
 | `scripts/office_verifier_d170.ps1` | 113 | 115 | `b783b766e467b85bc3d10e481d599710f4ee4312015683b104879f131735155b` | LF |
 | `superagent/03_briefs/D-170_BRIEF.md` | 189 | - | `c53bc6d538078cd4967a25545ee4ad798b14c1c7a4b5b72eb8dba2bf1cf7d2cd` | LF |
-| `superagent/03_briefs/D-170_allowlist.json` | 63 | - | `0dc6f0f23597656817169013894a2cc431c502f2db919802114d512f43babea5` | LF |
-| `superagent/04_docs_memory_context/qa_reports/D-170.json` | 31 | - | `02e283723137facfdbd4c38e9129ffaee84b1f8a414e70f8e958c498fb5bc066` | LF |
+| `superagent/03_briefs/D-170_allowlist.json` | 63 | - | `9b0e66d00669f960201d0acad83f7683719b9d20851ea0cc0cec261a233f0a4e` | LF |
+| `superagent/04_docs_memory_context/qa_reports/D-170.json` | 31 | - | `590973549a416dabaa0bb44f0c1ccaf467a5a75228c181e87dd3ca803d366066` | LF |
 | `superagent/03_briefs/D-170_REPORT.md` | bu dosya | - | (bir dosya kendi SHA256'sini iceremez; `git ls-tree HEAD` ile olculur) | LF |
 
 - Brief: ekteki metnin birebir kopyasi (SHA256 ekle ayni: `c53bc6d5...f7d2cd`). `wc -l` 188 verir (son satirda LF yok); `splitlines` 189.
@@ -43,7 +43,7 @@ Ilk teslimde (`6f2ceee`) brief'in TASARIM 2-3'u yazildigi gibi uygulanmisti. Oto
 | # | Brief'in ilk hali | Duzeltme (uygulanan) | Kanit |
 |---|---|---|---|
 | 1 | Verify kaydi `unfrozen`'da yoktu; plan ihlal veriyordu | `teslim_plan.py`'ye ozel kural EKLENMEDI (tek kural: `unfrozen` tam eslesmesi). `D-170_allowlist.json` `unfrozen` listesine `superagent/04_docs_memory_context/qa_reports/D-170-verify.jsonl` eklendi. `ci_gate.py:226-228` muafiyeti KOPYALANMADI | §5.3 |
-| 2 | TASARIM 3: yanlis dalda "yalniz uyarir ve onayi yine ister" | Dal `d-NNN-` ile baslamiyorsa onaydan ONCE DUR, exit 1 ("bu kararin dali degil ... script dal ACMAZ / DEGISTIRMEZ"). Uyarip devam etme kaldirildi | `teslim.ps1:28`; W7 (Windows CI) |
+| 2 | TASARIM 3: yanlis dalda "yalniz uyarir ve onayi yine ister" | Dal `d-NNN-` ile baslamiyorsa onaydan ONCE DUR, exit 1 ("bu kararin dali degil ... script dal ACMAZ / DEGISTIRMEZ"). Uyarip devam etme kaldirildi | `teslim.ps1:28`; W7, W8 (Windows CI). Ad kismi ayrica harf / rakam / `. _ / -` ile sinirli (§8.1 madde 6) |
 | 3 | TASARIM 2: commit -> `on_kontrol` (FAIL -> push yok) -> `git push` -> `gh pr create` | plan -> goster -> EVET -> add -> status -> commit -> `on_kontrol.ps1` (ciktisi AYNEN gosterilir; bilgi, engel DEGIL) -> ekrana `git push origin <dal>` komutu -> exit 0. Gonderme ve PR adimlari KALDIRILDI: `teslim.ps1` gondermez, PR acmaz. Exit 0 = "commit hazir, gonderme insanin" | `teslim.ps1:40-47`; R21 + mutasyon (§5.1) |
 
 - **Brief dosyasi:** duzeltilmis brief metni BUILDER'a iletilmedi. `superagent/03_briefs/D-170_BRIEF.md` ilk iletilen metnin birebir kopyasi olarak DURUYOR (SHA256 degismedi); TASARIM 2-3 metni bu yuzden kodla UYUSMUYOR. Baglayici olan yukaridaki tablodur. Yeni metin iletilirse birebir commit'lenir.
@@ -53,8 +53,8 @@ Ilk teslimde (`6f2ceee`) brief'in TASARIM 2-3'u yazildigi gibi uygulanmisti. Oto
 ## 2. Limit olcumu (`python3 scripts/limit_scan.py <yol>`)
 
 ```
-[BILGI] yol=tools/teslim_plan.py guncel_satir=193 yeni_limit=- taranan_allowlist=13
-[OK]   D-170_allowlist.json limit=230 guncel=193 pay=37
+[BILGI] yol=tools/teslim_plan.py guncel_satir=194 yeni_limit=- taranan_allowlist=13
+[OK]   D-170_allowlist.json limit=230 guncel=194 pay=36
 OZET limitleyen_allowlist=1
 LIMIT_SCAN PASS
 exit=0
@@ -115,15 +115,15 @@ A	tools/teslim_plan.py
 [OK]   R17 git status hata / bozuk cikti -> exit 2
 [OK]   R18 kokte .git yok -> exit 2 (ust depoya TIRMANMAZ)
 [OK]   R19 gecersiz karar kimligi -> exit 2
-[OK]   R21 scripts/teslim.ps1 gondermez, PR acmaz: yorum disi satirlarda gonderme / gh komutu KOSULMAZ (komut yalniz ekrana yazilir)
-[BILGI] W1-W7 (scripts/teslim.ps1 onay oncesi durur) yalniz Windows'ta kosar; bu kosuda OLCULMEDI
+[OK]   R21 scripts/teslim.ps1 gondermez, PR acmaz: yorum disi satirlarda gonderme / gh sozcugu YALNIZ komutu ekrana yazan tek satirda gecer (harf ve .exe farki dahil)
+[BILGI] W1-W8 (scripts/teslim.ps1 onay oncesi durur) yalniz Windows'ta kosar; bu kosuda OLCULMEDI
 [OK]   gecici dizin silindi
 TESLIM_PLAN SELFTEST PASS (22/22)
 exit=0
 ```
 
 - R1..R12: brief'in listesi, ayni numaralarla. R13..R21: BUILDER eki (§8.1; R20 = `AD` hatasi, R21 = brief duzeltmesi 3). Kosum sonrasi: `git status --short` 0 satir, repo altinda ve `/tmp`'de `_teslim_tmp_*` 0, journal SHA256 ayni (§9).
-- W1..W7 yalniz Windows'ta kosar (`scripts/teslim.ps1` gecici depoda: argumansiz exit 2; ucuncu arguman `-Force` exit 2; plan ihlali exit 1; girdi yonlendirilmis -> onay yok exit 1; borudan `EVET` -> onay sayilmaz exit 1; W7 yanlis dal -> onaydan once exit 1; alti kosudan sonra uc depo da degismedi). CI windows job'unda verifier dry-run `selftest:teslim_plan` exit 0 verdi (§7); cikti `Out-Null`'a gittigi icin W satirlari log'da GORUNMEZ, kanit exit kodudur.
+- W1..W8 yalniz Windows'ta kosar (`scripts/teslim.ps1` gecici depoda: argumansiz exit 2; ucuncu arguman `-Force` exit 2; plan ihlali exit 1; girdi yonlendirilmis -> onay yok exit 1; borudan `EVET` -> onay sayilmaz exit 1; W7 yanlis dal -> onaydan once exit 1; W8 dal adinda `;` -> onaydan once exit 1, gonderme komutu yazilmaz; tum kosulardan sonra dort depo da degismedi). CI windows job'unda verifier dry-run `selftest:teslim_plan` exit 0 verdi (§7); cikti `Out-Null`'a gittigi icin W satirlari log'da GORUNMEZ, kanit exit kodudur.
 
 ## 5. Negatif kanit
 
@@ -163,13 +163,25 @@ exit=1
 TESLIM_PLAN SELFTEST FAIL (21/22)
 exit=1
 == MUTASYON R21 (scripts/teslim.ps1 = 6ad94c8 surumu: gonderme + gh adimlari duruyor; arac ayni)
-[FAIL] R21 scripts/teslim.ps1 gondermez, PR acmaz: yorum disi satirlarda gonderme / gh komutu KOSULMAZ (komut yalniz ekrana yazilir)
+[FAIL] R21 scripts/teslim.ps1 gondermez, PR acmaz: yorum disi satirlarda gonderme / gh sozcugu YALNIZ komutu ekrana yazan tek satirda gecer (harf ve .exe farki dahil)
 TESLIM_PLAN SELFTEST FAIL (21/22)
 exit=1
 == ASIL (degismemis)
-[BILGI] W1-W7 (scripts/teslim.ps1 onay oncesi durur) yalniz Windows'ta kosar; bu kosuda OLCULMEDI
+[BILGI] W1-W8 (scripts/teslim.ps1 onay oncesi durur) yalniz Windows'ta kosar; bu kosuda OLCULMEDI
 TESLIM_PLAN SELFTEST PASS (22/22)
 exit=0
+```
+
+R21 kosulunun kendisi (`20110d8`'deki eski kosul ile bugunku kosul; `teslim.ps1`'e sahte bir satir eklenince test geciyor mu):
+
+```
+R21 kosulu: eklenen satir -> eski kosul (20110d8) | yeni kosul   (True = test GECER)
+(degismemis teslim.ps1)                                 -> True  | True
+Git Push origin $dal                                    -> True  | False
+git.exe push origin $dal                                -> True  | False
+& 'git' push origin $dal                                -> True  | False
+GH pr create --head $dal                                -> True  | False
+Start-Process git -ArgumentList 'push','origin',$dal    -> True  | False
 ```
 
 ### 5.2 Once / sonra: ayni senaryo, asil surum ve uc mutasyon (R5, R6, R9) + git akisi
@@ -288,7 +300,7 @@ TESLIM_PLAN PASS plan=1
 exit=0
 ```
 
-## 6. Yerel CI (`bash scripts/ci_verify.sh`, kod commit'i `c6bb8e9`)
+## 6. Yerel CI (`bash scripts/ci_verify.sh`, kod commit'i `6af75b9`)
 
 `[OK]` satiri: 53. `[OK]` olmayan her satir aynen:
 
@@ -310,6 +322,7 @@ Kirmizinin tek kaynagi karar kapisi (DECISION_LOG satiri + review kaydi eksik; i
 |---|---|---|---|---|
 | `6f2ceeef9513be2d1f083443f9cf59969de38dac` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45400561271 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`, `parse:teslim.ps1` OK) | FAIL |
 | `6ad94c877e4e4e8d31296043e14fc3291ad549d3` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45404402681 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`) | FAIL (ayni uc satir + `CI_GATE FAIL`) |
+| `20110d87206bfe3c5b34402d791ad5ddf7d4b71d` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45405470481 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`; W7 ilk kez bu kosuda) | FAIL (ayni uc satir + `CI_GATE FAIL`) |
 
 `gate` FAIL satirlari (`6f2ceee`, log'dan birebir):
 
@@ -320,7 +333,7 @@ Kirmizinin tek kaynagi karar kapisi (DECISION_LOG satiri + review kaydi eksik; i
 CI_GATE FAIL
 ```
 
-Brief duzeltmesi commit'inin (`c6bb8e9`) ve bu raporun CI sonucu bu dosyaya yazilamaz (rapor o push'un icinde); PR'da ve teslim mesajinda bildirilir. W7 ilk kez o kosuda olculecek.
+Son push'un (`36d381a`, `1c48763`, `6af75b9` + bu rapor) CI sonucu bu dosyaya yazilamaz (rapor o push'un icinde); PR'da ve teslim mesajinda bildirilir. W8 ilk kez o kosuda olculecek.
 
 Devin Review:
 
@@ -331,8 +344,11 @@ Devin Review:
 | `6f2ceee` | Yanlis dalda yerel commit | DUZELTILDI (`c6bb8e9`) | Brief duzeltmesi 2 (§1b) |
 | `6f2ceee` | Yarim teslim yeniden kosulamiyor | DUZELTILDI (`c6bb8e9`) | Brief duzeltmesi 3 (§1b): gonderme / PR adimi kalmadi, `on_kontrol` engel degil |
 | `6ad94c8` | Raporda `D-170.json` icin satir sayisi ve SHA256 yok | DUZELTILDI (bu commit) | Dogru (brief TESLIMAT her artefakt icin ister). QA once yazildi, §1 tablosuna satir + SHA256 eklendi |
+| `20110d8` | Ekrana yazilan gonderme komutunda dal adi komut ayirabiliyor (or. `d-170-x;calc` gecerli bir dal adi) | DUZELTILDI (`36d381a`) | Dogru; brief duzeltmesi 3 ile BUILDER'in ekledigi satirdaydi. Dal adi artik `d-NNN-[A-Za-z0-9._/-]+` degilse onaydan once exit 1 (komut yazilmaz). W8 (yalniz Windows CI) |
+| `20110d8` | R21 `Git Push` / `git.exe push` bicimlerini yakalamiyor | DUZELTILDI (`1c48763`) | Dogru (olculdu, §5.1). Kosul tersine cevrildi: gonderme / `gh` sozcugu yalniz ekrana yazan tek satirda gecebilir |
+| `20110d8` | PR aciklamasi eski akisi (gonderme + PR) anlatiyor | DUZELTILDI (PR aciklamasi) | Dogru; aciklama guncellendi (kod degisikligi yok) |
 
-**Durustluk notu:** `AD` hatasi ilk commit'te vardi; ben yakalamadim, otomatik review yakaladi. Raporun ilk surumunde QA kaydinin SHA256'si da eksikti.
+**Durustluk notu:** `AD` hatasi ilk commit'te vardi; ben yakalamadim, otomatik review yakaladi. Raporun ilk surumunde QA kaydinin SHA256'si da eksikti. Brief duzeltmesini uygularken dal adini ekrana yazilan komuta dogrulamadan koydum ve R21'i dar yazdim; ikisini de otomatik review yakaladi.
 
 ## 8. Yorum gerektiren noktalar
 
@@ -343,7 +359,7 @@ Devin Review:
 3. Cikti bicimi: exit 0'da her satir tam bir yol + son satir `TESLIM_PLAN PASS plan=<n>`; baska satir yok. `teslim.ps1` yol sayisini ozetle karsilastirir, uyusmazsa exit 2.
 4. `teslim.ps1` commit'i de pathspec ile sinirlar (`git commit -m <mesaj> -- <yollar>`); brief yalniz `git commit -m` diyor. Gerekce: onceden stage'lenmis journal ya da baska yol commit'e girmesin (TRAP-D170-C; §5.2'de olculdu).
 5. Onay: `[Console]::IsInputRedirected` ise (boru, dosya, NUL) onay istenmeden exit 1. Parametre blogu yok; yalniz iki konumsal arguman, ucuncusu (`-Force` dahil) exit 2. Commit mesajinda cift tirnak / ters bolu exit 2 (PS 5.1 yerel komut arguman aktarimi bunlari bozuyor).
-6. Sira: plan hukmu dal kontrolunden ONCE (plan FAIL ise dal olculmeden exit 1); dal kontrolu onaydan once. HEAD ayrik (detached) ise exit 2.
+6. Sira: plan hukmu dal kontrolunden ONCE (plan FAIL ise dal olculmeden exit 1); dal kontrolu onaydan once. HEAD ayrik (detached) ise exit 2. Dal kurali duzeltmedeki "`d-NNN-` ile baslar"dan DAHA DAR: `^d-NNN-[A-Za-z0-9._/-]+$` (ekrana yazilan komut kopyalanip yapistirilacagi icin; AGENTS.md dal bicimi `d-NNN-kisa-ad` bu kumenin icinde).
 7. `on_kontrol.ps1` kosulamazsa (dosya yok vb.) da script exit 0 doner; `on_kontrol exit=<n> (bilgi; ...)` satiri gosterilir. Duzeltme "engel degil bilgidir" dedigi icin exit kodu hukme katilmadi.
 8. Ekrana yazilan komut tam olarak `git push origin <dal>` (dal = `git symbolic-ref --short HEAD`). `needs-independent-review` etiketi ve PR insanin.
 
@@ -355,7 +371,7 @@ Devin Review:
 4. **Bilgi (olcum):** `on_kontrol` bu dalda bugun FAIL veriyor (`python3 scripts/review_precheck.py D-170`, exit 1); duzeltme 3'un gerekcesinin olcumu:
 
 ```
-[BILGI] karar=D-170 dal=d-170-teslim-scripti base=75ef3a89ea9d81b112d1999c54fcf74acffdea67 head=c6bb8e9608eee8ed36945c31d5a9f31e13ff82da
+[BILGI] karar=D-170 dal=d-170-teslim-scripti base=75ef3a89ea9d81b112d1999c54fcf74acffdea67 head=6af75b9d6e2c6cfb4620d319a42929f9a7f98f71
 [BILGI] review kaydi head'de yok: superagent/04_docs_memory_context/qa_reports/D-170-review.json (gerekip gerekmedigine kapi karar verir)
 [FAIL] head DECISION_LOG'da D-170 satiri var (yoksa karar KAPANMAMIS; merge yok)
 [KRITIK] korunan yol degisti: scripts/teslim.ps1
@@ -387,13 +403,13 @@ git status --short | wc -l = 0  (rapor + QA haric)
 | T7 | PASS | Self-test gecici dizini siler (iddia + olcum); journal SHA256 ayni (§9) |
 | T9 | PASS | W4/W5 iddialari ayni; gecici depo artik `d-900-t` dalinda (dal kontrolu onaydan once geldigi icin). Test gevsetilmedi |
 | T13 | PASS | `teslim_plan.py` import: json, os, re, subprocess, sys (+ self-test: shutil, tempfile) |
-| D170-A | PASS (kod okumasi + W1-W5, W7 Windows CI) | Onayi atlayan parametre yok; ucuncu arguman exit 2; yonlendirilmis girdi exit 1. `EVET` yolunun kendisi OLCULMEDI (gap) |
+| D170-A | PASS (kod okumasi + W1-W5, W7, W8 Windows CI) | Onayi atlayan parametre yok; ucuncu arguman exit 2; yonlendirilmis girdi exit 1. `EVET` yolunun kendisi OLCULMEDI (gap) |
 | D170-B | PASS | Kaynakta `-A`, `.`, `-u` ile ekleme yok; `git --literal-pathspecs add -- $yol` (tek tek yollar) |
 | D170-C | PASS | Plan journal'i atlar (R6, R7); commit pathspec'li (§5.2); script'te journal'i geri alan komut yok |
 
 ## 11. Capability gap'ler
 
-- [CAPABILITY_GAP: ps1_gercek_masaustunde_dogrulanmadi] `teslim.ps1` yalniz CI windows job'unda dogrulandi (parse + verifier dry-run icindeki W1-W7; W7 ilk kez `c6bb8e9` kosusunda); gercek masaustunde dogrulanmadi. Gercek `git add` / `git commit` / `on_kontrol` adimlari PowerShell'de HIC kosulmadi; git komutlari yalniz Linux'ta ayni argumanlarla olculdu.
+- [CAPABILITY_GAP: ps1_gercek_masaustunde_dogrulanmadi] `teslim.ps1` yalniz CI windows job'unda dogrulandi (parse + verifier dry-run icindeki W1-W8; W8 ilk kez son push'un kosusunda); gercek masaustunde dogrulanmadi. Gercek `git add` / `git commit` / `on_kontrol` adimlari PowerShell'de HIC kosulmadi; git komutlari yalniz Linux'ta ayni argumanlarla olculdu.
 - [CAPABILITY_GAP: gh_cli_ci_de_yok] artik UYGULANMAZ: PR adimi brief duzeltmesiyle kaldirildi (§1b).
 - [CAPABILITY_GAP: interaktif_onay_otomatik_test_edilemez] `Read-Host` + `EVET` karsilastirmasi yalniz kod okumasiyla beyan.
 - [CAPABILITY_GAP: branch_protection_yok] degismedi.
@@ -408,6 +424,10 @@ git status --short | wc -l = 0  (rapor + QA haric)
 ## 13. Commit'ler (dal `d-170-teslim-scripti`)
 
 ```
+6af75b9d6e2c6cfb4620d319a42929f9a7f98f71 D-170: allowlist notlari - W1..W8, dal adi kurali (yalniz aciklama metni)
+1c48763586b67de191dcc85364bfb12af45b9c69 D-170: R21 sikilastirildi - gonderme / gh sozcugu yalniz ekrana yazan satirda gecebilir (Devin Review: Git Push, git.exe push yakalanmiyordu)
+36d381af8f58de2a57b890d2b0cfd3d91d86886e D-170: teslim.ps1 - dal adi d-NNN-[A-Za-z0-9._/-]+ degilse onaydan once DUR (Devin Review: ekrana yazilan gonderme komutunda dal adi komut ayirabiliyordu) + W8
+20110d87206bfe3c5b34402d791ad5ddf7d4b71d D-170: REPORT + QA - brief duzeltmesi (kapsam daraltmasi) beyani, QA kaydi satir + SHA256, yeni olcumler (36/40)
 c6bb8e9608eee8ed36945c31d5a9f31e13ff82da D-170: brief duzeltmesi (kullanici 2026-11-24) - teslim.ps1 gondermez/PR acmaz (on_kontrol bilgi), yanlis dalda onaydan once DUR, allowlist unfrozen'a D-170-verify.jsonl; R21 + W7
 6ad94c877e4e4e8d31296043e14fc3291ad549d3 D-170: REPORT + QA self-report (34/40)
 84fb94f47e0acf02ba9e9e72ae97a2db16aeeaff D-170: teslim_plan - indekse eklenip calisma agacinda silinmis yol (AD) ihlal sayilir (Devin Review; git add indeks kaydini siliyordu) + R20

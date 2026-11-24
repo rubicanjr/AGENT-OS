@@ -1,6 +1,6 @@
 {
   "decision": "D-170",
-  "title": "TESLIM_SCRIPTI — tools/teslim_plan.py (salt okur plan, R1..R21 + W1..W7) + scripts/teslim.ps1 (EVET onayi, yalniz plan yollari, commit; gondermez, PR acmaz)",
+  "title": "TESLIM_SCRIPTI — tools/teslim_plan.py (salt okur plan, R1..R21 + W1..W8) + scripts/teslim.ps1 (EVET onayi, yalniz plan yollari, commit; gondermez, PR acmaz)",
   "track": "FULL_SECURE",
   "threshold": 32,
   "max": 40,
@@ -18,13 +18,13 @@
   "verdict": "PASS",
   "criteria": {
     "Q1_kapsam": "Brief'in yedi artefakti teslim edildi; brief birebir commit'lendi (SHA256 c53bc6d5...). R1..R12 ayni numaralarla; TASARIM 1 uygulandi. TASARIM 2-3, brief yazarinin duzeltmesiyle (kullanici 2026-11-24) DARALTILDI: gonderme ve PR adimlari kaldirildi, on_kontrol bilgi oldu, yanlis dalda onaydan once DUR, allowlist unfrozen'a D-170-verify.jsonl. Repodaki D-170_BRIEF.md metni eski halinde (duzeltilmis metin iletilmedi); fark REPORT §1b'de.",
-    "Q2_dogruluk": "3 — kod sonrasi bagimsiz review ve verify kaydi YOK. Otomatik Devin Review ilk commit'te 1 gercek hata buldu (AD durumunda git add indeks kaydini siliyordu); olculdu, duzeltildi (R20). Diger uc isaret brief kusuruydu; brief yazari duzeltti, uygulandi.",
+    "Q2_dogruluk": "3 — kod sonrasi bagimsiz review ve verify kaydi YOK. Otomatik Devin Review BUILDER'in uc gercek hatasini buldu, ucu de olculup duzeltildi: AD durumunda git add indeks kaydini siliyordu (R20); ekrana yazilan gonderme komutunda dal adi dogrulanmiyordu (W8); R21 dar yazilmisti. Diger uc isaret brief kusuruydu; brief yazari duzeltti, uygulandi.",
     "Q3_satir_limiti": "teslim_plan.py 193/230 (pay 37, hedef 205 alti); teslim.ps1 47/70 (pay 23, hedef 55 alti); office_verifier_d170.ps1 113/115 (pay 2, brief ile ayni). Limit artisi yok.",
     "Q4_kanit": "Yol + satir + SHA256 + LF, limit_scan x3, verifier_copy_check, frozen-only, self-test ciktisi (22 OK, exit 0), alti mutasyon, asil + uc mutasyon icin once/sonra senaryo ciktisi, git akisi olcumu (pathspec'li commit, journal girmiyor), verify yolu once/sonra, yerel ci_verify.sh, CI run'lari D-170_REPORT.md'de.",
     "Q5_gap_beyani": "ps1_gercek_masaustunde_dogrulanmadi, interaktif_onay_otomatik_test_edilemez, branch_protection_yok, ajan_kosumu_engellenemez, acu_olculemiyor; on_kontrol'un artik engel olmamasi ve brief dosyasinin eski metni REPORT §1b / §8.2'de beyanli.",
     "Q6_donmus_disiplin": "ci_gate --frozen-only --base origin/master FROZEN_VIOLATIONS=0; scripts/** icinde yalniz teslim.ps1 + office_verifier_d170.ps1, tools/** icinde yalniz teslim_plan.py; ci_regression.txt, ci_verify.*, ci_gate.py, on_kontrol.ps1 degismedi; journal SHA256 ayni.",
     "Q7_determinizm": "stdlib-only, ag yok, LLM yok; plan hukmu allowlist unfrozen ile harf duyarli tam eslesme (verify kaydina ozel kural yok). Verifier kopyasi sablondan mekanik uretildi (bayt-esit).",
-    "Q8_test_edilebilirlik": "3 — teslim_plan.py: 22 iddia, mutasyonda ilgili testler FAIL. teslim.ps1: 'gondermez / PR acmaz' kaynak taramasiyla (R21, Linux'ta da kosar), onay ONCESI yollar Windows CI'da (W1..W7; cikti log'da gorunmez, kanit exit kodu) olculuyor; EVET sonrasi adimlar (add/commit/on_kontrol) PowerShell'de hic kosulmadi. Self-test CI'da yalniz PR'in windows verifier dry-run'inda kosuyor; ubuntu ve merge sonrasi kosmuyor."
+    "Q8_test_edilebilirlik": "3 — teslim_plan.py: 22 iddia, mutasyonda ilgili testler FAIL. teslim.ps1: 'gondermez / PR acmaz' kaynak taramasiyla (R21, Linux'ta da kosar), onay ONCESI yollar Windows CI'da (W1..W8; cikti log'da gorunmez, kanit exit kodu) olculuyor; EVET sonrasi adimlar (add/commit/on_kontrol) PowerShell'de hic kosulmadi. Self-test CI'da yalniz PR'in windows verifier dry-run'inda kosuyor; ubuntu ve merge sonrasi kosmuyor."
   },
   "independent_review": "KOD ONCESI: brief'i Claude (VERIFIER) yazdi; brief ayri bir gozle sinanmadi (brief ROL NOTU). KOD SONRASI: YAPILMADI",
   "commit_verify_audit": "Dal commit'i + PR: Devin (BUILDER). Merge, review kaydi, verify kaydi, DECISION_LOG, role_gate --check, independent_audit: BUILDER YAPMADI"
