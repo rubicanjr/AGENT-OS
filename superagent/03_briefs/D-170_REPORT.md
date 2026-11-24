@@ -362,7 +362,7 @@ Okuma:
 - **Eski kod + yeni testler** (ilk teslimin plan mantigi + ilk teslimin `teslim.ps1`'i, bugunku 22 iddia): `OK=20, exit=1` -> FAIL. Kirilan iki iddia tam olarak iki duzeltme: R20 (`AD`) ve R21 (gondermez / PR acmaz). Duzeltmeler tek tek geri alininca `OK=21, exit=1`.
 - **Arac yokken** (`master` `75ef3a8`): `exit=2, OK=0` -> FAIL.
 - **Eski revizyonlar kendi testleriyle:** `6f2ceee` 20, `84fb94f` 21 -> ikisi de tabanin altinda (exit 0 olmasina ragmen FAIL: taban test SILINMESINI de yakalar).
-- **Tabanin YAKALAMADIGI iki durum (durust sinir):** (a) `c6bb8e9` kendi testleriyle 22 veriyor: o revizyonda R21 dar yazilmisti (§7); taban iddia SAYISINI olcer, bir iddianin zayiflatilmasini olcmez. (b) Dal adi kurali olmayan `teslim.ps1` (`20110d8`) Linux'ta 22 veriyor: bu kurali olcen W7/W8 yalniz Windows'ta kosar; orada self-test exit 1 verir ve `windows` job'u kirmizi olur, ama Windows'ta OK sayisi tabani yoktur (W testleri silinirse hicbir taban yakalamaz).
+- **Tabanin YAKALAMADIGI iki durum (durust sinir):** (a) `c6bb8e9` kendi testleriyle 22 veriyor: o revizyonda R21 dar yazilmisti (§7); taban iddia SAYISINI olcer, bir iddianin zayiflatilmasini olcmez. (b) `teslim.ps1`'in `20110d8` surumu Linux'ta 22 veriyor: o surumde onek kurali (`d-NNN-`) VAR, eksik olan ad kismindaki karakter siniridir; bunu yalniz W8 olcer (W7 onek kuralini olcer ve o surumde gecer) ve W8 yalniz Windows'ta kosar; bu bilesim (eski `teslim.ps1` + bugunku testler) Windows'ta KOSULMADI, W8'in orada FAIL verecegi OLCULMEDI (kod okumasiyla beklenen), ve Windows'ta OK sayisi tabani yoktur (W testleri silinirse hicbir taban yakalamaz).
 
 ## 6. Yerel CI (`bash scripts/ci_verify.sh`, kod commit'i `153fad5`)
 
