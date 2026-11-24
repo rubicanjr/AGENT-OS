@@ -1,0 +1,36 @@
+{
+  "decision_id": "D-161",
+  "reviewed_sha": "9d9c235f9ee8f46eefef8e275bf03ff8f1e00fe2",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "70c05d89c87d24ecdf5f8a05b13dec9255b7ec5aab7844b7726876720153b2cc",
+  "reviewed_at": "2026-11-23T21:07:00Z",
+  "yuksek": 0,
+  "orta": 0,
+  "dusuk": 3,
+  "verdict": "APPROVE",
+  "findings": {
+    "D-1": "D-139/D-145 allowlist'lerinde e2_test limiti 65 bayat (dosya 96); eski verifier elle kosulursa sahte FAIL (fail-closed). Kapanmis onay kayitlari degistirilmez; supersession DECISION_LOG'da.",
+    "D-2": "e2_test finally blogu gecici dizini -Recurse olmadan siler; beklenmeyen dosyada dizin kalir (FAIL yonu).",
+    "D-3": "Windows/Linux journal SHA256 farki aciklanmadi (muhtemel satir sonu donusumu, UNVERIFIED); once/sonra karsilastirmasini etkilemez."
+  },
+  "pre_code_review": {
+    "verdict": "APPROVE",
+    "yuksek": 0,
+    "orta": 2,
+    "dusuk": 2,
+    "conditions_met": [
+      "O-1",
+      "O-2",
+      "D-1"
+    ]
+  },
+  "normalized_verifier_sha256": "d359543ed5f6cb8d4af2f03313f7755542a4749f57b797907046cdc73030a5a6",
+  "ci_run": "45264572731 (ubuntu PASS, windows PASS, gate FAIL yalniz DECISION_LOG + review kaydi)",
+  "not_verified": [
+    ".ps1 davranisi kendim kosulmadi; CI windows job durumuna dayanildi.",
+    "D-161_allowlist.json satir satir okunmadi; gate frozen_src_m=0 kontrolune dayanildi.",
+    "Gercek masaustu kosumu yok."
+  ]
+}
