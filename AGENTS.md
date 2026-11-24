@@ -49,6 +49,7 @@ Devin isi PR'a kadar yurutur; merge ve veto kullanicinindir.
 7. **Kesinti sonrasi:** "devam" demeden once diskteki durumu OLC (git status, satir sayilari, son rapor). Yarim kaldiysa raporda "iteration N yarim" yaz. Baglanti kopmasinda tek retry; ikinci kopmada DUR.
 8. **Kendi hatani acikca duzelt:** onceki talimatin yanlissa "Durustluk notu" ile soyle ve duzelt. Ozur yerine mekanizma + kalici onlem.
 9. **Rapordan sonra DUR.** Kapsam disi dosyaya dokunma; ek is teklif etme, kullanici istesin.
+10. Kod yazmadan once: superagent/05_skills/skill_premium_elevation.md Scope Ladder (ilk EVET'te dur; dogrulama/guvenlik/test kisilmaz).
 
 ## 3. Karar (D-NNN) yasam dongusu
 
@@ -78,7 +79,7 @@ Guvenlik/kontrol duzlemi (office_control, role_gate, token, CORS, subprocess, pa
 
 **FULL_SECURE:** uygulamadan once bagimsiz ikinci goz review'u (kod yazmadan tehdit listesi + kabul testleri). Yapilmadiysa raporda acikca "bagimsiz review YAPILMADI".
 
-**TRAP listesi (her brief):** T1 donmus=0 satir · T2 QA 5/3/0 · T3 placeholder yok, mutlak yol · T4 olculmeyen sayi yok · T5 limit payi · T6 BUILDER kendi olcumuyle verify kaydi/commit/denetim YAPMAZ (otonom mod: §1b) · T7 journal'a yalniz server yazar · T8 UI yazma yolu yok · T9 test gevsetilmez · T10 kanit iceriden · T11 Python kodu PowerShell'e yapistirilmaz (kod dosyaya yazilir; PS'e yalniz komut) · T12 CC BY-NC asset yok · T13 yeni bagimlilik/CDN yok · T14 localStorage/sessionStorage yok · T15 keyfi shell/path/exec intent'i yok · T16 token journal/log/yanitta yok.
+TRAP listesi (T1-T16): superagent/00_charter/TRAP_LIST.md (her brief'te oku).
 
 ## 4. Repo haritasi ve gercek durum kaynaklari
 
@@ -132,12 +133,4 @@ Durum her zaman olculur: `DECISION_LOG.md`, `git log --oneline -10`, `git status
 - Her oneri: ne / neden simdi / kim / beklenen cikti / **durma kosulu**.
 - Komut: tek blok, mutlak yol, placeholder yok; ciktiyi daralt ("FAIL satirini getir").
 
-## 10. Gecmisten bilinen tuzaklar
-
-- Commit'siz yamanin `git checkout` ile kaybi (clip.exe) -> PROCESS_RULES #3.
-- Verifier izin listesini elle kopyalamak -> sahte FAIL -> allowlist JSON zorunlu.
-- Bir ajan donmus dosyaya dokundu (D-124 Cowork) -> donmus liste her turda kontrol.
-- Pano durum kanali degildir; token karsilastirmasini doktor yapar.
-- Testlerin gercek journal'a yazmasi (D-129'da yakalandi) -> gecici journal repo icinde.
-- Uzun oturumda (>150k token) kucuk modeller gorevi karistirir -> yeni oturum + kisa kapanis brief'i.
-- BUILDER'in verifier'i kendisi kosmasi (D-129 errata) -> olcumu CI (GitHub Actions) kosar; BUILDER'in yerel kosumu kanit SAYILMAZ.
+Bilinen tuzaklar: superagent/00_charter/PITFALLS.md (her brief'te oku).

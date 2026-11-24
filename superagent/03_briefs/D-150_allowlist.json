@@ -1,0 +1,43 @@
+{
+  "decision": "D-150",
+  "unfrozen": [
+    "AGENTS.md",
+    "superagent/00_charter/PITFALLS.md",
+    "superagent/00_charter/TRAP_LIST.md",
+    "superagent/03_briefs/D-150_BRIEF.md",
+    "superagent/03_briefs/D-150_allowlist.json",
+    "scripts/office_verifier_d150.ps1",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-150_REPORT.md",
+    "superagent/03_briefs/D-150_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-150.json",
+    "superagent/04_docs_memory_context/qa_reports/D-150-review.json"
+  ],
+  "unfreeze_scope": {
+    "AGENTS.md": "YALNIZ uc degisiklik: (1) \u00a72'ye madde 10 (tek satir, Scope Ladder atfi); (2) \u00a710 yerine PITFALLS.md'ye atif yapan tek satir; (3) \u00a73 TRAP listesi paragrafi yerine TRAP_LIST.md'ye atif yapan tek satir. Metin SILINMEZ, tasinir. \u00a71, \u00a71b, \u00a74, \u00a75, \u00a76, \u00a77, \u00a78, \u00a79: 0 satir.",
+    "superagent/00_charter/PITFALLS.md": "YENI: AGENTS.md \u00a710'un bayt-esit kopyasi + 4 satir baslik/kaynak.",
+    "superagent/00_charter/TRAP_LIST.md": "YENI: AGENTS.md \u00a73 TRAP listesi paragrafinin bayt-esit kopyasi + 4 satir baslik/kaynak.",
+    "scripts/office_verifier_d150.ps1": "YENI: office_verifier_d139.ps1'in D-139 -> D-150 bayt-esit kopyasi (AGENTS.md \u00a73 Faz A-5); baska degisiklik YOK.",
+    "superagent/00_charter/DECISION_LOG.md": "KAPANIS (kullanici yazar): sona tek D-150 satiri, append-only. Devin YAZMAZ.",
+    "superagent/03_briefs/D-150_REPORT.md": "KAPANIS: rapor. Bu PR'da YOK (kullanici talimati).",
+    "superagent/03_briefs/D-150_INDEPENDENT_REVIEW.md": "KAPANIS (kullanici commit eder): bagimsiz review raporu, filtresiz kopya. Devin YAZMAZ.",
+    "superagent/04_docs_memory_context/qa_reports/D-150.json": "KAPANIS: QA kaydi. Bu PR'da YOK (kullanici talimati).",
+    "superagent/04_docs_memory_context/qa_reports/D-150-review.json": "KAPANIS (kullanici commit eder): review kaydi. Devin YAZMAZ."
+  },
+  "limits": {},
+  "limits_note": "Verifier `limits` alani SATIR sayar. Bu kararin siniri BAYT: AGENTS.md <= 15500 (kullanici), < 16384 (sert). Olculen 15402; elle olculur: `wc -c AGENTS.md`.",
+  "frozen": [
+    "tools/**",
+    "scripts/** (unfrozen'daki verifier kopyasi haric)",
+    "office3d/**",
+    "superagent/05_skills/**",
+    "superagent/00_charter/** (PITFALLS.md, TRAP_LIST.md ve DECISION_LOG.md sonuna tek D-150 satiri haric)",
+    "superagent/03_briefs/PROCESS_RULES.md",
+    "office_events.jsonl"
+  ],
+  "tests": [
+    "skill_lint",
+    "journal_sha_unchanged"
+  ],
+  "tests_note": "Calistirilabilir kod yok. `skill_lint`: yeni kural skill dosyasina atif yapar; skill dosyasi DEGISMEDI, lint regresyonu olculur. Tasimanin bayt-esitligi tek seferlik betikle olculdu (brief: SELF-TEST LISTESI)."
+}
