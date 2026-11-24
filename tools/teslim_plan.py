@@ -155,8 +155,8 @@ def self_test():
         rcs = [plan(x, tmp, lambda s: None) for x in ("D-17", "d-170", "D-1700", "../D-170", "D-170\n", None)]
         t("R19 gecersiz karar kimligi -> exit 2", rcs == [2] * 6)
         with open(os.path.join(ROOT, "scripts", "teslim.ps1"), encoding="utf-8") as f: kod = [l.strip() for l in f if not l.lstrip().startswith("#")]
-        t("R21 scripts/teslim.ps1 gondermez, PR acmaz: yorum disi satirlarda gonderme / gh komutu KOSULMAZ (komut yalniz ekrana yazilir)",
-          not any(re.search(r"(^|[;{(&|]\s*)(git\s+(\S+\s+)*pu" + r"sh\b|gh(\.exe)?\s)", l) for l in kod) and any(l.startswith("Write-Host ('git pu" + "sh origin ' + $dal)") for l in kod))
+        t("R21 scripts/teslim.ps1 gondermez, PR acmaz: yorum disi satirlarda gonderme / gh sozcugu YALNIZ komutu ekrana yazan tek satirda gecer (harf ve .exe farki dahil)",
+          [l for l in kod if re.search(r"pu" + r"sh|\bgh\b", l, re.I)] == ["Write-Host ('git pu" + "sh origin ' + $dal)"])
         if os.name == "nt":  # W1-W8: scripts/teslim.ps1 onaydan ONCE durur ve depoyu degistirmez (gecici depoda kopya; onay otomatik VERILEMEZ)
             def ps(d, args, inp=subprocess.DEVNULL):
                 p = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(d, "scripts", "teslim.ps1")] + args,
