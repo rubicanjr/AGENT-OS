@@ -1,0 +1,33 @@
+{
+  "decision_id": "D-167",
+  "reviewed_sha": "6a50aa38142448ac3f260b62b38d6c173c057bfd",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "d0de04db97d7b0ffaea9f036e16bec4179f1146f357e99647fea0a826cbb420a",
+  "reviewed_at": "2026-11-24T06:51:37Z",
+  "yuksek": 0,
+  "orta": 1,
+  "dusuk": 3,
+  "verdict": "APPROVE",
+  "self_tests_run_by_reviewer": {
+    "review_precheck": "PASS 20/20",
+    "limit_scan": "PASS 14/14",
+    "verifier_copy_check": "PASS 12/12",
+    "on_kontrol_ps1": "KOSULMADI (PowerShell yok)"
+  },
+  "file_hashes_verified": "4/4 (LF normalize; REPORT bolum 1 ile esit)",
+  "findings": {
+    "O-1": "ci_gate.py:409 sablon karsilastirmasi kopyada kalan D-NNN yer tutucusunu sablonla esit sayar -> korunan yol kontrolu atlanir. D-167 kapsami disi (ci_gate dondurulmus); A3 CI'da yakalar ama kapi kararini degistirmez. Ayri karar.",
+    "D-1": "Self-test gecici dizinleri repo icinde (tempfile dir=ROOT); surec oldurulurse kalir. ci_verify calisma-agaci-temiz kontrolu CI'da yakalar.",
+    "D-2": "limit_scan: yol hicbir allowlist'te limitli degilse PASS (beyanli, L03); yanlis yazilmis ama var olan yol sessizce PASS alir.",
+    "D-3": "REPORT'taki SHA256'lar git blob (LF); Windows calisma agaci CRLF oldugu icin diskten dogrulama eslesmiyor. Belirtilmemis."
+  },
+  "ci": "kosu #77 (head 806f3a2): ubuntu PASS, windows PASS, gate FAIL (tek hata). Merge sonrasi head 6a50aa3 icin CI sonucu review sirasinda gorulmedi.",
+  "not_verified": [
+    "on_kontrol.ps1 kosulmadi (PowerShell yok).",
+    "ci_verify.ps1 degisikligi okunmadi.",
+    "BRIEF/allowlist/REPORT tam okunmadi; REPORT bolum 1 olculdu.",
+    "Gate log'u satir satir okunmadi."
+  ]
+}
