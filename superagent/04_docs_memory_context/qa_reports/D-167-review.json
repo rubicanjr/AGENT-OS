@@ -1,0 +1,37 @@
+{
+  "decision_id": "D-167",
+  "reviewed_sha": "6a50aa38142448ac3f260b62b38d6c173c057bfd",
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "a5e094b70c05f6ab93036b84e52416a58852c410fe093be34802c40ed6480376",
+  "reviewed_at": "2026-11-24T07:10:11Z",
+  "yuksek": 0,
+  "orta": 2,
+  "dusuk": 4,
+  "verdict": "APPROVE",
+  "self_tests_run_by_reviewer": {
+    "review_precheck": "PASS 20/20",
+    "limit_scan": "PASS 14/14",
+    "verifier_copy_check": "PASS 12/12",
+    "on_kontrol_ps1": "KOSULMADI (PowerShell yok)"
+  },
+  "file_hashes_verified": "4/4 (LF normalize; REPORT bolum 1 ile esit)",
+  "findings": {
+    "O-1": "ci_gate.py:409 sablon karsilastirmasi kopyada kalan D-NNN yer tutucusunu sablonla esit sayar -> korunan yol kontrolu atlanir. D-167 kapsami disi (ci_gate dondurulmus); A3 CI'da yakalar ama kapi kararini degistirmez. Ayri karar.",
+    "D-1": "Self-test gecici dizinleri repo icinde (tempfile dir=ROOT); surec oldurulurse kalir. ci_verify calisma-agaci-temiz kontrolu CI'da yakalar.",
+    "D-2": "limit_scan: yol hicbir allowlist'te limitli degilse PASS (beyanli, L03); yanlis yazilmis ama var olan yol sessizce PASS alir.",
+    "D-3": "REPORT'taki SHA256'lar git blob (LF); Windows calisma agaci CRLF oldugu icin diskten dogrulama eslesmiyor. Belirtilmemis.",
+    "O-2": "VERIFIER bagimsizligi kismi: gorev metnini (spesifikasyon) VERIFIER yazdi ve kod oncesi inceleme yerine sayildi; kod sonrasi review'u da ayni taraf yapiyor. Spesifikasyonun kendisi bagimsiz gozle sinanmadi. FULL_SECURE track icin AGENTS 3. bolumden bilincli sapma (kullanici karari, beyanli).",
+    "D-4": "ci_verify.ps1'deki iki yeni kontrol ciktiyi | Out-Null ile yutuyor; FAIL'de hangi kopyanin ayristigi CI log'unda gorunmez. Hukum dogru, teshis zayif."
+  },
+  "ci": "kosu #92 (head 25dc9ab): ubuntu, windows, gate ucu de PASS. Onceki kosu #77 (806f3a2): gate FAIL (beklenen iki eksik).",
+  "not_verified": [
+    "on_kontrol.ps1 kosulmadi (PowerShell yok).",
+    "CI log'lari satir satir okunmadi; job durumlari olculdu.",
+    "REPORT 4.1'deki A1 kosumlari tekrarlanmadi.",
+    "office_verifier_d167.ps1 icerigi dogrudan okunmadi (A3 ciktisi + gate kontrolu).",
+    "Gercek masaustunde hicbir arac kosulmadi."
+  ],
+  "review_scope": "diff'teki 14 yolun tamami okundu (ilk surumde 5 yol okunmamisti; eksigi PR #17 otomatik Devin Review buldu, bulgu dogruydu)"
+}
