@@ -1,0 +1,31 @@
+{
+  "decision": "D-167",
+  "title": "SUREC_ONLEYICI_ARACLAR — review_precheck.py + on_kontrol.ps1 (A1), limit_scan.py (A2), verifier_copy_check.py (A3) + CI baglantisi",
+  "track": "FULL_SECURE",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 3,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_donmus_disiplin": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 36,
+  "verdict": "PASS",
+  "criteria": {
+    "Q1_kapsam": "A1 + on_kontrol.ps1, A2, A3, CI baglantisi, brief + allowlist + verifier kopyasi, REPORT'ta istenen uc gercek kosum. Kapsam disi maddeler YAPILMADI ve raporda sonraki karar olarak yazili.",
+    "Q2_dogruluk": "3 — kod sonrasi bagimsiz review ve verify kaydi YOK. Otomatik Devin Review ilk commit'te 4 gercek hata buldu (ikisi sahte PASS); duzeltildi, ikinci turda 0 bulgu. on_kontrol.ps1 gercek review kaydiyla Windows'ta kosulmadi.",
+    "Q3_satir_limiti": "3 — hepsi limit icinde (218/250, 135/150, 141/150, 11/30, 113/115, 73/75, 84/85) ama ci_verify.ps1 payi 1, ci_verify.sh payi 2 (INC-06: pay dar).",
+    "Q4_kanit": "Yollar + satir + SHA256, self-test ciktilari + exit kodlari, CI run 45271361477 ve 45275865853, A1/A2/A3 gercek repo ciktilari D-167_REPORT.md'de.",
+    "Q5_gap_beyani": "ps1 yerel kosum yok, ag yok/bayat base, CI run sonucu yerelde yok, A3 turev tanimi atlatilabilir, araclar zorlanmiyor, A1 merge edilmis kararda PASS vermez — beyanli.",
+    "Q6_donmus_disiplin": "ci_gate --frozen-only --base origin/master FROZEN_VIOLATIONS=0; ci_gate.py, tools/**, mevcut verifier'lar ve allowlist'ler degismedi; journal SHA256 ayni.",
+    "Q7_determinizm": "stdlib-only, ag yok, LLM yok; A2/A3 subprocess'siz; A1 hukmu ci_gate exit kodu. Verifier kopyasi sablondan mekanik uretildi (bayt-esit).",
+    "Q8_test_edilebilirlik": "A1 20/20, A2 14/14, A3 12/12 (negatif testler dahil); CI ubuntu + windows iki job'da kosuyor."
+  },
+  "independent_review": "KOD ONCESI: gorev metnini Claude (VERIFIER) yazdi (kullanici: inceleme yerine gecer). KOD SONRASI: YAPILMADI",
+  "commit_verify_audit": "BUILDER YAPMADI"
+}

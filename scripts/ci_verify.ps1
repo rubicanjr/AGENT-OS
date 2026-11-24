@@ -54,6 +54,9 @@ $son = ''; if($o.Count -gt 0){ $son = [string]$o[$o.Count - 1] }
 Chk ('premium_eval_check (repo) (' + $son + ')') ($rc -eq 0)
 if($rc -ne 0){ foreach($l in $o){ if(-not ([string]$l).StartsWith('[OK]')){ Write-Host ('  ' + $l) } } }
 Sub 'office_binding_check --self-test (D-151)' 'scripts\office_binding_check.py'
+Sub 'review_precheck --self-test (D-167)' 'scripts\review_precheck.py'; Sub 'limit_scan --self-test (D-167)' 'scripts\limit_scan.py'; Sub 'verifier_copy_check --self-test (D-167)' 'scripts\verifier_copy_check.py'
+python scripts\verifier_copy_check.py | Out-Null; Chk 'verifier_copy_check (repo): sablon-turevi kopyalar sablonla bayt-esit (D-167)' ($LASTEXITCODE -eq 0)
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'scripts\on_kontrol.ps1') | Out-Null; Chk 'on_kontrol.ps1 argumansiz -> exit 2 (D-167)' ($LASTEXITCODE -eq 2)
 $after = 'NOFILE'; if(Test-Path -LiteralPath $journal){ $after = (Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash }
 Chk ('journal_sha_unchanged (' + $before + ')') ($jVar -and ($before -ceq $after))
 
