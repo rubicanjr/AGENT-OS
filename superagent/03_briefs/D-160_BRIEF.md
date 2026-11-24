@@ -5,27 +5,27 @@ D-160 · `superagent/05_skills` altindaki 16 eski tarihli dosyanin salt-okur den
 
 ## ROL
 ARCHITECT + BUILDER: Devin (FAZ A raporu 2026-11-23 19:55; kullanici onayi 20:02 `ONAY: 1, 2, 6, 7, 8, 10, 11, 12, 13, 14, 19`; karar numarasi kullanicinin sorusu uzerine Devin onerisi). VERIFIER: CI. COMMITTER: kullanici.
-Devin merge ETMEZ; review / verify / DECISION_LOG kaydi YAZMAZ. Brief commit'siz yazildi; dal + tek commit + PR kullanicinin 2026-11-23 onayiyla acildi (D-160 numarasi ve spec kollari dahil).
+Devin merge ETMEZ; review / verify / DECISION_LOG kaydi YAZMAZ. Brief commit'siz yazildi; dal + tek commit + PR kullanicinin 2026-11-23 karariyla acildi: "Uc onerini de uygula: D-160 kalsin, spec kollari kalsin, dal + commit + PR ac (merge yok)" (oturum kaydi; asagida "Onayin sozunden sapma"). R1 (2026-11-24): on inceleme sonrasi duzeltmeler `D-160_REPORT.md` §7.
 
 ## HEDEF
 Repo ici kanitla celisen ya da bozuk kodlanmis satirlari en kucuk diff ile duzeltmek; turetilmis iki dosyayi (social spec kollari, social agent paketi) kaynak skill ile yeniden esitlemek. Kanit: her bulgu icin hedef dosya:satir + alinti + celisen kaynak dosya:satir + alinti (FAZ A raporu, kullaniciya teslim edildi). Bu karar hicbir skill'in ISE YARADIGINI kanitlamaz.
 
 ## KANIT
 Taban `origin/master @ ddbe0978c7423eaa71fbc3ad05a85ad196b684c3`. Olcumler bu oturumda yapildi.
-- Bulgu 1: `skill_factory.md` 589-705 araliginda 63 satir bozuk kodlama (`## D-87 â€” ...`); 63/63 satir cp1252 -> UTF-8 geri donusumuyle duzgun metne doner; giris commit'i `e356c9e`.
+- Bulgu 1: `skill_factory.md` 589-705 araliginda 63 satir bozuk kodlama (`## D-87 â€” ...`); 61/63 satir kati cp1252 -> UTF-8 geri donusumuyle, kalan 2 satir (L671, L693) cp1252'de kodlanamayan ham U+009E bayti korunarak ayni donusumle duzgun metne doner (R1 duzeltmesi: once "63/63 satir cp1252" yaziyordu; uretilen metin ayni); giris commit'i `e356c9e`.
 - Bulgu 2: `skill_factory.md` L6/L16 "guncel surum 1.4.0"; ayni dosya L992 `## D-99 — Skill Factory v1.9.0 Eki`.
 - Bulgu 6: `skill_social_monitoring.md` L29 `Versiyon: 1.0.0`; ayni dosya L9 `crossmind_version: 1.1.0`.
 - Bulgu 7: L341 `(aşağıdaki tabloda)`; dosya L345'te biter, tablo yok.
 - Bulgu 8: L240 `Manuelle izleme`; L52 `Manuel İzleme`.
 - Bulgu 10: L109 Twitter kotasi etiketsiz; L258 olculmemis sayiya `[UNVERIFIED]` ister. Sayi dis iddia, DEGISTIRILMEDI (`UNVERIFIED`).
-- Bulgu 11: spec L6 `purpose` control kolunu yanlis tarif eder; ayni dosya L20 `control_diff` ve olcum (control = skill - 117 satir + 3 satir) baska.
+- Bulgu 11: spec L6 `purpose` control kolunu yanlis tarif eder; ayni dosya L20 `control_diff` ve olcum (control = skill - 119 satir + 3 satir; R1 duzeltmesi, once 117 yaziyordu) baska.
 - Bulgu 12: `skill_ops_playbook.md` L75 `I1..I12`; `tools/incident_log.py --self-test` I1..I15 yazar (exit 0).
 - Bulgu 13: L78 yazim hatasi `cikitisinda`.
 - Bulgu 14: social agent paketi 2026-11-19 tarihli; bugunku `tools/agent_packager.py` 4 metadata alani daha uretir.
 - Bulgu 19: `skill_template_v2.md` L16/L117 "Mevcut 4 skill v1"; `skill_lint`'in legacy v1 dedigi dosya 3 (premium 3.0.0 ile v2 oldu).
 
-### Onayin sozunden sapma (kullaniciya bildirildi 2026-11-23)
-- Onay "spec v1 kolu" diyordu; bulgu 6, 7, 10'un satirlari spec'in control (L24) ve v2 (L34) kollarinda da birebir bulundugu icin uc kol da guncellendi. Gerekce: yalniz v1 guncellenirse control/v1 arasina D-93 bloklarindan bagimsiz 3 fark girer ve L20'deki tanim bozulur.
+### Onayin sozunden sapma (kullaniciya bildirildi 2026-11-23; kullanici ayni gun "spec kollari kalsin" karari verdi, bkz. ROL)
+- Ilk onay (20:02) "spec v1 kolu" diyordu; bulgu 6, 7, 10'un satirlari spec'in control (L24) ve v2 (L34) kollarinda da birebir bulundugu icin uc kol da guncellendi. Gerekce: yalniz v1 guncellenirse control/v1 arasina D-93 bloklarindan bagimsiz 3 fark girer ve L20'deki tanim bozulur.
 
 ### Durustluk notu
 - Spec'in yuklendigini gormek icin `tools/eval_runner.py <spec> --backend mock --reps 1` kosuldu; arac `skill_social_monitoring_microtest_spec_report.json` olcum kaydini ezdi. Dosya `git show HEAD:<yol>` ile ayni baytlarla geri yazildi (SHA256 `220f935f9edf17df69979cb519d20e644fed7359a70eb0758841b82331a7702e` = denetim baslangic degeri). Onlem: bu kararda `eval_runner` repo ici spec yoluyla KOSULMAZ.
@@ -34,7 +34,7 @@ Taban `origin/master @ ddbe0978c7423eaa71fbc3ad05a85ad196b684c3`. Olcumler bu ot
 `tools/**` · `office3d/**` · `scripts/**` (yalniz yeni `office_verifier_d160.ps1` haric) · `superagent/05_skills/SKILL_REGISTRY.md` · `superagent/05_skills/skill_crypto_monitoring/**` · premium dosyalari (skill, evals, spec, rapor, feed, responses, agent paketi) · social olcum kayitlari (`_evals.json`, `_microtest_spec_report.json`, `social_monitoring_feed.json`, `social_monitoring_responses.json`) · `superagent/05_skills/eval/**` · `superagent/07_eval/**` · `AGENTS.md` · `office_events.jsonl`. Tam liste: `D-160_allowlist.json`.
 
 ## TRAP LISTESI
-T1 donmus=0 satir (olculdu: `ci_gate.py --frozen-only` FROZEN_VIOLATIONS=0) · T2 QA 5/3/0 · T4 olculmeyen sayi yok; dis iddia `[UNVERIFIED]` · T5 limit payi (asagida) · T6 BUILDER verify/review/commit YAPMADI · T7 journal degismedi · T9 test gevsetilmedi (test dosyasi degismedi) · T10 kanit dosya:satir + exit kodu · T13 yeni bagimlilik yok. T3, T8, T11, T12, T14, T15, T16: bu kararda ilgili yuzey YOK.
+T1 donmus=0 satir (olculdu: `ci_gate.py --frozen-only` FROZEN_VIOLATIONS=0) · T2 QA 5/3/0 · T4 olculmeyen sayi yok; dis iddia `[UNVERIFIED]` · T5 limit payi (asagida) · T6 BUILDER verify/review kaydi YAZMADI, commit kapisi/denetim KOSMADI (dal commit'i + PR: Devin, kullanici karariyla) · T7 journal degismedi · T9 test gevsetilmedi (test dosyasi degismedi) · T10 kanit dosya:satir + exit kodu · T13 yeni bagimlilik yok. T3, T8, T11, T12, T14, T15, T16: bu kararda ilgili yuzey YOK.
 
 ## LIMIT + HEDEF
 | Dosya | Limit | Olculen |
@@ -66,7 +66,7 @@ Satir sayilari degisiklik oncesiyle ayni (bu karar satir eklemez/silmez; yalniz 
 - R4 `python3 tools/skill_lint.py --self-test` -> 12 OK, exit 0.
 - R5 `python3 tools/incident_log.py --self-test` -> 15 OK, exit 0.
 - R6 JSON parse: spec ve social paketi -> exit 0.
-- R7 spec v1 kolu = skill dosyasi (bayt-esit); control = skill - 117 + 3 satir; v2 = control + 15 satir.
+- R7 spec v1 kolu = skill dosyasi (bayt-esit); control = skill - 119 + 3 satir (R1 duzeltmesi); v2 = control + 15 satir.
 - R8 `bash scripts/ci_verify.sh` -> commit'ten sonra tum satirlar OK beklenir (commit'siz agacta tek FAIL "calisma agaci temiz").
 - R9 `python3 tools/agent_packager.py --self-test` -> exit 1 BEKLENIR (`master`'daki D-157 cokusu; bu karar duzeltmez).
 
@@ -82,4 +82,4 @@ Satir sayilari degisiklik oncesiyle ayni (bu karar satir eklemez/silmez; yalniz 
 - Legacy v1 skill'lerin v2'ye tasinmasi: kapsam disi.
 
 ## CIKTI
-Yollar + satir + SHA256 + exit kodlari: `D-160_REPORT.md`. Korunan yol (`superagent/05_skills/**`): PR bagimsiz review kaydi olmadan `gate`'ten GECMEZ. Commit / verify / bagimsiz review / DECISION_LOG: BUILDER YAPMADI; kullanicinin ve CI'in isidir.
+Yollar + satir + SHA256 + exit kodlari: `D-160_REPORT.md`. Korunan yol (`superagent/05_skills/**`): PR bagimsiz review kaydi olmadan `gate`'ten GECMEZ. Dal commit'i + PR: Devin (kullanici karariyla). Merge / verify kaydi / bagimsiz review kaydi / DECISION_LOG / commit kapisi (`role_gate`) / denetim: BUILDER YAPMADI; kullanicinin ve CI'in isidir.

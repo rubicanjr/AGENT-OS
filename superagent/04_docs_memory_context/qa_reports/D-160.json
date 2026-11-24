@@ -17,6 +17,6 @@
     "Q7_determinizm": "Duzeltmeler tam-esleme + sayim dogrulamali script ile; agent paketi arac ciktisi.",
     "Q8_test_edilebilirlik": "R1-R9 brief'te; ci_verify.sh 46 OK, tek FAIL commit'siz agac."
   },
-  "independent_review": "YAPILMADI",
-  "commit_verify_audit": "BUILDER YAPMADI"
+  "independent_review": "RESMI KAYIT YOK. On inceleme (kullanicinin ilettigi rapor, danisma amacli, 42e5907): YUKSEK 1 / ORTA 3 / DUSUK 4, MERGE ETME; R1 duzeltmeleri D-160_REPORT.md bolum 7",
+  "commit_verify_audit": "Dal commit'i + PR: Devin (kullanici karariyla). Merge / verify kaydi / review kaydi / DECISION_LOG / commit kapisi / denetim: BUILDER YAPMADI"
 }
