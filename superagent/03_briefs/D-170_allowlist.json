@@ -1,0 +1,61 @@
+{
+  "decision": "D-170",
+  "unfrozen": [
+    "tools/teslim_plan.py",
+    "scripts/teslim.ps1",
+    "scripts/office_verifier_d170.ps1",
+    "superagent/03_briefs/D-170_BRIEF.md",
+    "superagent/03_briefs/D-170_allowlist.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-170_REPORT.md",
+    "superagent/03_briefs/D-170_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-170.json",
+    "superagent/04_docs_memory_context/qa_reports/D-170-review.json"
+  ],
+  "unfreeze_scope": {
+    "tools/teslim_plan.py": "YENI (brief TASARIM 1): stdlib-only, salt okur. Allowlist + git status'tan teslim planini hesaplar ve dogrular; depoyu DEGISTIRMEZ. --self-test (R1..R12 + ek R13..R19; Windows'ta W1..W6) ayni dosyada.",
+    "scripts/teslim.ps1": "YENI (brief TASARIM 2-3, PS 5.1): plan -> EVET onayi -> git add (yalniz plan yollari) -> git status -> git commit -> on_kontrol.ps1 -> git push -> PR. Onayi atlayan parametre YOK (TRAP-D170-A); toplu ekleme YOK (TRAP-D170-B); dal acmaz/degistirmez, merge etmez.",
+    "scripts/office_verifier_d170.ps1": "YENI: office_verifier_d139.ps1'in D-139 -> D-170 bayt-esit kopyasi; ELLE DUZENLENMEZ.",
+    "superagent/03_briefs/D-170_BRIEF.md": "YENI: Faz A brief'i (yazar: Claude, VERIFIER); kullanicinin ilettigi metnin birebir kopyasi, SHA256 c53bc6d538078cd4967a25545ee4ad798b14c1c7a4b5b72eb8dba2bf1cf7d2cd.",
+    "superagent/03_briefs/D-170_allowlist.json": "YENI: bu dosya.",
+    "superagent/00_charter/DECISION_LOG.md": "KAPANIS (kullanici yazar): sona tek D-170 satiri, append-only. Devin YAZMAZ.",
+    "superagent/03_briefs/D-170_REPORT.md": "KAPANIS: rapor (Faz B sonu).",
+    "superagent/03_briefs/D-170_INDEPENDENT_REVIEW.md": "KAPANIS (kullanici commit eder): bagimsiz review raporu, filtresiz kopya. Devin YAZMAZ.",
+    "superagent/04_docs_memory_context/qa_reports/D-170.json": "KAPANIS: QA self-report (Faz B sonu).",
+    "superagent/04_docs_memory_context/qa_reports/D-170-review.json": "KAPANIS (kullanici commit eder): review kaydi. Devin YAZMAZ."
+  },
+  "limits": {
+    "tools/teslim_plan.py": 230,
+    "scripts/teslim.ps1": 70,
+    "scripts/office_verifier_d170.ps1": 115
+  },
+  "limits_note": "Uc limit de brief'in LIMIT + HEDEF bolumunden birebir (230 / 70 / 115); limit artisi (supersession) YOK. Kabul testleri tools/teslim_plan.py --self-test icinde: brief DONDURULMUS 'tools/** (yalniz yeni teslim_plan.py haric)' dedigi icin ayri test dosyasi ACILMADI.",
+  "frozen": [
+    "scripts/ci_gate.py",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_protected_paths.txt",
+    "scripts/ci_regression.txt",
+    "scripts/review_precheck.py",
+    "scripts/on_kontrol.ps1",
+    "scripts/limit_scan.py",
+    "scripts/verifier_copy_check.py",
+    "scripts/office_verifier_d*.ps1 (yeni office_verifier_d170.ps1 haric)",
+    "scripts/office_verifier_e2_test.ps1",
+    "scripts/** (yalniz teslim.ps1 ve office_verifier_d170.ps1 haric)",
+    "tools/** (yalniz yeni teslim_plan.py haric)",
+    "office3d/**",
+    ".github/**",
+    "superagent/05_skills/**",
+    "superagent/07_eval/**",
+    "superagent/00_charter/** (DECISION_LOG.md sonuna tek D-170 satiri haric)",
+    "superagent/03_briefs/*_allowlist.json (yeni D-170_allowlist.json haric)",
+    "AGENTS.md",
+    "office_events.jsonl"
+  ],
+  "tests": [
+    "teslim_plan",
+    "journal_sha_unchanged"
+  ],
+  "tests_note": "CI'da olcum: windows job'undaki verifier -DryRun 'tools/teslim_plan.py --self-test'i kosar (exit 0 sarti; R1..R19 + Windows'a ozel W1..W6: scripts/teslim.ps1 onaydan once durur). ubuntu job'u bu self-test'i KOSMAZ: scripts/ci_regression.txt ve scripts/ci_verify.sh brief'te DONMUS (regresyon satiri ayri karar)."
+}
