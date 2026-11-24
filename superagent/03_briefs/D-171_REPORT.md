@@ -127,6 +127,34 @@ Duzeltme sonrasi verifier kontrol sayisi **8 -> 6** olur (4 `line:` limiti + `fr
 
 **Ders:** Faz A artefaktlari (`tests` alani dahil) bu kararda CI'dan once hicbir makine kontrolunden gecmedi; `limit_scan` ve `verifier_copy_check` allowlist'in **limits** ve verifier **bayt-esitligini** olcer, ama `tests` alanindaki adlarin cozulup cozulmedigini **hicbir yerel arac olcmez**. Bunu yalniz CI windows job'u yakalar. Bu, §9'a `[CAPABILITY_GAP: allowlist_tests_yerel_dogrulanmiyor]` olarak eklendi.
 
+**K-6 (brief KANIT hatasi, CI kaniti ile duzeltildi — EN ONEMLI BULGU): kok neden analizim yanlisti.**
+
+Brief'in KANIT bolumunde "Workflow onu cagiriyor mu -> `grep -n "emit.record" .github/workflows/verify.yml` -> **0 eslesme**" yazmistim ve bundan "mekanizma workflow'a hic baglanmadi" sonucunu cikarmistim. **Yanlis.** Yalniz `verify.yml` greplenmis, CI zincirinin tamami hakkinda hukum verilmistir.
+
+Gercek (olculdu: `grep -rn "emit-record" .github/workflows/ scripts/*.ps1 scripts/*.sh`):
+
+```
+scripts/ci_verify.ps1:82: if($env:CI_EVENT -ceq 'pull_request'){ python scripts\ci_gate.py --emit-record --from-env }
+```
+
+CI kaniti, PR #21 run `45457541668` windows job log'u:
+
+```
+{"decision_id": "D-171", "verdict": "PASS", "frozen_violations": 0, "builder_actor": "devin",
+ "verifier_actor": "github-actions", ..., "record_sha256": "0dc97d2fd74301af..."}
+VERIFY_RECORD_END
+```
+
+**Mekanizma calisiyor ve her PR kosusunda kaydi uretiyor.** `ci_verify.sh` (ubuntu) emit etmez; kayit yalniz windows job'unda uretilir.
+
+**Duzeltilmis kok neden:** Olen sey otomasyon degil, **elle kopyalama adimidir** — BUILDER'in log satirini `qa_reports/D-NNN-verify.jsonl`'a aktarmasi 13 karardir yapilmadi. Bu, "emekliye ayir" kararini **gecersiz kilmaz, guclendirir**: makine kismi zaten calisiyor; olen tam da AGENTS.md §2.5'in ("kullaniciyi manuel isci yapma") yasakladigi insan adimi. Brief ve REDDEDILENLER-2 ERRATA ile duzeltildi.
+
+**Bu hatanin sinifi:** `REVIEW.md` §1 (beyan etmek okumanin yerine gecmez) ve §3 (her sayi bir komuttan gelir) tam olarak bunu yasaklar — tek dosya greplenip sistem hakkinda hukum verildi. Ironi: `REVIEW.md` bu kararla repoya giriyor. Olcum genisletilmeden hukum kurulmamalidir; dogru komut bastan `grep -rn` olmaliydi.
+
+**K-7 (ek bulgu, ayni olcumde): `emit_record` builder'i SABIT KODLUYOR.**
+
+`scripts/ci_gate.py` satir 431: `rec = {..., "builder_actor": "devin", ...}`. Dosyada 3 gecisten digerleri `VFIELDS` tanimi (satir 37) ve self-test (satir 653); **hicbir yerde ezilmiyor.** Yani uretilen her verify kaydi, gercek builder kim olursa olsun `devin` der. Bu kararin builder'i `claude`'dur; CI'in PR #21'de bastigi kayit yine `builder_actor: "devin"` yazmistir — kullanilsaydi **yanlis atif** tasiyacakti. Kapi `reviewer != builder` kontrolunu review kaydindan yapar, verify kaydindan degil; bu yuzden aktif bir guvenlik acigi degildir, ama kaydin dogrulugu sorunludur. `ci_gate.py` bu kararda donmus oldugu icin DUZELTILMEDI; §9'a gap olarak eklendi.
+
 **K-4 (gap, kapsam disi): `ci_regression.txt`'te `ci_gate` satiri yok.** `ci_gate --self-test` 68/68 veriyor ama hicbir taban bu sayiyi korumuyor; duserse yakalanmaz. Brief'te `[CAPABILITY_GAP: ci_gate_regresyon_tabani_yok]` olarak beyan edildi, bu kararda kapatilmadi.
 
 ## 7. TRAP raporu
@@ -152,6 +180,7 @@ Duzeltme sonrasi verifier kontrol sayisi **8 -> 6** olur (4 `line:` limiti + `fr
 
 - `[CAPABILITY_GAP: denetim_izi_yok]` — **bu kararin bilincli bedeli.** Verify kaydi emekliye ayrildiktan sonra bir kararin CI-yesil oldugunun repo-ici kalici kaniti kalmaz; kanit yalniz GitHub Actions gecmisinde durur ve o da saklama suresine tabidir. DECISION_LOG supersession satirinda acikca beyan edilecektir.
 - `[CAPABILITY_GAP: ci_gate_regresyon_tabani_yok]` — K-4.
+- `[CAPABILITY_GAP: emit_record_builder_actor_sabit]` — K-7. `ci_gate.py` satir 431 `builder_actor` degerini `devin` olarak sabit kodlar; uretilen kayitlar yanlis atif tasir. `ci_gate.py` donmus, bu kararda duzeltilmedi.
 - `[CAPABILITY_GAP: allowlist_tests_yerel_dogrulanmiyor]` — K-5. Allowlist `tests` alanindaki adlarin `tools/<ad>.py` olarak cozulup cozulmedigini hicbir yerel arac olcmez; yalniz CI windows job'u (verifier -DryRun) yakalar. Bu kararda bir kez gerceklesti ve CI yakaladi.
 - `[CAPABILITY_GAP: branch_protection_yok]` — olculdu 2026-11-24: GitHub API 403, "Upgrade to GitHub Pro or make this repository public". Zorunlu check'ler mekanik olarak dayatilamiyor.
 - `[CAPABILITY_GAP: builder_reviewer_ayni_taraf_degil_ama_architect_builder_ayni]` — ARCHITECT = BUILDER = claude. Reviewer human oldugu icin kapi sarti saglanir, ancak spesifikasyon ile uygulama arasinda bagimsiz goz yoktur (bkz. BEYAN ve §6).

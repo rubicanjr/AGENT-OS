@@ -40,7 +40,19 @@ Hepsi bu brief yazilirken `origin/master` (`36a49bb`) uzerinde olculdu.
 | D-137'den beri karar sayisi | `DECISION_LOG.md` | **13** (D-137,138,139,145,149,150,151,152,160,161,167,168,170) — hicbirinde verify kaydi yok |
 | Maddeyi emekliye ayiran satir | `grep -i "verify kaydi" DECISION_LOG.md` | **yok** (tek gecis D-129 errata'si) |
 
-Kok neden: mekanizma D-139'da yazildi, workflow'a hic baglanmadi. Madde, yazildigi gunden bu yana **bir kez bile** uygulanmadi.
+**ERRATA (Faz B, 2026-11-24, CI kaniti ile duzeltildi):** Yukaridaki tablonun 2. satiri (`verify.yml`'de 0 eslesme -> "workflow'a hic baglanmadi") **YANLIS IDI.** Yalniz `.github/workflows/verify.yml` greplenmis, CI zincirinin tamami hakkinda hukum verilmistir. Olcum (`grep -rn "emit-record" .github/workflows/ scripts/*.ps1 scripts/*.sh`):
+
+| Olcum | Sonuc |
+|---|---|
+| `scripts/ci_verify.ps1` satir 82 | `if($env:CI_EVENT -ceq 'pull_request'){ python scripts\ci_gate.py --emit-record --from-env }` -> **MEKANIZMA BAGLI** |
+| `scripts/ci_verify.sh` (ubuntu) | emit YOK — kayit yalniz **windows** job'unda uretilir |
+| Gercek CI kaniti | PR #21 run `45457541668` windows log'u tam kaydi bastı: `{"decision_id": "D-171", "verdict": "PASS", ..., "record_sha256": "0dc97d2f..."}` + `VERIFY_RECORD_END` |
+
+**Duzeltilmis kok neden:** Otomasyon **calisiyor** ve her PR kosusunda kaydi CI log'una basiyor. Olen sey **elle kopyalama adimidir**: BUILDER'in log satirini `qa_reports/D-NNN-verify.jsonl`'a aktarmasi 13 karardir yapilmadi. Bu, kullanicinin "emekliye ayir" kararinin gerekcesini **zayiflatmaz, guclendirir** (AGENTS.md §2.5 "kullaniciyi manuel isci yapma"): makine kismi zaten calisiyor, olen tam da insan kismi.
+
+**EK BULGU (ayni olcumde):** `scripts/ci_gate.py` satir 431 `"builder_actor": "devin"` degerini **SABIT KODLAR**; dosyada hicbir yerde ezilmiyor (3 gecisin ikisi VFIELDS tanimi ve self-test). Yani uretilen her verify kaydi, gercek builder kim olursa olsun `devin` der. Bu kararin builder'i `claude`'dur ve CI'in bastigi kayit yine `devin` yazmistir. Kayit kullanilsaydi **yanlis atif** tasiyacakti. `ci_gate.py` donmus oldugu icin bu kararda duzeltilmedi; `[CAPABILITY_GAP: emit_record_builder_actor_sabit]` olarak beyan edildi.
+
+Kok neden (duzeltilmis): mekanizmanin makine kismi D-139'da yazildi ve **bagli**; elle kopyalama adimi hic isletilmedi.
 
 **H1 kaniti — maddenin AGENTS.md'deki ayak izi:** `verify kaydi` / `emit-record` gecen **5 satir**: `21`, `33`, `35`, `78`, `109`. AGENTS.md: 136 satir, 15402 bayt.
 
@@ -113,7 +125,7 @@ Bu kararda **yeni kod yok**, dolayisiyla yeni self-test yok. Kosulacak ve rapord
 ## REDDEDILENLER
 
 1. **`ci_gate.py`'den verify kaydi kodunu silmek** — REDDEDILDI. Negatif testli, 68/68'in icinde; silmek iddia sayisini dusurur ve yetenegi yok eder. Yukumluluk kalkar, yetenek kalir.
-2. **Workflow'a `--emit-record` baglamak** — REDDEDILDI (kullanici karari 2026-11-24). Tasarim her kararda BUILDER'in log'dan jsonl'e elle satir kopyalamasini istiyordu; AGENTS.md §2.5 "kullaniciyi manuel isci yapma" ile celisiyor ve madde zaten bu yuzden oldu.
+2. **Workflow'a `--emit-record` baglamak** — REDDEDILDI (kullanici karari 2026-11-24). **ERRATA: zaten BAGLI** (`ci_verify.ps1` satir 82, windows job); bu secenek bastan konusuz idi. Reddin gecerli kalan gerekcesi: tasarim her kararda BUILDER'in log'dan jsonl'e **elle** satir kopyalamasini istiyor; AGENTS.md §2.5 "kullaniciyi manuel isci yapma" ile celisiyor ve madde tam bu yuzden oldu. Baglama isi degil, elle aktarma adimi emekliye ayriliyor.
 3. **CI'in kaydi kendisinin yazmasi (tam otomasyon)** — REDDEDILDI. CI'in repoya yazmasi demek; "commit kullanicinindir" ilkesiyle celisir. Denetim izi gerekirse ayri ve daha buyuk bir tasarim karari olur.
 4. **`.gitignore`'a `.serena/` disinda desen eklemek** (`.kiro/`, `.agents/`, `.codex/` vb.) — REDDEDILDI. Yalniz olculen sorun cozulur; olculmemis desen eklenmez.
 5. **`REVIEW.md` metnini duzenlemek** — REDDEDILDI. Dosya oldugu gibi girer; icerik tartismasi ayri is. Metni claude yazdi, duzenlemesini de claude yaparsa review'in anlami kalmaz.
