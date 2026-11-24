@@ -1,0 +1,105 @@
+# D-139 CI_VERIFIER: bagimsiz VERIFIER = GitHub Actions. Paket kurulumu YOK, repo secret'i YOK.
+# Ag: actions/checkout + (yalniz `gate` ve `promote` job'larinda) gh api (otomatik github.token).
+# `gate` job'u PR KODU KOSTURMAZ: karar kapisini origin/master'daki scripts/ci_gate.py ile olcer (master'da yoksa base dal, o da yoksa
+# BOOTSTRAP). GH_TOKEN yalniz `gate` (salt okunur) ve `promote` job'larinda; PR kodu kosan `ubuntu` / `windows` job'larinda token YOK.
+# Yazma izni YALNIZ `promote` job'unda: repo kodu kosmaz, checkout yok; master'a merge edilmis VE uc check'i (gate, ubuntu, windows)
+# success olan PR'dan gelen commit'i `stable`a ileri sarar.
+name: verify
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONIOENCODING: utf-8
+  CI_EVENT: ${{ github.event_name }}
+  CI_HEAD_REF: ${{ github.head_ref }}
+  CI_BASE_REF: ${{ github.base_ref }}
+  CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: surumler
+        run: python3 --version && node --version && git --version
+      - name: ci_verify.sh (olcum)
+        run: bash scripts/ci_verify.sh
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: surumler
+        shell: powershell
+        run: python --version; node --version; git --version
+      - name: ci_verify.ps1 (olcum)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\ci_verify.ps1; exit $LASTEXITCODE
+  gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: karar kapisi (origin/master'daki ci_gate.py; PR kodu kosmaz)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          G="$RUNNER_TEMP/ci_gate_base.py"
+          if git show "origin/master:scripts/ci_gate.py" > "$G" 2>/dev/null; then
+            echo "[OK]   kapi kodu origin/master'dan okundu"
+          elif git show "origin/$CI_BASE_REF:scripts/ci_gate.py" > "$G" 2>/dev/null; then
+            echo "[BOOTSTRAP] master'da scripts/ci_gate.py yok; PR'in base dalindaki kullanildi (origin/$CI_BASE_REF)"
+          else
+            git show "$CI_HEAD_SHA:scripts/ci_gate.py" > "$G"
+            echo "[BOOTSTRAP] master'da ve base dalda scripts/ci_gate.py yok; head'deki kullanildi (yalniz kapiyi ilk getiren PR)"
+          fi
+          python3 "$G" --root "$GITHUB_WORKSPACE" --from-env
+  promote:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [ubuntu, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+      checks: read
+    steps:
+      - name: stable dalini CI-yesil commit'e ileri sar (force YOK)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          # Hata/bos deger = terfi YOK (fail-closed): her kosul "saglanmiyorsa cik" bicimindedir.
+          H=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null and .base.ref == "master")][0].head.sha // ""')
+          case "$H" in
+            [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) ;;
+            *) echo "stable ILERLETILMEDI: $SHA master'a merge edilmis bir PR'a ait degil (dogrudan push)"; exit 1 ;;
+          esac
+          OK=$(gh api "repos/$REPO/commits/$H/check-runs?per_page=100" --jq '[.check_runs[] | select(.conclusion == "success") | .name | select(. == "gate" or . == "ubuntu" or . == "windows")] | unique | length')
+          [ "${OK:-0}" -eq 3 ] || { echo "stable ILERLETILMEDI: PR head $H icin gate/ubuntu/windows check'lerinin ucu de success degil (olculen=${OK:-?})"; exit 1; }
+          if gh api "repos/$REPO/git/ref/heads/stable" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$REPO/git/refs/heads/stable" -f sha="$SHA" -F force=false > /dev/null
+          else
+            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/stable" -f sha="$SHA" > /dev/null
+          fi
+          echo "stable -> $SHA"

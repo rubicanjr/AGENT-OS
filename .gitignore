@@ -26,6 +26,10 @@ trace.jsonl
 microtest_spec_report.json
 *.report.json
 _to_delete/
+# self-test gecici dizinleri (yarida kesilirse kalabilir; delta review N-7)
+_gate_tmp_*/
+_guncelle_tmp_*/
+_servis_tmp_*/
 
 # Kimlik bilgileri — ASLA git'e girmez (AGENTS.md bolum 7)
 .env
