@@ -1,0 +1,31 @@
+{
+  "decision": "D-170",
+  "title": "TESLIM_SCRIPTI — tools/teslim_plan.py (salt okur plan, R1..R20 + W1..W6) + scripts/teslim.ps1 (EVET onayi, yalniz plan yollari, push oncesi on_kontrol)",
+  "track": "FULL_SECURE",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_donmus_disiplin": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 3
+  },
+  "total": 36,
+  "verdict": "PASS",
+  "criteria": {
+    "Q1_kapsam": "Brief'in yedi artefakti teslim edildi; brief birebir commit'lendi (SHA256 c53bc6d5...). R1..R12 ayni numaralarla; TASARIM 1-3 uygulandi. Brief'te yazmayan ayrintilar REPORT 8.1'de, uygulanmayanlar 8.2'de beyanli.",
+    "Q2_dogruluk": "3 — kod sonrasi bagimsiz review ve verify kaydi YOK. Otomatik Devin Review ilk commit'te 1 gercek hata buldu (AD durumunda git add indeks kaydini siliyordu); olculdu, duzeltildi (R20). Uc isaret brief'in baglayici tasarimina dokundugu icin kullaniciya birakildi.",
+    "Q3_satir_limiti": "teslim_plan.py 186/230 (pay 44, hedef 205 alti); teslim.ps1 53/70 (pay 17, hedef 55 alti); office_verifier_d170.ps1 113/115 (pay 2, brief ile ayni). Limit artisi yok.",
+    "Q4_kanit": "Yol + satir + SHA256 + LF, limit_scan x3, verifier_copy_check, frozen-only, self-test ciktisi (21 OK, exit 0), bes mutasyon, asil + uc mutasyon icin once/sonra senaryo ciktisi, git akisi olcumu (pathspec'li commit, journal girmiyor), yerel ci_verify.sh, CI run 45400561271 D-170_REPORT.md'de.",
+    "Q5_gap_beyani": "ps1_gercek_masaustunde_dogrulanmadi, gh_cli_ci_de_yok, interaktif_onay_otomatik_test_edilemez, branch_protection_yok, ajan_kosumu_engellenemez, acu_olculemiyor; ilk teslimin push edilememesi ve yarim teslim REPORT 8.2'de olcumle beyanli.",
+    "Q6_donmus_disiplin": "ci_gate --frozen-only --base origin/master FROZEN_VIOLATIONS=0; scripts/** icinde yalniz teslim.ps1 + office_verifier_d170.ps1, tools/** icinde yalniz teslim_plan.py; ci_regression.txt, ci_verify.*, ci_gate.py, on_kontrol.ps1 degismedi; journal SHA256 ayni.",
+    "Q7_determinizm": "stdlib-only, ag yok, LLM yok; plan hukmu allowlist unfrozen ile harf duyarli tam eslesme. Verifier kopyasi sablondan mekanik uretildi (bayt-esit).",
+    "Q8_test_edilebilirlik": "3 — teslim_plan.py: 21 iddia, mutasyonda ilgili testler FAIL. teslim.ps1: yalniz onay ONCESI yollar Windows CI'da olculuyor (W1..W6, cikti log'da gorunmez, kanit exit kodu); EVET sonrasi adimlar (add/commit/on_kontrol/push/PR) PowerShell'de hic kosulmadi. Self-test CI'da yalniz PR'in windows verifier dry-run'inda kosuyor; ubuntu ve merge sonrasi kosmuyor."
+  },
+  "independent_review": "KOD ONCESI: brief'i Claude (VERIFIER) yazdi; brief ayri bir gozle sinanmadi (brief ROL NOTU). KOD SONRASI: YAPILMADI",
+  "commit_verify_audit": "Dal commit'i + PR: Devin (BUILDER). Merge, review kaydi, verify kaydi, DECISION_LOG, role_gate --check, independent_audit: BUILDER YAPMADI"
+}
