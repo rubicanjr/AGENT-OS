@@ -1,0 +1,33 @@
+{
+  "decision": "D-171",
+  "title": "VERIFY_KAYDI_EMEKLILIGI + REVIEW_SOZLESMESI + SERENA_IGNORE — AGENTS.md verify kaydi yukumlulugu kaldirildi (yetenek korundu), REVIEW.md repoya girdi, .serena/ gitignore'landi",
+  "track": "FULL_SECURE",
+  "threshold": 32,
+  "max": 40,
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_donmus_disiplin": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 3
+  },
+  "total": 36,
+  "verdict": "PASS",
+  "criteria": {
+    "Q1_kapsam": "Brief'in uc hedefi de teslim edildi: H1 AGENTS.md'de verify kaydi yukumlulugu kaldirildi (satir 21/33/35/78 islendi, 108 bilincli aynen kaldi), H2 REVIEW.md 112 satir repoya girdi (Faz A), H3 .serena/ .gitignore'a eklendi. TEK SAPMA: brief DECISION_LOG.md'yi Faz B'ye koymustu; karar satiri review sonucunu icerdigi icin Faz B'de yazilmasi Faz C'de yeniden yazim gerektirir ve kapi bunu DELTA REVIEW diye FAIL eder (ci_gate G18). DECISION_LOG Faz C'ye birakildi; sapma rapor §6 K-1'de beyan edildi. Brief metni degistirilmedi (Faz A ARCHITECT artefakti).",
+    "Q2_dogruluk": "3 — bagimsiz verify YAPILMADI. Yerel olcumler CI yerine gecmez (TRAP-T6). Reviewer human olarak belirlendi; D-171_INDEPENDENT_REVIEW.md ve D-171-review.json Faz C'de uretilecek. Ayrica ARCHITECT = BUILDER = claude; spesifikasyon ile uygulama arasinda bagimsiz goz YOKTUR (rapor BEYAN bolumu).",
+    "Q3_satir_limiti": "5 — hepsi limit altinda, pay birakildi (INC-06): AGENTS.md 135/140 (pay 5, master'da 136 idi, net -1), .gitignore 41/50 (pay 9), REVIEW.md 112/120 (pay 8), office_verifier_d171.ps1 113/115 (pay 2, sablona bayt-bagli). limit_scan ikisi icin de PASS. Limit artirimi YOK.",
+    "Q4_kanit": "5 — her iddia bir komuta bagli: ci_gate --self-test SELFTEST PASS (68/68); verifier_copy_check COPY_CHECK PASS esit_kopya=11; limit_scan PASS x2; ci_verify.sh exit=1 ile 4 FAIL (dordu de Faz C kalemi, 15/15 selftest OK, basarisiz selftest 0); git diff --numstat AGENTS.md 3/4, .gitignore 2/0; grep -in 'verify kayd|emit-record' AGENTS.md -> kalan satir 33 ve 108; git ls-files | grep -ci serena -> 0; REVIEW.md disk SHA256 952de808... == git show SHA256.",
+    "Q5_gap_beyani": "5 — dort gap acikca yazildi: denetim_izi_yok (bu kararin BILINCLI BEDELI, DECISION_LOG supersession satirinda beyan edilecek), ci_gate_regresyon_tabani_yok (68/68'in tabani yok), branch_protection_yok (GitHub API 403, plan yetersiz), architect_builder_ayni_taraf. Ayrica K-2 (AGENTS.md'de emeklilik isareti olmali mi) ve K-3 (.gitattributes'ta *.ps1 kurali yok) kapsam disi acik sorular olarak reviewer'a birakildi.",
+    "Q6_donmus_disiplin": "5 — scripts/ci_gate.py ve .github/workflows/verify.yml DEGISTIRILMEDI; verify kaydi YETENEGI (VFIELDS satir 37, emit_record satir 421-437, --emit-record satir 475/493) korundu, yalniz YUKUMLULUK kaldirildi. Kanit: ci_gate --self-test hala 68/68 (dusseydi koda dokunulmus olurdu). ci_regression.txt, ci_verify.sh/.ps1, ci_protected_paths.txt, office_verifier_d139.ps1, tools/**, office3d/**, office_events.jsonl donmus kaldi. Degisen her yol unfrozen'da (kapi: frozen_src_m=0, ihlal=0).",
+    "Q7_determinizm": "5 — degisiklikler yalniz metin; calisma zamani davranisi degismedi. office_verifier_d171.ps1 sablonun D-139 -> D-171 ikamesiyle bayt-esit (94fc1c41...), verifier_copy_check ile dogrulandi. REVIEW.md diskten repoya bayt-aynen girdi (CRLF kacagi yok, TRAP-D171-D). .gitignore eklemesi hicbir izlenen dosyayi gizlemiyor (TRAP-D171-C, eslesme 0).",
+    "Q8_test_edilebilirlik": "3 — yeni kod yok, dolayisiyla yeni self-test de yok. AGENTS.md'den madde kaldirilmasini dogrulayan MAKINE KONTROLU YOKTUR: maddenin geri gelmesini ya da kalan iki atfin (satir 33, 108) celismesini yakalayan otomatik bir test bulunmuyor; TRAP-D171-A yalniz bu teslimde elle grep ile olculdu. Mevcut testler (ci_gate 68/68, verifier_copy_check, limit_scan) degisikligin bir seyi BOZMADIGINI gosterir, YAPILDIGINI gostermez."
+  },
+  "builder": "claude",
+  "reviewer_planned": "human",
+  "independent_review": "YAPILMADI — Faz C",
+  "ci": "KOSULMADI — commit/push yapilmadi"
+}

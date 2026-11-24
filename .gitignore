@@ -12,6 +12,8 @@ node_modules/
 # OS / editor
 .DS_Store
 Thumbs.db
+# ajan arac onbellekleri (D-171; D-170 bagimsiz inceleme §9 G-1: teslim_plan plan uretemiyordu)
+.serena/
 
 # Uc taraf repo karantinasi (yalniz yerel inceleme)
 superagent/05_skill_registry/quarantine_dalga1/
