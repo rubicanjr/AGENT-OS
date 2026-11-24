@@ -11,7 +11,8 @@
     "superagent/03_briefs/D-170_INDEPENDENT_REVIEW.md",
     "superagent/04_docs_memory_context/qa_reports/D-170.json",
     "superagent/04_docs_memory_context/qa_reports/D-170-review.json",
-    "superagent/04_docs_memory_context/qa_reports/D-170-verify.jsonl"
+    "superagent/04_docs_memory_context/qa_reports/D-170-verify.jsonl",
+    "scripts/ci_regression.txt"
   ],
   "unfreeze_scope": {
     "tools/teslim_plan.py": "YENI (brief TASARIM 1): stdlib-only, salt okur. Allowlist + git status'tan teslim planini hesaplar ve dogrular; depoyu DEGISTIRMEZ. --self-test (R1..R12 + ek R13..R21; Windows'ta W1..W8) ayni dosyada.",
@@ -24,7 +25,8 @@
     "superagent/03_briefs/D-170_INDEPENDENT_REVIEW.md": "KAPANIS (kullanici commit eder): bagimsiz review raporu, filtresiz kopya. Devin YAZMAZ.",
     "superagent/04_docs_memory_context/qa_reports/D-170.json": "KAPANIS: QA self-report (Faz B sonu).",
     "superagent/04_docs_memory_context/qa_reports/D-170-review.json": "KAPANIS (kullanici commit eder): review kaydi. Devin YAZMAZ.",
-    "superagent/04_docs_memory_context/qa_reports/D-170-verify.jsonl": "KAPANIS (brief duzeltmesi, kullanici 2026-11-24): CI'in urettigi verify satiri, append-only. teslim_plan.py'de verify kaydina ozel kural YOK; tek kural unfrozen tam eslesmesi oldugu icin yol burada yazili."
+    "superagent/04_docs_memory_context/qa_reports/D-170-verify.jsonl": "KAPANIS (brief duzeltmesi, kullanici 2026-11-24): CI'in urettigi verify satiri, append-only. teslim_plan.py'de verify kaydina ozel kural YOK; tek kural unfrozen tam eslesmesi oldugu icin yol burada yazili.",
+    "scripts/ci_regression.txt": "YALNIZ ekleme: sona tek satir `teslim_plan 22`; mevcut 14 satir DEGISMEZ, hicbir asgari dusmez. (Kullanici onayi 2026-11-24, kapsam genislemesi: brief REDDEDILENLER'de regresyon satiri ayri karardi. 22 = Linux'ta olculen OK sayisi, pay 0.)"
   },
   "limits": {
     "tools/teslim_plan.py": 230,
@@ -37,14 +39,13 @@
     "scripts/ci_verify.sh",
     "scripts/ci_verify.ps1",
     "scripts/ci_protected_paths.txt",
-    "scripts/ci_regression.txt",
     "scripts/review_precheck.py",
     "scripts/on_kontrol.ps1",
     "scripts/limit_scan.py",
     "scripts/verifier_copy_check.py",
     "scripts/office_verifier_d*.ps1 (yeni office_verifier_d170.ps1 haric)",
     "scripts/office_verifier_e2_test.ps1",
-    "scripts/** (yalniz teslim.ps1 ve office_verifier_d170.ps1 haric)",
+    "scripts/** (yalniz teslim.ps1, office_verifier_d170.ps1 ve ci_regression.txt'e eklenen tek satir haric)",
     "tools/** (yalniz yeni teslim_plan.py haric)",
     "office3d/**",
     ".github/**",
@@ -55,9 +56,10 @@
     "AGENTS.md",
     "office_events.jsonl"
   ],
+  "frozen_note": "scripts/ci_regression.txt ilk teslimde DONMUS'tu (brief: regresyon satiri ayri karar). Kullanici 2026-11-24'te `teslim_plan 22` satirini acikca istedi -> unfrozen + unfreeze_scope'a alindi; mevcut 14 satir donmus kalir. scripts/ci_verify.sh ve scripts/ci_verify.ps1 DONMUS kalir (listeyi okurlar, degismediler).",
   "tests": [
     "teslim_plan",
     "journal_sha_unchanged"
   ],
-  "tests_note": "CI'da olcum: windows job'undaki verifier -DryRun 'tools/teslim_plan.py --self-test'i kosar (exit 0 sarti; R1..R21 + Windows'a ozel W1..W8: scripts/teslim.ps1 onaydan once durur). ubuntu job'u bu self-test'i KOSMAZ: scripts/ci_regression.txt ve scripts/ci_verify.sh brief'te DONMUS (regresyon satiri ayri karar)."
+  "tests_note": "CI'da olcum: ubuntu job'u 'tools/teslim_plan.py --self-test'i scripts/ci_regression.txt'teki `teslim_plan 22` satiriyla kosar (exit 0 + en az 22 OK: R1..R21 + gecici dizin temizligi); windows job'u ayni satirla exit 0 olcer (R1..R21 + Windows'a ozel W1..W8: scripts/teslim.ps1 onaydan once durur; OK sayisi orada tabanla KARSILASTIRILMAZ) ve verifier -DryRun bu listeyi ayrica kosar. Merge sonrasi master kosulari da regresyon satirini kosar."
 }
