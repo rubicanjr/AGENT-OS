@@ -2,10 +2,10 @@ Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 # D-170 teslim sarmalayicisi (PS 5.1). YALNIZ INSAN kosar: onay klavyeden tam olarak EVET yazilarak verilir; onayi atlayan
 # parametre YOKTUR ve EKLENMEZ (TRAP-D170-A). Hukum tools\teslim_plan.py'nindir (salt okur); bu dosya yalniz sirayi yurutur.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\teslim.ps1 D-NNN ["commit mesaji"]     (yalniz bu iki konumsal arguman)
-# Sira: 1 plan  2 plani goster  3 EVET onayi  4 git add (yalniz plan yollari)  5 git status --short  6 git commit (yalniz plan yollari)
-#       7 scripts\on_kontrol.ps1 (FAIL -> push YOK)  8 git push origin <dal>  9 PR (gh varsa ve acik PR yoksa). Basarisiz adimdan sonrasi KOSMAZ.
-# Dal ACMAZ / DEGISTIRMEZ, merge ETMEZ, office_events.jsonl'i eklemez / geri almaz. Toplu ekleme (-A, ".", -u) YOK: yollar tek tek verilir.
-# Exit: 0 = teslim tamam, 1 = durduruldu (plan FAIL, onay yok, kapi FAIL, git hatasi), 2 = girdi/ortam hatasi.
+# Sira: 1 plan  2 plani goster; dal d-NNN-... degilse DUR  3 EVET onayi  4 git add (yalniz plan yollari)  5 git status --short
+#       6 git commit (yalniz plan yollari)  7 scripts\on_kontrol.ps1 (ciktisi AYNEN gosterilir; BILGIDIR, engel degil)  8 gonderme komutunu EKRANA YAZAR.
+# Gondermez (push YOK), PR ACMAZ: ikisi insanin. Dal ACMAZ / DEGISTIRMEZ, merge ETMEZ, office_events.jsonl'i eklemez / geri almaz. Toplu ekleme (-A, ".", -u) YOK.
+# Exit: 0 = commit hazir (gonderme insanin), 1 = durduruldu (plan FAIL, yanlis dal, onay yok, git hatasi), 2 = girdi/ortam hatasi.
 $ErrorActionPreference = 'Stop'
 $Karar = ''; $Mesaj = ''
 if($args.Count -ge 1){ $Karar = [string]$args[0] }; if($args.Count -ge 2){ $Mesaj = [string]$args[1] }
@@ -25,11 +25,11 @@ if($yol.Count -eq 0 -or ([string]$o[$o.Count - 1]) -cne ('TESLIM_PLAN PASS plan=
 $dal = ([string](git symbolic-ref --short HEAD)).Trim()
 if($LASTEXITCODE -ne 0 -or $dal -eq ''){ Dur 2 'dal okunamadi (detached HEAD?); script dal ACMAZ' }
 Write-Host ('TESLIM ' + $Karar + ': ' + $yol.Count + ' yol eklenecek | dal=' + $dal + ' | commit mesaji=' + $Mesaj)
-if($dal -cnotmatch ('^d-' + $Karar.Substring(2) + '-')){ Write-Host ('[UYARI] dal "' + $dal + '" bu kararin dali gibi gorunmuyor (beklenen d-' + $Karar.Substring(2) + '-...); script dal ACMAZ / DEGISTIRMEZ') }
+if($dal -cnotmatch ('^d-' + $Karar.Substring(2) + '-')){ Dur 1 ('dal "' + $dal + '" bu kararin dali degil (beklenen d-' + $Karar.Substring(2) + '-...); script dal ACMAZ / DEGISTIRMEZ; hicbir sey eklenmedi') }
 
 # 3) Onay: yalniz klavyeden, tam olarak EVET. Yonlendirilmis girdi (boru, dosya, NUL) onay SAYILMAZ.
 if([Console]::IsInputRedirected){ Dur 1 'onay verilmedi: girdi yonlendirilmis (onay yalniz klavyeden okunur); hicbir sey eklenmedi' }
-$onay = Read-Host 'Yukaridaki yollar eklenip commit + push edilecek. Onayliyorsaniz tam olarak EVET yazin (baska her girdi durdurur)'
+$onay = Read-Host 'Yukaridaki yollar eklenip commit edilecek (gonderilmeyecek). Onayliyorsaniz tam olarak EVET yazin (baska her girdi durdurur)'
 if($onay -cne 'EVET'){ Dur 1 'onay verilmedi; hicbir sey eklenmedi' }
 
 # 4-6) Yalniz plan yollari; --literal-pathspecs: yol asla desen ya da secenek olarak yorumlanmaz. Commit de yalniz bu yollari alir.
@@ -37,17 +37,11 @@ git --literal-pathspecs add -- $yol; Adim 'git add (yalniz plan yollari)'
 git status --short; Adim 'git status --short'
 git --literal-pathspecs commit -m $Mesaj -- $yol; Adim 'git commit (yalniz plan yollari)'
 
-# 7) Push ONCESI kapi (D-167). FAIL -> push YOK; commit yerelde kalir.
+# 7) on_kontrol (D-167): ciktisi AYNEN gosterilir. BILGIDIR, engel degil (kapanmamis kararda dogasi geregi FAIL verir).
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'on_kontrol.ps1') $Karar
-if($LASTEXITCODE -ne 0){ Dur 1 ('on_kontrol exit=' + $LASTEXITCODE + ': PUSH EDILMEDI (commit yerelde duruyor)') }
+Write-Host ('on_kontrol exit=' + $LASTEXITCODE + ' (bilgi; bu script icin engel degil)')
 
-# 8-9) Push (yalniz bu dal, zorlamasiz) ve PR.
-git push origin ('refs/heads/' + $dal + ':refs/heads/' + $dal); Adim 'git push'
-if($null -eq (Get-Command gh -ErrorAction SilentlyContinue)){ Write-Host '[BILGI] gh yok, PR''i elle ac' }
-else {
-  $acik = ([string](gh pr list --head $dal --state open --json number --jq length)).Trim()
-  if($LASTEXITCODE -ne 0 -or $acik -cnotmatch '^[0-9]+\z'){ Dur 1 ('push YAPILDI; gh pr list exit=' + $LASTEXITCODE + ', PR''i elle kontrol et') }
-  if($acik -ceq '0'){ gh pr create --head $dal --title $Mesaj --body ($Karar + ' teslim (scripts/teslim.ps1)'); Adim 'gh pr create' }
-  else { Write-Host ('[BILGI] bu dal icin acik PR var (' + $acik + '); yeni PR ACILMADI') }
-}
-Write-Host 'TESLIM TAMAM'; Write-Host 'exit=0'; exit 0
+# 8) Gonderme insanin: komut yalniz ekrana yazilir, KOSULMAZ. PR da acilmaz.
+Write-Host 'COMMIT HAZIR. Bu script gondermez ve PR acmaz; gondermek icin su komutu SIZ kosun:'
+Write-Host ('git push origin ' + $dal)
+Write-Host 'exit=0'; exit 0
