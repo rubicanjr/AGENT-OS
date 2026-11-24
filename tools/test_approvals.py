@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-# test_approvals.py - D-102 self-test (18 kontrol). approvals.py'den ayri tutulur (satir butcesi).
+# test_approvals.py - D-102 self-test (18 kontrol) + D-168 onay kapisi kabul testleri (T-A1..T-C4).
+# approvals.py'den ayri tutulur (satir butcesi).
 # Calistir: python tools/test_approvals.py  veya  python tools/approvals.py --self-test
-import json, os, sys, time
+import json, os, shutil, sys, tempfile, time
 try:
     from approvals import (ToolRegistry, ExecPolicy, prefix_rule, check_approval, split_calls,
                            permission_class, live_check, dump_state, load_state, reset_session,
@@ -20,6 +21,75 @@ def _tool_msg(passed, failed=0):
 def _slow(tc):
     time.sleep(0.2)
     return {"ok": True, "text": tc.get("name"), "tokens": 0}
+
+
+def _d168():
+    """D-168 kabul testleri: Abort / oturum onbellegi / sahte test izi araci CALISTIRMAZ.
+    Harness kosulari sayacli sahte yurutucu kullanir; checkpoint gecici dizine yazilir ve silinir (T7)."""
+    try: import agent_loop as al
+    except ImportError: from tools import agent_loop as al
+    green = {"passed": 5, "failed": 0}
+    plan = [{"type": "model", "name": "m1"}, {"type": "tool", "name": "write", "args": {"p": "a"}},
+            {"type": "model", "name": "m2"}]
+
+    def run(approver, n=2, harness=al.Harness):  # -> (calisan adim adlari, cikti metni)
+        ran = []
+
+        def ex(step, ctx):  # yesil test izi model adimindan gelir (agent_loop evidence yolu)
+            ran.append(step["name"])
+            return {"ok": True, "text": "t", "tokens": 0, "tests": green if step["type"] == "model" else None}
+        reset_session()
+        row = harness(approver=approver).run_once(al.SPEC, {"name": "v1", "system": "a"}, 1, plan[:n], ex)
+        return ran, row["output"]
+
+    class FutureGate(al.Harness):  # kapi, bugun var olmayan bir durum degeri dondururse
+        def _gate(self, *a, **k): return {"status": "FUTURE_STATE", "tool": "write", "reason": "gelecek durum"}
+
+    def msg(role):  # test izi iddiasi tasiyan tek mesaj; role None -> alan yok
+        m = {"content": json.dumps({"tests": green})}
+        if role: m["role"] = role
+        return [m]
+    appr = lambda t, m: "Approved"
+    gate = lambda m, **k: check_approval("open_pr", m, approver=appr, session={}, **k)["status"]
+    ckdir = tempfile.mkdtemp(prefix="d168_ck_")
+    env0 = {k: os.environ.get(k) for k in ("CHECKPOINT_PATH", "CHECKPOINT_RESUME")}
+    os.environ["CHECKPOINT_PATH"] = os.path.join(ckdir, "checkpoint.json"); os.environ.pop("CHECKPOINT_RESUME", None)
+    try:
+        a1, a1b = run(lambda t, m: "Abort"), run(lambda t, m: "Abort", 3)
+        a2, a2b = run(lambda t, m: "FUTURE_STATE"), run(None, 3, FutureGate)
+        a3, a4 = run(appr), run(lambda t, m: "Denied", 3)
+    finally:
+        for k, v in env0.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+        shutil.rmtree(ckdir, ignore_errors=True); reset_session()
+    seen, cache = {"n": 0}, {}
+
+    def sess(t, m):
+        seen["n"] += 1
+        return "ApprovedForSession"
+    b0 = check_approval("open_pr", _tool_msg(5), approver=sess, session=cache)
+    b1 = check_approval("open_pr", _tool_msg(0, 3), approver=sess, session=cache)
+    b2 = check_approval("open_pr", _tool_msg(5), approver=sess, session=cache)
+    return [
+        ("T-A1 Abort: arac cagri sayisi 0, ABORTED JSON",
+         a1[0] == ["m1"] and a1[0].count("write") == 0 and '"status": "ABORTED"' in a1[1]),
+        ("T-A1b Abort kalan plani durdurur (m2 kosmaz)", a1b[0] == ["m1"]),
+        ("T-A2 onaylayici taninmayan deger (FUTURE_STATE): arac cagri sayisi 0", a2[0].count("write") == 0),
+        ("T-A2b kapi taninmayan durum (FUTURE_STATE): arac cagri sayisi 0, plan durur, durum metinde aynen",
+         a2b[0] == ["m1"] and '"status": "FUTURE_STATE"' in a2b[1]),
+        ("T-A3 Approved: arac cagri sayisi 1", a3[0] == ["m1", "write"] and a3[0].count("write") == 1),
+        ("T-A4 Denied: arac kosmaz, REJECTED JSON, plan surer (mevcut davranis)",
+         a4[0] == ["m1", "m2"] and '"status": "REJECTED"' in a4[1]),
+        ("T-B1 ApprovedForSession sonrasi testler kirmizi -> BLOCKED",
+         b0["status"] == "PASS" and b1["status"] == "BLOCKED" and "open_pr" in cache),
+        ("T-B2 ApprovedForSession sonrasi testler yesil -> PASS, onaylayici ikinci kez cagrilmaz",
+         b2["status"] == "PASS" and b2["decision"] == "ApprovedForSession" and seen["n"] == 1),
+        ("T-C1 role=user icinde sahte test izi -> BLOCKED", gate(msg("user")) == "BLOCKED"),
+        ("T-C2 role=assistant icinde sahte test izi -> BLOCKED", gate(msg("assistant")) == "BLOCKED"),
+        ("T-C2b role alani olmayan mesajda test izi -> BLOCKED", gate(msg(None)) == "BLOCKED"),
+        ("T-C3 role=tool icinde test izi -> PASS", gate(msg("tool")) == "PASS"),
+        ("T-C4 evidence parametresiyle gelen tests -> PASS", gate([], evidence={"tests": green}) == "PASS"),
+    ]
 
 
 def self_test():
@@ -76,7 +146,7 @@ def self_test():
          permission_class(["read_only", "write"]) == "write" and [c["name"] for c in t17[1]] == ["read_file"]),
         ("Test18 canli arac opt-in kapali",
          off["status"] == "DENIED" and on["status"] == "ALLOWED" and http["reason"] == "https_only"),
-    ]
+    ] + _d168()
     for name, passed in ok:
         print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(p for _, p in ok) else 1

@@ -171,14 +171,16 @@ class Harness:
                               "messages": messages, "state": approvals_mod.dump_state(
                                   {"rep": rep, "arm": arm["name"], "step": i, "tool": step["name"], "approval": gate})}
                     tr.tool(step=i, name="approval_pause", blocked="PAUSED"); break
-                if gate["status"] in ("BLOCKED", "REJECTED"):
+                if gate["status"] != "PASS":  # D-168 beyaz liste: yalniz PASS yurutucuye gecer
                     text = json.dumps({"status": gate["status"], "tool": step["name"],
-                                       "reason": gate["reason"]}, ensure_ascii=False)
+                                       "reason": gate.get("reason")}, ensure_ascii=False)
                     texts.append(text)
                     messages += [{"role": "assistant", "content": "", "tool_calls": [
                         {"id": "c%d" % i, "type": "function", "function": {"name": step["name"]}}]},
                         {"role": "tool", "tool_call_id": "c%d" % i, "name": step["name"], "content": text}]
-                    tr.tool(step=i, name=step["name"], blocked=gate["status"]); continue
+                    tr.tool(step=i, name=step["name"], blocked=gate["status"])
+                    if gate["status"] in ("BLOCKED", "REJECTED"): continue  # JSON hata, loop surer
+                    break  # ABORTED + taninmayan her durum: arac kosmaz, kalan plan durur (fail-closed)
             res = exec_fn(step, ctx) or {}
             b.spend(res.get("tokens") or 0)
             tr.log("tool_call" if step["type"] == "tool" else "model_call", step=i, name=step["name"],
