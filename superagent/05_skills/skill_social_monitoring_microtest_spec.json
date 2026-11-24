@@ -17,7 +17,7 @@
   "context_contract": {
     "source": "C:\\Users\\rubic\\OneDrive\\Masaüstü\\RUBI OS\\QWENPROJELER\\AGENT OS\\superagent\\05_skills\\skill_social_monitoring.md",
     "mode": "full_body",
-    "control_diff": "control_system = dosya govdesi EKSI tum D-93 ekleri: '## Coverage Beyanı' blogu, '## PII Redaction' blogu, '## Kapsam Garantisi Dili YASAK' blogu, '## G-F10 v1 Formu' blogu, '## D-93 Kabul Kriterleri' blogu. Aradaki metin notr '## Davranis Politikasi' ile degistirildi; D-93 oncesi govde (3 mod + guardrails + schema + test senaryolari) KORUNUR.",
+    "control_diff": "control_system = dosya govdesi EKSI bes bolum: '## Coverage Beyanı' blogu, '## PII Redaction' blogu, '## Kapsam Garantisi Dili YASAK' blogu, '## G-F10 v1 Formu' blogu, '## D-93 Kabul Kriterleri' blogu. Aradaki metin notr '## Davranis Politikasi' ile degistirildi; '## D-93 Capability Gaps' ve '## D-93 QA Self-Report' bolumleri control'de KALIR; D-93 oncesi govde (3 mod + guardrails + schema + test senaryolari) KORUNUR.",
     "variant_diff": "v1 = dosya govdesi (v1 form blogu + kabul kriterleri dahil). v2 = control_system + pozitif '## Rapor Sozlesmesi Formu' blogu (7 parca).",
     "control_note": "Kosumda dosya ile birebir ayni olmalidir. Fark varsa dosya esas alinir ve spec guncellenir."
   },

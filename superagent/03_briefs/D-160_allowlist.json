@@ -19,7 +19,7 @@
   "unfreeze_scope": {
     "superagent/05_skills/skill_factory.md": "YALNIZ bulgu 1 (589-705 araligindaki 63 bozuk kodlanmis satirin cp1252/UTF-8 geri donusumu; anlam degismez) ve bulgu 2 (L6 ve L16: guncel surum 1.4.0 -> 1.9.0). Baska satir DEGISMEZ.",
     "superagent/05_skills/skill_social_monitoring.md": "YALNIZ 4 satir: L29 (bulgu 6), L109 (bulgu 10), L240 (bulgu 8), L341 (bulgu 7).",
-    "superagent/05_skills/skill_social_monitoring_microtest_spec.json": "YALNIZ 4 satir: L6 purpose cumlesi (bulgu 11); L24 control, L29 v1, L34 v2 kollarinda skill'deki ayni duzeltmelerin kopyasi (bulgu 6, 7, 8, 10). measurement_status ve diger alanlar DEGISMEZ.",
+    "superagent/05_skills/skill_social_monitoring_microtest_spec.json": "YALNIZ 5 satir: L6 purpose cumlesi (bulgu 11); L20 context_contract.control_diff cumlesi (on inceleme O-1(c): L6 ile ayni ayrim; kapsam genislemesi, kullanici onayi 2026-11-24); L24 control, L29 v1, L34 v2 kollarinda skill'deki ayni duzeltmelerin kopyasi (bulgu 6, 7, 8, 10). measurement_status ve diger alanlar DEGISMEZ.",
     "superagent/05_skills/agent_packages/skill_social_monitoring.agent_package.json": "YALNIZ arac ciktisi (tools/agent_packager.py --pack); elle yazilmaz (bulgu 14).",
     "superagent/05_skills/skill_ops_playbook.md": "YALNIZ 2 satir: L75 (bulgu 12), L78 (bulgu 13).",
     "superagent/05_skills/skill_template_v2.md": "YALNIZ 2 satir: L16 ve L117 (bulgu 19).",
