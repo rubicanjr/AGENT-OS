@@ -5,6 +5,7 @@
     "tools/approvals.py",
     "tools/test_approvals.py",
     "scripts/office_verifier_d168.ps1",
+    "scripts/ci_regression.txt",
     "superagent/03_briefs/D-168_BRIEF.md",
     "superagent/03_briefs/D-168_allowlist.json",
     "superagent/00_charter/DECISION_LOG.md",
@@ -18,6 +19,7 @@
     "tools/approvals.py": "IKI NOKTA: (brief TASARIM 2; master :216-223) check_approval'da tests_status oturum onbelleginden ONCE kosar, kirmizi ise onbellekte olsa bile BLOCKED; (brief TASARIM 3; master :167) output_from_messages tests/touched_files'i yalniz role == 'tool' mesajlarindan okur. Metin toplama, evidence yolu ve diger fonksiyonlar DEGISMEZ.",
     "tools/test_approvals.py": "YALNIZ ekleme: _d168() (T-A1..T-C4 + ek T-A1b, T-A2b, T-A4, T-C2b) ve self_test listesine baglanmasi; baslik yorumu + import satiri. Mevcut 18 iddia AYNEN kalir (T9).",
     "scripts/office_verifier_d168.ps1": "YENI: office_verifier_d139.ps1'in D-139 -> D-168 bayt-esit kopyasi; ELLE DUZENLENMEZ.",
+    "scripts/ci_regression.txt": "YALNIZ ekleme: sona tek satir 'approvals 31' (kullanici onayi 2026-11-24, kapsam genislemesi: brief 'yalniz approvals asgari OK sayisi artarsa' diyordu, dosyada approvals satiri yoktu). Mevcut 13 satir DEGISMEZ; hicbir asgari dusmez.",
     "superagent/03_briefs/D-168_BRIEF.md": "YENI: Faz A brief'i (yazar: Claude, VERIFIER); kullanicinin ilettigi metnin birebir kopyasi, SHA256 328c6be2492366bb19bb5d0f1bf47ad9a5c77a1da4871775db18806fe85a0cca.",
     "superagent/03_briefs/D-168_allowlist.json": "YENI: bu dosya.",
     "superagent/00_charter/DECISION_LOG.md": "KAPANIS (kullanici yazar): sona tek D-168 satiri, append-only. Devin YAZMAZ.",
@@ -41,19 +43,18 @@
     "scripts/ci_verify.sh",
     "scripts/ci_verify.ps1",
     "scripts/ci_protected_paths.txt",
-    "scripts/ci_regression.txt",
     "scripts/office_verifier_d*.ps1 (yeni office_verifier_d168.ps1 haric)",
     "scripts/office_verifier_e2_test.ps1",
-    "scripts/** (yalniz office_verifier_d168.ps1 haric)",
+    "scripts/** (yalniz office_verifier_d168.ps1 ve ci_regression.txt'e eklenen tek satir haric)",
     "superagent/03_briefs/*_allowlist.json (yeni D-168_allowlist.json haric)",
     "AGENTS.md",
     "office_events.jsonl"
   ],
-  "frozen_note": "scripts/ci_regression.txt: brief 'yalniz approvals asgari OK sayisi artarsa' diyor; olcum: dosyada approvals satiri YOK (13 modul). Kosul saglanmadigi icin DONMUS birakildi; satir eklemek brief'te tanimli degil, kullanici karari (REPORT).",
+  "frozen_note": "scripts/ci_regression.txt ilk teslimde DONMUS birakilmisti (dosyada approvals satiri yoktu; satir eklemek brief'te tanimli degildi). Kullanici 2026-11-24'te 'approvals 31' satirini acikca istedi -> unfrozen + unfreeze_scope'a alindi; mevcut 13 satir donmus kalir.",
   "tests": [
     "approvals",
     "role_gate",
     "journal_sha_unchanged"
   ],
-  "tests_note": "Kabul testleri (T-A1..T-C4) tools/test_approvals.py icinde; tools/approvals.py --self-test ayni dosyayi kosar. CI'da olcum: windows job'undaki verifier -DryRun bu listeyi kosar (exit 0 sarti). ubuntu job'u approvals self-test'ini KOSMAZ (ci_regression.txt'te satiri yok). agent_loop bu listede BILEREK YOK: tools/agent_loop.py --self-test varsayilan checkpoint yoluna (tools/checkpoint.json) yazar ve sonunda siler (mevcut davranis, bu kararda degismedi); verifier gercek masaustunde kosulursa duraklatilmis bir kosumun checkpoint'i kaybolurdu. T-A testleri Harness'i test_approvals icinden, CHECKPOINT_PATH gecici dizine alinarak kosar."
+  "tests_note": "Kabul testleri (T-A1..T-C4) tools/test_approvals.py icinde; tools/approvals.py --self-test ayni dosyayi kosar. CI'da olcum: windows job'undaki verifier -DryRun bu listeyi kosar (exit 0 sarti). ubuntu job'u approvals self-test'ini ci_regression.txt'teki 'approvals 31' satiriyla kosar (exit 0 + en az 31 OK); windows job'u ayni satirla exit 0 olcer. agent_loop bu listede BILEREK YOK: tools/agent_loop.py --self-test varsayilan checkpoint yoluna (tools/checkpoint.json) yazar ve sonunda siler (mevcut davranis, bu kararda degismedi); verifier gercek masaustunde kosulursa duraklatilmis bir kosumun checkpoint'i kaybolurdu. T-A testleri Harness'i test_approvals icinden, CHECKPOINT_PATH gecici dizine alinarak kosar."
 }
