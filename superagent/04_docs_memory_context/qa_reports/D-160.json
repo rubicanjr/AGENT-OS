@@ -1,0 +1,22 @@
+{
+  "decision": "D-160",
+  "title": "SKILLS_AUDIT_FIX — 05_skills eski tarihli dosyalarda kanitli 11 duzeltme",
+  "track": "STANDARD",
+  "threshold": 32,
+  "max": 40,
+  "scores": {"Q1_kapsam": 5, "Q2_dogruluk": 3, "Q3_satir_limiti": 5, "Q4_kanit": 5, "Q5_gap_beyani": 5, "Q6_donmus_disiplin": 3, "Q7_determinizm": 5, "Q8_test_edilebilirlik": 5},
+  "total": 36,
+  "verdict": "PASS",
+  "criteria": {
+    "Q1_kapsam": "Onaylanan 11 bulgunun 11'i uygulandi; onay disi 8 bulgu uygulanmadi.",
+    "Q2_dogruluk": "3 — bagimsiz VERIFIER/review YOK (BUILDER self-report); Windows'ta kosulmadi.",
+    "Q3_satir_limiti": "factory 1071/1100, social 345/360, ops 101/110, template 120/130.",
+    "Q4_kanit": "Her degisiklik bulgu numarasina bagli; once/sonra SHA256 + exit kodlari D-160_REPORT.md'de.",
+    "Q5_gap_beyani": "3 capability gap + uygulanmayan bulgular + bulgu 2 artigi beyanli.",
+    "Q6_donmus_disiplin": "3 — ci_gate --frozen-only FROZEN_VIOLATIONS=0; ANCAK calisma sirasinda eval_runner bir olcum kaydini ezdi, HEAD baytlariyla geri yazildi (SHA256 esit). Ayrica spec'in control ve v2 kollari onayin sozunden genis guncellendi (beyanli).",
+    "Q7_determinizm": "Duzeltmeler tam-esleme + sayim dogrulamali script ile; agent paketi arac ciktisi.",
+    "Q8_test_edilebilirlik": "R1-R9 brief'te; ci_verify.sh 46 OK, tek FAIL commit'siz agac."
+  },
+  "independent_review": "RESMI KAYIT YOK. On inceleme (kullanicinin ilettigi rapor, danisma amacli, 42e5907): YUKSEK 1 / ORTA 3 / DUSUK 4, MERGE ETME; R1 duzeltmeleri D-160_REPORT.md bolum 7",
+  "commit_verify_audit": "Dal commit'i + PR: Devin (kullanici karariyla). Merge / verify kaydi / review kaydi / DECISION_LOG / commit kapisi / denetim: BUILDER YAPMADI"
+}
