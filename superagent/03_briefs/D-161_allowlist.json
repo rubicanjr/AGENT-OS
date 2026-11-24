@@ -1,0 +1,64 @@
+{
+  "decision": "D-161",
+  "unfrozen": [
+    "scripts/office_verifier_d139.ps1",
+    "scripts/office_verifier_e2_test.ps1",
+    "scripts/office_verifier_d161.ps1",
+    "scripts/office_verifier_d145.ps1",
+    "scripts/office_verifier_d149.ps1",
+    "scripts/office_verifier_d151.ps1",
+    "scripts/office_verifier_d152.ps1",
+    "superagent/03_briefs/D-161_BRIEF.md",
+    "superagent/03_briefs/D-161_allowlist.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-161_REPORT.md",
+    "superagent/03_briefs/D-161_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-161.json",
+    "superagent/04_docs_memory_context/qa_reports/D-161-review.json"
+  ],
+  "unfreeze_scope": {
+    "scripts/office_verifier_d139.ps1": "YALNIZ journal butunluk kontrolu (bugunku L52-L54, L71-L73) ve L5 -TestDir yorumu: journal yok / dosya degil / okunamiyor -> FAIL; -TestDir modunda journal yolu = <TestDir>\\office_events.jsonl. Limit, frozen, test kosumu, kayit ve gate bolumleri (L7-L50, L56-L69, L75-L105) DEGISMEZ.",
+    "scripts/office_verifier_e2_test.ps1": "YALNIZ ekleme + temizlik: gecici dizine sabit sahte journal yazimi, E13-E22 testleri, finally blogunda sahte journal/kilit temizligi. E1-E12 beklentileri DEGISMEZ (test GEVSETILMEZ).",
+    "scripts/office_verifier_d161.ps1": "YENI: duzeltilmis office_verifier_d139.ps1'in D-139 -> D-161 bayt-esit kopyasi; baska degisiklik YOK. Faz B'de uretilir (Faz A'da YOK).",
+    "scripts/office_verifier_d145.ps1": "YALNIZ yeniden uretim: duzeltilmis office_verifier_d139.ps1'in D-139 -> D-145 bayt-esit kopyasi (kullanici karari: sablon + master'daki tum mevcut kopyalar ayni kararda). Elle satir duzenlemesi YOK; sablondaki journal bolumu disinda fark OLUSMAZ.",
+    "scripts/office_verifier_d149.ps1": "YALNIZ yeniden uretim: duzeltilmis office_verifier_d139.ps1'in D-139 -> D-149 bayt-esit kopyasi (kullanici karari: sablon + master'daki tum mevcut kopyalar ayni kararda). Elle satir duzenlemesi YOK; sablondaki journal bolumu disinda fark OLUSMAZ.",
+    "scripts/office_verifier_d151.ps1": "YALNIZ yeniden uretim: duzeltilmis office_verifier_d139.ps1'in D-139 -> D-151 bayt-esit kopyasi (kullanici karari: sablon + master'daki tum mevcut kopyalar ayni kararda). Elle satir duzenlemesi YOK; sablondaki journal bolumu disinda fark OLUSMAZ.",
+    "scripts/office_verifier_d152.ps1": "YALNIZ yeniden uretim: duzeltilmis office_verifier_d139.ps1'in D-139 -> D-152 bayt-esit kopyasi (kullanici karari: sablon + master'daki tum mevcut kopyalar ayni kararda). Elle satir duzenlemesi YOK; sablondaki journal bolumu disinda fark OLUSMAZ.",
+    "superagent/00_charter/DECISION_LOG.md": "KAPANIS (kullanici yazar): sona tek D-161 satiri, append-only; E2 testi limit supersession beyani (65 -> 100) bu satirda. Devin YAZMAZ.",
+    "superagent/03_briefs/D-161_REPORT.md": "KAPANIS: rapor (Faz B sonu).",
+    "superagent/03_briefs/D-161_INDEPENDENT_REVIEW.md": "KAPANIS (kullanici commit eder): bagimsiz review raporu, filtresiz kopya. Devin YAZMAZ.",
+    "superagent/04_docs_memory_context/qa_reports/D-161.json": "KAPANIS: QA self-report (Faz B sonu).",
+    "superagent/04_docs_memory_context/qa_reports/D-161-review.json": "KAPANIS (kullanici commit eder): review kaydi. Devin YAZMAZ."
+  },
+  "limits": {
+    "scripts/office_verifier_d139.ps1": 115,
+    "scripts/office_verifier_d161.ps1": 115,
+    "scripts/office_verifier_d145.ps1": 115,
+    "scripts/office_verifier_d149.ps1": 115,
+    "scripts/office_verifier_d151.ps1": 115,
+    "scripts/office_verifier_d152.ps1": 115,
+    "scripts/office_verifier_e2_test.ps1": 100
+  },
+  "frozen": [
+    "tools/**",
+    "office3d/**",
+    ".github/**",
+    "scripts/ci_gate.py",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_verify.sh",
+    "scripts/ci_protected_paths.txt",
+    "scripts/ci_regression.txt",
+    "scripts/office_verifier_d129.ps1",
+    "scripts/** (yalniz office_verifier_d139.ps1, office_verifier_d145.ps1, office_verifier_d149.ps1, office_verifier_d151.ps1, office_verifier_d152.ps1, office_verifier_e2_test.ps1 ve yeni office_verifier_d161.ps1 haric)",
+    "superagent/05_skills/**",
+    "superagent/07_eval/**",
+    "superagent/00_charter/** (DECISION_LOG.md sonuna tek D-161 satiri haric)",
+    "AGENTS.md",
+    "office_events.jsonl"
+  ],
+  "tests": [
+    "role_gate",
+    "journal_sha_unchanged"
+  ],
+  "tests_note": "Bu kararin davranis testleri verifier `tests` alaninda DEGIL, CI windows olcum adiminda kosar: scripts/ci_verify.ps1:60 -> scripts/office_verifier_e2_test.ps1 (E1-E22). Linux'ta *.ps1 kosmaz."
+}
