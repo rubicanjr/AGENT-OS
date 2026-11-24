@@ -323,6 +323,7 @@ Kirmizinin tek kaynagi karar kapisi (DECISION_LOG satiri + review kaydi eksik; i
 | `6f2ceeef9513be2d1f083443f9cf59969de38dac` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45400561271 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`, `parse:teslim.ps1` OK) | FAIL |
 | `6ad94c877e4e4e8d31296043e14fc3291ad549d3` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45404402681 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`) | FAIL (ayni uc satir + `CI_GATE FAIL`) |
 | `20110d87206bfe3c5b34402d791ad5ddf7d4b71d` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45405470481 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`; W7 ilk kez bu kosuda) | FAIL (ayni uc satir + `CI_GATE FAIL`) |
+| `c87086e0177c585042c851f330a38c97da9a2fef` | https://github.com/rubicanjr/AGENT-OS/actions/runs/45406733171 | PASS | PASS (`DRYRUN D-170 verdict=PASS checks=6`; W8 ilk kez bu kosuda) | FAIL (ayni uc satir + `CI_GATE FAIL`) |
 
 `gate` FAIL satirlari (`6f2ceee`, log'dan birebir):
 
@@ -333,7 +334,7 @@ Kirmizinin tek kaynagi karar kapisi (DECISION_LOG satiri + review kaydi eksik; i
 CI_GATE FAIL
 ```
 
-Son push'un (`36d381a`, `1c48763`, `6af75b9` + bu rapor) CI sonucu bu dosyaya yazilamaz (rapor o push'un icinde); PR'da ve teslim mesajinda bildirilir. W8 ilk kez o kosuda olculecek.
+Kodun son hali (`36d381a`, `1c48763`, `6af75b9`) `c87086e` kosusunda olculdu; W1..W8'in tamami o kosuda. W satirlari log'da GORUNMEZ (verifier self-test ciktisini atar): kanit `DRYRUN D-170 verdict=PASS`'tir; allowlist `tests` listesinde `teslim_plan` var ve self-test exit != 0 olsaydi hukum FAIL olurdu (`office_verifier_d170.ps1:75`). `c87086e`'den sonraki commit yalniz bu raporu degistirir; onun CI sonucu bu dosyaya yazilamaz, teslim mesajinda bildirilir.
 
 Devin Review:
 
@@ -347,6 +348,8 @@ Devin Review:
 | `20110d8` | Ekrana yazilan gonderme komutunda dal adi komut ayirabiliyor (or. `d-170-x;calc` gecerli bir dal adi) | DUZELTILDI (`36d381a`) | Dogru; brief duzeltmesi 3 ile BUILDER'in ekledigi satirdaydi. Dal adi artik `d-NNN-[A-Za-z0-9._/-]+` degilse onaydan once exit 1 (komut yazilmaz). W8 (yalniz Windows CI) |
 | `20110d8` | R21 `Git Push` / `git.exe push` bicimlerini yakalamiyor | DUZELTILDI (`1c48763`) | Dogru (olculdu, §5.1). Kosul tersine cevrildi: gonderme / `gh` sozcugu yalniz ekrana yazan tek satirda gecebilir |
 | `20110d8` | PR aciklamasi eski akisi (gonderme + PR) anlatiyor | DUZELTILDI (PR aciklamasi) | Dogru; aciklama guncellendi (kod degisikligi yok) |
+
+| `c87086e` | Rapor D170-A'da W8'i kanit sayiyor ama W8'i iceren tamamlanmis Windows kosusu gostermiyor | DUZELTILDI (bu commit) | Dogru: rapor, W8'i olcen kosudan ONCE yazilmisti. Kosu tamamlandi (PASS), tabloya eklendi |
 
 **Durustluk notu:** `AD` hatasi ilk commit'te vardi; ben yakalamadim, otomatik review yakaladi. Raporun ilk surumunde QA kaydinin SHA256'si da eksikti. Brief duzeltmesini uygularken dal adini ekrana yazilan komuta dogrulamadan koydum ve R21'i dar yazdim; ikisini de otomatik review yakaladi.
 
@@ -403,13 +406,13 @@ git status --short | wc -l = 0  (rapor + QA haric)
 | T7 | PASS | Self-test gecici dizini siler (iddia + olcum); journal SHA256 ayni (§9) |
 | T9 | PASS | W4/W5 iddialari ayni; gecici depo artik `d-900-t` dalinda (dal kontrolu onaydan once geldigi icin). Test gevsetilmedi |
 | T13 | PASS | `teslim_plan.py` import: json, os, re, subprocess, sys (+ self-test: shutil, tempfile) |
-| D170-A | PASS (kod okumasi + W1-W5, W7, W8 Windows CI) | Onayi atlayan parametre yok; ucuncu arguman exit 2; yonlendirilmis girdi exit 1. `EVET` yolunun kendisi OLCULMEDI (gap) |
+| D170-A | PASS (kod okumasi + W1-W5, W7, W8: Windows CI run 45406733171, §7) | Onayi atlayan parametre yok; ucuncu arguman exit 2; yonlendirilmis girdi exit 1. `EVET` yolunun kendisi OLCULMEDI (gap) |
 | D170-B | PASS | Kaynakta `-A`, `.`, `-u` ile ekleme yok; `git --literal-pathspecs add -- $yol` (tek tek yollar) |
 | D170-C | PASS | Plan journal'i atlar (R6, R7); commit pathspec'li (§5.2); script'te journal'i geri alan komut yok |
 
 ## 11. Capability gap'ler
 
-- [CAPABILITY_GAP: ps1_gercek_masaustunde_dogrulanmadi] `teslim.ps1` yalniz CI windows job'unda dogrulandi (parse + verifier dry-run icindeki W1-W8; W8 ilk kez son push'un kosusunda); gercek masaustunde dogrulanmadi. Gercek `git add` / `git commit` / `on_kontrol` adimlari PowerShell'de HIC kosulmadi; git komutlari yalniz Linux'ta ayni argumanlarla olculdu.
+- [CAPABILITY_GAP: ps1_gercek_masaustunde_dogrulanmadi] `teslim.ps1` yalniz CI windows job'unda dogrulandi (parse + verifier dry-run icindeki W1-W8; run 45406733171); gercek masaustunde dogrulanmadi. Gercek `git add` / `git commit` / `on_kontrol` adimlari PowerShell'de HIC kosulmadi; git komutlari yalniz Linux'ta ayni argumanlarla olculdu.
 - [CAPABILITY_GAP: gh_cli_ci_de_yok] artik UYGULANMAZ: PR adimi brief duzeltmesiyle kaldirildi (§1b).
 - [CAPABILITY_GAP: interaktif_onay_otomatik_test_edilemez] `Read-Host` + `EVET` karsilastirmasi yalniz kod okumasiyla beyan.
 - [CAPABILITY_GAP: branch_protection_yok] degismedi.
@@ -424,6 +427,7 @@ git status --short | wc -l = 0  (rapor + QA haric)
 ## 13. Commit'ler (dal `d-170-teslim-scripti`)
 
 ```
+c87086e0177c585042c851f330a38c97da9a2fef D-170: REPORT + QA - Devin Review 3. tur (dal adi kurali, R21, PR aciklamasi), guncel olcumler (36/40)
 6af75b9d6e2c6cfb4620d319a42929f9a7f98f71 D-170: allowlist notlari - W1..W8, dal adi kurali (yalniz aciklama metni)
 1c48763586b67de191dcc85364bfb12af45b9c69 D-170: R21 sikilastirildi - gonderme / gh sozcugu yalniz ekrana yazan satirda gecebilir (Devin Review: Git Push, git.exe push yakalanmiyordu)
 36d381af8f58de2a57b890d2b0cfd3d91d86886e D-170: teslim.ps1 - dal adi d-NNN-[A-Za-z0-9._/-]+ degilse onaydan once DUR (Devin Review: ekrana yazilan gonderme komutunda dal adi komut ayirabiliyordu) + W8
