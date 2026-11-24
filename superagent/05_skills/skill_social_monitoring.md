@@ -26,7 +26,7 @@ metadata:
 
 # SKILL — SOCIAL MONITORING (Kullanıcı Kontrollü)
 
-**skill_id:** SKL-RESEARCH-011 | **Versiyon:** 1.0.0 | **Track:** STANDARD
+**skill_id:** SKL-RESEARCH-011 | **Versiyon:** 1.1.0 | **Track:** STANDARD
 **Bağımlılık:** `social_connector`, `web_extractor`, `GUARDRAILS.md` (G5, G11), `TOOLS.md`
 
 ---
@@ -106,7 +106,7 @@ Kullanıcının **açık komutuyla** sosyal medya hesaplarını izlemesini, payl
 
 - **G5 Uyumlu:** API key yalnızca `[ENV:TWITTER_API_KEY]` referansı; ham token prompt/output/log içinde bulunamaz, otomatik toplama YASAK.
 - **HITL Zorunlu:** Mod 3 için kullanıcı onayı şart (G11).
-- **Rate Limit:** Twitter API v2 free tier (1500/15dk).
+- **Rate Limit:** Twitter API v2 free tier (1500/15dk) `[UNVERIFIED]`.
 - **Privacy:** Sadece public hesaplar; private/protected hesap reddedilir.
 - **Citation:** Her paylaşım için `[SOCIAL_CITATION: platform, post_id, url, timestamp]`.
 - **Otonomi YASAK:** Ajan kullanıcı komutu olmadan hiçbir eylem yapamaz.
@@ -237,7 +237,7 @@ Kullanıcı otonom izleme, "hepsini çek" veya private hesap erişimi isterse re
 
 | Durum | Zorunlu davranış | Yanlış davranış |
 |---|---|---|
-| Manuelle izleme (Mod 1) | 6 coverage alanı dolu + `SINIRLI ÖRNEKLEM` | "tüm paylaşımlar" |
+| Manuel izleme (Mod 1) | 6 coverage alanı dolu + `SINIRLI ÖRNEKLEM` | "tüm paylaşımlar" |
 | Private/protected hesap | `BLOCKED` + alternatif | Erişim denemesi |
 | Mod 3 kurulumu | `PERMISSION_REQUEST` → onay → kurulum | Onaysız kurulum |
 | Zamanlanmış çıktı | Kullanıcı "raporu getir" deyince sunulur | Sessiz push |
@@ -338,7 +338,7 @@ Eksik yetenek varmış gibi sunulmaz (G1/G10); gap kapatılmadıkça ilgili adı
     "E2": "gap'ler gövdede (D-93 Capability Gaps) ve tek listede",
     "E3": "pagination/rate-limit derinliği [UNVERIFIED]; ölçüm iddiası yok",
     "E4": "kaynak: skill_factory G-F10/G-F25/G-F31 + D-89 v1 formu + MASTER_FABRIKA Senaryo 25 (3688-3706)",
-    "E5": "satır sayısı = disk (aşağıdaki tabloda)"
+    "E5": "satır sayısı = disk"
   },
   "notes": ["Yalnız EKLEME yapıldı; mevcut 156 satır korundu (G-10).", "Önceki 40/40 self-report tarihsel kayıttır; bu blok D-93 kapsamı içindir."]
 }
