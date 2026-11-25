@@ -103,7 +103,7 @@ function applyStatus(rig, state) {
   if (rig.state === state) return;
   rig.state = state;
   paint(rig, state);
-  A.setTarget(rig.mover, A.targetFor(state, rig.idx, SLOTS[rig.idx]));
+  A.setTarget(rig.mover, A.targetFor(state, rig.idx, SLOTS[rig.idx]), ((g) => ({ g, blocked: A.rectBlocked(A.deskRects(SLOTS).concat([{ x: -3.2, z: 3.4, w: 0.06, d: 2.0 }, { x: 3.2, z: 3.4, w: 0.06, d: 2.0 }, { x: 0, z: 4.6, w: 15.6, d: 0.06 }]), g, 0) }))({ cols: 115, rows: 85, cell: 0.4, x0: -23, z0: -17 }));   // D-173 nav: izgara + engel burada uretilir (mover saf)
 }
 
 /* tek tick: deterministik pozisyon (dt) + gorunum (clock). Harness bunu dogrudan cagirir. */

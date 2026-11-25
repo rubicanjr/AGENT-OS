@@ -1,0 +1,13 @@
+{
+  "decision_id": "D-173",
+  "reviewed_sha": "10b27c3a916ae8b60739bbbc0bd86be2aaa7c6fc",
+  "yuksek": 0,
+  "orta": 4,
+  "dusuk": 4,
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "176f027319814cb69ecfda3ebb0699114bb8667b82457e7e92acc2ddc79236de",
+  "karar": "APPROVE",
+  "not": "Tum sayilar bagimsiz calisma agacinda yeniden olculdu. 4 mutasyon testinden 3'u yakalandi; MUT-1 R-D173-O-2 bulgusudur. O-1 reviewer'in kendi brief hatasidir."
+}
