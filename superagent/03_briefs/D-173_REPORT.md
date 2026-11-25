@@ -7,7 +7,7 @@ Bu rapor yazildiginda **commit/verify/denetim YAPILMADI** (bu dosya ve QA disind
 
 | Yol | Satir | Limit | Pay | SHA256 |
 |---|---|---|---|---|
-| `office3d/office3d_anim.js` | 190 | 200 | 10 | `d9476751a361bb987a21afc5df63d33904599587c693793ece2c3af6b37df59d` |
+| `office3d/office3d_anim.js` | 193 | 200 | 7 | `db61d1e168ff26eccbf7df601a3fe0e87272b541f9f272080d1afbe27f6c168f` |
 | `office3d/office3d.js` | 258 | 270 | 12 | `11f8cac792bd36537b77a33f521721061c7a2e966d5a76ee3797b7c138a4734c` |
 | `scripts/office3d_astar_test.mjs` | 229 | 230 | 1 | `18b81176cdb1f42536473d8083821cfeca7ceef95b1120be6f11368bbbe0c601` |
 | `scripts/office_verifier_d173.ps1` | 113 | 115 | 2 | `d7b00d03446538defcce4500e6a45a2e6b91bbab87c64dfbd9348819d72799d5` (ARCHITECT, DEGISMEDI) |
@@ -85,6 +85,7 @@ M3'un ilk surumu bacaklari `losClear` ile denetliyordu — uygulamayla AYNI orne
 - `[CAPABILITY_GAP: bacak_dongusu_yok]` — acik, v3 adayi.
 - `[CAPABILITY_GAP: idle_sway_wall_clock]` — acik, pozisyonu etkilemiyor.
 - `[CAPABILITY_GAP: branch_protection_yok]` — acik.
+- `[CAPABILITY_GAP: sandalye_kismi_engel_degil]` — kullanici karari 2026-11-25: sandalyeler engel haritasina GIRMEZ (IN_PROGRESS hedefi sandalyenin kendisi); rota sandalyeden gecebilir. Kismi engel/hedef ofseti sonraki karara birakildi. Kodda deklare (office3d_anim.js gap blogu).
 - `[CAPABILITY_GAP: kilo_izin_politikasi_yok]` — acik (brief beyani).
 - context-mode beyani brief'te oldugu gibi: kaldirildi, enjekte blok yok (BUILDER bu kararda olcmedi; brief olcumu tekrarlanir).
 

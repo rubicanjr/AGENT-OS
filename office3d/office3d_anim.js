@@ -187,4 +187,7 @@ export function gridPath(cols, rows, blocked, start, goal) {
 }
 
 /* [CAPABILITY_GAP: bacak_dongusu_yok] yurume = glide + govde sway; bacak salinimi YOK (v3 adayi)
-   [CAPABILITY_GAP: idle_sway_wall_clock] idle sway/bob gercek saate bagli; pozisyonu ETKILEMEZ */
+   [CAPABILITY_GAP: idle_sway_wall_clock] idle sway/bob gercek saate bagli; pozisyonu ETKILEMEZ
+   [CAPABILITY_GAP: sandalye_kismi_engel_degil] sandalyeler engel haritasinda YOK: IN_PROGRESS hedefi sandalyenin
+     kendisi oldugu icin engel yapilamaz; rota WAITING_DECISION <-> ON_HOLD/DONE arasinda sandalyeden gecebilir.
+     Bilincli (kullanici karari 2026-11-25); kismi engel/hedef ofseti sonraki karara birakildi */
