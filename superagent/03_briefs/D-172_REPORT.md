@@ -17,23 +17,23 @@
 
 | Yol | Satir | Limit | Pay | SHA256 |
 |---|---|---|---|---|
-| `tools/yerel_kapi.py` | 185 | 200 | 15 | `df1cc0299536ed3e43e5076c25025b4d4c767b54688bc28b413d6ca7b1e545a0` |
+| `tools/yerel_kapi.py` | 196 | 200 | 4 | `0f990b56510bfcb9360f8a01c58c56c72498d39e580cbd76890afe60c904a360` |
 | `scripts/hook_kur.ps1` | 46 | 60 | 14 | `f9be2a6886e655ba229e0d8788966cfcac7fbbd46964c8303fee368f4755cb86` |
 | `AGENTS.md` | 137 | 140 | 3 | `e2a20b5162617db8510e3b7c553599fdc2952e3627bbbb6ba19bee631896f9a4` |
-| `scripts/ci_regression.txt` | 16 | — | — | `967101af95853364fb6f7bea88953d0889b3345e5bfe671fa8868a1804216585` |
+| `scripts/ci_regression.txt` | 16 | — | — | `9e0e4ff2720f3e42d6fc1f64bfe30cfa55858fde05afdfc34491545013bf52ac` |
 | `scripts/office_verifier_d172.ps1` | 113 | 115 | 2 | `fa0481602bb53de2314149043acd30bf90e0da6b2fbf6e18a3a6f5060acd0945` (ARCHITECT artefakti, DEGISTIRILMEDI) |
 | `superagent/03_briefs/D-172_BRIEF.md` | 211 | — | — | `1dd2ae66c5df929bf52f52ba59743764f68e9ca6b5a06a3298d7c4aab472cc94` (ARCHITECT, DEGISTIRILMEDI) |
 | `superagent/03_briefs/D-172_allowlist.json` | 62 | — | — | `60e50f65f73b0a66dd4f4576ccb2b0b458a0ea86f0e0ce94d5557c5003b9da4d` (ARCHITECT, DEGISTIRILMEDI) |
 
 - `AGENTS.md` degisikligi: `git diff` olcumuyle **2 satir ekleme, 0 silme** (limit: en fazla 3). Yalniz §1 "Ajan-ozel" Kilo satirina bagli iki alt madde: (a) hook kurulu olmali, (b) repo disi enjekte talimat kaynaklari denetlenip DECISION_LOG'a beyan edilmeli.
-- `scripts/ci_regression.txt` degisikligi: **tek satir ekleme** — sona `yerel_kapi 22`; mevcut 15 satir degismedi, hicbir asgari dusmedi (`git diff` tek `+` satiri). Review'dan ONCE eklendi (D-168 O-1 gecikmesi tekrarlanmadi).
+- `scripts/ci_regression.txt` degisikligi: **tek satir ekleme** — sona `yerel_kapi <olculen>`; mevcut 15 satir degismedi. Review duzeltmeleriyle olculen sayi 24 oldu, satir `yerel_kapi 24` olarak guncellendi (22 -> 24; scope'taki `<olculen_sayi>` budur, asgari dusmedi, ilk eklenen satir disinda degisiklik yok, hicbir asgari dusmedi (`git diff` tek `+` satiri). Review'dan ONCE eklendi (D-168 O-1 gecikmesi tekrarlanmadi).
 - Limit artisi YOK. `office_events.jsonl` SHA256 once/sonra ayni: `6d196e4addbca732bd8f1461f77daec3675d05fece76d5720baefe4e780b4f4c` (journal'a yazilmadi).
 
 ## 2. Self-test sayimlari (yerel olcum, PASS sayilmaz)
 
 | Olcum | Sonuc |
 |---|---|
-| `python3 tools/yerel_kapi.py --self-test` | **YEREL_KAPI SELFTEST PASS (22/22)**, exit 0 |
+| `python3 tools/yerel_kapi.py --self-test` | **YEREL_KAPI SELFTEST PASS (24/24)**, exit 0 (review duzeltmeleri sonrasi) |
 | `python3 scripts/ci_gate.py --self-test` | **SELFTEST PASS (68/68)** — degismedi (durma kosulu tetiklenmedi) |
 | `python3 tools/teslim_plan.py --self-test` | PASS (22/22) — regresyon zayiflamadi |
 | `python3 scripts/verifier_copy_check.py` | COPY_CHECK PASS, `esit_kopya=12` |
@@ -70,6 +70,8 @@ Brief'in zorunlu R1-R18'i arti ek vakalar (dal adlari fiksturde D-900/d-900-x il
 | R20 | ayrilmis HEAD (detached) -> exit 2 | OK |
 | R21 | KARAR'da staged bos -> exit 0 | OK |
 | R22 | DOKUMAN: `docs/x.md` (izinli dizinler disi) -> exit 1 | OK |
+| R23 | DOKUMAN kok kurali ci_gate hizasi: `NOTES.md` -> exit 1, `agentos...gunluk.md` -> exit 0 | OK |
+| R24 | calisma agacindaki GEVSEK allowlist (stage edilmemis) yetki olamaz -> exit 1 | OK |
 
 R3-R9 ve R14 gercek `git init` + `git add` ile kurulan gecici depolarda olculdu (fikstur; kural yolu bu komutlari KULLANMAZ). R10-R13, R15-R16, R19-R22'nin bir kismi git ciktilari enjekte edilerek olculdu; R19 ayrica gercek git ile uctan uca olculdu (asagida).
 
@@ -79,11 +81,12 @@ Bes mutasyonun her biri yalniz kendi testini/testlerini kirdi (Linux'ta olculdu)
 
 | Mutasyon | Kirilan testler | OK sayisi |
 |---|---|---|
-| M1 journal kontrolu kaldirildi | R9, R13 | 20/22 |
-| M2 `--no-renames` kaldirildi | R19 | 21/22 |
-| M3 RED kipi kaldirildi | R1, R2 | 20/22 |
-| M4 harf duyarsiz eslesme | R5 | 21/22 |
-| M5 DOKUMAN kok sinirlari kaldirildi | R22 | 21/22 |
+| M1 journal kontrolu kaldirildi | R9, R13 | 22/24 |
+| M2 `--no-renames` kaldirildi | R19 | 23/24 |
+| M3 RED kipi kaldirildi | R1 (R2 guclendirilmeden once tesadufen geciyordu; R2'ye RED sarti eklendi) | 23/24 |
+| M4 harf duyarsiz eslesme | R5 | 23/24 |
+| M5 kok kurali ci_gate hizasiz (her kok *.md serbest) | R23 | 23/24 |
+| M6 indeks yerine calisma agaci allowlist (SEC duzeltmesinin geri alinmasi) | R24 + R17 (tarama `show` cagrisinin kayboldugunu da yakaladi) | 22/24 |
 
 R19'un gercek-git kaniti (Linux, git 2.56.0): bos `tools/eski.py` commit'lenip silinir, bos `tools/yeni.py` eklenirse `git diff --cached --name-only -z` (rename tespitiyle) **yalniz** `tools/yeni.py` basar; `--no-renames` ile **iki** yol da basar. Yani `--no-renames` olmadan donmus bir dosyanin yeniden adlandirma yoluyla silinmesi indeks ciktisinda gorunmezdi.
 
@@ -101,10 +104,10 @@ R19'un gercek-git kaniti (Linux, git 2.56.0): bos `tools/eski.py` commit'lenip s
 
 | Nokta | Alt komutlar | Rol |
 |---|---|---|
-| `git()` (kural yolu, tek cagri noktasi) | `symbolic-ref HEAD`, `diff --cached --name-only --no-renames -z` | SALT-OKUR: dal adi ve indeks okunur |
+| `git()` (kural yolu, tek cagri noktasi) | `symbolic-ref HEAD`, `diff --cached --name-only --no-renames -z`, `show :<allowlist>` | SALT-OKUR: dal adi, indeks ve indeksteki allowlist okunur |
 | `fxgit()` (yalniz self-test fiksturu) | `init`, `add`, `commit` | gecici depo kurulumu; `kapi()` bunu cagirmaz |
 
-Kaynak taramasi (R17): `shell=True` dizgesi kaynakta yok; `subprocess.run` cagri noktasi 2 (`git`, `fxgit`); yukaridaki alt komutlar disinda git cagrisi yok. Ag erisimi yok, baska komut yok.
+Kaynak taramasi (R17): `shell=True` dizgesi kaynakta yok; `subprocess.run` cagri noktasi 2 (`git`, `fxgit`); yukaridaki alt komutlar disinda git cagrisi yok. Fiksturde `init`/`add`/`commit` yalniz gecici depo kurulumu icindir; R19'un imzalama etkilemesi GIT_CONFIG_COUNT env ile kapatildi (review ANALYSIS-2). Ag erisimi yok, baska komut yok.
 
 ## 7. Yorum / sapma beyanlari (brief'e uygulanan yorumlar)
 
@@ -113,6 +116,8 @@ Kaynak taramasi (R17): `shell=True` dizgesi kaynakta yok; `subprocess.run` cagri
 3. **`.md` harf duyarli.** `README.MD` reddedilir (guvenli yon: commit durur, insan bakar). Kacis riski yoktur.
 4. **Fikstur dal adlari.** Brief R3-R9'u `d-172-x` diye yazar; testler D-170 `teslim_plan` gelenegindeki gibi yalıtık fikstur karari D-900/d-900-x ile kuruldu. Kip mantigi karar numarasina degil bicime bagli.
 5. **Bos indeks.** KARAR/DOKUMAN kipinde staged bossa exit 0 (ihlal yok); git bos commit'i zaten kendisi engeller. Brief bu vakayi yazmiyor (R1 yalniz RED'de bos staged'i olcer).
+6. **Allowlist indeks copiyasindan okunur (review SEC-1 duzeltmesi).** Brief allowlist'in okunacagini yazar, nereden okunacagini yazmaz. Calisma agacindan okuma, stage edilmemis gevsek allowlist ile kapiyi atlattiriyordu; `git show :<yol>` ile indeksteki (commit'in kendisini olusturan) surum okunur. Staged lenient allowlist commit icinde gorunur olur — CI kapsamina girer. Negatif kanit: M6 + R24.
+7. **DOKUMAN kok kurali ci_gate ile hizali (review ANALYSIS-1).** Brief "repo kokunde" diyor ve AGENTS.md satir 33 kuralina atifliyor; ci_gate `is_doc` kokte yalniz `README.md` ve `agentos[0-9]*.md` gunlugune izin veriyor. Yerel kapi CI'dan GEVSEK olamaz (aksi halde yerelde gecen commit CI'da kirmizi olurdu): kok kurali `is_doc` ile birebir hizalandi (GUNLUK_RE ayni desen). R23 olcer.
 
 ## 8. hook_kur.ps1 dogrulamasi
 

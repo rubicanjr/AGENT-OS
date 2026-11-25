@@ -26,6 +26,7 @@ BRIEFS, JOURNAL = "superagent/03_briefs", "office_events.jsonl"
 KARAR_RE = re.compile(r"^d-([0-9]{3})-[A-Za-z0-9._/-]+\Z")
 RED = ("master", "stable")
 DOC_KOK = ("superagent/", "external_refs/")
+GUNLUK_RE = re.compile(r"^agentos[0-9][0-9A-Za-z_.-]*\.md\Z")  # ci_gate.py is_doc ile ayni kural (kokte yalniz README.md ya da gunluk)
 
 
 def say(s):
@@ -60,10 +61,12 @@ def kapi(cwd, emit=say, gitfn=git):
     if m:
         kip = "KARAR"; did = "D-" + m.group(1)
         rel = "%s/%s_allowlist.json" % (BRIEFS, did)
+        rc, ham = gitfn(cwd, ["show", ":" + rel.replace(os.sep, "/")])  # yetki kaynagi INDEKS: commit'in kendisi; calisma agacindaki (stage edilmemis) degisiklik yetki olamaz
+        if rc != 0: return end(2, "[GIRDI] allowlist indekste yok (stage edilmemis ya da hic yok): " + rel)
         try:
-            with open(os.path.join(cwd, *rel.split("/")), "rb") as f: al = json.loads(f.read().decode("utf-8-sig"))
-        except (OSError, ValueError):
-            return end(2, "[GIRDI] allowlist yok ya da bozuk JSON: " + rel)
+            al = json.loads(ham.decode("utf-8-sig"))
+        except (UnicodeDecodeError, ValueError):
+            return end(2, "[GIRDI] allowlist bozuk JSON: " + rel)
         if not isinstance(al, dict) or al.get("decision") != did: return end(2, "[GIRDI] allowlist decision alani %s degil: %s" % (did, rel))
         unf = al.get("unfrozen")
         if not isinstance(unf, list) or not all(isinstance(u, str) for u in unf): return end(2, "[GIRDI] allowlist unfrozen alani metin listesi degil: " + rel)
@@ -72,7 +75,8 @@ def kapi(cwd, emit=say, gitfn=git):
         elif kip == "KARAR":
             if p not in unf: ih.append("unfrozen'da yok: " + p)
         elif not p.endswith(".md"): ih.append("DOKUMAN kipinde yalniz *.md: " + p)
-        elif not (p.startswith(DOC_KOK) or "/" not in p): ih.append("DOKUMAN kipinde yol superagent/, external_refs/ ya da kokte olmali: " + p)
+        elif not (p.startswith(DOC_KOK) or ("/" not in p and (p == "README.md" or GUNLUK_RE.match(p)))):
+            ih.append("DOKUMAN kipinde yol superagent/, external_refs/, kok README.md ya da agentos gunlugu olmali: " + p)
     for b in ih: emit("[IHLAL] " + b)
     if ih: return end(1, "[FAIL] kip=%s dal=%s: %d ihlal" % (kip, dal, len(ih)))
     emit("YEREL_KAPI PASS kip=%s dal=%s staged=%d" % (kip, dal, len(yollar)))
@@ -82,43 +86,45 @@ def kapi(cwd, emit=say, gitfn=git):
 def self_test():
     import shutil, tempfile
     tmp, res, k = tempfile.mkdtemp(prefix="_yerel_tmp_", dir=ROOT), [], [0]
-    AL = {"decision": "D-900", "unfrozen": ["tools/a.py", "AGENTS.md"]}
+    AL = {"decision": "D-900", "unfrozen": ["tools/a.py", "AGENTS.md", "superagent/03_briefs/D-900_allowlist.json"]}
 
     def fxgit(d, *args):
         """Self-test FIKSTURU: gecici depo kurmak icin yalniz init/add kosar; kural yolu (kapi) bunu KULLANMAZ."""
-        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t", GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="commit.gpgsign", GIT_CONFIG_VALUE_0="false")
         return subprocess.run(["git", "-C", d] + list(args), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
-
-    def fx(dal="d-900-x", files=(), al=AL, gitvar=True):
-        """Gecici depo kurar (git init + HEAD dosyaya yazilir + git add), kapi() kosar -> (exit, satirlar)."""
-        k[0] += 1; d = os.path.join(tmp, "r%d" % k[0])
-        os.makedirs(os.path.join(d, *BRIEFS.split("/")))
+    def kur(dal="d-900-x", al=AL, commit=False, gitvar=True):
+        """Gercek gecici depo: init + HEAD dosyaya yazilir + allowlist (varsa) indekste; commit=True ise commit'lenir."""
+        k[0] += 1; d = os.path.join(tmp, "r%d" % k[0]); os.makedirs(os.path.join(d, *BRIEFS.split("/")))
         if gitvar:
             fxgit(d, "init", "-q")
             with open(os.path.join(d, ".git", "HEAD"), "w", newline="\n") as f: f.write("ref: refs/heads/%s\n" % dal)
         if al is not None:
-            with open(os.path.join(d, *BRIEFS.split("/"), "D-900_allowlist.json"), "wb") as f:
-                f.write(al if isinstance(al, bytes) else json.dumps(al).encode())
+            with open(os.path.join(d, *BRIEFS.split("/"), "D-900_allowlist.json"), "wb") as f: f.write(al if isinstance(al, bytes) else json.dumps(al).encode())
+            if gitvar: fxgit(d, "add", "--", BRIEFS + "/D-900_allowlist.json")
+        if commit: fxgit(d, "commit", "-q", "-m", "x")
+        return d
+    def fx(dal="d-900-x", files=(), al=AL, gitvar=True):
+        """kur() uzerine dosyalar indekslenir, kapi() kosar -> (exit, satirlar)."""
+        d = kur(dal, al, gitvar=gitvar)
         for rel in files:
-            p = os.path.join(d, *rel.split("/"))
-            if os.path.dirname(p): os.makedirs(os.path.dirname(p), exist_ok=True)
-            open(p, "w").close()
+            p2 = os.path.join(d, *rel.split("/"))
+            if os.path.dirname(p2): os.makedirs(os.path.dirname(p2), exist_ok=True)
+            open(p2, "w").close()
             if gitvar: fxgit(d, "add", "--", rel)
         out = []
         return kapi(d, out.append), out
-
     def sahte(dal, yollar, rc=0):
-        """Gercek git kosmadan kip mantigini olcer: symbolic-ref/diff ciktilari enjekte edilir."""
+        """Gercek git kosmadan kip mantigini olcer: symbolic-ref/diff/show ciktilari enjekte edilir."""
         def g(cwd, args):
             if args[0] == "symbolic-ref":
                 return (1, b"") if dal == "HEAD" else (rc, ("refs/heads/" + dal + "\n").encode())
-            return 0, b"".join(p.encode() + b"\0" for p in yollar)
+            if args[0] == "show": return 0, json.dumps(AL).encode()
+            return 0, b"".join(p3.encode() + b"\0" for p3 in yollar)
         out = []
         k[0] += 1; d = os.path.join(tmp, "r%d" % k[0]); os.makedirs(os.path.join(d, ".git"))
         os.makedirs(os.path.join(d, *BRIEFS.split("/")))
         with open(os.path.join(d, *BRIEFS.split("/"), "D-900_allowlist.json"), "wb") as f: f.write(json.dumps(AL).encode())
         return kapi(d, out.append, g), out
-
     def t(name, ok):
         res.append(bool(ok)); say(("[OK]   " if ok else "[FAIL] ") + name)
         if not ok: sys.stderr.write("[FAIL] " + name + "\n")
@@ -126,8 +132,8 @@ def self_test():
     npass = lambda o: not any(l.startswith("YEREL_KAPI PASS") for l in o) and o[-1] == "YEREL_KAPI FAIL"
     try:
         rc, o = fx(dal="master"); t("R1 master dalinda (staged bos) -> RED kip exit 1", rc == 1 and npass(o) and any("RED" in l for l in o))
-        rc, o = fx(dal="stable"); t("R2 stable dalinda -> exit 1", rc == 1 and npass(o))
-        rc, o = fx(files=["tools/a.py"]); t("R3 d-900-x, staged yol unfrozen'da -> exit 0 KARAR kipi", rc == 0 and "YEREL_KAPI PASS kip=KARAR dal=d-900-x staged=1" in o)
+        rc, o = fx(dal="stable"); t("R2 stable dalinda -> exit 1, RED kipi", rc == 1 and npass(o) and any("RED" in l for l in o))
+        rc, o = fx(files=["tools/a.py"]); t("R3 d-900-x, staged yol unfrozen'da -> exit 0 KARAR kipi", rc == 0 and "YEREL_KAPI PASS kip=KARAR dal=d-900-x staged=2" in o)
         rc, o = fx(files=["tools/x.py"]); t("R4 staged yol unfrozen'da degil -> exit 1, yol adiyla", rc == 1 and "[IHLAL] unfrozen'da yok: tools/x.py" in o and npass(o))
         rc, o = fx(files=["agents.md"]); t("R5 harf farki (agents.md staged, unfrozen'da AGENTS.md) -> exit 1", rc == 1 and npass(o))
         rc, o = fx(files=["tools/a.py"], al=None); t("R6 allowlist dosyasi yok -> exit 2", rc == 2 and npass(o))
@@ -146,14 +152,9 @@ def self_test():
         t("R16 bosluklu / ASCII-disi yol: kip kuralina gore degerlendirilir, cokmez (DOKUMAN'da .md gecerli)", rc == 0 and pas(o))
         with open(os.path.abspath(__file__), encoding="utf-8") as f: src = f.read()
         alt = set(re.findall(r'(?:gitfn\(cwd, \[|fxgit\(d, )"([a-z-]+)"', src))
-        t("R17 kaynakta kabuk-kipi yok; git alt komutlari yalniz symbolic-ref/diff (kural yolu) + init/add/commit (fikstur)",
-          "shell" + "=True" not in src and alt == {"symbolic-ref", "diff", "init", "add", "commit"} and src.count("subprocess.run(") == 3)
-        rc19, o19 = fx()  # R19 fiksturu asagida kurulur (yer tutucu degil; gercek git ile ayri olcum)
-        k[0] += 1; d = os.path.join(tmp, "r%d" % k[0]); os.makedirs(os.path.join(d, *BRIEFS.split("/")))
-        fxgit(d, "init", "-q")
-        with open(os.path.join(d, ".git", "HEAD"), "w", newline="\n") as f: f.write("ref: refs/heads/d-900-x\n")
-        with open(os.path.join(d, *BRIEFS.split("/"), "D-900_allowlist.json"), "wb") as f: f.write(json.dumps(AL).encode())
-        os.makedirs(os.path.join(d, "tools")); open(os.path.join(d, "tools", "eski.py"), "w").close()
+        t("R17 kaynakta kabuk-kipi yok; git alt komutlari yalniz symbolic-ref/diff (kural yolu) + init/add/commit (fikstur); show indeksten okur",
+          "shell" + "=True" not in src and alt == {"symbolic-ref", "diff", "show", "init", "add", "commit"} and src.count("subprocess.run(") == 3)
+        d = kur(); os.makedirs(os.path.join(d, "tools")); open(os.path.join(d, "tools", "eski.py"), "w").close()
         fxgit(d, "add", "--", "tools/eski.py"); fxgit(d, "commit", "-q", "-m", "x")
         os.remove(os.path.join(d, "tools", "eski.py")); fxgit(d, "add", "--", "tools/eski.py")
         open(os.path.join(d, "tools", "yeni.py"), "w").close(); fxgit(d, "add", "--", "tools/yeni.py")  # rename tespiti: ici bos iki dosya %100 benzer
@@ -161,9 +162,19 @@ def self_test():
         t("R19 yeniden adlandirma (gercek git): silinen KAYNAK yol unfrozen'da yok -> exit 1 (--no-renames sayesinde kaynak gorunur)", rc19 == 1 and "[IHLAL] unfrozen'da yok: tools/eski.py" in o19)
         rc, o = sahte("HEAD", [])
         t("R20 ayrilmis HEAD (detached) -> exit 2", rc == 2 and npass(o))
-        rc, o = fx(files=[]); t("R21 KARAR kipinde staged bos -> exit 0 (ihlal yok)", rc == 0 and any("staged=0" in l for l in o))
+        d = kur(commit=True)
+        o21 = []; rc21 = kapi(d, o21.append)
+        t("R21 KARAR kipinde staged bos (commit sonrasi indeks) -> exit 0, staged=0", rc21 == 0 and any("staged=0" in l for l in o21))
         rc, o = sahte("gelisiguzel-dal", ["docs/x.md"])
         t("R22 DOKUMAN kipi: docs/x.md (superagent/external_refs/kok disi) -> exit 1", rc == 1 and npass(o))
+        rc, o = sahte("gelisiguzel-dal", ["NOTES.md"]); rc2, o2 = sahte("gelisiguzel-dal", ["agentos2026-11_gunluk.md"])
+        t("R23 DOKUMAN kok kurali ci_gate ile hizali: NOTES.md -> exit 1, agentos gunlugu -> exit 0", rc == 1 and rc2 == 0 and pas(o2))
+        d = kur()  # indeks: SIKI allowlist
+        with open(os.path.join(d, *BRIEFS.split("/"), "D-900_allowlist.json"), "wb") as f: f.write(json.dumps({"decision": "D-900", "unfrozen": ["tools/a.py", "AGENTS.md", "tools/x.py"]}).encode())  # calisma agaci: GEVSEK (stage edilmez)
+        os.makedirs(os.path.join(d, "tools"), exist_ok=True); open(os.path.join(d, "tools", "x.py"), "w").close()
+        fxgit(d, "add", "--", "tools/x.py")
+        o24 = []; rc24 = kapi(d, o24.append)
+        t("R24 calisma agacindaki GEVSEK allowlist (stage edilmemis) yetki olamaz: indeksteki siki surum uygulanir -> exit 1", rc24 == 1 and "[IHLAL] unfrozen'da yok: tools/x.py" in o24)
     except Exception as e:
         t("self-test istisnasiz bitti (%s: %s)" % (type(e).__name__, e), False)
     finally:
