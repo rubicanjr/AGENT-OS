@@ -176,7 +176,7 @@
 - `komut: python3 tools/teslim_plan.py --self-test` — exit 0 beklenir; asgari OK eşiği `scripts/ci_regression.txt:15` içinde yazılı.
 
 **YOK:**
-- `superagent/ROADMAP_EXECUTION_PLAN.md:91` — operasyon, izleme ve evrim fazı `⏳` durumunda; eksik artefakt olarak tamamlanmış production alerting/dashboard paketi kanıtı yoktur.
+- `superagent/ROADMAP_EXECUTION_PLAN.md:91` — operasyon fazı `⏳` durumunda; `alerting_incident_postmortem.md` ve `dashboard_spec.md` bu fazın planlanan artefaktları olarak listelenir.
 
 ## D12 Yonetisim/uyum (agirlik 0,04)
 
