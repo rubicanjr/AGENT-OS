@@ -1,0 +1,41 @@
+{
+  "decision": "D-180",
+  "unfrozen": [
+    "superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md",
+    "superagent/03_briefs/D-180_BRIEF.md",
+    "superagent/03_briefs/D-180_allowlist.json",
+    "superagent/03_briefs/D-180_REPORT.md",
+    "superagent/03_briefs/D-180_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-180.json",
+    "superagent/04_docs_memory_context/qa_reports/D-180-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md": "YENI dosya. Dort soru icin tarama raporu. PUAN VERILMEZ (TRAP-E); clickbait gostergeleri SAYIDIR. Her repo: lisans dolu ya da [LICENSE_UNKNOWN]. Her elenen repo: eleme kodu E1-E7. API cagri sayaci <=40.",
+    "superagent/03_briefs/D-180_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-180_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-180_REPORT.md": "BUILDER yazar: kullanilan API cagrisi sayisi, taranan/elenen repo sayisi, sekiz kabul kriteri icin komut + cikis kodu, TRAP-A..G raporu, model kimligi.",
+    "superagent/03_briefs/D-180_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer yazar. BUILDER YAZMAZ. Bu karar korunan yola DOKUNMAZ -> reviewer `devin-separate-session` OLABILIR.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). G18.",
+    "superagent/04_docs_memory_context/qa_reports/D-180.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0.",
+    "superagent/04_docs_memory_context/qa_reports/D-180-review.json": "Reviewer uretir, kullanici commit eder. BUILDER YAZMAZ. D-175 K1-K4 zorunlu."
+  },
+  "limits": {
+    "superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md": 300
+  },
+  "limits_note": "YENI dosya; olculen taban yok. Karsilastirma: D1-D13_KANIT_MATRISI.md limiti 400 idi. Limit asilacaksa DUR ve kac reponun rapora alinamadigini yaz.",
+  "frozen": [
+    "scripts/",
+    "tools/",
+    "AGENTS.md",
+    ".gitattributes",
+    ".github/workflows/verify.yml",
+    "superagent/05_skills/",
+    "superagent/00_charter/",
+    "office3d/",
+    "superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md"
+  ],
+  "frozen_note": "KRITIK: bu karar SALT-OKUR bir arastirmadir. Klonlama, kurulum, calistirma, bagimlilik ekleme YOKTUR (TRAP-A). Korunan yola dokunmamasi tasarim hedefidir; dokunursa reviewer sarti claude|human'a yukselir ve gece akisi kirilir.",
+  "tests": [],
+  "tests_note": "Kod uretilmedigi icin ci_regression.txt'e ekleme YOKTUR."
+}
