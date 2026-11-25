@@ -167,6 +167,8 @@ def self_test():
         t("R21 KARAR kipinde staged bos (commit sonrasi indeks) -> exit 0, staged=0", rc21 == 0 and any("staged=0" in l for l in o21))
         rc, o = sahte("gelisiguzel-dal", ["docs/x.md"])
         t("R22 DOKUMAN kipi: docs/x.md (superagent/external_refs/kok disi) -> exit 1", rc == 1 and npass(o))
+        hk = open(os.path.join(ROOT, "scripts", "hook_kur.ps1"), encoding="utf-8").read()
+        t("R25 hook fail-closed: kapi dosyasi yoksa [DUR] mesaji + exit 1, python cagrisindan ONCE (fail-open YOK)", "[ ! -f tools/yerel_kapi.py ]" in hk and "[DUR] bu dalda D-172 yerel kapisi yok" in hk and "exit 1" in hk and hk.index("[ ! -f") < hk.index("python tools/yerel_kapi.py"))
         rc, o = sahte("gelisiguzel-dal", ["NOTES.md"]); rc2, o2 = sahte("gelisiguzel-dal", ["agentos2026-11_gunluk.md"])
         t("R23 DOKUMAN kok kurali ci_gate ile hizali: NOTES.md -> exit 1, agentos gunlugu -> exit 0", rc == 1 and rc2 == 0 and pas(o2))
         d = kur()  # indeks: SIKI allowlist

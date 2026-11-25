@@ -17,23 +17,23 @@
 
 | Yol | Satir | Limit | Pay | SHA256 |
 |---|---|---|---|---|
-| `tools/yerel_kapi.py` | 196 | 200 | 4 | `0f990b56510bfcb9360f8a01c58c56c72498d39e580cbd76890afe60c904a360` |
-| `scripts/hook_kur.ps1` | 46 | 60 | 14 | `f9be2a6886e655ba229e0d8788966cfcac7fbbd46964c8303fee368f4755cb86` |
+| `tools/yerel_kapi.py` | 198 | 200 | 2 | `218a0494e90ea1faa2d9cf20e780c219963ebe3abb28a6970444b7c62c1e34eb` |
+| `scripts/hook_kur.ps1` | 52 | 60 | 8 | `3b77ed62b8eea8ee1a83739292ea1c7a1553e05769c841c24c9c3666994a32a1` |
 | `AGENTS.md` | 137 | 140 | 3 | `e2a20b5162617db8510e3b7c553599fdc2952e3627bbbb6ba19bee631896f9a4` |
-| `scripts/ci_regression.txt` | 16 | — | — | `9e0e4ff2720f3e42d6fc1f64bfe30cfa55858fde05afdfc34491545013bf52ac` |
+| `scripts/ci_regression.txt` | 16 | — | — | `5cc082b030a0ac5555dcfc05214dbac8db2c42f5b9f8a2cdaff9496d85271aa9` |
 | `scripts/office_verifier_d172.ps1` | 113 | 115 | 2 | `fa0481602bb53de2314149043acd30bf90e0da6b2fbf6e18a3a6f5060acd0945` (ARCHITECT artefakti, DEGISTIRILMEDI) |
 | `superagent/03_briefs/D-172_BRIEF.md` | 211 | — | — | `1dd2ae66c5df929bf52f52ba59743764f68e9ca6b5a06a3298d7c4aab472cc94` (ARCHITECT, DEGISTIRILMEDI) |
 | `superagent/03_briefs/D-172_allowlist.json` | 62 | — | — | `60e50f65f73b0a66dd4f4576ccb2b0b458a0ea86f0e0ce94d5557c5003b9da4d` (ARCHITECT, DEGISTIRILMEDI) |
 
 - `AGENTS.md` degisikligi: `git diff` olcumuyle **2 satir ekleme, 0 silme** (limit: en fazla 3). Yalniz §1 "Ajan-ozel" Kilo satirina bagli iki alt madde: (a) hook kurulu olmali, (b) repo disi enjekte talimat kaynaklari denetlenip DECISION_LOG'a beyan edilmeli.
-- `scripts/ci_regression.txt` degisikligi: **tek satir ekleme** — sona `yerel_kapi <olculen>`; mevcut 15 satir degismedi. Review duzeltmeleriyle olculen sayi 24 oldu, satir `yerel_kapi 24` olarak guncellendi (22 -> 24; scope'taki `<olculen_sayi>` budur, asgari dusmedi, ilk eklenen satir disinda degisiklik yok, hicbir asgari dusmedi (`git diff` tek `+` satiri). Review'dan ONCE eklendi (D-168 O-1 gecikmesi tekrarlanmadi).
+- `scripts/ci_regression.txt` degisikligi: **tek satir ekleme** — sona `yerel_kapi <olculen>`; mevcut 15 satir degismedi. Review duzeltmeleriyle olculen sayi 24 oldu, satir olculen sayiya gore guncellendi (22 -> 24 -> 25; scope'taki `<olculen_sayi>` budur, asgari hic dusmedi, ilk eklenen satir disinda degisiklik yok, hicbir asgari dusmedi (`git diff` tek `+` satiri). Review'dan ONCE eklendi (D-168 O-1 gecikmesi tekrarlanmadi).
 - Limit artisi YOK. `office_events.jsonl` SHA256 once/sonra ayni: `6d196e4addbca732bd8f1461f77daec3675d05fece76d5720baefe4e780b4f4c` (journal'a yazilmadi).
 
 ## 2. Self-test sayimlari (yerel olcum, PASS sayilmaz)
 
 | Olcum | Sonuc |
 |---|---|
-| `python3 tools/yerel_kapi.py --self-test` | **YEREL_KAPI SELFTEST PASS (24/24)**, exit 0 (review duzeltmeleri sonrasi) |
+| `python3 tools/yerel_kapi.py --self-test` | **YEREL_KAPI SELFTEST PASS (25/25)**, exit 0 (review + kullanici kararlari sonrasi) |
 | `python3 scripts/ci_gate.py --self-test` | **SELFTEST PASS (68/68)** — degismedi (durma kosulu tetiklenmedi) |
 | `python3 tools/teslim_plan.py --self-test` | PASS (22/22) — regresyon zayiflamadi |
 | `python3 scripts/verifier_copy_check.py` | COPY_CHECK PASS, `esit_kopya=12` |
@@ -42,7 +42,7 @@
 
 `bash scripts/ci_verify.sh` tam kosusu commit sonrasi olculdu; sonuc CI bolumunde.
 
-## 3. Self-test vakalari (R1-R22)
+## 3. Self-test vakalari (R1-R25)
 
 Brief'in zorunlu R1-R18'i arti ek vakalar (dal adlari fiksturde D-900/d-900-x ile kuruldu; kip mantigi karar numarasina degil bicime baglidir):
 
@@ -72,6 +72,7 @@ Brief'in zorunlu R1-R18'i arti ek vakalar (dal adlari fiksturde D-900/d-900-x il
 | R22 | DOKUMAN: `docs/x.md` (izinli dizinler disi) -> exit 1 | OK |
 | R23 | DOKUMAN kok kurali ci_gate hizasi: `NOTES.md` -> exit 1, `agentos...gunluk.md` -> exit 0 | OK |
 | R24 | calisma agacindaki GEVSEK allowlist (stage edilmemis) yetki olamaz -> exit 1 | OK |
+| R25 | hook fail-closed: kapi dosyasi yoksa `[DUR]` mesaji + exit 1, python cagrisindan ONCE (statik tarama) | OK |
 
 R3-R9 ve R14 gercek `git init` + `git add` ile kurulan gecici depolarda olculdu (fikstur; kural yolu bu komutlari KULLANMAZ). R10-R13, R15-R16, R19-R22'nin bir kismi git ciktilari enjekte edilerek olculdu; R19 ayrica gercek git ile uctan uca olculdu (asagida).
 
@@ -115,9 +116,11 @@ Kaynak taramasi (R17): `shell=True` dizgesi kaynakta yok; `subprocess.run` cagri
 2. **`--no-renames` eklendi (kapsam genislemesi degil, sozlesme yorumu).** Brief staged yol kaynagini `git diff --cached --name-only -z` ("yalniz bu; calisma agaci degil") diye yaziyor. Aynaci yorumun amaci kaynagin indeks olmasi; ancak rename tespitiyle KAYNAK yol ciktiya girmez ve donmus dosyanin yeniden adlandirmayla silinmesi denetimden kacar (§4 kaniti). `--no-renames` kaynagi degistirmez (hala yalniz indeks), silme+ekleme olarak gosterir. Istenirse geri alinir; o durumda rename delik olarak DECISION_LOG'a yazilmali.
 3. **`.md` harf duyarli.** `README.MD` reddedilir (guvenli yon: commit durur, insan bakar). Kacis riski yoktur.
 4. **Fikstur dal adlari.** Brief R3-R9'u `d-172-x` diye yazar; testler D-170 `teslim_plan` gelenegindeki gibi yalıtık fikstur karari D-900/d-900-x ile kuruldu. Kip mantigi karar numarasina degil bicime bagli.
-5. **Bos indeks.** KARAR/DOKUMAN kipinde staged bossa exit 0 (ihlal yok); git bos commit'i zaten kendisi engeller. Brief bu vakayi yazmiyor (R1 yalniz RED'de bos staged'i olcer).
-6. **Allowlist indeks copiyasindan okunur (review SEC-1 duzeltmesi).** Brief allowlist'in okunacagini yazar, nereden okunacagini yazmaz. Calisma agacindan okuma, stage edilmemis gevsek allowlist ile kapiyi atlattiriyordu; `git show :<yol>` ile indeksteki (commit'in kendisini olusturan) surum okunur. Staged lenient allowlist commit icinde gorunur olur — CI kapsamina girer. Negatif kanit: M6 + R24.
 7. **DOKUMAN kok kurali ci_gate ile hizali (review ANALYSIS-1).** Brief "repo kokunde" diyor ve AGENTS.md satir 33 kuralina atifliyor; ci_gate `is_doc` kokte yalniz `README.md` ve `agentos[0-9]*.md` gunlugune izin veriyor. Yerel kapi CI'dan GEVSEK olamaz (aksi halde yerelde gecen commit CI'da kirmizi olurdu): kok kurali `is_doc` ile birebir hizalandi (GUNLUK_RE ayni desen). R23 olcer.
+8. **SEC bulgusu UYGULANMADI (kullanici karari 2026-11-25).** sha256 sabitleme uc kapi kapisindan yalniz birini kapatip bakim yuku getiriyor; `--no-verify` (T6) ve `core.hooksPath` (T7) ayni siniftan ve kapatilamaz diye beyanli. Sonuc: `[CAPABILITY_GAP: hook_calisma_agaci_kodunu_kosturuyor]` olarak rapora ve DECISION_LOG'a yazilir.
+6. **Allowlist indeks copiyasindan okunur (review SEC-1 duzeltmesi).** Brief allowlist'in okunacagini yazar, nereden okunacagini yazmaz. Calisma agacindan okuma, stage edilmemis gevsek allowlist ile kapiyi atlattiriyordu; `git show :<yol>` ile indeksteki (commit'in kendisini olusturan) surum okunur. Staged lenient allowlist commit icinde gorunur olur — CI kapsamina girer. Negatif kanit: M6 + R24.
+5. **Bos indeks.** KARAR/DOKUMAN kipinde staged bossa exit 0 (ihlal yok); git bos commit'i zaten kendisi engeller. Brief bu vakayi yazmiyor (R1 yalniz RED'de bos staged'i olcer).
+9. **BUG bulgusu fail-closed KALDI, mesaj duzeltildi (kullanici karari 2026-11-25).** Hook'un urettigi pre-commit: `tools/yerel_kapi.py` yoksa `[DUR] bu dalda D-172 yerel kapisi yok ...` + bilincli atlatma yolu yazip exit 1. Fail-open YAPILMADI (dosyayi silmek bypass olurdu). Islevsel kanit (Linux sh, hook govdesi birebir cikarilip kosuldu): dosya yok -> iki satir mesaj + exit 1; dosya var -> python cagrilir, cikis kodu aynen gecer (0 ve 3 olculdu). R25 statik taramayla regresyonda.
 
 ## 8. hook_kur.ps1 dogrulamasi
 
@@ -137,6 +140,7 @@ Kaynak taramasi (R17): `shell=True` dizgesi kaynakta yok; `subprocess.run` cagri
 - `[CAPABILITY_GAP: hook_kurulumu_acik_adim]` — T8. `.git/hooks` versiyonlanmaz; yeni klonda hook yoktur.
 - `[CAPABILITY_GAP: kilo_izin_politikasi_yok]` — Kilo yapilandirmasi bu kararda yazilmadi (sema olculemedi).
 - `[CAPABILITY_GAP: context_mode_denetlenmedi]` — enjekte talimat blogu hala aktif; H3(b) kural koyar, uygulayici koymaz.
+- `[CAPABILITY_GAP: hook_calisma_agaci_kodunu_kosturuyor]` — SEC bulgusu; kullanici karari 2026-11-25 ile kapatilmadi, beyan edildi.
 - `[CAPABILITY_GAP: branch_protection_yok]` — acik.
 - `[CAPABILITY_GAP: acu_olculemiyor]` — harcanan ACU oturum icinden olculemedi.
 

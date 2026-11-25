@@ -24,6 +24,12 @@ $icerik = @'
 #!/bin/sh
 # D-172 yerel kapi (tools/yerel_kapi.py): commit'i kip kurallarina gore denetler. Salt-okur.
 # Kurulum: scripts/hook_kur.ps1. Atlatma (--no-verify) git'in kendi bayragidir, YASAK (AGENTS.md).
+# Kapi dosyasi bu dalda yoksa FAIL-CLOSED: commit durur (kullanici karari 2026-11-25; fail-open bypass olurdu).
+if [ ! -f tools/yerel_kapi.py ]; then
+  echo "[DUR] bu dalda D-172 yerel kapisi yok (tools/yerel_kapi.py)."
+  echo "Bilerek atlamak icin: git commit --no-verify"
+  exit 1
+fi
 python tools/yerel_kapi.py
 exit $?
 '@
