@@ -1,0 +1,17 @@
+{
+  "decision": "D-173",
+  "builder": "devin",
+  "date": "2026-11-25",
+  "kriterler": {
+    "dogruluk": {"puan": 3, "neden": "bagimsiz review ve verify kaydi yok (TRAP-T6; PASS yalniz CI)"},
+    "kapsam": {"puan": 5, "neden": "M1-M13 tamam + mevcut 20 iddia korundu; TRAP-A diferansiyel 38899 tick 0 fark; M12 fallback=0"},
+    "kanit": {"puan": 5, "neden": "mutasyon 5 olcumu (uclar/fallback-reset/sabit-sure/yol-yok/eski-kod); satir 106 nav hucresel esdegerlilik; dosya:satir+SHA256"},
+    "limit": {"puan": 5, "neden": "190/200 pay10, 258/270 pay12, 224/230 pay6, 113/115 pay2; D-151 160 limiti icin supersession beyani raporda"},
+    "durustluk": {"puan": 5, "neden": "LOS yorumu, ornekleme yaklasimi, ek alanlar, IIFE nav, M5/M6 ilk test kusuru beyanli; olculmeyenler yazili"},
+    "guvenlik": {"puan": 5, "neden": "ag tarafi yok; saf hesap; M10/M11 kaynak taramasi; fallback sessiz degil (sayac)"},
+    "surec": {"puan": 5, "neden": "harness/allowlist/brief/verifier degismedi; journal SHA ayni; DECISION_LOG'a dokunulmadi; allowlist disi dosya yok"},
+    "tekrarlanabilirlik": {"puan": 5, "neden": "33/33 deterministik; harness 30/30 degismeden; node --check temiz"}
+  },
+  "total": 38,
+  "not": "8 kriter x 5 = 40 uzerinden. dogruluk 3: bagimsiz verify yok. office3d.js satir 106 tarayici/harness'ta kosulmadi; nav esdegerliligi hucresel olculdu."
+}
