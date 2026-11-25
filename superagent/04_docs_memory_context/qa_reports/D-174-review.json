@@ -1,0 +1,13 @@
+{
+  "decision_id": "D-174",
+  "reviewed_sha": "7e36cf05a502aab39882530718b89e948b6dd5ec",
+  "yuksek": 0,
+  "orta": 4,
+  "dusuk": 3,
+  "reviewer": "claude",
+  "builder": "deepseek",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "49e309a75e04e2f42c8f8bec38d3c9ecadc8ac1b17afc7365a54b7627591a366",
+  "karar": "APPROVE",
+  "not": "5 bagimsiz mutasyondan 3'u yakalandi; MUT-4 (rubrik anahtar denetleyicisi) ve MUT-5 (STALE mantigi) test edilmiyor. O-3 reviewer'in kendi surec hatasidir; BUILDER buldu."
+}
