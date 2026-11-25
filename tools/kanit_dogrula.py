@@ -20,6 +20,9 @@ EXPECTED = (
 HEAD_RE = re.compile(r"^## (D(?:[1-9]|1[0-3])) (.+?) \(agirlik (0,\d{2})\)\s*$")
 REF_RE = re.compile(r"`([^`\s]+):(\d+)`")
 CMD_RE = re.compile(r"^-\s+`komut:\s*([^`]*)`\s+—\s*\S")
+BAD_REF_RE = re.compile(r"`([^`\s]+):([^`\s]*)`")
+CMD_META_RE = re.compile(r"[;&|`$<>()\[\]{}*?~]")
+EVIDENCE_RE = re.compile(r"^-\s+`?(?:test|ci):")
 SCORE_RES = (
     re.compile(r"\b[0-5](?:[.,]\d+)?\s*/\s*5\b", re.I),
     re.compile(r"\b(?:puan|skor|score)\b[^\n]{0,45}\b[0-5](?:[.,]\d+)?\b", re.I),
@@ -56,12 +59,12 @@ def parse_sections(text):
 
 
 def subsection_counts(body):
-    mode, counts = None, {"kanit": 0, "yok": 0, "heads": 0}
+    mode, counts = None, {"kanit": 0, "yok": 0, "kanit_heads": 0, "yok_heads": 0}
     for line in body:
         if line.strip() == "**Kanit:**":
-            mode, counts["heads"] = "kanit", counts["heads"] + 1
+            mode, counts["kanit_heads"] = "kanit", counts["kanit_heads"] + 1
         elif line.strip() == "**YOK:**":
-            mode, counts["heads"] = "yok", counts["heads"] + 1
+            mode, counts["yok_heads"] = "yok", counts["yok_heads"] + 1
         elif mode and line.startswith("- "):
             counts[mode] += 1
     return counts
@@ -90,10 +93,17 @@ def validate(matrix_path, root=ROOT, emit=say):
         if s["name"] != name or s["weight"] != weight:
             errors.append("%s baslik/agirlik beklenenden farkli: %s (%s)" % (did, s["name"], s["weight"]))
         c = subsection_counts(s["body"])
-        if c["heads"] != 2:
+        if c["kanit_heads"] != 1 or c["yok_heads"] != 1:
             errors.append("%s Kanit/YOK alt basliklari eksik veya tekrarli" % did)
-        if c["kanit"] + c["yok"] < 1:
-            errors.append("%s en az bir Kanit ya da YOK maddesi yok" % did)
+        if c["kanit"] < 1 or c["yok"] < 1:
+            errors.append("%s en az bir Kanit ve bir YOK maddesi yok" % did)
+        mode = None
+        for item in s["body"]:
+            if item.strip() == "**Kanit:**": mode = "kanit"
+            elif item.strip() == "**YOK:**": mode = "yok"
+            elif mode == "kanit" and item.startswith("- "):
+                if not (REF_RE.search(item) or CMD_RE.match(item) or EVIDENCE_RE.match(item)):
+                    errors.append("%s kanit maddesi dogrulanabilir atif icermiyor: %s" % (did, item[:48]))
     lines = text.splitlines()
     for i, (path, num) in enumerate(REF_RE.findall(text), 1):
         rid = "R%03d" % i
@@ -108,12 +118,15 @@ def validate(matrix_path, root=ROOT, emit=say):
             errors.append("%s cozulmedi: %s:%s" % (rid, path, num)); continue
         if not (1 <= int(num) <= n):
             errors.append("%s satir yok: %s:%s (dosya_satir=%d)" % (rid, path, num, n))
+    for i, (path, num) in enumerate(BAD_REF_RE.findall(text), 1):
+        if not num.isdigit():
+            errors.append("B%03d bozuk satir atfi: %s:%s" % (i, path, num))
     for ln, line in enumerate(lines, 1):
         if "komut:" not in line:
             continue
         m = CMD_RE.match(line)
         cmd = m.group(1).strip() if m else ""
-        if not m or not cmd or len(cmd) > 300:
+        if not m or not cmd or len(cmd) > 300 or CMD_META_RE.search(cmd):
             errors.append("C%03d komut bicimi gecersiz (satir=%d)" % (ln, ln))
     for ln, line in enumerate(lines, 1):
         if any(r.search(line) for r in SCORE_RES):
@@ -178,6 +191,14 @@ def self_test():
         t("T09 negatif: Kanit/YOK maddesiz bolum yakalanir", rc == 1)
         rc, _ = run(good.replace("**Kanit:**", "", 1))
         t("T10 negatif: alt baslik kaybi yakalanir", rc == 1)
+        rc, _ = run(good.replace("**YOK:**", "**Kanit:**", 1))
+        t("T12 negatif: YOK basliginin Kanit yapilmasi yakalanir", rc == 1)
+        rc, _ = run(good.replace("- `a/b.txt:1` — fixture satiri", "- kaynaksiz iddia", 1))
+        t("T13 negatif: atifsiz kanit maddesi yakalanir", rc == 1)
+        rc, _ = run(good.replace("`a/b.txt:1`", "`a/b.txt:1a`", 1))
+        t("T14 negatif: bozuk satir numarasi yakalanir", rc == 1)
+        rc, _ = run(good.replace("python3 tools/x.py --self-test", "python3 tools/x.py --self-test && echo ok", 1))
+        t("T15 negatif: shell metakarakterli komut yakalanir", rc == 1)
         src = read_text(os.path.join(ROOT, "tools", "kanit_dogrula.py"))
         banned = ["sub" + "process", "os." + "environ", "url" + "lib", "req" + "uests", "soc" + "ket"]
         t("T11 kaynak taramasi: yasakli erisim bicimi yok", not any(b in src for b in banned))
