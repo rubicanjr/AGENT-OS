@@ -1,6 +1,8 @@
 ﻿# Super Agent Yol Haritası Uygulama Planı
 
-**Versiyon:** 5.1.0-final.1 · **Üretim:** 2026-11-04 · **Track:** STANDARD (internal-spec, non-factual) · **QA min:** 32/40
+**Versiyon:** 5.2.0 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-11-25 (ARCHITECT/VERIFIER) · **Track:** STANDARD (internal-spec, non-factual) · **QA min:** 32/40
+**Karar ufku:** DECISION_LOG son kayit **D-175** (merged), **D-177** akista (PR #26). Bu dosya 2026-11-18'de D-95'te durmustu; 5.2.0 ile D-123..D-175 araligi ve rol ayrimindaki yapisal degisiklik islendi.
+**Olcum durumu:** `measurement_status = NOT_RUN`. Gorev seti kosucusu iskeleti var (D-174), **canli model hicbir kararda kosulmadi**. Bu dosyadaki hicbir kalite/performans sayisi olculmus degildir.
 **Canonical:** `00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt` (sha256 `e3fc9645787f`, 4.777 satır) — satır atıfları bu dosyayadır.
 **Kilit durum:** `FS-4 LOCKDOWN` (kapsam: FULL_SECURE factual delivery) · `consensus_model_1/2 = OPEN` · `confidence = N/A [COLD_START_N/A]` → CR-016, `03_security_governance/CIRCUIT_STATE_current.yaml`.
 **Etiket:** MODEL_SELF_ASSESSMENT (G7, satır 368) · Merge yetkisi kullanıcıda (RG-17, satır 2700–2703).
@@ -87,10 +89,12 @@
 | **5** | Çoklu ajan, swarm, self-healing, sandbox | `swarm_topology_spec.md`, `supervisor_worker_contract.yaml`, `planner_researcher_writer.md`, `elastic_swarm_guardrails.yaml`, `watchdog_retry_fallback.md`, `isolation_spec.md` (microVM/gVisor/sandbox), `checkpoint_resume_spec.md` | STANDARD (+concurrency/budget FULL_SECURE-hedefli) | 32 / 36 | SWM-01.., Senaryo 7, 30, 31, 34 | **Yüksek** (bütçe/kontrol kaybı) | ARCHITECT + ENGINEER | ⏳ FAZ 1–2'ye bağımlı |
 | **6** | Computer use, browser, GUI, multimodal, entegrasyonlar | `computer_use_spec.md`, `browser_automation_policy.md`, `av_pipeline_spec.md`, `transcript_policy.md`, `social_connector_policy.md`, `google_workspace_mcp_spec.md`, `connector_registry.yaml`, `office_output_specs.md`, `canvas_dag_spec.md` | FULL_SECURE (social/transkript/credential yüzeyi) | 36 | MM-01.., Senaryo 22, 25, 28 | **Yüksek** (ToS/PII/credential) | ARCHITECT + AUDITOR | ⛔ kısmi LOCKDOWN + 4× `[CAPABILITY_GAP]` |
 | **7** | Lead Generation Team Factory | `LEAD_GEN_TABLE_user_provided.md` ✅, `leadgen_resources.{json,csv}` ✅, `role_card_template.md`, `team_factory_spec.md`, `compliance_controls.md` (consent/rate limit/privacy/CAN-SPAM-GDPR-KVKK-benzeri), rol kartları (talep üzerine) | STANDARD (+outreach/PII hücreleri FULL_SECURE-hedefli) | 32 / 36 | LG-01.., DQ-01 | Orta-Yüksek (PII/spam) | ENGINEER + AUDITOR | 🟡 taksonomi hazır; görsel doğrulama `[UNVERIFIED]` |
-| **8** | Test, QA Gate, Release Gate, delivery package | `test_strategy.md`, `test_matrix.csv`, `benchmark_spec_math_code.md`, `security_test_suite.md`, `golden_set_plan.md`, `doc_tool_checklist_D1_D8.md`, `release_gate_RG01_RG17.md`, `open_findings_register.json`, `delivery_manifest.json` | FULL_SECURE | 36 | 43 canonical senaryo + faz testleri + red team/fuzz | **Yüksek** | AUDITOR + USER | 🟡 eval_runner runtime hazır (D-87, 121s, 4 backend: mock\|kilo\|respan\|deep), micro-test harness mevcut, ilk koşu MEASURED (mock 15/15), GLM 5.3 kör teyit tamamlandı (D-89, v1 kazandı), D-94 simülasyon koşusu DEGRADED (aynı model ailesi → heterojen doğrulama sağlanamadı; CONTROL FAIL 0.0, v1/v2 PASS 1.0, mantık doğrulandı) |
+| **8** | Test, QA Gate, Release Gate, delivery package | `test_strategy.md`, `test_matrix.csv`, `benchmark_spec_math_code.md`, `security_test_suite.md`, `golden_set_plan.md`, `doc_tool_checklist_D1_D8.md`, `release_gate_RG01_RG17.md`, `open_findings_register.json`, `delivery_manifest.json` | FULL_SECURE | 36 | 43 canonical senaryo + faz testleri + red team/fuzz | **Yüksek** | AUDITOR + USER | 🟡 **Kapi kuruldu, olcum kosulmadi.** CI verifier + PR karar kapisi `scripts/ci_gate.py` (835 satir, self-test 78/78) ve GitHub Actions `verify.yml` isliyor (D-139, D-175). Degerlendirme seti: 21 acik + 12 gizli gorev, 73 olcut, tamami deterministik (D-149); gizli set yalniz hash olarak repoda (`hidden_manifest.json`, set `PE-HIDDEN-002`). Kosucu iskeleti `tools/eval_task_runner.py` (312 satir, stdlib, salt-okur, self-test 15/15, CI regresyonunda) **mock kolunu** kosar — `puan` daima `null`, `durum` `NOT_RUN` (D-174). Gorev seti `master @ a11c484`'e gore yazilmis, HEAD ilerlemis → **STALE**, olcumden once yeniden dogrulanmali. Denetleyici (grader) ve gercek kol **YOK** (D-176 kapsamlandi, brief yazilmadi). D-87/D-88/D-89/D-94 kosulari onceki spec metnine aittir ve **guncel kollara atfedilemez** (D-160 beyani). |
 | **9** | Operasyon, izleme, evrim | `metrics_catalog.md` (TRUST-01, DRIFT-01, PER-04, CST-01, TOOL-01, SEC-01..07, ZH-01..07), `alerting_incident_postmortem.md`, `portfolio_rebalancing.md`, `skill_lifecycle.md`, `self_audit_schedule.md`, `dashboard_spec.md` | STANDARD | 32 | OPS-01.., Senaryo 18–19, 38–43 | Orta | ENGINEER + AUDITOR | ⏳ |
 
-**Owner matrix:** `ARCHITECT` (mimari/karar/escalation) · `ENGINEER` (spec/üretim/entegrasyon) · `AUDITOR` (bağımsız denetim, QA doğrulama, release) · `USER` (merge yetkisi RG-17, onay kapıları, bütçe). Bu runtime'da üç rol de **tek model tarafından** canlandırılıyor → `[DEGRADED: role_separation]`; bağımsız denetim **kullanıcı tarafında** yapılmalı (G7).
+**Owner matrix:** `ARCHITECT` (mimari/karar/escalation) · `ENGINEER` (spec/üretim/entegrasyon) · `AUDITOR` (bağımsız denetim, QA doğrulama, release) · `USER` (merge yetkisi RG-17, onay kapıları, bütçe). **2026-11-25 itibariyla rol ayrimi yapisal olarak degisti:** BUILDER = Devin (`devin/swe-2.1`) veya ayri bir harness; VERIFIER = Claude (`claude-opus-5`); COMMITTER = kullanici (merge yetkisi yalniz kullanicida, D-139 C-1). Kod duzleminde ayrim **gerceklesmistir** ve olculmustur: D-172'de BUILDER, brief'teki iki gercek bypass'i bagimsiz olarak yakaladi.
+
+**Kalan kusur (acik, bes kez tekrarladi):** brief'i yazan taraf ile kod sonrasi review'u yapan taraf cogu kararda ayni (Claude) → spesifikasyon bagimsiz gozle sinanmiyor. D-167 O-2, D-168 §0, D-170 §0, D-171 §0, D-172 §0. D-171'de reviewer insandi ancak bulgu seviyelerini builder onerisinden benimsedi → kapi sarti **mekanik olarak saglandi, epistemik olarak degil**. D-171 acikca kaydeder: *"Kalici onlem bu kararda URETILMEDI."* → `[DEGRADED: faz_a_denetimsiz]`
 
 ---
 
@@ -158,7 +162,9 @@ FAZ 0 ──► FAZ 1 ──┬─► FAZ 2 ──┬─► FAZ 5 ──► FAZ 
 | Live provider çağrısı / telemetry | latency, maliyet, cache hit ölçülemez | canonical hedef değerler SLO olarak; `[ESTIMATED]` etiketi | "Ölçüm değil, hedef değer" |
 | YAML parser (PyYAML/js-yaml yok) | YAML makineler-arası doğrulanamaz | yapısal lint (tab/girinti/anahtar tekrarı/tırnak) | "`yaml.safe_load` ile kendi ortamınızda doğrulayın" |
 | Paket kurulumu kalıcılığı (`pip` yok, snapshot dışı) | Bağımlılık gerektiren araçlar çalışmaz | stdlib-first tasarım; node/python stdlib | "Kurulan paket oturum sonrası kaybolur" |
-| Rol ayrımı (ARCHITECT/ENGINEER/AUDITOR) | Bağımsız denetim zayıflar | self-audit + kanıt üçlüsü + kullanıcı denetimi → D-89 ile ilk heterojen verifier koşusu tamamlandı; yazar (DeepSeek) ≠ denetleyici (GLM 5.3) → D-94 ile ilk simülasyon koşusu tamamlandı (DEGRADED); gerçek heterojen verifier runtime bekliyor | "Self-assessment; nihai karar bağımsız denetçi + kullanıcı" |
+| Rol ayrımı (BUILDER/VERIFIER/COMMITTER) | Faz B'de ayrim **gercek**; Faz A (brief) cogu kararda denetimsiz tek asama | BUILDER=devin, VERIFIER=claude, COMMITTER=kullanici; mekanik kapi `ci_gate.py check_review` (korunan yolda reviewer yalniz `claude`/`human`); D-175 ile review kaydi artik `builder_model`, `reviewer_model` ve >=3 `{komut, exit}` kaniti tasiyor ve her biri raporda metin olarak araniyor (K1–K4) | "Faz B denetimli; **brief'in kendisi bagimsiz incelenmiyor** — bes kararda tekrarladi, kalici onlem uretilmedi" |
+| Model kimligi kararliligi (saglayici tarafi) | Commit'lerin hangi modele ait oldugu kaybolur | D-174'te harness oturum icinde modeli **sormadan uc kez takas etti** (`deepseek-v4.1-flash` → `glm-5.3-flash` → `:free` proxy → nemotron); atif yalnizca dosya mtime'i ile takas saati karsilastirilarak kurtarildi. Onlem: D-175'ten itibaren `builder_model` review kaydinda **zorunlu alan**; model degisimi durma kosulu | "Efor seviyesi (`High`/`Default`) ve saglayici kimligi HALA kayda gecmiyor → §13 beyani eksik" |
+| Olcum kolu (denetleyici + canli model) | Hicbir kalite iddiasi sayiya baglanamaz | `eval_task_runner` mock kolu (`puan=null`); `cost_per_accepted`, routing, best-of-n, test-time compute **yok** | "`measurement_status = NOT_RUN`; bu depodaki hicbir skor olculmus degildir" |
 | Elastic swarm 300 worker | Eşzamanlı ölçek yok | tek süreç + kuyruk/checkpoint tasarımı; concurrency tavanı | "Runtime'da 300 worker çalıştırılamaz; spec teslim edilir" |
 
 ---
@@ -173,13 +179,21 @@ Persist: `manifests/open_findings_register.json` · Durum değerleri: `CLOSED` /
 | OF-002 | Lead Gen görseli workspace'te yok (2 beyan, 2 doğrulama) | MEDIUM | PARTIALLY_CLOSED | USER | görsel yüklenirse hücre OCR doğrulaması | CR-011, CR-019; `leadgen_resources.json` |
 | OF-003 | `anthropics/skills` lisans belirsiz (API `/license` 404) | HIGH | OPEN | AUDITOR | lisans teyidi; o zamana karantina | CR-006, `adoption_decisions.json` |
 | OF-004 | `hesreallyhim/awesome-claude-code` `NOASSERTION` | MEDIUM | OPEN | AUDITOR | LICENSE okunup sınıflandırılsın | `github_repo_probe.json` |
-| OF-005 | Consensus yok → FS-4 LOCKDOWN | HIGH | PARTIALLY_CLOSED | USER + ARCHITECT | D-87 runtime + D-89 GLM 5.3 kör teyit ile kısmi kapandı | CR-013, CR-016, `CIRCUIT_STATE_current.yaml`, D-87, D-89 |
+| OF-005 | Consensus yok → FS-4 LOCKDOWN | HIGH | PARTIALLY_CLOSED | USER + ARCHITECT | Rol ayrimi kod duzleminde gerceklesti (BUILDER devin ≠ VERIFIER claude ≠ COMMITTER kullanici) ve mekanik kapiya baglandi; **consensus modeli hala yok**, FULL_SECURE factual delivery kapali | D-139 C-1/C-2, D-172, D-175; `ci_gate.py check_review` |
 | OF-006 | `confidence = N/A` (cold-start, labeled sample 0/30) | HIGH | OPEN | AUDITOR | ilk 30 üretimin human-audit etiketlemesi (2349–2367) | canonical 2349–2378, 2413–2425 |
 | OF-007 | Transcript aracı bağlı değil (TR-004..011 enjekte edilemez) | MEDIUM | OPEN_ACCESS | USER | dosya yükleme | COR-005, `capability_gaps.log` |
 | OF-008 | 2 repo README'sinde 4 e-posta (PII) | LOW | CLOSED | ENGINEER | `[REDACTED_PII:EMAIL]` + quarantine; cache'e yazılmadı | DALGA-1 scan, PG-06 |
 | OF-009 | Lead-gen 17 PII + 8 outreach hücresi | MEDIUM | OPEN | AUDITOR + USER | implementasyonda hukuk/uzman incelemesi; consent + rate limit kontrolü | CR-020 |
 | OF-010 | YAML parse doğrulaması yapılamıyor | LOW | OPEN | ENGINEER | kullanıcı ortamında `yaml.safe_load` | `logs/yaml_lint.log` |
-| OF-011 | Rol ayrımı tek modelde (bağımsız denetim zayıf) | MEDIUM | PARTIALLY_CLOSED | USER | D-89 ile ilk heterojen verifier koşusu tamamlandı | G7 (368), RG-17 (2700–2703), D-89 |
+| OF-011 | Rol ayrımı tek modelde (bağımsız denetim zayıf) | MEDIUM | PARTIALLY_CLOSED | USER | **Faz B kapandi:** builder ≠ reviewer, D-172'de builder brief'in iki bypass'ini yakaladi. **Faz A acik:** brief yazari = reviewer, bes kararda tekrarladi | G7 (368), RG-17 (2700–2703), D-167 O-2, D-168, D-170, D-171, D-172 |
+| OF-014 | Olcum kosulmadi (`measurement_status = NOT_RUN`) | HIGH | OPEN | ARCHITECT + USER | D-176 denetleyici + gercek kol; gorev seti STALE tabanindan yeniden dogrulanmali | D-149, D-174; `tasks_public.json` `olcum_tabani: master @ a11c484` |
+| OF-015 | Makine-okunur limit supersession yok | MEDIUM | OPEN | ARCHITECT | Supersede edilen allowlist limitleri icin `limit_scan` FAIL dondurmeye devam ediyor; **iki kararda ust uste tekrarladi** | D-173 R-O-4, D-175 O-2 |
+| OF-016 | Faz A (brief) denetimsiz tek asama | MEDIUM | OPEN | ARCHITECT | Brief'i olcen yerel arac yok; D-171'de uc kusurun ucu de yerel yakalanamadi. Kalici onlem **uretilmedi** | D-171 O-1, D-172 O-1 |
+| OF-017 | Hook versiyonlanmiyor | MEDIUM | OPEN | USER | `scripts/hook_kur.ps1` merge sonrasi **elle** kosulmadan yerel kapi devrede degil; 9 tehditten 4'u kapatilmadi | D-172 |
+| OF-018 | `.gitattributes` `*.ps1`/`*.txt` icin eol kurali yok | LOW | OPEN | ENGINEER | Satir sonu tanimsiz; CRLF/LF karisikligi iki kez surtunme uretti | D-174 `[CAPABILITY_GAP: ps1_satir_sonu_tanimsiz]` |
+| OF-019 | D1–D13 oz-degerlendirme esigin altinda | MEDIUM | OPEN | ARCHITECT | Taslak oz-skor ≈2,73/5, esik ≥3,70; sert kapilar (D4≥2, D5≥2) geciyor. En buyuk tek kaldirac D4 guvenilirlik (+0,26) | D-177 kanit matrisi (akista) |
+| OF-020 | **Devredilen kararlar hic acilmadi** | HIGH | OPEN | ARCHITECT | D-160'in GPT-6.2 Astra on incelemesindeki 4 bulgu D-157 / D-166 / D-169 ve bir deney kararina devredildi; **ucunun de DECISION_LOG'da kapanis satiri YOK** (yalniz D-160 satirinda devir hedefi olarak geciyorlar). D-157 brief'i var, kosulmadi; D-166 ve D-169'un brief'i bile yok. Kok neden O-2(d): *hicbir olcum raporu hangi spec surumune ait oldugunu soylemiyor* → D-176 denetleyici kurulsa bile ayni tuzak tekrarlar | D-160 "Devredilenler" satiri; DECISION_LOG gecis sayimi 2026-11-25 (her biri 1, hepsi D-160 satirinda) |
+| OF-021 | VERIFIER, Y-1'i kacirdi | MEDIUM | PARTIALLY_CLOSED | ARCHITECT | Verifier kopyalarindaki journal fail-open'i Claude, D-139 sablonunu ve d145/d151/d152 kopyalarini onaylarken **gormedi**; bagimsiz ucuncu taraf (Astra) PR #15 on incelemesinde buldu. Bulgu D-161 ile kapandi; **kacirma nedeni (denetimsiz Faz A) kapanmadi** → OF-016 | D-161 review satir 56; D-161 CLOSED |
 | OF-012 | Fiyat/limit verisi yok → CST-01/CST-03 hesaplanamaz | MEDIUM | OPEN_ACCESS | USER | `INTAKE_TEMPLATE.md` §1/§3 | GAP-T3 |
 | OF-013 | Craft Anything (skill_app_cloner) scope talebi | LOW | CLOSED | ARCHITECT | G8/G10 riski nedeniyle kalıcı olarak reddedildi; skill_factory (USF) güvenli alternatif | D-95 Decision Log |
 
@@ -209,7 +223,9 @@ Bunlar dışında routine + geri döndürülebilir iş (spec/doc/analiz/envanter
 
 ---
 
-## Son 2 Hafta Kazanımları (11-18 Kasım 2026)
+## Arsiv — 11–18 Kasim 2026 (D-82..D-95)
+
+> Bu bolum **dondurulmustur**. Icindeki olcum sonuclari (D-84, D-89, D-94) **onceki spec metnine** aittir ve guncel kollara atfedilemez (D-160 beyani). Guncel durum icin bir alttaki bolume bakin.
 
 ### D-82: EVAL_PROTOCOL v1.1
 - B24 micro-test contract
@@ -304,3 +320,92 @@ Bunlar dışında routine + geri döndürülebilir iş (spec/doc/analiz/envanter
 ### Model Portföyü SWOT
 - 7 küme analizi (frontier, hız/maliyet, görüntü, video, ses, embedding, erişim)
 - AGENT OS gap eşlemesi (5 eksik bileşen)
+
+
+---
+
+## 18–25 Kasim 2026 (D-123..D-175) — ozet
+
+Bu hafta agirlik **spec uretiminden mekanik kapiya** kaydi. Uretilen sey yeni ozellik degil, **yanlis isin repoya girmesini engelleyen yuzey**.
+
+### 1. Rol ayrimi gerceklesti (en buyuk yapisal degisiklik)
+- BUILDER = Devin (`devin/swe-2.1`) · VERIFIER = Claude (`claude-opus-5`) · COMMITTER = kullanici.
+- D-139 **C-1**: branch protection aktif olana kadar **tum merge'ler kullanicinin**. **C-2**: review kaydinda reviewer/builder ayrimi; korunan yolda reviewer yalniz `claude`/`human`.
+- Kanit: D-172'de BUILDER, brief'in **iki gercek bypass'ini** bagimsiz olarak yakaladi (yeniden adlandirma ile korunan yoldan cikis; allowlist'in diskten degil indeksten okunmasi). Bu, ayrimin tore degil **isleyen** bir sey oldugunun olculmus kanitidir.
+- **Kapanmayan:** brief yazari = reviewer. D-167 O-2 → D-168 → D-170 → D-171 → D-172, **bes kez**. D-171: *"Kalici onlem bu kararda URETILMEDI."*
+
+### 2. CI ve karar kapisi
+- `scripts/ci_gate.py` (835/900, self-test **78/78**) + `.github/workflows/verify.yml` (ubuntu + windows + gate) — D-139.
+- `promote` bir **CI isi**dir (yerel script degil): master'a push'ta `stable`'i ileri sarar.
+- D-175: review kaydi artik **kanit tasiyor** — `builder_model`, `reviewer_model`, >=3 adet `{komut, exit}`; dordu de raporda metin olarak aranir (K1–K4). Review "kim inceledi" damgasi olmaktan cikip **hangi komutun hangi cikis koduyla kosuldugunun rapora bagli beyani** haline geldi.
+- **Acik bulgu:** K4 yalniz komut metnini arar, **cikis kodunu aramaz** → K5 onerildi (benim tasarim bosluğum, builder kusuru degil).
+
+### 3. Onleyici araclar (D-167, D-170, D-172)
+| Arac | Ne yapar | Self-test |
+|---|---|---|
+| `scripts/review_precheck.py` | push **oncesi** `ci_gate --event local`; kapi kodunun `origin/master` ile bayt-esitligini olcer | 20/20 |
+| `scripts/limit_scan.py` | bir yolu limitleyen **tum** allowlist'leri tarar | 14/14 |
+| `scripts/verifier_copy_check.py` | verifier kopyalarini sablonun `D-139 → D-NNN` ciktisiyla bayt karsilastirir | 12/12 |
+| `tools/teslim_plan.py` + `scripts/teslim.ps1` | salt-okur teslim plani; onay **yalniz klavyeden**; push ETMEZ, PR ACMAZ | 22/22 |
+| `tools/yerel_kapi.py` + `scripts/hook_kur.ps1` | pre-commit kapisi: RED(master/stable) / KARAR(`^d-NNN-`) / DOKUMAN | 25/25 |
+
+**Iddia siniri (D-172):** bu araclar yerel ajani **guvenli yapmaz**; 9 tehditten 4'u kapatilmadi. Kapatilan sey kazara ve disiplin kaynakli ihlallerdir. **Hook versiyonlanmaz** — merge sonrasi `hook_kur.ps1` elle kosulmadan hicbir koruma devrede degildir.
+
+### 4. Degerlendirme alti yapisi (D-149, D-174)
+- **21 acik + 12 gizli** gorev, 6 sinif, **73 olcut**, tamami deterministik (`yasak_regex` 17, `regex` 13, `json_exact` 10, `alt_dize` 8, `komut_exit` 6, `sayi` 5, kalani tekil).
+- Gizli set `PE-HIDDEN-002`: repoda **yalniz hash**. Hicbir builder'a verilmedi, bu oturumda da acilmadi.
+- `tools/eval_task_runner.py` (312/320, stdlib, salt-okur, `subprocess` ve `os.environ` **kullanmaz**; HEAD'i `.git` dosyalarindan okur). CI regresyonunda `eval_task_runner 15`.
+- **`measurement_status = NOT_RUN`.** Denetleyici ve gercek kol yok. Gorev seti `a11c484` tabanli → **STALE**.
+
+### 5. Ofis (D-123, D-124, D-125, D-134, D-135, D-151, D-173)
+- Viewer `127.0.0.1:8899`; kopru + niyet konsolu (8 niyet, token auth, gate-once-commit, keyfi shell **yok**).
+- D-173: D-151'in A* yolu mover'a **baglandi**. `setTarget(m,tgt,nav)` — `nav` yoksa davranis D-173 oncesiyle birebir. Hiz sozlesmesi korundu (`dur = WALK_S * (yol/duz)`). `gridPath` null → duz hat + `m.fallback` artar, **hic sifirlanmaz** (sessiz basarisizlik yok). Test 20 → **33 iddia**.
+- **Acik:** tarayici gorsel dogrulamasi **yapilmadi**; sandalyeler ve `furniture.props` engel haritasinda yok; bacak dongusu yok; `[CAPABILITY_GAP: D-126 bekleniyor]` konsolun CHAT alaninda duruyor.
+
+### 6. Surec hatalari (ARCHITECT, 2026-11-25 oturumu — 8 adet)
+Hepsi **baskalari tarafindan** yakalandi; kayit niyetiyle buraya yazildi.
+
+| # | Hata | Yakalayan |
+|---|---|---|
+| 1 | D-173 brief'inde olculmemis korunan-yol iddiasi | Devin |
+| 2 | "91 gorev" (gercek: 21 + 12) | gec oz-olcum |
+| 3 | Eval dizinini yanlis "duzeltme" | oz-olcum |
+| 4 | `eval_runner --self-test` yanlis teshis ("bozuk" degil, **mod yok**) | oz-olcum |
+| 5 | Sema "dolu" varsayimi (`kaynak` 3 gorevde bos) | Devin, **durdu** |
+| 6 | **Bayat dal tabani** — D-174 dali D-173 oncesinden kesildi, merge edilse D-173 geri alinacakti | DeepSeek |
+| 7 | `review_precheck` fikstur baglasimi dondurulmustu → CI yapisal kirmizi | Devin, **durdu** |
+| 8 | **"Olctum" diye yanlis beyan** — `superagent/` hic taranmamisti | Devin, **durdu** |
+
+**Kalici onlemler:** her Faz A blogu artik `git fetch origin` + `git pull --ff-only` + `git merge-base --is-ancestor` ile basliyor; yer tutuculu komut (`<PR_NO>`, `<klasor>`) verilmiyor; "olctum" sozu yalniz komut + cikis kodu ile birlikte yaziliyor. Bu kurallar **D-178**'de skill'e kodlanacak.
+
+---
+
+## Acik Is Listesi (2026-11-25 itibariyla)
+
+Sira, **puan kaldiraci × maliyet** ile belirlendi.
+
+| Oncelik | Is | Neden | Durum |
+|---|---|---|---|
+| 1 | **D-177** D1–D13 kanit matrisi | Oz-degerlendirmeyi kanita baglar | 🔄 PR #26, CI kirmizi, 6 bulgu triyajda |
+| 2 | **D-178** yordam skill'leri | 8 surec hatasini **kurala** cevirir; `superagent/05_skills/**` korunan yol → reviewer `claude`/`human` | ⬜ brief yaziliyor |
+| 3 | **D-176** denetleyici (grader) | Olcumu acar; D7 ve D9'u birlikte yukseltir | ⬜ kapsamlandi, brief yok |
+| 4 | **D-179** dayaniklilik (D4) | retry/backoff/circuit-breaker/checkpoint/resume + **kill-restore testi**. Tek en buyuk puan kaldiraci (+0,26) | ⬜ |
+| 5 | Ofis D-173 gorsel dogrulama + konsol niyetleri (`emit`/`dispatch`/`commit`) | Hic denenmedi | ⬜ |
+
+**Sirasiz ama acik (OF-020):** D-157 packager `skill_type` (brief var, kosulmadi) · **D-166** eval runner girdi ozeti (brief YOK — kok neden, D-176'dan ONCE gelmeli) · **D-169** skill_factory konsolidasyonu + registry bayat satirlari (brief YOK) · control kolundaki ipucu deneyi (D-154 olcum planiyla).
+
+### Ucuz-model raporu (Faz 0 sonrasi)
+`cost_per_accepted` · M6 routing/difficulty classifier · M4 best-of-n + bagimsiz secici · M12 test-time compute · E7 injection canary · E9 surum pinleme canary'si · kalite regresyon kapisi (>2pp dusus → dur) — **hicbiri yok**.
+
+### D1–D13 bosluklari (taslak oz-skor ≈2,73/5, esik ≥3,70)
+D4 guvenilirlik · D2 bellek (compaction/retrieval/context butcesi/cross-session izolasyon) · D3 tool-skill (typed schema, discovery, versiyonlama, idempotency) · D9 maliyet-performans (token muhasebesi, p95) · D11 DX (clean-room kurulum + upgrade testi) · D12 yonetisim (lisans, retention, audit) · D13 tek bakimci riski (yapisal).
+**Not:** skor **5** insa edilemez — bagimsiz yeniden uretim gerektirir. Hedef **4**, ve puani biz vermeyecegiz.
+
+### Review bulgulari borcu
+`m.dur` iddiasi testi (D-173 O-2) · test `office3d.js` sabitlerini kopyaliyor, baglayan iddia yok (O-3) · **makine-okunur limit supersession** (O-4 = D-175 O-2, iki kez tekrarladi) · `props` engel beyani (D-2) · rubrik anahtar denetleyicisi test edilmiyor (D-174 O-1) · STALE mantigi sifir test kapsami (O-2) · K2/K4 asgari uzunluk yok (D-175 O-3) · **K4 exit bagi yok** (yeni).
+
+### Harness ve yonetisim
+`.gitattributes` eol kurali · §13 saglayici beyani (hangi saglayiciya veri gitti) · efor seviyesi kayda gecmiyor · alt ajan preset mirasi olculmedi · DSH kacis yollari (`plugin_manager`, `subagent`, `workflow`) promptla yasakli, **mekanik degil**.
+
+### Reddedilenler (kayit icin)
+Dis kaynaktan skill/plugin kurma (AGENTS.md kurali b + §13) · ayni dalda paralel oturum (atif kaybi) · builder baglamina dis connector · gece **yazma** kosusu (COMMITTER=insan uyuyan biriyle saglanmaz; salt-okur kosu kosullu kabul).
