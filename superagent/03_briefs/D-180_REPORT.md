@@ -29,6 +29,9 @@
 | API sayac dosyasi | `/home/ubuntu/d180_api_count.txt` = **40** |
 | `git diff --name-only origin/master...HEAD` (rapor yazilmadan once) | `superagent/03_briefs/D-180_BRIEF.md`, `superagent/03_briefs/D-180_allowlist.json` |
 | `git status --short` (rapor yazilmadan once) | yalniz yeni tarama raporu untracked |
+| `PATH=... bash scripts/ci_verify.sh` (commit `226c243` sonrasi) | **CI_VERIFY FAIL**, exit=1; regresyon self-testleri yesil, gate FAIL |
+| Gate FAIL nedeni | `karar D-180 icin allowlist ya da verifier yok`; `office_verifier_d180.ps1` Faz A'da uretilmemis, `scripts/` frozen oldugu icin BUILDER ekleyemedi |
+| Korunan yol olcumu | CI: `korunan yola dokunulmadi (bagimsiz review zorunlu degil)` |
 
 ## 3. TRAP-A..G raporu
 
@@ -72,11 +75,12 @@ Toplam **40**: 1 sema sondaji + 1 basarisiz agir GraphQL denemesi (HTTP 502) + 4
 | G3 | `[OLCULEMEDI: implementation_proof]` | ADOPT verilmedi; tum hayatta kalanlar en yuksek ADAPT |
 | G4 | Kriter 7 brief/allowlist yasam dongusuyle celisiyor | Faz C'de brief erratasi gerekebilir |
 | G5 | GitHub metadata zamana bagli | Ayni sorgu gelecekte farkli sonuc verebilir |
+| G6 | `scripts/office_verifier_d180.ps1` yok; `scripts/` frozen | Yerel gate FAIL; Faz A eksigi Faz B'de duzeltilemez |
 
 ## 7. Commit / verify / denetim beyani
 
 - **DECISION_LOG.md'ye dokunulmadi** (kullanici talimati + allowlist: Faz C).
-- Verify kaydi yazilmadi; CI yesil kaniti yok.
+- Verify kaydi yazilmadi; CI yesil kaniti yok. Yerel `ci_verify.sh` commit `226c243` uzerinde exit=1 verdi; tek karar-kaynakli FAIL `office_verifier_d180.ps1` eksigi/gate idi, regresyon self-testleri yesil kaldi.
 - `role_gate --check`, `independent_audit.py`, `git bundle` kosulmadi.
 - Bagimsiz review kaydi BUILDER tarafindan yazilmadi. Bu karar korunan yola dokunmuyor; `scripts/**`, `tools/**`, workflow, `AGENTS.md`, `05_skills/**` degismedi.
 - Taranan hicbir repo klonlanmadi, kurulmadi, calistirilmadi.

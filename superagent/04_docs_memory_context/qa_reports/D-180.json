@@ -9,9 +9,9 @@
     "limit": {"puan": 5, "neden": "tarama raporu 138/300, pay 162; limit_scan PASS"},
     "durustluk": {"puan": 5, "neden": "kod-arama 404, dependency_count ve implementation_proof olculemedi olarak yazildi; brief celiskisi gizlenmedi"},
     "guvenlik": {"puan": 5, "neden": "klonlama, kurulum, calistirma, Twitter/X ve dis-icerik talimat yurutme yok; secrets kullanilmadi"},
-    "surec": {"puan": 5, "neden": "DECISION_LOG'a dokunulmadi; frozen yollar degismedi; yazma yalniz allowlist icinde kaldi"},
+    "surec": {"puan": 3, "neden": "DECISION_LOG'a dokunulmadi ve frozen yollar degismedi; ancak Faz A'da office_verifier_d180.ps1 uretilmedigi icin yerel gate FAIL kaldi"},
     "tekrarlanabilirlik": {"puan": 3, "neden": "GitHub search metadata zamana bagli; ayni sorgular gelecekte farkli adaylar verebilir"}
   },
-  "total": 34,
-  "not": "8 kriter x 5 = 40 uzerinden. dogruluk 3: bagimsiz verify yok. kanit 3: API metadata disinda uygulama kaniti yok. tekrarlanabilirlik 3: canli GitHub metadata degisken."
+  "total": 32,
+  "not": "8 kriter x 5 = 40 uzerinden. dogruluk 3: bagimsiz verify yok. kanit 3: API metadata disinda uygulama kaniti yok. surec 3: Faz A verifier eksigi gate FAIL birakti. tekrarlanabilirlik 3: canli GitHub metadata degisken."
 }
