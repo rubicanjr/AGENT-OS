@@ -1,0 +1,56 @@
+{
+  "decision": "D-177",
+  "unfrozen": [
+    "superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md",
+    "tools/kanit_dogrula.py",
+    "scripts/office_verifier_d177.ps1",
+    "superagent/03_briefs/D-177_BRIEF.md",
+    "superagent/03_briefs/D-177_allowlist.json",
+    "superagent/03_briefs/D-177_REPORT.md",
+    "superagent/03_briefs/D-177_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-177.json",
+    "superagent/04_docs_memory_context/qa_reports/D-177-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md": "YENI dosya. D1-D13 boyutlari icin KANIT INDEKSI. PUAN VERILMEZ (TRAP-A). Her kanit satiri ya `yol:satir` ya kosulabilir bir komut ya bir test adi ya da bir CI run id tasir. Kanit bulunamayan boyut acikca `YOK` yazilir; tahmin, yorum, 'muhtemelen' YASAK.",
+    "tools/kanit_dogrula.py": "YENI dosya. Stdlib-only, SALT-OKUR. Matristeki her `yol:satir` referansinin gercekten cozuldugunu (dosya var, satir mevcut) ve her komut satirinin bicimsel olarak gecerli oldugunu dogrular. `--self-test` modu ZORUNLU. Agа erisimi, alt arac cagrisi, anahtar okuma YOK. `scripts/ci_regression.txt`'e EKLENMEZ (korunan yol; sonraki karara birakildi).",
+    "scripts/office_verifier_d177.ps1": "ARCHITECT uretti; office_verifier_d139.ps1 sablonunun D-139 -> D-177 ikamesiyle BAYT-ESITtir (verifier_copy_check PASS, esit_kopya=16). BUILDER DEGISTIRMEZ. Bayt-esitlik bozulursa korunan yol sayilir ve karar guvenlik-kritige doner (ci_gate.py satir 406-409).",
+    "superagent/03_briefs/D-177_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-177_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-177_REPORT.md": "BUILDER yazar: yollar + satir + SHA256, matris kapsami (kac boyut, kac kanit satiri, kac YOK), TRAP-A..D raporu, kullanilan model kimligi ve surumu, gaps.",
+    "superagent/03_briefs/D-177_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer yazar. BUILDER YAZMAZ. Bu karar korunan yola dokunmadigi icin reviewer `devin-separate-session` OLABILIR (ayri bir Devin oturumu; `claude` ya da `human` da gecerli).",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). G18.",
+    "superagent/04_docs_memory_context/qa_reports/D-177.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0.",
+    "superagent/04_docs_memory_context/qa_reports/D-177-review.json": "Reviewer uretir, kullanici commit eder. BUILDER YAZMAZ."
+  },
+  "limits": {
+    "superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md": 400,
+    "tools/kanit_dogrula.py": 250,
+    "scripts/office_verifier_d177.ps1": 115
+  },
+  "limits_note": "Olculen (origin/master 9f0ceee): verifier 113, digerleri yeni. Karsilastirma: tools/eval_task_runner.py 312, tools/yerel_kapi.py 198. INC-06: teslimde olc, PAY BIRAK. Asim -> DUR.",
+  "frozen": [
+    "scripts/ci_gate.py",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_regression.txt",
+    "scripts/ci_protected_paths.txt",
+    "scripts/office_verifier_d139.ps1",
+    "scripts/review_precheck.py",
+    "scripts/limit_scan.py",
+    "scripts/verifier_copy_check.py",
+    ".github/workflows/verify.yml",
+    "AGENTS.md",
+    ".gitattributes",
+    "superagent/05_skills/**",
+    "superagent/00_charter/**",
+    "office3d/**",
+    "office_events.jsonl"
+  ],
+  "frozen_note": "KRITIK: bu kararin korunan yola DOKUNMAMASI bir tasarim hedefidir. `scripts/**` ve `superagent/05_skills/**` ile `superagent/00_charter/**` (DECISION_LOG appendi haric) donmustur. Donmus bir yola dokunulursa karar guvenlik-kritige doner ve reviewer yalniz `claude` veya `human` olabilir (ci_gate KRITIK_REVIEWER) - bu, kararin bensiz kapanabilmesi hedefini bozar.",
+  "tests": [
+    "kanit_dogrula"
+  ],
+  "tests_note": "`kanit_dogrula` tools/ altindadir, office_verifier'in `tools\\<ad>.py` cozumune uyar. Elle kosulup raporda beyan edilecekler: `python tools/kanit_dogrula.py --self-test`, `bash scripts/ci_verify.sh` (DEGISMEMELI), `python scripts/limit_scan.py` uc yol icin, `python scripts/verifier_copy_check.py`."
+}
