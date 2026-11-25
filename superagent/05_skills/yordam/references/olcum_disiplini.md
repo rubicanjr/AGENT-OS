@@ -64,7 +64,7 @@ git merge-base --is-ancestor origin/master HEAD && echo TABAN_OK
 
 **Neden / dogdugu olay:** D-175'te `review_precheck.py` donduruldu, fikstur bir review kaydi uretiyordu, CI yapisal kirmizi oldu.
 
-**Somut kontrol:** `grep -rln "<sema imzasi>"` kokten kosulur (`scripts/ tools/ .github/ superagent/` tamami); sonuc listesi ve sayisi brief'e yazilir.
+**Somut kontrol:** `grep -rln "<sema imzasi>" --exclude-dir=.git .` kokten kosulur; alt kume listesiyle yetinilmez, kok dizindeki sozlesme dosyalari da (or. `AGENTS.md`) kapsanir. Sonuc listesi ve sayisi brief'e yazilir.
 
 ## R8 — Goreli yol .NET API'sine verilmez
 

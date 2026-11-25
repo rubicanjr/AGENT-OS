@@ -32,8 +32,8 @@ b4fdb1893a430b7f60019b757b971f801b4c073e0cbdcb24ebc7434f32c1464c superagent/05_s
 | 2 | R1–R8, kural+neden+somut kontrol | `grep -c "^## Rn "` -> her biri 1; `grep -c "Somut kontrol"` -> **8** | OK |
 | 3 | Her kuralin dogdugu olay | R1/R2/R3/R5/R7 brief'te olayli yazildi; **R4/R6/R8 icin brief'te olay YOK — dosyaya "(brief'te olay verilmedi)" yazildi, uydurulmadi (TRAP-D)** | KISMEN — beyan, bkz §4 |
 | 4 | Faz A/B/C + alti durma kosulu | `grep -c "^- " faz_runbook.md` durma kosulu blogunda -> **6** | OK |
-| 5 | Mutasyon rutini 4 adim | numarali adim sayisi -> **4** (uygula/kirmizi/geri-al/yesil) | OK |
-| 6 | Bagimsizlik derecesi tablosu | dosyada 4 satirlik tablo var | OK |
+| 5 | Mutasyon rutini 4 adim | `sed -n '/Mutasyon rutini/,/Yakalanmayan/p' review_yordami.md | grep -cE "^[0-9]\."` -> 4, cikis kodu 0 (adimlar: uygula / kirmizi gor + exit yaz / geri al / yesil gor + exit yaz) | OK |
+| 6 | Bagimsizlik derecesi tablosu | `grep -c '^| ' review_yordami.md` tablo satirlari: baslik+ayirac+4 derece; dort derece adi `grep -o 'Ayni oturum\|Ayri oturum, ayni model\|Ayri model\|Ayri taraf + ayri model'` -> 4 eslesme, cikis kodu 0 | OK |
 | 7 | SKILL.md yonlendirme | durum->dosya tablosu 6 satir | OK |
 | 8 | Yalniz yeni bes dosya | `git diff --name-only origin/master...HEAD` (cikis kodu 0) — yordam disinda yalniz Faz A'nin brief+allowlist'i gorunuyor | OK |
 | 9 | Model kimligi | §5 | OK |

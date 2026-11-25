@@ -1,6 +1,6 @@
 ---
 name: yordam
-description: "AGENT OS karar (D-NNN) yordami: olcum disiplini, faz runbook'u, review yordami ve harness denetimi. Bir karar acilirken, yazilirken, incelenirken ya da yeni bir builder harness devreye alinirken okunur."
+description: "This skill should be used when bir AGENT OS karari (D-NNN) acilirken, yazilirken, incelenirken ya da yeni bir builder harness devreye alinirken: olcum disiplini, faz runbook'u, review yordami ve harness denetimi icin dogru reference dosyasina yonlendirir."
 version: 1.0.0
 license: internal
 skill_type: reference
@@ -24,6 +24,19 @@ Kurallarin kendisi `references/` altindadir; oradaki metin ARCHITECT ciktisidir 
 | Bagimsiz review yapmadan once; review kaydi (`D-NNN-review.json`) yazilmadan once | `references/review_yordami.md` |
 | Mutasyon rutini kosulurken; bulgu seviyesi verilirken | `references/review_yordami.md` |
 | Yeni bir builder harness'i (ajan, CLI, plugin) devreye almadan once | `references/harness_denetimi.md` |
+
+## When to Use
+
+Yukaridaki tablo: bir karar acmadan, review yapmadan ya da harness devreye almadan ONCE ilgili reference okunur. Durum tabloda yoksa bu skill kullanilmaz.
+
+## Verification
+
+Dogru kullanimin olcumu: yonlenen reference dosyasi gercekten acilip bastan sona okundu mu (dosya yolu + satir sayisi raporda); okunmadan yazilan brief/review/rapor bu skill'in kapsamina girmemis sayilir.
+
+## Deliverables
+
+- secilen_reference: dosya yolu (tablodaki dort reference'tan biri)
+- okundu: komut + cikis kodu
 
 ## Kullanim kurali
 
