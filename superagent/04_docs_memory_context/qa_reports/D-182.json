@@ -1,0 +1,17 @@
+{
+  "decision": "D-182",
+  "author": "devin",
+  "date": "2026-11-25",
+  "criteria": {
+    "dogruluk": {"score": 3, "note": "yerel self-test ve gercek kosular olculdu; bagimsiz verify/review henuz yok"},
+    "kapsam": {"score": 5, "note": "yalniz unfrozen yollar: tools/brief_precheck.py, D-182 raporu ve QA self-report"},
+    "kanit": {"score": 5, "note": "30/30 self-test, D-178 ve D-175 gercek kosu ciktilari raporda aynen"},
+    "limitler": {"score": 5, "note": "266/280, pay 14; limit_scan PASS"},
+    "durustluk": {"score": 5, "note": "D-178'in bu dalda olmamasi, scratch kosusu ve model surum belirsizligi acikca beyan edildi"},
+    "guvenlik": {"score": 5, "note": "stdlib-only; normal yol salt-okur; subprocess yalniz git okuma; os.environ ve ag yok"},
+    "surec": {"score": 5, "note": "scripts degismedi, ci_regression'a dokunulmadi, DECISION_LOG'a dokunulmadi"},
+    "tekrar_uretilebilirlik": {"score": 5, "note": "komutlar, exit kodlari ve cikti metinleri raporda tekrarlanabilir bicimde yazili"}
+  },
+  "total": 38,
+  "max": 40
+}
