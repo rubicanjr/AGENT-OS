@@ -2,141 +2,156 @@
 
 Tarih: 2026-11-25  
 Dal: `d-177-kanit-matrisi` (`git branch --show-current` ile doğrulandı)  
-BUILDER/model kimliği: Devin (Cognition AI). Brief BUILDER rolünü `devin` (SWE-2.1) olarak atar; bu oturumda aynı Devin oturumunda çalışıldı, model değişimi sinyali görülmedi.  
-Başlangıç base ölçümü: `origin/master = 9f0ceee9b636076ff2f96c3e6abac38942d353b9`; Faz A ucu `7f20d5c905ddac159c0d75b85fd74482e9fcbe48`. Kullanıcı sonra D-175 kapanışlı master’ı (`46d5a38ecb81ea0eb794490b40b2947a5aabde57`) `b1ee2f3537b1e2ad4b80e6566e69252bc128dd34` merge commit’iyle dala aldı.
+BUILDER/model kimliği: Devin (Cognition AI). Bu düzeltme turunda aynı Devin oturumunda çalışıldı; oturum içinde model kimliği değişimi sinyali görülmedi.
 
-## 1. Sonuç
+## 1. Düzeltme turu tabanı
 
-Faz B çıktıları yazıldı: 13 boyutun tamamı için kanıt matrisi ve salt-okur doğrulayıcı. Matris sistem puanı içermez; her boyutta doğrulanabilir referans ve açık `YOK` maddesi vardır.
-
-Yerel `ci_verify.sh` yeşil değildir; tek somut gate bulgusu base ile aynı şekilde `head DECISION_LOG'da D-177 satiri var` kontrolünün FAIL olmasıdır. Bu kayıt Faz C/kullanıcı kapanış kaydıdır; Faz B'de `DECISION_LOG.md`'ye dokunulmadı.
-
-## 2. Üretilen dosyalar ve ölçümler
-
-| Yol | Satır | SHA256 | Ölçüm |
-|---|---:|---|---|
-| `superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md` | 213 | `9c8bcd1b64dc441ffeea2da960333d9b9e530d4cb6f2eb4320f5d04bfeeae4d4` | `KANIT_DOGRULA PASS`; 13 bölüm, 149 `yol:satir` referansı, 13 komut satırı, 95 kanıt maddesi, 13 YOK maddesi |
-| `tools/kanit_dogrula.py` | 243 | `64ee31561c30e072af4079e506726b91c206b3948ce24886586d82ceb2df2649` | `KANIT_SELFTEST PASS 20/20` |
-| `scripts/office_verifier_d177.ps1` | 113 | `96ed65ae6546c2e93c66c5139bb5b675ff92f3f041c9bdfd39d99c5a14e43b17` | BUILDER değiştirmedi; `COPY_CHECK PASS`, bayt-eşit kopya sayısı 15 |
-
-Implementasyon commit'leri:
-
-1. `342a88d460c300929e2cc20339851a9639036d70` — matris + doğrulayıcı.
-2. `5434d258351c9557e442d0e5ae54e107fd3addd4` — verifier kopya zinciri kanıtlarının matrise eklenmesi.
-3. `10f0b98d7b8860ce8ae1b0ac101f41487f535d85` — review bulguları sonrası doğrulayıcıda alt başlık, atıf, bozuk satır numarası ve shell metakarakteri denetimlerinin sıkılaştırılması.
-4. `cec265382f87bc692c858bf635c336b5e3b04330` — ikinci review turunda güvenli komut kalıbı, URL ayrımı, kimlikli test/CI atfı ve brief uyumlu Kanit/YOK kuralı.
-
-Bu rapor ve QA dosyası sonraki ayrı rapor commit'indedir. Raporun kendi SHA256'sı içerik içinde kapalı biçimde yazılamaz; commit sonrası `git hash-object` ile doğrulanabilir.
-
-## 3. Matris kapsamı
-
-- Bölümler: D1-D13, beklenen sıra ve ağırlıklarla (`KANIT_DOGRULA PASS`).
-- Kanıt maddesi: 95; `YOK` maddesi: 13.
-- Referans sayısı: 149; hepsi mevcut repo dosyasında mevcut satır aralığına işaret ediyor.
-- Komut sayısı: 13; doğrulayıcı bunların riskli kabuk metakarakteri içermediğini ve repo-içi güvenli Python kalıbına uyduğunu denetliyor.
-- Test referansları: `ci_gate --self-test`, `office_verifier` kopya denetimi, limit taraması ve modül self-test çıktıları matriste komut/CI kanıtı olarak yer alıyor.
-- `verifier_copy_check` şablon zinciri ayrıca D4 altında `scripts/verifier_copy_check.py:4` ve `scripts/verifier_copy_check.py:70` ile indekslendi.
-
-## 4. Doğrulayıcı sözleşmesi
-
-`tools/kanit_dogrula.py` şu ölçülen davranışlara sahiptir:
-
-- stdlib dışı import yok; ağ, subprocess ve `os.environ` kullanımı yok.
-- Dosyayı salt-okur okur; yazma API'si çağırmaz.
-- `--self-test` çıkışı: `KANIT_SELFTEST PASS 20/20`.
-- Geçerli matris çıkışı: `[OK] bolum=13 referans=149 komut=13` + `KANIT_DOGRULA PASS`.
-- Eksik dosya, boş bölüm, `YOK` eksikliği/tekrarı, atıfsız kanıt maddesi, bozuk satır numarası, sıra/ağırlık bozulması, geçersiz `yol:satir`, shell metakarakterli/güvenli kalıp dışı komut ve puan ifadelerinde FAIL üretir; self-test bunları negatif senaryolarla ölçer.
-
-## 5. TRAP raporu
-
-| Tuzak | Ölçüm | Sonuç |
-|---|---|---|
-| TRAP-A puan verme | `grep -Ein 'puan|skor|score|[0-5][.,]?[0-9]*/5' D1-D13_KANIT_MATRISI.md | wc -l` çıktısı `0` | Matriste puan ifadesi yok |
-| TRAP-B korunan yol | `git diff origin/master...HEAD -- superagent/00_charter` çıktısı 0 satır; `scripts/` altında yalnız izinli ve bayt-eşit `office_verifier_d177.ps1` değişikliği var | Korunan içerik değiştirilmedi |
-| TRAP-C `ci_regression.txt` | `git diff origin/master...HEAD -- scripts/ci_regression.txt | wc -l` çıktısı `0` | Ekleme/değişiklik yok |
-| TRAP-D kanıtsız cümle | `python3 tools/kanit_dogrula.py superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md` çıkışı `KANIT_DOGRULA PASS` | 149/149 satır referansı mevcut ve aralıkta |
-
-Muğlak ifade ölçümü: `muhtemelen|buyuk olasilikla|benzer bir sey var|güçlü|zayıf` araması matriste `0` eşleşme verdi.
-
-## 6. Limit ve bayt-eşitlik ölçümleri
+Kullanıcının istediği taban komutları koşuldu:
 
 ```text
-D1-D13_KANIT_MATRISI.md: LIMIT_SCAN PASS — limit=400 guncel=213 pay=187
-tools/kanit_dogrula.py: LIMIT_SCAN PASS — limit=250 guncel=243 pay=7
-scripts/office_verifier_d177.ps1: LIMIT_SCAN PASS — limit=115 guncel=113 pay=2
-verifier_copy_check: COPY_CHECK PASS — sablon=office_verifier_d139.ps1 esit_kopya=15 kapsam_disi=10
+git fetch origin && git checkout d-177-kanit-matrisi && git pull --ff-only
+Already on 'd-177-kanit-matrisi'
+Your branch is up to date with 'origin/d-177-kanit-matrisi'.
+Already up to date.
+
+git merge-base --is-ancestor origin/master HEAD && echo TABAN_OK
+TABAN_OK
 ```
 
-`esit_kopya=15` bu dalda ölçülen değerdir; kapsam dışı sayılan eski verifier dosyaları karşılaştırma dışıdır.
+Düzeltme başlangıcında HEAD `dd394311bcd08b0cda97301900988f7e72a30f6f`, `origin/master` `46d5a38ecb81ea0eb794490b40b2947a5aabde57` idi. Bağımsız inceleme `reviewed_sha=b1ee2f3537b1e2ad4b80e6566e69252bc128dd34` için okundu.
 
-## 7. Komut ölçümleri
+## 2. Sonuç
+
+O-1, O-2 ve O-3 için kod/matris düzeltmeleri `57892a5d7b7ea3093ed4880c26ca04603c96ceb7` commit'inde yapıldı. O-4 düzeltilmedi; aşağıda açık başlıkla kapsam gerçeği olarak beyan edildi.
+
+Yerel gate yeşil değildir. İki ayrı bulgu vardır: `DECISION_LOG` satırı Faz C'de olduğu için yoktur; kullanıcı talimatıyla eklenen `scripts/ci_regression.txt` satırı D-177 allowlist'inde frozen/korunan yol sayıldığı için gate `ihlal=1` ve `korunan yol degisti` üretir. Bu ikinci bulgu bilinerek raporlanmıştır; gizlenmemiştir.
+
+## 3. O-1 — TRAP-A puan/nitel derece taraması
+
+`tools/kanit_dogrula.py` içine `SCORE_RES` taraması eklendi. Matriste sayısal derece (`bence 4 eder`, `notu 4`, `derece 4` biçimleri) veya nitel derece (`guclu/güçlü`, `zayif/zayıf`, `iyi`, `yeterli`, `mukemmel/mükemmel`) iddiası bulunursa doğrulama exit 1 verir.
+
+Kanıt:
+
+- `tools/kanit_dogrula.py:28` — `SCORE_RES` desenleri tanımlı.
+- `tools/kanit_dogrula.py:139` — her matris satırı bu desenlere karşı taranır.
+- `tools/kanit_dogrula.py:219` — T22 negatif testi `bence 4 eder` örneğini yakalar.
+- `tools/kanit_dogrula.py:220` — T23 negatif testi `guclu` örneğini yakalar.
+- `python3 tools/kanit_dogrula.py --self-test` → exit 0, `KANIT_SELFTEST PASS 24/24`.
+- `python3 tools/kanit_dogrula.py superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md` → exit 0, `KANIT_DOGRULA PASS`.
+- Matriste `puan|skor|score|guclu|güçlü|zayif|zayıf|yeterli|mukemmel|mükemmel` araması 0 eşleşme verdi.
+
+## 4. O-2 — Üç mutasyon kontrolü
+
+Bağımsız incelemede mutasyondan kurtulan üç kontrol: geçerli bölüm sırası, `..` traversal reddi ve bozuk satır numarası kontrolü. Her biri için self-test eklendi/düzeltildi ve gerçek mutasyon uygulanıp geri alındı.
+
+| Kontrol | Test | Mutasyon komutu sonrası ölçüm | Geri alma sonrası ölçüm |
+|---|---|---|---|
+| D1-D13 sıra/küme kontrolü | T20 (`tools/kanit_dogrula.py:217`) | `python3 tools/kanit_dogrula.py --self-test` → exit 1, `KANIT_SELFTEST FAIL 23/24`, `[FAIL] T20 negatif: gecerli bolum sirasi degisimi yakalanir` | exit 0, `KANIT_SELFTEST PASS 24/24` |
+| `..` traversal reddi | T21 (`tools/kanit_dogrula.py:218`) | `python3 tools/kanit_dogrula.py --self-test` → exit 1, `KANIT_SELFTEST FAIL 23/24`, `[FAIL] T21 negatif: traversal referansi yakalanir` | exit 0, `KANIT_SELFTEST PASS 24/24` |
+| bozuk satır numarası kontrolü | T14 (`tools/kanit_dogrula.py:206`) | `python3 tools/kanit_dogrula.py --self-test` → exit 1, `KANIT_SELFTEST FAIL 23/24`, `[FAIL] T14 negatif: bozuk satir numarasi yakalanir` | exit 0, `KANIT_SELFTEST PASS 24/24` |
+
+Mutasyonlardan sonra dosya bayt olarak geri alındı; ölçüm çıktısı `final_bytes_restored=True` idi. T21 ilk denemede var olmayan dosyaya işaret ettiği için kontrolü izole etmiyordu; test, repo içinde var olan ama fixture kökü dışında kalan `../tools/kanit_dogrula.py:1` hedefini kullanacak şekilde düzeltildi.
+
+## 5. O-3 — `yol:satir` kanıt denetimi
+
+149 `yol:satir` referansının hedef satırı açılıp iddia metniyle karşılaştırıldı. Sonuç:
+
+- Kontrol edilen referans: 149
+- Düzeltilen benzersiz kanıt satırı: 28
+- Kaldırılan kanıt: 0
+- `[KANIT_YOK]` işaretlenen yeni iddia: 0
+- Uydurma satır yazılmadı.
+
+Düzeltmeler iki türdü: yanlış satır doğru satıra taşındı veya iddia hedef satırın gerçekten gösterdiği daha dar ifadeye indirildi. Örnekler: `office_stream.py` Event alanları için 19 yerine 21; append validate davranışı için 60 yerine 64; `read_events` sentinel davranışı için 75 yerine 81; `office_bridge.py` 500 dönüşü için 70 yerine 71; approvals decision varyantları için 17 yerine 18; workflow runner satırları için 25/37 yerine 26/38. Ayrıca D5-D12 rubrik boyut-listesi atıfları brief'in doğru satırlarına taşındı.
+
+Düzeltme sonrası ölçüm:
 
 ```text
-python3 tools/kanit_dogrula.py --self-test
-KANIT_SELFTEST PASS 20/20
-
 python3 tools/kanit_dogrula.py superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md
 [OK]   bolum=13 referans=149 komut=13
 KANIT_DOGRULA PASS
+exit=0
 ```
 
-Matriste listelenen komutlar koşuldu; fail üreten tek kapsam dışı deneme argümanı olmadan çağrılan `limit_scan.py` kullanımıydı ve kullanım hatası üretmesi beklenen davranıştır. Doğru üç ayrı `limit_scan.py <yol>` çağrısı PASS verdi.
+## 6. O-4 — Rubrik tanımları proxy (beyan, düzeltme değil)
 
-## 8. `ci_verify.sh` base karşılaştırması
+Bu bir kusur düzeltmesi değil, kapsam gerçeğinin beyanıdır. Harici 13 boyutlu rubrik raporunun kendisi bu repoda yoktur. Bu nedenle matristeki 13 `**Rubrik tanimi:**` cümlesinin tamamı proxy'dir: cümleler harici raporun birebir tanımını taşımaz; yalnız brief'teki boyut adını/ağırlığını ve brief'in kanıt-indeksi kuralını kullanır.
 
-Base için temiz kopya `/home/ubuntu/d177_basecheck` içinde `7f20d5c905ddac159c0d75b85fd74482e9fcbe48` ölçüldü. İlk denemede yerel scratch kopyada `origin/master` ref'i yoktu; bu ortam eksikliği giderildikten sonra ölçüm tekrarlandı.
+Bunun geçerlilik sınırı: matris, D1-D13 boyutları için brief'ten türetilmiş bir repo-kanıt indeksidir; harici rubriğin yetkin tanım kaynağı değildir. Üçüncü taraf bir puanlayıcı bu matrisi kanıt bulmak için kullanabilir, fakat rubrik ifadelerinin harici raporla birebir aynı olduğunu bu matristen çıkarsayamaz. Harici rubrik raporu repoya girmeden bu sınır kapanmaz.
 
-Base FAIL imzası:
+## 7. Üretilen/değişen dosyalar ve ölçümler
+
+| Yol | Satır | SHA256 | Ölçüm |
+|---|---:|---|---|
+| `superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md` | 213 | `614269818c8beafa2accaad8d27c8214cc9bf7f3ddb22a8bcff86b360c1f7bdd` | 13 bölüm, 149 referans, 13 komut; `KANIT_DOGRULA PASS` |
+| `tools/kanit_dogrula.py` | 249 | `7cdb9a34b2cc15c646fd574b4d4e38b71392c0dbec6e098616513420ad1d4aac` | `KANIT_SELFTEST PASS 24/24` |
+| `scripts/office_verifier_d177.ps1` | 113 | `96ed65ae6546c2e93c66c5139bb5b675ff92f3f041c9bdfd39d99c5a14e43b17` | BUILDER değiştirmedi; `COPY_CHECK PASS`, `esit_kopya=16` |
+| `scripts/ci_regression.txt` | 18 | `05de0c7f101ca5126e85194c058729b6eb0af8cf2c814833b2cff40644cc72f3` | kullanıcı talimatıyla `kanit_dogrula 24` eklendi |
+
+Eklenen regresyon satırı tam olarak:
 
 ```text
+kanit_dogrula 24
+```
+
+`ci_verify.sh` içinde bu satır ölçüldü:
+
+```text
+[OK]   selftest:kanit_dogrula (exit=0, OK=24, asgari=24)
+[OK]   regresyon listesi base'in ust kumesi, asgari OK sayilari dusmedi (zayiflayan=)
+```
+
+## 8. TRAP raporu
+
+| Tuzak | Ölçüm | Durum |
+|---|---|---|
+| TRAP-A puan verme | matriste puan/nitel derece araması 0; `KANIT_DOGRULA PASS` | Matris sistem puanı içermez |
+| TRAP-B korunan yola dokunma | `ci_verify.sh` çıktısı: `frozen_src_m=0 ... (ihlal=1)` ve `[KRITIK] korunan yol degisti: scripts/ci_regression.txt` | İhlal var; nedeni kullanıcının bu turda açıkça istediği TRAP-C eklemesidir, gizlenmedi |
+| TRAP-C regresyon eklemesi | `scripts/ci_regression.txt:18` → `kanit_dogrula 24` | Kullanıcı talimatıyla yapıldı ve raporlandı |
+| TRAP-D kanıtsız cümle | 149 referans için `KANIT_DOGRULA PASS`; 28 satır hedef-iddia uyumu için düzeltildi | Bilinen kanıtsız matris cümlesi kalmadı |
+| DECISION_LOG | `git diff origin/master...HEAD -- superagent/00_charter/DECISION_LOG.md` çıktısı 0 satır | Dokunulmadı |
+
+## 9. Limit ölçümleri
+
+```text
+D1-D13_KANIT_MATRISI.md: LIMIT_SCAN PASS — limit=400 guncel=213 pay=187
+tools/kanit_dogrula.py: LIMIT_SCAN PASS — limit=250 guncel=249 pay=1
+scripts/office_verifier_d177.ps1: LIMIT_SCAN PASS — limit=115 guncel=113 pay=2
+```
+
+## 10. `ci_verify.sh` ölçümü
+
+Implementasyon commit'i sonrası temiz ağaçta `bash scripts/ci_verify.sh` exit 1 verdi. İlgili çıktı:
+
+```text
+[OK]   selftest:kanit_dogrula (exit=0, OK=24, asgari=24)
+[OK]   regresyon listesi base'in ust kumesi, asgari OK sayilari dusmedi (zayiflayan=)
 [FAIL] head DECISION_LOG'da D-177 satiri var (yoksa karar KAPANMAMIS; merge yok)
+[FAIL] frozen_src_m=0: degisen her yol unfrozen'da, harf duyarli (ihlal=1)
+[KRITIK] korunan yol degisti: scripts/ci_regression.txt
 CI_GATE FAIL
-[FAIL] karar kapisi (yerel: origin/master...HEAD) (exit=1)
+[OK]   calisma agaci temiz (git status satir=0)
 CI_VERIFY FAIL
 ```
 
-Faz B implementasyon ucunda FAIL imzası aynıdır; `diff` çıktısı boştur. Yeni FAIL yoktur. `degisen dosyalar` sayımı implementasyon nedeniyle base'te 3, ilk Faz B ucunda 5 olarak değişti; bu beklenen sayısal fark dışında yeni bir regresyon bulgusu gözlenmedi. Kullanıcının master merge’inden sonra güncel `origin/master=46d5a38` ile yeniden koşuldu; dal güncel, değişen dosya sayısı 7, FAIL imzası yine yalnız yukarıdaki `DECISION_LOG` zinciridir.
-
-FAIL'in nedeni: `DECISION_LOG.md` satırı ve kullanıcı/reviewer kapanış kayıtları Faz C'dedir. Faz B'de bu dosyalara yazılmadı.
-
-## 9. Korunan yol ve allowlist durumu
-
-Güncel `origin/master...HEAD` diff’indeki D-177 dosyaları:
-
-```text
-scripts/office_verifier_d177.ps1
-superagent/03_briefs/D-177_BRIEF.md
-superagent/03_briefs/D-177_allowlist.json
-superagent/03_briefs/D-177_REPORT.md
-superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md
-superagent/04_docs_memory_context/qa_reports/D-177.json
-tools/kanit_dogrula.py
-```
-
-İlk üç dosya Faz A/ARCHITECT durumudur; Faz B matris, doğrulayıcı, rapor ve QA self-report’u yazdı. `superagent/00_charter`, `office_events.jsonl`, `office3d`, `superagent/05_skills`, `.github/workflows/verify.yml` ve `scripts/ci_regression.txt` değişmedi. Gate çıktısı da `korunan yola dokunulmadi` dedi.
-
-## 10. Gaps
-
-| # | Gap | Durum |
-|---|---|---|
-| G1 | Harici 13 boyutlu rubrik raporunun kendisi bu repoda bulunamadı; aramada yalnız brief ve yeni matris eşleşti. Bu nedenle her `Rubrik tanimi` cümlesi harici raporun birebir tanımı değil, brief'teki boyut adı/ağırlığı ve kanıt-indeksi kuralına dayalı açık proxy'dir. | Açık sapma; kullanıcıdan harici rapor metni gelirse matris tanımları güncellenebilir |
-| G2 | Yerel `ci_verify.sh` yeşil değil; tek gate bulgusu `DECISION_LOG` satırının olmamasıdır. | Faz C/kullanıcı kapanışı |
-| G3 | `kanit_dogrula.py` kasıtlı olarak `scripts/ci_regression.txt`'e eklenmedi. | TRAP-C gereği; ayrı karar gerekir |
-| G4 | `esit_kopya` bu dalda 15 ölçüldü; architect ön ölçümündeki 16 değeri bu ağaçta yeniden üretilemedi. | Beyan; sonraki gözlemde açıklanmalı |
-| G5 | Bağımsız review/verify kaydı yok. | Korunan yol gate'i zorunlu review bulmadı; yine de hedeflenen ayrı Devin-session review Faz C'de yapılabilir |
-| G6 | Komut doğrulaması güvenlik için yalnız repo-içi `python3 tools/...py` veya `python3 scripts/...py` (isteğe bağlı `--self-test`) kalıbını kabul eder; gelecekteki geçerli `git`/`node` kanıt komutları bu kalıba takılabilir. | Bilinçli fail-closed sınırlama; yeni komut türü gerekirse doğrulayıcıyla birlikte gözden geçirilmeli |
+Bu nedenle Faz B çıktısı PASS ilan edilmez. `DECISION_LOG` satırı kullanıcı/Faz C kapanışıdır. `ci_regression.txt` bulgusu ise bu turdaki açık kullanıcı talimatının gate üzerindeki sonucudur; korunan yol dokunuşu nedeniyle bağımsız review gerekliliği doğar.
 
 ## 11. Commit / verify / denetim beyanı
 
-- Commit: BUILDER yalnız kendi dalında iki implementasyon commit'i ve iki review-düzeltme commit'i yaptı; rapor/QA ayrı commit'lendi; `git add -A` kullanılmadı.
-- Verify kaydı: yazılmadı; CI yesil kanıtı yok.
-- `role_gate --check` ve `independent_audit.py`: koşulmadı.
-- Bağımsız review: yapılmadı.
-- Merge: BUILDER PR merge etmedi; kullanıcı `master`’ı bu dala alan `b1ee2f3` merge commit’ini yaptı. PR merge kararı kullanıcıdadır.
+- Düzeltme implementasyon commit'i: `57892a5d7b7ea3093ed4880c26ca04603c96ceb7`.
+- `git add -A` kullanılmadı; yalnız açık yollar eklendi.
+- `DECISION_LOG.md` değiştirilmedi.
+- Verify kaydı yazılmadı; CI yesil kanıtı yok.
+- `role_gate --check` ve `independent_audit.py` koşulmadı.
+- Bu rapor ve QA self-report ayrı rapor commit'inde güncellendi.
+- Merge yapılmadı; PR merge kararı kullanıcıdadır.
 
-## 12. Faz C için kalanlar
+## 12. Gaps
 
-1. Ayrı Devin oturumunda bağımsız review (hedeflenen pratik) ve gerekirse review kayıtları.
-2. `DECISION_LOG.md` append-only D-177 satırı.
-3. PR'da üç CI job'unun yeşillenmesi.
-4. Merge kararı kullanıcıda.
+| # | Gap | Durum |
+|---|---|---|
+| G1 | 13 `Rubrik tanimi` cümlesi proxy'dir; harici rubrik raporu repoda yoktur. | Kapsam gerçeği; düzeltilmedi, §6'da beyan edildi |
+| G2 | `DECISION_LOG` D-177 satırı yoktur. | Faz C/kullanıcı kapanışı |
+| G3 | `scripts/ci_regression.txt` kullanıcı talimatıyla değiştirildiği için gate korunan/frozen yol ihlali üretir. | Açık; kullanıcı/reviewer kararı gerekir |
+| G4 | Korunan yol değiştiği için bağımsız review gerekliliği doğar; bu turda yeni review kaydı yazılmadı. | Faz C |
+| G5 | `tools/kanit_dogrula.py` 249/250 satırdır; yalnız 1 satır pay vardır. | Yeni davranış eklenirse limit riski |

@@ -2,18 +2,18 @@
   "decision": "D-177",
   "builder": "devin",
   "date": "2026-11-25",
-  "kod_commit": "cec265382f87bc692c858bf635c336b5e3b04330",
-  "rapor_sha256": "548e927be53e6b7a93225edce9bab150e456dae1b7ea89ee7ddaed4d9f432de3",
+  "kod_commit": "57892a5d7b7ea3093ed4880c26ca04603c96ceb7",
+  "rapor_sha256": "27eb2957ecbc4dae456ff64232dc7337c3e97e3c273e9006cb384cd554ea1f0e",
   "kriterler": {
-    "dogruluk": {"puan": 3, "neden": "bagimsiz verify kaydi ve bagimsiz review yok; AGENTS kurali geregi dogruluk 3. Yerel ci_verify.sh base ile ayni DECISION_LOG Faz C bulgusuyla CI_VERIFY FAIL verdi; yeni FAIL imzasi olculmedi"},
-    "kapsam": {"puan": 3, "neden": "13/13 boyut bolumu, 95 kanit ve 13 YOK maddesi yazildi; ancak harici rubrik raporunun kendisi repoda bulunamadigi icin Rubrik tanimi cumleleri brief kanitli proxy'dir, raporun birebir tanimi degildir (rapor G1)"},
-    "kanit": {"puan": 5, "neden": "matris 149 repo-ici yol:satir referansi ve 13 komutla KANIT_DOGRULA PASS; dogrulayici review sonrasi atifsiz kanit, bozuk satir numarasi, YOK baslik kaybi ve shell metakarakterini ve guvenli kalip disi komutlari da reddediyor; sha256, satir, limit ve FAIL imzalari raporda olcumlu"},
-    "limit": {"puan": 5, "neden": "matris 213/400 pay=187, kanit_dogrula 243/250 pay=7, verifier 113/115 pay=2; limit asimi yok"},
-    "durustluk": {"puan": 5, "neden": "harici rubrik raporu bulunamadigi acikca gap yazildi; CI yesil denmedi; esit_kopya=15 olcumu architect on olcumundeki 16'dan ayri beyan edildi; DECISION_LOG eksikligi gizlenmedi"},
-    "guvenlik": {"puan": 5, "neden": "dogrulayici stdlib-only ve salt-okur; subprocess, network ve os.environ kullanmiyor; riskli kabuk metakarakterlerini ve bilinmeyen komut bicimlerini reddediyor; secret/token okunmadi"},
-    "surec": {"puan": 5, "neden": "dal dogrulandi; yalniz allowlist'teki matris ve dogrulayici yazildi; ci_regression.txt, DECISION_LOG, charter, office3d, 05_skills ve journal degismedi; git add -A kullanilmadi"},
-    "tekrarlanabilirlik": {"puan": 5, "neden": "self-test 20/20 deterministik; matris dogrulamasi tekrar kosulabilir; ci base/current FAIL imzalari diff ile karsilastirildi ve bos diff olculdu"}
+    "dogruluk": {"puan": 3, "neden": "bagimsiz verify kaydi ve korunan yol sonrasi yeni bagimsiz review yok; AGENTS kurali geregi dogruluk 3. Yerel ci_verify.sh DECISION_LOG eksigi ve ci_regression frozen/korunan yol bulgusuyla CI_VERIFY FAIL verdi"},
+    "kapsam": {"puan": 3, "neden": "13/13 boyut bolumu, 95 kanit ve 13 YOK maddesi yazildi; ancak harici rubrik raporunun kendisi repoda bulunmadigi icin 13 Rubrik tanimi cümlesinin tamami brief kanitli proxy'dir (rapor O-4)"},
+    "kanit": {"puan": 5, "neden": "matris 149 repo-ici yol:satir referansi ve 13 komutla KANIT_DOGRULA PASS; 149 referansin hedef satiri denetlendi, 28 benzersiz kanit satiri duzeltildi, 0 kanit kaldirildi; uc mutasyon kontrolu kirmizi-yesil olculdu"},
+    "limit": {"puan": 5, "neden": "matris 213/400 pay=187, kanit_dogrula 249/250 pay=1, verifier 113/115 pay=2; limit asimi yok"},
+    "durustluk": {"puan": 5, "neden": "proxy rubrik beyani acik basliga tasindi; CI yesil denmedi; DECISION_LOG eksikligi ve ci_regression kaynakli korunan yol ihlali gizlenmeden raporlandi"},
+    "guvenlik": {"puan": 5, "neden": "dogrulayici stdlib-only ve salt-okur; subprocess, network ve os.environ kullanmiyor; traversal ve riskli komut bicimlerini reddediyor; secret/token okunmadi"},
+    "surec": {"puan": 3, "neden": "dal ve taban dogrulandi, git add -A kullanilmadi, DECISION_LOG'a dokunulmadi; ancak kullanicinin acik talimatiyla ci_regression.txt eklendi ve bu yol mevcut allowlist'te frozen/korunan oldugu icin gate ihlali olustu"},
+    "tekrarlanabilirlik": {"puan": 5, "neden": "self-test 24/24 deterministik; mutasyon komutlari ve exit kodlari raporda; matris dogrulamasi ve regresyon satiri tekrar kosulabilir"}
   },
-  "total": 36,
-  "not": "8 kriter x 5 = 40 uzerinden. dogruluk 3: bagimsiz verify/review yok. kapsam 3: harici rubrik raporu repo icinde bulunamadigi icin matris tanimlari birebir kaynak rapor alintisi degil, brief kanitli proxy; bu sapma D-177_REPORT.md G1'de acik."
+  "total": 34,
+  "not": "8 kriter x 5 = 40 uzerinden. dogruluk 3: bagimsiz verify/review yok. kapsam 3: harici rubrik raporu repo icinde bulunmadigi icin matris tanimlari proxy. surec 3: kullanici talimatiyla yapilan ci_regression degisikligi mevcut gate'de frozen/korunan yol ihlali uretiyor; bu sonuc raporda acik."
 }
