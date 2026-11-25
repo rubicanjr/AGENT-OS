@@ -30,7 +30,7 @@ SCORE_RES = (
     re.compile(r"\b(?:puan|skor|score)\b[^\n]{0,45}\b[0-5](?:[.,]\d+)?\b", re.I),
     re.compile(r"\b[0-5](?:[.,]\d+)?\b[^\n]{0,45}\b(?:puan|skor|score)\b", re.I),
     re.compile(r"\b(?:bence|notu|derece)\s+[0-5](?:[.,]\d+)?(?:\s+eder)?\b|\b[0-5](?:[.,]\d+)?\s+eder\b", re.I),
-    re.compile(r"\b(?:guclu|güçlü|zayif|zayıf|iyi|yeterli|mukemmel|mükemmel)\b", re.I))
+    re.compile(r"^-\s+`[^`]+`\s+—\s*(?:cok|çok|oldukca|oldukça\s+)?(?:guclu|güçlü|zayif|zayıf|iyi|yeterli|mukemmel|mükemmel)\s*\.?\s*$", re.I))
 USAGE = "kullanim: kanit_dogrula.py [matris.md] [--root <repo-koku>] | --self-test"
 
 
@@ -69,7 +69,7 @@ def subsection_counts(body):
             mode, counts["kanit_heads"] = "kanit", counts["kanit_heads"] + 1
         elif line.strip() == "**YOK:**":
             mode, counts["yok_heads"] = "yok", counts["yok_heads"] + 1
-        elif mode and line.startswith("- "):
+        elif mode and line.startswith("- ") and line[2:].strip():
             counts[mode] += 1
     return counts
 
@@ -207,7 +207,7 @@ def self_test():
         rc, _ = run(good.replace("python3 tools/x.py --self-test", "python3 tools/x.py --self-test && echo ok", 1))
         t("T15 negatif: shell metakarakterli komut yakalanir", rc == 1)
         rc, _ = run(fixture_matrix(with_items=False))
-        t("T16 pozitif: yalniz YOK iceren bolum PASS", rc == 0)
+        t("T16 pozitif: yalniz YOK iceren bolum PASS", rc == 0); rc, _ = run(fixture_matrix(with_items=False).replace("- yok maddesi", "- ", 1)); t("T24 negatif: bos YOK maddesi yakalanir", rc == 1)
         rc, _ = run(good.replace("fixture satiri", "`https://ornek.test/a` fixture satiri", 1))
         t("T17 pozitif: URL satir atfi sayilmaz", rc == 0)
         rc, _ = run(good.replace("- `komut: python3 tools/x.py --self-test` — exit 0", "- test: — kimliksiz", 1))
@@ -217,7 +217,7 @@ def self_test():
         b = good.split("## "); rc, _ = run(b[0] + "## " + "## ".join([b[2], b[1]] + b[3:])); t("T20 negatif: gecerli bolum sirasi degisimi yakalanir", rc == 1)
         rc, _ = run(good.replace("`a/b.txt:1`", "`../tools/kanit_dogrula.py:1`", 1)); t("T21 negatif: traversal referansi yakalanir", rc == 1)
         rc, _ = run(good.replace("fixture satiri", "bence 4 eder", 1)); t("T22 negatif: acik sayisal derece yakalanir", rc == 1)
-        rc, _ = run(good.replace("fixture satiri", "guclu", 1)); t("T23 negatif: nitel derece yakalanir", rc == 1)
+        rc, _ = run(good.replace("fixture satiri", "guclu", 1)); t("T23 negatif: nitel derece yakalanir", rc == 1); rc, _ = run(good.replace("fixture satiri", "kisa plan yeterli", 1)); t("T25 pozitif: derece olmayan yeterli kullanimi PASS", rc == 0)
         src = read_text(os.path.join(ROOT, "tools", "kanit_dogrula.py"))
         banned = ["sub" + "process", "os." + "environ", "url" + "lib", "req" + "uests", "soc" + "ket"]
         t("T11 kaynak taramasi: yasakli erisim bicimi yok", not any(b in src for b in banned))

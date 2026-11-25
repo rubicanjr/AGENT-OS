@@ -15,4 +15,4 @@ approvals 31
 teslim_plan 22
 yerel_kapi 25
 eval_task_runner 15
-kanit_dogrula 24
+kanit_dogrula 26
