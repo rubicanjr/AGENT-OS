@@ -8,7 +8,7 @@
 
 | Yol | Satir | Limit | Pay | SHA256 |
 |---|---:|---:|---:|---|
-| `superagent/05_skills/yordam/SKILL.md` | 32 | 120 | 88 | `23f94e5b...` (tam deger asagida) |
+| `superagent/05_skills/yordam/SKILL.md` | 32 | 120 | 88 | asagida |
 | `references/olcum_disiplini.md` | 75 | 180 | 105 | asagida |
 | `references/faz_runbook.md` | 47 | 200 | 153 | asagida |
 | `references/review_yordami.md` | 47 | 220 | 173 | asagida |
