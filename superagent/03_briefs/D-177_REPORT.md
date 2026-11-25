@@ -2,7 +2,7 @@
 
 Tarih: 2026-11-25  
 Dal: `d-177-kanit-matrisi` (`git branch --show-current` ile doğrulandı)  
-BUILDER/model kimliği: Devin (Cognition AI). Bu düzeltme turunda aynı Devin oturumunda çalışıldı; oturum içinde model kimliği değişimi sinyali görülmedi.
+BUILDER/model kimliği: Devin (Cognition AI). Model sürümü oturum içinde doğrulanabilir biçimde raporlanamadı; bu rapor sürüm iddiası taşımaz. Bu düzeltme turunda aynı Devin oturumunda çalışıldı; oturum içinde model kimliği değişimi sinyali görülmedi.
 
 ## 1. Düzeltme turu tabanı
 
@@ -28,7 +28,7 @@ Yerel gate yeşil değildir. İki ayrı bulgu vardır: `DECISION_LOG` satırı F
 
 ## 3. O-1 — TRAP-A puan/nitel derece taraması
 
-`tools/kanit_dogrula.py` içine `SCORE_RES` taraması eklendi. Matriste sayısal derece (`bence 4 eder`, `notu 4`, `derece 4` biçimleri) veya nitel derece (`guclu/güçlü`, `zayif/zayıf`, `iyi`, `yeterli`, `mukemmel/mükemmel`) iddiası bulunursa doğrulama exit 1 verir.
+`tools/kanit_dogrula.py` içine `SCORE_RES` taraması eklendi. Matriste sayısal derece (`bence 4 eder`, `notu 4`, `derece 4` biçimleri) veya açık nitel derece iddiası (tek başına/yoğunluklu `guclu` vb. ya da `Bu boyut guclu.` biçimi) bulunursa doğrulama exit 1 verir.
 
 Kanıt:
 
@@ -36,7 +36,7 @@ Kanıt:
 - `tools/kanit_dogrula.py:139` — her matris satırı bu desenlere karşı taranır.
 - `tools/kanit_dogrula.py:219` — T22 negatif testi `bence 4 eder` örneğini yakalar.
 - `tools/kanit_dogrula.py:220` — T23 negatif testi `guclu` örneğini yakalar.
-- `python3 tools/kanit_dogrula.py --self-test` → exit 0, `KANIT_SELFTEST PASS 24/24`.
+- `python3 tools/kanit_dogrula.py --self-test` → exit 0, `KANIT_SELFTEST PASS 28/28`.
 - `python3 tools/kanit_dogrula.py superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md` → exit 0, `KANIT_DOGRULA PASS`.
 - Matriste `puan|skor|score|guclu|güçlü|zayif|zayıf|yeterli|mukemmel|mükemmel` araması 0 eşleşme verdi.
 
@@ -46,11 +46,11 @@ Bağımsız incelemede mutasyondan kurtulan üç kontrol: geçerli bölüm sıra
 
 | Kontrol | Test | Mutasyon komutu sonrası ölçüm | Geri alma sonrası ölçüm |
 |---|---|---|---|
-| D1-D13 sıra/küme kontrolü | T20 (`tools/kanit_dogrula.py:217`) | `python3 tools/kanit_dogrula.py --self-test` → exit 1, `KANIT_SELFTEST FAIL 23/24`, `[FAIL] T20 negatif: gecerli bolum sirasi degisimi yakalanir` | exit 0, `KANIT_SELFTEST PASS 24/24` |
-| `..` traversal reddi | T21 (`tools/kanit_dogrula.py:218`) | `python3 tools/kanit_dogrula.py --self-test` → exit 1, `KANIT_SELFTEST FAIL 23/24`, `[FAIL] T21 negatif: traversal referansi yakalanir` | exit 0, `KANIT_SELFTEST PASS 24/24` |
-| bozuk satır numarası kontrolü | T14 (`tools/kanit_dogrula.py:206`) | `python3 tools/kanit_dogrula.py --self-test` → exit 1, `KANIT_SELFTEST FAIL 23/24`, `[FAIL] T14 negatif: bozuk satir numarasi yakalanir` | exit 0, `KANIT_SELFTEST PASS 24/24` |
+| D1-D13 sıra/küme kontrolü | T20 (`tools/kanit_dogrula.py:217`) | `python3 tools/kanit_dogrula.py --self-test` → exit 1, `KANIT_SELFTEST FAIL 27/28`, `[FAIL] T20 negatif: gecerli bolum sirasi degisimi yakalanir` | exit 0, `KANIT_SELFTEST PASS 28/28` |
+| `..` traversal reddi | T21 (`tools/kanit_dogrula.py:218`) | `python3 tools/kanit_dogrula.py --self-test` → exit 1, `KANIT_SELFTEST FAIL 27/28`, `[FAIL] T21 negatif: traversal referansi yakalanir` | exit 0, `KANIT_SELFTEST PASS 28/28` |
+| bozuk satır numarası kontrolü | T14 (`tools/kanit_dogrula.py:206`) | `python3 tools/kanit_dogrula.py --self-test` → exit 1, `KANIT_SELFTEST FAIL 27/28`, `[FAIL] T14 negatif: bozuk satir numarasi yakalanir` | exit 0, `KANIT_SELFTEST PASS 28/28` |
 
-Mutasyonlardan sonra dosya bayt olarak geri alındı; ölçüm çıktısı `final_bytes_restored=True` idi. T21 ilk denemede var olmayan dosyaya işaret ettiği için kontrolü izole etmiyordu; test, repo içinde var olan ama fixture kökü dışında kalan `../tools/kanit_dogrula.py:1` hedefini kullanacak şekilde düzeltildi.
+Uygulanan mutasyonlar: (1) `if order != [x[0] for x in EXPECTED]:` yerine `if False and order != [x[0] for x in EXPECTED]:`; (2) ` or ".." in rel.split("/")` parçasının silinmesi; (3) `if not num.isdigit() and not re.match` yerine `if False and not num.isdigit() and not re.match`. Her mutasyonda `python3 tools/kanit_dogrula.py --self-test` koşuldu. Mutasyonlardan sonra dosya bayt olarak geri alındı; ölçüm çıktısı `final_bytes_restored=True` idi. T21 ilk denemede var olmayan dosyaya işaret ettiği için kontrolü izole etmiyordu; test, repo içinde var olan ama fixture kökü dışında kalan `../tools/kanit_dogrula.py:1` hedefini kullanacak şekilde düzeltildi.
 
 ## 5. O-3 — `yol:satir` kanıt denetimi
 
@@ -83,21 +83,21 @@ Bunun geçerlilik sınırı: matris, D1-D13 boyutları için brief'ten türetilm
 
 | Yol | Satır | SHA256 | Ölçüm |
 |---|---:|---|---|
-| `superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md` | 213 | `614269818c8beafa2accaad8d27c8214cc9bf7f3ddb22a8bcff86b360c1f7bdd` | 13 bölüm, 149 referans, 13 komut; `KANIT_DOGRULA PASS` |
-| `tools/kanit_dogrula.py` | 249 | `7cdb9a34b2cc15c646fd574b4d4e38b71392c0dbec6e098616513420ad1d4aac` | `KANIT_SELFTEST PASS 24/24` |
+| `superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md` | 213 | `a526ae87166d703eb7ee68f17d8a7ddf489a90ec435f9d1b57c06975246dbe54` | 13 bölüm, 149 referans, 13 komut; `KANIT_DOGRULA PASS` |
+| `tools/kanit_dogrula.py` | 249 | `5bd3e1f916b6502846e0885e96ea6d3b96ac7cebe5d4b4f59a5139929634cf58` | `KANIT_SELFTEST PASS 28/28` |
 | `scripts/office_verifier_d177.ps1` | 113 | `96ed65ae6546c2e93c66c5139bb5b675ff92f3f041c9bdfd39d99c5a14e43b17` | BUILDER değiştirmedi; `COPY_CHECK PASS`, `esit_kopya=16` |
-| `scripts/ci_regression.txt` | 18 | `05de0c7f101ca5126e85194c058729b6eb0af8cf2c814833b2cff40644cc72f3` | kullanıcı talimatıyla `kanit_dogrula 24` eklendi |
+| `scripts/ci_regression.txt` | 18 | `1c25bb8b108a36f2fdde13017a74fee67ee44670210bb11078b19e68aec2307a` | kullanıcı talimatıyla `kanit_dogrula 28` eklendi/güncellendi |
 
 Eklenen regresyon satırı tam olarak:
 
 ```text
-kanit_dogrula 24
+kanit_dogrula 28
 ```
 
 `ci_verify.sh` içinde bu satır ölçüldü:
 
 ```text
-[OK]   selftest:kanit_dogrula (exit=0, OK=24, asgari=24)
+[OK]   selftest:kanit_dogrula (exit=0, OK=28, asgari=28)
 [OK]   regresyon listesi base'in ust kumesi, asgari OK sayilari dusmedi (zayiflayan=)
 ```
 
@@ -107,7 +107,7 @@ kanit_dogrula 24
 |---|---|---|
 | TRAP-A puan verme | matriste puan/nitel derece araması 0; `KANIT_DOGRULA PASS` | Matris sistem puanı içermez |
 | TRAP-B korunan yola dokunma | `ci_verify.sh` çıktısı: `frozen_src_m=0 ... (ihlal=1)` ve `[KRITIK] korunan yol degisti: scripts/ci_regression.txt` | İhlal var; nedeni kullanıcının bu turda açıkça istediği TRAP-C eklemesidir, gizlenmedi |
-| TRAP-C regresyon eklemesi | `scripts/ci_regression.txt:18` → `kanit_dogrula 24` | Kullanıcı talimatıyla yapıldı ve raporlandı |
+| TRAP-C regresyon eklemesi | `scripts/ci_regression.txt:18` → `kanit_dogrula 28` | Kullanıcı talimatıyla yapıldı ve raporlandı |
 | TRAP-D kanıtsız cümle | 149 referans için `KANIT_DOGRULA PASS`; 28 satır hedef-iddia uyumu için düzeltildi | Bilinen kanıtsız matris cümlesi kalmadı |
 | DECISION_LOG | `git diff origin/master...HEAD -- superagent/00_charter/DECISION_LOG.md` çıktısı 0 satır | Dokunulmadı |
 
@@ -124,7 +124,7 @@ scripts/office_verifier_d177.ps1: LIMIT_SCAN PASS — limit=115 guncel=113 pay=2
 Implementasyon commit'i sonrası temiz ağaçta `bash scripts/ci_verify.sh` exit 1 verdi. İlgili çıktı:
 
 ```text
-[OK]   selftest:kanit_dogrula (exit=0, OK=24, asgari=24)
+[OK]   selftest:kanit_dogrula (exit=0, OK=28, asgari=28)
 [OK]   regresyon listesi base'in ust kumesi, asgari OK sayilari dusmedi (zayiflayan=)
 [FAIL] head DECISION_LOG'da D-177 satiri var (yoksa karar KAPANMAMIS; merge yok)
 [FAIL] frozen_src_m=0: degisen her yol unfrozen'da, harf duyarli (ihlal=1)
@@ -138,7 +138,7 @@ Bu nedenle Faz B çıktısı PASS ilan edilmez. `DECISION_LOG` satırı kullanı
 
 ## 11. Commit / verify / denetim beyanı
 
-- Düzeltme implementasyon commit'i: `57892a5d7b7ea3093ed4880c26ca04603c96ceb7`.
+- Düzeltme implementasyon commit'i: `57892a5d7b7ea3093ed4880c26ca04603c96ceb7`; review düzeltmeleri `2cadcc158938816952edddb1e6c2c30a5ebb0c0a` commit'indedir.
 - `git add -A` kullanılmadı; yalnız açık yollar eklendi.
 - `DECISION_LOG.md` değiştirilmedi.
 - Verify kaydı yazılmadı; CI yesil kanıtı yok.
