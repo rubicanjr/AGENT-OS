@@ -46,7 +46,13 @@ $ grep -cE '^[0-9]\.' /tmp/mut.out
 4                                  # dort adim: uygula / kirmizi gor / geri al / yesil gor
 $ grep -c '^|' superagent/05_skills/yordam/references/review_yordami.md
 6                                  # baslik + ayirac + 4 derece satiri
-$ grep -o 'Ayni oturum\|Ayri oturum, ayni model\|Ayri model\|Ayri taraf + ayri model' superagent/05_skills/yordam/references/review_yordami.md | sort -u | wc -l
+$ grep -o 'Ayni oturum\|Ayri oturum, ayni model\|Ayri model\|Ayri taraf + ayri model' superagent/05_skills/yordam/references/review_yordami.md > /tmp/dg.out
+$ echo $?
+0                                  # grep tek basina kosuldu (R4): dosyada eslesme VAR
+$ sort -u /tmp/dg.out > /tmp/dgu.out
+$ echo $?
+0                                  # sort tek basina kosuldu
+$ wc -l < /tmp/dgu.out
 4                                  # dort derece adi dosyada geciyor
 ```
 
