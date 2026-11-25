@@ -1,0 +1,37 @@
+{
+  "decision_id": "D-175",
+  "reviewed_sha": "047f25a2023332774af79234a1aaea184c9f6289",
+  "yuksek": 0,
+  "orta": 3,
+  "dusuk": 3,
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "ae10305c0db18b1578bf6c1a4d27749d5ab128845c3a6b7f02c36c1ebcb470a7",
+  "builder_model": "devin/swe-2.1",
+  "reviewer_model": "claude-opus-5",
+  "kanit": [
+    {
+      "komut": "python3 scripts/ci_gate.py --self-test",
+      "exit": 0,
+      "ozet": "SELFTEST PASS (78/78)"
+    },
+    {
+      "komut": "python3 scripts/review_precheck.py --self-test",
+      "exit": 0,
+      "ozet": "SELFTEST PASS (20/20)"
+    },
+    {
+      "komut": "python3 scripts/limit_scan.py scripts/ci_gate.py",
+      "exit": 1,
+      "ozet": "D-139/D-145 800 limiti asildi (835); D-175 900 OK -> supersession"
+    },
+    {
+      "komut": "python3 scripts/verifier_copy_check.py",
+      "exit": 0,
+      "ozet": "COPY_CHECK PASS"
+    }
+  ],
+  "karar": "APPROVE",
+  "not": "6 bagimsiz mutasyonun 6'si da yakalandi (M6 regresyon dahil) - uc kararda ilk kez kapsam bosluğu yok. O-1 reviewer'in kendi olcum-beyani hatasidir; BUILDER buldu ve durdu."
+}
