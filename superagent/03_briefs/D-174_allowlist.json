@@ -1,0 +1,62 @@
+{
+  "decision": "D-174",
+  "unfrozen": [
+    "tools/eval_task_runner.py",
+    "scripts/ci_regression.txt",
+    "scripts/office_verifier_d174.ps1",
+    "superagent/03_briefs/D-174_BRIEF.md",
+    "superagent/03_briefs/D-174_allowlist.json",
+    "superagent/03_briefs/D-174_REPORT.md",
+    "superagent/03_briefs/D-174_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-174.json",
+    "superagent/04_docs_memory_context/qa_reports/D-174-review.json"
+  ],
+  "unfreeze_scope": {
+    "tools/eval_task_runner.py": "YENI dosya. Stdlib-only. `tasks_public.json`'i OKUR (asla yazmaz), semasini dogrular, `mock` kolunu kosar, sinif bazinda sayim uretir, STALE raporlar. `--self-test` modu ZORUNLU (ci_verify.sh satir 30 `tools/<ad>.py --self-test` kosar). CANLI MODEL CAGRISI YOK: urllib/http/socket/requests/subprocess ve ortam degiskeninden anahtar okuma YASAK. Puan URETMEZ.",
+    "scripts/ci_regression.txt": "YALNIZ bir satir EKLENIR: `eval_task_runner <asgari_OK_sayisi>`. Mevcut 16 satirin HICBIRI degistirilmez ya da sayisi dusurulmez (ci_gate 'regresyon listesi base'in ust kumesi, asgari OK sayilari dusmedi' kontrolu). Eklenen ad `tools/eval_task_runner.py` yoluna cozulmelidir (D-171'de scripts/ altindaki ad yazilip CI kirilmisti).",
+    "scripts/office_verifier_d174.ps1": "ARCHITECT uretti; office_verifier_d139.ps1 sablonunun D-139 -> D-174 ikamesiyle BAYT-ESITtir (verifier_copy_check PASS, esit_kopya=14). BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-174_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-174_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-174_REPORT.md": "BUILDER yazar: yollar + satir + SHA256, self-test iddia sayisi, TRAP-D174-A..E raporu, STALE olcumu, gaps, 'commit/verify/denetim yapilmadi' beyani.",
+    "superagent/03_briefs/D-174_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer (claude) yazar. BUILDER YAZMAZ.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). Faz B'de yazilirsa Faz C'de yeniden yazim gerekir ve kapi bunu DELTA REVIEW diye FAIL eder (ci_gate.py G18).",
+    "superagent/04_docs_memory_context/qa_reports/D-174.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0, total = toplam.",
+    "superagent/04_docs_memory_context/qa_reports/D-174-review.json": "Bagimsiz reviewer uretir, kullanici commit eder. reviewer: 'claude', builder: 'deepseek'. BUILDER YAZMAZ."
+  },
+  "limits": {
+    "tools/eval_task_runner.py": 200,
+    "scripts/ci_regression.txt": 20,
+    "scripts/office_verifier_d174.ps1": 115
+  },
+  "limits_note": "Olculen (origin/master ece880f): ci_regression.txt 16, office_verifier_d174.ps1 113, eval_task_runner.py YOK (yeni). Karsilastirma: tools/eval_runner.py 189, tools/yerel_kapi.py 198. INC-06: teslimde olc, PAY BIRAK. Asim -> bicim-only sikistir; olmazsa DUR. Limit artirimi = supersession, DECISION_LOG'a beyan.",
+  "frozen": [
+    "superagent/05_skills/eval/tasks_public.json",
+    "superagent/05_skills/eval/hidden_manifest.json",
+    "superagent/05_skills/eval/README.md",
+    "superagent/05_skills/eval/MEASUREMENT_PLAN.md",
+    "superagent/05_skills/eval/DECISION_TEMPLATE.md",
+    "superagent/05_skills/eval/premium_v3_plan.md",
+    "tools/eval_runner.py",
+    "tools/eval_contract.py",
+    "superagent/00_charter/EVAL_CONTRACT.md",
+    "superagent/07_eval/EVAL_PROTOCOL.md",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_gate.py",
+    "scripts/ci_protected_paths.txt",
+    "scripts/office_verifier_d139.ps1",
+    "scripts/review_precheck.py",
+    "scripts/limit_scan.py",
+    "scripts/verifier_copy_check.py",
+    ".github/workflows/verify.yml",
+    "AGENTS.md",
+    "office3d/**",
+    "office_events.jsonl"
+  ],
+  "frozen_note": "`superagent/05_skills/eval/**` korunan yol (ci_protected_paths.txt satir 15) VE bu kararda tamamen DONMUS: gorev seti, rubrik ve gizli manifest D-149'un artefaktidir; olcum aracini kuran taraf olcum setine dokunamaz (yanlilik). `tools/eval_runner.py` AYRI bir aractir (sistem-istemi A/B karsilastiricisi: spec = {user_message, control_system, variants[]}); gorev setiyle sema uyumu YOKTUR ve bu kararda DEGISTIRILMEZ. `measurement_status` alani `NOT_RUN` KALIR.",
+  "tests": [
+    "eval_task_runner"
+  ],
+  "tests_note": "office_verifier_d139.ps1 satir 72 test adini 'tools\\<ad>.py' olarak cozer; `eval_task_runner` tools/ altinda oldugu icin buraya YAZILABILIR (D-171/D-173'teki kisit burada yok). Ayrica elle kosulup raporda sayisiyla beyan edilecekler: `python tools/eval_task_runner.py --self-test`, `bash scripts/ci_verify.sh`, `python scripts/ci_gate.py --self-test` (68/68 degismemeli), `python scripts/limit_scan.py` uc yol icin, `python scripts/verifier_copy_check.py` (esit_kopya=14)."
+}
