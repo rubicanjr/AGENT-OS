@@ -144,8 +144,15 @@ python scripts/verifier_copy_check.py -> COPY_CHECK PASS, esit_kopya=13
 `git checkout -- <dosya>` kullanildi cunku dosya **temiz**ti (`git status`te yoktu) — commit'siz degisiklik atilmadi.
 CRLF ile elle yeniden yazma YAPILMADI (repoda tek CRLF `.ps1` olur, Ubuntu'da kirilirdi).
 
-**Olculen sapma:** brief/allowlist "esit_kopya=14" diyor; olculen **13** (sablon haric 13 turev: d145,d149,d150,
-d151,d152,d160,d161,d167,d168,d170,d171,d172,d174). 14 sayisi fazla; D-175'e tasinabilir.
+**`esit_kopya` farki — Linux 14 / Windows 13 (ayri satir):** Linux'ta (taban + dal birlesik agac) `esit_kopya=14`;
+bu dalin Windows worktree'sinde `esit_kopya=13` (`COPY_CHECK PASS`, 13/13 `[OK]`, **eslesmeyen kopya YOK**).
+Windows'ta eksik kalan kopya **`office_verifier_d173.ps1`**'dir: bu dalda dosya YOK
+(`git ls-tree -r --name-only HEAD -- scripts/office_verifier_d173.ps1` -> bos cikti), tabanda VAR
+(113 satir, 6824 bayt; `D-139`->`D-173` ikamesiyle **bayt-esit** olculdu; `[switch]$DryRun` + `$TestDir`
+turev tanimina uyuyor). Dosya olmadigi icin `verifier_copy_check` ciktisinda hic listelenmez -> sayim 13'te kalir.
+Kok neden: dal `630467a`'da kesilmis, D-173 merge (`ece880f`) dalda yok; gate "dal guncel" FAIL'i ile ayni neden.
+Iki agacta verifier dosya sayisi 24/24; kume farki yalniz `d173` (taban) <-> `d174` (bu dal).
+Onceki "14 iddiasi yanlis" degerlendirmem bu olcumle DUZELTILDI: 14 taban+dal agacinda dogrudur.
 
 ## 8. ZORUNLU KOMUTLAR — cikti ozetleri
 
