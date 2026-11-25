@@ -1,0 +1,18 @@
+{
+  "decision": "D-174",
+  "builder": "deepseek",
+  "date": "2026-11-25",
+  "kod_commit": "d579ff1fc35ec61c483e3b3fb48a6b5207c58e95",
+  "kriterler": {
+    "dogruluk": {"puan": 3, "neden": "bagimsiz verify kaydi ve bagimsiz review YOK (AGENTS: bagimsiz verify yoksa dogruluk 3); `ci_verify.sh` bu ortamda CI_VERIFY FAIL verdi, kalemler tek tek raporlandi (D-174 disi 4 kok neden)"},
+    "kapsam": {"puan": 5, "neden": "S1-S13 + S14 temizlik + S15 errata kilidi = 15/15; mock kol 21/21 puan=null; sinif sayimi, STALE, cikis kodlari 0/1/2 olculdu; TRAP-D174-A..E'nin besi de temiz"},
+    "kanit": {"puan": 5, "neden": "her iddia komut + exit kodu, dosya:satir, SHA256 ve olculen cikti ile; 312/217/95 satir, limit_scan pay=8/3/2, gate 68/68, copy_check PASS, ci_verify FAIL satirlari aynen alindi"},
+    "limit": {"puan": 5, "neden": "eval_task_runner 312/320 pay=8, ci_regression 17/20 pay=3, office_verifier_d174 113/115 pay=2; asim yok, limit artirimi ARCHITECT errata'siyla (a6bada1) yapildi, ben artirmadim"},
+    "durustluk": {"puan": 5, "neden": "iki durus (kaynak semasi, verifier satir sonu) olcumle getirildi; rubrik yorumumun yanlis oldugu yazildi; esit_kopya=14 iddiasinin yanlis oldugu (olculen 13) beyan edildi; CRLF normalizasyonu ve sandbox izinleri ayrica beyan edildi"},
+    "guvenlik": {"puan": 5, "neden": "salt-okur arac; S10 taramasi urllib/http/socket/requests/subprocess/os.environ bulunan=0; canli model/ag/anahtar yok; gorev setine yazma yok (S11); eval dizini hic okunmadi/yazilmadi"},
+    "surec": {"puan": 5, "neden": "yalniz allowlist yollari yazildi (2 dosya), git add -A yok; eval_runner.py, DECISION_LOG.md, 05_skills/eval/** ve journal'a dokunulmadi; verifier dosyasi yalniz ARCHITECT talimatiyla worktree'de tazelendi (icerik degismedi)"},
+    "tekrarlanabilirlik": {"puan": 5, "neden": "S9 ayni girdi iki kosuda bayt-esit; sorted anahtarlar, set iterasyonu yok; gecici dizin repo icinde acilip siliniyor (S14); self-test 15/15 deterministik"}
+  },
+  "total": 38,
+  "not": "8 kriter x 5 = 40 uzerinden. dogruluk 3: bagimsiz verify/review yok ve CI bu ortamda yesil degil (ofis_servis S28 ortam, dal guncel, DECISION_LOG+review Faz C, journal runtime). G1 [CAPABILITY_GAP: ps1_satir_sonu_tanimsiz] kapsam disi -> D-175."
+}
