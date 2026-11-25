@@ -55,7 +55,10 @@
 - `.github/workflows/verify.yml:25` — ubuntu job tanımlı.
 - `.github/workflows/verify.yml:37` — windows job tanımlı.
 - `tools/office_bridge.py:70` — payload hatası yakalanıp 500 JSON cevabına dönüştürülür.
+- `scripts/verifier_copy_check.py:4` — şablon-türevi verifier dosyaları şablonun karar numarası ikame edilmiş çıktısıyla bayt bayt karşılaştırılır.
+- `scripts/verifier_copy_check.py:70` — kopya beklenen bayt dizisiyle aynıysa OK sayacı artar.
 - `komut: python3 scripts/ci_gate.py --self-test` — exit 0 beklenir; CI içinde `scripts/ci_verify.sh:37` üzerinden çağrılır.
+- `komut: python3 scripts/verifier_copy_check.py` — exit 0 ve COPY_CHECK PASS beklenir; CI içinde `scripts/ci_verify.sh:50` üzerinden çağrılır.
 
 **YOK:**
 - `superagent/ROADMAP_EXECUTION_PLAN.md:60` — production dağıtımı ve kalıcı altyapı kurulumu kapsam dışı bırakılmış; production güvenilirlik kanıtı bu depoda üretilmiyor.
