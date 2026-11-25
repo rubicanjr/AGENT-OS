@@ -1,0 +1,61 @@
+{
+  "decision": "D-175",
+  "unfrozen": [
+    "scripts/ci_gate.py",
+    "scripts/review_precheck.py",
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md",
+    "scripts/office_verifier_d175.ps1",
+    "superagent/03_briefs/D-175_BRIEF.md",
+    "superagent/03_briefs/D-175_allowlist.json",
+    "superagent/03_briefs/D-175_REPORT.md",
+    "superagent/03_briefs/D-175_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-175.json",
+    "superagent/04_docs_memory_context/qa_reports/D-175-review.json"
+  ],
+  "unfreeze_scope": {
+    "scripts/ci_gate.py": "YALNIZ `check_review` fonksiyonuna DORT YENI KONTROL eklenir ve self-test'e bunlarin negatif/pozitif testleri yazilir. Sema SIKILASIR: hicbir mevcut kontrol gevsetilmez, silinmez, kosulu zayiflatilmaz. `REVIEWERS` ve `KRITIK_REVIEWER` sabitleri DEGISMEZ (TRAP-A). `emit_record`/`VFIELDS`/VERIFY_RECORD yoluna DOKUNULMAZ (TRAP-B). Mevcut 68 self-test korunur; fixture uretici (`reviewed(...)`, satir ~619) yeni zorunlu alanlari uretecek sekilde guncellenebilir — bu bir gevsetme degil, fixture bakimidir.",
+    "scripts/office_verifier_d175.ps1": "ARCHITECT uretti; office_verifier_d139.ps1 sablonunun D-139 -> D-175 ikamesiyle BAYT-ESITtir (verifier_copy_check PASS, esit_kopya=15). BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-175_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-175_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-175_REPORT.md": "BUILDER yazar: yollar + satir + SHA256, eklenen kontrol ve self-test sayilari, TRAP-A..E raporu, model kimligi beyani, gaps.",
+    "superagent/03_briefs/D-175_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer (claude) yazar. BUILDER YAZMAZ.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). Faz B'de yazilirsa Faz C'de yeniden yazim gerekir ve kapi bunu DELTA REVIEW diye FAIL eder (ci_gate.py G18).",
+    "superagent/04_docs_memory_context/qa_reports/D-175.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0, total = toplam.",
+    "superagent/04_docs_memory_context/qa_reports/D-175-review.json": "Bagimsiz reviewer uretir, kullanici commit eder. reviewer: 'claude', builder: 'devin'. YENI SEMAYI KENDISI DE SAGLAR (ornek kayit olur). BUILDER YAZMAZ.",
+    "scripts/review_precheck.py": "YALNIZ self-test FIKSTUR BAKIMI (ERRATA Faz A-2). `mk()` (satir ~150-158) uretttigi review kaydina `builder_model`, `reviewer_model`, `kanit` alanlarini ekler ve bu degerleri fikstur rapor govdesine metin olarak yazar; boylece P01 'dogru kayit -> PRECHECK PASS' yeni semayla gecer. KONTROL MANTIGINA DOKUNULMAZ: hicbir [FAIL] kosulu gevsetilmez, hicbir P-testi silinmez/atlanmaz, `--self-test` sayisi 20'nin altina DUSMEZ. Bu dosya kapi degil, kapinin yerel on-kontrolu; semayi dogrulamaz, kendi fiksturunu uretir.",
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md": "YALNIZ review kaydi SEMA ORNEGI (ERRATA Faz A-3). Satir 42'deki JSON ornegine ve satir 43'teki alan aciklamasina `builder_model`, `reviewer_model`, `kanit` eklenir; ayrica kanit bloğunun raporda metin olarak gecmesi gerektigi tek cumleyle yazilir. BASKA HICBIR SATIR DEGISMEZ: reviewer enum'u, KRITIK kural, delta review bolumu, rol tanimlari AYNEN KALIR. `REVIEW.md` ve `ROLE_SEPARATION.md` DEGISMEZ (olculdu: sema gomulu degil; ROLE_SEPARATION.md satir 43 VERIFY_RECORD semasidir, TRAP-B kapsamindadir)."
+  },
+  "limits": {
+    "scripts/ci_gate.py": 900,
+    "scripts/office_verifier_d175.ps1": 115,
+    "scripts/review_precheck.py": 240,
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md": 60
+  },
+  "limits_note": "Olculen (origin/master 9f0ceee): ci_gate.py 794, review_precheck.py 218, office_verifier_d175.ps1 113. ERRATA Faz A-2: review_precheck.py ilk surumde DONMUSTU; BUILDER olctu ve `mk()` fiksturunun yeni zorunlu alanlari uretmedigi icin P01'in FAIL verdigini (19/20) gosterdi. Bagalasim yuzeyi ARCHITECT tarafindan yeniden olculdu (`grep -rln` scripts/ tools/ .github/): tam olarak ci_gate.py ve review_precheck.py; tools/approvals.py yanlis pozitif. Limit 240 (olculen 218, pay 22). INC-06: teslimde olc, PAY BIRAK. Asim -> DUR. Limit artirimi = supersession. ERRATA Faz A-3: REVIEW_BRIEF_TEMPLATE.md olculen 45, limit 60.",
+  "frozen": [
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_regression.txt",
+    "scripts/ci_protected_paths.txt",
+    "scripts/office_verifier_d139.ps1",
+    "scripts/on_kontrol.ps1",
+    "scripts/limit_scan.py",
+    "scripts/verifier_copy_check.py",
+    "scripts/hook_kur.ps1",
+    ".github/workflows/verify.yml",
+    "AGENTS.md",
+    ".gitattributes",
+    "tools/**",
+    "office3d/**",
+    "superagent/05_skills/**",
+    "office_events.jsonl",
+    "superagent/00_charter/REVIEW.md",
+    "superagent/00_charter/ROLE_SEPARATION.md"
+  ],
+  "frozen_note": "AGENTS.md ve .gitattributes bu kararda DONMUS: ders metinleri ve satir sonu kurali AYRI kararlara birakildi (kapsam disciplini). `tools/**` tamamen donmus: bu karar yalniz kapiyi degistirir. `scripts/ci_verify.*` donmus cunku VERIFY_RECORD yolu (ci_verify.ps1 satir 82 `--emit-record --from-env`) bu kararin kapsami disidir. ERRATA Faz A-2: `scripts/review_precheck.py` donmus listeden CIKARILDI (fikstur bakimi icin); `scripts/on_kontrol.ps1` donmus kalir (yalniz sarmalayici). ERRATA Faz A-3: `superagent/00_charter/**` toptan donmus kaydi KALDIRILDI; yerine REVIEW.md ve ROLE_SEPARATION.md tek tek donduruldu. REVIEW_BRIEF_TEMPLATE.md yalniz sema ornegi icin acildi; DECISION_LOG zaten append-only olarak unfrozen'da.",
+  "tests": [
+    "yerel_kapi"
+  ],
+  "tests_note": "`ci_gate` tools/ altinda DEGIL (scripts/), bu yuzden office_verifier'in `tools\\<ad>.py` cozumune giremez (D-171/D-173 dersi). Elle kosulup raporda sayisiyla beyan edilecekler: `python scripts/ci_gate.py --self-test` (>=68, DUSMEYECEK), `bash scripts/ci_verify.sh`, `python scripts/limit_scan.py` iki yol icin, `python scripts/verifier_copy_check.py` (esit_kopya=15)."
+}
