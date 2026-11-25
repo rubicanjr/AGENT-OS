@@ -21,7 +21,7 @@
 | 4 | cikis kodlari | S25 exit 0, S26 exit 1, S27 exit 2 |
 | 5 | D-178 gercek kosu | exit=1; cikti §4'te aynen |
 | 6 | D-175 gercek kosu | exit=1; cikti §5'te aynen |
-| 7 | `git diff --name-only origin/master...HEAD` | commit sonrasi olcum asagida guncellenecek |
+| 7 | `git diff --name-only origin/master...HEAD` | exit=0; cikti yalniz izinli yollar: `superagent/03_briefs/D-182_BRIEF.md`, `superagent/03_briefs/D-182_REPORT.md`, `superagent/03_briefs/D-182_allowlist.json`, `superagent/04_docs_memory_context/qa_reports/D-182.json`, `tools/brief_precheck.py`; `scripts/` eslesmesi yok |
 | 8 | gap | `[CAPABILITY_GAP: brief_precheck_ci_disi]` beyanli (§8) |
 | 9 | model kimligi | §7 |
 
