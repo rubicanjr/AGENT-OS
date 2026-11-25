@@ -2,6 +2,7 @@
   "decision": "D-175",
   "unfrozen": [
     "scripts/ci_gate.py",
+    "scripts/review_precheck.py",
     "scripts/office_verifier_d175.ps1",
     "superagent/03_briefs/D-175_BRIEF.md",
     "superagent/03_briefs/D-175_allowlist.json",
@@ -20,20 +21,21 @@
     "superagent/03_briefs/D-175_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer (claude) yazar. BUILDER YAZMAZ.",
     "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). Faz B'de yazilirsa Faz C'de yeniden yazim gerekir ve kapi bunu DELTA REVIEW diye FAIL eder (ci_gate.py G18).",
     "superagent/04_docs_memory_context/qa_reports/D-175.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0, total = toplam.",
-    "superagent/04_docs_memory_context/qa_reports/D-175-review.json": "Bagimsiz reviewer uretir, kullanici commit eder. reviewer: 'claude', builder: 'devin'. YENI SEMAYI KENDISI DE SAGLAR (ornek kayit olur). BUILDER YAZMAZ."
+    "superagent/04_docs_memory_context/qa_reports/D-175-review.json": "Bagimsiz reviewer uretir, kullanici commit eder. reviewer: 'claude', builder: 'devin'. YENI SEMAYI KENDISI DE SAGLAR (ornek kayit olur). BUILDER YAZMAZ.",
+    "scripts/review_precheck.py": "YALNIZ self-test FIKSTUR BAKIMI (ERRATA Faz A-2). `mk()` (satir ~150-158) uretttigi review kaydina `builder_model`, `reviewer_model`, `kanit` alanlarini ekler ve bu degerleri fikstur rapor govdesine metin olarak yazar; boylece P01 'dogru kayit -> PRECHECK PASS' yeni semayla gecer. KONTROL MANTIGINA DOKUNULMAZ: hicbir [FAIL] kosulu gevsetilmez, hicbir P-testi silinmez/atlanmaz, `--self-test` sayisi 20'nin altina DUSMEZ. Bu dosya kapi degil, kapinin yerel on-kontrolu; semayi dogrulamaz, kendi fiksturunu uretir."
   },
   "limits": {
     "scripts/ci_gate.py": 900,
-    "scripts/office_verifier_d175.ps1": 115
+    "scripts/office_verifier_d175.ps1": 115,
+    "scripts/review_precheck.py": 240
   },
-  "limits_note": "Olculen (origin/master 9f0ceee): ci_gate.py 794, office_verifier_d175.ps1 113. Dort kontrol + ~9 self-test icin ~100 satir pay birakildi (900). INC-06: teslimde olc, PAY BIRAK. Asim -> bicim-only sikistir; olmazsa DUR. Limit artirimi = supersession, DECISION_LOG'a beyan.",
+  "limits_note": "Olculen (origin/master 9f0ceee): ci_gate.py 794, review_precheck.py 218, office_verifier_d175.ps1 113. ERRATA Faz A-2: review_precheck.py ilk surumde DONMUSTU; BUILDER olctu ve `mk()` fiksturunun yeni zorunlu alanlari uretmedigi icin P01'in FAIL verdigini (19/20) gosterdi. Bagalasim yuzeyi ARCHITECT tarafindan yeniden olculdu (`grep -rln` scripts/ tools/ .github/): tam olarak ci_gate.py ve review_precheck.py; tools/approvals.py yanlis pozitif. Limit 240 (olculen 218, pay 22). INC-06: teslimde olc, PAY BIRAK. Asim -> DUR. Limit artirimi = supersession.",
   "frozen": [
     "scripts/ci_verify.sh",
     "scripts/ci_verify.ps1",
     "scripts/ci_regression.txt",
     "scripts/ci_protected_paths.txt",
     "scripts/office_verifier_d139.ps1",
-    "scripts/review_precheck.py",
     "scripts/on_kontrol.ps1",
     "scripts/limit_scan.py",
     "scripts/verifier_copy_check.py",
@@ -46,7 +48,7 @@
     "superagent/05_skills/**",
     "office_events.jsonl"
   ],
-  "frozen_note": "AGENTS.md ve .gitattributes bu kararda DONMUS: ders metinleri ve satir sonu kurali AYRI kararlara birakildi (kapsam disciplini). `tools/**` tamamen donmus: bu karar yalniz kapiyi degistirir. `scripts/ci_verify.*` donmus cunku VERIFY_RECORD yolu (ci_verify.ps1 satir 82 `--emit-record --from-env`) bu kararin kapsami disidir.",
+  "frozen_note": "AGENTS.md ve .gitattributes bu kararda DONMUS: ders metinleri ve satir sonu kurali AYRI kararlara birakildi (kapsam disciplini). `tools/**` tamamen donmus: bu karar yalniz kapiyi degistirir. `scripts/ci_verify.*` donmus cunku VERIFY_RECORD yolu (ci_verify.ps1 satir 82 `--emit-record --from-env`) bu kararin kapsami disidir. ERRATA Faz A-2: `scripts/review_precheck.py` donmus listeden CIKARILDI (fikstur bakimi icin); `scripts/on_kontrol.ps1` donmus kalir (yalniz sarmalayici).",
   "tests": [
     "yerel_kapi"
   ],

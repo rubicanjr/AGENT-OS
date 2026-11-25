@@ -83,6 +83,8 @@ gecer. Bu, reviewer kimligine olan bagimliligi azaltir — kapiyi **gevsetmeden*
   `ci_gate.py --self-test` sayisi yalniz ARTAR. Dusmesi durma kosuludur.
 - **TRAP-D175-D** — `AGENTS.md`, `.gitattributes`, `tools/**`, `scripts/ci_verify.*`, `scripts/ci_regression.txt`
   donmustur. Ders metinleri ve satir sonu kurali **ayri kararlara** birakildi.
+  **ERRATA Faz A-2:** `scripts/review_precheck.py` bu listeden CIKARILDI — yalniz self-test fikstur bakimi icin,
+  kontrol mantigina dokunulmadan (bkz. §4 limitler ve §7.1).
 - **TRAP-D175-E** — `DECISION_LOG` Faz B'de degistirilmeyecek (G18).
 
 ## 4. LIMITLER
@@ -90,6 +92,7 @@ gecer. Bu, reviewer kimligine olan bagimliligi azaltir — kapiyi **gevsetmeden*
 | Yol | Limit | Olculen (base) |
 |---|---|---|
 | `scripts/ci_gate.py` | 900 | **794** |
+| `scripts/review_precheck.py` | 240 (ERRATA §7.1) | **218** |
 | `scripts/office_verifier_d175.ps1` | 115 | 113 (ARCHITECT uretti, DEGISMEZ) |
 
 INC-06: teslimde olc, **pay birak**. Asim -> bicim-only sikistir; olmazsa DUR.
@@ -117,6 +120,7 @@ alanlar o kosuda zorunlu degildir. Buna ragmen reviewer kaydi yeni semayi **sagl
 - `REVIEWERS` / `KRITIK_REVIEWER` degismesi gerekiyorsa **DUR** (TRAP-A)
 - `emit_record` / VERIFY_RECORD degismesi gerekiyorsa **DUR** (TRAP-B)
 - `ci_gate.py --self-test` sayisi 68'in altina duserse **DUR** (TRAP-C)
+- `review_precheck.py --self-test` sayisi 20'nin altina duserse ya da bir kontrol gevsetilmesi gerekiyorsa **DUR**
 - Donmus bir yol degismesi gerekiyorsa **DUR** (TRAP-D)
 - Limit asilirsa **DUR**
 - Mevcut bir kontrolu gevsetmeden yeni kontrol eklenemiyorsa **DUR ve olcumu getir**
@@ -138,3 +142,30 @@ alanlar o kosuda zorunlu degildir. Buna ragmen reviewer kaydi yeni semayi **sagl
 | `.gitattributes` `*.ps1` / `*.txt` eol kurali | ayri karar |
 | `KRITIK_REVIEWER`'a yeni kimlik eklenmesi | **onerilmiyor**; gerekirse kendi karari + kendi review'u |
 | Ofis (D-173 gorsel dogrulama, D-126 bosluğu) | ayri karar |
+
+## 7. ERRATA
+
+### 7.1 Faz A-2 (2026-11-25 20:05) — `review_precheck.py` donmus listeden cikarildi
+
+**BUILDER'in durma kosulu dogruydu (TRAP-D175-D).** Olculen: `scripts/review_precheck.py` kendi self-test
+fiksturunu uretir (`mk()`, satir ~150-158) ve o fikstur bir review kaydi kurar. Yeni zorunlu alanlar
+(`builder_model`, `reviewer_model`, `kanit`) fiksturde olmadigi icin `P01 dogru kayit -> PRECHECK PASS`
+testi FAIL verdi (**19/20**). `scripts/ci_verify.sh` **satir 47** ve `scripts/ci_verify.ps1` **satir 57**
+bu self-test'i kosar, yani PR'in CI'i **yapisal olarak** kirmizi olurdu.
+
+**Kok neden ARCHITECT'tedir:** brief'i yazarken `ci_gate.py`'nin kendi fikstur ureticisini (`reviewed(...)`)
+olcup `unfreeze_scope`'a yazdim, ama **ayni semayi kuran ikinci dosyayi aramadim**. Bu, 2026-11-25
+tarihli diger alti olculmemis iddiayla ayni sinif hatadir.
+
+**Bagalasim yuzeyi bu defa olculdu** (`grep -rln "review.json|reviewer|report_sha256" scripts/ tools/ .github/`):
+tam olarak **iki** dosya — `scripts/ci_gate.py` ve `scripts/review_precheck.py`. `tools/approvals.py`
+yanlis pozitiftir (satir 192'de "reviewer" yalnizca bir mesaj metnidir; `--self-test` review kaydi uretmez).
+Baska bir dosya etkilenmez.
+
+**Karar:** `scripts/review_precheck.py` `unfrozen`'a alindi, kapsami **yalniz fikstur bakimi** ile
+sinirlandirildi (allowlist `unfreeze_scope`). Kontrol mantigi, `[FAIL]` kosullari ve P-testlerinin sayisi
+**degismeyecek**; `--self-test` 20'nin altina dusmeyecek. Limit 240 (olculen 218, pay 22).
+
+**Gevsetme degildir:** bir fiksturun yeni zorunlu alanlari uretmesi, semanin kendisini zayiflatmaz.
+Zaten `ci_gate.py`'nin `reviewed(...)` fiksturu icin ayni izin ilk surumde verilmisti; eksik olan,
+ayni izinin ikinci dosya icin de verilmesiydi.
