@@ -1,0 +1,17 @@
+{
+  "decision": "D-172",
+  "builder": "devin",
+  "date": "2026-11-25",
+  "kriterler": {
+    "dogruluk": {"puan": 3, "neden": "bagimsiz review ve verify kaydi yok (TRAP-T6; PASS yalniz CI)"},
+    "kapsam": {"puan": 5, "neden": "H1+H2+H3 tamam; R1-R18 + R19-R24; mutasyon olcumu 6/6"},
+    "kanit": {"puan": 5, "neden": "her iddia dosya:satir/SHA256/exit kodu ile; mutasyon ve gercek-git rename kaniti var"},
+    "limit": {"puan": 5, "neden": "185/200, 46/60, 137/140, 113/115; pay birakildi, artis yok"},
+    "durustluk": {"puan": 5, "neden": "yorum/sapmalar beyanli (symbolic-ref, --no-renames, .md harf duyarliligi); olculmeyenler yazili"},
+    "guvenlik": {"puan": 5, "neden": "salt-okur; shell=True yok; git alt komutlari sinirli ve raporlu; hook ezmez"},
+    "surec": {"puan": 5, "neden": "allowlist disi dosya yok; frozen ihlali 0; journal degismedi; DECISION_LOG'a dokunulmadi"},
+    "tekrarlanabilirlik": {"puan": 5, "neden": "self-test 25/25 deterministik, gecici dizin temizleniyor; ci_regression'a yerel_kapi 24 eklendi"}
+  },
+  "total": 38,
+  "not": "8 kriter x 5 = 40 uzerinden. dogruluk 3: bagimsiz verify yok. hook_kur.ps1 gercek masaustunde kosulmadi (yalniz CI windows parse)."
+}

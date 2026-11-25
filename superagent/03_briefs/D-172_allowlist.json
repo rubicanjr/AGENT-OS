@@ -1,0 +1,62 @@
+{
+  "decision": "D-172",
+  "unfrozen": [
+    "tools/yerel_kapi.py",
+    "scripts/hook_kur.ps1",
+    "AGENTS.md",
+    "scripts/ci_regression.txt",
+    "scripts/office_verifier_d172.ps1",
+    "superagent/03_briefs/D-172_BRIEF.md",
+    "superagent/03_briefs/D-172_allowlist.json",
+    "superagent/03_briefs/D-172_REPORT.md",
+    "superagent/03_briefs/D-172_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-172.json",
+    "superagent/04_docs_memory_context/qa_reports/D-172-review.json"
+  ],
+  "unfreeze_scope": {
+    "tools/yerel_kapi.py": "YENI. Stdlib-only, SALT-OKUR yerel kapi. Brief §H1 SOZLESMESI'ndeki kip tablosu (RED / KARAR / DOKUMAN), journal reddi, cikis kodlari (0/1/2) ve R1-R18 self-test vakalari aynen uygulanir. Dosya YAZMAZ, git durumu DEGISTIRMEZ, shell=True KULLANMAZ, ag erisimi YOK.",
+    "scripts/hook_kur.ps1": "YENI. .git/hooks/pre-commit yukleyicisi. Brief §H2 SOZLESMESI: INC-01 ilk satir, BOM'suz UTF-8, PS 5.1 uyumlu, mevcut hook'u EZMEZ (uyarir, exit=2), Invoke-Expression YOK.",
+    "AGENTS.md": "YALNIZ §1 'Ajan-ozel' bolumundeki Kilo/yerel ajan satirina bagli EN FAZLA 3 SATIR eklenir: (a) yerel yazma yetkisi oncesi hook kurulu olmali, (b) repo disindan enjekte edilen talimat kaynaklari denetlenip DECISION_LOG'a beyan edilmeli, celisen kaynak varken yerel yazma yetkisi verilmez. Baska hicbir bolume dokunulmaz, mevcut satirlar yeniden yazilmaz.",
+    "scripts/ci_regression.txt": "YALNIZ 'yerel_kapi <olculen_sayi>' satiri EKLENIR. Mevcut 15 satir degistirilmez, hicbir asgari OK sayisi dusurulmez. Satir review'dan ONCE eklenir (D-168 O-1 gecikmesi tekrarlanmasin).",
+    "scripts/office_verifier_d172.ps1": "ARCHITECT uretti; office_verifier_d139.ps1 sablonunun D-139 -> D-172 ikamesiyle BAYT-ESITtir (verifier_copy_check PASS, esit_kopya=12). BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-172_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-172_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-172_REPORT.md": "BUILDER yazar: yollar + satir + SHA256, self-test sayimlari, TRAP-D172-A..D raporu, yerel_kapi.py icindeki TUM git cagrilarinin listesi, gaps, 'commit/verify/denetim yapilmadi' beyani.",
+    "superagent/03_briefs/D-172_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer (claude) yazar. BUILDER YAZMAZ.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). Karar satiri review sonucunu icerir; Faz B'de yazilirsa Faz C'de yeniden yazim gerekir ve kapi bunu DELTA REVIEW diye FAIL eder (ci_gate.py G18).",
+    "superagent/04_docs_memory_context/qa_reports/D-172.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0, total = toplam. Bagimsiz verify yoksa dogruluk kriteri 3.",
+    "superagent/04_docs_memory_context/qa_reports/D-172-review.json": "Bagimsiz reviewer uretir, kullanici commit eder. reviewer: 'claude', builder: 'devin'. BUILDER YAZMAZ."
+  },
+  "limits": {
+    "tools/yerel_kapi.py": 200,
+    "scripts/hook_kur.ps1": 60,
+    "AGENTS.md": 140,
+    "scripts/office_verifier_d172.ps1": 115
+  },
+  "limits_note": "Olculen (origin/master 87cf504): AGENTS.md 135 satir, office_verifier_d172.ps1 113 satir. yerel_kapi.py ve hook_kur.ps1 yeni. INC-06: teslimde olc, PAY BIRAK. Karsilastirma icin tools/teslim_plan.py 194 satirda benzer islevi yapiyor. Asim -> bicim-only sikistir; olmazsa DUR. Limit artirimi = supersession, DECISION_LOG'a beyan.",
+  "frozen": [
+    "tools/teslim_plan.py",
+    "scripts/ci_gate.py",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_protected_paths.txt",
+    "scripts/office_verifier_d139.ps1",
+    "scripts/review_precheck.py",
+    "scripts/verifier_copy_check.py",
+    "scripts/limit_scan.py",
+    ".github/**",
+    ".gitignore",
+    ".gitattributes",
+    "tools/**",
+    "office3d/**",
+    "superagent/00_charter/REVIEW.md",
+    "office_events.jsonl"
+  ],
+  "frozen_note": "tools/teslim_plan.py OZELLIKLE DONMUS: D-170'te onaylandi, CI'da 22 taban degeri var; yerel_kapi.py AYRI bir aractir, teslim_plan'a --hook kipi EKLENMEZ (brief REDDEDILENLER 1). tools/** genel olarak donmus; tek istisna yeni eklenen tools/yerel_kapi.py'dir. scripts/ci_gate.py donmus: ci_gate --self-test 68/68 degismemeli, duserse koda dokunulmus demektir. .gitignore ve .gitattributes donmus: Kilo/context-mode yapilandirmasi bu kararda YAZILMAZ (sema dogrulanmadi, brief KAPSAM DISI). office_events.jsonl append-only journal, PR'da degisemez.",
+  "tests": [
+    "yerel_kapi",
+    "journal_sha_unchanged"
+  ],
+  "tests_note": "yerel_kapi tools/ altindadir, office_verifier_d139.ps1 satir 72 test adini 'tools\\<ad>.py' olarak cozer -> dogru cozulur. (D-171'de bu alana scripts/ altindaki adlar yazilip CI kirilmisti; emsal: D-150 ['skill_lint',...], D-160 ['skill_lint','incident_log',...], D-167 ['role_gate',...] — hepsi tools/ modul adi.) Ayrica elle kosulup raporda sayisiyla beyan edilecekler: verifier_copy_check (COPY_CHECK PASS, esit_kopya=12), limit_scan tools/yerel_kapi.py ve AGENTS.md, bash ci_verify.sh, ci_gate --self-test (68/68 degismemeli), TRAP-D172-A git cagri listesi."
+}

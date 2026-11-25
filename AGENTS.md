@@ -23,6 +23,8 @@ BUILDER kendi olcumunu PASS sayamaz: PASS YALNIZ CI yesil kanitiyla ilan edilir;
 Ajan-ozel:
 - **Devin / bulut ajanlari:** her is ayri dalda (`d-NNN-kisa-ad`), PR ile biter. `master`'a dogrudan push, force-push, rebase YASAK. Merge kullanicinin (§1b).
 - **Kilo / yerel ajanlar:** commit/`git add` YASAK; is raporla biter, commit blogunu kullanici kosar.
+  - Yerel ajana yazma yetkisi verilmeden once `scripts/hook_kur.ps1` kosulmus ve `.git/hooks/pre-commit` kurulu olmalidir (D-172; kurulum acik adimdir, yeni klonda hook yoktur).
+  - Yerel ajanin baglamina repo disindan enjekte edilen her talimat kaynagi (eklenti, MCP sunucusu, yonlendirme blogu) denetlenir ve DECISION_LOG'a beyan edilir; AGENTS.md ile celisen kaynak varken yerel yazma yetkisi verilmez.
 
 ## 1b. OTONOM MOD (D-139, kullanici karari 2026-11-22)
 
