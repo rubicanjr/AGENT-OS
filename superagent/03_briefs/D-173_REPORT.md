@@ -9,7 +9,7 @@ Bu rapor yazildiginda **commit/verify/denetim YAPILMADI** (bu dosya ve QA disind
 |---|---|---|---|---|
 | `office3d/office3d_anim.js` | 190 | 200 | 10 | `d9476751a361bb987a21afc5df63d33904599587c693793ece2c3af6b37df59d` |
 | `office3d/office3d.js` | 258 | 270 | 12 | `11f8cac792bd36537b77a33f521721061c7a2e966d5a76ee3797b7c138a4734c` |
-| `scripts/office3d_astar_test.mjs` | 224 | 230 | 6 | `ca88dcfc268fc4ce44cdeee82fbb48c39f9cd4e83104ad794302d9a5a818351e` |
+| `scripts/office3d_astar_test.mjs` | 229 | 230 | 1 | `18b81176cdb1f42536473d8083821cfeca7ceef95b1120be6f11368bbbe0c601` |
 | `scripts/office_verifier_d173.ps1` | 113 | 115 | 2 | `d7b00d03446538defcce4500e6a45a2e6b91bbab87c64dfbd9348819d72799d5` (ARCHITECT, DEGISMEDI) |
 
 `office3d.js` diff'i tam olarak **1 satir** (`git diff --stat`: 1 insertion, 1 deletion — satir 106). Baska hicbir satira dokunulmadi.
@@ -56,14 +56,19 @@ D-173 allowlist'i (ARCHITECT artefakti) 200 limitiyle yazilmis; bu raporla **D-1
 | Sure sabit WALK_S (oran yok) | **M4 kırılıyor** (32/33) |
 | Yol takibi tamamen kapali | M3-M9 kırılıyor / test cokuyor (pass olamaz) |
 | Eski kod (HEAD oncesi) + yeni testler | M1-M3 kırılıyor / test cokuyor (33 yerine 20 iddia vardi, yeniler HIC gecmez) |
+| losClear zayif (n=1: ornekleme kaciriyor) | M3/M4/M5/M6/M9/M12 kırılıyor (pass olamaz) |
 
 ## 5. M12 kabul kriteri (H4)
 
-Standart ofis yerlesimi, 5 rol x 20 durum gecisi (100 hareket): **toplam fallback = 0**, tumu tam hedefe variyor, 12 gecis yol takip etti (dolanma gerekti), gerisi duz hat. `mover` fallback'i pratikte kullanilmiyor — kanitlandi.
+Standart ofis yerlesimi, 5 rol x 20 durum gecisi (100 hareket; review sonrasi her gecis MID-WALK retarget ile kosuluyor): **toplam fallback = 0**, tumu tam hedefe variyor, 14 gecis yol takip etti, gerisi duz hat. `mover` fallback'i pratikte kullanilmiyor — kanitlandi.
 
 ## 6. Satir 106 nav dogrulamasi
 
 Harness `office3d.js`'i import etmiyor; ayri olcum: satir 106'daki ifade cikarilip `SLOTS`+`A` ile degerlendirildi, `g` testin G'siyle ayni ve **85x115 = 9775 hucrenin tamaminda** `blocked` test nav'i ile birebir ayni (uyumsuz=0, mobilya-hucre=138).
+
+## 6b. Bagimsiz bacak denetci (review ANALYSIS-2 duzeltmesi)
+
+M3'un ilk surumu bacaklari `losClear` ile denetliyordu — uygulamayla AYNI ornekleyici: ornekler arasinda kalan kesisim testten de kacardi. Duzeltme: test artik bagimsiz ve KESIN bir denetci kullaniyor (`segBox` slab testi — segment vs hucre karesi, ornekleme YOK, hucre taramasi). Uygulamadaki `losClear` ise cell/4 orneklemede kaliyor (karar noktasi); bacak dogrulamasi artik ona bagli degil. Test dosyasi 229/230 (pay 1).
 
 ## 7. Yorum / sapma beyanlari
 
@@ -89,4 +94,4 @@ Harness `office3d.js`'i import etmiyor; ayri olcum: satir 106'daki ifade cikaril
 - `losClear` kenar hassasiyeti (§7.2).
 - `office_verifier_d173.ps1` yalniz CI windows job'unda parse+dry-run ile dogrulanir; BUILDER degistirmedi.
 - ACU: oturum icinden olculemiyor (`[CAPABILITY_GAP: acu_olculemiyor]`).
-- Harness disindaki gecislerde (mid-walk retarget) eski/yeni farki olculmedi: diferansiyel test yalniz 2-arg cagri bicimini kapsadi (kapsayan durum: uygulama her zaman 2-arg cagriyor cunku `applyStatus` haric cagri yok; mid-walk retarget 2-argmanli olarak kapsaniyor).
+- **Mid-walk retarget (review duzeltmesi).** Raporun ilk surumunde "diferansiyel test uygulamayi kapsiyor cunku `applyStatus` 2-arg cagiriyor" yaziyordu — YANLIS: `applyStatus` artik 3 argumanla (nav'li) cagiriyor. Duzeltme: M12 artik her geciste once baska bir hedefe 5 tick YARIM yuruyup sonra hedefe retarget ediyor (mid-walk retarget dahil 100 gecis, fallback = 0, 14 yollu). 2-arg diferansiyel olcum ayri ve hala gecerli (geriye donuk uyum icin).
