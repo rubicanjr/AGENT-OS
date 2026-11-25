@@ -1,0 +1,12 @@
+{
+  "decision_id": "D-171",
+  "reviewed_sha": "750a03df44da70eaf9e5128f42330c4923315db2",
+  "reviewer": "human",
+  "builder": "claude",
+  "yuksek": 0,
+  "orta": 1,
+  "dusuk": 3,
+  "verdict": "APPROVE",
+  "report_sha256": "ba70b020249312c578b35f93c72f663079463e8df5dc17479a22ab5d400c2b63",
+  "session_url": ""
+}
