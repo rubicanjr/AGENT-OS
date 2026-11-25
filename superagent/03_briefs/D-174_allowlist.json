@@ -25,11 +25,11 @@
     "superagent/04_docs_memory_context/qa_reports/D-174-review.json": "Bagimsiz reviewer uretir, kullanici commit eder. reviewer: 'claude', builder: 'deepseek'. BUILDER YAZMAZ."
   },
   "limits": {
-    "tools/eval_task_runner.py": 200,
+    "tools/eval_task_runner.py": 320,
     "scripts/ci_regression.txt": 20,
     "scripts/office_verifier_d174.ps1": 115
   },
-  "limits_note": "Olculen (origin/master ece880f): ci_regression.txt 16, office_verifier_d174.ps1 113, eval_task_runner.py YOK (yeni). Karsilastirma: tools/eval_runner.py 189, tools/yerel_kapi.py 198. INC-06: teslimde olc, PAY BIRAK. Asim -> bicim-only sikistir; olmazsa DUR. Limit artirimi = supersession, DECISION_LOG'a beyan.",
+  "limits_note": "Olculen (origin/master ece880f): ci_regression.txt 16, office_verifier_d174.ps1 113, eval_task_runner.py YOK (yeni). ERRATA 2026-11-25 (Faz A-2): ilk limit 200 idi; ARCHITECT bunu olcmeden, tools/eval_runner.py (189) ve tools/yerel_kapi.py (198) benzetmesiyle koymustu. BUILDER olcumu: 288 satir (12 iddialik self-test blogu dahil). Limit 320'ye cikarildi; bicim-only sikistirma kalite pahasina olurdu. Raporda satir sayisi kosucu govdesi / self-test blogu diye AYRI belirtilir. INC-06: teslimde olc, PAY BIRAK. Asim -> DUR. Limit artirimi = supersession, DECISION_LOG'a beyan.",
   "frozen": [
     "superagent/05_skills/eval/tasks_public.json",
     "superagent/05_skills/eval/hidden_manifest.json",

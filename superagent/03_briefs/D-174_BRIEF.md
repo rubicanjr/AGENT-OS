@@ -66,9 +66,12 @@ sayimi, rubrik degerleri, tekrarlanabilirlik, ve "olcum kosulmadan puan uretmeme
 
 Yapmasi gerekenler:
 
-1. **Sema dogrulama** — her gorevde `id`, `sinif`, `baslik`, `girdi`, `kaynak`, `olcutler`, `rubrik` alanlari
-   dolu; `sinif` degeri dosyadaki `siniflar` anahtarlarindan biri; `rubrik` yalniz 5/3/0 degerleri icerir.
-   Ihlal -> satir/`id` ile raporlanir.
+1. **Sema dogrulama** — her gorevde `id`, `sinif`, `baslik`, `girdi`, `kaynak`, `olcutler`, `rubrik`
+   anahtarlari VAR ve tipi dogru: `kaynak` ve `olcutler` liste, `rubrik` sozluk, digerleri bos olmayan string.
+   **`kaynak` bos liste olabilir** (olculdu: 18 dolu / 3 bos; K01, T02, T04 kendi kendine yeterli gorevler,
+   repo dosyasina atif yapmazlar) -> arac `kaynak_dolu` / `kaynak_bos` sayilarini RAPORLAR, FAIL saymaz.
+   `sinif` degeri dosyadaki `siniflar` anahtarlarindan biri; `rubrik` ANAHTARLARI tam olarak `{"5","3","0"}`.
+   Ihlal -> `id` ile raporlanir.
 2. **Sinif sayimi** — gorevleri sinifa gore sayar; `siniflar` sozlugunde tanimli ama gorevi olmayan sinif
    ve gorevi olup tanimsiz sinif ayri ayri raporlanir.
 3. **Mock kol** — her gorev icin bir sonuc kaydi uretir: `{id, sinif, kol: "mock", durum: "NOT_RUN", puan: null}`.
@@ -91,9 +94,9 @@ Yapmasi gerekenler:
 | # | Iddia |
 |---|---|
 | S1 | `tasks_public.json` okunur; `gorevler` bos degil; sayisi raporlanir |
-| S2 | Her gorevde zorunlu yedi alan dolu (ihlal=0) |
+| S2 | Her gorevde zorunlu yedi **anahtar var ve tipi dogru** (`kaynak` liste, `rubrik` sozluk, `olcutler` liste, digerleri bos olmayan string). `kaynak` BOS OLABILIR; arac `kaynak_dolu=N kaynak_bos=M` diye raporlar, FAIL saymaz. Ihlal = eksik anahtar ya da yanlis tip (ihlal=0) |
 | S3 | Her `sinif` degeri `siniflar` anahtarlarinda var (ihlal=0) |
-| S4 | `rubrik` yalniz 5/3/0 degerleri icerir (ihlal=0) |
+| S4 | `rubrik` ANAHTARLARI tam olarak `{"5","3","0"}`; degerler serbest metin (ihlal=0) |
 | S5 | `id` degerleri benzersiz (tekrar=0) |
 | S6 | Sinif sayimi toplami = gorev sayisi |
 | S7 | Mock kol her gorev icin tam bir kayit uretir; `puan` alaninin **tamami** `null` |
@@ -123,7 +126,7 @@ Yapmasi gerekenler:
 
 | Yol | Limit | Olculen (base) |
 |---|---|---|
-| `tools/eval_task_runner.py` | 200 | yeni dosya (karsilastirma: `eval_runner.py` 189, `yerel_kapi.py` 198) |
+| `tools/eval_task_runner.py` | **320** (ERRATA, bkz. §9.5) | yeni dosya; BUILDER olcumu 288 |
 | `scripts/ci_regression.txt` | 20 | 16 |
 | `scripts/office_verifier_d174.ps1` | 115 | 113 (ARCHITECT uretti, DEGISMEZ) |
 
@@ -170,6 +173,15 @@ REVIEW.md §3 geregi, bu brief'i yazan kisinin ayni oturumda yaptigi olculmemis 
 3. **"`eval_runner.py --self-test` bozuk"** — yanlis teshis. Oyle bir mod hic yok; arac baska bir ise yariyor.
 4. **"gizli set sizarsa golden set yanar"** — abartili. Manifest yalniz kimlik + SHA256 tutuyor;
    gorev metni repoda degil. Risk gercek ama blokaj seviyesinde degil.
+
+5. **Faz A-2 ERRATA (2026-11-25 14:55, BUILDER durma kosulu sonrasi)** — brief'in ilk surumu iki yerde yanlisti:
+   (a) §4.1 ve S2 "yedi alan **dolu**" diyordu; veri olculmeden yazilmisti. Olcum: `kaynak` 18 dolu / 3 bos
+   (K01 sifirdan modul yazdirir, T02 ve T04 metni GIRDININ icinde verir — ucu de repo dosyasina atif yapmaz).
+   Bos `kaynak` dogru veridir; S2 artik anahtar varligi + tip olcer, doluluk sayilir ve RAPORLANIR.
+   (b) S4 "rubrik 5/3/0 **degerleri**" diyordu; dogrusu **anahtarlari** `{"5","3","0"}`, degerler serbest metin.
+   (c) `tools/eval_task_runner.py` limiti 200'du; bu sayi olculmeden, `eval_runner.py` (189) ve `yerel_kapi.py`
+   (198) benzetmesiyle konmustu. BUILDER olcumu 288 -> limit **320**. Bicim-only sikistirma kalite pahasina olurdu.
+   BUILDER bu uc noktada DOGRU davrandi: gorev setine dokunmadi (TRAP-A), iddiayi tek basina gevsetmedi, olcumu getirdi.
 
 D-173 review'unun R-D173-O-1 bulgusu ayni sinifti (korunan yol iddiasi olculmeden yazilmisti).
 Kalici onlem bu brief'te uygulandi: **her korunan-yol ve sema iddiasi dosya + satir numarasiyla olculup yazildi.**
