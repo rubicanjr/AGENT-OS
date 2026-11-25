@@ -1,0 +1,60 @@
+{
+  "decision": "D-173",
+  "unfrozen": [
+    "office3d/office3d_anim.js",
+    "office3d/office3d.js",
+    "scripts/office3d_astar_test.mjs",
+    "scripts/office_verifier_d173.ps1",
+    "superagent/03_briefs/D-173_BRIEF.md",
+    "superagent/03_briefs/D-173_allowlist.json",
+    "superagent/03_briefs/D-173_REPORT.md",
+    "superagent/03_briefs/D-173_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-173.json",
+    "superagent/04_docs_memory_context/qa_reports/D-173-review.json"
+  ],
+  "unfreeze_scope": {
+    "office3d/office3d_anim.js": "setTarget(m,tgt,nav) opsiyonel ucuncu arguman; step yol takibi; m.path / m.leg / m.fallback alanlari; satir 146'daki [CAPABILITY_GAP: carpisma_kacinma_yok] satiri kaldirilir. gridPath, cellOf, cellCenter, deskRects, rectBlocked, GRID_MAX, applyPose, targetFor, inDesk, seatOf, ease, lerp ve WALK_S'in ACIK DEGERI ve ANLAMI DEGISMEZ. step icinde gridPath CAGRILMAZ (yol hesabi setTarget'ta).",
+    "office3d/office3d.js": "YALNIZ satir 106'daki setTarget cagrisina nav argumani eklenir; izgara (g) ve blocked burada uretilir (deskRects + rectBlocked ile). Dosyanin BASKA HICBIR satirina dokunulmaz.",
+    "scripts/office3d_astar_test.mjs": "Yeni iddialar EKLENIR (brief SELF-TEST LISTESI M1-M13). Mevcut 20 iddianin HICBIRI degistirilmez ya da gevsetilmez; degisirse gerekce beyan edilir.",
+    "scripts/office_verifier_d173.ps1": "ARCHITECT uretti; office_verifier_d139.ps1 sablonunun D-139 -> D-173 ikamesiyle BAYT-ESITtir (verifier_copy_check PASS, esit_kopya=13). BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-173_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-173_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-173_REPORT.md": "BUILDER yazar: yollar + satir + SHA256, yeni iddia sayisi, TRAP-D173-A..E raporu, gaps, 'commit/verify/denetim yapilmadi' beyani.",
+    "superagent/03_briefs/D-173_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer (claude) yazar. BUILDER YAZMAZ.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). Karar satiri review sonucunu icerir; Faz B'de yazilirsa Faz C'de yeniden yazim gerekir ve kapi bunu DELTA REVIEW diye FAIL eder (ci_gate.py G18).",
+    "superagent/04_docs_memory_context/qa_reports/D-173.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0, total = toplam.",
+    "superagent/04_docs_memory_context/qa_reports/D-173-review.json": "Bagimsiz reviewer uretir, kullanici commit eder. reviewer: 'claude', builder: 'devin'. BUILDER YAZMAZ."
+  },
+  "limits": {
+    "office3d/office3d_anim.js": 200,
+    "office3d/office3d.js": 270,
+    "scripts/office3d_astar_test.mjs": 230,
+    "scripts/office_verifier_d173.ps1": 115
+  },
+  "limits_note": "Olculen (origin/master 630467a): office3d_anim.js 148, office3d.js 258, office3d_astar_test.mjs 154, office_verifier_d173.ps1 113. INC-06: teslimde olc, PAY BIRAK. Asim -> bicim-only sikistir; olmazsa DUR. Limit artirimi = supersession, DECISION_LOG'a beyan.",
+  "frozen": [
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_regression.txt",
+    "scripts/ci_gate.py",
+    "scripts/ci_protected_paths.txt",
+    "scripts/office_verifier_d139.ps1",
+    "scripts/office3d_harness.mjs",
+    "scripts/_three_stub.mjs",
+    "scripts/_three_hooks.mjs",
+    "scripts/_three_register.mjs",
+    "office3d/office3d_assets.js",
+    "office3d/office3d_console.js",
+    "office3d/index.html",
+    "office3d/vendor/three.module.min.js",
+    "tools/**",
+    "AGENTS.md",
+    "office_events.jsonl"
+  ],
+  "frozen_note": "scripts/office3d_harness.mjs OZELLIKLE DONMUS: satir 75 ve 79 setTarget'i IKI argumanla cagirip duz hat davranisi bekliyor; bu dosyanin DEGISMEDEN gecmesi TRAP-D173-A'nin kabul kriteridir. Harness'in degismesi gerekiyorsa DUR ve sor. scripts/ci_regression.txt donmus ve OZELLIKLE dokunulmamali: ci_verify.sh satir 30 regresyon dongusu 'tools/<ad>.py --self-test' kosar, office3d_astar_test bir .mjs ve scripts/ altindadir; listeye eklemek CI'i kirar (brief KAPSAM DISI). tools/** ve AGENTS.md bu kararda tamamen disaridadir.",
+  "tests": [
+    "journal_sha_unchanged"
+  ],
+  "tests_note": "Bu kararda hicbir tools/ modulu degismiyor -> verifier'in kosacagi self-test YOK. (office_verifier_d139.ps1 satir 72 test adini 'tools\\<ad>.py' olarak cozer; office3d_astar_test bir .mjs oldugu icin buraya YAZILAMAZ — D-171'de bu alana scripts/ altindaki ad yazilip CI kirilmisti.) Elle kosulup raporda sayisiyla beyan edilecekler: node scripts/office3d_astar_test.mjs (mevcut 20 + yeni M1-M13), node scripts/office3d_harness.mjs (DEGISMEDEN gecmeli), her JS dosyasi icin ayri 'node --check', verifier_copy_check (COPY_CHECK PASS, esit_kopya=13), limit_scan dort yol icin, bash scripts/ci_verify.sh."
+}
