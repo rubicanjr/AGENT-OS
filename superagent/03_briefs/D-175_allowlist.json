@@ -1,0 +1,54 @@
+{
+  "decision": "D-175",
+  "unfrozen": [
+    "scripts/ci_gate.py",
+    "scripts/office_verifier_d175.ps1",
+    "superagent/03_briefs/D-175_BRIEF.md",
+    "superagent/03_briefs/D-175_allowlist.json",
+    "superagent/03_briefs/D-175_REPORT.md",
+    "superagent/03_briefs/D-175_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-175.json",
+    "superagent/04_docs_memory_context/qa_reports/D-175-review.json"
+  ],
+  "unfreeze_scope": {
+    "scripts/ci_gate.py": "YALNIZ `check_review` fonksiyonuna DORT YENI KONTROL eklenir ve self-test'e bunlarin negatif/pozitif testleri yazilir. Sema SIKILASIR: hicbir mevcut kontrol gevsetilmez, silinmez, kosulu zayiflatilmaz. `REVIEWERS` ve `KRITIK_REVIEWER` sabitleri DEGISMEZ (TRAP-A). `emit_record`/`VFIELDS`/VERIFY_RECORD yoluna DOKUNULMAZ (TRAP-B). Mevcut 68 self-test korunur; fixture uretici (`reviewed(...)`, satir ~619) yeni zorunlu alanlari uretecek sekilde guncellenebilir — bu bir gevsetme degil, fixture bakimidir.",
+    "scripts/office_verifier_d175.ps1": "ARCHITECT uretti; office_verifier_d139.ps1 sablonunun D-139 -> D-175 ikamesiyle BAYT-ESITtir (verifier_copy_check PASS, esit_kopya=15). BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-175_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-175_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-175_REPORT.md": "BUILDER yazar: yollar + satir + SHA256, eklenen kontrol ve self-test sayilari, TRAP-A..E raporu, model kimligi beyani, gaps.",
+    "superagent/03_briefs/D-175_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer (claude) yazar. BUILDER YAZMAZ.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). Faz B'de yazilirsa Faz C'de yeniden yazim gerekir ve kapi bunu DELTA REVIEW diye FAIL eder (ci_gate.py G18).",
+    "superagent/04_docs_memory_context/qa_reports/D-175.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0, total = toplam.",
+    "superagent/04_docs_memory_context/qa_reports/D-175-review.json": "Bagimsiz reviewer uretir, kullanici commit eder. reviewer: 'claude', builder: 'devin'. YENI SEMAYI KENDISI DE SAGLAR (ornek kayit olur). BUILDER YAZMAZ."
+  },
+  "limits": {
+    "scripts/ci_gate.py": 900,
+    "scripts/office_verifier_d175.ps1": 115
+  },
+  "limits_note": "Olculen (origin/master 9f0ceee): ci_gate.py 794, office_verifier_d175.ps1 113. Dort kontrol + ~9 self-test icin ~100 satir pay birakildi (900). INC-06: teslimde olc, PAY BIRAK. Asim -> bicim-only sikistir; olmazsa DUR. Limit artirimi = supersession, DECISION_LOG'a beyan.",
+  "frozen": [
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_regression.txt",
+    "scripts/ci_protected_paths.txt",
+    "scripts/office_verifier_d139.ps1",
+    "scripts/review_precheck.py",
+    "scripts/on_kontrol.ps1",
+    "scripts/limit_scan.py",
+    "scripts/verifier_copy_check.py",
+    "scripts/hook_kur.ps1",
+    ".github/workflows/verify.yml",
+    "AGENTS.md",
+    ".gitattributes",
+    "tools/**",
+    "office3d/**",
+    "superagent/05_skills/**",
+    "office_events.jsonl"
+  ],
+  "frozen_note": "AGENTS.md ve .gitattributes bu kararda DONMUS: ders metinleri ve satir sonu kurali AYRI kararlara birakildi (kapsam disciplini). `tools/**` tamamen donmus: bu karar yalniz kapiyi degistirir. `scripts/ci_verify.*` donmus cunku VERIFY_RECORD yolu (ci_verify.ps1 satir 82 `--emit-record --from-env`) bu kararin kapsami disidir.",
+  "tests": [
+    "yerel_kapi"
+  ],
+  "tests_note": "`ci_gate` tools/ altinda DEGIL (scripts/), bu yuzden office_verifier'in `tools\\<ad>.py` cozumune giremez (D-171/D-173 dersi). Elle kosulup raporda sayisiyla beyan edilecekler: `python scripts/ci_gate.py --self-test` (>=68, DUSMEYECEK), `bash scripts/ci_verify.sh`, `python scripts/limit_scan.py` iki yol icin, `python scripts/verifier_copy_check.py` (esit_kopya=15)."
+}
