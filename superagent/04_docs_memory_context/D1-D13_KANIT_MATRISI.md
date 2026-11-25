@@ -22,7 +22,7 @@
 - `tools/memory.py:3` — memory katmanında load, append-only save ve SESSION_ONLY silme davranışları tanımlı.
 - `tools/memory.py:45` — provenance şeması eksik veya geçersiz olduğunda kayıt BLOCKED durumuna düşer.
 - `tools/memory_recall.py:2` — zaman-geçerli durable memory recall ve enjeksiyon bütçesi tanımlı.
-- `tools/memory_recall.py:18` — SQLite şemasında created_at, valid_from, valid_until, supersede ve status alanları bulunur.
+- `tools/memory_recall.py:18` — SQLite şeması `memories` tablosunu `created_at TEXT NOT NULL` alanıyla başlatır.
 - `tools/compaction_policy.py:68` — credential içeren veri compression'a alınmaz.
 - `komut: python3 tools/memory_recall.py --self-test` — exit 0 beklenir; asgari OK eşiği `scripts/ci_regression.txt:8` içinde yazılı.
 
@@ -37,8 +37,8 @@
 - `superagent/05_skills/SKILL_REGISTRY.md:12` — skill envanteri skill_id, dosya, version, track, form ve measurement_status kolonlarını tanımlar.
 - `superagent/05_skills/SKILL_REGISTRY.md:21` — her skill için spec, evals ve son rapor artefaktları ayrı tabloda bağlanır.
 - `tools/skill_lint.py:2` — skill_lint şablon lint'i ve evals iskeleti üretir; LLM çağrısı yasaktır.
-- `tools/skill_lint.py:69` — evals_stub yalnız iskelet üretir ve koşumu eval_runner'a bırakır.
-- `tools/approvals.py:12` — varsayılan tool registry, araçlar için approval/reversible/read_only bayraklarını tanımlar.
+- `tools/skill_lint.py:70` — evals_stub yalnız iskelet üretir ve koşumu eval_runner'a bırakır.
+- `tools/approvals.py:15` — varsayılan tool registry, araç kayıtlarını approval/reversible/read_only bayraklarına eşler.
 - `komut: python3 tools/skill_lint.py --self-test` — exit 0 beklenir; asgari OK eşiği `scripts/ci_regression.txt:10` içinde yazılı.
 
 **YOK:**
@@ -51,10 +51,10 @@
 **Kanit:**
 - `scripts/ci_verify.sh:2` — ubuntu CI doğrulayıcısı regresyon self-testleri, CORS, JS sözdizimi, journal SHA ve kapı testlerini birlikte tanımlar.
 - `scripts/ci_verify.sh:24` — regresyon listesi `modul asgari_OK` biçiminde okunur.
-- `scripts/ci_regression.txt:17` — regresyon listesi eval_task_runner satırına kadar modül eşiklerini içerir.
+- `scripts/ci_regression.txt:17` — regresyon listesi `eval_task_runner 15` eşik satırını içerir.
 - `.github/workflows/verify.yml:25` — ubuntu job tanımlı.
 - `.github/workflows/verify.yml:37` — windows job tanımlı.
-- `tools/office_bridge.py:70` — payload hatası yakalanıp 500 JSON cevabına dönüştürülür.
+- `tools/office_bridge.py:71` — payload hatası yakalanıp 500 JSON cevabına dönüştürülür.
 - `scripts/verifier_copy_check.py:4` — şablon-türevi verifier dosyaları şablonun karar numarası ikame edilmiş çıktısıyla bayt bayt karşılaştırılır.
 - `scripts/verifier_copy_check.py:70` — kopya beklenen bayt dizisiyle aynıysa OK sayacı artar.
 - `komut: python3 scripts/ci_gate.py --self-test` — exit 0 beklenir; CI içinde `scripts/ci_verify.sh:37` üzerinden çağrılır.
@@ -65,16 +65,16 @@
 
 ## D5 Guvenlik/izolasyon (agirlik 0,13)
 
-**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Guvenlik/izolasyon" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:61`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
+**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Guvenlik/izolasyon" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:62`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
 
 **Kanit:**
 - `tools/office_control.py:2` — niyet konsolu keyfi shell yerine sabit komut şablonlarına bağlanır.
 - `tools/office_control.py:12` — control plane yalnız 127.0.0.1 ve sabit viewer origin'i ile tanımlı.
 - `tools/office_control.py:16` — SAFE_RE, shell metakarakterlerini reddeden mesaj alfabesini tanımlar.
 - `tools/office_control.py:79` — commit intent'i önce gate çağrısı yapar.
-- `tools/role_gate.py:61` — role_gate karar, action ve actor alanlarını denetler.
+- `tools/role_gate.py:64` — rol için izinli olmayan action `action_not_permitted` reddi üretir.
 - `tools/role_gate.py:77` — builder ile committer aynı aktörse actor_separation reddi üretilir.
-- `tools/approvals.py:70` — ExecPolicy kural dosyasını deterministik exit koduna çevirir.
+- `tools/approvals.py:82` — seçilen kuralın decision değeri `EXIT` eşlemesiyle deterministik exit koduna dönüştürülür.
 - `tools/office_bridge.py:4` — bridge için yazma, uzak bind ve static dosya servisi yoktur.
 - `komut: python3 tools/role_gate.py --self-test` — exit 0 beklenir; asgari OK eşiği `scripts/ci_regression.txt:4` içinde yazılı.
 
@@ -83,15 +83,15 @@
 
 ## D6 Gozlemlenebilirlik (agirlik 0,09)
 
-**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Gozlemlenebilirlik" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:61`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
+**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Gozlemlenebilirlik" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:62`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
 
 **Kanit:**
 - `tools/office_stream.py:2` — office events için tek append-only olay akışı ve salt-okuyucu kanban tanımlı.
-- `tools/office_stream.py:19` — Event dataclass seq, timestamp, decision, task, role, action, status, detail ve evidence alanlarını taşır.
-- `tools/office_stream.py:60` — append önce validate çağırır ve kaydı UTF-8 JSONL olarak yazar.
-- `tools/office_stream.py:75` — read_events bozuk satırı BLOCKED sentinel'e çevirir ve okumayı durdurmaz.
+- `tools/office_stream.py:21` — Event dataclass seq, ts, decision_id, task_id ve role alanlarını taşır.
+- `tools/office_stream.py:64` — append akışında validate çağrısı yapılır ve sonuç `ok`/`why` değişkenlerine alınır.
+- `tools/office_stream.py:81` — bozuk JSON satırı BLOCKED sentinel olarak eklenir ve `continue` ile okuma sürer.
 - `tools/tracing.py:5` — run_start, model_call, tool_call ve run_end iz türleri tanımlı.
-- `tools/office_bridge.py:21` — health, events, waiting ve board cevapları journal'dan salt-okur üretilir.
+- `tools/office_bridge.py:24` — health cevabı journal yolu ve olay sayısıyla üretilir.
 - `komut: python3 tools/office_stream.py --self-test` — exit 0 beklenir; asgari OK eşiği `scripts/ci_regression.txt:2` içinde yazılı.
 
 **YOK:**
@@ -99,12 +99,12 @@
 
 ## D7 Eval/QA (agirlik 0,08)
 
-**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Eval/QA" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:61`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
+**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Eval/QA" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:62`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
 
 **Kanit:**
 - `tools/eval_task_runner.py:2` — eval_task_runner yalnız mock kolu olan bir görev seti koşucusu iskeletidir.
 - `tools/eval_task_runner.py:5` — mock kayıtlarında durum NOT_RUN yazılır.
-- `tools/eval_task_runner.py:58` — rubrik ihlali denetimi görev nesnesindeki rubrik alanını inceler.
+- `tools/eval_task_runner.py:60` — rubrik ihlali denetimi görev nesnesindeki `rubrik` alanını okur.
 - `tools/independent_audit.py:2` — independent_audit deterministik bağımsız denetim aracıdır.
 - `tools/independent_audit.py:3` — K1 commit, K2 karar satırı, K3 self-test, K4 satır limiti ve K5 donmuş dosya kontrolleri tanımlı.
 - `superagent/05_skills/SKILL_REGISTRY.md:29` — measurement_status beyan kuralı ayrı başlıkta tanımlı.
@@ -115,14 +115,14 @@
 
 ## D8 Human control (agirlik 0,07)
 
-**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Human control" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:61`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
+**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Human control" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:62`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
 
 **Kanit:**
 - `AGENTS.md:18` — COMMITTER rolü kullanıcıya atanmıştır.
 - `AGENTS.md:21` — PASS yalnız CI yeşil kanıtıyla ilan edilir; yerel gate veya denetim koşulmaz.
 - `AGENTS.md:33` — merge koşulu son committe üç verify job'unun yeşil ve dalın base ile güncel olmasıdır.
 - `AGENTS.md:34` — tüm merge'ler kullanıcıya aittir; Devin hiçbir PR'ı merge etmez.
-- `tools/approvals.py:17` — approval decision variants arasında Denied, TimedOut ve Abort bulunur.
+- `tools/approvals.py:18` — approval decision variants arasında Denied, TimedOut ve Abort bulunur.
 - `tools/role_gate.py:77` — actor_separation denetimi builder ile committer ayrımını zorlar.
 - `komut: python3 tools/approvals.py --self-test` — exit 0 beklenir; asgari OK eşiği `scripts/ci_regression.txt:14` içinde yazılı.
 
@@ -131,14 +131,14 @@
 
 ## D9 Maliyet/perf (agirlik 0,06)
 
-**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Maliyet/perf" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:61`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
+**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Maliyet/perf" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:63`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
 
 **Kanit:**
 - `superagent/02_ai_gateway/cost_latency_budgets.yaml:37` — vendor cost alanlarının USER_PROVIDED ve UNVERIFIED olduğu yazılı.
-- `superagent/02_ai_gateway/cost_latency_budgets.yaml:82` — budget_policies bölümü token ve oturum maliyeti kapılarını tanımlar.
+- `superagent/02_ai_gateway/cost_latency_budgets.yaml:83` — per-task token cap alanı `USER_PROVIDED [UNVERIFIED]` olarak tanımlı.
 - `superagent/02_ai_gateway/cost_latency_budgets.yaml:94` — fiyat ve telemetri gelene kadar alarm eşiklerinin pasif olduğu yazılı.
-- `superagent/02_ai_gateway/cost_latency_budgets.yaml:99` — cost optimization strategies bölümü cache, KV reuse, token counting ve compression zincirini listeler.
-- `superagent/02_ai_gateway/semantic_cache_contract.yaml:79` — cache hit koşulu AND zinciri olarak tanımlı.
+- `superagent/02_ai_gateway/cost_latency_budgets.yaml:101` — OPT-1 semantic cache hit savings stratejisi tanımlı.
+- `superagent/02_ai_gateway/semantic_cache_contract.yaml:82` — cache hit ifadesi security scan PASS koşulunu AND zincirine bağlar.
 - `tools/compaction_policy.py:56` — compress fonksiyonu mode, allow_lossy, source ve kind parametreleriyle tanımlı.
 - `komut: python3 tools/compaction_policy.py --self-test` — exit 0 beklenir; asgari OK eşiği `scripts/ci_regression.txt:7` içinde yazılı.
 
@@ -147,13 +147,13 @@
 
 ## D10 Tasinabilirlik (agirlik 0,06)
 
-**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Tasinabilirlik" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:61`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
+**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Tasinabilirlik" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:63`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
 
 **Kanit:**
 - `AGENTS.md:98` — birincil ortam Windows 11 ve PowerShell 5.1 olarak tanımlı.
 - `AGENTS.md:100` — Linux ajanlarında koşulabilen self-test, CORS ve JS syntax komutları tanımlı.
-- `.github/workflows/verify.yml:25` — ubuntu-24.04 job tanımlı.
-- `.github/workflows/verify.yml:37` — windows-2025 job tanımlı.
+- `.github/workflows/verify.yml:26` — ubuntu job çalıştırıcısı `ubuntu-24.04` olarak tanımlı.
+- `.github/workflows/verify.yml:38` — windows job çalıştırıcısı `windows-2025` olarak tanımlı.
 - `scripts/ci_verify.sh:18` — ubuntu doğrulayıcısı Python sürümünü denetler.
 - `scripts/ci_verify.sh:20` — ubuntu doğrulayıcısı Node sürümünü denetler.
 - `test: ubuntu` — `.github/workflows/verify.yml:25` içinde tanımlı.
@@ -164,7 +164,7 @@
 
 ## D11 DX/operasyon (agirlik 0,05)
 
-**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "DX/operasyon" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:61`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
+**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "DX/operasyon" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:63`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
 
 **Kanit:**
 - `scripts/ofis_ac.ps1:1` — OFIS_AC bridge, viewer ve kontrol servislerini tek çift-tık akışında başlatır.
@@ -176,11 +176,11 @@
 - `komut: python3 tools/teslim_plan.py --self-test` — exit 0 beklenir; asgari OK eşiği `scripts/ci_regression.txt:15` içinde yazılı.
 
 **YOK:**
-- `superagent/ROADMAP_EXECUTION_PLAN.md:91` — operasyon, izleme ve evrim fazı bekliyor; production alerting/dashboard paketi bu depoda tamamlanmamış.
+- `superagent/ROADMAP_EXECUTION_PLAN.md:91` — operasyon, izleme ve evrim fazı tabloda `⏳` durumunda listelenir.
 
 ## D12 Yonetisim/uyum (agirlik 0,04)
 
-**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Yonetisim/uyum" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:62`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
+**Rubrik tanimi:** Brief, raporu kullanıcının elindeki ayrı bir rapor olarak tanımlar (`superagent/03_briefs/D-177_BRIEF.md:12`) ve bu boyutu "Yonetisim/uyum" olarak listeler (`superagent/03_briefs/D-177_BRIEF.md:63`); bu bölüm yalnız doğrulanabilir kanıt indeksidir (`superagent/03_briefs/D-177_BRIEF.md:52`).
 
 **Kanit:**
 - `superagent/00_charter/DECISION_LOG.md:5` — karar tablosu soru, karar, uygulanan durum ve etki kolonlarını tanımlar.
@@ -193,7 +193,7 @@
 - `komut: python3 scripts/review_precheck.py --self-test` — exit 0 beklenir; CI içinde `scripts/ci_verify.sh:47` üzerinden çağrılır.
 
 **YOK:**
-- `README.md:42` — OF-009 satırında lead-gen PII ve outreach için hukuk/uzman incelemesi açık risk olarak durur; kapanmış uyum incelemesi artefaktı yoktur.
+- `README.md:42` — OF-009 satırı lead-gen PII ve outreach için hukuk/uzman incelemesini açık iş olarak listeler.
 
 ## D13 Ekosistem/dayaniklilik (agirlik 0,04)
 
