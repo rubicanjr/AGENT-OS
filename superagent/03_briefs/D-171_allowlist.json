@@ -1,0 +1,54 @@
+{
+  "decision": "D-171",
+  "unfrozen": [
+    "AGENTS.md",
+    ".gitignore",
+    "superagent/00_charter/REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-171_BRIEF.md",
+    "superagent/03_briefs/D-171_allowlist.json",
+    "superagent/03_briefs/D-171_REPORT.md",
+    "superagent/03_briefs/D-171_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-171.json",
+    "superagent/04_docs_memory_context/qa_reports/D-171-review.json",
+    "scripts/office_verifier_d171.ps1"
+  ],
+  "unfreeze_scope": {
+    "AGENTS.md": "YALNIZ verify kaydi yukumlulugunu kaldiran degisiklik. Dokunulacak satirlar: 21, 33, 35, 78, 109 (grep: 'verify kayd' / 'emit-record'). Satir 35'teki '**Verify kaydi:**' maddesi tumuyle kalkar. Satir 78 Faz C zincirinden '-> verify kaydi ->' adimi cikar. Satir 21'deki 'BUILDER kendi olcumunu PASS sayamaz' ILKESI KALIR (yalniz olu mekanizma atfi temizlenir). Satir 33'teki 'verify kaydi append-only' kapi davranisini tarif eder ve KALIR. Satir 109'daki 'CI yesil kaniti olmadan verify kaydi yazmak YASAK' KALIR. Baska hicbir bolume dokunulmaz.",
+    ".gitignore": "YALNIZ '.serena/' satiri (istege bagli tek yorum satiri). Baska desen eklenmez, mevcut satirlar degistirilmez/silinmez.",
+    "superagent/00_charter/REVIEW.md": "Diskteki metin OLDUGU GIBI repoya girer. Icerik, bicim, satir sonu degisikligi YASAK. CRLF -> LF normalizasyonu disinda hicbir donusum yapilmaz.",
+    "superagent/00_charter/DECISION_LOG.md": "YALNIZ EKLEME (append). D-171 karar satiri + verify kaydi maddesinin supersession beyani (denetim izi kaybi acikca yazilir). Mevcut hicbir satir yeniden yazilmaz.",
+    "superagent/03_briefs/D-171_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-171_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-171_REPORT.md": "BUILDER yazar: yollar + satir + SHA256, self-test sayimlari, TRAP-D171-A/B/C/D raporu, gaps, 'commit/verify/denetim yapilmadi' beyani.",
+    "superagent/03_briefs/D-171_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer (human) yazar. BUILDER YAZMAZ.",
+    "superagent/04_docs_memory_context/qa_reports/D-171.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0, total = toplam.",
+    "superagent/04_docs_memory_context/qa_reports/D-171-review.json": "Bagimsiz reviewer (human) uretir, kullanici commit eder. reviewer: 'human', builder: 'devin'. BUILDER YAZMAZ.",
+    "scripts/office_verifier_d171.ps1": "ARCHITECT uretti; office_verifier_d139.ps1 sablonunun D-139 -> D-171 ikamesiyle BAYT-ESITtir (verifier_copy_check PASS, esit_kopya=11). BUILDER DEGISTIRMEZ."
+  },
+  "limits": {
+    "AGENTS.md": 140,
+    "superagent/00_charter/REVIEW.md": 120,
+    ".gitignore": 50,
+    "scripts/office_verifier_d171.ps1": 115
+  },
+  "limits_note": "Olculen (origin/master 36a49bb): AGENTS.md 136 satir / 15402 bayt, .gitignore 39 satir, office_verifier_d171.ps1 113 satir; REVIEW.md diskte 112 satir / 5466 bayt. AGENTS.md'de madde SILINDIGI icin satir sayisinin AZALMASI beklenir; artarsa raporda gerekce beyan edilir. Limit artirimi = supersession, DECISION_LOG'a yazilir.",
+  "frozen": [
+    "scripts/ci_gate.py",
+    ".github/workflows/verify.yml",
+    "scripts/ci_regression.txt",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_protected_paths.txt",
+    "scripts/office_verifier_d139.ps1",
+    "tools/**",
+    "office3d/**",
+    "superagent/05_skills/**",
+    "office_events.jsonl"
+  ],
+  "frozen_note": "scripts/ci_gate.py OZELLIKLE DONMUS: kapinin verify kaydi kodu (VFIELDS satir 37, kontrol satir 269, emit_record satir 421-437, --emit-record satir 475/493) KALIR. Bu karar YUKUMLULUGU kaldirir, YETENEGI kaldirmaz. Kodu silmek ci_gate --self-test 68/68 iddia sayisini dusurur. verify.yml de donmus: 'baglama' secenegi reddedildi (bkz. brief REDDEDILENLER 2-3). office_events.jsonl append-only journal, PR'da degisemez.",
+  "tests": [
+    "journal_sha_unchanged"
+  ],
+  "tests_note": "Yeni kod yok ve HICBIR tools/ modulune dokunulmuyor -> verifier'in kosacagi self-test YOK. ERRATA (D-171 Faz B): bu alan once ['ci_gate','verifier_copy_check','journal_sha_unchanged'] yazilmisti; YANLIS. office_verifier_d139.ps1 satir 72 test adini 'tools\\<ad>.py' olarak cozer; ci_gate ve verifier_copy_check scripts/ altindadir, bu yuzden CI windows job'u 'selftest:ci_gate expected=exit0 actual=MISSING' verdi ve verifier -DryRun verdict=FAIL dondu. Duzeltildi. Bu ikisi zaten ci_verify.sh ve ci_verify.ps1 tarafindan ayrica kosuluyor; verifier'in tekrar kosmasina gerek yok. Elle kosulan ve raporda sayisiyla beyan edilen olcumler: ci_gate --self-test 68/68, verifier_copy_check PASS esit_kopya=11, limit_scan AGENTS.md + .gitignore PASS, bash ci_verify.sh (15/15 selftest OK), TRAP-D171-A grep ciktisi, TRAP-D171-C git ls-files serena -> 0, TRAP-D171-D REVIEW.md disk SHA256 == git blob. ci_regression.txt DEGISMEZ."
+}
