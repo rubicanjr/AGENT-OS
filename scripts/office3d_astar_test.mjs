@@ -150,5 +150,80 @@ chk("P13 masa arkasi -> masa onu: duz hat mobilyadan gecer, A* yolu gecmez ve do
   straightHits > 0 && pathOk(p13, G.cols, G.rows, blk, s13, g13) && p13.length - 1 > man && p13.length - 1 === bfsLen(G.cols, G.rows, blk, s13, g13),
   `duz-hat-mobilya-hucresi=${straightHits} manhattan=${man} astar=${p13 && p13.length - 1}`);
 
+/* ---------- M1..M13: D-173 mover yol takibi (setTarget nav + step) ---------- */
+const navG = { g: G, blocked: blk };
+/* bagimsiz kesin bacak denetci: segment vs hucre karesi slab testi (ornekleme YOK; losClear'i kullanmaz) */
+const segBox = (x0, z0, x1, z1, xa, za, xb, zb) => { const dx = x1 - x0, dz = z1 - z0; let t0 = 0, t1 = 1;
+  for (const [pp, d, lo, hi] of [[x0, dx, xa, xb], [z0, dz, za, zb]]) { if (!d) { if (pp < lo || pp > hi) return false; continue; }
+    let u = (lo - pp) / d, v = (hi - pp) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return false; }
+  return true; };
+const legHitsExact = (a2, b2) => { let hit = 0;
+  for (let r = 0; r < G.rows; r++) for (let c = 0; c < G.cols; c++) if (blk(c, r)) { const q = A.cellCenter(c, r, G), h = G.cell / 2;
+    if (segBox(a2.x, a2.z, b2.x, b2.z, q.x - h, q.z - h, q.x + h, q.z + h)) hit++; }
+  return hit; };
+const runOut = (m, dt = 0.05, cap = 400) => { let n = 0; while (A.walking(m) && n < cap) { A.step(m, dt); n++; } return n; };
+
+const m1 = A.makeMover({ x: 0, z: 4.0, pose: "stand", face: 0 });
+A.setTarget(m1, { x: 0, z: 2.0, pose: "stand", face: 0 });
+chk("M1 nav yok: path null, dur WALK_S, 24 tick'te bitis tam hedef", m1.path === null && m1.dur === A.WALK_S && runOut(m1) === 24 && m1.x === 0 && m1.z === 2.0, "dur=" + m1.dur);
+
+const m2 = A.makeMover({ x: -5, z: -5, pose: "stand", face: 0 });
+A.setTarget(m2, { x: -2, z: -6.5, pose: "stand", face: 0 }, navG);
+chk("M2 engelsiz: path null (duz hat), dur == WALK_S (oran 1), bitis hedef", m2.path === null && m2.dur === A.WALK_S && runOut(m2) === 24 && m2.x === -2 && m2.z === -6.5, "dur=" + m2.dur);
+
+const m3 = A.makeMover({ x: 0.1, z: 4.05, pose: "stand", face: 0 });
+A.setTarget(m3, { x: 0.07, z: 2.0, pose: "stand", face: 0 }, navG);
+let legHit = 0;
+if (m3.path) for (let i = 0; i + 1 < m3.path.length; i++) legHit += legHitsExact(m3.path[i], m3.path[i + 1]);
+chk("M3 dolanma: path.length > 2 ve hicbir bacak mobilya hucresinden gecmiyor", !!m3.path && m3.path.length > 2 && legHit === 0 && m3.fallback === 0, "nokta=" + (m3.path && m3.path.length) + " bacak-ihlal=" + legHit);
+const duz3 = Math.hypot(0.07 - 0.1, 2.0 - 4.05);
+chk("M4 dolanma suresi WALK_S'ten buyuk ve oran ile uyumlu", m3.dur > A.WALK_S && Math.abs(m3.dur - A.WALK_S * (m3.plen / duz3)) < 1e-9, "dur=" + m3.dur.toFixed(3));
+
+chk("M5 ilk bacak gercek konumdan basliyor (hucre merkezi DEGIL)", !!m3.path && m3.path[0].x === 0.1 && m3.path[0].z === 4.05 && !same(m3.path[0], A.cellCenter(...A.cellOf(0.1, 4.05, G), G)), JSON.stringify(m3.path && m3.path[0]));
+chk("M6 son bacak tam hedef (hucre merkezi DEGIL)", !!m3.path && m3.path[m3.path.length - 1].x === 0.07 && m3.path[m3.path.length - 1].z === 2.0 && !same(m3.path[m3.path.length - 1], A.cellCenter(...A.cellOf(0.07, 2.0, G), G)), JSON.stringify(m3.path && m3.path[m3.path.length - 1]));
+
+const m7 = A.makeMover({ x: 0, z: 2.0, pose: "stand", face: 0 });
+A.setTarget(m7, { x: 0, z: 3.4, pose: "stand", face: 0 }, navG);
+chk("M7 hedef mobilya icinde: gridPath null -> duz hat + fallback === 1", m7.path === null && m7.fallback === 1 && m7.dur === A.WALK_S, "fallback=" + m7.fallback);
+A.setTarget(m7, { x: -6.4, z: 3.4, pose: "stand", face: 0 }, navG);
+chk("M8 ikinci null hareket: fallback === 2 (sifirlanmiyor)", m7.fallback === 2, "fallback=" + m7.fallback);
+
+const det = [];
+for (let k = 0; k < 5; k++) { const mm = A.makeMover({ x: 0, z: 4.0, pose: "stand", face: 0 }); A.setTarget(mm, { x: 0, z: 2.0, pose: "stand", face: 0 }, navG); det.push(JSON.stringify(mm.path)); }
+chk("M9 ayni girdi 5 kosuda bayt-esit m.path", det.every((x) => x === det[0]) && det[0] !== "null");
+
+/* M10 step govdesinde gridPath YOK (TRAP-B) */
+const stSrc = src.slice(src.indexOf("export function step"), src.indexOf("/* rig'e poz uygula"));
+chk("M10 step govdesinde gridPath gecmiyor", stSrc.length > 100 && !/gridPath/.test(stSrc), "govde=" + stSrc.length);
+
+/* M11 setTarget + step saflik (H5) */
+const stgSrc = src.slice(src.indexOf("export function setTarget"), src.indexOf("export const walking"));
+chk("M11 setTarget/step govdelerinde Math.random/Date/performance/globalThis/document/window/fetch/import( YOK",
+  !/Math\.random|Date|performance|globalThis|document|window|fetch|import\(/.test(stgSrc + stSrc));
+
+/* M12 standart yerlesim: TUM SLOTS x STATES gecislerinde toplam fallback === 0 (H4 kabul kriteri) */
+let fb12 = 0, moves12 = 0, paths12 = 0;
+for (let i = 0; i < 5; i++) for (const sa of A.STATES) for (const sb of A.STATES) {
+  if (sa === sb) continue;
+  const ta = A.targetFor(sa, i, SLOTS[i]), tb = A.targetFor(sb, i, SLOTS[i]);
+  const mm = A.makeMover({ x: ta.x, z: ta.z, pose: ta.pose, face: ta.face });
+  mm.x = ta.x; mm.z = ta.z;
+  const tw = A.targetFor(A.STATES[(A.STATES.indexOf(sb) + 1) % A.STATES.length], i, SLOTS[i]);
+  A.setTarget(mm, tw, navG); for (let k = 0; k < 5; k++) A.step(mm, 0.05);   // once baska hedefe YARIM yurume
+  A.setTarget(mm, tb, navG);                                                 // mid-walk retarget
+  moves12++; fb12 += mm.fallback; if (mm.path) paths12++;
+  if (A.walking(mm)) runOut(mm);
+  if (mm.x !== tb.x || mm.z !== tb.z) fb12 += 1000;   // varis bozulduysa kosul zaten saglanamiyor
+}
+chk("M12 5 rol x 20 gecis (mid-walk retarget dahil): toplam fallback === 0, tumu tam hedefe variyor", fb12 === 0 && moves12 === 100, `gecis=${moves12} fallback=${fb12} yollu=${paths12}`);
+
+/* M13 walked / walking() yol takibinde dogru */
+const m13 = A.makeMover({ x: 0, z: 4.0, pose: "stand", face: 0 });
+A.setTarget(m13, { x: 0, z: 2.0, pose: "stand", face: 0 }, navG);
+A.step(m13, 0.05); A.step(m13, 0.05);
+const midWalk = A.walking(m13) && Math.abs(m13.walked - 0.1) < 1e-9 && m13.leg >= 0;
+const n13 = runOut(m13);
+chk("M13 walked birikiyor, walking() yol boyunca true / varista false, leg ilerliyor", midWalk && !A.walking(m13) && m13.leg === m13.path.length - 2, "walked=" + m13.walked.toFixed(2) + " leg=" + m13.leg);
+
 console.log(`\n[SUMMARY] pass=${pass} fail=${fail} total=${pass + fail}`);
 process.exit(fail ? 1 : 0);

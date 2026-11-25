@@ -35,28 +35,72 @@ export function inDesk(x, z, desk, margin = 0) {
 /* mover: pozisyon durumu. t=1 -> varildi */
 export function makeMover(tgt) {
   return { x: tgt.x, z: tgt.z, fx: tgt.x, fz: tgt.z, tx: tgt.x, tz: tgt.z, t: 1, heading: tgt.face,
-           pose: tgt.pose, face: tgt.face, walked: 0 };
+           pose: tgt.pose, face: tgt.face, walked: 0, path: null, leg: 0, fallback: 0, dur: WALK_S };
 }
 
-/* hedef degisti -> mevcut konumdan yeni hedefe ~1.2s yurume baslar; ayni hedef -> no-op */
-export function setTarget(m, tgt) {
+/* segment hic mobilya hucresine giriyor mu? (cell/4 ornekleme; deterministik, saf) */
+export function losClear(g, blk, x0, z0, x1, z1) {
+  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (g.cell / 4)));
+  for (let i = 0; i <= n; i++) {
+    const [c, r] = cellOf(x0 + (x1 - x0) * (i / n), z0 + (z1 - z0) * (i / n), g);
+    if (c >= 0 && r >= 0 && c < g.cols && r < g.rows && blk(c, r)) return false;
+  }
+  return true;
+}
+
+/* hedef degisti -> mevcut konumdan yeni hedefe yurume baslar; ayni hedef -> no-op.
+   nav OPSIYONEL {g, blocked}: yoksa duz hat lerp, toplam WALK_S (D-173 oncesi davranis birebir).
+   nav varsa: duz hat serbestse yine duz hat (oran 1); degilse A* yolu hucre merkezlerinden bacak dizisi.
+   Yol hesabi BURADA yapilir; step yalniz hazir yolu ilerletir (saf kalir).
+   gridPath null -> duz hatta dus + m.fallback++ (sayac HIC sifirlanmaz). */
+export function setTarget(m, tgt, nav) {
   const samePos = Math.abs(m.tx - tgt.x) < 1e-6 && Math.abs(m.tz - tgt.z) < 1e-6;
   m.pose = tgt.pose; m.face = tgt.face;
   if (samePos) return false;
   m.fx = m.x; m.fz = m.z; m.tx = tgt.x; m.tz = tgt.z; m.t = 0;
+  m.path = null; m.leg = 0; m.dur = WALK_S;
+  if (nav && nav.g && typeof nav.blocked === "function" && !losClear(nav.g, nav.blocked, m.x, m.z, tgt.x, tgt.z)) {
+    const g = nav.g, cells = gridPath(g.cols, g.rows, nav.blocked, cellOf(m.x, m.z, g), cellOf(tgt.x, tgt.z, g));
+    if (cells === null) m.fallback++;
+    else if (cells.length > 2) {
+      const wp = [{ x: m.x, z: m.z }];                      // ilk bacak: GERCEK konum (hucre merkezi degil)
+      for (let i = 1; i < cells.length - 1; i++) wp.push(cellCenter(cells[i][0], cells[i][1], g));
+      wp.push({ x: tgt.x, z: tgt.z });                      // son bacak: hedefin kendisi (hucre merkezi degil)
+      const duz = Math.hypot(tgt.x - m.x, tgt.z - m.z);
+      let L = 0;
+      for (let i = 0; i + 1 < wp.length; i++) L += Math.hypot(wp[i + 1].x - wp[i].x, wp[i + 1].z - wp[i].z);
+      m.path = wp; m.plen = L;
+      m.dur = WALK_S * (duz < 1e-6 ? 1 : L / duz);          // engel yoksa oran 1 -> WALK_S (regresyon yok)
+    }
+  }
   m.heading = Math.atan2(m.tx - m.fx, m.tz - m.fz);
   return true;
 }
 
 export const walking = (m) => m.t < 1;
 
-/* tek tick: dt saniye. deterministik (yalniz m + dt). */
+/* tek tick: dt saniye. deterministik (yalniz m + dt). Yol varsa bacak dizisini izler; hesap setTarget'ta yapildi. */
 export function step(m, dt) {
   if (m.t >= 1) return false;
-  m.t = Math.min(1, m.t + Math.max(0, dt) / WALK_S);
+  m.t = Math.min(1, m.t + Math.max(0, dt) / (m.dur || WALK_S));
   if (m.t > 1 - 1e-9) m.t = 1;                            // float birikimi: 24 x 0.05 tam 1.2s'de bitsin
   const e = ease(m.t);
-  m.x = lerp(m.fx, m.tx, e); m.z = lerp(m.fz, m.tz, e);
+  if (m.path) {
+    let d = e * m.plen;
+    for (let i = 0; i + 1 < m.path.length; i++) {
+      const pa = m.path[i], pb = m.path[i + 1], seg = Math.hypot(pb.x - pa.x, pb.z - pa.z);
+      if (d <= seg || i + 2 === m.path.length) {
+        m.leg = i;
+        m.heading = Math.atan2(pb.x - pa.x, pb.z - pa.z);
+        const u = seg < 1e-9 ? 1 : Math.min(1, Math.max(0, d) / seg);
+        m.x = lerp(pa.x, pb.x, u); m.z = lerp(pa.z, pb.z, u);
+        break;
+      }
+      d -= seg;
+    }
+  } else {
+    m.x = lerp(m.fx, m.tx, e); m.z = lerp(m.fz, m.tz, e);
+  }
   m.walked += Math.max(0, dt);
   if (m.t >= 1) { m.x = m.tx; m.z = m.tz; }
   return m.t < 1;
@@ -143,6 +187,7 @@ export function gridPath(cols, rows, blocked, start, goal) {
 }
 
 /* [CAPABILITY_GAP: bacak_dongusu_yok] yurume = glide + govde sway; bacak salinimi YOK (v3 adayi)
-   [CAPABILITY_GAP: carpisma_kacinma_yok] mover HALA duz cizgi lerp (masa/bolme icinden gecebilir); D-151 gridPath
-     yolu HESAPLAR ama setTarget/step'e BAGLI DEGIL (baglama ayri karar: 1.2s yurume suresi sozlesmesini degistirir)
-   [CAPABILITY_GAP: idle_sway_wall_clock] idle sway/bob gercek saate bagli; pozisyonu ETKILEMEZ */
+   [CAPABILITY_GAP: idle_sway_wall_clock] idle sway/bob gercek saate bagli; pozisyonu ETKILEMEZ
+   [CAPABILITY_GAP: sandalye_kismi_engel_degil] sandalyeler engel haritasinda YOK: IN_PROGRESS hedefi sandalyenin
+     kendisi oldugu icin engel yapilamaz; rota WAITING_DECISION <-> ON_HOLD/DONE arasinda sandalyeden gecebilir.
+     Bilincli (kullanici karari 2026-11-25); kismi engel/hedef ofseti sonraki karara birakildi */
