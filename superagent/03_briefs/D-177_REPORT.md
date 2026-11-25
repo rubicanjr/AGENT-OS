@@ -16,13 +16,14 @@ Yerel `ci_verify.sh` yeşil değildir; tek somut gate bulgusu base ile aynı şe
 | Yol | Satır | SHA256 | Ölçüm |
 |---|---:|---|---|
 | `superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md` | 213 | `9c8bcd1b64dc441ffeea2da960333d9b9e530d4cb6f2eb4320f5d04bfeeae4d4` | `KANIT_DOGRULA PASS`; 13 bölüm, 149 `yol:satir` referansı, 13 komut satırı, 95 kanıt maddesi, 13 YOK maddesi |
-| `tools/kanit_dogrula.py` | 209 | `a7a8b7d838cb20320a8df3536ee322cf89254b65bd9d0edf187d0f4a81524878` | `KANIT_SELFTEST PASS 12/12` |
+| `tools/kanit_dogrula.py` | 230 | `6e804d0ae11c50831d1d0952f6f9e0e95deaad8e0d66bf0960781e83b1ebdeb2` | `KANIT_SELFTEST PASS 16/16` |
 | `scripts/office_verifier_d177.ps1` | 113 | `96ed65ae6546c2e93c66c5139bb5b675ff92f3f041c9bdfd39d99c5a14e43b17` | BUILDER değiştirmedi; `COPY_CHECK PASS`, bayt-eşit kopya sayısı 15 |
 
 Implementasyon commit'leri:
 
 1. `342a88d460c300929e2cc20339851a9639036d70` — matris + doğrulayıcı.
 2. `5434d258351c9557e442d0e5ae54e107fd3addd4` — verifier kopya zinciri kanıtlarının matrise eklenmesi.
+3. `10f0b98d7b8860ce8ae1b0ac101f41487f535d85` — review bulguları sonrası doğrulayıcıda alt başlık, atıf, bozuk satır numarası ve shell metakarakteri denetimlerinin sıkılaştırılması.
 
 Bu rapor ve QA dosyası sonraki ayrı rapor commit'indedir. Raporun kendi SHA256'sı içerik içinde kapalı biçimde yazılamaz; commit sonrası `git hash-object` ile doğrulanabilir.
 
@@ -41,9 +42,9 @@ Bu rapor ve QA dosyası sonraki ayrı rapor commit'indedir. Raporun kendi SHA256
 
 - stdlib dışı import yok; ağ, subprocess ve `os.environ` kullanımı yok.
 - Dosyayı salt-okur okur; yazma API'si çağırmaz.
-- `--self-test` çıkışı: `KANIT_SELFTEST PASS 12/12`.
+- `--self-test` çıkışı: `KANIT_SELFTEST PASS 16/16`.
 - Geçerli matris çıkışı: `[OK] bolum=13 referans=149 komut=13` + `KANIT_DOGRULA PASS`.
-- Eksik dosya, boş bölüm, `YOK` eksikliği, sıra/ağırlık bozulması, geçersiz `yol:satir`, tehlikeli komut ve puan ifadelerinde FAIL üretir; self-test bunları negatif senaryolarla ölçer.
+- Eksik dosya, boş bölüm, `YOK` eksikliği/tekrarı, atıfsız kanıt maddesi, bozuk satır numarası, sıra/ağırlık bozulması, geçersiz `yol:satir`, shell metakarakterli komut ve puan ifadelerinde FAIL üretir; self-test bunları negatif senaryolarla ölçer.
 
 ## 5. TRAP raporu
 
@@ -60,7 +61,7 @@ Muğlak ifade ölçümü: `muhtemelen|buyuk olasilikla|benzer bir sey var|güçl
 
 ```text
 D1-D13_KANIT_MATRISI.md: LIMIT_SCAN PASS — limit=400 guncel=213 pay=187
-tools/kanit_dogrula.py: LIMIT_SCAN PASS — limit=250 guncel=209 pay=41
+tools/kanit_dogrula.py: LIMIT_SCAN PASS — limit=250 guncel=230 pay=20
 scripts/office_verifier_d177.ps1: LIMIT_SCAN PASS — limit=115 guncel=113 pay=2
 verifier_copy_check: COPY_CHECK PASS — sablon=office_verifier_d139.ps1 esit_kopya=15 kapsam_disi=10
 ```
@@ -71,7 +72,7 @@ verifier_copy_check: COPY_CHECK PASS — sablon=office_verifier_d139.ps1 esit_ko
 
 ```text
 python3 tools/kanit_dogrula.py --self-test
-KANIT_SELFTEST PASS 12/12
+KANIT_SELFTEST PASS 16/16
 
 python3 tools/kanit_dogrula.py superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md
 [OK]   bolum=13 referans=149 komut=13
@@ -123,7 +124,7 @@ tools/kanit_dogrula.py
 
 ## 11. Commit / verify / denetim beyanı
 
-- Commit: BUILDER yalnız kendi dalında iki implementasyon commit'i yaptı; `git add -A` kullanılmadı.
+- Commit: BUILDER yalnız kendi dalında iki implementasyon commit'i ve review sonrası bir doğrulayıcı düzeltme commit'i yaptı; `git add -A` kullanılmadı.
 - Verify kaydı: yazılmadı; CI yesil kanıtı yok.
 - `role_gate --check` ve `independent_audit.py`: koşulmadı.
 - Bağımsız review: yapılmadı.
