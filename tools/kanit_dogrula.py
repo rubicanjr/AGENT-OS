@@ -23,6 +23,8 @@ CMD_RE = re.compile(r"^-\s+`komut:\s*([^`]*)`\s+—\s*\S")
 BAD_REF_RE = re.compile(r"`([^`\s]+):([^`\s]*)`")
 CMD_META_RE = re.compile(r"[;&|`$<>()\[\]{}*?~]")
 EVIDENCE_RE = re.compile(r"^-\s+`?(?:test|ci):")
+EVIDENCE_OK_RE = re.compile(r"^-\s+`?(?:test|ci):\s*[^`\s—]")
+SAFE_CMD_RE = re.compile(r"^python3\s+(?:tools|scripts)/[A-Za-z0-9_./-]+\.py(?:\s+--self-test)?$")
 SCORE_RES = (
     re.compile(r"\b[0-5](?:[.,]\d+)?\s*/\s*5\b", re.I),
     re.compile(r"\b(?:puan|skor|score)\b[^\n]{0,45}\b[0-5](?:[.,]\d+)?\b", re.I),
@@ -95,14 +97,16 @@ def validate(matrix_path, root=ROOT, emit=say):
         c = subsection_counts(s["body"])
         if c["kanit_heads"] != 1 or c["yok_heads"] != 1:
             errors.append("%s Kanit/YOK alt basliklari eksik veya tekrarli" % did)
-        if c["kanit"] < 1 or c["yok"] < 1:
-            errors.append("%s en az bir Kanit ve bir YOK maddesi yok" % did)
+        if c["kanit"] + c["yok"] < 1:
+            errors.append("%s en az bir Kanit ya da YOK maddesi yok" % did)
         mode = None
         for item in s["body"]:
             if item.strip() == "**Kanit:**": mode = "kanit"
             elif item.strip() == "**YOK:**": mode = "yok"
             elif mode == "kanit" and item.startswith("- "):
-                if not (REF_RE.search(item) or CMD_RE.match(item) or EVIDENCE_RE.match(item)):
+                if EVIDENCE_RE.match(item) and not EVIDENCE_OK_RE.match(item):
+                    errors.append("%s test/ci atfi kimliksiz: %s" % (did, item[:48]))
+                elif not (REF_RE.search(item) or CMD_RE.match(item) or EVIDENCE_OK_RE.match(item)):
                     errors.append("%s kanit maddesi dogrulanabilir atif icermiyor: %s" % (did, item[:48]))
     lines = text.splitlines()
     for i, (path, num) in enumerate(REF_RE.findall(text), 1):
@@ -119,14 +123,15 @@ def validate(matrix_path, root=ROOT, emit=say):
         if not (1 <= int(num) <= n):
             errors.append("%s satir yok: %s:%s (dosya_satir=%d)" % (rid, path, num, n))
     for i, (path, num) in enumerate(BAD_REF_RE.findall(text), 1):
-        if not num.isdigit():
+        token = path + ":" + num
+        if not num.isdigit() and not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", token):
             errors.append("B%03d bozuk satir atfi: %s:%s" % (i, path, num))
     for ln, line in enumerate(lines, 1):
         if "komut:" not in line:
             continue
         m = CMD_RE.match(line)
         cmd = m.group(1).strip() if m else ""
-        if not m or not cmd or len(cmd) > 300 or CMD_META_RE.search(cmd):
+        if not m or not cmd or len(cmd) > 300 or CMD_META_RE.search(cmd) or not SAFE_CMD_RE.match(cmd):
             errors.append("C%03d komut bicimi gecersiz (satir=%d)" % (ln, ln))
     for ln, line in enumerate(lines, 1):
         if any(r.search(line) for r in SCORE_RES):
@@ -199,6 +204,14 @@ def self_test():
         t("T14 negatif: bozuk satir numarasi yakalanir", rc == 1)
         rc, _ = run(good.replace("python3 tools/x.py --self-test", "python3 tools/x.py --self-test && echo ok", 1))
         t("T15 negatif: shell metakarakterli komut yakalanir", rc == 1)
+        rc, _ = run(fixture_matrix(with_items=False))
+        t("T16 pozitif: yalniz YOK iceren bolum PASS", rc == 0)
+        rc, _ = run(good.replace("fixture satiri", "`https://ornek.test/a` fixture satiri", 1))
+        t("T17 pozitif: URL satir atfi sayilmaz", rc == 0)
+        rc, _ = run(good.replace("- `komut: python3 tools/x.py --self-test` — exit 0", "- test: — kimliksiz", 1))
+        t("T18 negatif: kimliksiz test atfi yakalanir", rc == 1)
+        rc, _ = run(good.replace("python3 tools/x.py --self-test", "python3 -c print(1)", 1))
+        t("T19 negatif: guvenli kalip disi komut yakalanir", rc == 1)
         src = read_text(os.path.join(ROOT, "tools", "kanit_dogrula.py"))
         banned = ["sub" + "process", "os." + "environ", "url" + "lib", "req" + "uests", "soc" + "ket"]
         t("T11 kaynak taramasi: yasakli erisim bicimi yok", not any(b in src for b in banned))
