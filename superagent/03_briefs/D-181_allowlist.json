@@ -1,0 +1,47 @@
+{
+  "decision": "D-181",
+  "unfrozen": [
+    "superagent/04_docs_memory_context/BAYAT_BOLGE_DENETIMI.md",
+    "superagent/03_briefs/D-181_BRIEF.md",
+    "superagent/03_briefs/D-181_allowlist.json",
+    "superagent/03_briefs/D-181_REPORT.md",
+    "superagent/03_briefs/D-181_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-181.json",
+    "superagent/04_docs_memory_context/qa_reports/D-181-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/04_docs_memory_context/BAYAT_BOLGE_DENETIMI.md": "YENI dosya. Bayat bolge denetim raporu. PUAN VERILMEZ (TRAP-C). Bayatlik YALNIZ `git log -1 --format=%cI` ile olculur, dosya sistemi tarihi kanit degildir (TRAP-B). Her bulgu C1-C6 sinif kodu + (yol:satir VEYA komut+cikis kodu) tasir (TRAP-F).",
+    "superagent/03_briefs/D-181_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-181_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-181_REPORT.md": "BUILDER yazar: taranan yol sayisi, bayat cikan sayisi, dokuz kabul kriteri icin komut + cikis kodu, TRAP-A..H raporu, model kimligi.",
+    "superagent/03_briefs/D-181_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer yazar. BUILDER YAZMAZ. Korunan yola DOKUNULMAZ -> reviewer `devin-separate-session` OLABILIR.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). G18.",
+    "superagent/04_docs_memory_context/qa_reports/D-181.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0.",
+    "superagent/04_docs_memory_context/qa_reports/D-181-review.json": "Reviewer uretir, kullanici commit eder. BUILDER YAZMAZ. D-175 K1-K4 zorunlu."
+  },
+  "limits": {
+    "superagent/04_docs_memory_context/BAYAT_BOLGE_DENETIMI.md": 350
+  },
+  "limits_note": "YENI dosya; olculen taban yok. Karsilastirma: D1-D13_KANIT_MATRISI.md limiti 400, olculen 17887 bayt. Limit asilacaksa DUR ve kac yolun rapora alinamadigini yaz.",
+  "frozen": [
+    "scripts/",
+    "tools/",
+    "office3d/",
+    "AGENTS.md",
+    ".gitattributes",
+    ".github/workflows/verify.yml",
+    "superagent/00_charter/",
+    "superagent/05_skills/",
+    "superagent/01_architecture/",
+    "superagent/07_eval/",
+    "superagent/05_skill_registry/",
+    "superagent/manifests/",
+    "superagent/ROADMAP_EXECUTION_PLAN.md",
+    "superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md",
+    "office_events.jsonl"
+  ],
+  "frozen_note": "KRITIK: bu karar SALT-OKUR bir denetimdir. Denetlenen klasorler OKUNUR ama DEGISTIRILMEZ, SILINMEZ, TASINMAZ (TRAP-A). superagent/00_charter/** ve superagent/05_skills/** korunan yoldur; okunabilir, yazilamaz. hidden_manifest.json ACILMAZ (TRAP-D). Korunan yola dokunmamasi tasarim hedefidir; dokunursa reviewer sarti claude|human'a yukselir ve gece akisi kirilir.",
+  "tests": [],
+  "tests_note": "Kod uretilmedigi icin ci_regression.txt'e ekleme YOKTUR. Dogrulama: dokuz kabul kriteri, her biri komut + cikis koduyla raporlanir."
+}
