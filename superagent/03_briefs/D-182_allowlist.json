@@ -1,0 +1,48 @@
+{
+  "decision": "D-182",
+  "unfrozen": [
+    "tools/brief_precheck.py",
+    "superagent/03_briefs/D-182_BRIEF.md",
+    "superagent/03_briefs/D-182_allowlist.json",
+    "superagent/03_briefs/D-182_REPORT.md",
+    "superagent/03_briefs/D-182_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-182.json",
+    "superagent/04_docs_memory_context/qa_reports/D-182-review.json"
+  ],
+  "unfreeze_scope": {
+    "tools/brief_precheck.py": "YENI dosya. Stdlib-only, SALT-OKUR. subprocess YALNIZ git okuma komutlari (ls-tree, show, rev-parse, log). Ag erisimi, os.environ, dosya yazma YOK (TRAP-B, TRAP-D). Alti kontrol K1-K6. Cikis 0/1/2. --self-test >=20.",
+    "superagent/03_briefs/D-182_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-182_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-182_REPORT.md": "BUILDER yazar: olculen satir sayisi, dokuz kabul kriteri icin komut + cikis kodu, D-178 ve D-175 brief'leri uzerindeki gercek koşu ciktilari, TRAP-A..H raporu, model kimligi.",
+    "superagent/03_briefs/D-182_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer yazar. BUILDER YAZMAZ. Korunan yola DOKUNULMAZ -> reviewer `devin-separate-session` OLABILIR.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). G18.",
+    "superagent/04_docs_memory_context/qa_reports/D-182.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0.",
+    "superagent/04_docs_memory_context/qa_reports/D-182-review.json": "Reviewer uretir, kullanici commit eder. BUILDER YAZMAZ. D-175 K1-K4 zorunlu."
+  },
+  "limits": {
+    "tools/brief_precheck.py": 280
+  },
+  "limits_note": "YENI dosya. Karsilastirma (olculen, origin/master 46d5a38): tools/eval_task_runner.py 312, tools/yerel_kapi.py 198, tools/teslim_plan.py 194, scripts/review_precheck.py 222. 280 TAVANDIR, hedef degil — INC-06: pay birak. Asilacaksa DUR, kendi basina yukseltme.",
+  "frozen": [
+    "scripts/",
+    "superagent/05_skills/",
+    "superagent/00_charter/REVIEW.md",
+    "superagent/00_charter/ROLE_SEPARATION.md",
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md",
+    "superagent/00_charter/AGENTS_OPERATING_SPEC.md",
+    "AGENTS.md",
+    ".gitattributes",
+    ".github/workflows/verify.yml",
+    "office3d/",
+    "tools/eval_task_runner.py",
+    "tools/yerel_kapi.py",
+    "tools/teslim_plan.py",
+    "tools/agent_loop.py",
+    "tools/approvals.py",
+    "office_events.jsonl"
+  ],
+  "frozen_note": "KRITIK: bu kararin scripts/** ve superagent/05_skills/** korunan yollarina DOKUNMAMASI bir TASARIM HEDEFIDIR — boylece reviewer `devin-separate-session` olabilir ve ARCHITECT kotasi D-178 review'una kalir. scripts/ci_regression.txt'e ekleme BILINCLI OLARAK YAPILMAZ; [CAPABILITY_GAP: brief_precheck_ci_disi] beyan edilir ve CI baglantisi ayri mikro karara birakilir. ci_gate.py'nin kontrol mantigi TEKRARLANMAZ (D-167 dersi).",
+  "tests": [],
+  "tests_note": "ci_regression.txt DEGISMEDIGI icin bu kararda CI regresyon satiri YOKTUR (TRAP-A). Dogrulama: `python3 tools/brief_precheck.py --self-test` elle kosulur ve raporda komut + cikis koduyla beyan edilir; ayrica D-178 ve D-175 brief'leri uzerinde gercek kosu ciktisi verilir."
+}
