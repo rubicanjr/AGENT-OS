@@ -3,7 +3,7 @@
 Tarih: 2026-11-25  
 Dal: `d-177-kanit-matrisi` (`git branch --show-current` ile doğrulandı)  
 BUILDER/model kimliği: Devin (Cognition AI). Brief BUILDER rolünü `devin` (SWE-2.1) olarak atar; bu oturumda aynı Devin oturumunda çalışıldı, model değişimi sinyali görülmedi.  
-Base ölçümü: `origin/master = 9f0ceee9b636076ff2f96c3e6abac38942d353b9`; Faz A ucu `7f20d5c905ddac159c0d75b85fd74482e9fcbe48`.
+Başlangıç base ölçümü: `origin/master = 9f0ceee9b636076ff2f96c3e6abac38942d353b9`; Faz A ucu `7f20d5c905ddac159c0d75b85fd74482e9fcbe48`. Kullanıcı sonra D-175 kapanışlı master’ı (`46d5a38ecb81ea0eb794490b40b2947a5aabde57`) `b1ee2f3537b1e2ad4b80e6566e69252bc128dd34` merge commit’iyle dala aldı.
 
 ## 1. Sonuç
 
@@ -16,7 +16,7 @@ Yerel `ci_verify.sh` yeşil değildir; tek somut gate bulgusu base ile aynı şe
 | Yol | Satır | SHA256 | Ölçüm |
 |---|---:|---|---|
 | `superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md` | 213 | `9c8bcd1b64dc441ffeea2da960333d9b9e530d4cb6f2eb4320f5d04bfeeae4d4` | `KANIT_DOGRULA PASS`; 13 bölüm, 149 `yol:satir` referansı, 13 komut satırı, 95 kanıt maddesi, 13 YOK maddesi |
-| `tools/kanit_dogrula.py` | 230 | `6e804d0ae11c50831d1d0952f6f9e0e95deaad8e0d66bf0960781e83b1ebdeb2` | `KANIT_SELFTEST PASS 16/16` |
+| `tools/kanit_dogrula.py` | 243 | `64ee31561c30e072af4079e506726b91c206b3948ce24886586d82ceb2df2649` | `KANIT_SELFTEST PASS 20/20` |
 | `scripts/office_verifier_d177.ps1` | 113 | `96ed65ae6546c2e93c66c5139bb5b675ff92f3f041c9bdfd39d99c5a14e43b17` | BUILDER değiştirmedi; `COPY_CHECK PASS`, bayt-eşit kopya sayısı 15 |
 
 Implementasyon commit'leri:
@@ -24,6 +24,7 @@ Implementasyon commit'leri:
 1. `342a88d460c300929e2cc20339851a9639036d70` — matris + doğrulayıcı.
 2. `5434d258351c9557e442d0e5ae54e107fd3addd4` — verifier kopya zinciri kanıtlarının matrise eklenmesi.
 3. `10f0b98d7b8860ce8ae1b0ac101f41487f535d85` — review bulguları sonrası doğrulayıcıda alt başlık, atıf, bozuk satır numarası ve shell metakarakteri denetimlerinin sıkılaştırılması.
+4. `cec265382f87bc692c858bf635c336b5e3b04330` — ikinci review turunda güvenli komut kalıbı, URL ayrımı, kimlikli test/CI atfı ve brief uyumlu Kanit/YOK kuralı.
 
 Bu rapor ve QA dosyası sonraki ayrı rapor commit'indedir. Raporun kendi SHA256'sı içerik içinde kapalı biçimde yazılamaz; commit sonrası `git hash-object` ile doğrulanabilir.
 
@@ -32,7 +33,7 @@ Bu rapor ve QA dosyası sonraki ayrı rapor commit'indedir. Raporun kendi SHA256
 - Bölümler: D1-D13, beklenen sıra ve ağırlıklarla (`KANIT_DOGRULA PASS`).
 - Kanıt maddesi: 95; `YOK` maddesi: 13.
 - Referans sayısı: 149; hepsi mevcut repo dosyasında mevcut satır aralığına işaret ediyor.
-- Komut sayısı: 13; doğrulayıcı bunların riskli kabuk metakarakteri içermediğini denetliyor.
+- Komut sayısı: 13; doğrulayıcı bunların riskli kabuk metakarakteri içermediğini ve repo-içi güvenli Python kalıbına uyduğunu denetliyor.
 - Test referansları: `ci_gate --self-test`, `office_verifier` kopya denetimi, limit taraması ve modül self-test çıktıları matriste komut/CI kanıtı olarak yer alıyor.
 - `verifier_copy_check` şablon zinciri ayrıca D4 altında `scripts/verifier_copy_check.py:4` ve `scripts/verifier_copy_check.py:70` ile indekslendi.
 
@@ -42,9 +43,9 @@ Bu rapor ve QA dosyası sonraki ayrı rapor commit'indedir. Raporun kendi SHA256
 
 - stdlib dışı import yok; ağ, subprocess ve `os.environ` kullanımı yok.
 - Dosyayı salt-okur okur; yazma API'si çağırmaz.
-- `--self-test` çıkışı: `KANIT_SELFTEST PASS 16/16`.
+- `--self-test` çıkışı: `KANIT_SELFTEST PASS 20/20`.
 - Geçerli matris çıkışı: `[OK] bolum=13 referans=149 komut=13` + `KANIT_DOGRULA PASS`.
-- Eksik dosya, boş bölüm, `YOK` eksikliği/tekrarı, atıfsız kanıt maddesi, bozuk satır numarası, sıra/ağırlık bozulması, geçersiz `yol:satir`, shell metakarakterli komut ve puan ifadelerinde FAIL üretir; self-test bunları negatif senaryolarla ölçer.
+- Eksik dosya, boş bölüm, `YOK` eksikliği/tekrarı, atıfsız kanıt maddesi, bozuk satır numarası, sıra/ağırlık bozulması, geçersiz `yol:satir`, shell metakarakterli/güvenli kalıp dışı komut ve puan ifadelerinde FAIL üretir; self-test bunları negatif senaryolarla ölçer.
 
 ## 5. TRAP raporu
 
@@ -61,7 +62,7 @@ Muğlak ifade ölçümü: `muhtemelen|buyuk olasilikla|benzer bir sey var|güçl
 
 ```text
 D1-D13_KANIT_MATRISI.md: LIMIT_SCAN PASS — limit=400 guncel=213 pay=187
-tools/kanit_dogrula.py: LIMIT_SCAN PASS — limit=250 guncel=230 pay=20
+tools/kanit_dogrula.py: LIMIT_SCAN PASS — limit=250 guncel=243 pay=7
 scripts/office_verifier_d177.ps1: LIMIT_SCAN PASS — limit=115 guncel=113 pay=2
 verifier_copy_check: COPY_CHECK PASS — sablon=office_verifier_d139.ps1 esit_kopya=15 kapsam_disi=10
 ```
@@ -72,7 +73,7 @@ verifier_copy_check: COPY_CHECK PASS — sablon=office_verifier_d139.ps1 esit_ko
 
 ```text
 python3 tools/kanit_dogrula.py --self-test
-KANIT_SELFTEST PASS 16/16
+KANIT_SELFTEST PASS 20/20
 
 python3 tools/kanit_dogrula.py superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md
 [OK]   bolum=13 referans=149 komut=13
@@ -94,23 +95,25 @@ CI_GATE FAIL
 CI_VERIFY FAIL
 ```
 
-Faz B implementasyon ucunda FAIL imzası aynıdır; `diff` çıktısı boştur. Yeni FAIL yoktur. `degisen dosyalar` sayımı implementasyon nedeniyle base'te 3, Faz B ucunda 5 olarak değişir; bu beklenen sayısal fark dışında yeni bir regresyon bulgusu gözlenmedi.
+Faz B implementasyon ucunda FAIL imzası aynıdır; `diff` çıktısı boştur. Yeni FAIL yoktur. `degisen dosyalar` sayımı implementasyon nedeniyle base'te 3, ilk Faz B ucunda 5 olarak değişti; bu beklenen sayısal fark dışında yeni bir regresyon bulgusu gözlenmedi. Kullanıcının master merge’inden sonra güncel `origin/master=46d5a38` ile yeniden koşuldu; dal güncel, değişen dosya sayısı 7, FAIL imzası yine yalnız yukarıdaki `DECISION_LOG` zinciridir.
 
 FAIL'in nedeni: `DECISION_LOG.md` satırı ve kullanıcı/reviewer kapanış kayıtları Faz C'dedir. Faz B'de bu dosyalara yazılmadı.
 
 ## 9. Korunan yol ve allowlist durumu
 
-`git diff --name-only origin/master...HEAD` implementasyon commit'lerindeki dosyalar:
+Güncel `origin/master...HEAD` diff’indeki D-177 dosyaları:
 
 ```text
 scripts/office_verifier_d177.ps1
 superagent/03_briefs/D-177_BRIEF.md
 superagent/03_briefs/D-177_allowlist.json
+superagent/03_briefs/D-177_REPORT.md
 superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md
+superagent/04_docs_memory_context/qa_reports/D-177.json
 tools/kanit_dogrula.py
 ```
 
-İlk üç dosya Faz A/ARCHITECT durumudur; Faz B implementasyonu yalnız matris ve doğrulayıcıyı yazdı. `superagent/00_charter`, `office_events.jsonl`, `office3d`, `superagent/05_skills`, `.github/workflows/verify.yml` ve `scripts/ci_regression.txt` değişmedi. Gate çıktısı da `korunan yola dokunulmadi` dedi.
+İlk üç dosya Faz A/ARCHITECT durumudur; Faz B matris, doğrulayıcı, rapor ve QA self-report’u yazdı. `superagent/00_charter`, `office_events.jsonl`, `office3d`, `superagent/05_skills`, `.github/workflows/verify.yml` ve `scripts/ci_regression.txt` değişmedi. Gate çıktısı da `korunan yola dokunulmadi` dedi.
 
 ## 10. Gaps
 
@@ -121,14 +124,15 @@ tools/kanit_dogrula.py
 | G3 | `kanit_dogrula.py` kasıtlı olarak `scripts/ci_regression.txt`'e eklenmedi. | TRAP-C gereği; ayrı karar gerekir |
 | G4 | `esit_kopya` bu dalda 15 ölçüldü; architect ön ölçümündeki 16 değeri bu ağaçta yeniden üretilemedi. | Beyan; sonraki gözlemde açıklanmalı |
 | G5 | Bağımsız review/verify kaydı yok. | Korunan yol gate'i zorunlu review bulmadı; yine de hedeflenen ayrı Devin-session review Faz C'de yapılabilir |
+| G6 | Komut doğrulaması güvenlik için yalnız repo-içi `python3 tools/...py` veya `python3 scripts/...py` (isteğe bağlı `--self-test`) kalıbını kabul eder; gelecekteki geçerli `git`/`node` kanıt komutları bu kalıba takılabilir. | Bilinçli fail-closed sınırlama; yeni komut türü gerekirse doğrulayıcıyla birlikte gözden geçirilmeli |
 
 ## 11. Commit / verify / denetim beyanı
 
-- Commit: BUILDER yalnız kendi dalında iki implementasyon commit'i ve review sonrası bir doğrulayıcı düzeltme commit'i yaptı; `git add -A` kullanılmadı.
+- Commit: BUILDER yalnız kendi dalında iki implementasyon commit'i ve iki review-düzeltme commit'i yaptı; rapor/QA ayrı commit'lendi; `git add -A` kullanılmadı.
 - Verify kaydı: yazılmadı; CI yesil kanıtı yok.
 - `role_gate --check` ve `independent_audit.py`: koşulmadı.
 - Bağımsız review: yapılmadı.
-- Merge: yapılmadı ve bu oturumda yapılmayacak.
+- Merge: BUILDER PR merge etmedi; kullanıcı `master`’ı bu dala alan `b1ee2f3` merge commit’ini yaptı. PR merge kararı kullanıcıdadır.
 
 ## 12. Faz C için kalanlar
 
