@@ -331,6 +331,22 @@ def check_review(r, root, base, head, num, critical=True):
           rep is not None and hashlib.sha256(rep).hexdigest() == rv.get("report_sha256"))
     sha = rv.get("reviewed_sha")
     r.chk("review raporu reviewed_sha'yi metin olarak iceriyor", isinstance(sha, str) and rep is not None and sha.encode() in rep)
+    bm, rm = rv.get("builder_model"), rv.get("reviewer_model")
+    mok = lambda v: isinstance(v, str) and 0 < len(v) <= 120
+
+    def enc(v):
+        try: return v.encode("utf-8") if isinstance(v, str) else None
+        except UnicodeEncodeError: return None  # yalniz vekil (lone surrogate): kapi cokmesin, kontrol FAIL versin
+    eb, er = enc(bm), enc(rm)
+    r.chk("review builder_model ve reviewer_model var, string, bos degil, <=120 karakter (D-175 K1)", mok(bm) and mok(rm))
+    r.chk("builder_model ve reviewer_model review raporunda metin olarak geciyor (D-175 K2)",
+          rep is not None and mok(bm) and mok(rm) and eb is not None and eb in rep and er is not None and er in rep)
+    kn = rv.get("kanit")
+    knok = isinstance(kn, list) and len(kn) >= 3 and all(isinstance(e, dict) and isinstance(e.get("komut"), str)
+        and 0 < len(e.get("komut")) <= 300 and isinstance(e.get("exit"), int) and not isinstance(e.get("exit"), bool) for e in kn)
+    r.chk("review kanit listesi >=3 kayit; kayit nesne, komut bos olmayan string <=300, exit int ve bool DEGIL (D-175 K3)", knok)
+    r.chk("her kanit komutu review raporunda metin olarak geciyor (D-175 K4)",
+          knok and rep is not None and all((lambda c: c is not None and c in rep)(enc(e["komut"])) for e in kn))
     if not r.chk("reviewed_sha 40 hane, repoda ve head'in atasi",
                  isinstance(sha, str) and bool(SHA_RE.match(sha)) and resolve(root, sha) == sha and is_ancestor(root, sha, head)): return
     extra = contributed(root, base, sha, head, num)
@@ -620,9 +636,12 @@ def self_test():
             """mut: kayit alanlarini ezer (None = alani sil). kritik=False: korunan yola dokunmayan kararli PR."""
             q = repo(); q.branch(name); f = q.decision("200", uf); f["tools/office_control.py" if kritik else "tools/x.py"] = "c = 2\n"; f.update(extra or {})
             x = q.commit(f)
-            body = ("# review\nincelenen: %s\n" % (x if cite else "-")).encode()
+            body = ("# review\nincelenen: %s\nbuilder_model: devin/test-builder-v1 reviewer_model: claude-test-v1\n"
+                    "kanit komutlari:\npytest -x\ngit diff --stat\npython x.py --self-test\n" % (x if cite else "-")).encode()
             rec = {"decision_id": "D-200", "reviewed_sha": x, "yuksek": yuksek, "orta": 0, "dusuk": 0, "reviewer": "claude", "builder": "devin",
-                   "session_url": url, "report_sha256": hashlib.sha256(body).hexdigest()}
+                   "session_url": url, "report_sha256": hashlib.sha256(body).hexdigest(), "builder_model": "devin/test-builder-v1",
+                   "reviewer_model": "claude-test-v1",
+                   "kanit": [{"komut": "pytest -x", "exit": 0}, {"komut": "git diff --stat", "exit": 0}, {"komut": "python x.py --self-test", "exit": 1}]}
             rec.update(mut or {})
             q.commit({rep: body, rv: json.dumps({a: b for a, b in rec.items() if b is not None})})
             return q
@@ -630,6 +649,28 @@ def self_test():
         t("G13 korunan yol degisti, review kaydi yok -> FAIL (PR review BEKLIYOR)", failed(p.run("d-200-kritik"), "review kaydi var"))
         p = reviewed("d-200-review-ok")
         t("G14 korunan yol + gecerli review kaydi (YUKSEK=0, SHA bagli) -> PASS", p.run("d-200-review-ok").fail == 0)
+        # --- D-175 T1..T9: kanit + model kimligi zorunlulugu (yalniz sikilastirma)
+        KN = lambda *exits: [{"komut": c, "exit": e} for c, e in zip(["pytest -x", "git diff --stat", "python x.py --self-test"], exits)]
+        p = reviewed("d-200-t1", mut={"builder_model": None})
+        t("T1 builder_model yok -> FAIL", failed(p.run("d-200-t1"), "<=120 karakter"))
+        p = reviewed("d-200-t2", mut={"reviewer_model": ""})
+        t("T2 reviewer_model bos string -> FAIL", failed(p.run("d-200-t2"), "<=120 karakter"))
+        p = reviewed("d-200-t3", mut={"builder_model": "devin/raporda-olmayan-model-9"})
+        t("T3 model adi raporda gecmiyor -> FAIL", failed(p.run("d-200-t3"), "raporunda metin"))
+        p = reviewed("d-200-t4", mut={"kanit": None})
+        t("T4 kanit yok -> FAIL", failed(p.run("d-200-t4"), ">=3 kayit"))
+        p = reviewed("d-200-t5", mut={"kanit": KN(0, 0)[:2]})
+        t("T5 kanit 2 kayit (<3) -> FAIL", failed(p.run("d-200-t5"), ">=3"))
+        p = reviewed("d-200-t6", mut={"kanit": KN(0, "0", 0)})
+        t("T6 kanit[].exit string -> FAIL", failed(p.run("d-200-t6"), "exit int"))
+        p = reviewed("d-200-t7", mut={"kanit": KN(0, True, 0)})
+        t("T7 kanit[].exit True (bool) -> FAIL", failed(p.run("d-200-t7"), "exit int"))
+        p = reviewed("d-200-t8", mut={"kanit": KN(0, 0, 0)[:2] + [{"komut": "raporda-olmayan-komut-zz", "exit": 0}]})
+        t("T8 komut raporda gecmiyor -> FAIL", failed(p.run("d-200-t8"), "raporunda metin"))
+        p = reviewed("d-200-t9")
+        t("T9 yeni sema tam ve gecerli (model kimlikleri + 3 kanit, raporda metin) -> PASS", p.run("d-200-t9").fail == 0)
+        p = reviewed("d-200-t10", mut={"builder_model": "devin/\ud800tek-vekil"})
+        t("T10 model adi yalniz vekil iceriyor -> kapi cokmeden FAIL", failed(p.run("d-200-t10"), "<=120 karakter") or failed(p.run("d-200-t10"), "metin olarak"))
         p = reviewed("d-200-yuksek", yuksek=1)
         t("G15 review'da YUKSEK=1 -> FAIL", failed(p.run("d-200-yuksek"), "YUKSEK bulgu"))
         p = reviewed("d-200-delta"); p.commit({"tools/office_control.py": "c = 3\n"})

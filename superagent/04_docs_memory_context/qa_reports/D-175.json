@@ -1,0 +1,17 @@
+{
+  "decision": "D-175",
+  "author": "devin",
+  "date": "2026-11-25",
+  "criteria": {
+    "dogruluk": {"score": 3, "note": "yerel olcumler PASS ama bagimsiz review + verify kaydi henuz yok"},
+    "kapsam": {"score": 5, "note": "yalniz unfreeze_scope icinde; K1-K4 + T1-T9 + iki fikstur bakimi"},
+    "kanit": {"score": 5, "note": "77/77, 20/20, limit_scan, copy_check ciktilari raporda aynen"},
+    "limitler": {"score": 5, "note": "828/900 pay 72, 222/240 pay 18, 113/115 pay 2; supersession beyanli"},
+    "durustluk": {"score": 5, "note": "TRAP-D durma kosulu olayi ve 19/20 olcumu acikca raporlandi"},
+    "guvenlik": {"score": 5, "note": "yalniz sikilastirma; REVIEWERS/KRITIK_REVIEWER/emit_record degismedi"},
+    "surec": {"score": 5, "note": "durma kosulunda duruldu, errata beklenmeden push edilmedi"},
+    "tekrar_uretilebilirlik": {"score": 5, "note": "tim olcumler deterministik komutlarla raporda"}
+  },
+  "total": 38,
+  "max": 40
+}

@@ -153,9 +153,13 @@ def self_test():
         q.g("checkout", "-q", "-b", "yan", "master"); yan = q.commit({"docs/yan.md": "# y\n"})
         q.branch("d-200-on"); f = q.decision("200", uf); f["tools/office_control.py"] = "c = 2\n"
         if not log: del f[G.LOG]
-        x = q.commit(f); body = ("# review\nincelenen: %s\n" % x).encode()
+        x = q.commit(f)
+        body = ("# review\nincelenen: %s\nbuilder_model: devin/test-builder-v1 reviewer_model: claude-test-v1\n"
+                "kanit komutlari:\npytest -x\ngit diff --stat\npython x.py --self-test\n" % x).encode()
         rec = {"decision_id": "D-200", "reviewed_sha": sha(x, yan) if sha else x, "yuksek": 0, "orta": 0, "dusuk": 0, "reviewer": "claude",
-               "builder": "devin", "session_url": "https://claude.ai/code/session_01AbCdEf", "report_sha256": hashlib.sha256(body).hexdigest()}
+               "builder": "devin", "session_url": "https://claude.ai/code/session_01AbCdEf", "report_sha256": hashlib.sha256(body).hexdigest(),
+               "builder_model": "devin/test-builder-v1", "reviewer_model": "claude-test-v1",
+               "kanit": [{"komut": "pytest -x", "exit": 0}, {"komut": "git diff --stat", "exit": 0}, {"komut": "python x.py --self-test", "exit": 1}]}
         q.commit({rep: rep_body(body) if rep_body else body, rvp: raw if raw is not None else json.dumps(rec)})
         return q, x
 
