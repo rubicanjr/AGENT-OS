@@ -13,3 +13,4 @@ independent_audit 10
 fleet 16
 approvals 31
 teslim_plan 22
+yerel_kapi 22
