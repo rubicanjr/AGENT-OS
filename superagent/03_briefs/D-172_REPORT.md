@@ -83,7 +83,7 @@ Bes mutasyonun her biri yalniz kendi testini/testlerini kirdi (Linux'ta olculdu)
 |---|---|---|
 | M1 journal kontrolu kaldirildi | R9, R13 | 22/24 |
 | M2 `--no-renames` kaldirildi | R19 | 23/24 |
-| M3 RED kipi kaldirildi | R1 (R2 guclendirilmeden once tesadufen geciyordu; R2'ye RED sarti eklendi) | 23/24 |
+| M3 RED kipi kaldirildi | R1, R2 (ilk olcumde R2 tesadufen geciyordu: RED'siz akista staged allowlist .md kuralina takiliyordu; R2'ye RED sarti eklendi, ikinci mutasyon turunda ikisi de kirildi) | 22/24 |
 | M4 harf duyarsiz eslesme | R5 | 23/24 |
 | M5 kok kurali ci_gate hizasiz (her kok *.md serbest) | R23 | 23/24 |
 | M6 indeks yerine calisma agaci allowlist (SEC duzeltmesinin geri alinmasi) | R24 + R17 (tarama `show` cagrisinin kayboldugunu da yakaladi) | 22/24 |

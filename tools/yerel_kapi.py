@@ -131,7 +131,7 @@ def self_test():
     pas = lambda o: o[-1] == "YEREL_KAPI PASS kip=%s" % "DOKUMAN" or any(l.startswith("YEREL_KAPI PASS") for l in o)
     npass = lambda o: not any(l.startswith("YEREL_KAPI PASS") for l in o) and o[-1] == "YEREL_KAPI FAIL"
     try:
-        rc, o = fx(dal="master"); t("R1 master dalinda (staged bos) -> RED kip exit 1", rc == 1 and npass(o) and any("RED" in l for l in o))
+        rc, o = fx(dal="master"); t("R1 master dalinda -> RED kip exit 1 (kip indeksi okumadan once keser)", rc == 1 and npass(o) and any("RED" in l for l in o))
         rc, o = fx(dal="stable"); t("R2 stable dalinda -> exit 1, RED kipi", rc == 1 and npass(o) and any("RED" in l for l in o))
         rc, o = fx(files=["tools/a.py"]); t("R3 d-900-x, staged yol unfrozen'da -> exit 0 KARAR kipi", rc == 0 and "YEREL_KAPI PASS kip=KARAR dal=d-900-x staged=2" in o)
         rc, o = fx(files=["tools/x.py"]); t("R4 staged yol unfrozen'da degil -> exit 1, yol adiyla", rc == 1 and "[IHLAL] unfrozen'da yok: tools/x.py" in o and npass(o))
