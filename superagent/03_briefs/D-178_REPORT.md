@@ -8,7 +8,7 @@
 
 | Yol | Satir | Limit | Pay | SHA256 |
 |---|---:|---:|---:|---|
-| `superagent/05_skills/yordam/SKILL.md` | 32 | 120 | 88 | asagida |
+| `superagent/05_skills/yordam/SKILL.md` | 45 | 120 | 75 | asagida |
 | `references/olcum_disiplini.md` | 75 | 180 | 105 | asagida |
 | `references/faz_runbook.md` | 47 | 200 | 153 | asagida |
 | `references/review_yordami.md` | 47 | 220 | 173 | asagida |
@@ -17,11 +17,11 @@
 SHA256 tam degerler (komut: `sha256sum`, cikis kodu 0):
 
 ```
-3599e5d039466768eac79d820bafa262c086e32723402e19cd41e587c10e925b superagent/05_skills/yordam/SKILL.md
-d02e2ed98538816ea721e979489481cbad8cd8034a3c3506ef13324a774536fd superagent/05_skills/yordam/references/faz_runbook.md
-e7382da14b988cd91740a9f684c0275badf35e8044b2beff82bd1e667ca4d596 superagent/05_skills/yordam/references/harness_denetimi.md
-30b888642ac03b2855cb199a9c323d916939ad67235c383aef389b1ea83a3cde superagent/05_skills/yordam/references/olcum_disiplini.md
-b4fdb1893a430b7f60019b757b971f801b4c073e0cbdcb24ebc7434f32c1464c superagent/05_skills/yordam/references/review_yordami.md
+227ec0b8208cf54008199cc0df2d027b0d34515efb7c90a736b6dc542cffcd0a  superagent/05_skills/yordam/SKILL.md
+d02e2ed98538816ea721e979489481cbad8cd8034a3c3506ef13324a774536fd  superagent/05_skills/yordam/references/faz_runbook.md
+e7382da14b988cd91740a9f684c0275badf35e8044b2beff82bd1e667ca4d596  superagent/05_skills/yordam/references/harness_denetimi.md
+3b2ab0fc1fe6c0d98b8c28193698bf15a1430872a1abbc1c1fbd864a503b8936  superagent/05_skills/yordam/references/olcum_disiplini.md
+b4fdb1893a430b7f60019b757b971f801b4c073e0cbdcb24ebc7434f32c1464c  superagent/05_skills/yordam/references/review_yordami.md
 ```
 
 ## 2. Dokuz kabul kriteri — komut + cikis kodu
@@ -32,11 +32,23 @@ b4fdb1893a430b7f60019b757b971f801b4c073e0cbdcb24ebc7434f32c1464c superagent/05_s
 | 2 | R1–R8, kural+neden+somut kontrol | `grep -c "^## Rn "` -> her biri 1; `grep -c "Somut kontrol"` -> **8** | OK |
 | 3 | Her kuralin dogdugu olay | R1/R2/R3/R5/R7 brief'te olayli yazildi; **R4/R6/R8 icin brief'te olay YOK — dosyaya "(brief'te olay verilmedi)" yazildi, uydurulmadi (TRAP-D)** | KISMEN — beyan, bkz §4 |
 | 4 | Faz A/B/C + alti durma kosulu | `grep -c "^- " faz_runbook.md` durma kosulu blogunda -> **6** | OK |
-| 5 | Mutasyon rutini 4 adim | `sed -n '/Mutasyon rutini/,/Yakalanmayan/p' review_yordami.md | grep -cE "^[0-9]\."` -> 4, cikis kodu 0 (adimlar: uygula / kirmizi gor + exit yaz / geri al / yesil gor + exit yaz) | OK |
-| 6 | Bagimsizlik derecesi tablosu | `grep -c '^| ' review_yordami.md` tablo satirlari: baslik+ayirac+4 derece; dort derece adi `grep -o 'Ayni oturum\|Ayri oturum, ayni model\|Ayri model\|Ayri taraf + ayri model'` -> 4 eslesme, cikis kodu 0 | OK |
+| 5 | Mutasyon rutini 4 adim | olcum komutlari tablonun altinda (KK5-KK6 kod blogu) -> 4 adim, cikis kodu 0 | OK |
+| 6 | Bagimsizlik derecesi tablosu | olcum komutlari tablonun altinda (KK5-KK6 kod blogu) -> 4 derece, cikis kodu 0 | OK |
 | 7 | SKILL.md yonlendirme | durum->dosya tablosu 6 satir | OK |
 | 8 | Yalniz yeni bes dosya | `git diff --name-only origin/master...HEAD` (cikis kodu 0) — yordam disinda yalniz Faz A'nin brief+allowlist'i gorunuyor | OK |
 | 9 | Model kimligi | §5 | OK |
+
+KK5 ve KK6 olcumleri (pipe'li komutlar tablo hucrelerini bolmesin diye blokta; her komut ayri kosuldu, cikis kodu 0):
+
+```
+$ sed -n '/Mutasyon rutini/,/Yakalanmayan/p' superagent/05_skills/yordam/references/review_yordami.md > /tmp/mut.out
+$ grep -cE '^[0-9]\.' /tmp/mut.out
+4                                  # dort adim: uygula / kirmizi gor / geri al / yesil gor
+$ grep -c '^|' superagent/05_skills/yordam/references/review_yordami.md
+6                                  # baslik + ayirac + 4 derece satiri
+$ grep -o 'Ayni oturum\|Ayri oturum, ayni model\|Ayri model\|Ayri taraf + ayri model' superagent/05_skills/yordam/references/review_yordami.md | sort -u | wc -l
+4                                  # dort derece adi dosyada geciyor
+```
 
 ## 3. TRAP-A..E raporu
 
