@@ -1,0 +1,19 @@
+{
+  "decision": "D-177",
+  "builder": "devin",
+  "date": "2026-11-25",
+  "kod_commit": "5434d258351c9557e442d0e5ae54e107fd3addd4",
+  "rapor_sha256": "1c9d844699b355de32a638c63d24526e3fad06aef06c9b6c6bc434a7a9c74e62",
+  "kriterler": {
+    "dogruluk": {"puan": 3, "neden": "bagimsiz verify kaydi ve bagimsiz review yok; AGENTS kurali geregi dogruluk 3. Yerel ci_verify.sh base ile ayni DECISION_LOG Faz C bulgusuyla CI_VERIFY FAIL verdi; yeni FAIL imzasi olculmedi"},
+    "kapsam": {"puan": 3, "neden": "13/13 boyut bolumu, 95 kanit ve 13 YOK maddesi yazildi; ancak harici rubrik raporunun kendisi repoda bulunamadigi icin Rubrik tanimi cumleleri brief kanitli proxy'dir, raporun birebir tanimi degildir (rapor G1)"},
+    "kanit": {"puan": 5, "neden": "matris 149 repo-ici yol:satir referansi ve 13 komutla KANIT_DOGRULA PASS; referanslarin hepsi mevcut dosyada gecerli satir araliginda; sha256, satir, limit ve FAIL imzalari raporda olcumlu"},
+    "limit": {"puan": 5, "neden": "matris 213/400 pay=187, kanit_dogrula 209/250 pay=41, verifier 113/115 pay=2; limit asimi yok"},
+    "durustluk": {"puan": 5, "neden": "harici rubrik raporu bulunamadigi acikca gap yazildi; CI yesil denmedi; esit_kopya=15 olcumu architect on olcumundeki 16'dan ayri beyan edildi; DECISION_LOG eksikligi gizlenmedi"},
+    "guvenlik": {"puan": 5, "neden": "dogrulayici stdlib-only ve salt-okur; subprocess, network ve os.environ kullanmiyor; riskli kabuk metakarakterlerini reddediyor; secret/token okunmadi"},
+    "surec": {"puan": 5, "neden": "dal dogrulandi; yalniz allowlist'teki matris ve dogrulayici yazildi; ci_regression.txt, DECISION_LOG, charter, office3d, 05_skills ve journal degismedi; git add -A kullanilmadi"},
+    "tekrarlanabilirlik": {"puan": 5, "neden": "self-test 12/12 deterministik; matris dogrulamasi tekrar kosulabilir; ci base/current FAIL imzalari diff ile karsilastirildi ve bos diff olculdu"}
+  },
+  "total": 36,
+  "not": "8 kriter x 5 = 40 uzerinden. dogruluk 3: bagimsiz verify/review yok. kapsam 3: harici rubrik raporu repo icinde bulunamadigi icin matris tanimlari birebir kaynak rapor alintisi degil, brief kanitli proxy; bu sapma D-177_REPORT.md G1'de acik."
+}
