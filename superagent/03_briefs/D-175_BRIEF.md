@@ -169,3 +169,30 @@ sinirlandirildi (allowlist `unfreeze_scope`). Kontrol mantigi, `[FAIL]` kosullar
 **Gevsetme degildir:** bir fiksturun yeni zorunlu alanlari uretmesi, semanin kendisini zayiflatmaz.
 Zaten `ci_gate.py`'nin `reviewed(...)` fiksturu icin ayni izin ilk surumde verilmisti; eksik olan,
 ayni izinin ikinci dosya icin de verilmesiydi.
+
+### 7.2 Faz A-3 (2026-11-25 20:30) — `REVIEW_BRIEF_TEMPLATE.md` acildi
+
+**BUILDER'in dorduncu bulgusu dogruydu.** `superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md` **satir 42**
+review kaydinin JSON ornegini **gomulu** tasir. Yeni zorunlu alanlar eklenmezse, D-175 merge edildikten
+sonra sablonu izleyen her reviewer K1-K4'ten FAIL alan bir kayit uretir — yani master bilerek kirik bir
+ara duruma girer.
+
+**Kok neden yine ARCHITECT'tedir ve A-2'dekinden agirdir:** A-2 errata'sinda *"bagalasim yuzeyi bu defa
+olculdu: tam olarak iki dosya"* yazdim. Taramam `scripts/ tools/ .github/` uzerindeydi;
+**`superagent/` altini hic taramadim.** Olcmedigim bir seyi olctugumu beyan etmek, hic olcmemekten kotudur:
+ikinci bir tarafa yanlis guvence verir.
+
+**Bu defa repo genelinde olculdu** (`grep -rln "report_sha256|reviewed_sha|D-NNN-review|_INDEPENDENT_REVIEW"`,
+`.git` haric, kapanmis karar artefaktlari elenmis). Semayi **gomulu** tasiyan tek dosya
+`REVIEW_BRIEF_TEMPLATE.md`'dir. Olculen digerleri:
+- `superagent/00_charter/REVIEW.md` **satir 28** — yalnizca bir olay anlatisi (`reviewed_sha` anilyor), sema yok -> DEGISMEZ
+- `superagent/00_charter/ROLE_SEPARATION.md` **satir 43** — **VERIFY_RECORD** semasi, review kaydi degil; TRAP-B kapsaminda -> DEGISMEZ
+- `AGENTS.md`, gecmis `D-1xx_BRIEF/allowlist/REPORT` dosyalari — kapanmis karar artefaktlari -> DOKUNULMAZ
+
+**Karar:** `superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md` `unfrozen`'a alindi; kapsami **yalniz satir 42
+JSON ornegi + satir 43 alan aciklamasi** (uc yeni alan ve kanit-raporda-gecmeli kurali). Baska hicbir satir
+degismez: reviewer enum'u, korunan-yol kurali, delta review bolumu aynen kalir. Limit 60 (olculen 45).
+Allowlist'teki toptan `superagent/00_charter/**` donmus kaydi kaldirildi; yerine `REVIEW.md` ve
+`ROLE_SEPARATION.md` tek tek donduruldu.
+
+**Kriticiteyi degistirmez:** D-175 zaten `scripts/**` nedeniyle guvenlik-kritiktir; reviewer `claude`/`human`.
