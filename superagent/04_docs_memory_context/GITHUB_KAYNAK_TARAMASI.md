@@ -22,6 +22,8 @@ API sayaci konservatif yazildi: 1 sema sondaji + 1 basarisiz agir GraphQL deneme
 
 **Not:** `promptfoo/promptfoo`, `confident-ai/deepeval` ve `letta-ai/letta` arama sonucu listelerinde ilk siraya girmedigi halde bilinen hedefli aday olarak yalniz API metadata'siyle olculdu; bu durum gizlenmedi.
 
+**136 sonucun dagilimi:** 14 detayli aday + 7 raporlanan eleme + 115 detaylandirilmamis arama sonucu. 115 icinde 22'si lisans-belirsiz (`license` bos/`NOASSERTION`), 13'u `pushedAt` olcumuyle 180 gunden eski ya da archived; kalan 80'i lisansli/aktif gorunse de soru eslesmesi zayif kaldigi ya da 40-cagri limiti doldugu icin detaylandirilmadi. Bu 80 icin "ilgisiz" ve "limitte bekledi" ayrimi olculemedi: `[OLCULEMEDI: search_residue_disposition]`.
+
 ---
 
 ## 2. Olcum notasyonu
@@ -36,6 +38,8 @@ Clickbait hucreleri `isaret_sayisi | y/c y/k readme issue hype` bicimindedir:
 - `isaret_sayisi` bu bes olcumden esigi geçenlerin sayisidir; nitel puan degildir
 
 `Son commit` alani default branch hedef commit'inin `committedDate` degeri ve kisa SHA'sidir; `pushedAt` yerine bu alan kullanildi.
+
+**Sert eleme metadata ozeti:** 14/14 adayda `.github/workflows` kok metadata'sinda bulundu; 7/14 adayda ayrica kok `test`/`tests` dizini bulundu (`promptfoo`, `deepeval`, `mem0`, `pydantic-ai`, `python-sdk`, `mcp-toolbox`, `LightAgent`). Bu nedenle E4 (test dizini ve CI birlikte yok) hicbir adayda olusmadi. 14/14 adayda kok `LICENSE` veya `LICENSE.md` blob'u goruldu; ancak dosya icerigi okunmadigi icin lisans turu yalniz GitHub `licenseInfo` alanina dayanir: `[OLCULEMEDI: license_file_content]`.
 
 **ADOPT verilmedi.** Brief kurulumu/calistirmayi yasakladigi icin "oldugu gibi kullanilabilir" kosulu hicbir repo icin dogrulanamadi. Hayatta kalan tum adaylar icin karar onerisi bu nedenle en yuksek **ADAPT**'tir.
 
@@ -113,15 +117,16 @@ E2 olcumu icin 180 gun esigi ve default-branch commit tarihi kullanildi. `openai
 
 ## 8. CREATE_MISSING cikan sorular
 
-**Kesin CREATE_MISSING cikan soru yok.** Dort sorunun her biri icin en az uc lisansli ve aktif ADAPT adayi kaldi.
+**Kesin CREATE_MISSING karari verilemedi:** `[OLCULEMEDI: implementation_proof]`. Dort soru icin aktif ve GitHub `licenseInfo` alani dolu ADAPT adaylari var; ancak bu adaylarin aranan mekanizmalari gercekten uyguladigi dosya-ici kanitla dogrulanmadi. Bu nedenle "kimse cozmemis" hükmü de "kesin cozuldu" hükmü de verilmez.
 
-Nuans: AGENT-OS icinde dis kod kopyalanamayacagi ve cekirdek stdlib-only hedefi korunacagi icin uygulama yine yeniden yazilmak zorundadir; ancak bu brief'in tanimladigi "kimse cozmemis" anlaminda CREATE_MISSING degildir. S1'de stdlib-only/az-bagimlilik kosulu metadata'dan dogrulanamadigi icin en belirsiz soru S1'dir.
+Nuans: AGENT-OS icinde dis kod kopyalanamayacagi ve cekirdek stdlib-only hedefi korunacagi icin uygun desenlerin yeniden yazilmasi gerekebilir; bu, brief'in tanimladigi CREATE_MISSING karari degildir. S1'de stdlib-only/az-bagimlilik kosulu ayrica `[OLCULEMEDI: dependency_count]` olarak acik kaldi.
 
 ---
 
 ## 9. CAPABILITY_GAP ve OLCULEMEDI beyanlari
 
 - `[CAPABILITY_GAP: github_code_search_api_404]` — REST kod-arama denemeleri HTTP 404 dondü; bu nedenle ozellik-dosya yolu kaniti uretilemedi. Bu denemeler API sayacina dahil edildi.
+- `[OLCULEMEDI: license_file_content]` — kok LICENSE blob'unun varligi metadata'dan olculdu; lisans dosyasinin icerigi okunmadigi icin SPDX turu dosyadan bagimsiz dogrulanmadi.
 - `[OLCULEMEDI: dependency_count]` — pyproject/package manifest icerikleri okunmadi; bagimlilik sayisi olculmedi.
 - `[OLCULEMEDI: implementation_proof]` — checkpoint, regex/json grader, compaction ve tool-schema mekanizmalarinin kod icindeki kesin yeri dogrulanmadi.
 - `[OLCULEMEDI: versioning_behavior]` — S4 icin sema surumleme davranisi metadata'dan cikarilamadi.

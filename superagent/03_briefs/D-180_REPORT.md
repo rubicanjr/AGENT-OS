@@ -16,7 +16,7 @@
 
 | Yol | Satir | Limit | Pay | SHA256 | Durum |
 |---|---:|---:|---:|---|---|
-| `superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md` | **138** | 300 | 162 | `7bf85cd0457279a0795b901a9053cf95707ccad1b01e2790be326d7c8459e870` | YENI |
+| `superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md` | **143** | 300 | 157 | `0dc15bc533de937c8d2d34e97b9d1abba76163685b9597e5e19e34323a005c90` | YENI |
 
 `D-180_REPORT.md` ve `qa_reports/D-180.json` Faz B surec artefaktlaridir; tarama ciktisi degildir. Kendi SHA256'sini icermesi gereken bu rapor icin oz-referansli hash yazilmadi.
 
@@ -24,7 +24,7 @@
 
 | Komut / olcum | Cikti |
 |---|---|
-| `python3 scripts/limit_scan.py superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md` | `LIMIT_SCAN PASS`; limit=300, guncel=138, pay=162, exit=0 |
+| `python3 scripts/limit_scan.py superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md` | `LIMIT_SCAN PASS`; limit=300, guncel=143, pay=157, exit=0 |
 | Ozel kabul kontrolu | `line_under_300 PASS`, `api_counter_40 PASS`, `model_identity PASS`, `s_sections PASS`, `survivor_rows_14 PASS`, `survivor_license_cells PASS`, `eliminated_rows_7 PASS`, `clickbait_numeric PASS`; toplam **8/8 PASS** |
 | API sayac dosyasi | `/home/ubuntu/d180_api_count.txt` = **40** |
 | `git diff --name-only origin/master...HEAD` (rapor yazilmadan once) | `superagent/03_briefs/D-180_BRIEF.md`, `superagent/03_briefs/D-180_allowlist.json` |
@@ -49,9 +49,9 @@
 
 | # | Kriter | Sonuc |
 |---|---|---|
-| 1 | Rapor var, 300 satir altinda, satir sayisi yazili | **PASS** — 138/300 |
+| 1 | Rapor var, 300 satir altinda, satir sayisi yazili | **PASS** — 143/300 |
 | 2 | Dort soru ele alindi | **PASS** — S1/S2/S3/S4 ayri tablo |
-| 3 | Hayatta kalanlarda lisans dolu veya `[LICENSE_UNKNOWN]` | **PASS** — 14/14 lisans dolu (MIT veya Apache-2.0) |
+| 3 | Hayatta kalanlarda lisans dolu veya `[LICENSE_UNKNOWN]` | **PASS / sinirli** — 14/14 GitHub `licenseInfo` dolu (MIT veya Apache-2.0); LICENSE icerigi okunmadigi icin `[OLCULEMEDI: license_file_content]` |
 | 4 | Elenenlerde E1-E7 kodu | **PASS** — 7/7 |
 | 5 | Clickbait sayiyla | **PASS** — her satirda 5 olcum + isaret sayisi |
 | 6 | API sayaci <=40 | **PASS** — 40/40 |
