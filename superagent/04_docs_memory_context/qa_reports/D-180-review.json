@@ -1,0 +1,27 @@
+{
+  "decision_id": "D-180",
+  "reviewed_sha": "e38de4da8e2182805e6455ab1088961c0870e049",
+  "yuksek": 0,
+  "orta": 2,
+  "dusuk": 3,
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "9d9e7349d8590556407a49085288bc5afbbd1062b5663a418b5bf313b7a44ef6",
+  "builder_model": "devin/swe-2.1",
+  "reviewer_model": "claude-opus-5",
+  "kanit": [
+    {
+      "komut": "git diff --name-only origin/master...origin/d-180-github-taramasi",
+      "exit": 0
+    },
+    {
+      "komut": "python3 scripts/verifier_copy_check.py",
+      "exit": 0
+    },
+    {
+      "komut": "python3 scripts/ci_gate.py --self-test",
+      "exit": 0
+    }
+  ]
+}

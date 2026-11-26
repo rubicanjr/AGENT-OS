@@ -1,0 +1,50 @@
+{
+  "decision": "D-180",
+  "unfrozen": [
+    "superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md",
+    "scripts/office_verifier_d180.ps1",
+    "superagent/03_briefs/D-180_BRIEF.md",
+    "superagent/03_briefs/D-180_allowlist.json",
+    "superagent/03_briefs/D-180_REPORT.md",
+    "superagent/03_briefs/D-180_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-180.json",
+    "superagent/04_docs_memory_context/qa_reports/D-180-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md": "YENI dosya. Dort soru icin tarama raporu. PUAN VERILMEZ (TRAP-E); clickbait gostergeleri SAYIDIR. Her repo: lisans dolu ya da [LICENSE_UNKNOWN]. Her elenen repo: eleme kodu E1-E7. API cagri sayaci <=40.",
+    "superagent/03_briefs/D-180_BRIEF.md": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-180_allowlist.json": "ARCHITECT uretti. BUILDER DEGISTIRMEZ.",
+    "superagent/03_briefs/D-180_REPORT.md": "BUILDER yazar: kullanilan API cagrisi sayisi, taranan/elenen repo sayisi, sekiz kabul kriteri icin komut + cikis kodu, TRAP-A..G raporu, model kimligi.",
+    "superagent/03_briefs/D-180_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer yazar. BUILDER YAZMAZ. Bu karar korunan yola DOKUNMAZ -> reviewer `devin-separate-session` OLABILIR.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). G18.",
+    "superagent/04_docs_memory_context/qa_reports/D-180.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0.",
+    "superagent/04_docs_memory_context/qa_reports/D-180-review.json": "Reviewer uretir, kullanici commit eder. BUILDER YAZMAZ. D-175 K1-K4 zorunlu.",
+    "scripts/office_verifier_d180.ps1": "FAZ A-2 ERRATA (2026-11-26, ARCHITECT). office_verifier_d139.ps1 sablonunun D-139 -> D-180 ikamesiyle uretilir ve BAYT-ESIT olmalidir (verifier_copy_check.py PASS). Sablon disinda tek karakter degisiklik YOK. scripts/ altindaki BASKA hicbir dosyaya dokunulmaz."
+  },
+  "limits": {
+    "superagent/04_docs_memory_context/GITHUB_KAYNAK_TARAMASI.md": 300,
+    "scripts/office_verifier_d180.ps1": 115
+  },
+  "limits_note": "YENI dosya; olculen taban yok. Karsilastirma: D1-D13_KANIT_MATRISI.md limiti 400 idi. Limit asilacaksa DUR ve kac reponun rapora alinamadigini yaz.",
+  "frozen": [
+    "tools/",
+    "AGENTS.md",
+    ".gitattributes",
+    ".github/workflows/verify.yml",
+    "superagent/05_skills/",
+    "superagent/00_charter/",
+    "office3d/",
+    "superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md",
+    "scripts/ci_gate.py",
+    "scripts/review_precheck.py",
+    "scripts/limit_scan.py",
+    "scripts/verifier_copy_check.py",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_regression.txt"
+  ],
+  "frozen_note": "FAZ A-2 ERRATA (2026-11-26): ilk surum scripts/**'i tamamen dondurdu ve BUILDER gate FAIL'i raporladi (dogru davranis). Errata ile YALNIZ scripts/office_verifier_d180.ps1 acilmistir. SONUC: ilk tasarim hedefi -- 'korunan yola dokunma, boylece devin-separate-session inceleyebilsin' -- IPTAL EDILMISTIR; reviewer artik YALNIZ `claude` ya da `human` olabilir. Hedef zaten islemiyordu: verifier olmadan PR merge edilemezdi, yani tasarruf gercek degildi. AYRICA kabul kriteri 7 duzeltilmistir: diff'te Faz A artefaktlari (brief + allowlist) ve verifier de bulunur; 'yalniz tek dosya' ifadesi YANLISTI (BUILDER bunu raporda bildirdi).",
+  "tests": [],
+  "tests_note": "Kod uretilmedigi icin ci_regression.txt'e ekleme YOKTUR."
+}
