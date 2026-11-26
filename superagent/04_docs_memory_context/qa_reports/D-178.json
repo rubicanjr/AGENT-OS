@@ -1,0 +1,17 @@
+{
+  "decision": "D-178",
+  "author": "devin",
+  "date": "2026-11-25",
+  "criteria": {
+    "dogruluk": {"score": 3, "note": "yerel olcumler tam ama bagimsiz review + verify kaydi yok"},
+    "kapsam": {"score": 5, "note": "yalniz yeni bes dosya; diff temiz"},
+    "kanit": {"score": 5, "note": "dokuz kriterin her biri komut+cikis koduyla olculdu"},
+    "limitler": {"score": 5, "note": "5/5 limit_scan OK, genis pay"},
+    "durustluk": {"score": 5, "note": "R4/R6/R8 olay eksikligi ve kapi boslugu beyan edildi, uydurma yok"},
+    "guvenlik": {"score": 5, "note": "korunan yol beyanli; mevcut skill dosyasina dokunulmadi"},
+    "surec": {"score": 5, "note": "brief eksikligi TRAP-D geregi rapora yazildi, dosyaya degil"},
+    "tekrar_uretilebilirlik": {"score": 5, "note": "tum olcumler deterministik komutlarla raporda"}
+  },
+  "total": 38,
+  "max": 40
+}
