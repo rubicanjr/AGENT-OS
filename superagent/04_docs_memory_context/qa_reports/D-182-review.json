@@ -1,0 +1,35 @@
+{
+  "decision_id": "D-182",
+  "reviewed_sha": "cb405bb7c56a3f28fa3a74c34caaf5c15648de1d",
+  "yuksek": 0,
+  "orta": 2,
+  "dusuk": 3,
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "0d41300f9211ba54c45b7e0da784bb3be3f2b7833956d880df659fa085d89522",
+  "builder_model": "devin/swe-2.1",
+  "reviewer_model": "claude-opus-5",
+  "kanit": [
+    {
+      "komut": "git diff --name-only origin/master...origin/d-182-brief-on-kontrolu",
+      "exit": 0
+    },
+    {
+      "komut": "python3 tools/brief_precheck.py --self-test",
+      "exit": 0
+    },
+    {
+      "komut": "python3 tools/brief_precheck.py superagent/03_briefs/D-175_BRIEF.md --dal origin/d-182-brief-on-kontrolu",
+      "exit": 1
+    },
+    {
+      "komut": "python3 scripts/verifier_copy_check.py",
+      "exit": 0
+    },
+    {
+      "komut": "python3 scripts/ci_gate.py --self-test",
+      "exit": 0
+    }
+  ]
+}
