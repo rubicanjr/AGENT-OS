@@ -25,10 +25,12 @@ REGRESSION = "scripts/ci_regression.txt"
 TEMPLATE = "scripts/office_verifier_d139.ps1"
 WORKFLOW = ".github/workflows/verify.yml"
 SESSION_RE = re.compile(r"^https://app\.devin\.ai/sessions/[0-9a-f]{32}$")
-# Review kaydi: reviewer turu -> session_url deseni. Guvenlik-kritik PR'da (korunan yol) yalniz KRITIK_REVIEWER gecerlidir.
-REVIEWERS = {"claude": re.compile(r"^https://claude\.ai/code/session_[A-Za-z0-9_-]+$"), "human": re.compile(r"^(https://\S+)?$"),
-             "devin-separate-session": SESSION_RE}
-KRITIK_REVIEWER = ("claude", "human")
+# Review kaydi (D-183): reviewer kimligi SERBEST DEGIL; kapi kimligi kurulda duran kayit defterinde arar (TRUST'tan, PR head'inden DEGIL).
+# Kodda model/saglayici adi gecmez; deftere yeni kimlik eklemek veri degisikligidir ve kendi kapisindan (bagimsiz review) gecer.
+REGISTRY = "superagent/00_charter/REVIEWER_REGISTRY.json"
+# url_tipi bir ENUM'dur (regex DEGIL): her deger BURADA sabit bir desenle eslesir, veri dosyasindan ham regex okunmaz (ReDoS).
+URL_TIPI = {"claude_session": re.compile(r"^https://claude\.ai/code/session_[A-Za-z0-9_-]+$"), "devin_session": SESSION_RE,
+            "bos_ya_da_https": re.compile(r"^(https://\S+)?$"), "yok": re.compile(r"^$")}
 ACTOR_RE = re.compile(r"^[a-z][a-z0-9_-]{0,39}$")
 TRUST = "origin/master"  # kapi girdileri (korunan liste, regresyon tabani, verifier sablonu) once buradan okunur
 WIN_BAD = re.compile(r'[\\:*?"<>|\x00-\x1f]|~[0-9]')
@@ -124,6 +126,30 @@ def trusted(root, base, path):
         raw = show(root, ref, path) if resolve(root, ref) else None
         if raw is not None: return raw
     return None
+
+
+def registry(root):
+    """Reviewer kayit defteri: TRUST'tan okunur. {kimlik: kayit}; None = defter yok/bozuk/version!=1 (fail-closed, eski demete DONULMEZ)."""
+    if not resolve(root, TRUST): return None
+    raw = show(root, TRUST, REGISTRY)
+    if raw is None: return None
+    try: data = json.loads(raw.decode("utf-8-sig"))
+    except ValueError: return None
+    ver = data.get("version") if isinstance(data, dict) else None
+    if not isinstance(ver, int) or isinstance(ver, bool) or ver != 1: return None
+    if not isinstance(data.get("reviewers"), list): return None
+    out = {}
+    for ent in data["reviewers"]:
+        if not isinstance(ent, dict): continue
+        k = ent.get("kimlik")
+        if isinstance(k, str) and k and k not in out: out[k] = ent
+    return out
+
+
+def reg_url(ent):
+    """Kaydin session_url deseni; url_tipi ENUM'da tanimsizsa None (kayit GECERSIZ, atlanmaz)."""
+    t = ent.get("url_tipi")
+    return URL_TIPI.get(t) if isinstance(t, str) else None
 
 
 def unsafe_name(path):
@@ -317,15 +343,24 @@ def check_review(r, root, base, head, num, critical=True):
     y = rv.get("yuksek")
     r.chk("review YUKSEK bulgu sayisi = 0 (olculen=%r)" % (y,), isinstance(y, int) and not isinstance(y, bool) and y == 0)
     who, bld = rv.get("reviewer"), rv.get("builder")
-    tur = isinstance(who, str) and who in REVIEWERS
-    r.chk("review `reviewer` alani var ve gecerli: %s (olculen=%r)" % (" | ".join(REVIEWERS), who), tur)
+    reg = registry(root)
+    if not r.chk("reviewer kayit defteri TRUST'tan (%s) okundu, version=1 (yok/bozuk -> fail-closed)" % REGISTRY, reg is not None):
+        r.chk("review `reviewer` alani var ve defterde kayitli (olculen=%r)" % (who,), False)
+        r.chk("review `builder` alani var ve gecerli kimlik: kucuk harf [a-z0-9_-] (olculen=%r)" % (bld,), isinstance(bld, str) and bool(ACTOR_RE.fullmatch(bld)))
+        if critical: r.chk("guvenlik-kritik PR: reviewer yalniz defterde kritik=TAM True olan kimlik (defter okunamadi)", False)
+        return
+    ent = reg.get(who) if isinstance(who, str) else None
+    tur = ent is not None
+    r.chk("review `reviewer` alani var ve defterde kayitli: %s (olculen=%r)" % (" | ".join(sorted(reg)), who), tur)
     r.chk("review `builder` alani var ve gecerli kimlik: kucuk harf [a-z0-9_-] (olculen=%r)" % (bld,), isinstance(bld, str) and bool(ACTOR_RE.fullmatch(bld)))
     r.chk("review reviewer != builder (kendi isini inceleyen kayit gecersiz; builder reviewer'in alt kimligi de olamaz)",
           tur and isinstance(bld, str) and bld != who and not bld.startswith(who + "-"))
-    if critical: r.chk("guvenlik-kritik PR: reviewer yalniz %s (olculen=%r)" % (" | ".join(KRITIK_REVIEWER), who), tur and who in KRITIK_REVIEWER)
+    if critical: r.chk("guvenlik-kritik PR: reviewer yalniz defterde kritik=TAM True olan kimlik (truthy degil) (olculen=%r, kritik=%r)"
+                       % (who, (ent or {}).get("kritik")), tur and ent.get("kritik") is True)
     url = "" if rv.get("session_url") is None else rv.get("session_url")
-    r.chk("review session_url reviewer turune uygun (claude: https://claude.ai/code/session_<id>; human: bos ya da https://...; "
-          "devin-separate-session: https://app.devin.ai/sessions/<32 hex>)", tur and isinstance(url, str) and bool(REVIEWERS[who].fullmatch(url)))
+    rurl = reg_url(ent or {})
+    r.chk("review session_url kaydin url_tipi enum degeriyle uyusuyor (url_tipi=%r; tanimsiz -> gecersiz)"
+          % ((ent or {}).get("url_tipi"),), tur and rurl is not None and isinstance(url, str) and bool(rurl.fullmatch(url)))
     rep = show(root, head, BRIEFS + "D-%s_INDEPENDENT_REVIEW.md" % num)
     r.chk("review raporu repoda ve report_sha256 uyusuyor (zorunlu, her reviewer turunde; rapor filtresiz)",
           rep is not None and hashlib.sha256(rep).hexdigest() == rv.get("report_sha256"))
@@ -538,7 +573,12 @@ class _Repo:
                      REGRESSION: "a 3\nb 2\n", TEMPLATE: self.VER.replace("D-NNN", "D-139"),
                      "scripts/office_verifier_d100.ps1": "$did = 'D-100'\n", BRIEFS + "D-100_allowlist.json": '{"decision":"D-100","unfrozen":["tools/x.py"]}',
                      QA + "D-100-verify.jsonl": '{"verdict":"FAIL"}\n{"verdict":"PASS"}\n', JOURNAL: '{"e":1}\n', "superagent/.gitignore": ".env\n*.token\n",
+                     REGISTRY: json.dumps({"version": 1, "reviewers": [
+                         {"kimlik": "claude", "url_tipi": "claude_session", "kritik": True},
+                         {"kimlik": "human", "url_tipi": "bos_ya_da_https", "kritik": True},
+                         {"kimlik": "devin-separate-session", "url_tipi": "devin_session", "kritik": False}]}),
                      "tools/x.py": "x = 1\n", "tools/office_control.py": "c = 1\n", "docs/readme.md": "# r\n"})
+        self.g("update-ref", "refs/remotes/origin/master", "master")  # defter yalniz TRUST'tan okunur (fallback YOK); fixture da gercek gibi origin/master tasir
 
     def g(self, *a):
         rc, out = git(self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", *a)
@@ -779,6 +819,26 @@ def self_test():
           r.fail == 0 and any("reviewer != builder" in l for l in r.lines) and not any("guvenlik-kritik PR" in l for l in r.lines))
         t("G68 korunan yola dokunmayan PR'daki istege bagli kayitta reviewer == builder / YUKSEK > 0 -> FAIL",
           rf("d-200-ops2", "reviewer != builder", mut={"builder": "claude"}, kritik=False) and rf("d-200-ops3", "YUKSEK", yuksek=1, kritik=False))
+        # --- D-183 R01..R10: reviewer kayit defteri (yalniz TRUST'tan okunur; fallback YOK)
+        REG0 = [{"kimlik": "claude", "url_tipi": "claude_session", "kritik": True}, {"kimlik": "human", "url_tipi": "bos_ya_da_https", "kritik": True}, {"kimlik": "devin-separate-session", "url_tipi": "devin_session", "kritik": False}]
+        jreg = lambda reviewers, version=1: json.dumps({"version": version, "reviewers": reviewers})
+
+        def regvar(name, icerik, **kw):
+            """Defter varyasyonu: gecici daldan TRUST (origin/master) ilerletilir; master ve PR dali DEGISMEZ (defter TRUST'tan okunur)."""
+            q = reviewed(name, **kw); q.g("checkout", "-q", "-b", "trust-tmp", "master")
+            q.raw_commit({} if icerik is None else {REGISTRY: icerik}, (REGISTRY,) if icerik is None else ())
+            q.g("update-ref", "refs/remotes/origin/master", "trust-tmp"); q.g("checkout", "-q", name); return q
+        rvar = lambda ad, needle, icerik, **kw: failed(regvar(ad, icerik, **kw).run(ad), needle)
+        t("R01 defter TRUST'ta yok -> FAIL (fail-closed; eski demete donulmez)", rvar("d-200-rk1", "kayit defteri", None))
+        t("R02 defter bozuk JSON -> FAIL (fail-closed)", rvar("d-200-rk2", "kayit defteri", "{bozuk"))
+        t("R03 defter version != 1 -> FAIL", rvar("d-200-rk3", "kayit defteri", jreg(REG0, version=2)))
+        t("R04 kimlik defterde yok (claude kaydi silindi) -> FAIL", rvar("d-200-rk4", "defterde kayitli", jreg(REG0[1:])))
+        t("R05 kritik alani eksik -> FAIL", rvar("d-200-rk5", "kritik=TAM True", jreg([{k: v for k, v in REG0[0].items() if k != "kritik"}] + REG0[1:])))
+        t("R06 kritik truthy ama True degil ('evet') -> FAIL", rvar("d-200-rk6", "kritik=TAM True", jreg([dict(REG0[0], kritik="evet")] + REG0[1:])))
+        t("R07 url_tipi enum disi ('hayir') -> FAIL", rvar("d-200-rk7", "url_tipi", jreg([dict(REG0[0], url_tipi="hayir")] + REG0[1:])))
+        t("R08 url_tipi uyusmuyor (claude + devin_session) -> FAIL", rvar("d-200-rk8", "url_tipi", jreg([dict(REG0[0], url_tipi="devin_session")] + REG0[1:])))
+        t("R09 kritik olmayan kimlik kritik PR'da -> FAIL", rvar("d-200-rk9", "guvenlik-kritik PR", jreg(REG0), url=SURL, mut={"reviewer": "devin-separate-session"}))
+        t("R10 gecerli defter + human (bos URL) kritik PR -> PASS", regvar("d-200-rk10", jreg(REG0), mut={"reviewer": "human", "session_url": None}).run("d-200-rk10").fail == 0)
         p = reviewed("d-200-atif", cite=False)
         t("G46 review raporu reviewed_sha'yi icermiyor -> FAIL", failed(p.run("d-200-atif"), "metin olarak"))
         p, x = recorded("d-200-olay")
