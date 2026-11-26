@@ -10,7 +10,8 @@
     "superagent/03_briefs/D-177_INDEPENDENT_REVIEW.md",
     "superagent/00_charter/DECISION_LOG.md",
     "superagent/04_docs_memory_context/qa_reports/D-177.json",
-    "superagent/04_docs_memory_context/qa_reports/D-177-review.json"
+    "superagent/04_docs_memory_context/qa_reports/D-177-review.json",
+    "scripts/ci_regression.txt"
   ],
   "unfreeze_scope": {
     "superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md": "YENI dosya. D1-D13 boyutlari icin KANIT INDEKSI. PUAN VERILMEZ (TRAP-A). Her kanit satiri ya `yol:satir` ya kosulabilir bir komut ya bir test adi ya da bir CI run id tasir. Kanit bulunamayan boyut acikca `YOK` yazilir; tahmin, yorum, 'muhtemelen' YASAK.",
@@ -22,7 +23,8 @@
     "superagent/03_briefs/D-177_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer yazar. BUILDER YAZMAZ. Bu karar korunan yola dokunmadigi icin reviewer `devin-separate-session` OLABILIR (ayri bir Devin oturumu; `claude` ya da `human` da gecerli).",
     "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). G18.",
     "superagent/04_docs_memory_context/qa_reports/D-177.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0.",
-    "superagent/04_docs_memory_context/qa_reports/D-177-review.json": "Reviewer uretir, kullanici commit eder. BUILDER YAZMAZ."
+    "superagent/04_docs_memory_context/qa_reports/D-177-review.json": "Reviewer uretir, kullanici commit eder. BUILDER YAZMAZ.",
+    "scripts/ci_regression.txt": "FAZ A-2 ERRATA (2026-11-26, ARCHITECT). O-2 duzeltmesi yeni mutasyon testleri getirdi; test kayit satiri eklenmeden kapi testi kosmamis sayar. YALNIZ EKLEME: mevcut hicbir satir silinmez ve hicbir esik DUSURULMEZ. Eklenen satir raporda komut + cikis koduyla beyan edilir."
   },
   "limits": {
     "superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md": 400,
@@ -34,7 +36,6 @@
     "scripts/ci_gate.py",
     "scripts/ci_verify.sh",
     "scripts/ci_verify.ps1",
-    "scripts/ci_regression.txt",
     "scripts/ci_protected_paths.txt",
     "scripts/office_verifier_d139.ps1",
     "scripts/review_precheck.py",
@@ -48,7 +49,7 @@
     "office3d/**",
     "office_events.jsonl"
   ],
-  "frozen_note": "KRITIK: bu kararin korunan yola DOKUNMAMASI bir tasarim hedefidir. `scripts/**` ve `superagent/05_skills/**` ile `superagent/00_charter/**` (DECISION_LOG appendi haric) donmustur. Donmus bir yola dokunulursa karar guvenlik-kritige doner ve reviewer yalniz `claude` veya `human` olabilir (ci_gate KRITIK_REVIEWER) - bu, kararin bensiz kapanabilmesi hedefini bozar.",
+  "frozen_note": "KRITIK: bu kararin korunan yola DOKUNMAMASI bir tasarim hedefidir. `scripts/**` ve `superagent/05_skills/**` ile `superagent/00_charter/**` (DECISION_LOG appendi haric) donmustur. Donmus bir yola dokunulursa karar guvenlik-kritige doner ve reviewer yalniz `claude` veya `human` olabilir (ci_gate KRITIK_REVIEWER) - bu, kararin bensiz kapanabilmesi hedefini bozar. FAZ A-2 ERRATA (2026-11-26): ilk surum ci_regression.txt'i dondurmustu (TRAP-C) ve 2026-11-25 aksami ARCHITECT duzeltme talimatinda sozlu olarak 'ekleme YAP' dedi ama ALLOWLIST'I GUNCELLEMEDI. Kapi dogru davrandi ve FAIL verdi (reviewer bulgusu O-5). Errata bu celiskiyi kapatir. SONUC: bu PR korunan yola dokunur -> reviewer YALNIZ `claude` ya da `human`; `devin-separate-session` kaydi bu PR'i yesertemez.",
   "tests": [
     "kanit_dogrula"
   ],
