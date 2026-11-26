@@ -2,8 +2,8 @@
   "decision": "D-177",
   "builder": "devin",
   "date": "2026-11-25",
-  "kod_commit": "2cadcc158938816952edddb1e6c2c30a5ebb0c0a",
-  "rapor_sha256": "1ae050a2365fb55419e2bf6926c549425379b40c23b4bfdf6e8c42ed56bad5ce",
+  "kod_commit": "39c5a386ac371c873dd2abd583384e3accb24611",
+  "rapor_sha256": "120c75f5add87128589c0be19a61f4e532b5634249bd04d64a94e559193ca4d8",
   "kriterler": {
     "dogruluk": {"puan": 3, "neden": "bagimsiz verify kaydi ve korunan yol sonrasi yeni bagimsiz review yok; AGENTS kurali geregi dogruluk 3. Yerel ci_verify.sh DECISION_LOG eksigi ve ci_regression frozen/korunan yol bulgusuyla CI_VERIFY FAIL verdi"},
     "kapsam": {"puan": 3, "neden": "13/13 boyut bolumu, 95 kanit ve 13 YOK maddesi yazildi; ancak harici rubrik raporunun kendisi repoda bulunmadigi icin 13 Rubrik tanimi cümlesinin tamami brief kanitli proxy'dir (rapor O-4)"},
@@ -12,7 +12,7 @@
     "durustluk": {"puan": 5, "neden": "proxy rubrik beyani acik basliga tasindi; CI yesil denmedi; DECISION_LOG eksikligi ve ci_regression kaynakli korunan yol ihlali gizlenmeden raporlandi"},
     "guvenlik": {"puan": 5, "neden": "dogrulayici stdlib-only ve salt-okur; subprocess, network ve os.environ kullanmiyor; traversal ve riskli komut bicimlerini reddediyor; secret/token okunmadi"},
     "surec": {"puan": 3, "neden": "dal ve taban dogrulandi, git add -A kullanilmadi, DECISION_LOG'a dokunulmadi; ancak kullanicinin acik talimatiyla ci_regression.txt eklendi ve bu yol mevcut allowlist'te frozen/korunan oldugu icin gate ihlali olustu"},
-    "tekrarlanabilirlik": {"puan": 5, "neden": "self-test 28/28 deterministik; mutasyon komutlari ve exit kodlari raporda; matris dogrulamasi ve regresyon satiri tekrar kosulabilir"}
+    "tekrarlanabilirlik": {"puan": 5, "neden": "self-test 32/32 deterministik; mutasyon komutlari ve exit kodlari raporda; matris dogrulamasi ve regresyon satiri tekrar kosulabilir"}
   },
   "total": 34,
   "not": "8 kriter x 5 = 40 uzerinden. dogruluk 3: bagimsiz verify/review yok. kapsam 3: harici rubrik raporu repo icinde bulunmadigi icin matris tanimlari proxy. surec 3: kullanici talimatiyla yapilan ci_regression degisikligi mevcut gate'de frozen/korunan yol ihlali uretiyor; bu sonuc raporda acik."
