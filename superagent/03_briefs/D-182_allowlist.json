@@ -2,6 +2,7 @@
   "decision": "D-182",
   "unfrozen": [
     "tools/brief_precheck.py",
+    "scripts/office_verifier_d182.ps1",
     "superagent/03_briefs/D-182_BRIEF.md",
     "superagent/03_briefs/D-182_allowlist.json",
     "superagent/03_briefs/D-182_REPORT.md",
@@ -18,14 +19,22 @@
     "superagent/03_briefs/D-182_INDEPENDENT_REVIEW.md": "Bagimsiz reviewer yazar. BUILDER YAZMAZ. Korunan yola DOKUNULMAZ -> reviewer `devin-separate-session` OLABILIR.",
     "superagent/00_charter/DECISION_LOG.md": "FAZ C'de yazilir, Faz B'de DEGIL. YALNIZ EKLEME (append). G18.",
     "superagent/04_docs_memory_context/qa_reports/D-182.json": "BUILDER yazar: 8 kriter, puan yalniz 5/3/0.",
-    "superagent/04_docs_memory_context/qa_reports/D-182-review.json": "Reviewer uretir, kullanici commit eder. BUILDER YAZMAZ. D-175 K1-K4 zorunlu."
+    "superagent/04_docs_memory_context/qa_reports/D-182-review.json": "Reviewer uretir, kullanici commit eder. BUILDER YAZMAZ. D-175 K1-K4 zorunlu.",
+    "scripts/office_verifier_d182.ps1": "FAZ A-2 ERRATA (2026-11-26, ARCHITECT). office_verifier_d139.ps1 sablonunun D-139 -> D-182 ikamesiyle uretilir ve BAYT-ESIT olmalidir (verifier_copy_check.py PASS). Sablon disinda tek karakter degisiklik YOK. scripts/** altindaki BASKA hicbir dosyaya dokunulmaz."
   },
   "limits": {
-    "tools/brief_precheck.py": 280
+    "tools/brief_precheck.py": 280,
+    "scripts/office_verifier_d182.ps1": 115
   },
-  "limits_note": "YENI dosya. Karsilastirma (olculen, origin/master 46d5a38): tools/eval_task_runner.py 312, tools/yerel_kapi.py 198, tools/teslim_plan.py 194, scripts/review_precheck.py 222. 280 TAVANDIR, hedef degil — INC-06: pay birak. Asilacaksa DUR, kendi basina yukseltme.",
+  "limits_note": "YENI dosya. Karsilastirma (olculen, origin/master 46d5a38): tools/eval_task_runner.py 312, tools/yerel_kapi.py 198, tools/teslim_plan.py 194, scripts/review_precheck.py 222. 280 TAVANDIR, hedef degil — INC-06: pay birak. Asilacaksa DUR, kendi basina yukseltme. ERRATA: office_verifier_d182.ps1 limiti 115; olculen taban office_verifier_d170.ps1 113 (D-139 sablonu). Sablondan uretildigi icin satir sayisi sablonla ayni olmalidir.",
   "frozen": [
-    "scripts/",
+    "scripts/ci_gate.py",
+    "scripts/review_precheck.py",
+    "scripts/ci_regression.txt",
+    "scripts/limit_scan.py",
+    "scripts/verifier_copy_check.py",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
     "superagent/05_skills/",
     "superagent/00_charter/REVIEW.md",
     "superagent/00_charter/ROLE_SEPARATION.md",
@@ -42,7 +51,7 @@
     "tools/approvals.py",
     "office_events.jsonl"
   ],
-  "frozen_note": "KRITIK: bu kararin scripts/** ve superagent/05_skills/** korunan yollarina DOKUNMAMASI bir TASARIM HEDEFIDIR — boylece reviewer `devin-separate-session` olabilir ve ARCHITECT kotasi D-178 review'una kalir. scripts/ci_regression.txt'e ekleme BILINCLI OLARAK YAPILMAZ; [CAPABILITY_GAP: brief_precheck_ci_disi] beyan edilir ve CI baglantisi ayri mikro karara birakilir. ci_gate.py'nin kontrol mantigi TEKRARLANMAZ (D-167 dersi).",
+  "frozen_note": "FAZ A-2 ERRATA (2026-11-26): ilk surumde scripts/** tamamen donmustu ve bu YAPISAL OLARAK IMKANSIZ bir brief uretti — ci_gate kod ureten her karar icin scripts/office_verifier_dNNN.ps1 ister, yoksa PR'i docs-only sayip tools/brief_precheck.py yuzunden reddeder. BUILDER bunu push ONCESI yakaladi ve DURDU (dogru davranis). Errata ile YALNIZ scripts/office_verifier_d182.ps1 acilmistir; scripts/ altindaki diger her dosya DONMUSTUR ve tek tek yukarida listelenmistir. SONUC: bu PR korunan yola dokunur, guvenlik-kritiktir, reviewer YALNIZ `claude` ya da `human` olabilir — `devin-separate-session` KABUL EDILMEZ. ci_regression.txt'e ekleme HALA YAPILMAZ; [CAPABILITY_GAP: brief_precheck_ci_disi] beyan edilir. ci_gate.py'nin kontrol mantigi TEKRARLANMAZ (D-167 dersi).",
   "tests": [],
   "tests_note": "ci_regression.txt DEGISMEDIGI icin bu kararda CI regresyon satiri YOKTUR (TRAP-A). Dogrulama: `python3 tools/brief_precheck.py --self-test` elle kosulur ve raporda komut + cikis koduyla beyan edilir; ayrica D-178 ve D-175 brief'leri uzerinde gercek kosu ciktisi verilir."
 }
