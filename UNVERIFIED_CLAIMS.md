@@ -7,3 +7,7 @@ Kural 3: Append-only; her satir provenance tasir (source_type, source_id, trust_
 Format: `- [ISO8601] <iddia> | provenance: source_type=... source_id=... trust_tier=... verified=... #tag`
 
 ## Girdiler (append-only)
+- [2026-11-26] GPT-6.2 Astra'da 272K uzeri girdide giris fiyati 3x ($8->$24), cikis 1.5x ($40->$60) | provenance: source_type=blog source_id=techflowpost-2026-11-25 trust_tier=T3 verified=False #CURUTULDU #D-184 #C11 — resmi fiyat sayfasinda duz tarife; 3x carpani Ultrafast servis katmanina ait, baglam kademesine degil
+- [2026-11-26] Epoch AI: GPT-6.2 Astra gercek is gorevlerinde %65, Claude Fable 5.2 %82 (17 pp fark) | provenance: source_type=ucuncu_taraf source_id=epoch-ai-2026-11-17 trust_tier=T3 verified=False #D-184 #C13 — bagimsiz dogrulanmadi; kendi gorev dagilimimizi temsil etmez
+- [2026-11-26] Epoch AI: Fable 5.2 veri merkezi analizinde %97.5, Astra %65 | provenance: source_type=ucuncu_taraf source_id=epoch-ai-2026-11-17 trust_tier=T3 verified=False #D-184 #C13
+- [2026-11-26] MindStudio: Fable 5.2 bilimsel arastirmada %58.7->%74.6; TechFlowPost: kodlama benchmark 53 vs 58 | provenance: source_type=blog source_id=mindstudio-2026-11-10,techflowpost-2026-11-25 trust_tier=T3 verified=False #D-184 #C14
