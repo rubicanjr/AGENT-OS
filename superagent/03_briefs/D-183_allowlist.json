@@ -1,9 +1,8 @@
 {
   "decision": "D-183",
-  "frozen_note": "scripts/** varsayilan olarak DONMUSTUR; yalniz asagidaki unfrozen listesi degistirilebilir. office_verifier_d183.ps1 ve ci_regression.txt bilerek acilmistir - D-177/D-178/D-180/D-182'de bu dosyalarin donmus birakilmasi dort kez YAPISAL OLARAK IMKANSIZ brief uretti (ci_gate korunan yol PR'i icin verifier zorunlu kilar; test sayisi degisince regresyon tabani guncellenmek zorundadir).",
+  "frozen_note": "scripts/** varsayilan olarak DONMUSTUR; yalniz asagidaki unfrozen listesi degistirilebilir. office_verifier_d183.ps1 ve ci_regression.txt bilerek acilmistir - D-177/D-178/D-180/D-182'de bu dosyalarin donmus birakilmasi dort kez YAPISAL OLARAK IMKANSIZ brief uretti (ci_gate korunan yol PR'i icin verifier zorunlu kilar; test sayisi degisince regresyon tabani guncellenmek zorundadir). ERRATA 2026-11-26 15:50: ci_regression.txt DONDURULDU - ci_verify.sh dongusu yalniz tools/<ad>.py okur, ci_gate scripts/ altindadir ve esiksiz kosar; oraya satir eklemek CI'yi kirardi.",
   "unfrozen": [
     "scripts/ci_gate.py",
-    "scripts/ci_regression.txt",
     "scripts/office_verifier_d183.ps1",
     "superagent/00_charter/REVIEWER_REGISTRY.json",
     "superagent/05_skills/yordam/references/review_yordami.md",
@@ -24,7 +23,8 @@
     "tools/brief_precheck.py",
     "tools/kanit_dogrula.py",
     "superagent/05_skills/yordam/SKILL.md",
-    ".github/workflows/verify.yml"
+    ".github/workflows/verify.yml",
+    "scripts/ci_regression.txt"
   ],
   "limits": {
     "scripts/ci_gate.py": 900,

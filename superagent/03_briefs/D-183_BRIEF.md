@@ -137,8 +137,8 @@ Merge commit'i `-m` ile verilir; editor acilmaz. `yerel_kapi` merge commit'ini a
    defter yok / bozuk JSON / `version != 1` / kimlik defterde yok / `kritik` eksik / `kritik` truthy
    ama True degil / `url_tipi` tanimsiz / `url_tipi` uyusmuyor / kritik olmayan kimlik kritik PR'da /
    gecerli kayit -> PASS.
-2. `scripts/ci_regression.txt` icindeki `ci_gate` sayisi **olculen tam sayiya** esitlenir
-   (asgari degil; D-177 O-B'de bu konvansiyon ihlal edilmisti).
+2. `python3 scripts/ci_gate.py --self-test` OK sayisi **taban olan 78'den az olmamali**; on yeni
+   test ile beklenen **>=88**. Olculen sayi raporda yazilir. (Bkz. §11 ERRATA — ilk hali yanlisti.)
 3. `scripts/office_verifier_d183.ps1`, `office_verifier_d139.ps1`'in yalniz karar kimligi degistirilmis
    **bayt-esit** kopyasidir; `python3 scripts/verifier_copy_check.py` exit 0.
 4. `scripts/` altinda **baska hicbir dosya** degismez.
@@ -166,3 +166,42 @@ Merge commit'i `-m` ile verilir; editor acilmaz. `yerel_kapi` merge commit'ini a
 Brief (Faz A) ve bagimsiz review ayni taraftan: claude. **Dokuzuncu tekrar.** Bu kararin kendisi bu
 tekrarin sebebini ortadan kaldirmayi amaclar; gecis donemi oldugu icin kacinilmazdir ve raporda
 beyan edilir.
+
+---
+
+## 11. FAZ A-2 ERRATA — 2026-11-26 15:50 (kabul kriteri 2)
+
+**Kusur:** Kriter 2 "`scripts/ci_regression.txt` icindeki `ci_gate` sayisi olculen tam sayiya
+esitlenir" diyordu. Bu **yapisal olarak imkansizdir.**
+
+**Olculen:** `scripts/ci_verify.sh:30` regresyon dongusu yalniz `tools/<ad>.py` okur:
+
+```
+out="$("$PY" "tools/$m.py" --self-test 2>&1)"
+```
+
+`ci_gate.py` ise `scripts/` altindadir ve dongunun disinda, satir 40'ta **esiksiz** kosturulur:
+
+```
+sub "ci_gate --self-test" "$PY" scripts/ci_gate.py --self-test
+```
+
+`ci_regression.txt`'e `ci_gate <sayi>` eklemek donguye `tools/ci_gate.py` aratir; dosya yoktur ve
+CI kirilir. `ci_verify.sh` bu brief'te **donmustur**, dolayisiyla builder bir sayac mekanizmasi da
+ekleyemez. Kriter, builder'i cikissiz birakiyordu.
+
+**Duzeltilmis kriter 2:** `ci_gate --self-test` OK sayisi tabandan (olculen **78/78**, 835 satir)
+dusmemeli; on yeni test ile **>=88** beklenir. Sayi raporda yazilir.
+
+**`scripts/ci_regression.txt` artik DONMUSTUR** ve degistirilmeyecektir. Allowlist guncellendi.
+Degistirildiyse geri alinmalidir.
+
+**AG YOKSA:** `git fetch origin` basarisiz olursa (sandbox'ta ag kapali olabilir) bu durum raporda
+beyan edilir ve `git merge-base --is-ancestor origin/master HEAD` sonucu kanit olarak yazilir.
+Ag yoklugu kararin gecerliligini bozmaz; **gizlenmesi bozar.**
+
+**Kok neden ve ARCHITECT bulgusu:** Bu, ayni oturumda yazilan **besinci** ulasilamaz kabul kriteridir
+ve bu sinifta **ikincidir** (D-184'te "silme sayisi 0" ayni hataydi). Desen net: kabul kriteri
+yazilirken *saglanabilir mi* diye olculmuyor. D-183 backlog'una **dokuzuncu madde**: her kabul
+kriteri, brief gonderilmeden once en az bir komutla saglanabilirligi gosterilmeli — `brief_precheck`
+bunu kontrol etmiyor (metni okur, uygulanabilirligi olcmez).
