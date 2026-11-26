@@ -1,6 +1,6 @@
 # D-182 REPORT — BRIEF ON KONTROLU (`tools/brief_precheck.py`)
 
-- **Karar:** D-182 · **BUILDER:** Devin · **Tarih:** 2026-11-25
+- **Karar:** D-182 · **BUILDER:** Devin · **Tarih:** 2026-11-26 (Faz A-2 errata birlestirildi)
 - **Dal:** `d-182-brief-on-kontrolu` · **Durum:** Faz B tamam; verify kaydi/denetim yazilmadi (Faz C, kullanicinin)
 
 ## 1. Degisen yollar (satir + SHA256)
@@ -8,6 +8,7 @@
 | Yol | Satir | Limit | Pay | SHA256 |
 |---|---:|---:|---:|---|
 | `tools/brief_precheck.py` | 266 | 280 | 14 | `b357f9eda919818f02bc4e1c9f4b4677da6cd67f3c250c15b5aca17d3c5c9872` |
+| `scripts/office_verifier_d182.ps1` | 113 | 115 | 2 | `277aab33fd98280dafecc158b93b4a52b758b7612cdb8cb5344522a2577c94a9` |
 | `superagent/03_briefs/D-182_REPORT.md` | bu dosya | - | - | kapanis yolu |
 | `superagent/04_docs_memory_context/qa_reports/D-182.json` | yeni | - | - | kapanis yolu |
 
@@ -21,9 +22,11 @@
 | 4 | cikis kodlari | S25 exit 0, S26 exit 1, S27 exit 2 |
 | 5 | D-178 gercek kosu | exit=1; cikti §4'te aynen |
 | 6 | D-175 gercek kosu | exit=1; cikti §5'te aynen |
-| 7 | `git diff --name-only origin/master...HEAD` | exit=0; cikti yalniz izinli yollar: `superagent/03_briefs/D-182_BRIEF.md`, `superagent/03_briefs/D-182_REPORT.md`, `superagent/03_briefs/D-182_allowlist.json`, `superagent/04_docs_memory_context/qa_reports/D-182.json`, `tools/brief_precheck.py`; `scripts/` eslesmesi yok |
+| 7 | `git diff --name-only origin/master...HEAD` | exit=0; cikti yalniz izinli yollar ve `scripts/` altinda yalniz `scripts/office_verifier_d182.ps1`; tam cikti §6b |
 | 8 | gap | `[CAPABILITY_GAP: brief_precheck_ci_disi]` beyanli (§8) |
 | 9 | model kimligi | §7 |
+| 10 | verifier bayt-esit + `python3 scripts/verifier_copy_check.py` | exit=0, `COPY_CHECK PASS`; cikti §6a |
+| 11 | diff'te `scripts/` altinda yalniz verifier ve deletion=0 | merge-base exit=0, deletion_total=0; §6b |
 
 ## 3. Self-test ciktisi (aynen)
 
@@ -138,6 +141,87 @@ exit=0
 
 $ python3 -m py_compile tools/brief_precheck.py
 exit=0
+
+$ python3 scripts/limit_scan.py scripts/office_verifier_d182.ps1
+[BILGI] yol=scripts/office_verifier_d182.ps1 guncel_satir=113 yeni_limit=- taranan_allowlist=19
+[OK]   D-182_allowlist.json limit=115 guncel=113 pay=2
+OZET limitleyen_allowlist=1
+LIMIT_SCAN PASS
+exit=0
+```
+
+### 6a. Verifier bayt-esitligi ve copy-check
+
+Ikilik duzeyde ikame kontrolu:
+
+```text
+byte_equal_after_substitution=True bytes=6824 lines=113 d182=2 d139=0
+```
+
+Komut: `python3 scripts/verifier_copy_check.py` · exit=0
+
+```text
+[OK]   sablon okundu: scripts/office_verifier_d139.ps1
+[OK]   scripts dizini listelendi
+[OK]   sablon turev tanimina uyuyor ([switch]$DryRun + $TestDir)
+[OK]   sablonla bayt-esit (sablon D-139 -> D-145): scripts/office_verifier_d145.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-149): scripts/office_verifier_d149.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-150): scripts/office_verifier_d150.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-151): scripts/office_verifier_d151.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-152): scripts/office_verifier_d152.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-160): scripts/office_verifier_d160.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-161): scripts/office_verifier_d161.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-167): scripts/office_verifier_d167.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-168): scripts/office_verifier_d168.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-170): scripts/office_verifier_d170.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-171): scripts/office_verifier_d171.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-172): scripts/office_verifier_d172.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-173): scripts/office_verifier_d173.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-174): scripts/office_verifier_d174.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-175): scripts/office_verifier_d175.ps1
+[OK]   sablonla bayt-esit (sablon D-139 -> D-182): scripts/office_verifier_d182.ps1
+[KAPSAM DISI] scripts/office_verifier_d116.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+[KAPSAM DISI] scripts/office_verifier_d117.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+[KAPSAM DISI] scripts/office_verifier_d118.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+[KAPSAM DISI] scripts/office_verifier_d121.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+[KAPSAM DISI] scripts/office_verifier_d122.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+[KAPSAM DISI] scripts/office_verifier_d124.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+[KAPSAM DISI] scripts/office_verifier_d125.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+[KAPSAM DISI] scripts/office_verifier_d129.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+[KAPSAM DISI] scripts/office_verifier_d134.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+[KAPSAM DISI] scripts/office_verifier_d135.ps1 (-DryRun/-TestDir yok: sablon-turevi degil, karsilastirilmadi)
+OZET sablon=office_verifier_d139.ps1 esit_kopya=16 kapsam_disi=10
+COPY_CHECK PASS
+```
+
+### 6b. Merge ve diff dogrulamalari
+
+```text
+$ git merge-base --is-ancestor origin/d-182-brief-on-kontrolu HEAD
+exit=0
+
+$ git diff --name-only origin/master...HEAD
+scripts/office_verifier_d182.ps1
+superagent/03_briefs/D-182_BRIEF.md
+superagent/03_briefs/D-182_REPORT.md
+superagent/03_briefs/D-182_allowlist.json
+superagent/04_docs_memory_context/qa_reports/D-182.json
+tools/brief_precheck.py
+exit=0
+
+scripts/ satirlari:
+scripts/office_verifier_d182.ps1
+
+$ git diff --numstat origin/master...HEAD
+113	0	scripts/office_verifier_d182.ps1
+152	0	superagent/03_briefs/D-182_BRIEF.md
+255	0	superagent/03_briefs/D-182_REPORT.md
+57	0	superagent/03_briefs/D-182_allowlist.json
+17	0	superagent/04_docs_memory_context/qa_reports/D-182.json
+266	0	tools/brief_precheck.py
+exit=0
+
+deletion_total=0 files=6
 ```
 
 ## 7. Model kimligi beyani
@@ -149,7 +233,7 @@ exit=0
 
 | TRAP | Sonuc |
 |---|---|
-| A | `scripts/**` degismedi; `scripts/ci_regression.txt`'e ekleme yapilmadi. `[CAPABILITY_GAP: brief_precheck_ci_disi]` |
+| A | Faz A-2 errata disinda `scripts/**` degismedi: tek istisna `scripts/office_verifier_d182.ps1`; `scripts/ci_regression.txt`'e ekleme yapilmadi. `[CAPABILITY_GAP: brief_precheck_ci_disi]` |
 | B | Normal calisma yolu repo dosyasi yazmaz/degistirmez; yalniz `--self-test` gecici fiksturleri repo icindeki gecici dizinde kurar ve siler (brief §3 geregi) |
 | C | `ci_gate.py` karar/allowlist/regresyon mantigi tekrarlanmadi; bu arac brief metni ve allowlist tutarliligina bakar |
 | D | Stdlib-only; ag erisimi yok; `os.environ` kullanimi yok; subprocess yalniz git okuma komutlari (`rev-parse`, `ls-tree`, `show`) |
@@ -164,6 +248,7 @@ exit=0
 - `[CAPABILITY_GAP: acu_olculemiyor]` — bu oturumda ACU olcumu alinamadi.
 - D-178 brief'i bu dalda olmadigi icin gercek icerik `origin/d-178-yordam-skilleri` ref'inden okundu; bu, arac kosusunu degistirmez fakat calisma agacinda dogrudan bulunmadigini beyan ederiz.
 - `ci_gate.py`'nin yazdigi karar kapisi kontrolleri burada tekrar edilmedi; K6 yalniz brief <-> allowlist bicim tutarliligidir.
+- Faz A-2 ile `scripts/office_verifier_d182.ps1` korunan yola girdigi icin PR guvenlik-kritiktir; reviewer yalniz `claude` ya da `human` olabilir. Bagimsiz review kaydi BUILDER tarafindan yazilmadi.
 
 ## 10. Yapilmayanlar
 
