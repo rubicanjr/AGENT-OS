@@ -1,0 +1,35 @@
+{
+  "decision_id": "D-177",
+  "reviewed_sha": "4b2095c025c3f65dd46480fac1e4d581445d4ae4",
+  "yuksek": 0,
+  "orta": 2,
+  "dusuk": 3,
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "58ad160358766e600833941d1e8362c17554a44c8e759b4e3dd75b279b1c0f46",
+  "builder_model": "devin/swe-2.1",
+  "reviewer_model": "claude-opus-5",
+  "kanit": [
+    {
+      "komut": "git diff --name-only origin/master...origin/d-177-kanit-matrisi",
+      "exit": 0
+    },
+    {
+      "komut": "python3 tools/kanit_dogrula.py --self-test",
+      "exit": 0
+    },
+    {
+      "komut": "python3 tools/kanit_dogrula.py superagent/04_docs_memory_context/D1-D13_KANIT_MATRISI.md",
+      "exit": 0
+    },
+    {
+      "komut": "python3 scripts/verifier_copy_check.py",
+      "exit": 0
+    },
+    {
+      "komut": "python3 scripts/ci_gate.py --self-test",
+      "exit": 0
+    }
+  ]
+}
