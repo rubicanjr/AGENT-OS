@@ -56,7 +56,7 @@
 - `.github/workflows/verify.yml:37` — windows job tanımlı.
 - `tools/office_bridge.py:71` — payload hatası yakalanıp 500 JSON cevabına dönüştürülür.
 - `scripts/verifier_copy_check.py:4` — şablon-türevi verifier dosyaları şablonun karar numarası ikame edilmiş çıktısıyla bayt bayt karşılaştırılır.
-- `scripts/verifier_copy_check.py:70` — kopya beklenen bayt dizisiyle aynıysa OK sayacı artar.
+- `scripts/verifier_copy_check.py:71` — kopya beklenen bayt dizisiyle aynıysa `same += 1` çalışır.
 - `komut: python3 scripts/ci_gate.py --self-test` — exit 0 beklenir; CI içinde `scripts/ci_verify.sh:37` üzerinden çağrılır.
 - `komut: python3 scripts/verifier_copy_check.py` — exit 0 ve COPY_CHECK PASS beklenir; CI içinde `scripts/ci_verify.sh:50` üzerinden çağrılır.
 
@@ -185,7 +185,7 @@
 **Kanit:**
 - `superagent/00_charter/DECISION_LOG.md:5` — karar tablosu soru, karar, uygulanan durum ve etki kolonlarını tanımlar.
 - `superagent/00_charter/DECISION_LOG.md:51` — D-09 kararı provenance ve price_data disiplinini kayda bağlar.
-- `superagent/manifests/open_findings_register.json:20` — register kaynakları listelenir.
+- `superagent/manifests/open_findings_register.json:21` — register kaynakları arasında roadmap şablonu listelenir.
 - `superagent/manifests/open_findings_register.json:25` — yarım kalan işin açık finding sayılacağı ve kapanışın kanıtla olacağı yazılı.
 - `UNVERIFIED_CLAIMS.md:3` — doğrulanmamış iddiaların otomatik yüklenmediği yazılı.
 - `AGENTS.md:125` — dış repolardan kod kopyalanmaz; yalnız sözleşme, şema ve desen çıkarılır.

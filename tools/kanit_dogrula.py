@@ -29,7 +29,7 @@ SCORE_RES = (
     re.compile(r"\b[0-5](?:[.,]\d+)?\s*/\s*5\b", re.I),
     re.compile(r"\b(?:puan|skor|score)\b[^\n]{0,45}\b[0-5](?:[.,]\d+)?\b", re.I),
     re.compile(r"\b[0-5](?:[.,]\d+)?\b[^\n]{0,45}\b(?:puan|skor|score)\b", re.I),
-    re.compile(r"\b(?:bence|notu|derece)\s+[0-5](?:[.,]\d+)?(?:\s+eder)?\b|\b[0-5](?:[.,]\d+)?\s+eder\b", re.I),
+    re.compile(r"\b(?:bence|not|notu|derece|derecesi|skor|skoru|puan|puani|puanı)\s+[0-5](?:[.,]\d+)?(?:\s+eder)?\b|\b[0-5](?:[.,]\d+)?\s+(?:eder|not|notu|derece|derecesi|skor|skoru|puan|puani|puanı)\b", re.I),
     re.compile(r"^-\s+`[^`]+`\s+—\s*(?:(?:(?:cok|çok|oldukca|oldukça)\s+)?(?:guclu|güçlü|zayif|zayıf|iyi|yeterli|mukemmel|mükemmel)|(?:bu\s+)?(?:boyut|sistem|matris|kanit|kapsam|destek|uygulama)\s+(?:(?:cok|çok|oldukca|oldukça)\s+)?(?:guclu|güçlü|zayif|zayıf|iyi|yeterli|mukemmel|mükemmel))\s*\.?\s*$", re.I))
 USAGE = "kullanim: kanit_dogrula.py [matris.md] [--root <repo-koku>] | --self-test"
 
@@ -217,7 +217,7 @@ def self_test():
         b = good.split("## "); rc, _ = run(b[0] + "## " + "## ".join([b[2], b[1]] + b[3:])); t("T20 negatif: gecerli bolum sirasi degisimi yakalanir", rc == 1)
         rc, _ = run(good.replace("`a/b.txt:1`", "`../tools/kanit_dogrula.py:1`", 1)); t("T21 negatif: traversal referansi yakalanir", rc == 1)
         rc, _ = run(good.replace("fixture satiri", "bence 4 eder", 1)); t("T22 negatif: acik sayisal derece yakalanir", rc == 1)
-        rc, _ = run(good.replace("fixture satiri", "guclu", 1)); t("T23 negatif: nitel derece yakalanir", rc == 1); rc, _ = run(good.replace("fixture satiri", "kisa plan yeterli", 1)); t("T25 pozitif: derece olmayan yeterli kullanimi PASS", rc == 0); rc, _ = run(good.replace("fixture satiri", "Bu boyut guclu.", 1)); t("T26 negatif: boyut nitel derecesi yakalanir", rc == 1); rc, _ = run(good.replace("fixture satiri", "cok guclu", 1)); t("T27 negatif: yogunluklu nitel derece yakalanir", rc == 1)
+        rc, _ = run(good.replace("fixture satiri", "guclu", 1)); t("T23 negatif: nitel derece yakalanir", rc == 1); rc, _ = run(good.replace("fixture satiri", "kisa plan yeterli", 1)); t("T25 pozitif: derece olmayan yeterli kullanimi PASS", rc == 0); rc, _ = run(good.replace("fixture satiri", "Bu boyut guclu.", 1)); t("T26 negatif: boyut nitel derecesi yakalanir", rc == 1); rc, _ = run(good.replace("fixture satiri", "cok guclu", 1)); t("T27 negatif: yogunluklu nitel derece yakalanir", rc == 1); rc, _ = run(good.replace("fixture satiri", "not 4", 1)); t("T28 negatif: not kalibi yakalanir", rc == 1); rc, _ = run(good.replace("fixture satiri", "derecesi 4", 1)); t("T29 negatif: derecesi kalibi yakalanir", rc == 1); rc, _ = run(good.replace("fixture satiri", "skoru 4", 1)); t("T30 negatif: skoru kalibi yakalanir", rc == 1); rc, _ = run(good.replace("fixture satiri", "puani 4", 1)); t("T31 negatif: puani kalibi yakalanir", rc == 1)
         src = read_text(os.path.join(ROOT, "tools", "kanit_dogrula.py"))
         banned = ["sub" + "process", "os." + "environ", "url" + "lib", "req" + "uests", "soc" + "ket"]
         t("T11 kaynak taramasi: yasakli erisim bicimi yok", not any(b in src for b in banned))
