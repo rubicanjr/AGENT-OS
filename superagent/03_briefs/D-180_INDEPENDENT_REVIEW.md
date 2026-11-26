@@ -2,7 +2,7 @@
 
 reviewer: claude
 builder: devin
-reviewed_sha: ff243bfdeb82f6fa804331788587bcc7bde589f1
+reviewed_sha: e38de4da8e2182805e6455ab1088961c0870e049
 dal: d-180-github-taramasi | base: origin/master 46d5a38
 karar: **APPROVE** (YUKSEK 0, ORTA 2, DUSUK 3)
 
@@ -84,3 +84,22 @@ Builder kusuru degil — gap dogru beyan edildi ve butce durustce harcandi. Anca
 - `pydantic-ai` + MCP `python-sdk` — D3 (typed tool semasi) icin.
 
 O-A (esik kalibrasyonu) **tasinan bulgudur** ve ayni sinif baska yerlerde de olabilir: olculmemis sayiyla yazilmis her esik supheli kabul edilmelidir.
+
+## 5. DUZELTME — 2026-11-26 (VERIFIER'in kendi hatasi)
+
+Bu raporun ilk surumu `reviewed_sha` olarak **ff243bfdeb82f6fa804331788587bcc7bde589f1** yaziyordu. YANLIS.
+Incelenen gercek commit **e38de4da8e2182805e6455ab1088961c0870e049** (`D-180 Faz A-2 errata + verifier kopyasi`) idi.
+
+**Sebep:** dal `FETCH_HEAD`'e cekildi ama sha, guncellenmemis `origin/d-180-github-taramasi`
+remote-tracking ref'inden okundu; iki deger farkliydi ve fark dogrulanmadan kayda gecti.
+
+**Sonuc:** kapi bunu dogru yakaladi — `scripts/office_verifier_d180.ps1` "review'dan sonra degismis"
+gorundu ve `CI_GATE FAIL` verdi (`review'dan sonra yalniz kapanis yollari degisti; ihlal=2`).
+Kapi haksiz degildi; **kayit yanlisti**.
+
+Bu, review kaydinin neyi inceledigini yanlis beyan etmesidir ve kayit disiplininin en agir hata
+sinifidir. Diger uc karar (D-177, D-178, D-182) ayni kontrolden gecirildi; ucunde de
+`reviewed_sha` review commit'inin atasina **esit** cikti, duzeltme gerekmedi.
+
+Rapor icerigi (olcumler, mutasyonlar, bulgular) degismemistir; yalniz sha duzeltilmis ve bu
+bolum eklenmistir.
