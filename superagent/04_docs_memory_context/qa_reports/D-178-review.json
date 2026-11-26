@@ -1,0 +1,35 @@
+{
+  "decision_id": "D-178",
+  "reviewed_sha": "7b99bf5f7802a0df298fc90dae941a7e0945ddf8",
+  "yuksek": 0,
+  "orta": 3,
+  "dusuk": 2,
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_01DJVkbEosQ4m9nxCDELbBzG",
+  "report_sha256": "9ed9f242cce566f1a8eecb6d31f20b0205f67375db76201b2e5d233c90a73e7e",
+  "builder_model": "devin/swe-2.1",
+  "reviewer_model": "claude-opus-5",
+  "kanit": [
+    {
+      "komut": "git diff --name-only origin/master...origin/d-178-yordam-skilleri",
+      "exit": 0
+    },
+    {
+      "komut": "python3 tools/skill_lint.py superagent/05_skills/yordam/SKILL.md",
+      "exit": 0
+    },
+    {
+      "komut": "grep -oE '^## R[0-9]+' superagent/05_skills/yordam/references/olcum_disiplini.md",
+      "exit": 0
+    },
+    {
+      "komut": "grep -n '<[a-z_]*>' superagent/05_skills/yordam/references/faz_runbook.md",
+      "exit": 0
+    },
+    {
+      "komut": "python3 scripts/ci_gate.py --self-test",
+      "exit": 0
+    }
+  ]
+}
