@@ -123,3 +123,30 @@ Durmak basarisizlik degildir. **2026-11-25 gecesi BUILDER uc kez durdu ve ucunde
 ## 7. Beyan
 
 Bu araci ARCHITECT, kendi hatalarini yakalamak icin istiyor. Bugun dokuz olcumsuz iddia yazdi; dokuzunun da yakalayicisi disaridaydi, **yazdigi anda kendisi sifir tanesini yakaladi**. Hata orani sifira inmez; hedef, hicbir hatanin merge'e kadar yasamamasidir. Bu arac o zinciri simetrik yapar: Faz B'nin bes araci var, Faz A'nin bir tane olur.
+
+---
+
+## 8. FAZ A-2 ERRATA — 2026-11-26 (ARCHITECT)
+
+**Kusur:** §1 `scripts/**`'i tamamen dondurdu. Bu **yapisal olarak imkansiz** bir brief uretti: `ci_gate.py`, kod ureten her karar icin `scripts/office_verifier_dNNN.ps1` ister; yoksa PR'i docs-only sayar ve `tools/brief_precheck.py` yuzunden reddeder. Yani brief'in istedigi sey, brief'in yasakladigi sey olmadan teslim edilemezdi.
+
+**BUILDER bunu push ONCESI yakaladi ve DURDU.** Dogru davranis; kodu yazip kapiyi kirmizi birakmadi.
+
+**Ayni hata D-180'de de yapildi** (verifier uretilmedi, gate FAIL). 2026-11-25 aksami errata kalemi olarak not edildi, ertesi gun ayni brief kusuru tekrarlandi. ARCHITECT'in on birinci olcumsuz kusuru.
+
+### Errata ile degisen
+
+1. `scripts/office_verifier_d182.ps1` **acildi** (limit 115). `office_verifier_d139.ps1` sablonunun `D-139 -> D-182` ikamesiyle uretilir, **bayt-esit** olmali (`verifier_copy_check.py` PASS). Sablon disinda tek karakter degisiklik yok.
+2. `scripts/` altindaki **diger her dosya donmustur** ve allowlist'te tek tek listelenmistir.
+3. `scripts/ci_regression.txt`'e ekleme **HALA YAPILMAZ**; `[CAPABILITY_GAP: brief_precheck_ci_disi]` beyan edilir.
+
+### Degisen sonuc
+
+Bu PR artik **korunan yola dokunuyor** -> guvenlik-kritik -> reviewer **YALNIZ `claude` ya da `human`**. `devin-separate-session` KABUL EDILMEZ.
+
+Ilk tasarim hedefi ("korunan yola dokunma, boylece ayri oturum inceleyebilsin") **basarisiz oldu ve iptal edilmistir**. Hedef zaten islemiyordu: verifier olmadan PR merge edilemezdi, yani tasarruf gercek degildi.
+
+### Kabul kriterlerine eklenen
+
+10. `scripts/office_verifier_d182.ps1` var, `office_verifier_d139.ps1` sablonunun D-182 ikamesiyle **bayt-esit**; `python3 scripts/verifier_copy_check.py` exit 0, cikti raporda.
+11. `git diff --name-only origin/master...HEAD` ciktisinda `scripts/` altinda **yalniz** `office_verifier_d182.ps1` var; baska scripts dosyasi YOK.
