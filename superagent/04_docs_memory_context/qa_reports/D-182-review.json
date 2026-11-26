@@ -30,10 +30,6 @@
     {
       "komut": "python3 scripts/ci_gate.py --self-test",
       "exit": 0
-    },
-    {
-      "komut": "python3 - (repro) brief_precheck.precheck with allowlist unfrozen=null",
-      "exit": 1
     }
   ]
 }
