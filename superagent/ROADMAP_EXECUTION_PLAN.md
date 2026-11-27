@@ -1,6 +1,7 @@
 ﻿# Super Agent Yol Haritası Uygulama Planı
 
-**Versiyon:** 5.1.0-final.1 · **Üretim:** 2026-11-04 · **Track:** STANDARD (internal-spec, non-factual) · **QA min:** 32/40
+**Versiyon:** 5.3.0 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-11-26 · **Track:** STANDARD (internal-spec, non-factual) · **QA min:** 32/40
+**Yürütme modeli:** 2026-11-28'den itibaren **tek yürütücü: DSH** (DeepSeek Harness) + COMMITTER insan. Bkz. §"Yürütme Modeli Değişikliği".
 **Canonical:** `00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt` (sha256 `e3fc9645787f`, 4.777 satır) — satır atıfları bu dosyayadır.
 **Kilit durum:** `FS-4 LOCKDOWN` (kapsam: FULL_SECURE factual delivery) · `consensus_model_1/2 = OPEN` · `confidence = N/A [COLD_START_N/A]` → CR-016, `03_security_governance/CIRCUIT_STATE_current.yaml`.
 **Etiket:** MODEL_SELF_ASSESSMENT (G7, satır 368) · Merge yetkisi kullanıcıda (RG-17, satır 2700–2703).
@@ -304,3 +305,91 @@ Bunlar dışında routine + geri döndürülebilir iş (spec/doc/analiz/envanter
 ### Model Portföyü SWOT
 - 7 küme analizi (frontier, hız/maliyet, görüntü, video, ses, embedding, erişim)
 - AGENT OS gap eşlemesi (5 eksik bileşen)
+
+---
+
+## Yürütme Modeli Değişikliği — 2026-11-26 (KRİTİK)
+
+Bu bölüm planın geri kalanını yeniden yorumlar. Önceki bölümlerdeki rol atıfları bu bölüme göre okunmalıdır.
+
+### Ne değişti
+
+| Rol | 2026-11-27'ye kadar | 2026-11-28'den sonra |
+|---|---|---|
+| ARCHITECT (brief yazan) | claude | **DSH** |
+| BUILDER (uygulayan) | devin | **DSH** |
+| VERIFIER (bağımsız review) | claude | **DSH (ayrı oturum)** |
+| COMMITTER (merge/push) | rubicanjr | rubicanjr (değişmedi) |
+
+**Sebep, ölçülmüş:** Devin'in haftalık kotası 2026-11-26'da tükendi. Claude erişimi 2026-11-28'de sona eriyor. Geriye tek yürütücü olarak DSH kalıyor.
+
+### Bunun taşıdığı risk — gizlenmiyor
+
+`ci_gate.py` `reviewer != builder` şartını korur, ancak DSH-only rejimde bu şart **ayrı sağlayıcı** ile değil **ayrı oturum** ile karşılanır. İki oturum aynı model ailesinden geldiği için **kör noktaları korelasyonludur**.
+
+Bu teorik bir kaygı değil, 2026-11-26'da ölçüldü: D-182'de claude'un bağımsız review'u dört gerçek kusuru kaçırdı; farklı bir sağlayıcının review'u dördünü de buldu. Korelasyonlu iki reviewer o dört kusuru **birlikte** kaçırırdı.
+
+**Karşı önlem:** D-183 ile `KRITIK_REVIEWER` sabit demetten **kayıt defterine** taşınır; deftere girmek için yeterlilik sınavı şartı gelir. Bar kaldırılmaz, veriye taşınır. `[AÇIK]`
+
+### Zaman penceresi — kapanıyor
+
+`.github/workflows/verify.yml:3` ölçüldü: `gate` job'u kapıyı daima `origin/master`'daki `ci_gate.py` ile ölçer, PR'ınkiyle değil.
+
+Sonuç: `KRITIK_REVIEWER`'ı değiştiren PR, master'ın **mevcut** kuralını (`claude|human`) karşılamak zorundadır. Claude erişilemez olduktan ve insan review yazmadıktan sonra **bu değişiklik bir daha geçemez**; depo o halde kalıcı olarak donar.
+
+**D-183 bu yüzden ertelenemez bir karardır.** Ertelenirse karar değil, imkânsızlık olur.
+
+---
+
+## 26 Kasım 2026 Durumu
+
+| Karar | Konu | Durum |
+|---|---|---|
+| D-177 | KANIT_MATRISI (`tools/kanit_dogrula.py`) | **CLOSED** · master `3f78977` |
+| D-178 | YORDAM_SKILLERI (`05_skills/yordam/`) | **CLOSED** |
+| D-180 | GITHUB_KAYNAK_TARAMASI | **CLOSED** |
+| D-182 | BRIEF_ON_KONTROLU (`tools/brief_precheck.py`) | **CLOSED** · APPROVE (KOŞULLU), 4 açık kusur |
+| D-183 | REVIEWER_KAYIT_DEFTERI | **Faz A tamam**, Faz B DSH'de · dal `d-183-reviewer-kayit-defteri` |
+| D-184 | Model iddiaları doğrulama kapısı | **Push edildi, merge BEKLETİLİYOR** — bağımsız reviewer yok |
+| D-181 | Bayat bölge denetimi | **PARK EDİLDİ** — dalda yalnız brief; builder kotası bitti |
+| D-179 | ROADMAP güncellemesi | Dalda kaldı, **master'a merge edilmedi**; bu sürüm (5.3.0) onu geçersiz kılar |
+
+**`reviewed_sha` zinciri:** 18 karar için `review/D-NNN` etiketi atıldı. Squash-merge edilen kararların commit'leri dalları silindiği için erişilemez durumdaydı; etiket push'u 129 nesne yazdı, yani kayıp gerçek bir riskti. **Dallar bundan sonra silinmeyecek.** `[ÖLÇÜLDÜ]`
+
+---
+
+## Açık Teknik Borç — Ölçülmüş (9 madde)
+
+| # | Madde | Kaynak |
+|---|---|---|
+| 1 | Squash-merge `reviewed_sha` zincirini kırar | Etiketlerle geçici kapatıldı; kalıcı kural yok |
+| 2 | `yerel_kapi.py` merge commit'ini ayırt etmez | 2026-11-26'da üç kez `--no-verify` gerekti |
+| 3 | Verifier muafiyeti → kritik review yükü sanılandan küçük | D-183 kapsamını daraltır |
+| 4 | `reviewed_sha`'nın gerçekten incelenen commit olduğu denetlenmiyor | D-180'de tesadüfen yakalandı |
+| 5 | `kanit_dogrula.py:121-122` iddiayı satır içeriğine bağlamaz | D-177 O-A; MUT-2 kaçtı |
+| 6 | `brief_precheck` CI'da koşmuyor | `[CAPABILITY_GAP: brief_precheck_ci_disi]` |
+| 7 | Bağımsız review'da **bozuk girdi** zorunluluğu yok | D-182'de dört kusurun dördü girdi katmanındaydı |
+| 8 | ARCHITECT'in yazdığı kayıt dosyaları ön kontrolden geçmiyor | Kanıt listesine raporda geçmeyen satır kondu |
+| 9 | Kabul kriterlerinin **sağlanabilirliği** ölçülmüyor | 2026-11-26'da beş ulaşılamaz kriter yazıldı |
+
+9 numara en pahalısıydı: `brief_precheck` metni okur, kriterin uygulanabilir olduğunu ölçmez. Bir DSH oturumu 41 dakika ve 940K token'ı yapısal olarak imkânsız bir kriter üzerinde harcadı.
+
+---
+
+## DSH-only Rejimde Değişen Operasyonel Kurallar
+
+1. **Git DSH'ye verilmez.** Kimlik alt sürece geçmiyor (`schannel` hatası); fetch/commit/push COMMITTER'da. `[ÖLÇÜLDÜ]`
+2. **`python3` değil `python`.** Windows'ta `python3` PATH'te yok; brief'lerdeki komutlar bunu varsayıyordu. `[ÖLÇÜLDÜ]`
+3. **Ağ yoksa beyan edilir.** DSH sandbox'ında fetch başarısız olabilir; `merge-base --is-ancestor` sonucu kanıt olarak yazılır. Ağ yokluğu kararı bozmaz, **gizlenmesi bozar**.
+4. **Tam dosya yeniden yazımı pahalıdır.** Ölçülen üretim hızı **5,2 tok/s**; 900 satırlık bir dosyayı baştan yazmak ~1 saat sürer. Hedefli yama tercih edilir. `[ÖLÇÜLDÜ]`
+5. **Model kimliği kayıtlı olmalı.** DSH'de kullanılan `DeepSeek V4.1 Flash Uncensored FP8 (free)`, `tools/models_registry.json`'daki doğrulanmış `deepseek-v4.1-flash-free` kaydından **farklı bir yapıdır**. D-184 kapsamında `UNVERIFIED_CLAIMS.md`'ye girmeli ve §13 erişim kuralları açısından kaynağı doğrulanmalı. `[UNVERIFIED]`
+
+---
+
+## Bilinmeyenler — İddia Edilmiyor
+
+- DSH'nin bağımsız reviewer olarak **yeterliliği ölçülmedi**. Dört oturumluk karşılaştırma planlandı, sonuç yok. `[UNVERIFIED]`
+- Korelasyonlu reviewer'ların kusur yakalama oranı bilinmiyor. `[UNVERIFIED]`
+- D-181'in DSH ile yeniden başlatılabilirliği denenmedi. `[UNVERIFIED]`
+- D-176 görev seti hâlâ 21 görev; model karşılaştırması için kol başına ~385 gerekiyor (Wilson, ±5pp). Bu set **yalnız regresyon tespiti** için yeterlidir, model seçimi için değil. `[ÖLÇÜLDÜ]`
+- 11 aşamalı STAGE 0–7 boru hattının **kodu yoktur**; `superagent/01_architecture/` 2026-11-04'ten beri değişmedi. `[ÖLÇÜLDÜ]`
