@@ -31,9 +31,10 @@
     "scripts/office_verifier_d183.ps1": 115,
     "superagent/00_charter/REVIEWER_REGISTRY.json": 60,
     "superagent/05_skills/yordam/references/review_yordami.md": 220,
-    "superagent/03_briefs/D-183_BRIEF.md": 180,
+    "superagent/03_briefs/D-183_BRIEF.md": 220,
     "superagent/03_briefs/D-183_allowlist.json": 60,
     "superagent/03_briefs/D-183_REPORT.md": 300,
     "superagent/03_briefs/D-183_INDEPENDENT_REVIEW.md": 220
-  }
+  },
+  "tests": []
 }
