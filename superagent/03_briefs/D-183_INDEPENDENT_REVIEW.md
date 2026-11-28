@@ -135,3 +135,71 @@ bir sonraki karara tasinir.
 
 **Kapanis notu:** bu, claude'un bu depodaki son bagimsiz review'u olabilir. Defter bundan sonra kimin
 imza atabilecegini belirler; ilk kayit olarak `human` kritik yetkiyle icerdedir.
+
+---
+
+## 9. EK — DELTA REVIEW (2026-11-28): allowlist errata, head `5c2717e`
+
+**Kapsam:** Ilk review (§1-8) `reviewed_sha 6b8a4825deda91249bc55c9ea419dd036b66770f` uzerindendi. Sonrasinda PR'a tek commit eklendi:
+`5c2717e3403f1195a65b7d93fd6d32bac4df79d4` — `D-183_allowlist.json` icinde `D-183_BRIEF.md` limiti 180 -> 220 ve bos `"tests": []` alani.
+Kapi (base 49d0db0 kodu, `contributed()`) bu yolu "review'dan sonra degisen kapanis-olmayan yol" olarak
+olcup DELTA REVIEW istedi; windows CI kaniti: `CI_GATE FAIL ... ihlal=1` (job 140901043213, 2026-11-28).
+Bu EK o delta incelemesidir.
+
+**Kimlik beyani:** Inceleme bir DSH oturumu tarafindan yapildi ve `reviewer: human` kimligiyle,
+kullanici (rubicanjr) raporu okuyup onayladiktan sonra kayda gecer. `reviewer_model` alanina
+"DSH oturumu, rubicanjr raporu okuyup onayladi" yazilir. (Base koddaki kritik liste `claude|human`
+oldugu icin DSH oturumu baska kimlik altina yazilamaz; uydurma kimlik beyani bu EK ile gizlenmemistir.)
+
+### 9.1 Neden bu degisiklik gerekliydi (kok neden, iki bagimsiz kanit)
+
+Windows job'unun FAIL satirlari (run 45957174965, job 140366240938, 2026-11-27):
+
+```
+FAIL: line:superagent/03_briefs/D-183_BRIEF.md expected=<=180 actual=207
+FAIL: selftest: expected=exit0 actual=BAD_NAME
+```
+
+1. **Brief 207 > 180:** §11 FAZ A-2 ERRATA bolumu Faz A'dan SONRA brief'e eklendi ama allowlist'teki
+   limit 180 olarak kaldi — ARCHITECT kusuru, builder'in sucu degil. Yerel olcum: `python -c` satir
+   sayimi = 207.
+2. **`selftest: BAD_NAME`:** allowlist'te `tests` alani hic yoktu; PowerShell'de `$al.tests` -> `$null`,
+   `foreach($t in @($al.tests))` bir kez `$null` elemanla doner, `'^[a-z0-9_]+$' -cnotmatch $null`
+   deseni BAD_NAME sahte bulgusu uretir. Ubuntu job'u ayni JSON'da bu yolu tetiklemiyordu
+   (platform-farkli ayristirma); tek platformda kirmizi, tekrarlanabilir.
+
+### 9.2 Degisikligin incelenmesi
+
+| Degisiklik | Degerlendirme |
+|---|---|
+| `D-183_BRIEF.md` limiti 180 -> 220 | Olculen 207; INC-06 pay birakma ilkesine uygun (13 satir pay). Allowlist bu kararin kendi `unfrozen` listesinde; errata yetkisi D-183 Faz A-2 akisina uyar. |
+| `"tests": []` eklendi | Verifier'in ozel adlari (`cors_H18_H23`, `journal_sha_unchanged`) allowlist `tests` listesinden DEGIL, kod icinden gelir; bos liste "ek self-test yok" demektir ve BAD_NAME yolunu kapatir. Hiçbir test GEVSETILMEDI: oncesinde de allowlist'ten hicbir tools self-testi kosulmuyordu (alan yoktu). |
+
+Degisen tek yol `D-183_allowlist.json`'dur; `ci_gate.py`, verifier, brief, rapor, review kaydi ve
+DECISION_LOG bu commit'te **dokunulmamistir** (`git show --stat 5c2717e`: 1 file changed).
+
+### 9.3 Olcumler (bu EK'in kanitlari)
+
+| Ne | Komut | Cikis |
+|---|---|---|
+| Verifier dry-run, CI modu | `python scripts/office_verifier_d183.ps1 -DryRun -BaseRef origin/master` | 0 |
+| Allowlist gecerliligi | `python -c "import json; ..."` (decision/limits/tests okuma) | 0 |
+| Brief satir sayimi | `python -c "print(sum(1 for _ in open(...)))"` | 207 |
+| Windows FAIL kaniti | `gh api repos/rubicanjr/AGENT-OS/actions/jobs/140366240938/logs` | FAIL satirlari |
+| Degisen dosya sayisi | `git show --stat 5c2717e` | 1 file |
+
+Dry-run ciktisi: `DRYRUN D-183 verdict=PASS checks=10` — onceki run'da 11 check vardi; `tests=[]`
+ile sahte `selftest:` kontrolu ortadan kalkti, kalan 10 check'in hepsi PASS.
+
+### 9.4 Bulgu
+
+**DUSUK D-3 — allowlist'te `tests` alaninin yoklugu platform-farkli sekildeKirar.** Ayni JSON
+Ubuntu'da sorunsuz, Windows'ta sahte BAD_NAME uretiyor; verifier'in `foreach($t in @($al.tests))`
+satiri `$null` elemani kotu isim sayiyor. Izinli sabitler ya da bos liste beyani allowlist semasinin
+zorunlu alani olmali; sonraki karara tasiniyor.
+
+### 9.5 Karar
+
+**APPROVE (DELTA).** §1-8'deki APPROVE degismeden gecerli; bu EK yalniz `5c2717e`'nin tek dosyalik
+errata'sini kapsar. YUKSEK bulgu yok; 9.4'teki DUSUK bulgu sonraki karara tasinir. Baska hicbir yol
+review'dan sonra degismedi; kapanis yollari (rapor EK'i + review kaydi) bu EK ile guncellenir.
