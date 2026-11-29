@@ -1,0 +1,18 @@
+{
+  "decision": "D-186",
+  "author": "dsh",
+  "date": "2026-11-29",
+  "merge_base": "7cc84eb8d83867ca71d1a0a7b5c8f4bd24d0d862",
+  "criteria": {
+    "dogruluk": {"score": 3, "note": "Olcumler saglam: self-test 21/21 exit 0 (taban 14, D1-D14 degismedi), verifier dry-run PASS 10 check exit 0, view+stream self-test exit 0, copy_check PASS. ANCAK bagimsiz review kaydi YOKTUR (D-186-review.json ve D-186_INDEPENDENT_REVIEW.md yazilmadi) ve tools/office_dispatch.py korunan yoldur; AGENTS.md kurali geregi bagimsiz verify olmadan dogruluk 3'tur"},
+    "kapsam": {"score": 5, "note": "Yalniz allowlist unfrozen yollari: tools/office_dispatch.py, scripts/ci_regression.txt, scripts/office_verifier_d186.ps1 + brief/allowlist/rapor/QA. office3d/**, office_stream.py, office_view.py, office_control.py degismedi (git diff --name-only: 0). AGENTS.md, office_events.jsonl, _to_delete/ dokunulmadi ve stage edilmedi"},
+    "kanit": {"score": 5, "note": "Her kabul kriteri komut + exit + olculen degerle raporda; SHA256 bes dosya icin yazili; rol tablosu ve gercek dispatch olay zinciri raporda; viewer semantigi office3d.js:136-144 ve :146-156 satir atiflariyla gosterildi; numstat 22/3 ve 1/1"},
+    "limitler": {"score": 5, "note": "office_dispatch 206/210 (pay 4), verifier 113/115 (pay 2), ci_regression 18/60 (pay 42), brief 228/240 (pay 12), allowlist 64/80 (pay 16); asim yok. Brief limiti 220->240 supersession olarak beyan edildi (kullanici talimati: sikistirma yapma)"},
+    "durustluk": {"score": 5, "note": "Davranissal kusur gizlenmedi: ilk duz-action uygulamasinin viewer tarafindan anime edilmedigi §2'de kanitla yazildi ve duzeltildi. Poll 2 sn siniri (ara adimlarin gorsel kacabilecegi) acikca beyan edildi. Review kaydinin YOK oldugu, verify kaydinin yazilmadigi ve DECISION_LOG'a dokunulmadigi yazildi"},
+    "guvenlik": {"score": 5, "note": "stdlib-only; ag/LLM yok; journal semasi (D-117) ve stream.emit imzasi degismedi; status yalniz OK/RED; token/credential yok; subprocess yalniz mevcut git/audit cagrilari (degismedi); viewer'a yazma yok"},
+    "surec": {"score": 5, "note": "Faz A brief + allowlist + bayt-esit verifier once yazildi; Faz B-1 davranissal duzeltme kullanici bulgusuyla yapildi ve §12 errata olarak brief'e islendi; test esigi 14->21 (artti, kuculmedi); limit supersession beyan edildi; commit/push/merge yapilmadi"},
+    "tekrar_uretilebilirlik": {"score": 5, "note": "Tum komutlar raporda birebir; self-test 21/21 ve verifier dry-run PASS ayni komutlarla yeniden kosulabilir; rol tablosu ve beklenen olay zinciri raporda yazili; merge-base ve SHA256 sabitlendi"}
+  },
+  "total": 38,
+  "max": 40
+}
