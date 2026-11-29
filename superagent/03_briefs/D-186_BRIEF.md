@@ -121,7 +121,7 @@ Mevcut D1-D14 **korunur**. Eklenen:
 - **R19** — `TRANSITION:DONE` `role=COMMITTER` yazar; FAIL akisinda `ON_HOLD` `role=SYSTEM` kalir.
 - **R20** — karisik journal (eski SYSTEM + yeni rollu): `office_view`/`board` cokmez, rol basina son olay dogru secilir.
 
-**Beklenen toplam: 21** (14 + 7). `ci_regression.txt` esigi **21**'e cikarilir. (Bkz. §12 — sayim Faz B'de revize edildi.)
+**Beklenen toplam: 24** (14 + 10). `ci_regression.txt` esigi **24**'e cikarilir. (Bkz. §12 — sayim Faz B'de revize edildi.)
 
 > Sayim notu: bes rol adimi + viewer semantigi + karisik-journal testi = **7** yeni test. Kesin sayim **+7 → 21**'dir. `[OLCULDU: self-test 21/21, exit 0]`
 
@@ -129,10 +129,10 @@ Mevcut D1-D14 **korunur**. Eklenen:
 
 | Dosya | Limit | Hedef | Gerekce |
 |---|---:|---:|---|
-| `tools/office_dispatch.py` | 210 | ≤205 | Taban 187 + ~10 satir olay + ~8 satir test; pay birakilir (INC-06) |
+| `tools/office_dispatch.py` | 235 | ≤205 | Taban 187 + ~10 satir olay + ~8 satir test; pay birakilir (INC-06) |
 | `scripts/office_verifier_d186.ps1` | 115 | 113 | Sablon sabit |
-| `scripts/ci_regression.txt` | 60 | ≤55 | Tek satir guncellenir (14 → 21) |
-| `superagent/03_briefs/D-186_BRIEF.md` | 240 | ≤235 | Bu dosya (220 -> 240: §12 limit supersession) |
+| `scripts/ci_regression.txt` | 60 | ≤55 | Tek satir guncellenir (14 → 24) |
+| `superagent/03_briefs/D-186_BRIEF.md` | 300 | ≤295 | Bu dosya (220 -> 240 -> 300: §12/§13 limit supersession) |
 | `superagent/03_briefs/D-186_allowlist.json` | 80 | ≤75 | INC-06 pay: 69 satir yazildi, 11 satir pay |
 | `superagent/03_briefs/D-186_REPORT.md` | 300 | — | Faz B |
 | `superagent/03_briefs/D-186_INDEPENDENT_REVIEW.md` | 220 | — | Reviewer yazar |
@@ -143,11 +143,11 @@ Mevcut D1-D14 **korunur**. Eklenen:
 
 ## 6. ARTEFAKT LISTESI (tek tek sayili)
 
-1. `superagent/03_briefs/D-186_BRIEF.md` — ARCHITECT, limit 240.
+1. `superagent/03_briefs/D-186_BRIEF.md` — ARCHITECT, limit 300.
 2. `superagent/03_briefs/D-186_allowlist.json` — ARCHITECT, limit 80.
 3. `scripts/office_verifier_d186.ps1` — ARCHITECT, D-139 sablonu bayt-esit, limit 115.
-4. `tools/office_dispatch.py` — BUILDER, limit 210.
-5. `scripts/ci_regression.txt` — BUILDER, esik 14 → 21.
+4. `tools/office_dispatch.py` — BUILDER, limit 235.
+5. `scripts/ci_regression.txt` — BUILDER, esik 14 → 24.
 6. `superagent/03_briefs/D-186_REPORT.md` — BUILDER, limit 300.
 7. `superagent/04_docs_memory_context/qa_reports/D-186.json` — BUILDER self-report.
 8. `superagent/03_briefs/D-186_INDEPENDENT_REVIEW.md` — REVIEWER (BUILDER YAZMAZ).
@@ -157,8 +157,8 @@ Mevcut D1-D14 **korunur**. Eklenen:
 
 ## 7. KABUL KRITERLERI
 
-1. `python tools/office_dispatch.py --self-test` exit 0 ve **OK >= 21** (taban 14; D1-D14 degismeden durur).
-2. `scripts/ci_regression.txt`'te `office_dispatch` esigi **21**, diger satirlar **degismemis** (silme 0).
+1. `python tools/office_dispatch.py --self-test` exit 0 ve **OK >= 24** (taban 14; D1-D14 degismeden durur).
+2. `scripts/ci_regression.txt`'te `office_dispatch` esigi **24**, diger satirlar **degismemis** (silme 0).
 3. `scripts/office_verifier_d186.ps1`, `office_verifier_d139.ps1`'in yalniz `D-139 -> D-186` ikamesiyle bayt-esit kopyasidir; `python scripts/verifier_copy_check.py` exit 0.
 4. `python tools/office_view.py --self-test` ve `python tools/office_stream.py --self-test` exit 0 (tuketici regresyonu).
 5. `stream.emit` imzasi ve journal semasi **degismemis** (D-117); `role` yalniz deger olarak degisir.
@@ -221,8 +221,48 @@ Sonuc: rolun son olayi duz action ise `stateOf` `null` doner ve karakter **SCHED
 | COMMITTER | `TRANSITION:DONE` | `audit_pass` |
 | SYSTEM | `TRANSITION:ON_HOLD` | hold gerekcesi (degismedi) |
 
-**Test sayisi revizyonu:** beklenen 20 degil **21**'dir (R15-R21). R20 viewer semantigini olcer (rol basina son olay TRANSITION + status OK), R21 FAIL akisini (ON_HOLD -> SYSTEM) ve karisik journal'i. `scripts/ci_regression.txt` esigi **21**.
+**Test sayisi revizyonu:** beklenen 20 degil **24**'tur (R15-R24). R20 viewer semantigini, R21 FAIL akisi + karisik journal'i, R22 O-1 durumunu (ON_HOLD), R23 O-2 fail-closed'i, R24 viewer kuralinin gercek kaynaktaki varligini olcer. `scripts/ci_regression.txt` esigi **24**.
 
 **Limit beyani:** `tools/office_dispatch.py` **206/210** (pay 4). Sikistirma yapilmadi, test azaltilmadi; pay INC-06 sinirinda — sonraki degisiklikte limit artisi gerekebilir.
 
 **LIMIT SUPERSESSION (beyan):** bu §12 errata 26 satir ekledigi icin `D-186_BRIEF.md` **226** satira cikti ve §5'teki 220 limitini asti. Kullanicinin "sikistirma yapma, dur ve raporla" talimati geregi icerik kirpilmadi; limit **220 -> 240** olarak allowlist'te yukseltildi (AGENTS.md §3 Faz B: limit artirimi = supersession). DECISION_LOG'a bu supersession beyani Faz C'de yazilacaktir.
+
+---
+
+## 13. FAZ B-2 ERRATA — 2026-11-29 (bagimsiz on-review O-1 / O-2 / O-3)
+
+Bagimsiz on-review uc bulgu cikardi. Ucu de `tools/office_dispatch.py` icinde cozuldu; **`office_stream.py` ve `office3d/**` DEGISMEDI.**
+
+### 13.1 O-1 — failure path `IN_PROGRESS`'te kaliyordu (SOZLESME YORUMU DEGISIKLIGI)
+
+**Kusur:** `hold()` `TRANSITION:ON_HOLD`'u `status="RED"`/`"BLOCKED"` ile yaziyordu. `office_stream.states()` (`:100`) ve `office3d.js:141` gecisi **yalniz `status=="OK"`** iken uygular; bu yuzden `ON_HOLD` hic uygulanmiyor, gorev `IN_PROGRESS`'te kaliyordu. Olculen: `states() -> {'state': 'IN_PROGRESS', 'status': 'RED'}`.
+
+**Yorum degisikligi (acik beyan):** D-117'de `status` alani **KAYIT durumudur** (`office3d.js:133` yorumu: "`status` = OK/RED/BLOCKED (kayit durumu), `action` = TRANSITION:<STATE>; is akisi durumu YALNIZ action'dan okunur"). Buna gore "gecis kaydi basariyla yazildi ve uygulanabilir" = `status="OK"`; **is sonucu (RED/BLOCKED + neden) artik `detail` alanindadir**: `detail = "<RED|BLOCKED> <neden>"`.
+
+**Sonuc:** `TRANSITION:ON_HOLD` artik gercekten uygulanir; board ve sahne `ON_HOLD` gosterir. Basarisizlik nedeni kaybolmaz, `detail`'de durur ve `states()` `status` alaninda son kaydin durumunu tasir.
+
+**Etki:** `D8` testi `status=="BLOCKED"` yerine `status=="OK"` + `detail` `BLOCKED` ile baslar seklinde guncellendi (gevsetme degil, sozlesmeye uyarlama; yeni R22 bunu ayrica dogrular).
+
+**Takip borcu (bu PR disinda):** `office_stream.states()` ve `office3d.js` `ON_HOLD`'u `status`'tan bagimsiz uygulayacak sekilde duzeltilmeli; o zaman `status` yeniden is sonucunu tasiyabilir. Ikisi de bu kararda donmustur.
+
+### 13.2 O-2 — journal yazimi bloklandiginda fail-open (PASS + commit, sifir kayit)
+
+**Kusur:** `ev()` donusu yok sayiliyordu; `stream.emit` `BLOCKED` donse bile `git add`/`git commit` kosuyor ve `verdict=PASS` donuyordu (olculen: journal dosyasi hic olusmadi).
+
+**Duzeltme (fail-closed):**
+- `dispatch_start` yazilamazsa **yan etki oncesi abort** (`reason="journal_write_failed:..."`).
+- Her kritik `ev()` donusu kontrol edilir; yazilamazsa `FAIL`.
+- **`TRANSITION:DONE` yazilamazsa PASS YOK** — son soz yazilamadiysa is bitmis sayilmaz.
+
+### 13.3 O-3 — testler viewer'i calistirmiyordu
+
+**Kismi kapatma:** yeni **R24**, `office3d.js` ve `office3d_anim.js` **gercek kaynagini** okur ve uc kurali dogrular: `const TRANS = "TRANSITION:"`, `ev.status === "OK"` sarti, `const STATES = A.STATES` + `office3d_anim.js` icinde `"ON_HOLD"`/`"IN_PROGRESS"`. Kural degisirse test kirmizi olur.
+
+**Kapatilmayan:** viewer'in kendisi **calistirilmiyor** (node/DOM yok). Gercek tuketim testi (headless render/JS unit test) **takip borcu**; `office3d/**` bu kararda donmustur.
+
+### 13.4 Test ve limit revizyonu
+
+- Test sayisi **21 -> 24** (R22 O-1 durumu, R23 O-2 fail-closed + yan etki yok, R24 viewer kaynak bagi).
+- `scripts/ci_regression.txt`: `office_dispatch` **21 -> 24**.
+- **LIMIT SUPERSESSION (beyan 2):** `tools/office_dispatch.py` **210 -> 235** (olculen 221, pay 14). Kullanicinin "testleri azaltma/kod sikistirma yapma" talimati geregi kirpilmadi. DECISION_LOG'a Faz C'de yazilacaktir.
+- **LIMIT SUPERSESSION (beyan 3):** bu §13 errata eklendikten sonra `D-186_BRIEF.md` **267** satir oldu ve §5'teki 240 limitini asti; limit **240 -> 300** yukseltildi (olculen 267, pay 33). Icerik kirpilmadi. DECISION_LOG'a Faz C'de yazilacaktir.
