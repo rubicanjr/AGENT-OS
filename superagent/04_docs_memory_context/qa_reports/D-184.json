@@ -1,0 +1,19 @@
+{
+  "decision": "D-184",
+  "author": "dsh",
+  "date": "2026-11-29",
+  "head": "2bf01d5eaf425895eda4db27f0180bdd3cf3ef6d",
+  "merge_base": "90ba1305bd0ad520d7e450b446562c30edc30df4",
+  "criteria": {
+    "dogruluk": {"score": 3, "note": "Yedi kabul kriterinin yedisi de komut + exit + olculen ile kapandi (K1 0 eksik satir, K2 JSON gecerli, K3 SESSION_ONLY son, K4 6/6 format, K5 COPY_CHECK PASS, K6 tek izinli silme, K7 limit pay 33/25/25/2). ANCAK bagimsiz review KAYDI yoktur (D-184-review.json ve D-184_INDEPENDENT_REVIEW.md kullanici talimatiyla yazilmadi); AGENTS.md Faz B kurali geregi bagimsiz verify kaydi olmadan dogruluk 5 verilemez -> 3"},
+    "kapsam": {"score": 5, "note": "yalniz allowlist unfrozen yollari: tools/models_registry.json, UNVERIFIED_CLAIMS.md, MEMORY.md, scripts/office_verifier_d184.ps1 + bu rapor ve QA self-report. scripts/ altinda tek dosya (TRAP-F). AGENTS.md, office_events.jsonl ve untracked D-183-verify.jsonl'e DOKUNULMADI, stage edilmedi"},
+    "kanit": {"score": 5, "note": "yedi kriterin her biri komut + exit kodu + olculen ciktiyla raporda; SHA256 dort dosya icin yazili; numstat 23/1 (tek silme JSON kapanis parantezi, brief §7 errata ile izinli); birincil kaynak URL'leri tek tek; dogrulanamayan iki alan icin 4 aday URL denemesi ve UNVERIFIED'a 2 satir"},
+    "limitler": {"score": 5, "note": "models_registry 27/60, UNVERIFIED_CLAIMS 15/40, MEMORY 35/60, verifier 113/115; asim yok, hepsinde pay birakildi (INC-06)"},
+    "durustluk": {"score": 5, "note": "O-1/D-1 bulgulari gizlenmedi: alanlar null'a cekildi, kaynak bulunamadigi raporda ve UNVERIFIED_CLAIMS.md'de acikca yazildi. max_input_tokens 922000'in yayimlanmis alan degil turetme oldugu beyan edildi. Review kaydinin YOK oldugu ve DECISION_LOG'a dokunulmadigi yazildi. Commit/push/merge/CI yapilmadi beyani mevcut"},
+    "guvenlik": {"score": 5, "note": "kod uretilmedi, stdlib disi bagimlilik yok; ag yalniz salt-okur HTTP GET ile birincil kaynak dogrulamasi; token/credential/env kullanilmadi; journal'a yazilmadi; justerilen kaynaklar public dokumantasyon URL'leri"},
+    "surec": {"score": 5, "note": "yalniz unfrozen yollar; taban once origin/master ile guncellendi (merge-tree exit 0, cakisma yok); duzeltme commit'i 2bf01d5 tek commit ve yalniz iki dosya; pre-commit kancasi (YEREL_KAPI) atlatilmadi, PASS ciktisi alindi; --no-verify KULLANILMADI"},
+    "tekrar_uretilebilirlik": {"score": 5, "note": "tum komutlar raporda birebir; verifier dry-run DRYRUN verdict=PASS checks=6 exit=0; K1-K7 olcumleri ayni komutlarla yeniden kosulabilir; commit SHA ve merge-base sabitlendi"}
+  },
+  "total": 38,
+  "max": 40
+}
