@@ -1,0 +1,64 @@
+{
+  "decision": "D-186",
+  "unfrozen": [
+    "tools/office_dispatch.py",
+    "scripts/office_verifier_d186.ps1",
+    "scripts/ci_regression.txt",
+    "superagent/03_briefs/D-186_BRIEF.md",
+    "superagent/03_briefs/D-186_allowlist.json",
+    "superagent/03_briefs/D-186_REPORT.md",
+    "superagent/03_briefs/D-186_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-186.json",
+    "superagent/04_docs_memory_context/qa_reports/D-186-verify.jsonl",
+    "superagent/04_docs_memory_context/qa_reports/D-186-review.json"
+  ],
+  "unfreeze_scope": {
+    "tools/office_dispatch.py": "YALNIZ rol etiketleri ve viewer'in tukettigi TRANSITION olaylari: `ev()` cagrilarina dogru `role` gecirilir (SYSTEM/VERIFIER/COMMITTER) ve ilerleme adimlari `TRANSITION:IN_PROGRESS` olarak yazilir; adim/sonuc `detail` alanindadir (Faz B-1 errata, brief §12). `stream.emit` imzasi ve journal semasi (D-117) DEGISMEZ (TRAP-A). Mevcut 14 self-test SILINMEZ/GECSETILMEZ; yeni 10 test eklenir (R15-R24).",
+    "scripts/office_verifier_d186.ps1": "office_verifier_d139.ps1 sablonunun D-139 -> D-186 ikamesiyle BAYT-ESIT kopyasi (113 satir). scripts/ altinda baska hicbir dosyaya dokunulmaz (TRAP-F).",
+    "scripts/ci_regression.txt": "YALNIZ `office_dispatch` satiri 14 -> 24 (esik ARTAR, kuculmez). Diger satirlar degismez, silme 0. Gerekce: yeni 7 test esigi artirmazsa KORUMASIZ kalir (D-177 O-B).",
+    "superagent/03_briefs/D-186_BRIEF.md": "ARCHITECT uretti.",
+    "superagent/03_briefs/D-186_allowlist.json": "ARCHITECT uretti.",
+    "superagent/03_briefs/D-186_REPORT.md": "Sekiz kabul kriteri icin komut + exit kodu; rol tablosu kaniti satir satir.",
+    "superagent/03_briefs/D-186_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de YALNIZ EKLEME; mevcut satir degismez.",
+    "superagent/04_docs_memory_context/qa_reports/D-186.json": "8 kriter, puan YALNIZ 5/3/0, total = toplam. Bagimsiz verify yoksa dogruluk 3.",
+    "superagent/04_docs_memory_context/qa_reports/D-186-verify.jsonl": "VERIFIER yazar (office_verifier_d186.ps1), append-only.",
+    "superagent/04_docs_memory_context/qa_reports/D-186-review.json": "REVIEWER uretir. D-175 K1-K4 zorunlu; `reviewer` kayit defterinde `kritik: true` olmali."
+  },
+  "limits": {
+    "tools/office_dispatch.py": 235,
+    "scripts/office_verifier_d186.ps1": 115,
+    "scripts/ci_regression.txt": 60,
+    "superagent/03_briefs/D-186_BRIEF.md": 300,
+    "superagent/03_briefs/D-186_allowlist.json": 80
+  },
+  "limits_note": "Limitler YALNIZ Faz B tesliminde var olan dosyalar icindir (D-184 deseni); REPORT/REVIEW/QA/verify.jsonl/review.json sonradan yazilir, limitleri brief §5'te yazilidir. Olculen taban (origin/master 7cc84eb): tools/office_dispatch.py 187, office_verifier_d139.ps1 113, ci_regression.txt 18. Limitler tavan; teslimde olculen degerler rapora yazilir (INC-06).",
+  "frozen": [
+    "office3d/",
+    "tools/office_stream.py",
+    "tools/office_view.py",
+    "tools/office_control.py",
+    "tools/role_gate.py",
+    "tools/independent_audit.py",
+    "scripts/ci_gate.py",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/office_verifier_d139.ps1",
+    "scripts/verifier_copy_check.py",
+    "AGENTS.md",
+    "office_events.jsonl",
+    "_to_delete/",
+    ".github/workflows/verify.yml",
+    "superagent/00_charter/REVIEWER_REGISTRY.json",
+    "superagent/00_charter/BRIEF_TEMPLATE.md",
+    "superagent/00_charter/ROLE_SEPARATION.md"
+  ],
+  "frozen_note": "Bu karar YALNIZ VERI DOGRULUGU duzeltmesidir. `office3d/**` DONMUSTUR: sahne kodu rol tuketimini dogru yapiyor (office3d.js:84-89, :111), kok neden journal'daki rol etiketi. `office_stream.emit` imzasi zaten `role` aliyor (office_stream.py:119) — degisiklik gerekmiyor. `office_view.py:31-34` `last[e.role]` mantigi dogru; yalniz veri duzeliyor. `tools/office_dispatch.py` KORUNAN YOLDUR (ci_protected_paths.txt:10) -> bagimsiz review kaydi ZORUNLU (TRAP-D). TRAP-E: mevcut 14 test silinemez/gevsetilemez; ci_regression esigi kuculemez, yalniz artar.",
+  "tests": [
+    "office_dispatch",
+    "office_view",
+    "office_stream"
+  ],
+  "tests_note": "Uc modul de --self-test ile kosulur. office_dispatch taban 14 -> olculen 24 (R15-R24). office_view ve office_stream degismemistir; tuketici regresyonu olarak kosulur (kabul kriteri 4)."
+}

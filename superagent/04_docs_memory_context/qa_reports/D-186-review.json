@@ -1,0 +1,20 @@
+{
+  "decision_id": "D-186",
+  "reviewed_sha": "3d3d88cf7430865d28d19b02c0902b4b5f199626",
+  "yuksek": 0,
+  "orta": 0,
+  "dusuk": 4,
+  "reviewer": "human",
+  "builder": "deepseek",
+  "session_url": null,
+  "report_sha256": "59957a832164bf47d3f601e98dc5a40b03df0a9a0c0b67a53ba7be76cd1c0b1f",
+  "builder_model": "deepseek/deepseek-v4.1-flash:free",
+  "reviewer_model": "insan incelemesi (rubicanjr) - O-1/O-2 bulgulari kullaniciya ait",
+  "kanit": [
+    {"komut": "git diff --name-status -M origin/master...3d3d88c", "exit": 0},
+    {"komut": "python tools/office_dispatch.py --self-test", "exit": 0},
+    {"komut": "python tools/office_stream.py --self-test", "exit": 0},
+    {"komut": "python scripts/verifier_copy_check.py", "exit": 0},
+    {"komut": "git diff --numstat origin/master...3d3d88c", "exit": 0}
+  ]
+}
