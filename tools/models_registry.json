@@ -6,7 +6,7 @@
  "verified_specs": [
   {"id": "gpt-6.2-astra", "saglayici": "openai", "verified": true,
    "context_window": 1050000, "max_input_tokens": 922000, "max_output_tokens": 128000,
-   "input_usd_mtok": 8.0, "output_usd_mtok": 40.0, "cached_input_usd_mtok": 0.40,
+   "input_usd_mtok": 8.0, "output_usd_mtok": 40.0, "cached_input_usd_mtok": null,
    "knowledge_cutoff": "2026-05-18",
    "kaynak": "https://developers.openai.com/api/docs/models", "erisim": "2026-11-26",
    "karar": "D-184"},
@@ -19,9 +19,9 @@
   {"id": "deepseek-flash", "saglayici": "deepseek", "verified": true,
    "model_version": "DeepSeek-V4.1-Flash-1017",
    "context_window": 1000000, "max_output_tokens": 384000,
-   "parametre_toplam": "552B MoE", "aktif_parametre_girdi": "8B", "aktif_parametre_cikti": "16B",
+   "parametre_toplam": null, "aktif_parametre_girdi": null, "aktif_parametre_cikti": null,
    "knowledge_cutoff": null,
    "kaynak": "https://api-docs.deepseek.com/quick_start/pricing/", "erisim": "2026-11-26",
    "karar": "D-184",
-   "not": "knowledge_cutoff saglayici tarafindan yayimlanmadi -> null, tahmin YOK"}
+   "not": "knowledge_cutoff ve parametre alanlari saglayici tarafindan bu kaynakta yayimlanmadi -> null, tahmin YOK"}
  ]}
