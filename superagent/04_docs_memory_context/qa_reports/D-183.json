@@ -1,0 +1,17 @@
+{
+  "decision": "D-183",
+  "author": "dsh",
+  "date": "2026-11-27",
+  "criteria": {
+    "dogruluk": {"score": 5, "note": "yerel olcumler: self-test 78 -> 88/88, exit 0 (+10 yeni test R01-R10); bagimsiz review VAR: claude, APPROVE, YUKSEK=0 ORTA=1 DUSUK=2, reviewed_sha 6b8a4825deda91249bc55c9ea419dd036b66770f; CI verify henuz kosmadi, PASS yalniz CI yesil kanitiyla ilan edilir"},
+    "kapsam": {"score": 5, "note": "yalniz unfrozen yollar: scripts/ci_gate.py, scripts/office_verifier_d183.ps1, REVIEWER_REGISTRY.json, review_yordami.md + D-183 raporu ve bu QA self-report; office_events.jsonl'a builder dokunmadi"},
+    "kanit": {"score": 5, "note": "M1/M2 mutasyonlari kirmizi->yesil, geri-al sonrasi taban iki kez 88/88 yeniden olculdu; copy_check bayt-esit PASS (6937 bayt); diff 5 dosya, 390 ekleme, 9 silme (silme tamami ci_gate.py), 9 satir tek tek raporda; bozuk allowlist FROZEN_ERROR exit=2; review kaydi D-183-review.json"},
+    "limitler": {"score": 5, "note": "ci_gate.py 895/900 (pay 5), verifier d183 113/115 (pay 2), REVIEWER_REGISTRY.json 8/60, review_yordami.md 81/220; limit asimi yok; pay 5 durumu BULGU-D-183-D1 (DUSUK) olarak raporda beyan"},
+    "durustluk": {"score": 5, "note": "model gecisi (deepseek-v4.1-flash -> z-ai/glm-5.3), 2 oturum saglayici hatasiyla oldu (timeout, 429), bagimsizlik derecesi ve journal'a dokunulmadigi acikca beyan; git fetch/commit/verify yapilmadi; rapor 2026-11-26, bu QA kaydi 2026-11-27"},
+    "guvenlik": {"score": 5, "note": "stdlib-only; kapida fail-closed korundu: defter yok/bozuk/version!=1 -> registry None -> FAIL, eski demete donus yok (R01-R03); kritik alani 'is True' ile kesin kontrol (M1 kirmizi kanit); url_tipi enum kodda sabit; token/env/ag yok; subprocess yalniz git okuma"},
+    "surec": {"score": 5, "note": "yalniz unfrozen; ci_regression.txt ve ci_verify.sh degismedi (ERRATA K8); DECISION_LOG'a dokunulmadi; review kaydini builder degil reviewer yazdi; QA self-report kullanici talimatiyla bu turda tamamlandi"},
+    "tekrar_uretilebilirlik": {"score": 5, "note": "komutlar, exit kodlari, mutasyon satirlari (M1/M2) ve geri-al sonrasi taban olcumleri raporda tekrarlanabilir; bayt kaniti 6937=6937, fark offset 5/6 ve 779/780; bozuk allowlist denemesi komut + exit=2 ile yazili"}
+  },
+  "total": 40,
+  "max": 40
+}

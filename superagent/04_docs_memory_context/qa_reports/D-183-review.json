@@ -1,0 +1,27 @@
+{
+    "decision_id":  "D-183",
+    "reviewed_sha":  "5c2717e3403f1195a65b7d93fd6d32bac4df79d4",
+    "yuksek":  0,
+    "orta":  1,
+    "dusuk":  3,
+    "reviewer":  "human",
+    "builder":  "dsh",
+    "session_url":  null,
+    "report_sha256":  "d8f4bfd92d4f43194d4b4112917d59e46261536197ed591dd4497708529104df",
+    "builder_model":  "zeusdevcode/deepseek-v4.1-flash -\u003e z-ai/glm-5.3 (tur ortasi gecis)",
+    "reviewer_model":  "DSH oturumu, rubicanjr raporu okuyup onayladi",
+    "kanit":  [
+                  {
+                      "exit":  0,
+                      "komut":  "python scripts/office_verifier_d183.ps1 -DryRun -BaseRef origin/master"
+                  },
+                  {
+                      "exit":  0,
+                      "komut":  "git show --stat 5c2717e"
+                  },
+                  {
+                      "exit":  0,
+                      "komut":  "gh api repos/rubicanjr/AGENT-OS/actions/jobs/140366240938/logs"
+                  }
+              ]
+}

@@ -1,0 +1,40 @@
+{
+  "decision": "D-183",
+  "frozen_note": "scripts/** varsayilan olarak DONMUSTUR; yalniz asagidaki unfrozen listesi degistirilebilir. office_verifier_d183.ps1 ve ci_regression.txt bilerek acilmistir - D-177/D-178/D-180/D-182'de bu dosyalarin donmus birakilmasi dort kez YAPISAL OLARAK IMKANSIZ brief uretti (ci_gate korunan yol PR'i icin verifier zorunlu kilar; test sayisi degisince regresyon tabani guncellenmek zorundadir). ERRATA 2026-11-26 15:50: ci_regression.txt DONDURULDU - ci_verify.sh dongusu yalniz tools/<ad>.py okur, ci_gate scripts/ altindadir ve esiksiz kosar; oraya satir eklemek CI'yi kirardi.",
+  "unfrozen": [
+    "scripts/ci_gate.py",
+    "scripts/office_verifier_d183.ps1",
+    "superagent/00_charter/REVIEWER_REGISTRY.json",
+    "superagent/05_skills/yordam/references/review_yordami.md",
+    "superagent/03_briefs/D-183_BRIEF.md",
+    "superagent/03_briefs/D-183_allowlist.json",
+    "superagent/03_briefs/D-183_REPORT.md",
+    "superagent/03_briefs/D-183_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-183.json",
+    "superagent/04_docs_memory_context/qa_reports/D-183-verify.jsonl",
+    "superagent/04_docs_memory_context/qa_reports/D-183-review.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "frozen": [
+    "scripts/yerel_kapi.py",
+    "scripts/verifier_copy_check.py",
+    "scripts/ci_verify.sh",
+    "scripts/office_verifier_d139.ps1",
+    "tools/brief_precheck.py",
+    "tools/kanit_dogrula.py",
+    "superagent/05_skills/yordam/SKILL.md",
+    ".github/workflows/verify.yml",
+    "scripts/ci_regression.txt"
+  ],
+  "limits": {
+    "scripts/ci_gate.py": 900,
+    "scripts/office_verifier_d183.ps1": 115,
+    "superagent/00_charter/REVIEWER_REGISTRY.json": 60,
+    "superagent/05_skills/yordam/references/review_yordami.md": 220,
+    "superagent/03_briefs/D-183_BRIEF.md": 220,
+    "superagent/03_briefs/D-183_allowlist.json": 60,
+    "superagent/03_briefs/D-183_REPORT.md": 300,
+    "superagent/03_briefs/D-183_INDEPENDENT_REVIEW.md": 220
+  },
+  "tests": []
+}
