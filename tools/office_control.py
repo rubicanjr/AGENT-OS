@@ -78,6 +78,7 @@ def _bad_emit(b):
 def _commit(b, did, run, cwd, files=None, log=None):
     msg = str(b.get("message") or "").strip()
     if not SAFE_RE.match(msg): return 400, {"error": "bad_message"}
+    if TOKEN and TOKEN in msg: return 400, {"error": "message_contains_secret"}
     g = run(_argv("gate", b, did), TIMEOUT, cwd)
     if g["timeout"]: return 504, {"error": "timeout", "kind": "commit"}
     if not _allowed(g["out"]): return 200, {"kind": "commit", "denied": True, "exit": g["code"], "tail": _tail(g["out"])}
