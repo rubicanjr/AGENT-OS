@@ -1,4 +1,5 @@
-office_control 16
+office_control 21
+office_chat 22
 office_stream 17
 office_dispatch 27
 role_gate 15

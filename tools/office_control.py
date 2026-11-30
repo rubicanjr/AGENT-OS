@@ -8,6 +8,7 @@ from urllib import request as urlreq
 HERE, ROOT = Path(__file__).resolve().parent, Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 import office_stream as stream, office_dispatch as dispatch
+import office_chat as chatmod
 PY, TOKEN = sys.executable, ""
 HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
 HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192
@@ -18,7 +19,7 @@ ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), (
 DEFMOD, TDIR_ENV = "tools/office_control.py", "AGENT_OS_TOKEN_DIR"   # token dosyasi REPO DISINDA
 AUDIT = {"tools/office_control.py": 280, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210,
          "tools/independent_audit.py": 150, "tools/incident_log.py": 170, "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
-INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit")
+INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat")
 SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
         "health": ("Bridge saglik", ["decision_id"], "GET bridge /health"),
         "emit": ("Olay yaz", ["decision_id", "task_id", "role", "action", "status", "detail?"], "office_stream.py --emit <did> <task> <role> <action> <status> <detail>"),
@@ -26,7 +27,8 @@ SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
         "dispatch": ("Dispatch kos", ["decision_id"], "office_dispatch.py --decision <did>"),
         "gate": ("Commit gate", ["decision_id"], "role_gate.py --check <did> commit COMMITTER rubi-committer"),
         "commit": ("Commit (gate sonrasi)", ["decision_id", "message"], "gate -> git add -- <allowlist yollari> -> git commit -m <did>: <msg> -> git log -1"),
-        "audit": ("Bagimsiz denetim", ["decision_id", "module?"], "independent_audit.py --decision <did> --module <m> --limit <m>=<n>")}
+        "audit": ("Bagimsiz denetim", ["decision_id", "module?"], "independent_audit.py --decision <did> --module <m> --limit <m>=<n>"),
+        "chat": ("Ofis sohbeti (D-126)", ["decision_id", "text"], "office_chat.parse -> tier -> WRITE icin confirm sart -> ic niyet")}
 def token_dir(): return Path(os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os"))
 def token_path(): return token_dir() / "control.token"
 def mask(t): return (t[:4] + "…") if len(t) > 4 else "***"
@@ -87,7 +89,22 @@ def _commit(b, did, run, cwd, files=None, log=None):
         if r["timeout"]: return 504, {"error": "timeout", "kind": "commit", "tail": _tail(out)}
         if r["code"] and a[1] == "add": return 200, {"kind": "commit", "denied": False, "exit": r["code"], "error": "git_add_failed", "tail": _tail(out)}
     return 200, {"kind": "commit", "denied": False, "exit": 0, "tail": _tail(out)}
+def _chat(b, did, run, cwd, files=None, log=None):
+    # D-126: parse -> tier -> WRITE icin confirm zorunlu (SUNUCU tarafi; UI'ya guvenilmez, TRAP-B).
+    # Ham metin journal'a/yanita TASINMAZ (sizinti riski); ic niyet mevcut _execute kollarina delege.
+    text = str((b or {}).get("text") or "").strip()
+    if not text or len(text) > 400: return 400, {"error": "bad_text"}
+    p = chatmod.parse(text, did)
+    if not p.get("ok"): return 200, {"kind": "chat", "exit": 0, "clarify": p["clarify"]}
+    if p["tier"] == "WRITE" and b.get("confirm") is not True:
+        return 200, {"kind": "chat", "exit": 0, "needs_confirm": True, "tier": p["tier"],
+                     "summary": p["summary"], "parsed_kind": p["kind"]}
+    inner = dict(p["body"]); inner["decision_id"] = p.get("decision_id") or did
+    code, out = _execute(p["kind"], inner, inner["decision_id"], run, cwd, files, log)
+    out["chat"] = True; out["tier"] = p["tier"]; out["summary"] = p["summary"]; out["needs_confirm"] = False
+    return code, out
 def _execute(kind, b, did, run, cwd, files=None, log=None):
+    if kind == "chat": return _chat(b, did, run, cwd, files, log)
     if kind == "health":
         try:
             with urlreq.urlopen(HEALTH_URL, timeout=5) as r: return 200, {"kind": kind, "exit": 0, "tail": _tail(r.read().decode("utf-8", "replace"))}
@@ -233,6 +250,22 @@ def self_test():
         chk("C9 timeout simulasyonu (mock) -> 504", s == 504 and b["error"] == "timeout")
         jp = sbase / "ev.jsonl"
         chk("C13 token response/journal'da YOK", TOKEN not in json.dumps(seen, ensure_ascii=False) and TOKEN not in (jp.read_text(encoding="utf-8") if jp.exists() else ""))
+        cnt = {"n": 0}
+        def count_run(argv, timeout=TIMEOUT, cwd=None):
+            cnt["n"] += 1
+            if "--check" in argv: return {"code": 0, "timeout": False, "out": json.dumps({"allowed": True, "reason": "ok"})}
+            return {"code": 0, "timeout": False, "out": "mock-ok"}
+        for name, txt, cfm, want, cond in (
+                ("C17 chat bilinmeyen -> clarify, ic niyet KOSULMADI", "zigo zaga anlasilmaz", None, 0, lambda b: "clarify" in b),
+                ("C18 chat WRITE confirm'suz -> needs_confirm, ic niyet KOSULMADI", "D-125 gate", None, 0, lambda b: b.get("needs_confirm") is True),
+                ("C19 chat WRITE confirm=true -> ic niyet kosuldu", "D-125 gate", True, 1, lambda b: b.get("chat") is True),
+                ("C20 chat READ confirm'suz -> aninda kosuldu, needs_confirm YOK", "durum", None, 1, lambda b: b.get("chat") is True and not b.get("needs_confirm"))):
+            cnt["n"] = 0; body = {"decision_id": "D-125", "text": txt}
+            if cfm is not None: body["confirm"] = cfm
+            s, b = run_intent("chat", body, {"run": count_run, "cwd": str(repo)}); seen.append(b)
+            chk(name, s == 200 and cond(b) and (cnt["n"] == 0 if want == 0 else cnt["n"] > 0))
+        s, b = post({"kind": "chat", "decision_id": "D-125", "text": "x" * 500}); seen.append(b)
+        chk("C21 chat uzun metin -> 400 bad_text", s == 400 and b["error"] == "bad_text")
         tp, st, got = token_path(), io.StringIO(), []       # C15: show-token maske + dosya yok -> exit 2
         s1 = show_token(st, got.append); a1 = s1 == 2 and got == [] and not tp.exists()
         token_dir().mkdir(parents=True, exist_ok=True); tp.write_text(TOKEN, encoding="utf-8")

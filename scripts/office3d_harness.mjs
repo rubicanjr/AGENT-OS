@@ -88,7 +88,7 @@ chk("A10b seatOf masanin arkasi", A.seatOf([0, 0]).z === -A.SEAT_BACK);
 /* ---------- A11..A12 + H13..H16: konsol ---------- */
 const C = await import("../office3d/office3d_console.js");
 const res = (status, body) => ({ status, json: async () => body });
-const KINDS = ["status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit"].map((k) => ({ kind: k, label: k, needs: [], argv: k }));
+const KINDS = ["status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat"].map((k) => ({ kind: k, label: k, needs: [], argv: k }));
 
 C.ui.tk.value = "tok";
 globalThis.fetch = async () => res(401, { error: "unauthorized" });
@@ -97,7 +97,7 @@ chk("A11 /intents 401 -> KONSOL OFFLINE", C.badge.online === false && (await C.c
 
 globalThis.fetch = async () => res(200, { kinds: KINDS });
 const got = await C.checkIntents();
-chk("A12 /intents 200 -> ONLINE + 8 kind", !!got && C.badge.online === true && got.kinds.length === 8, "n=" + (got ? got.kinds.length : 0));
+chk("A12 /intents 200 -> ONLINE + 9 kind", !!got && C.badge.online === true && got.kinds.length === 9, "n=" + (got ? got.kinds.length : 0));
 
 globalThis.fetch = async () => res(401, { error: "unauthorized" });
 await C.connect();
@@ -110,7 +110,7 @@ chk("H14 network fail -> KONSOL OFFLINE", /KONSOL OFFLINE/.test(C.ui.out.textCon
 
 globalThis.fetch = async () => res(200, { kinds: KINDS });
 await C.connect();
-chk("H15 200 -> rozet ONLINE", C.badge.online === true && /8 niyet/.test(C.ui.out.textContent), C.ui.out.textContent.slice(0, 40));
+chk("H15 200 -> rozet ONLINE", C.badge.online === true && /9 niyet/.test(C.ui.out.textContent), C.ui.out.textContent.slice(0, 40));
 
 globalThis.fetch = async () => res(403, { error: "origin_denied" });
 await C.connect();

@@ -1,0 +1,1 @@
+{"decision_id":"D-126","dogruluk":3,"tamlik":3,"test_kapsami":5,"risk_yonetimi":5,"revert_plani":5,"sozlesme_uyumu":5,"rapor_kalitesi":5,"kanit":5,"total":36,"not":"dogruluk=3: bagimsiz review yok; tamlik=3: harness gercek masaustunde dogrulanmadi, verifier ps1 yalniz CI'da kosar","builder":"devin","puan_skalasi":"yalniz 5/3/0"}
