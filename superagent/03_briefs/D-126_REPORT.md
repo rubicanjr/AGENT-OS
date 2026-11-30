@@ -9,24 +9,24 @@ Commit/verify/denetim/bagimsiz review **yapilmadi** (BUILDER yazmaz; verify CI'd
 | Dosya | Satir | Limit | SHA256[:16] |
 |---|---:|---:|---|
 | `tools/office_chat.py` (yeni) | 143 | 240 | `f7c0e8f6f41571fe` |
-| `tools/office_control.py` | 308 | 310 | `8cba5ca08c9f76ed` |
+| `tools/office_control.py` | 309 | 310 | `b97e961167b86604` |
 | `office3d/office3d_chat.js` (yeni) | 126 | 300 | `57e84b12cf331970` |
 | `office3d/office3d_console.js` | 208 | 215 | `963859f597d5eb4e` |
 | `office3d/index.html` | 58 | 65 | `44645be83c894da8` |
 | `scripts/office_verifier_d126.ps1` (yeni) | 113 | 115 | `71a17abd4a4011bc` |
-| `scripts/ci_regression.txt` | 19 | 60 | `d9abeb16f386b703` |
+| `scripts/ci_regression.txt` | 19 | 60 | `65cbafc3856f0c16` |
 | `scripts/office3d_harness.mjs` | 124 | 130 | `5862eff692a2f1b5` |
 | `superagent/03_briefs/D-126_BRIEF.md` | 115 | 200 | `fbcf6435badab3e0` |
 | `superagent/03_briefs/D-126_allowlist.json` | 86 | 90 | `e3ea6b8f28b4da33` |
 
-Limit asimi YOK. En dar pay: `office_control.py` 308/310 (pay 2, INC-06 sinirinda — raporlaniyor).
+Limit asimi YOK. En dar pay: `office_control.py` 309/310 (pay 1, INC-06 sinirinda — raporlaniyor).
 
 ## 2. Self-test olcumleri (Linux, python3)
 
 | Test | Komut | Exit | Olcum |
 |---|---|---:|---|
 | office_chat | `python3 tools/office_chat.py --self-test` | 0 | **24/24 OK** (CH1-CH22; CH21/CH22 review-fix regresyonlari) |
-| office_control | `python3 tools/office_control.py --self-test` | 0 | **21/21 OK** (C1-C21; C17-C21 yeni chat testleri) |
+| office_control | `python3 tools/office_control.py --self-test` | 0 | **22/22 OK** (C1-C22; C17-C21 chat, C22 nonascii token) |
 | harness | `node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs` | 0 | **30/30 pass** (A12/H15 9 kind guncellemesiyle) |
 | binding check | `python3 scripts/office_binding_check.py` | 0 | **14 kontrol, 0 hata**; chat modulu kontrolleri taraniyor (input/send/ok/no -> /intent) |
 | node --check | 5 js dosyasi ayri ayri | 0 | 5/5 |

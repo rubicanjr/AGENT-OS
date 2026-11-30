@@ -230,7 +230,8 @@ def self_test():
                 ("C1 tokensuz POST -> 401", ({"kind": "status", "decision_id": "D-125"}, None), 401, "unauthorized"),
                 ("C2 yanlis token -> 401", ({"kind": "status", "decision_id": "D-125"}, "yanlis"), 401, "unauthorized"),
                 ("C3 allowlist disi kind -> 400", ({"kind": "shell", "decision_id": "D-125"},), 400, "kind_not_allowed"),
-                ("C4 decision_id regex disi -> 400", ({"kind": "status", "decision_id": "D-12"},), 400, "bad_decision_id")):
+                ("C4 decision_id regex disi -> 400", ({"kind": "status", "decision_id": "D-12"},), 400, "bad_decision_id"),
+                ("C22 ascii-disi token -> 401 (handler cokmez)", ({"kind": "status", "decision_id": "D-125"}, "tokenç"), 401, "unauthorized")):
             s, b = post(*args); seen.append(b); chk(name, s == want and b["error"] == why)
         s, b = _req(port, "GET", "/health", None, None, "http://evil.example"); seen.append(b)
         chk("C10 yanlis Origin -> 403", s == 403 and b["error"] == "origin_denied")
