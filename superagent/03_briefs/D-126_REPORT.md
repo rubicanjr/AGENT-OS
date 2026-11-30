@@ -9,7 +9,7 @@ Commit/verify/denetim/bagimsiz review **yapilmadi** (BUILDER yazmaz; verify CI'd
 | Dosya | Satir | Limit | SHA256[:16] |
 |---|---:|---:|---|
 | `tools/office_chat.py` (yeni) | 143 | 240 | `f7c0e8f6f41571fe` |
-| `tools/office_control.py` | 307 | 310 | `0b49e176b4c948bc` |
+| `tools/office_control.py` | 308 | 310 | `8cba5ca08c9f76ed` |
 | `office3d/office3d_chat.js` (yeni) | 126 | 300 | `57e84b12cf331970` |
 | `office3d/office3d_console.js` | 208 | 215 | `963859f597d5eb4e` |
 | `office3d/index.html` | 58 | 65 | `44645be83c894da8` |
@@ -19,7 +19,7 @@ Commit/verify/denetim/bagimsiz review **yapilmadi** (BUILDER yazmaz; verify CI'd
 | `superagent/03_briefs/D-126_BRIEF.md` | 115 | 200 | `fbcf6435badab3e0` |
 | `superagent/03_briefs/D-126_allowlist.json` | 86 | 90 | `e3ea6b8f28b4da33` |
 
-Limit asimi YOK. En dar pay: `office_control.py` 307/310 (pay 3, INC-06 sinirinda — raporlaniyor).
+Limit asimi YOK. En dar pay: `office_control.py` 308/310 (pay 2, INC-06 sinirinda — raporlaniyor).
 
 ## 2. Self-test olcumleri (Linux, python3)
 
@@ -91,6 +91,7 @@ PR #36 otomatik review bulgularina karsi duzeltmeler (ayri commit):
 - FLAG: `run_intent` journal kaydi chat'te ARTIK parse edilen karar kimligine yazilir (`audit_did`); konsolda baska karar seciliyken yazilan komut dogru karara atfedilir.
 - FLAG: `_norm` birlesik nokta (U+0307) temizler — `DENETİM` gibi buyuk harfli Turkce komutlar eslesir (CH21).
 - BUG: FILLER'dan `bir` cikarildi — mesaj icerigi korunur (CH22).
+- Ucuncu tur (canli kullanici testi): `_pre` non-ASCII token header'inda cokme yerine 401 doner (compare_digest TypeError; HTTP handler asla cokmez kurali). Windows kullanici testinde bulundu.
 - Ikinci tur duzeltmeler (f24874e): `_commit` token iceren mesaji reddeder (`message_contains_secret`); qa verdict PASS ilani kaldirildi (ROLE_SEPARATION).
 - Reddedilen: chat paneli konsol token alanini ortuyor bulgusu YANLIS POZITIF (konsol `right:12px`, chat `left:12px`; ortusme yok).
 

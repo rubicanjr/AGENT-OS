@@ -163,7 +163,8 @@ class Handler(BaseHTTPRequestHandler):
     def _pre(self, need_token):
         o = self.headers.get("Origin")
         if o is not None and o != ORIGIN: self._send(403, {"error": "origin_denied"}); return False
-        if need_token and not secrets.compare_digest(str(self.headers.get("X-Office-Token") or ""), self.token): self._send(401, {"error": "unauthorized"}); return False
+        tok_in = str(self.headers.get("X-Office-Token") or "")
+        if need_token and (not tok_in.isascii() or not secrets.compare_digest(tok_in, self.token)): self._send(401, {"error": "unauthorized"}); return False
         return True
     def do_GET(self):
         if not self._pre(False): return
