@@ -1,0 +1,20 @@
+{
+  "decision_id": "D-187",
+  "reviewed_sha": "ea52d3df70bc8265d622856ba44a076fd6a6751a",
+  "yuksek": 0,
+  "orta": 0,
+  "dusuk": 0,
+  "reviewer": "human",
+  "builder": "deepseek",
+  "session_url": null,
+  "report_sha256": "7fbe4e424f9d59437bf1d154b00bea7df99dd68d652c3bc50ede852b7967cec2",
+  "builder_model": "deepseek/deepseek-v4.1-flash:free",
+  "reviewer_model": "insan incelemesi (rubicanjr)",
+  "kanit": [
+    {"komut": "git diff --numstat origin/master..ea52d3d -- AGENTS.md", "exit": 0},
+    {"komut": "git diff origin/master..ea52d3d -- AGENTS.md", "exit": 0},
+    {"komut": "python scripts/verifier_copy_check.py", "exit": 0},
+    {"komut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office_verifier_d187.ps1 -DryRun -BaseRef origin/master", "exit": 0},
+    {"komut": "git show ea52d3d --stat --oneline", "exit": 0}
+  ]
+}
