@@ -1,4 +1,4 @@
-# DECISION LOG — Faz 0 sonrası kullanıcı kararları
+﻿# DECISION LOG — Faz 0 sonrası kullanıcı kararları
 
 **Kayıt zamanı:** 2026-11-04T09:42:05+00:00 · **Yöntem:** `ask_user` (4 soru, 4/4 yanıtlandı, custom response yok)
 
