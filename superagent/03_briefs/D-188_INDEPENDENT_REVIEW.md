@@ -130,3 +130,12 @@ Ek bulgu: YOK
 * Merge tavsiyesi: APPROVE\_WITH\_FOLLOWUPS
 * Insan reviewer karari: Kanit komutlarinin altisi da beklenen ciktilari verdi; diff yalniz master-skip mantigi ve testlerini iceriyor, korunan yol disina tasma yok, fail-closed davranis mevcut. Iki dusuk bulgu merge engeli degil, takip borcu olarak kayda gecti. Merge'i onayliyorum.
 
+
+## E) Kanit komutlari (D-175 K4)
+
+- git diff --name-only origin/master...HEAD
+- git diff --check origin/master...HEAD
+- python tools/office_dispatch.py --self-test
+- python tools/office_stream.py --self-test
+- python tools/office_view.py --self-test
+- powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office_verifier_d188.ps1 -DryRun -BaseRef origin/master
