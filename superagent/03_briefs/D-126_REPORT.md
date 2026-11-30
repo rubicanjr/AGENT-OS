@@ -8,24 +8,24 @@ Commit/verify/denetim/bagimsiz review **yapilmadi** (BUILDER yazmaz; verify CI'd
 
 | Dosya | Satir | Limit | SHA256[:16] |
 |---|---:|---:|---|
-| `tools/office_chat.py` (yeni) | 139 | 240 | `d91f71afe6ba7857` |
-| `tools/office_control.py` | 305 | 310 | `11aa2af9e21b727d` |
-| `office3d/office3d_chat.js` (yeni) | 126 | 300 | `5edce0d2378edd67` |
+| `tools/office_chat.py` (yeni) | 143 | 240 | `f7c0e8f6f41571fe` |
+| `tools/office_control.py` | 306 | 310 | `075c5ca7ba28beb0` |
+| `office3d/office3d_chat.js` (yeni) | 126 | 300 | `57e84b12cf331970` |
 | `office3d/office3d_console.js` | 208 | 215 | `963859f597d5eb4e` |
 | `office3d/index.html` | 58 | 65 | `44645be83c894da8` |
 | `scripts/office_verifier_d126.ps1` (yeni) | 113 | 115 | `71a17abd4a4011bc` |
-| `scripts/ci_regression.txt` | 19 | 60 | `444245fc8b911bd7` |
+| `scripts/ci_regression.txt` | 19 | 60 | `d9abeb16f386b703` |
 | `scripts/office3d_harness.mjs` | 124 | 130 | `5862eff692a2f1b5` |
 | `superagent/03_briefs/D-126_BRIEF.md` | 115 | 200 | `fbcf6435badab3e0` |
 | `superagent/03_briefs/D-126_allowlist.json` | 86 | 90 | `e3ea6b8f28b4da33` |
 
-Limit asimi YOK. En dar pay: `office_control.py` 305/310 (pay 5, INC-06 sinirinda — raporlaniyor).
+Limit asimi YOK. En dar pay: `office_control.py` 306/310 (pay 4, INC-06 sinirinda — raporlaniyor).
 
 ## 2. Self-test olcumleri (Linux, python3)
 
 | Test | Komut | Exit | Olcum |
 |---|---|---:|---|
-| office_chat | `python3 tools/office_chat.py --self-test` | 0 | **22/22 OK** (CH1-CH20, CH12 3 satir) |
+| office_chat | `python3 tools/office_chat.py --self-test` | 0 | **24/24 OK** (CH1-CH22; CH21/CH22 review-fix regresyonlari) |
 | office_control | `python3 tools/office_control.py --self-test` | 0 | **21/21 OK** (C1-C21; C17-C21 yeni chat testleri) |
 | harness | `node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs` | 0 | **30/30 pass** (A12/H15 9 kind guncellemesiyle) |
 | binding check | `python3 scripts/office_binding_check.py` | 0 | **14 kontrol, 0 hata**; chat modulu kontrolleri taraniyor (input/send/ok/no -> /intent) |
@@ -78,6 +78,22 @@ Limit asimi YOK. En dar pay: `office_control.py` 305/310 (pay 5, INC-06 sinirind
 - `[CAPABILITY_GAP: chat_audit_text_yok]` ham chat metni journal'a yazilmaz.
 - `[CAPABILITY_GAP: sse_yok]` tek-POST yanit; streaming yok.
 - `[CAPABILITY_GAP: single_machine_trust]` devam ediyor (D-125'ten).
+
+## 9b. Devin Review duzeltme turu (93d12d2 uzerine)
+
+PR #36 otomatik review bulgularina karsi duzeltmeler (ayri commit):
+
+- SEC: chat `summary` yanitlarinda gercek kontrol tokeni `[REDACTED]` ile maskelenir (token commit mesajina yapistirilsa bile yanitta/journal'da gorunmez).
+- BUG: ONAYLA artik kartta gosterilen karar kimligini sabitler (`decision_id` needs_confirm yanitina eklendi; UI bunu pin'ler) — kart acildiktan sonra konsolda secim degisse bile dogru karar islenir.
+- BUG: `qa_reports/D-126.json` dispatch/independent_audit semasina (scores/total/verdict) uygun yazildi.
+- BUG: `AUDIT` tablosundaki office_control limiti supersession ile uyumlu 310'a cekildi (audit niyeti artik 305 satiri hatali isaretlemez).
+- BUG: `_commit` git commit hatasinda artik `exit!=0` + `git_commit_failed` doner (onceki commit ciktisini basari gibi gostermez) — mevcut davranis duzeltmesi, chat ile ortaya cikti.
+- FLAG: `run_intent` journal kaydi chat'te ARTIK parse edilen karar kimligine yazilir (`audit_did`); konsolda baska karar seciliyken yazilan komut dogru karara atfedilir.
+- FLAG: `_norm` birlesik nokta (U+0307) temizler — `DENETİM` gibi buyuk harfli Turkce komutlar eslesir (CH21).
+- BUG: FILLER'dan `bir` cikarildi — mesaj icerigi korunur (CH22).
+- Reddedilen: chat paneli konsol token alanini ortuyor bulgusu YANLIS POZITIF (konsol `right:12px`, chat `left:12px`; ortusme yok).
+
+Yeni olcumler: office_chat 24/24, office_control 21/21, harness 30/30, binding check 14/14.
 
 ## 9. REDDEDILENLER (brief ile ayni)
 

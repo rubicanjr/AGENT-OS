@@ -15,13 +15,13 @@ KW = {"status": ("durum", "status", "tablo"),
       "gate": ("gate", "kapi"),
       "commit": ("commit",),
       "audit": ("audit", "denetim")}
-FILLER = {"calistir", "kos", "yap", "baslat", "lutfen", "icin", "et", "mesaj", "mesaji", "bir", "su", "simdiden", "etmek"}
+FILLER = {"calistir", "kos", "yap", "baslat", "lutfen", "icin", "et", "mesaj", "mesaji", "su", "simdiden", "etmek"}
 NEED_DID = ("verify", "dispatch", "gate", "commit", "audit")
 EXAMPLES = ("ornekler: 'durum' | 'saglik' | 'D-126 verify' | 'D-126 dispatch' | 'D-126 gate' | "
             "'D-126 audit' | 'D-126 commit mesaj <metin>'")
 
 def _norm(t):
-    low = " ".join(str(t or "").split()).lower()
+    low = " ".join(str(t or "").split()).lower().replace("\u0307", "")   # İ.lower() -> i+U+0307
     for a, b in (("ç", "c"), ("ğ", "g"), ("ı", "i"), ("ö", "o"), ("ş", "s"), ("ü", "u")):
         low = low.replace(a, b)
     return low
@@ -122,6 +122,10 @@ def self_test():
     chk("CH19 SAFE_RE izinli mesaj gecer", p["ok"] and p["body"]["message"] == "A B-C_d/e.f,g:h(i)[j]")
     p = parse("saglik kontrol et")
     chk("CH20 filler fiil niyeti bozmaz", p["ok"] and p["kind"] == "health")
+    p = parse("D-126 DENETİM")
+    chk("CH21 buyuk harf Turkce (İ) niyet eslesir", p["ok"] and p["kind"] == "audit")
+    p = parse("D-126 commit mesaj bir duzeltme")
+    chk("CH22 'bir' mesaj icerigi korunur", p["ok"] and p["body"]["message"] == "bir duzeltme")
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(p for _, p in ok) else 1
 

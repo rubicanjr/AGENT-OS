@@ -58,10 +58,10 @@ const tokenOf = () => {
   const t = document.getElementById("ctlToken");
   return t ? t.value.trim() : "";
 };
-async function postChat(text, confirm) {
+async function postChat(text, confirm, pinDid) {
   const tok = tokenOf();
   if (!tok) { push("chat-sys", "once KONSOL'a baglan (token gerekli)"); return; }
-  const body = { kind: "chat", decision_id: didOf(), text };
+  const body = { kind: "chat", decision_id: pinDid || didOf(), text };
   if (confirm) body.confirm = true;
   let r;
   try {
@@ -105,7 +105,7 @@ function card(text, b) {
   c.append(mk("div", "sum", "ONAY GEREKIYOR (WRITE): " + (b.summary || b.parsed_kind || "")));
   const row = mk("div", "row"), ok = mk("button", "ok", "ONAYLA"), no = mk("button", "no", "VAZGEÇ");
   ok.type = "button"; no.type = "button";
-  ok.addEventListener("click", () => { c.remove(); postChat(text, true); });
+  ok.addEventListener("click", () => { c.remove(); postChat(text, true, b.decision_id); });
   no.addEventListener("click", () => decline(c));
   row.append(ok, no); c.append(row);
   ui.log.append(c);

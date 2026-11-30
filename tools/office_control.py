@@ -17,7 +17,7 @@ ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HO
 SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
 ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), ("OK", "RED", "BLOCKED")
 DEFMOD, TDIR_ENV = "tools/office_control.py", "AGENT_OS_TOKEN_DIR"   # token dosyasi REPO DISINDA
-AUDIT = {"tools/office_control.py": 280, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210,
+AUDIT = {"tools/office_control.py": 310, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210,
          "tools/independent_audit.py": 150, "tools/incident_log.py": 170, "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
 INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat")
 SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
@@ -87,7 +87,7 @@ def _commit(b, did, run, cwd, files=None, log=None):
     for a in (stage, ["git", "commit", "-m", "%s: %s" % (did, msg)], ["git", "log", "-1", "--oneline"]):
         r = run(a, TIMEOUT, cwd); out = r["out"]
         if r["timeout"]: return 504, {"error": "timeout", "kind": "commit", "tail": _tail(out)}
-        if r["code"] and a[1] == "add": return 200, {"kind": "commit", "denied": False, "exit": r["code"], "error": "git_add_failed", "tail": _tail(out)}
+        if r["code"] and a[1] in ("add", "commit"): return 200, {"kind": "commit", "denied": False, "exit": r["code"], "error": "git_%s_failed" % a[1], "tail": _tail(out)}
     return 200, {"kind": "commit", "denied": False, "exit": 0, "tail": _tail(out)}
 def _chat(b, did, run, cwd, files=None, log=None):
     # D-126: parse -> tier -> WRITE icin confirm zorunlu (SUNUCU tarafi; UI'ya guvenilmez, TRAP-B).
@@ -96,12 +96,13 @@ def _chat(b, did, run, cwd, files=None, log=None):
     if not text or len(text) > 400: return 400, {"error": "bad_text"}
     p = chatmod.parse(text, did)
     if not p.get("ok"): return 200, {"kind": "chat", "exit": 0, "clarify": p["clarify"]}
+    if TOKEN and p.get("summary"): p["summary"] = p["summary"].replace(TOKEN, "[REDACTED]")
     if p["tier"] == "WRITE" and b.get("confirm") is not True:
         return 200, {"kind": "chat", "exit": 0, "needs_confirm": True, "tier": p["tier"],
-                     "summary": p["summary"], "parsed_kind": p["kind"]}
+                     "summary": p["summary"], "parsed_kind": p["kind"], "decision_id": p.get("decision_id") or did}
     inner = dict(p["body"]); inner["decision_id"] = p.get("decision_id") or did
     code, out = _execute(p["kind"], inner, inner["decision_id"], run, cwd, files, log)
-    out["chat"] = True; out["tier"] = p["tier"]; out["summary"] = p["summary"]; out["needs_confirm"] = False
+    out["chat"] = True; out["tier"] = p["tier"]; out["summary"] = p["summary"]; out["needs_confirm"] = False; out["audit_did"] = inner["decision_id"]
     return code, out
 def _execute(kind, b, did, run, cwd, files=None, log=None):
     if kind == "chat": return _chat(b, did, run, cwd, files, log)
@@ -130,7 +131,7 @@ def run_intent(kind, body, deps=None):
     if not DID_RE.match(did): return 400, {"error": "bad_decision_id"}
     code, out = _execute(kind, body, did, d.get("run", _sh), d.get("cwd"), d.get("files"), d.get("log"))
     ex = out.get("exit", code)
-    stream.emit(did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex)); return code, out
+    stream.emit(out.get("audit_did") or did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex)); return code, out
 class Handler(BaseHTTPRequestHandler):
     # Windows close RST onarimi (D-122'de olculdu): EOF'a kadar drain -> shutdown(SHUT_WR).
     protocol_version = "HTTP/1.1"
