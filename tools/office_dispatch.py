@@ -68,11 +68,17 @@ def run_dispatch(did, deps=None):
     if not ev(TRANS + "IN_PROGRESS", detail="commit_auth " + (ALLOW if ic["allowed"] else DENY), role="COMMITTER"): return jblocked()
     if not ic["allowed"]: return hold("interlock:" + ic["reason"])
     steps.append("gate:" + ALLOW); steps.append("log:" + ensure_log(did, d.get("log", LOG)))
-    stage = ["git", "add", "--"] + stage_paths(did, d.get("log", LOG), d.get("files") or (), d.get("allowdir"))
-    for cmd in (stage, ["git", "commit", "-m", did + ": office dispatch"]):
-        rc, o = run(cmd); steps.append("git_%s:%d" % (cmd[1], rc))
-        if rc != 0 and "nothing to commit" not in o: return hold("git_%s_failed" % cmd[1])
-        if not ev(TRANS + "IN_PROGRESS", detail="git_" + cmd[1] + " exit=%d" % rc, role="COMMITTER"): return jblocked()
+    rc, br = run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    if rc != 0: return hold("branch_read_failed")
+    br = br.strip()
+    if br == "master":
+        ev(TRANS + "IN_PROGRESS", detail="commit_skipped: master branch (COMMITTER=kullanici, AGENTS.md S1)", role="COMMITTER")
+    else:
+        stage = ["git", "add", "--"] + stage_paths(did, d.get("log", LOG), d.get("files") or (), d.get("allowdir"))
+        for cmd in (stage, ["git", "commit", "-m", did + ": office dispatch"]):
+            rc, o = run(cmd); steps.append("git_%s:%d" % (cmd[1], rc))
+            if rc != 0 and "nothing to commit" not in o: return hold("git_%s_failed" % cmd[1])
+            if not ev(TRANS + "IN_PROGRESS", detail="git_" + cmd[1] + " exit=%d" % rc, role="COMMITTER"): return jblocked()
     rc, _ = run([sys.executable, os.path.join(HERE, "independent_audit.py"), "--decision", did])
     steps.append("audit:%d" % rc)
     if rc != 0: return hold("audit_exit=%d" % rc)
@@ -98,12 +104,13 @@ def _rm(base):
         except OSError: pass
     shutil.rmtree(base, onerror=one)
 
-def _fake(gate="0", audit=0, git=0):
+def _fake(gate="0", audit=0, git=0, branch="ok"):
     calls = []
     def run(cmd):
         cmd = list(cmd); calls.append(cmd)
         if cmd and str(cmd[0]).lower().endswith("powershell"): return 0, GATE + gate + "\n"
         if "--decision" in cmd: return audit, "audit"
+        if len(cmd) > 1 and cmd[1] == "rev-parse": return 0, branch + "\n"
         if len(cmd) > 1 and cmd[1] == "commit": return git, ("nothing to commit" if git else "ok")
         return 0, "ok"
     return run, calls
@@ -195,6 +202,33 @@ def self_test():
     chk("R24 O-3: viewer kurali gercek kaynakta (TRANS sabiti + OK sarti + STATES'te ON_HOLD/IN_PROGRESS)",
         'const TRANS = "TRANSITION:"' in js and 'ev.status === "OK"' in js and "const STATES = A.STATES" in js
         and '"ON_HOLD"' in an and '"IN_PROGRESS"' in an)
+    # R25-R27 (D-188): dispatch DONE semantics
+    rm_, calls = _fake(branch="master")
+    # master-dal senaryosu: run_dispatch'i master'da kos (zaten master'dayiz) -> commit cagrilmamali
+    r25 = run_dispatch("D-800", {"run": rm_, "stream": os.path.join(base, "r25.jsonl"), "log": lg, "qa": QA,
+                                 "script": scr, "interlock": lambda *a: {"allowed": True, "reason": "ok"}})
+    master_called = [c for c in calls if len(c) > 1 and c[1] in ("add", "commit")]
+    sk = [e for e in stream.read_events(os.path.join(base, "r25.jsonl")) if e.detail.startswith("commit_skipped")]
+    chk("R25 master dalinda git_add/git_commit CAGRILMAZ + commit_skipped olayi + DONE + PASS",
+        r25["verdict"] == PASS and not master_called and sk and sk[0].role == "COMMITTER"
+        and any(e.action == TRANS + "DONE" for e in stream.read_events(os.path.join(base, "r25.jsonl"))))
+    # R26 feature dalinda davranis degismez (add/commit cagrilir, staged-bos DONE, PASS)
+    rm2, calls2 = _fake(branch="feature/x")
+    r26 = run_dispatch("D-801", {"run": rm2, "stream": os.path.join(base, "r26.jsonl"), "log": lg, "qa": QA,
+                                 "script": scr, "interlock": lambda *a: {"allowed": True, "reason": "ok"}})
+    feature_called = [c for c in calls2 if len(c) > 1 and c[1] in ("add", "commit")]
+    sk2 = [e for e in stream.read_events(os.path.join(base, "r26.jsonl")) if e.detail.startswith("commit_skipped")]
+    chk("R26 feature dalinda add/commit cagrilir + staged-bos DONE + PASS",
+        r26["verdict"] == PASS and feature_called and not sk2
+        and any(e.action == TRANS + "DONE" for e in stream.read_events(os.path.join(base, "r26.jsonl"))))
+    # R27: staged-bos commit -> rc=1 + 'nothing to commit' ciktisi -> DONE
+    fn = os.path.join(base, "frepo"); os.makedirs(fn, exist_ok=True)
+    g2 = lambda c: subprocess.run(c, cwd=fn, capture_output=True, text=True)
+    g2(["git", "init", "-q"]); g2(["git", "config", "user.email", "d@l"]); g2(["git", "config", "user.name", "d"])
+    cp2 = g2(["git", "commit", "-m", "bos"])
+    rc2, o2 = cp2.returncode, cp2.stdout + cp2.stderr
+    chk("R27 staged-bos commit rc!=0 + 'nothing to commit' -> istisna yolunda (DONE'a gider)",
+        rc2 != 0 and "nothing to commit" in o2)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     _rm(base)
     return 0 if all(p for _, p in ok) else 1

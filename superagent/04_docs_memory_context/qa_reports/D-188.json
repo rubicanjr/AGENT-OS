@@ -1,0 +1,18 @@
+{
+  "decision": "D-188",
+  "author": "dsh",
+  "date": "2026-11-30",
+  "base": "7486d12c7a77eec5b94bdbc0bbf7ea5b0c6d8da7",
+  "criteria": {
+    "dogruluk": {"score": 3, "note": "Self-test 27/27 OK exit 0 (taban 24; D1-D14 + R15-R24 KORUNDU, silme 0) ve R25/R26 ayrimi ampirik probe ile dogrulandi (master yolunda yalniz rev-parse, feature yolunda add+commit cagriliyor). ANCAK verifier dry-run FAIL'dir (2 check) ve formal bagimsiz review kaydi YOKTUR: tools/office_dispatch.py korunan yoldur, AGENTS.md geregi bagimsiz review olmadan dogruluk 3'tur."},
+    "kapsam": {"score": 3, "note": "Degisen dosyalar allowlist icindedir (tools/office_dispatch.py, scripts/ci_regression.txt, D-188_REPORT.md, qa_reports/D-188.json, D-188_allowlist.json limit satiri). Faz B kapanista d118_avi8ukan/ ve d118_elzyr1n5/ (22 ihlal) _to_delete/ altina TASINDI (silme yok, _to_delete gitignored) -> frozen ihlal 24'ten 2'ye dustu. Kalan 2 yol (D-186-verify.jsonl, D-187-verify.jsonl) D-188 oncesinden gelir, allowlist disidir ve KULLANICI KARARI bekliyor; kapsam henuz tam temiz olmadigi icin 3."},
+    "kanit": {"score": 5, "note": "Her kriter komut + exit + olculen deger ile raporda (§2, §3, §4 ampirik probe, §11 kapanis olcumleri). Limit supersession oncesi/sonrasi degerleri, frozen 24->2 dususu, self-test 27/27 ve dry-run cikti satirlari birebir yazildi. Bos/soyut iddia yok."},
+    "limitler": {"score": 5, "note": "tools/office_dispatch.py olculen 255; limit SUPERSESSION ile 245->260 (pay 5) — kod sikistirma ve test azaltma YAPILMADI. Diger dort dosya limit icinde (113/115, 18/60, 163/180, 63/80). Supersession D-188_BRIEF.md §10, allowlist limits_note ve rapor §10'da birebir beyan edildi; DECISION_LOG kaydi Faz C'ye birakildi (talimat geregi bu turda yazilmadi)."},
+    "durustluk": {"score": 5, "note": "Devralinan yarim calisma, bozuk R26/R27 ve sandbox kisiti acikca yazildi. Verifier FAIL'i PASS gibi gosterilmedi; limit asimi once FAIL olarak kayda gecti (D-188-verify.jsonl) ve ancak supersession beyanindan SONRA cozuldu diye isaretlendi. frozen 24'ten 2'ye dusse de '2 kaldi, karar kullanicinin' denildi. D-186/187 verify dosyalarina dokunulmadi; review/DECISION_LOG yazilmadi beyan edildi."},
+    "guvenlik": {"score": 5, "note": "stdlib-only; ag/LLM yok. stream.emit imzasi ve sema degismedi; yeni subprocess/agrisi yok. Master'da commit denemeden once dal okunuyor (yanlislikla master commit riski azaldi). yerel_kapi.py DEGISMEDI; token/credential yok. Degisiklik yalniz dal bazli dallanma + testler."},
+    "surec": {"score": 3, "note": "Faz A brief + allowlist mevcut ve bunlara uyuldu; TRAP-A/B/C/E/F korundu; esik ARTTI (24->27, kuculmedi). Eksikler: limit asimi (supersession beyani yok), frozen ihlal 24, bagimsiz review kaydi yok, DECISION_LOG satiri yok (Faz C). Bu eksiklerle 3 verilir."},
+    "tekrar_uretilebilirlik": {"score": 5, "note": "Tum komutlar raporda birebir; self-test ayni komutla yeniden kosulabilir ve 27/27 verir. Ampirik probe script'i (%TEMP%\\d188_probe.py) tarif edildi; olculen degerler (255 satir, 24 ihlal) sabitlendi. Dry-run FAIL'i da ayni komutla yeniden uretilebilir."}
+  },
+  "total": 34,
+  "max": 40
+}
