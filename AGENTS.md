@@ -131,6 +131,7 @@ Durum her zaman olculur: `DECISION_LOG.md`, `git log --oneline -10`, `git status
 
 - Dil: Turkce. Kullanici "dogru ve kapsamli", "kusursuz", "projeyi bozmasin" ister.
 - Yanit "Gercek Durum (kanita bagli)" ile baslar; tablo + net baslik.
+  - Istisna: selamlasma, durum sorusu ve onay/ret gibi **tek cumlelik** alisverislerde "Gercek Durum" blogu zorunlu degildir; kanit yukumlulugu yalniz dosya degistiren, olcum bildiren ya da karar iceren cevaplar icin gecerli kalir ("kisa cevap" diye genellestirilmez).
 - Her oneri: ne / neden simdi / kim / beklenen cikti / **durma kosulu**.
 - Komut: tek blok, mutlak yol, placeholder yok; ciktiyi daralt ("FAIL satirini getir").
 

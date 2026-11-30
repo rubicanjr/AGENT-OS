@@ -1,0 +1,56 @@
+{
+  "decision": "D-187",
+  "unfrozen": [
+    "AGENTS.md",
+    "scripts/office_verifier_d187.ps1",
+    "superagent/03_briefs/D-187_BRIEF.md",
+    "superagent/03_briefs/D-187_allowlist.json",
+    "superagent/03_briefs/D-187_REPORT.md",
+    "superagent/03_briefs/D-187_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-187.json",
+    "superagent/04_docs_memory_context/qa_reports/D-187-verify.jsonl",
+    "superagent/04_docs_memory_context/qa_reports/D-187-review.json"
+  ],
+  "unfreeze_scope": {
+    "AGENTS.md": "YALNIZ §9'a TEK alt madde eklenir (+1 satir, 0 silme). Kuralin govdesi DARALTILMAZ; dosya degistiren/olcum bildiren/karar iceren her yanit kanit tasimaya devam eder. 'Kisa cevapta kanit gerekmez' diye GENELLESTIRILMEZ; yalniz tek cumlelik alisverisler kapsanir (TRAP-A/TRAP-B). Baska hicbir bolum degismez (TRAP-C).",
+    "scripts/office_verifier_d187.ps1": "office_verifier_d139.ps1 sablonunun D-139 -> D-187 ikamesiyle BAYT-ESIT kopyasi (113 satir). scripts/ altinda baska hicbir dosyaya dokunulmaz.",
+    "superagent/03_briefs/D-187_BRIEF.md": "ARCHITECT uretti.",
+    "superagent/03_briefs/D-187_allowlist.json": "ARCHITECT uretti.",
+    "superagent/03_briefs/D-187_REPORT.md": "Yedi kabul kriteri icin komut + exit kodu; TRAP-A..E raporu; numstat kaniti.",
+    "superagent/03_briefs/D-187_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6). Korunan yol PR'i.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de YALNIZ EKLEME; mevcut satir degismez.",
+    "superagent/04_docs_memory_context/qa_reports/D-187.json": "8 kriter, puan YALNIZ 5/3/0, total = toplam. Bagimsiz verify yoksa dogruluk 3.",
+    "superagent/04_docs_memory_context/qa_reports/D-187-verify.jsonl": "VERIFIER yazar (office_verifier_d187.ps1), append-only.",
+    "superagent/04_docs_memory_context/qa_reports/D-187-review.json": "REVIEWER uretir. D-175 K1-K4 zorunlu; `reviewer` kayit defterinde kritik=TAM True olmali."
+  },
+  "limits": {
+    "AGENTS.md": 145,
+    "scripts/office_verifier_d187.ps1": 115,
+    "superagent/03_briefs/D-187_BRIEF.md": 150,
+    "superagent/03_briefs/D-187_allowlist.json": 80
+  },
+  "limits_note": "Limitler YALNIZ Faz B tesliminde var olan dosyalar icindir (D-184/D-186 deseni). Olculen taban (origin/master 75d671d): AGENTS.md 138 (degisiklikle), office_verifier_d139.ps1 113. REPORT/REVIEW/QA/verify/review.json sonradan yazilir; limitleri brief §1'de yazilidir.",
+  "frozen": [
+    "tools/",
+    "office3d/",
+    "superagent/05_skills/",
+    "superagent/00_charter/REVIEWER_REGISTRY.json",
+    "superagent/00_charter/BRIEF_TEMPLATE.md",
+    "superagent/00_charter/ROLE_SEPARATION.md",
+    "scripts/ci_gate.py",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_regression.txt",
+    "scripts/office_verifier_d139.ps1",
+    "scripts/verifier_copy_check.py",
+    "office_events.jsonl",
+    "MEMORY.md",
+    "UNVERIFIED_CLAIMS.md",
+    "_to_delete/",
+    ".github/workflows/verify.yml"
+  ],
+  "frozen_note": "Bu karar YALNIZ KURAL METNI ekler; kod degismez. `AGENTS.md` KORUNAN YOLDUR (ci_protected_paths.txt:1) -> bagimsiz review kaydi ZORUNLU (TRAP-D). TRAP-E: kod olmadigi icin `ci_regression.txt` DEGISMEZ. `office_events.jsonl` PR'da degisemez. Bu karar tamamlaninca calisma agacindaki AGENTS.md kirliligi kalkar ve `ci_gate --frozen-only` / `office_verifier_d*` ofisten kosabilir hale gelir.",
+  "tests": [],
+  "tests_note": "Kod uretilmedigi icin self-test listesi YOK. Dogrulama: yedi kabul kriteri, her biri komut + cikis koduyla; verifier `-DryRun` PASS."
+}
