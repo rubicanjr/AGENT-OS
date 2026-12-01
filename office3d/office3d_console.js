@@ -6,7 +6,7 @@
    Token YALNIZ oturum belleginde (JS degiskeni). localStorage/sessionStorage YOK.
    Veri: 8767 kontrol duzlemi (POST /intent) + 8765 bridge (salt-okur /waiting,/board). */
 const CTL = "http://127.0.0.1:8767", BRIDGE = "http://127.0.0.1:8765";
-const DID_RE = /^D-[0-9]{3}$/, TAIL_MAX = 40, CHAT_GAP = "[CAPABILITY_GAP: D-126 bekleniyor]";
+const DID_RE = /^D-[0-9]{3}$/, TAIL_MAX = 40;
 const ERR = { 0: "KONSOL OFFLINE — sunucu erisilemez", 401: "TOKEN GECERSIZ — PowerShell: python tools/office_control.py --show-token", 403: "ORIGIN REDDEDILDI" };
 let token = "", kinds = [], gateAllowed = false;
 export const badge = { online: false, lastCode: null };
@@ -33,7 +33,6 @@ const CSS = [
   "#ctlOut.deny{background:#450a0a;color:#fecaca}",
   ".ctl-q{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed #e2e8f0}",
   ".ctl-q span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-  ".ctl-chat{padding:8px;border-radius:8px;background:#f1f5f9;color:#64748b;font-style:italic}",
   ".ctl-warn{color:#b91c1c;font-size:11px}",
   ".ctl-empty{color:#94a3b8;font-size:11px;padding:3px 0}"
 ].join("");
@@ -55,10 +54,9 @@ function install() {
   fEmit.append(mk("span", "ctl-sec", "emit"), eTask, eRole, eAct, eSt);
   const btns = mk("div", "ctl-btns"), out = mk("pre"), queue = mk("div");
   btns.id = "ctlBtns"; out.id = "ctlOut"; out.textContent = "(cikti yok)"; queue.id = "ctlQueue";
-  const chat = mk("div", "ctl-chat", CHAT_GAP);
   p.append(head, row, fDid, fMsg, fEmit, mk("div", "ctl-sec", "NİYET"), btns,
            mk("div", "ctl-sec", "ÇIKTI (tail ≤40)"), out,
-           mk("div", "ctl-sec", "ONAY KUYRUĞU"), queue, mk("div", "ctl-sec", "CHAT"), chat);
+           mk("div", "ctl-sec", "ONAY KUYRUĞU"), queue);
   document.body.append(p);
   return { dot, tk, btnC, did, warn, msg, eTask, eRole, eAct, eSt, btns, out, queue };
 }
@@ -207,4 +205,4 @@ export { ui };
 /* [CAPABILITY_GAP: js_unit_tests_yok] yalniz node --check; DOM/fetch davranisi headless olculmedi
    [CAPABILITY_GAP: poll_not_push] 5sn /intents rozet + 2sn kuyruk polling; SSE/WebSocket yok
    [CAPABILITY_GAP: token_in_dom_input] token input alaninda durur; kalici depolama YOK ama DOM'da gorunur
-   [CAPABILITY_GAP: chat_yok] chat paneli gri + D-126 etiketi; simulasyon YAPILMAZ */
+   D-126: gri chat yer tutucu kaldirildi; gercek panel office3d_chat.js (ayri modul) */

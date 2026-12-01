@@ -1,0 +1,28 @@
+{
+  "decision": "D-126",
+  "title": "OFIS_CHAT — ofis konsoluna deterministik sohbet niyet katmani",
+  "track": "STANDARD (guvenlik-kritik; kontrol duzlemi; bagimsiz review PR sonrasi, henuz YOK)",
+  "threshold": 32,
+  "max": 40,
+  "author_note": "dogruluk=3: bagimsiz review yok; tamlik=3: harness gercek masaustunde dogrulanmadi, verifier ps1 yalniz CI'da kosar",
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_rol_donmus_disiplin": 3,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 36,
+  "verdict": "SELF_REPORT — nihai PASS yalniz CI yesil + bagimsiz review ile ilan edilir (ROLE_SEPARATION)",
+  "criteria": "Q1 kapsam Q2 dogruluk Q3 satir limiti Q4 kanit Q5 gap beyani Q6 rol/donmus disiplin Q7 determinizm Q8 test edilebilirlik; puan yalniz 5/3/0",
+  "artifacts": [
+    "superagent/03_briefs/D-126_BRIEF.md",
+    "superagent/03_briefs/D-126_REPORT.md",
+    "superagent/03_briefs/D-126_allowlist.json"
+  ],
+  "independent_verification": "YOK — korunan yol; PR #36 uzerinden human/claude review bekleniyor",
+  "builder": "devin"
+}
