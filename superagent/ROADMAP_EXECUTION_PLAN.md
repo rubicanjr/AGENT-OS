@@ -472,7 +472,7 @@ Hiçbiri 3a'ya eklenmez. Aşağıdaki sıra bir uygulama sözü değil, yeniden 
 | G-04 · kota ve süre | Yeniden deneme istek bütçesini aşmaz. | Sahte saatle bütçeye sığan bekleme en çok bir tekrar; aşımda sıfır. |
 | G-05 · token ölçümü | Bildirilen kullanım tahminden ayrılır. | Sağlayıcı sayı vermediyse `null`; mock/fallback ölçülmüş sayılmaz. |
 | G-06 · değerlendirme | Medyanın yanında dağılım, tamamlanma ve ilk sapma incelenir. | Eşit medyanlı ama farklı dağılımlı iki kol ayırt edilir; altyapı hatası gizlenmez. |
-| G-07 · bellek araması | Sıralama kalitesi etiketli sorularla ölçülür. | Dört sabit sorguda ilk ikide üç isabet: `Recall@2=0,75`; sıralama tekrarlanabilir. |
+| G-07 · bellek araması | Sıralama kalitesi etiketli sorularla ölçülür. | Örnek: dört sorgunun her birinde bir ilgili kayıt var. Bu kayıt üç sorguda ilk iki sonuç arasındaysa sorgu başına recall ortalaması `(1+1+1+0)/4 = 0,75` olur. Aynı girdide sıralama tekrarlanabilmelidir. |
 | G-08 · uzak worker | Yerel görev kaydı, uzak oturum gözleminden ayrılır. | Eşleşen kimlikte son gözlem zamanı; yanlış veya yoksa “bilinmiyor”. |
 
 ### Kaynağın plana katkısı ve sınırı
