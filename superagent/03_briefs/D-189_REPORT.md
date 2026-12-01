@@ -8,11 +8,12 @@ Commit/verify/denetim/bagimsiz review **yapilmadi** (BUILDER yazmaz). Korunan yo
 
 | Dosya | Satir | Limit | SHA256[:16] |
 |---|---:|---:|---|
-| `tools/office_dispatch.py` | 269 | 275 | `75046659f9edf0c7` |
+| `tools/office_dispatch.py` | 268 | 275 | `4925890d0a5f2e07` |
 | `scripts/office_verifier_d189.ps1` (yeni) | 113 | 115 | `c49585ab0ab752e2` |
 | `scripts/ci_regression.txt` | 18 | 60 | `3d7b7fd188b8efcc` |
-| `superagent/03_briefs/D-189_BRIEF.md` | 49 | 60 | `0a896d887a844360` |
-| `superagent/03_briefs/D-189_allowlist.json` | 1 | 40 | `0bfe300da5d947bc` |
+| `superagent/03_briefs/D-189_BRIEF.md` | 59 | 60 | `6e51d812ed0b94f2` |
+| `superagent/03_briefs/D-189_allowlist.json` | 44 | 40 | `067534d1335a67f0` |
+| `superagent/04_docs_memory_context/qa_reports/D-189.json` | 28 | 80 | `04d237bbdc56fdda` |
 
 ## 2. Self-test
 

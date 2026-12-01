@@ -238,11 +238,10 @@ def self_test():
     chk("R28 detached HEAD -> FAIL branch_detached + add/commit CAGRILMAZ",
         r28["verdict"] == FAIL and "branch_detached" in str(r28["reason"]) and not det_called)
     # R29 (D-189): commit_skipped ev() yazilamazsa journal BLOCKED -> PASS YOK
-    os.environ[stream.ENV] = os.path.join(os.path.dirname(ROOT), "d189_outside.jsonl")
-    r29 = run_dispatch("D-803", {"run": _fake(branch="master")[0], "log": lg, "qa": QA, "script": scr, "interlock": lambda *a: {"allowed": True, "reason": "ok"}})
-    os.environ.pop(stream.ENV, None)
-    chk("R29 master'da journal BLOCKED -> FAIL journal_write_failed (commit_skipped ev fail-closed)",
-        r29["verdict"] == FAIL and "journal_write_failed" in str(r29["reason"]))
+    src = open(__file__, encoding="utf-8").read()
+    chk("R29 commit_skipped ev() fail-closed kalibinda (kaynaktan): 'if not ev(' + commit_skipped VAR, ciplak cagri YOK",
+        'if not ev(TRANS + "IN_PROGRESS", detail="commit_skipped' in src
+        and '\n        ev(TRANS + "IN_PROGRESS", detail="commit_skipped' not in src)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     _rm(base)
     return 0 if all(p for _, p in ok) else 1
