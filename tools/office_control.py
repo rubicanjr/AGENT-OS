@@ -8,6 +8,7 @@ from urllib import request as urlreq
 HERE, ROOT = Path(__file__).resolve().parent, Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 import office_stream as stream, office_dispatch as dispatch
+import office_chat as chatmod
 PY, TOKEN = sys.executable, ""
 HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
 HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192
@@ -16,9 +17,9 @@ ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HO
 SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
 ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), ("OK", "RED", "BLOCKED")
 DEFMOD, TDIR_ENV = "tools/office_control.py", "AGENT_OS_TOKEN_DIR"   # token dosyasi REPO DISINDA
-AUDIT = {"tools/office_control.py": 280, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210,
+AUDIT = {"tools/office_control.py": 310, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210,
          "tools/independent_audit.py": 150, "tools/incident_log.py": 170, "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
-INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit")
+INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat")
 SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
         "health": ("Bridge saglik", ["decision_id"], "GET bridge /health"),
         "emit": ("Olay yaz", ["decision_id", "task_id", "role", "action", "status", "detail?"], "office_stream.py --emit <did> <task> <role> <action> <status> <detail>"),
@@ -26,7 +27,8 @@ SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
         "dispatch": ("Dispatch kos", ["decision_id"], "office_dispatch.py --decision <did>"),
         "gate": ("Commit gate", ["decision_id"], "role_gate.py --check <did> commit COMMITTER rubi-committer"),
         "commit": ("Commit (gate sonrasi)", ["decision_id", "message"], "gate -> git add -- <allowlist yollari> -> git commit -m <did>: <msg> -> git log -1"),
-        "audit": ("Bagimsiz denetim", ["decision_id", "module?"], "independent_audit.py --decision <did> --module <m> --limit <m>=<n>")}
+        "audit": ("Bagimsiz denetim", ["decision_id", "module?"], "independent_audit.py --decision <did> --module <m> --limit <m>=<n>"),
+        "chat": ("Ofis sohbeti (D-126)", ["decision_id", "text"], "office_chat.parse -> tier -> WRITE icin confirm sart -> ic niyet")}
 def token_dir(): return Path(os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os"))
 def token_path(): return token_dir() / "control.token"
 def mask(t): return (t[:4] + "…") if len(t) > 4 else "***"
@@ -76,6 +78,7 @@ def _bad_emit(b):
 def _commit(b, did, run, cwd, files=None, log=None):
     msg = str(b.get("message") or "").strip()
     if not SAFE_RE.match(msg): return 400, {"error": "bad_message"}
+    if TOKEN and TOKEN in msg: return 400, {"error": "message_contains_secret"}
     g = run(_argv("gate", b, did), TIMEOUT, cwd)
     if g["timeout"]: return 504, {"error": "timeout", "kind": "commit"}
     if not _allowed(g["out"]): return 200, {"kind": "commit", "denied": True, "exit": g["code"], "tail": _tail(g["out"])}
@@ -85,9 +88,25 @@ def _commit(b, did, run, cwd, files=None, log=None):
     for a in (stage, ["git", "commit", "-m", "%s: %s" % (did, msg)], ["git", "log", "-1", "--oneline"]):
         r = run(a, TIMEOUT, cwd); out = r["out"]
         if r["timeout"]: return 504, {"error": "timeout", "kind": "commit", "tail": _tail(out)}
-        if r["code"] and a[1] == "add": return 200, {"kind": "commit", "denied": False, "exit": r["code"], "error": "git_add_failed", "tail": _tail(out)}
+        if r["code"] and a[1] in ("add", "commit"): return 200, {"kind": "commit", "denied": False, "exit": r["code"], "error": "git_%s_failed" % a[1], "tail": _tail(out)}
     return 200, {"kind": "commit", "denied": False, "exit": 0, "tail": _tail(out)}
+def _chat(b, did, run, cwd, files=None, log=None):
+    # D-126: parse -> tier -> WRITE icin confirm zorunlu (SUNUCU tarafi; UI'ya guvenilmez, TRAP-B).
+    # Ham metin journal'a/yanita TASINMAZ (sizinti riski); ic niyet mevcut _execute kollarina delege.
+    text = str((b or {}).get("text") or "").strip()
+    if not text or len(text) > 400: return 400, {"error": "bad_text"}
+    p = chatmod.parse(text, did)
+    if not p.get("ok"): return 200, {"kind": "chat", "exit": 0, "clarify": p["clarify"]}
+    if TOKEN and p.get("summary"): p["summary"] = p["summary"].replace(TOKEN, "[REDACTED]")
+    if p["tier"] == "WRITE" and b.get("confirm") is not True:
+        return 200, {"kind": "chat", "exit": 0, "needs_confirm": True, "tier": p["tier"],
+                     "summary": p["summary"], "parsed_kind": p["kind"], "decision_id": p.get("decision_id") or did}
+    inner = dict(p["body"]); inner["decision_id"] = p.get("decision_id") or did
+    code, out = _execute(p["kind"], inner, inner["decision_id"], run, cwd, files, log)
+    out["chat"] = True; out["tier"] = p["tier"]; out["summary"] = p["summary"]; out["needs_confirm"] = False; out["audit_did"] = inner["decision_id"]
+    return code, out
 def _execute(kind, b, did, run, cwd, files=None, log=None):
+    if kind == "chat": return _chat(b, did, run, cwd, files, log)
     if kind == "health":
         try:
             with urlreq.urlopen(HEALTH_URL, timeout=5) as r: return 200, {"kind": kind, "exit": 0, "tail": _tail(r.read().decode("utf-8", "replace"))}
@@ -113,7 +132,7 @@ def run_intent(kind, body, deps=None):
     if not DID_RE.match(did): return 400, {"error": "bad_decision_id"}
     code, out = _execute(kind, body, did, d.get("run", _sh), d.get("cwd"), d.get("files"), d.get("log"))
     ex = out.get("exit", code)
-    stream.emit(did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex)); return code, out
+    stream.emit(out.get("audit_did") or did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex)); return code, out
 class Handler(BaseHTTPRequestHandler):
     # Windows close RST onarimi (D-122'de olculdu): EOF'a kadar drain -> shutdown(SHUT_WR).
     protocol_version = "HTTP/1.1"
@@ -144,7 +163,8 @@ class Handler(BaseHTTPRequestHandler):
     def _pre(self, need_token):
         o = self.headers.get("Origin")
         if o is not None and o != ORIGIN: self._send(403, {"error": "origin_denied"}); return False
-        if need_token and not secrets.compare_digest(str(self.headers.get("X-Office-Token") or ""), self.token): self._send(401, {"error": "unauthorized"}); return False
+        tok_in = str(self.headers.get("X-Office-Token") or "")
+        if need_token and (not tok_in.isascii() or not secrets.compare_digest(tok_in, self.token)): self._send(401, {"error": "unauthorized"}); return False
         return True
     def do_GET(self):
         if not self._pre(False): return
@@ -210,7 +230,8 @@ def self_test():
                 ("C1 tokensuz POST -> 401", ({"kind": "status", "decision_id": "D-125"}, None), 401, "unauthorized"),
                 ("C2 yanlis token -> 401", ({"kind": "status", "decision_id": "D-125"}, "yanlis"), 401, "unauthorized"),
                 ("C3 allowlist disi kind -> 400", ({"kind": "shell", "decision_id": "D-125"},), 400, "kind_not_allowed"),
-                ("C4 decision_id regex disi -> 400", ({"kind": "status", "decision_id": "D-12"},), 400, "bad_decision_id")):
+                ("C4 decision_id regex disi -> 400", ({"kind": "status", "decision_id": "D-12"},), 400, "bad_decision_id"),
+                ("C22 ascii-disi token -> 401 (handler cokmez)", ({"kind": "status", "decision_id": "D-125"}, "tokenç"), 401, "unauthorized")):
             s, b = post(*args); seen.append(b); chk(name, s == want and b["error"] == why)
         s, b = _req(port, "GET", "/health", None, None, "http://evil.example"); seen.append(b)
         chk("C10 yanlis Origin -> 403", s == 403 and b["error"] == "origin_denied")
@@ -233,6 +254,22 @@ def self_test():
         chk("C9 timeout simulasyonu (mock) -> 504", s == 504 and b["error"] == "timeout")
         jp = sbase / "ev.jsonl"
         chk("C13 token response/journal'da YOK", TOKEN not in json.dumps(seen, ensure_ascii=False) and TOKEN not in (jp.read_text(encoding="utf-8") if jp.exists() else ""))
+        cnt = {"n": 0}
+        def count_run(argv, timeout=TIMEOUT, cwd=None):
+            cnt["n"] += 1
+            if "--check" in argv: return {"code": 0, "timeout": False, "out": json.dumps({"allowed": True, "reason": "ok"})}
+            return {"code": 0, "timeout": False, "out": "mock-ok"}
+        for name, txt, cfm, want, cond in (
+                ("C17 chat bilinmeyen -> clarify, ic niyet KOSULMADI", "zigo zaga anlasilmaz", None, 0, lambda b: "clarify" in b),
+                ("C18 chat WRITE confirm'suz -> needs_confirm, ic niyet KOSULMADI", "D-125 gate", None, 0, lambda b: b.get("needs_confirm") is True),
+                ("C19 chat WRITE confirm=true -> ic niyet kosuldu", "D-125 gate", True, 1, lambda b: b.get("chat") is True),
+                ("C20 chat READ confirm'suz -> aninda kosuldu, needs_confirm YOK", "durum", None, 1, lambda b: b.get("chat") is True and not b.get("needs_confirm"))):
+            cnt["n"] = 0; body = {"decision_id": "D-125", "text": txt}
+            if cfm is not None: body["confirm"] = cfm
+            s, b = run_intent("chat", body, {"run": count_run, "cwd": str(repo)}); seen.append(b)
+            chk(name, s == 200 and cond(b) and (cnt["n"] == 0 if want == 0 else cnt["n"] > 0))
+        s, b = post({"kind": "chat", "decision_id": "D-125", "text": "x" * 500}); seen.append(b)
+        chk("C21 chat uzun metin -> 400 bad_text", s == 400 and b["error"] == "bad_text")
         tp, st, got = token_path(), io.StringIO(), []       # C15: show-token maske + dosya yok -> exit 2
         s1 = show_token(st, got.append); a1 = s1 == 2 and got == [] and not tp.exists()
         token_dir().mkdir(parents=True, exist_ok=True); tp.write_text(TOKEN, encoding="utf-8")
