@@ -1,0 +1,45 @@
+{
+  "decision": "D-189",
+  "unfrozen": [
+    "tools/office_dispatch.py",
+    "scripts/office_verifier_d189.ps1",
+    "scripts/ci_regression.txt",
+    "superagent/03_briefs/D-189_BRIEF.md",
+    "superagent/03_briefs/D-189_allowlist.json",
+    "superagent/03_briefs/D-189_REPORT.md",
+    "superagent/03_briefs/D-189_INDEPENDENT_REVIEW.md",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/04_docs_memory_context/qa_reports/D-189.json",
+    "superagent/04_docs_memory_context/qa_reports/D-189-verify.jsonl",
+    "superagent/04_docs_memory_context/qa_reports/D-189-review.json"
+  ],
+  "unfreeze_scope": {
+    "tools/office_dispatch.py": "YALNIZ D-a/D-b: (a) commit_skipped ev() fail-closed kaliba cevrilir; (b) br=='HEAD' -> hold('branch_detached'), add/commit CAGRILMAZ. R28/R29 testleri eklenir, mevcut testler degismez.",
+    "scripts/office_verifier_d189.ps1": "office_verifier_d139.ps1 sablonunun D-139 -> D-189 ikamesiyle BAYT-ESIT kopyasi.",
+    "scripts/ci_regression.txt": "YALNIZ office_dispatch satiri 27 -> 29 (esik ARTAR).",
+    "superagent/03_briefs/D-189_BRIEF.md": "ARCHITECT uretti.",
+    "superagent/03_briefs/D-189_allowlist.json": "ARCHITECT uretti.",
+    "superagent/03_briefs/D-189_REPORT.md": "kabul kriterleri komut+exit; TRAP raporu.",
+    "superagent/03_briefs/D-189_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar (human). BUILDER YAZAMAZ.",
+    "superagent/00_charter/DECISION_LOG.md": "FAZ C'de YALNIZ EKLEME.",
+    "superagent/04_docs_memory_context/qa_reports/D-189.json": "8 kriter, 5/3/0, total = toplam.",
+    "superagent/04_docs_memory_context/qa_reports/D-189-verify.jsonl": "VERIFIER yazar, append-only.",
+    "superagent/04_docs_memory_context/qa_reports/D-189-review.json": "REVIEWER uretir; D-175 K1-K4."
+  },
+  "limits": {
+    "tools/office_dispatch.py": 275,
+    "scripts/office_verifier_d189.ps1": 115,
+    "scripts/ci_regression.txt": 60,
+    "superagent/03_briefs/D-189_BRIEF.md": 90,
+    "superagent/03_briefs/D-189_allowlist.json": 80,
+    "superagent/03_briefs/D-189_REPORT.md": 90
+  },
+  "limits_note": "SUPERSESSION: office_dispatch 260 -> 275 (olculen 269; R28/R29 zorunlu testler, TRAP-E). DECISION_LOG'a Faz C'de yazilacak.",
+  "frozen": [
+    "geriye kalan her sey; office_events.jsonl ASLA"
+  ],
+  "tests": [
+    "office_dispatch",
+    "journal_sha_unchanged"
+  ]
+}

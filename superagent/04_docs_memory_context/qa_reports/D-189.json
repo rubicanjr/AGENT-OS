@@ -1,0 +1,28 @@
+{
+  "decision": "D-189",
+  "title": "DISPATCH_FOLLOWUPS — D-188 takip borclari D-a/D-b",
+  "track": "STANDARD (korunan yol; bagimsiz review bekleniyor)",
+  "threshold": 32,
+  "max": 40,
+  "author_note": "dogruluk=3: bagimsiz review yok",
+  "scores": {
+    "Q1_kapsam": 5,
+    "Q2_dogruluk": 3,
+    "Q3_satir_limiti": 5,
+    "Q4_kanit": 5,
+    "Q5_gap_beyani": 5,
+    "Q6_rol_donmus_disiplin": 5,
+    "Q7_determinizm": 5,
+    "Q8_test_edilebilirlik": 5
+  },
+  "total": 38,
+  "verdict": "SELF_REPORT — nihai PASS yalniz CI yesil + bagimsiz review ile ilan edilir (ROLE_SEPARATION)",
+  "criteria": "puan yalniz 5/3/0",
+  "artifacts": [
+    "superagent/03_briefs/D-189_BRIEF.md",
+    "superagent/03_briefs/D-189_REPORT.md",
+    "superagent/03_briefs/D-189_allowlist.json"
+  ],
+  "independent_verification": "YOK — PR uzerinden human/claude review bekleniyor",
+  "builder": "devin"
+}

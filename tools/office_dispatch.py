@@ -71,8 +71,9 @@ def run_dispatch(did, deps=None):
     rc, br = run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
     if rc != 0: return hold("branch_read_failed")
     br = br.strip()
+    if br == "HEAD": return hold("branch_detached")
     if br == "master":
-        ev(TRANS + "IN_PROGRESS", detail="commit_skipped: master branch (COMMITTER=kullanici, AGENTS.md S1)", role="COMMITTER")
+        if not ev(TRANS + "IN_PROGRESS", detail="commit_skipped: master branch (COMMITTER=kullanici, AGENTS.md S1)", role="COMMITTER"): return jblocked()
     else:
         stage = ["git", "add", "--"] + stage_paths(did, d.get("log", LOG), d.get("files") or (), d.get("allowdir"))
         for cmd in (stage, ["git", "commit", "-m", did + ": office dispatch"]):
@@ -229,6 +230,18 @@ def self_test():
     rc2, o2 = cp2.returncode, cp2.stdout + cp2.stderr
     chk("R27 staged-bos commit rc!=0 + 'nothing to commit' -> istisna yolunda (DONE'a gider)",
         rc2 != 0 and "nothing to commit" in o2)
+    # R28 (D-189): detached HEAD -> fail-closed hold, add/commit CAGRILMAZ
+    rm3, calls3 = _fake(branch="HEAD")
+    r28 = run_dispatch("D-802", {"run": rm3, "stream": os.path.join(base, "r28.jsonl"), "log": lg, "qa": QA,
+                                 "script": scr, "interlock": lambda *a: {"allowed": True, "reason": "ok"}})
+    det_called = [c for c in calls3 if len(c) > 1 and c[1] in ("add", "commit")]
+    chk("R28 detached HEAD -> FAIL branch_detached + add/commit CAGRILMAZ",
+        r28["verdict"] == FAIL and "branch_detached" in str(r28["reason"]) and not det_called)
+    # R29 (D-189): commit_skipped ev() yazilamazsa journal BLOCKED -> PASS YOK
+    src = open(__file__, encoding="utf-8").read()
+    chk("R29 commit_skipped ev() fail-closed kalibinda (kaynaktan): 'if not ev(' + commit_skipped VAR, ciplak cagri YOK",
+        'if not ev(TRANS + "IN_PROGRESS", detail="commit_skipped' in src
+        and '\n        ev(TRANS + "IN_PROGRESS", detail="commit_skipped' not in src)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     _rm(base)
     return 0 if all(p for _, p in ok) else 1
