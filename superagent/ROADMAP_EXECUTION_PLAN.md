@@ -1,9 +1,9 @@
 ﻿# Super Agent Yol Haritası Uygulama Planı
 
-**Versiyon:** 5.4.4 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-12-01 · **Track:** STANDARD (plan; uygulama onayı değildir) · **QA min:** 32/40
+**Versiyon:** 5.4.5 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-12-02 · **Track:** STANDARD (plan; uygulama onayı değildir) · **QA min:** 32/40
 **Ofiste bugün:** Önce D-191 Faz 3a bağımsız ön incelemesi; D-190 parkta, Faz 3b kapalı. İnsan merge eder. Güncel sıra ve tamamlanma ölçüsü: [Ofisten geliştirme](#ofisten-gelistirme). 26 Kasım'daki DSH-only tahmini güncel görev ataması değildir.
-**Canonical:** `00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt` (sha256 `e3fc9645787f`, 4.777 satır) — satır atıfları bu dosyayadır.
-**Kilit durum:** `FS-4 LOCKDOWN` (kapsam: FULL_SECURE factual delivery) · `consensus_model_1/2 = OPEN` · `confidence = N/A [COLD_START_N/A]` → CR-016, `03_security_governance/CIRCUIT_STATE_current.yaml`.
+**Canonical:** İlk planın satır atıfları o günkü metne aittir (`e3fc9645787f`, 4.777 satır); [sabit repo tabanındaki metin](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt) 5.720 satır, SHA256 `f2a3298e6b474f12b0031c65d49d677e26a0afa7400dd410966b50e0d5ed6311`. Eski satır numarası tek başına yeni metin için kanıt değildir.
+**Devre durumu:** İlk plandaki FS-4 LOCKDOWN, [5 Kasım kaydında](03_security_governance/CIRCUIT_STATE_current.yaml#L72-L89) ilgili ortam için kaldırılmıştır. Bu geçmiş kayıt bugünkü ofisin sağlığını veya harici olgusal teslim yetkisini göstermez; soğuk başlangıçtaki güven puanı ayrı koşuldur.
 **Etiket:** MODEL_SELF_ASSESSMENT (G7, satır 368) · Merge yetkisi kullanıcıda (RG-17, satır 2700–2703).
 
 ---
@@ -111,16 +111,16 @@ FAZ 0 ──► FAZ 1 ──┬─► FAZ 2 ──┬─► FAZ 5 ──► FAZ 
    (FAZ 2 threat model + FAZ 4 skill güvenliği + FAZ 6 entegrasyon riski) ─┘
 ```
 
-| Düğüm | Bağımlı olduğu | Engelleyen | Kritik yol |
+| Düğüm | Bağımlı olduğu | Bekleyen iş örnekleri (tam liste değil) | Kritik yol |
 |---|---|---|---|
 | FAZ 1 | FAZ 0 | FAZ 2–7 | ✅ |
 | FAZ 2 | FAZ 1 (gateway güvenliği), FAZ 0 | FAZ 5, FAZ 6, FAZ 8 | ✅ |
 | FAZ 3 | FAZ 1 (context/token budget) | FAZ 4 (doc tabanlı skill), FAZ 8 | — |
 | FAZ 4 | FAZ 1 (USF/compiler), FAZ 3 (doc parser) | FAZ 5, FAZ 7 | — |
-| FAZ 5 | FAZ 1, FAZ 2 | FAZ 6 | ✅ |
+| FAZ 5 | FAZ 1, FAZ 2, FAZ 3, FAZ 4 (yukarıdaki şemanın birleşim noktası) | FAZ 6 | ✅ |
 | FAZ 6 | FAZ 2 (egress/ToS), FAZ 5 (sandbox) | FAZ 7 | ✅ |
 | FAZ 7 | FAZ 4 (rol kartı skill'leri), FAZ 6 (connector), FAZ 3 (doc) | FAZ 8 | — |
-| FAZ 8 | tüm fazlar | FAZ 9, final delivery | ✅ |
+| FAZ 8 | önceki fazlar (0–7); kendisi ve kendisinden sonra gelen Faz 9 değil | FAZ 9, final delivery | ✅ |
 | FAZ 9 | FAZ 8 (golden set, baseline) | evrim döngüsü | — |
 
 **Kritik dış bağımlılıklar (kullanıcı girdisi):** `superagent.txt` → FAZ 1 REV-01 + FAZ 5 anlatısı · gateway/portföy tanımı → FAZ 1 `model_registry` nüfusu + FS-4 kalkması · Lead Gen görseli → FAZ 7 hücre doğrulaması · transcript dosyaları → FAZ 3/FAZ 6.
@@ -170,23 +170,23 @@ FAZ 0 ──► FAZ 1 ──┬─► FAZ 2 ──┬─► FAZ 5 ──► FAZ 
 
 ## Open Findings Register Şablonu
 
-Persist: `manifests/open_findings_register.json` · Durum değerleri: `CLOSED` / `PARTIALLY_CLOSED` / `OPEN_ACCESS` (erişim bekliyor) / `OPEN`.
+Sabit tabandaki [asıl kayıt](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/manifests/open_findings_register.json) `findings` dizisidir. Aşağıdaki 13 satır bir seçkidir. Dizinin 27 benzersiz kaydı: 14 `CLOSED`, 9 `OPEN`, 1 `OPEN_ACCESS`, 3 `PARTIALLY_CLOSED`. Hazır özetin sayıları eski; faz, ürün veya izin durumu bu toplamdan türetilmez.
 
 | ID | Bulgu | Severite | Durum | Sahip | Çözüm | Kanıt |
 |---|---|---|---|---|---|---|
-| OF-001 | `superagent.txt` erişilemez; kullanıcı beyanı ("ilk mesajdaydı") kanıtla çürütüldü | HIGH | OPEN_ACCESS | USER | metin yapıştırma/yükleme → REV-01 | `logs/input_verification.log [INPUT-1]`, CR-010 |
+| OF-001 | İlk planda erişilemeyen kaynak | HIGH | CLOSED | USER | [Kaynak](00_charter/CANONICAL_SOURCES/superagent.txt) ve [gereksinimler](00_charter/CANONICAL_SOURCES/USER_REQUIREMENTS.md) depoda; yeniden yükleme gerekmiyor. | D-11, D-15 |
 | OF-002 | Lead Gen görseli workspace'te yok (2 beyan, 2 doğrulama) | MEDIUM | PARTIALLY_CLOSED | USER | görsel yüklenirse hücre OCR doğrulaması | CR-011, CR-019; `leadgen_resources.json` |
-| OF-003 | `anthropics/skills` lisans belirsiz (API `/license` 404) | HIGH | OPEN | AUDITOR | lisans teyidi; o zamana karantina | CR-006, `adoption_decisions.json` |
-| OF-004 | `hesreallyhim/awesome-claude-code` `NOASSERTION` | MEDIUM | OPEN | AUDITOR | LICENSE okunup sınıflandırılsın | `github_repo_probe.json` |
-| OF-005 | Consensus yok → FS-4 LOCKDOWN | HIGH | PARTIALLY_CLOSED | USER + ARCHITECT | D-87 runtime + D-89 GLM 5.3 kör teyit ile kısmi kapandı | CR-013, CR-016, `CIRCUIT_STATE_current.yaml`, D-87, D-89 |
+| OF-003 | `anthropics/skills`: depo geneli için tek lisans doğrulanmadı | HIGH | OPEN | AUDITOR | [Bu sürümdeki](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills) 19 üst düzey beceri dizininin 18'inde [Apache 2.0 metni](https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/mcp-builder/LICENSE.txt) var; `doc-coauthoring` için dizin lisansı yok. | [Üçüncü taraf bileşenleri](https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/THIRD_PARTY_NOTICES.md) ayrı koşullara tabi; karantina sürer, kod/asset alınmaz. |
+| OF-004 | `awesome-claude-code`: API etiketinden değil metinden teşhis | MEDIUM | OPEN | AUDITOR | [Kök lisans](https://github.com/hesreallyhim/awesome-claude-code/blob/44f9f0260017c9449a63ee0a1c286960eec7fcbf/LICENSE) bu listeyi CC BY-NC-ND 4.0 olarak adlandırıyor. §8 gereği içerik alınmaz; listedeki bağlantıların hedeflerine aynı lisans atfedilmez. | Lisans tespiti tamam; resmî bulgu kaydı değiştirilmedi. |
+| OF-005 | İki consensus devresi ilk ortamda açıktı | HIGH | CLOSED | USER + ARCHITECT | Kaydedilen ortamda CT-HO-01 sonrası kapandı; bu ofiste canlı model denemesi değildir. | [REV-01](03_security_governance/CIRCUIT_STATE_current.yaml#L72-L89) |
 | OF-006 | `confidence = N/A` (cold-start, labeled sample 0/30) | HIGH | OPEN | AUDITOR | ilk 30 üretimin human-audit etiketlemesi (2349–2367) | canonical 2349–2378, 2413–2425 |
 | OF-007 | Transcript aracı bağlı değil (TR-004..011 enjekte edilemez) | MEDIUM | OPEN_ACCESS | USER | dosya yükleme | COR-005, `capability_gaps.log` |
 | OF-008 | 2 repo README'sinde 4 e-posta (PII) | LOW | CLOSED | ENGINEER | `[REDACTED_PII:EMAIL]` + quarantine; cache'e yazılmadı | DALGA-1 scan, PG-06 |
 | OF-009 | Lead-gen 17 PII + 8 outreach hücresi | MEDIUM | OPEN | AUDITOR + USER | implementasyonda hukuk/uzman incelemesi; consent + rate limit kontrolü | CR-020 |
-| OF-010 | YAML parse doğrulaması yapılamıyor | LOW | OPEN | ENGINEER | kullanıcı ortamında `yaml.safe_load` | `logs/yaml_lint.log` |
+| OF-010 | YAML ayrıştırıcısına erişim | MEDIUM | CLOSED | ENGINEER | 2 Aralık Linux kontrolü: sabit tabanda `superagent/` altındaki izlenen sekiz YAML belgesinin tümü PyYAML 5.4.1 `safe_load` ile sözlük olarak okundu; bozuk kontrol `a: [1,` reddedildi. | Sözdizimi kontrolüdür; şema, politika davranışı ya da Windows kurulumu doğrulanmadı. |
 | OF-011 | Rol ayrımı tek modelde (bağımsız denetim zayıf) | MEDIUM | PARTIALLY_CLOSED | USER | D-89 ile ilk heterojen verifier koşusu tamamlandı | G7 (368), RG-17 (2700–2703), D-89 |
-| OF-012 | Fiyat/limit verisi yok → CST-01/CST-03 hesaplanamaz | MEDIUM | OPEN_ACCESS | USER | `INTAKE_TEMPLATE.md` §1/§3 | GAP-T3 |
-| OF-013 | Craft Anything (skill_app_cloner) scope talebi | LOW | CLOSED | ARCHITECT | G8/G10 riski nedeniyle kalıcı olarak reddedildi; skill_factory (USF) güvenli alternatif | D-95 Decision Log |
+| OF-012 | Doğrulanmış fiyat/limit yok → CST-01/CST-03 hesaplanamaz | MEDIUM | OPEN | USER | Portföy kabulü birim fiyat veya gerçek maliyet ölçümü değildir. | D-09, GAP-T3 |
+| OF-013 | Craft Anything (skill_app_cloner) scope talebi | MEDIUM | CLOSED | ARCHITECT | G8/G10 riski nedeniyle kalıcı olarak reddedildi; skill_factory (USF) alternatif | D-95 Decision Log |
 
 ---
 
@@ -304,7 +304,7 @@ Bunlar dışında routine + geri döndürülebilir iş (spec/doc/analiz/envanter
 ### Craft Anything Analizi
 - Yol A+B önerildi (Tool Registry + skill_app_cloner.md)
 - Karar: ✅ CLOSED (REJECTED). G8/G10 riski ve skill_factory duplikasyonu nedeniyle scope'a alınmayacaktır.
-- Dayanak: D-95 (DECISION_LOG.md); register: OF-CRAFT-001 (CLOSED)
+- Dayanak: D-95 (DECISION_LOG.md); register: OF-013 (CLOSED)
 
 ### Model Portföyü SWOT
 - 7 küme analizi (frontier, hız/maliyet, görüntü, video, ses, embedding, erişim)
