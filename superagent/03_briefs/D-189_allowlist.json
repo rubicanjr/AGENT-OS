@@ -31,7 +31,8 @@
     "scripts/office_verifier_d189.ps1": 115,
     "scripts/ci_regression.txt": 60,
     "superagent/03_briefs/D-189_BRIEF.md": 90,
-    "superagent/03_briefs/D-189_allowlist.json": 80
+    "superagent/03_briefs/D-189_allowlist.json": 80,
+    "superagent/03_briefs/D-189_REPORT.md": 90
   },
   "limits_note": "SUPERSESSION: office_dispatch 260 -> 275 (olculen 269; R28/R29 zorunlu testler, TRAP-E). DECISION_LOG'a Faz C'de yazilacak.",
   "frozen": [

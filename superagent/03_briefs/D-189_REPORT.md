@@ -11,8 +11,8 @@ Commit/verify/denetim/bagimsiz review **yapilmadi** (BUILDER yazmaz). Korunan yo
 | `tools/office_dispatch.py` | 268 | 275 | `4925890d0a5f2e07` |
 | `scripts/office_verifier_d189.ps1` (yeni) | 113 | 115 | `c49585ab0ab752e2` |
 | `scripts/ci_regression.txt` | 18 | 60 | `3d7b7fd188b8efcc` |
-| `superagent/03_briefs/D-189_BRIEF.md` | 59 | 60 | `6e51d812ed0b94f2` |
-| `superagent/03_briefs/D-189_allowlist.json` | 44 | 40 | `067534d1335a67f0` |
+| `superagent/03_briefs/D-189_BRIEF.md` | 59 | 90 | `6e51d812ed0b94f2` |
+| `superagent/03_briefs/D-189_allowlist.json` | 45 | 80 | `fb3d72b2b79da3e0` |
 | `superagent/04_docs_memory_context/qa_reports/D-189.json` | 28 | 80 | `04d237bbdc56fdda` |
 
 ## 2. Self-test
