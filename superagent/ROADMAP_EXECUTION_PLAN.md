@@ -415,8 +415,17 @@ Bu bölüm 30 Kasım–1 Aralık kararlarını [ölçülen repo tabanı](https:/
 | Ofis sohbeti | [D-126 / PR #36](https://github.com/rubicanjr/AGENT-OS/pull/36) birleşti. [Sunucu](../tools/office_control.py#L93-L106) belirsiz isteği netleştirir ve sohbetten yazma niyeti için onay ister. | Serbest metinden keyfî komut veya uzak worker başlatma yetkisi yok. |
 | Görevi yürütme | [D-189 / PR #37](https://github.com/rubicanjr/AGENT-OS/pull/37) birleşti. [Dispatch](../tools/office_dispatch.py#L50-L87) journal yazılamazsa başarılı saymaz, detached HEAD'de durur. | Birleşmiş PR veya yerel `DONE`, belirli bir GitHub CI denemesinin sonucu değildir. |
 | Yetki ve inceleme | [D-183](https://github.com/rubicanjr/AGENT-OS/pull/31) ve [D-184](https://github.com/rubicanjr/AGENT-OS/pull/32) birleşti. [Reviewer defterinde](00_charter/REVIEWER_REGISTRY.json) kritik iş için insan ve Claude kayıtlıdır; [kapı](../scripts/ci_gate.py#L364-L390) raporu, incelenen commit'i ve sonraki kod farkını bağlar. | DSH veya ChatGPT Deep Research bulgu ve kaynak sağlayabilir; ayrı oturum açılması tek başına bağımsız onay, CI veya merge yetkisi vermez. |
-| GitHub dal koruması | 2 Aralık 2026 00.10 İstanbul gözleminde [master](https://api.github.com/repos/rubicanjr/AGENT-OS/branches/master) ve [stable](https://api.github.com/repos/rubicanjr/AGENT-OS/branches/stable) için `protected: false` döndü. Bağlantılar canlı durumu gösterir; ayar değişirse yeniden ölçülür. | CI işlerinin koşması, GitHub'ın birleşmeyi veya doğrudan yazmayı engellediği anlamına gelmez. `stable` için yalnız Actions yazabilir varsayılmaz. Merge operatöründür; dal koruması sonradan açılsa dahi kendiliğinden yetki devri olmaz. |
+| GitHub dal koruması | 2 Aralık 00.30 İstanbul'da repo erişimiyle alınan yanıtın üç alanı aşağıda sabitlendi. | CI'nin koşması birleşmenin veya doğrudan yazmanın engellendiğini kanıtlamaz. `stable` için yalnız Actions yazabilir varsayılmaz; merge operatöründür. |
 | D-191 kaynak ölçümü | Bootcamp'ta 9 modül, 19 konu, 8 aktif aday; dokuz görsel dahil 3.887/3.887 içerik incelendi. 21 maskeli URL'nin 0'ı credential olarak doğrulandı; 21'i belirsiz. | Kapsama, ders iddialarının doğruluğu veya kodun düzeltildiği anlamına gelmez. Gövde `SESSION_ONLY`; kalıcı indeks yalnız metadata. |
+
+**Dal gözlemi (2026-12-01 21:30:23–24 UTC).** `gh api repos/rubicanjr/AGENT-OS/branches/<dal> --jq '[.name,.protected,.commit.sha]|@tsv'` çıktısı (sekme ayraçlı; izin veya ayar değişikliği yapılmadı):
+
+```text
+master	false	3d8b332154f945a06f84d9b72ac9a4330dabc5c3
+stable	false	3d8b332154f945a06f84d9b72ac9a4330dabc5c3
+```
+
+Bu yalnız ölçüm anındaki API yanıtıdır. Sonraki ölçüm eski gözlemin yerine geçmez; erişim hatası bilinmeyen durumdur, `false` değildir.
 
 ### Kritik yol: güvenlikten kanıtlı iş devrine
 
