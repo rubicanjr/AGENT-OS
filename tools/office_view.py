@@ -28,7 +28,10 @@ def compute_layout(src=None):
     # masa atamasi: rol basina sabit yuva; ayni rol cok task ise SON event'in task'i/durumu
     evs, st, last = _evs(src), stream.states(_evs(src)), {}
     for e in evs:
+        # D-198: masa yalniz gecis tasiyan olaya baglanir; not/noop masayi degistiremez.
+        # Boylece masa ve board ayni dogruluk kaynagindan (states()) turer, celiski kapanir.
         if e.action == stream.SENT or e.role not in DESKS: continue
+        if not e.action.startswith(stream.TRANS): continue
         last[e.role] = e
     out = []
     for role in ROLES:
@@ -177,6 +180,14 @@ def self_test():
     compute_layout(p1); board_columns(p1); waiting_count(p1); stream.board(path=p1)
     chk("V11 okuma sirasinda dosya boyutu/ satir degismez (m=0)",
         before == (os.path.getsize(p1), len(open(p1, encoding="utf-8").read().splitlines())))
+    p13 = os.path.join(base, 'n.jsonl')
+    stream.emit('D-X', 'T-1', 'BUILDER', 'TRANSITION:IN_PROGRESS', 'OK', path=p13)
+    stream.emit('D-X', 'T-9', 'BUILDER', 'note', 'OK', path=p13)
+    lay13 = {d['role']: d for d in compute_layout(p13)}
+    cols13 = board_columns(p13)
+    inp13 = [c for c in cols13 if c['state'] == 'IN_PROGRESS'][0]['tasks']
+    chk('V13 not/noop masayi degistiremez; masa ve board ayni kaynaktan (D-198)',
+        lay13['BUILDER']['task_id'] == 'T-1' and lay13['BUILDER']['status'] == 'IN_PROGRESS' and 'T-1' in inp13)
     if os.environ.get(NESTED):
         chk("V12 nested guard (recursion yok)", True)
     else:
