@@ -1,0 +1,21 @@
+{
+  "decision": "D-197",
+  "phase": "A_pre_review",
+  "unfrozen": [
+    "superagent/03_briefs/D-197_BRIEF.md",
+    "superagent/03_briefs/D-197_allowlist.json",
+    "scripts/office_verifier_d197.ps1"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-197_BRIEF.md": "Üç Fleet hatası: taban ölçümü, önerilen uygulama sınırı ve ön inceleme soruları.",
+    "superagent/03_briefs/D-197_allowlist.json": "Yalnız Faz A; ürün yolu veya kapanış kaydı açılmaz.",
+    "scripts/office_verifier_d197.ps1": "Yalnız tabandaki D-139 şablonunun karar kimliği ikameli bayt-eşit kopyası."
+  },
+  "limits": {
+    "superagent/03_briefs/D-197_BRIEF.md": 100,
+    "superagent/03_briefs/D-197_allowlist.json": 35,
+    "scripts/office_verifier_d197.ps1": 120
+  },
+  "frozen": ["* (unfrozen dışındaki tüm yollar)"],
+  "tests": ["fleet", "journal_sha_unchanged"]
+}
