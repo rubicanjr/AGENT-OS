@@ -70,7 +70,6 @@ foreach($t in @($al.tests)){
   }
   if($t -cnotmatch '^[a-z0-9_]+$'){ AddChk ('selftest:' + $t) 'exit0' 'BAD_NAME' $false; continue }
   $mod = 'tools\' + $t + '.py'
-  if(-not (Test-Path -LiteralPath $mod)){ $mod = 'scripts\' + $t + '.py' }  # D-203 beyanli sapma: ofis_servis scripts/ altinda; tools/ konvansiyonu once korunur
   if(Test-Path -LiteralPath $mod){
     python $mod --self-test | Out-Null
     AddChk ('selftest:' + $t) 'exit0' "exit=$LASTEXITCODE" ($LASTEXITCODE -eq 0)

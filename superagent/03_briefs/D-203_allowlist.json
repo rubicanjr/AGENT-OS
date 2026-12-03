@@ -22,7 +22,5 @@
   "superagent/00_charter/DECISION_LOG.md": 310
  },
  "frozen": [],
- "tests": [
-  "ofis_servis"
- ]
+ "tests": []
 }
