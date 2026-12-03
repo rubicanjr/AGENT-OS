@@ -24,13 +24,26 @@ PROFILLER = {
 BASLANGIC_PENCERE = 30.0  # bu sure icinde port acilmadiysa STARTING degil PROCESS_RUNNING (takili)
 
 
+class _NoRedirect(urlreq.HTTPRedirectHandler):
+    def redirect_request(self, *a): return None  # redirect TAKIP EDILMEZ: localhost-only sozlesmesi (dis sizma yok)
+
+_OPENER = urlreq.build_opener(_NoRedirect, urlreq.ProxyHandler({}))  # bos proxy: sistem proxy'si ASLA kullanilmaz
+
 def _http(port, yol, timeout=TIMEOUT):
-    """(kod, obj|None, ham) — timeout/baglanti hatasi (None,None,''); JSON bozuksa obj None ama ham dolu."""
+    """(kod, obj|None, ham) — timeout/baglanti hatasi (None,None,''); JSON bozuksa obj None ama ham dolu.
+    B8: toplam sure sinirli (yavas/trickle sunucusu sonsuza kadar bekletemez); B6: redirect/proxy yok."""
     try:
-        r = urlreq.urlopen("http://%s:%d%s" % (HOST, port, yol), timeout=timeout)
-        ham = r.read(8192).decode("utf-8", "replace")
-        try: return r.status, json.loads(ham), ham
-        except ValueError: return r.status, None, ham
+        r = _OPENER.open("http://%s:%d%s" % (HOST, port, yol), timeout=timeout)
+        parca, ham, son = 0, [], time.time() + timeout  # toplam deadline — recv basina degil butun okuma icin
+        while time.time() < son:
+            try: parca = r.read(2048)
+            except OSError: break
+            if not parca: break
+            ham.append(parca)
+            if sum(len(x) for x in ham) >= 8192: break
+        metin = b"".join(ham).decode("utf-8", "replace")
+        try: return r.status, json.loads(metin), metin
+        except ValueError: return r.status, None, metin
     except HTTPError as e: return e.code, None, ""
     except (URLError, OSError): return None, None, ""
 
@@ -53,17 +66,21 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
     acik = bool(port_test(port)) if port else False
     kod, obj, ham = http(port, profil.get("yol", "/health")) if acik else (None, None, "")
     # 1) HTTP sema-dogrulamali kanit en guclu sinyal
+    sahiplik = ("erisim_reddi" if pid_erisim else "canli" if pid_canli else "olu/yok" if pid_kayit else "kayitsiz") if svc else "dogrulanamadi"
     if kod == 200:
-        if not profil.get("shema"):  # viewer profili: 200+govde yeterli
-            return {"durum": "READY", "neden": "http200+govde", "detay": {"port": port}}
+        if not profil.get("shema"):  # viewer profili: 200 + BOS OLMAYAN govde (B2)
+            if ham.strip(): return {"durum": "READY", "neden": "http200+govde", "sahiplik": sahiplik, "detay": {"port": port}}
+            return {"durum": "DEGRADED", "neden": "http200 ama govde BOS — kanit zayif", "sahiplik": sahiplik, "detay": {"port": port}}
+        if obj is not None and not isinstance(obj, dict):  # B1: JSON objesi olmayan gecerli yanit — cokme yok
+            return {"durum": "DEGRADED", "neden": "http200 ama JSON obje degil (%s)" % type(obj).__name__, "sahiplik": sahiplik, "detay": {"port": port}}
         if obj and obj.get("ok") is True and all(k in obj for k in profil["shema"]):
             if pid_kayit and pid_canli is False:  # servis yanit veriyor ama kayitli pid OLMUS: yanlis surec sahiplenme suphesi
-                return {"durum": "DEGRADED", "neden": "saglikli_yanit+OLMUS_kayitli_pid (port baska surecte olabilir)", "detay": {"port": port}}
-            return {"durum": "READY", "neden": "http200+sema+ok", "detay": {"port": port, "anahtar": sorted(obj)[:8]}}
-        return {"durum": "DEGRADED", "neden": "http200+sema_eksik/ok_false", "detay": {"port": port, "govde": (ham or "")[:80]}}
+                return {"durum": "DEGRADED", "neden": "saglikli_yanit+OLMUS_kayitli_pid (port baska surecte olabilir)", "sahiplik": sahiplik, "detay": {"port": port}}
+            return {"durum": "READY", "neden": "http200+sema+ok", "sahiplik": sahiplik, "detay": {"port": port, "anahtar": sorted(obj)[:8]}}
+        return {"durum": "DEGRADED", "neden": "http200+sema_eksik/ok_false", "sahiplik": sahiplik, "detay": {"port": port, "govde": (ham or "")[:80]}}
     if acik:
         # port acik ama health yok/bozuk: bir sey servis veriyor, saglikli oldugu KANITLANAMADI
-        return {"durum": "UNHEALTHY", "neden": "port_acik+health_%s" % (kod or "timeout/yok"), "detay": {"port": port, "kod": kod}}
+        return {"durum": "UNHEALTHY", "neden": "port_acik+health_%s" % (kod or "timeout/yok"), "sahiplik": sahiplik, "detay": {"port": port, "kod": kod}}
     # 2) port kapali: surec sinyallerine bak
     if pid_erisim:
         return {"durum": "UNKNOWN", "neden": "pid sorgulanamiyor (erisim reddi) + port kapali — kesin olu/bayat DENEMEZ", "detay": {"port": port}}
@@ -78,11 +95,15 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
 
 def probe_all(dizin=None, http=None, port_test=None):
     """Tum bilinen servisler icin probe. dizin: ofis_pids.json'in dizini (None: kayitsiz probe)."""
-    kayitlar = {}
+    kayitlar, kayit_hata = {}, None
     if dizin and svc:
-        try: kayitlar = svc.pid_oku(dizin)[0]
-        except Exception: kayitlar = {}
-    return {ad: probe(ad, pid_kayit=kayitlar.get(ad), http=http, port_test=port_test) for ad in PROFILLER}
+        try:
+            kayitlar, kayit_hata = svc.pid_oku(dizin)  # B5: bozuk kayit sessizce 'yok' SAYILMAZ
+        except Exception: kayitlar, kayit_hata = {}, "okunamadi"
+    out = {ad: probe(ad, pid_kayit=kayitlar.get(ad), http=http, port_test=port_test) for ad in PROFILLER}
+    if kayit_hata:
+        for v in out.values(): v["sahiplik"] = "kayit_bozuk: %s" % str(kayit_hata)[:60]  # sahiplik kaniti guvenilmez — sessizce yok sayilmadi
+    return out
 
 
 def self_test():
@@ -111,11 +132,11 @@ def self_test():
         simdi_str = time.strftime("%Y-%m-%dT%H:%M:%S")
         kayit_canli = {"pid": os.getpid(), "olusturma": svc.surec_zamani(os.getpid()) if svc else "x", "port": 8765, "baslangic": simdi_str}
         r6 = probe("bridge", pid_kayit=kayit_canli, http=bozuk, port_test=kapali)
-        t("H6 STARTING: canli pid + kapali port + pencere ici", (r6["durum"] == "STARTING") if svc else True)
+        t("H6 STARTING: canli pid + kapali port + pencere ici", bool(svc) and r6["durum"] == "STARTING")
         eski = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() - 3600))
         kayit_eski = dict(kayit_canli, baslangic=eski)
         r7 = probe("bridge", pid_kayit=kayit_eski, http=bozuk, port_test=kapali)
-        t("H7 PROCESS_RUNNING: canli pid + pencere ASIMI + port kapali (takili)", (r7["durum"] == "PROCESS_RUNNING") if svc else True)
+        t("H7 PROCESS_RUNNING: canli pid + pencere ASIMI + port kapali (takili)", bool(svc) and r7["durum"] == "PROCESS_RUNNING")
         olu = {"pid": 99999999, "olusturma": "x", "port": 8765, "baslangic": "-"}
         r8 = probe("bridge", pid_kayit=olu, http=bozuk, port_test=kapali)
         t("H8 STOPPED: kayitli pid olu + port kapali", r8["durum"] == "STOPPED")
@@ -144,6 +165,33 @@ def self_test():
         srv.shutdown(); srv.server_close(); time.sleep(0.3)
         r12 = probe("bridge", profil=profil)
         t("H12 sunucu kapandiktan sonra: READY degil — bayat kanit uretilmez", r12["durum"] in ("UNHEALTHY", "STOPPED"))
+        # --- delta-2 adversarial negatif testler (B1/B2/B6/B8 + sahiplik ayrimi)
+        r14 = probe("bridge", http=lambda pp, yy: (200, [1, 2], "[]"), port_test=acik)
+        t("H14 B1: JSON-obje-olmayan 200 -> DEGRADED, probe COKMEZ", r14["durum"] == "DEGRADED" and "obje degil" in r14["neden"])
+        r15 = probe("viewer", http=lambda pp, yy: (200, None, ""), port_test=acik)
+        t("H15 B2: viewer bos-govde 200 -> READY DEGIL", r15["durum"] == "DEGRADED")
+        r16 = probe("bridge", http=saglikli, port_test=acik)
+        t("H16 sahiplik ayri kanit: READY yaninda sahiplik alani var (readiness != sahiplik)", r16["durum"] == "READY" and "sahiplik" in r16)
+        class HRedir(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(302); self.send_header("Location", "http://169.254.169.254/meta"); self.end_headers()
+            def log_message(self, *a): pass
+        srv2 = ThreadingHTTPServer(("127.0.0.1", 0), HRedir); threading.Thread(target=srv2.serve_forever, daemon=True).start()
+        kod_r, _, _2 = _http(srv2.server_address[1], "/health")
+        srv2.shutdown(); srv2.server_close()
+        t("H17 B6: redirect TAKIP EDILMEZ (dis adrese sizma yok; kod 302 ya da hata, asla hedef)", kod_r in (302, None))
+        import socketserver
+        class HTrickle(BaseHTTPRequestHandler):
+            def do_GET(self):  # her parca arasi bekleme — toplam deadline olmazsa probe uzun sure takilir
+                self.send_response(200); self.send_header("Content-Length", "8000"); self.end_headers()
+                for _ in range(4):
+                    try: self.wfile.write(b"x" * 100); self.wfile.flush(); time.sleep(1.2)
+                    except OSError: break
+            def log_message(self, *a): pass
+        srv3 = ThreadingHTTPServer(("127.0.0.1", 0), HTrickle); threading.Thread(target=srv3.serve_forever, daemon=True).start()
+        t0 = time.time(); _http(srv3.server_address[1], "/", timeout=2.0); gecen = time.time() - t0
+        srv3.shutdown(); srv3.server_close()
+        t("H18 B8: trickle sunucusunda toplam sure sinirli (<%gs, olculen %.1f)" % (6.0, gecen), gecen < 6.0)
         tum = probe_all()
         t("H13 probe_all hicbir servis yokken cokmez", set(tum) == set(PROFILLER) and all(v["durum"] in ("STOPPED", "UNKNOWN", "UNHEALTHY", "READY") for v in tum.values()))
     finally:

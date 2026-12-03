@@ -17,7 +17,7 @@
   "superagent/03_briefs/D-204_BRIEF.md": 30,
   "superagent/03_briefs/D-204_allowlist.json": 50,
   "scripts/office_verifier_d204.ps1": 120,
-  "tools/office_health.py": 200,
+  "tools/office_health.py": 230,
   "superagent/03_briefs/D-204_REPORT.md": 40,
   "superagent/04_docs_memory_context/qa_reports/D-204.json": 20,
   "superagent/00_charter/DECISION_LOG.md": 320,
