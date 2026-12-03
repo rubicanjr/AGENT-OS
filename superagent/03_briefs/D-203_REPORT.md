@@ -31,3 +31,9 @@ Gercek Linux kosusu yapilmadi (ARM64 deployment'ta). KAPATMA tarafindaki erisim-
 - Belirsizlik durustlugu: mesaj 'bayat sayildi (sorgulanamadigi icin durumu belirsizdi)' — kesinlik iddiasi yok. S34 esdeger-sart guncellemesi beyanli.
 - Red-green: S36+S36b FAIL -> fix -> 37/37 PASS exit=0. Yabanci surece dokunulmuyor (S36b olcmu).
 - Limit 660->700 supersession beyanli. Kapsam disi birakilan testler: disk-dolu/kismi-yazma enjeksiyonu (dizin-yolu yontemi erisim/hata sinifini kapsiyor; kismi yazma OS-seviyesinde ek enjeksiyon gerektirir — aday backlog).
+
+## delta-6 — dayanikli kayit sozlesmesi (adversarial R4, 4 bulgu)
+- 4 bulgu DOGRULANDI: bayatlar sozlugu yalniz bellekteydi; Popen-hatasi/erken-olum/port-yarisi/baslatici-cokmesinde kanit kayboluyordu.
+- Yeni sozlesme: ARSIV-FIRST + FAIL-CLOSED. Kanit once dayanikli yazilir; arsiv yazilamazsa kayit KORUNUR ve servis BASLATILMAZ (kullanici direktifi: belirsizlikte fail-closed). onceki_bayat gomme gereksizlesti, kaldirildi.
+- Red-green: S35/S36/S36b FAIL -> fix + test-akisi duzeltmesi -> 37/37 PASS exit=0. Test tasarim hatasi da bulundu: S35-S36 arasi stray pid_yaz kaydi siliyordu (izole repro implementasyonun dogru oldugunu kanitladi).
+- Kapsam: 37/37 regresyon korundu, hicbir test zayiflatilmadi; S36 placeholder yerine gercek iyilesme-aki testi yazildi.

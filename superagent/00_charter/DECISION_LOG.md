@@ -241,3 +241,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-203** (delta-3) | CI fix v2: verifier byte-esit sablon + tests=[] (kanit CI dedicated ofis_servis adimi); copy_check+dry-run PASS | ICRA | D-203 CLOSED_WITH_GAPS |
 | **D-203** (delta-4) | adversarial B1 fix: arsiv-OSError durust raporlama + S35 (red-green); limit 640->660 supersession | ICRA | D-203 CLOSED_WITH_GAPS |
 | **D-203** (delta-5) | kayit butunlugu: arsiv-OSError'de onceki_bayat gomme, belirsizlik-durust mesaj, S36/S36b red-green, 37/37; limit 660->700 supersession | ICRA | D-203 CLOSED_WITH_GAPS |
+| **D-203** (delta-6) | arsiv-first + FAIL-CLOSED kayit sozlesmesi (R4 4 bulgu); S35/S36/S36b red-green, 37/37 | ICRA | D-203 CLOSED_WITH_GAPS |

@@ -257,7 +257,7 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
         out("UYARI: %s; dosya ofis_pids.json.bozuk olarak saklandi. Onceden baslatilmis servis varsa OFIS_KAPAT onu KAPATAMAZ." % hata)
         rapor["kod"] = 3
     logdir = os.path.join(dizin, "logs"); os.makedirs(logdir, exist_ok=True)
-    yeni, surecler, bayatlar = [], {}, {}
+    yeni, surecler = [], {}
     # Boruya giden cikti her yerelde ayni kodlanir (ASCII disi karakter servisi cokertmez); log'lar UTF-8.
     cevre = dict(os.environ if env is None else env, PYTHONIOENCODING="utf-8")
     for ad, port, argv, cwd in servisler:
@@ -267,12 +267,16 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
                 rapor["kod"] = rapor["kod"] or 1; continue
             # D-203: port KAPALI ise servis kesinlikle servis vermiyor — kayit bayattir (canli kanit: WUDFHost pid-reuse kilidi).
             # Baslatmak guvenli: cakisma olsa bind hatasiyla zararsiz cikilir. KAPATMA tarafinda temkin aynen korunur (S24).
-            stale = kayitlar.pop(ad)
-            arsiv = "arsivlendi"
+            # delta-6 sozlesmesi: kanit ONCE dayanikli yazilir (arsiv-first). Yazilamazsa FAIL-CLOSED — kayit korunur, baslatma yapilmaz;
+            # boylece Popen-hatasi/erken-olum/port-yarisi/baslatici-cokmesi senaryolarinin HICBIRINDE kanit kaybolmaz (adversarial R4).
+            stale = kayitlar[ad]
             try:
                 with open(os.path.join(dizin, "ofis_pids_stale.jsonl"), "a", encoding="utf-8") as f: f.write(json.dumps({"servis": ad, "kayit": stale, "neden": "erisim_reddi+port_kapali"}) + chr(10))
-            except OSError: arsiv = "arsiv YAZILAMADI"; bayatlar[ad] = stale  # sahiplik kaniti KAYBOLMAZ: yeni kayda onceki_bayat olarak gomulur
-            out("%s: kayitli pid %d sorgulanamadi ama port %d KAPALI — kayit bayat sayildi (sorgulanamadigi icin durumu belirsizdi), %s, servis baslatiliyor." % (ad, stale["pid"], port, arsiv))
+            except OSError as e:
+                out("%s: bayat kayit arsivlenemedi (%s) — kanit kaybini onlemek icin FAIL-CLOSED: kayit KORUNDU, servis BASLATILMADI." % (ad, e.__class__.__name__))
+                rapor["kod"] = rapor["kod"] or 1; continue
+            kayitlar.pop(ad)
+            out("%s: kayitli pid %d sorgulanamadi ama port %d KAPALI — kayit bayat sayildi (sorgulanamadigi icin durumu belirsizdi), arsivlendi, servis baslatiliyor." % (ad, stale["pid"], port))
         if port_acik(port):
             if ad in kayitlar and canli(kayitlar[ad]):
                 out("%s zaten acik (%d, pid %d)" % (ad, port, kayitlar[ad]["pid"]))
@@ -301,7 +305,7 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
         z = surec_zamani(p.pid)
         if z is None or z == ERISIM:
             out("%s BASLAMADI (hemen kapandi); log: %s" % (ad, log)); rapor["kod"] = rapor["kod"] or 1; continue
-        kayitlar[ad] = {"pid": p.pid, "olusturma": z, "port": port, "baslangic": time.strftime("%Y-%m-%dT%H:%M:%S"), "onceki_bayat": bayatlar.get(ad),
+        kayitlar[ad] = {"pid": p.pid, "olusturma": z, "port": port, "baslangic": time.strftime("%Y-%m-%dT%H:%M:%S"),
                         "pompa": {"pid": pompa.pid, "olusturma": surec_zamani(pompa.pid)}}
         yeni.append(ad); surecler[ad] = (p, log)
     if yeni: time.sleep(0.4)
@@ -561,25 +565,21 @@ def self_test():
             y35 = baslat(d10, [_sahte("e", p35)], out=log.append)
         finally:
             globals()["surec_zamani"] = gercek
-        os.rmdir(sp)
-        t("S35 arsiv yazimi OSError: mesaj dogru raporlar (YAZILAMADI), kayit yine kaldirilir, servis baslar — sahte arsivlendi iddiasi YOK",
-          y35 == ["e"] and any("YAZILAMADI" in l for l in log) and not any("arsivlendi," in l for l in log))
-        kapat(d10, out=sus); pid_yaz(d10, {})
-        # --- S36 (adversarial R3): arsiv YAZILAMAZSA sahiplik kaniti kaybolmamali — bayat kayit yeni kayda gomulur
-        p36 = _bos_port(); log = []
-        os.mkdir(sp)  # arsiv yolu tekrar DIZIN
-        pid_yaz(d10, {"e": {"pid": yabanci.pid, "olusturma": "x", "port": p36, "baslangic": "-"}})
+        os.rmdir(sp); log35 = list(log)
+        t("S35 arsiv OSError: FAIL-CLOSED — servis BASLATILMAZ, kayit KORUNUR (kanit ofis_pids.json'da dayanikli), mesaj durust",
+          y35 == [] and any("FAIL-CLOSED" in l for l in log) and "e" in pid_oku(d10)[0])
+        # --- S36 (adversarial R3/delta-6): FAIL-CLOSED sonrasi iyilesme — arsiv yolu duzelince baslatma basarili, kanit jsonl'de
+        log = []  # S35'te kayit korunmustu ("e" hala ofis_pids.json'da) ve arsiv-dizini rmdir ile temizlendi
         try:
             globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
-            y36 = baslat(d10, [_sahte("e", p36)], out=log.append)
+            y36 = baslat(d10, [_sahte("e", p35)], out=log.append)
         finally:
             globals()["surec_zamani"] = gercek
-        os.rmdir(sp)
-        yeni36 = pid_oku(d10)[0].get("e", {})
-        t("S36 arsiv OSError: bayat kayit onceki_bayat olarak yeni kayda gomulur (sahiplik kaniti KORUNUR), mesaj durust, servis baslar",
-          y36 == ["e"] and yeni36.get("onceki_bayat", {}).get("pid") == yabanci.pid and any("YAZILAMADI" in l for l in log))
-        t("S36b belirsizlik durustlugu: mesaj kesinlik iddia ETMEZ (bayat SAYILDI ifadesi), yabanci surece dokunulmadi",
-          any("bayat sayildi" in l for l in log) and not any("kesin" in l.lower() for l in log) and yabanci.poll() is None)
+        arsiv_ok = os.path.exists(sp) and (chr(10) + open(sp, encoding="utf-8").read() + chr(10)).count(str(yabanci.pid)) > 0
+        t("S36 FAIL-CLOSED sonrasi iyilesme: servis baslar, bayat kayit arsiv jsonl'de DAYANIKLI (pid eslesmesi), kanit zinciri tamam",
+          y36 == ["e"] and arsiv_ok and yabanci.poll() is None)
+        t("S36b sahte-basari yok: FAIL-CLOSED mesajinda basari iddiasi bulunmaz (S35 logu), belirsizlik durustlugunda kesinlik iddiasi yok (S34 logu)",
+          not any("baslatildi" in l or "arsivlendi," in l for l in log35) and any("KORUNDU" in l for l in log35))
         kapat(d10, out=sus); pid_yaz(d10, {})
         d11 = yeni_dizin("d11"); p11 = _bos_port(); os.makedirs(os.path.join(d11, "logs", "x.log"))  # log yolu DIZIN: pompa dosyayi acamaz
         baslat(d11, [_sahte("x", p11)], out=sus); a11 = _bekle(p11, True)
