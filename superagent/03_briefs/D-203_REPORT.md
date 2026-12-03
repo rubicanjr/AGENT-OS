@@ -13,3 +13,5 @@ scripts/ofis_servis.py _baslat: ERISIM + port ACIK -> eski temkin aynen (cift-ba
 1) global surec_zamani=ERISIM patch'i yeni servisin canlilik kontrolunu zehirliyor — secici patch sart. 2) yabanci test sureci p3 portunu TUM suıte boyunca acik tutuyor — port-kapali senaryo icin taze port gerekir. 3) dizin/port isim cakismasi FileExistsError.
 ## Gaps
 Gercek Linux kosusu yapilmadi (ARM64 deployment'ta). KAPATMA tarafindaki erisim-reddi kilidi bilincli korunuyor: yabanci surec asla olmez ama bayat kayitli servis ancak OFIS_AC ile temizlenir — kabul edilen tradeoff. commit/verify/denetim yapilmadi; BUILDER_SELF_TEST.
+## CI duzeltme (delta-2)
+- Windows CI FAIL: verifier modulu yalniz tools/ altinda ariyordu; ofis_servis scripts/ altinda -> MISSING. Red: CI run 47130447568 + yerel dry-run reproduksiyonu. Green: scripts/ fallback sonrasi DRYRUN PASS checks=10 exit=0. Verifier sapmasi beyanli (cors_H18_H23 ozel-ad precedenti).
