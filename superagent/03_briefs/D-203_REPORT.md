@@ -24,3 +24,10 @@ Gercek Linux kosusu yapilmadi (ARM64 deployment'ta). KAPATMA tarafindaki erisim-
 - B4 DOGRULANDI (GAP): baslatma sonrasi readiness dogrulamasi YOK — surec canliligi != servis hazirligi. Kapsam disi birakildi (ayri karar adayi: baslat-sonrasi /health probe).
 - B5 DOGRULANDI (belgelendi): tests=[] verifier artefaktinda kanit boslugu yaratir; CI dedicated adimi (ubuntu+windows) kapatir, role_gate yerel akisi etkilenmez (verifier -DryRun CI'da kosar). Kabul edilen taviz, sablon degisikligi ayri karar.
 - B6 DOGRULANDI (CAPABILITY_GAP: otomatik_recovery_tetikleme_yok): D-203 recovery FONKSIYONUNU duzeltti; tetikleyici (watchdog) YOK — kullanici hala OFIS_AC kosmali. Ayri karar adayi.
+
+## delta-5 — kayit butunlugu sozlesmesi (adversarial R3)
+- B1-devami PARTIALLY_FIXED idi: arsiv OSError'de bayat kayit hicbir yerde saklanmadan dusuyordu -> sahiplik kaniti kaybi.
+- Yeni sozlesme: arsiv basarili -> kayit jsonl'de; arsiv BASARISIZ -> bayat kayit yeni servis kaydina onceki_bayat olarak gomulur, ofis_pids.json'da dayanikli kalir. Hicbir senaryoda sessiz kayip yok.
+- Belirsizlik durustlugu: mesaj 'bayat sayildi (sorgulanamadigi icin durumu belirsizdi)' — kesinlik iddiasi yok. S34 esdeger-sart guncellemesi beyanli.
+- Red-green: S36+S36b FAIL -> fix -> 37/37 PASS exit=0. Yabanci surece dokunulmuyor (S36b olcmu).
+- Limit 660->700 supersession beyanli. Kapsam disi birakilan testler: disk-dolu/kismi-yazma enjeksiyonu (dizin-yolu yontemi erisim/hata sinifini kapsiyor; kismi yazma OS-seviyesinde ek enjeksiyon gerektirir — aday backlog).
