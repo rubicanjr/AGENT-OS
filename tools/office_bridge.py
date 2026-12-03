@@ -9,7 +9,8 @@ sys.path.insert(0, HERE)
 import office_stream as stream
 HOST, DEFAULT_PORT, COLS = "127.0.0.1", 8765, list(stream.COLS)
 ORIGIN = "http://127.0.0.1:8899"
-ROUTES = {"/health": "health", "/events": "events", "/board": "board", "/waiting": "waiting"}
+ROUTES = {"/health": "health", "/events": "events", "/board": "board", "/waiting": "waiting",
+          "/snapshot": "snapshot"}
 SEED = [("T1", "ARCHITECT", "TRANSITION:SCHEDULED"), ("T1", "BUILDER", "TRANSITION:IN_PROGRESS"),
         ("T2", "BUILDER", "TRANSITION:WAITING_DECISION")]
 
@@ -26,6 +27,14 @@ def payload(kind, journal):
         return [e.to_dict() for e in stream.read_events(journal)]
     if kind == "waiting":
         return stream.waiting(journal)
+    if kind == "snapshot":
+        # D-199: events+board+waiting TEK journal okumasindan — istemci yirtik anlik goruntu alamaz.
+        evs = stream.read_events(journal)
+        sts, ords = stream.states(evs), {x.value: i for i, x in enumerate(stream.State)}
+        srows = sorted(([v["state"], k, v["decision_id"], v["role"], v["status"]] for k, v in sts.items()),
+                       key=lambda r: (ords.get(r[0], 99), r[1], r[2]))
+        return {"columns": COLS, "rows": srows, "events": [e.to_dict() for e in evs],
+                "waiting": stream.waiting(evs), "seq": len(evs)}
     st, order = stream.states(journal), {s.value: i for i, s in enumerate(stream.State)}
     rows = sorted(([v["state"], k, v["decision_id"], v["role"], v["status"]] for k, v in st.items()),
                   key=lambda r: (order.get(r[0], 99), r[1], r[2]))
@@ -104,8 +113,8 @@ def self_test():
     for tid, role, act in SEED: stream.emit("D-122", tid, role, act, "OK", "", j)
     size0 = os.path.getsize(j)
     srv, th, r = _probe(j, [("GET", "/health"), ("GET", "/events"), ("GET", "/board"),
-                            ("GET", "/waiting"), ("POST", "/events"), ("GET", "/unknown")])
-    health, events, board, waiting, post, unknown = r
+                            ("GET", "/waiting"), ("POST", "/events"), ("GET", "/unknown"), ("GET", "/snapshot")])
+    health, events, board, waiting, post, unknown, snap = r
     chk("B1 /health 200 + mutlak journal yolu + events=3", health[0] == 200 and health[1]["ok"] is True
         and health[1]["journal"] == os.path.abspath(j) and health[1]["events"] == 3)
     chk("B2 /events journal ile birebir (3 olay)", events[0] == 200 and len(events[1]) == len(_lines(j)) == 3
@@ -130,6 +139,11 @@ def self_test():
         and "access-control-allow-origin" not in rc[2][2] and rc[1][0] == 200 and rc[1][2].get("access-control-allow-origin") == ORIGIN)
     chk("B11 journal boyutu degismedi (m=0, salt-okur)", os.path.getsize(j) == size0 and len(_lines(j)) == 3)
     chk("B12 self-test sonrasi kalici thread yok", th.is_alive() is False)
+    chk("B13 /snapshot tek okuma: events+rows+waiting+seq tutarli (D-199)",
+        snap[0] == 200 and snap[1]["seq"] == len(snap[1]["events"]) == 3
+        and snap[1]["columns"] == COLS and snap[1]["waiting"] == ["T2"]
+        and any(row[1] == "T1" and row[0] == "IN_PROGRESS" for row in snap[1]["rows"])
+        and snap[1]["events"] == events[1])
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     shutil.rmtree(base, ignore_errors=True)
     return 0 if all(x for _, x in ok) else 1
