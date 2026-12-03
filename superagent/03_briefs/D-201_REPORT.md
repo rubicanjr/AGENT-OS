@@ -29,3 +29,19 @@ T2: hukum yok, olcum var (16/16 cikti). T6: PASS ilan edilmedi; yalniz CI yesili
 T8: belirsizlikte fail-closed (finalize hata durumunda json yazmaz).
 
 commit/verify/denetim yapilmadi — olcum CI windows job'unda dry-run ile dogrulanacak.
+
+## Delta (adversarial denetim sonrasi guclendirme — kullanici Faz-3 talimati)
+Eklenen korumalar (hepsi pozitif+negatif testli, self-test 16->26):
+- Lock: paralel finalize/prepare O_EXCL kilit ile engellenir (T20/T21)
+- atomic_write: temp+os.replace, yari-m yazim gozlemlenemez (T17) — TEK dosya atomik;
+  iki dosyanin BIRLIKTE atomikligi garanti DEGLDIR (bilincli sinir; md+json cifti icin kabul riski raporlandi)
+- kanit whitelist: yalniz diff --check sabiti + tools/*.py --self-test semasi kosar; sema-disi exit=-2 (T18/T19)
+- BOM fail-closed; CRLF hash git blob semantigiyle (T12)
+- staged!=worktree tespiti: commit'e bayat icerik gitmesi engellenir (T22-T24; strip bug'i delta'da bulundu+duzeltildi)
+- mevcut json koruma: ayni icerikse idempotent skip; farkliysa veya bozuksa FAIL (yetkisiz overwrite yok)
+- base-freshness: origin/master atasi kontrolu erken uyari
+- reviewer parametresi registry validasyonlu; human HARDCODE kimlik dogrulama DEGILDIR —
+  arac kimlik dogrulayamaz, kayit ancak insanin kendisi kosarsa gecerli (ciktida acik uyari)
+SUPERSESSION BEYANI: review_prep.py limit 260->380 (korumalarin testleri zorunlu; test azaltilmadi).
+Kalan riskler (dürüst): kilit sistem temp'inde — repo-bazli degil; crash sonrasi bayat kilit elle silinir;
+kanit komutlari builder'in kodunu kosar — kotu niyetli self-test'i arac bilemez (tek savunma gercek insan diff incelemesi).

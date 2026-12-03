@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-# review_prep.py - D-201 REVIEW_PREP: insan reviewer icin review hazirlama/dogrulama araci.
-# Ilke: hukum INSANIN; arac yalniz mekanik sarti (sha, hash, kanit exit, sema) hazirlar ve dogrular.
-# INSAN_HUKUM_TODO isareti dururken finalize FAIL (fail-closed). Commit/push arac yapmaz.
-# stdlib-only; ag yok (git fetch kullaniciya ait); LLM yok; token/gizli okumaz.
+# review_prep.py - D-201 REVIEW_PREP: insan reviewer icin review hazirlama/dogrulama YARDIMCISI.
+# Konum: bagimsiz reviewer/security authority DEGIL — mekanik hazirlik + dogrulama asistani.
+# Kimlik dogrulamasi YAPAMAZ: kaydin gecerliligi, finalize'i insan revieweriin KENDISI nin
+# calistirmasina ve commit'i insanin atmasina baglidir — arac bunu olcemez, beyan eder.
+# Hukum yazmaz: INSAN_HUKUM_TODO dururken finalize FAIL. Commit/push YAPMAZ.
+# stdlib-only; ag yok; LLM yok; token/gizli okumaz.
 import hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -13,6 +15,8 @@ SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 ACTOR_RE = re.compile(r"^[a-z0-9_-]+$")
 BRANCH_RE = re.compile(r"^d-(\d{3})-[a-z0-9-]+$")
 DIFFCHECK = "git diff --check origin/master...HEAD"
+KANIT_RE = re.compile(r"^(git diff --check origin/master\.\.\.HEAD|python tools/[a-z0-9_]+\.py --self-test)$")
+BOM = b"\xef\xbb\xbf"
 
 
 def git(root, *args):
@@ -33,6 +37,35 @@ def lf_bytes(path):
 def blob_sha256(path):
     # git blob semantigi: .gitattributes eol=lf -> blob = LF baytlari; CI kapi aynisini hash'ler.
     return hashlib.sha256(lf_bytes(path)).hexdigest()
+
+
+def atomic_write(path, data):
+    # ayni dizinde temp + os.replace: yari-m yazim gozlemlenemez (tek dosya icin atomik).
+    d = os.path.dirname(path) or "."
+    fd, tmp = tempfile.mkstemp(dir=d, prefix=".rp_tmp_")
+    try:
+        with os.fdopen(fd, "wb") as f: f.write(data)
+        os.replace(tmp, path)
+    except OSError:
+        try: os.unlink(tmp)
+        except OSError: pass
+        raise
+
+
+class Lock:
+    # paralel finalize/prepare ayni repoda yarismasin: O_EXCL kilit; alinamazsa fail-closed.
+    def __init__(self, root):
+        self.path = os.path.join(tempfile.gettempdir(), "review_prep_%s.lock" % hashlib.sha256(root.encode()).hexdigest()[:16])
+    def __enter__(self):
+        try:
+            self.fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except OSError:
+            print("FAIL: baska bir review_prep sureci calisiyor ya da onceki kilit yarim kaldi: " + self.path)
+            print("  surec calismiyorsa kilidi elle sil ve tekrarla."); return False
+        os.write(self.fd, str(os.getpid()).encode()); os.close(self.fd); return True
+    def __exit__(self, *a):
+        try: os.unlink(self.path)
+        except OSError: pass
 
 
 def registry(root):
@@ -60,10 +93,16 @@ def derive_kanit(root):
     return cmds
 
 
+def kanit_allowed(cmd):
+    # yalniz bilinen guvenli sema kosabilir: diff --check sabiti ya da tools/*.py --self-test.
+    return bool(KANIT_RE.match(cmd))
+
+
 def run_kanit(cmds, root):
-    # komutlar GERCEKTEN kosulur; exit kodu oldugu gibi kaydedilir. susturma/doldurma YOK.
+    # komutlar GERCEKTEN kosulur; exit kodu oldugu gibi kaydedilir. sema-disi komut exit=-2.
     out = []
     for c in cmds:
+        if not kanit_allowed(c): out.append({"komut": c, "exit": -2}); continue
         try:
             p = subprocess.run(shlex.split(c, posix=False), cwd=root, capture_output=True, timeout=300)
             out.append({"komut": c, "exit": p.returncode})
@@ -121,7 +160,21 @@ def validate_git(root, rv, decision):
         chk("reviewed_sha HEAD'in atasi (bayatlik yok)", rc3 == 0)
         chk("reviewed_sha == HEAD (review sonrasi kod degismemis)", rc2 == 0 and head == sha)
     else: chk("reviewed_sha git dogrulamasi (sha gecersiz)", False)
+    rc4, _ = git(root, "merge-base", "--is-ancestor", "origin/master", "HEAD")
+    chk("dal guncel: origin/master HEAD'in atasi (kapi da bunu olcer, erken uyar)", rc4 == 0)
     return ok
+
+
+def staged_differs(root, rel):
+    # dosya staged ise ve staged icerik worktree'den farkliysa True: commit farkli icerigi goturur.
+    rc, out = git(root, "ls-files", "--stage", "--", rel)
+    if rc != 0 or not out.strip(): return False
+    p = subprocess.run(["git", "-C", root, "cat-file", "blob", ":" + rel], capture_output=True)
+    if p.returncode != 0: return None  # staged ama okunamadi -> belirsiz
+    blob = p.stdout.replace(b"\r\n", b"\n")  # strip YOK: son newline anlamli
+    try: work = lf_bytes(os.path.join(root, rel))
+    except OSError: return None
+    return blob != work
 
 
 def scaffold(decision, sha, cmds):
@@ -137,51 +190,70 @@ def scaffold(decision, sha, cmds):
 
 def cmd_prepare(decision, force=False):
     root = ROOT
-    rc, branch = git(root, "rev-parse", "--abbrev-ref", "HEAD")
-    m = BRANCH_RE.match(branch or "")
-    if not m or "D-" + m.group(1) != decision:
-        print("FAIL: dal '%s' karar %s ile uyumsuz — once dogru dala gec" % (branch, decision)); return 1
-    rc, sha = git(root, "rev-parse", "HEAD")
-    if rc != 0 or not SHA_RE.match(sha): print("FAIL: HEAD sha cozulemedi"); return 1
-    md_path = os.path.join(root, BRIEFS + "%s_INDEPENDENT_REVIEW.md" % decision)
-    if os.path.exists(md_path) and not force:
-        print("FAIL: review md zaten var (insan editlemis olabilir) — uzerine yazmam; --force ya da once incele"); return 1
-    cmds = derive_kanit(root)
-    kanit = run_kanit(cmds, root)
-    txt = scaffold(decision, sha, cmds)
-    os.makedirs(os.path.dirname(md_path), exist_ok=True)
-    with open(md_path, "wb") as f: f.write(txt.replace("\r\n", "\n").encode("utf-8"))
-    print("hazirlandi: %s" % md_path)
-    print("kanit exit'leri: " + ", ".join("%s=%s" % (k["komut"][:40], k["exit"]) for k in kanit))
-    print("SIMDI INSAN: dosyayi ac, TODO bolumlerini kendi incelemenle doldur, kaydet. Sonra: --finalize")
-    return 0
+    with Lock(root) as lk:
+        if lk is False: return 1
+        rc, branch = git(root, "rev-parse", "--abbrev-ref", "HEAD")
+        m = BRANCH_RE.match(branch or "")
+        if not m or "D-" + m.group(1) != decision:
+            print("FAIL: dal '%s' karar %s ile uyumsuz — once dogru dala gec" % (branch, decision)); return 1
+        rc, sha = git(root, "rev-parse", "HEAD")
+        if rc != 0 or not SHA_RE.match(sha): print("FAIL: HEAD sha cozulemedi"); return 1
+        md_path = os.path.join(root, BRIEFS + "%s_INDEPENDENT_REVIEW.md" % decision)
+        if os.path.exists(md_path) and not force:
+            print("FAIL: review md zaten var (insan editlemis olabilir) — uzerine yazmam; --force ya da once incele"); return 1
+        cmds = derive_kanit(root)
+        kanit = run_kanit(cmds, root)
+        txt = scaffold(decision, sha, cmds)
+        os.makedirs(os.path.dirname(md_path), exist_ok=True)
+        atomic_write(md_path, txt.replace("\r\n", "\n").encode("utf-8"))
+        print("hazirlandi: %s" % md_path)
+        print("kanit exit'leri: " + ", ".join("%s=%s" % (k["komut"][:40], k["exit"]) for k in kanit))
+        print("SIMDI INSAN: dosyayi ac, TODO bolumlerini kendi incelemenle doldur, kaydet. Sonra: --finalize")
+        return 0
 
 
-def cmd_finalize(decision):
+def cmd_finalize(decision, reviewer="human"):
     root = ROOT
-    md_path = os.path.join(root, BRIEFS + "%s_INDEPENDENT_REVIEW.md" % decision)
-    js_path = os.path.join(root, QAREP + "%s-review.json" % decision)
-    if not os.path.exists(md_path): print("FAIL: review md yok — once --prepare + insan hukmu"); return 1
-    raw = open(md_path, "rb").read()
-    md_text = raw.replace(b"\r\n", b"\n").decode("utf-8", "replace")
-    if b"\r\n" in raw: print("UYARI: dosyada CRLF var — git blob LF normalize eder; hash LF baytlari uzerinden hesaplandi")
-    rc, sha = git(root, "rev-parse", "HEAD")
-    rv = {"decision_id": decision, "reviewed_sha": sha, "yuksek": 0, "orta": 0, "dusuk": 0,
-          "reviewer": "human", "builder": "devin-local", "session_url": "",
-          "report_sha256": blob_sha256(md_path), "builder_model": "devin-local (UNVERIFIED)",
-          "reviewer_model": "human", "kanit": run_kanit(derive_kanit(root), root)}
-    reg = registry(root)
-    fails = [n for n, c in validate_docs(md_text, rv, reg, decision) + validate_git(root, rv, decision) if not c]
-    if fails:
-        print("FAIL — finalize durdu (fail-closed). Gecmeyen kontroller:")
-        for n in fails: print("  - " + n)
-        print("review json YAZILMADI. Duzeltip tekrar --finalize kos."); return 1
-    os.makedirs(os.path.dirname(js_path), exist_ok=True)
-    with open(js_path, "wb") as f:
-        f.write(json.dumps(rv, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
-    print("yazildi: %s" % js_path)
-    print("kalan insan isi: git add + commit + push (arac commit YAPMAZ); CI gate'i olcer.")
-    return 0
+    with Lock(root) as lk:
+        if lk is False: return 1
+        md_path = os.path.join(root, BRIEFS + "%s_INDEPENDENT_REVIEW.md" % decision)
+        js_path = os.path.join(root, QAREP + "%s-review.json" % decision)
+        rel_md = BRIEFS + "%s_INDEPENDENT_REVIEW.md" % decision
+        if not os.path.exists(md_path): print("FAIL: review md yok — once --prepare + insan hukmu"); return 1
+        raw = open(md_path, "rb").read()
+        if raw.startswith(BOM):
+            print("FAIL: dosya BOM'lu — repo standardi BOM'suz UTF-8; BOM'suz kaydet (notepad'de UTF-8 sec)"); return 1
+        md_text = raw.replace(b"\r\n", b"\n").decode("utf-8", "replace")
+        if b"\r\n" in raw: print("UYARI: CRLF var — git blob LF normalize eder; hash LF baytlari uzerinden")
+        sd = staged_differs(root, rel_md)
+        if sd is True:
+            print("FAIL: md staged kopyasi calisma dizininden FARKLI — commit'e eski icerik gider; once git add ya da duzelt"); return 1
+        rc, sha = git(root, "rev-parse", "HEAD")
+        rv = {"decision_id": decision, "reviewed_sha": sha, "yuksek": 0, "orta": 0, "dusuk": 0,
+              "reviewer": reviewer, "builder": "devin-local", "session_url": "",
+              "report_sha256": blob_sha256(md_path), "builder_model": "devin-local (UNVERIFIED)",
+              "reviewer_model": "human" if reviewer == "human" else reviewer, "kanit": run_kanit(derive_kanit(root), root)}
+        reg = registry(root)
+        fails = [n for n, c in validate_docs(md_text, rv, reg, decision) + validate_git(root, rv, decision) if not c]
+        if fails:
+            print("FAIL — finalize durdu (fail-closed). Gecmeyen kontroller:")
+            for n in fails: print("  - " + n)
+            print("review json YAZILMADI. Duzeltip tekrar --finalize kos."); return 1
+        new = json.dumps(rv, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        if os.path.exists(js_path):
+            old = load_json(js_path)
+            if old is None:
+                print("FAIL: mevcut review json BOZUK (yarim yazim?) — uzerine yazmam; incele, gerekirse --force-yerine-dosyayi-elle-tasi"); return 1
+            if json.dumps(old, sort_keys=True, ensure_ascii=False) == json.dumps(rv, sort_keys=True, ensure_ascii=False):
+                print("idempotent: json zaten ayni icerikte — yazma atlandi"); return 0
+            print("FAIL: mevcut review json farkli icerikte — yetkisiz uzerine yazma YOK;")
+            print("  bilincli degisiklikse dosyayi once elle incele/tasi. (delta review tasarimi gerektirir)"); return 1
+        os.makedirs(os.path.dirname(js_path), exist_ok=True)
+        atomic_write(js_path, new)
+        print("yazildi: %s" % js_path)
+        print("ONEMLI: bu kayit ancak finalize'i INSAN reviewer kendisi calistirdiysa gecerlidir — arac kimligi olcemez.")
+        print("kalan insan isi: git add + commit + push (arac commit YAPMAZ); CI gate'i olcer.")
+        return 0
 
 
 def self_test():
@@ -235,18 +307,57 @@ def self_test():
     finally: shutil.rmtree(base, ignore_errors=True)
     chk("T16 negatif: url_tipi ihlali FAIL",
         (lambda b: any("session_url" in n for n in fails(validate_docs(md_good, b, reg, "D-201"))))(dict(rv_good, session_url="http://x")))
+    # D-201 delta: guvenilirlik guclendirmelerinin pozitif+negatif testleri
+    base2 = tempfile.mkdtemp(dir=ROOT)
+    try:
+        tp = os.path.join(base2, "aw.txt")
+        atomic_write(tp, b"atomik-icerik")
+        chk("T17 pozitif: atomic_write icerik dogru + temp kalintisi yok",
+            open(tp, "rb").read() == b"atomik-icerik" and not any(f.startswith(".rp_tmp_") for f in os.listdir(base2)))
+        chk("T18 pozitif: kanit whitelist guvenli komutlari kabul", kanit_allowed(DIFFCHECK)
+            and kanit_allowed("python tools/fleet.py --self-test"))
+        chk("T19 negatif: kanit whitelist keyfi komutu ret",
+            not kanit_allowed("rm -rf /") and not kanit_allowed("python tools/x.py") and not kanit_allowed("git push"))
+        lk1 = Lock(base2); acquired = lk1.__enter__()
+        lk2 = Lock(base2)
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf): second = lk2.__enter__()
+        chk("T20 negatif: kilit varken ikinci acquire FAIL (paralel finalize yarismasi)",
+            acquired is True and second is False)
+        lk1.__exit__()
+        lk3 = Lock(base2)
+        chk("T21 pozitif: kilit birakilinca yeniden alinabilir", lk3.__enter__() is True); lk3.__exit__()
+    finally: shutil.rmtree(base2, ignore_errors=True)
+    base3 = tempfile.mkdtemp(dir=ROOT)
+    try:
+        g3 = lambda *a: subprocess.run(["git", "-C", base3] + list(a), capture_output=True).returncode
+        g3("init", "-q"); g3("config", "user.email", "t@t"); g3("config", "user.name", "t")
+        rel = "m.md"
+        open(os.path.join(base3, rel), "wb").write(b"v1\n")
+        g3("add", ".")
+        open(os.path.join(base3, rel), "wb").write(b"v2-degisti\n")
+        chk("T22 negatif: staged!=worktree tespit edilir", staged_differs(base3, rel) is True)
+        g3("add", rel)
+        chk("T23 pozitif: staged==worktree fark yok", staged_differs(base3, rel) is False)
+        chk("T24 pozitif: hic staged olmayan dosya False (normal akis)", staged_differs(base3, "yok.md") is False)
+    finally: shutil.rmtree(base3, ignore_errors=True)
+    chk("T25 BOM sabiti UTF-8 BOM baytlari", BOM == b"\xef\xbb\xbf")
+    chk("T26 negatif: reviewer varsayilan degil, registry-disi isim validate_docs'ta FAIL",
+        any("defterde" in n for n in fails(validate_docs(md_good, dict(rv_good, reviewer="x"), reg, "D-201"))))
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(x for _, x in ok) else 1
 
 
 def main(argv):
     if "--self-test" in argv: return self_test()
-    dec = None
+    dec, rev = None, "human"
     for a in argv:
         if re.fullmatch(r"D-\d{3}", a): dec = a
+        if a.startswith("--reviewer="): rev = a.split("=", 1)[1]
     if "--prepare" in argv and dec: return cmd_prepare(dec, force="--force" in argv)
-    if "--finalize" in argv and dec: return cmd_finalize(dec)
-    print("kullanim: python tools/review_prep.py --self-test | --prepare D-NNN [--force] | --finalize D-NNN")
+    if "--finalize" in argv and dec: return cmd_finalize(dec, reviewer=rev)
+    print("kullanim: python tools/review_prep.py --self-test | --prepare D-NNN [--force] | --finalize D-NNN [--reviewer=human]")
     return 2
 
 
