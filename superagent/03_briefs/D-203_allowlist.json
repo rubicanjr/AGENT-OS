@@ -16,7 +16,7 @@
   "superagent/03_briefs/D-203_BRIEF.md": 40,
   "superagent/03_briefs/D-203_allowlist.json": 50,
   "scripts/office_verifier_d203.ps1": 120,
-  "scripts/ofis_servis.py": 640,
+  "scripts/ofis_servis.py": 660,
   "superagent/03_briefs/D-203_REPORT.md": 60,
   "superagent/04_docs_memory_context/qa_reports/D-203.json": 20,
   "superagent/00_charter/DECISION_LOG.md": 310

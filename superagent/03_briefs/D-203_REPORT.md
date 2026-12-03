@@ -16,3 +16,11 @@ Gercek Linux kosusu yapilmadi (ARM64 deployment'ta). KAPATMA tarafindaki erisim-
 ## CI duzeltme (delta-2)
 - Windows CI FAIL kok-neden: sablon verifier yalniz tools/ modullerini cozer; ofis_servis scripts/ altinda -> MISSING. Red: CI 47130447568 + yerel repro. Delta-2 scripts/ fallback denemesi D-167 verifier_copy_check'e takildi (sablon-turevi bayt-esitlik zorunlu, sapma mekanizmasi YOK) -> geri alindi. Kalici cozum (delta-3): verifier byte-esit sablon + allowlist tests=[]; ofis_servis self-test kaniti zaten CI'in dedicated `ofis_servis --self-test` adiminda ubuntu+windows'ta zorlaniyor (ci_verify.sh:39 / ci_verify.ps1) -> zayiflama YOK, duplikasyon kaldirildi. Green: copy_check PASS + dry-run PASS checks=9.
 - DERS: scripts/ modulleri verifier tests listesine GIREMEZ (sablon sozlesmesi); kanit CI dedicated adimindan gelir. Sablona scripts/ destegi eklemek ayri karar gerektirir (korunan yol).
+
+## Adversarial review delta-4 (6 bulgu siniflandirmasi)
+- B1 DOGRULANDI+düzeltildi: arsiv OSError yutulup 'arsivlendi' deniyordu (sahte kanit). Red: S35 FAIL -> fix (durust mesaj) -> S35 OK, 35/35 PASS. Limit 640->660 supersession beyanli.
+- B2 KISMEN DOGRULANDI: ERISIM+port-kapali kanit degil, bilincli tradeoff (kod yorumunda beyanli). Ek sinyal yok: ERISIM'de olusturma zamani sorgulanamaz. Kullanici-prosesi normalde sorgulanabilir -> ERISIM pratikte yabanci/sistem pid'i demektir; kabul edilen risk olarak belgelendi.
+- B3 KISMEN: yavas-baslatma korumasi zaten var (canli+port-henuz-kapali -> 'yeniden BASLATILMADI', S-testli); paralel baslatma Kilit ile korunuyor (S19 6-es-zamanli testi mevcut); bind yarisi sonrasi olu surec kaydi temizleniyor (satir ~311). Yeni bosluk bulunamadi.
+- B4 DOGRULANDI (GAP): baslatma sonrasi readiness dogrulamasi YOK — surec canliligi != servis hazirligi. Kapsam disi birakildi (ayri karar adayi: baslat-sonrasi /health probe).
+- B5 DOGRULANDI (belgelendi): tests=[] verifier artefaktinda kanit boslugu yaratir; CI dedicated adimi (ubuntu+windows) kapatir, role_gate yerel akisi etkilenmez (verifier -DryRun CI'da kosar). Kabul edilen taviz, sablon degisikligi ayri karar.
+- B6 DOGRULANDI (CAPABILITY_GAP: otomatik_recovery_tetikleme_yok): D-203 recovery FONKSIYONUNU duzeltti; tetikleyici (watchdog) YOK — kullanici hala OFIS_AC kosmali. Ayri karar adayi.
