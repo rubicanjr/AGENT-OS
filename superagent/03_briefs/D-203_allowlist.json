@@ -1,0 +1,28 @@
+{
+ "decision": "D-203",
+ "unfrozen": [
+  "superagent/03_briefs/D-203_BRIEF.md",
+  "superagent/03_briefs/D-203_allowlist.json",
+  "scripts/office_verifier_d203.ps1",
+  "scripts/ofis_servis.py",
+  "superagent/03_briefs/D-203_REPORT.md",
+  "superagent/04_docs_memory_context/qa_reports/D-203.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "scripts/ofis_servis.py": "bayat-kayit: ERISIM+port-kapali durumunda arsivle+baslat; S27/S28 testleri"
+ },
+ "limits": {
+  "superagent/03_briefs/D-203_BRIEF.md": 40,
+  "superagent/03_briefs/D-203_allowlist.json": 50,
+  "scripts/office_verifier_d203.ps1": 120,
+  "scripts/ofis_servis.py": 640,
+  "superagent/03_briefs/D-203_REPORT.md": 60,
+  "superagent/04_docs_memory_context/qa_reports/D-203.json": 20,
+  "superagent/00_charter/DECISION_LOG.md": 310
+ },
+ "frozen": [],
+ "tests": [
+  "ofis_servis"
+ ]
+}

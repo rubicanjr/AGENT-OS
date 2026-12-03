@@ -262,8 +262,17 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
     cevre = dict(os.environ if env is None else env, PYTHONIOENCODING="utf-8")
     for ad, port, argv, cwd in servisler:
         if ad in kayitlar and surec_zamani(kayitlar[ad]["pid"]) == ERISIM:  # sorgulanamayan surec "olu" SAYILMAZ (kapat ile ayni kural)
-            out("%s: kayitli pid %d sorgulanamadi (erisim reddi); calisiyor OLABILIR, kayit KORUNDU, yeniden BASLATILMADI." % (ad, kayitlar[ad]["pid"]))
-            rapor["kod"] = rapor["kod"] or 1; continue
+            if port_acik(port):  # bir sey servis veriyor: temkin — cift-baslatma riski alinmaz
+                out("%s: kayitli pid %d sorgulanamadi (erisim reddi); calisiyor OLABILIR, kayit KORUNDU, yeniden BASLATILMADI." % (ad, kayitlar[ad]["pid"]))
+                rapor["kod"] = rapor["kod"] or 1; continue
+            # D-203: port KAPALI ise servis kesinlikle servis vermiyor — kayit bayattir (canli kanit: WUDFHost pid-reuse kilidi).
+            # Baslatmak guvenli: cakisma olsa bind hatasiyla zararsiz cikilir. KAPATMA tarafinda temkin aynen korunur (S24).
+            stale = kayitlar.pop(ad)
+            try:
+                with open(os.path.join(dizin, "ofis_pids_stale.jsonl"), "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"servis": ad, "kayit": stale, "neden": "erisim_reddi+port_kapali"}) + chr(10))
+            except OSError: pass
+            out("%s: kayitli pid %d sorgulanamadi ama port %d KAPALI — kayit BAYAT, arsivlendi, servis baslatiliyor." % (ad, stale["pid"], port))
         if port_acik(port):
             if ad in kayitlar and canli(kayitlar[ad]):
                 out("%s zaten acik (%d, pid %d)" % (ad, port, kayitlar[ad]["pid"]))
@@ -499,6 +508,20 @@ def self_test():
         t("S24 surec sorgulanamiyor (erisim reddi): 'kapali' SAYILMAZ, kayit korunur, exit 1, surece dokunulmaz",
           kod == 1 and "e" in pid_oku(d10)[0] and yabanci.poll() is None and any("KORUNDU" in l for l in log))
         pid_yaz(d10, {})
+        # --- D-203: bayat-kayit kilidi (S27 revize + S33 yeni)
+        d22 = yeni_dizin("d22"); p22 = _bos_port(); log = []
+        baslat(d22, [_sahte("t", p22)], out=sus)  # gercek servis portu acik tutuyor
+        _bekle(p22, True, 30.0)
+        kayit12 = pid_oku(d22)[0]["t"]
+        pid_yaz(d22, {"t": {"pid": yabanci.pid, "olusturma": "x", "port": p22, "baslangic": "-"}})  # bozuk/bayat kayit
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            r12 = baslat(d22, [_sahte("t", p22)], out=log.append)
+        finally:
+            globals()["surec_zamani"] = gercek
+        t("S33 ERISIM+port ACIK: temkin korunur — servis BASLATILMAZ, kayit korunur (cift-baslatma yok)",
+          r12 == [] and pid_oku(d22)[0]["t"]["pid"] == yabanci.pid and any("KORUNDU" in l or "BASLATILMADI" in l for l in log))
+        pid_yaz(d22, {"t": kayit12}); kapat(d22, out=sus)
         t("S25 sonlandir: olusturma zamani farkliysa 'baska' (oldurmez); bitmis surec 'yok'",
           sonlandir({"pid": yabanci.pid, "olusturma": "sahte"}) == "baska" and yabanci.poll() is None
           and sonlandir({"pid": olu.pid, "olusturma": "sahte"}) == "yok")
@@ -506,12 +529,26 @@ def self_test():
           WIN or surec_zamani(os.getpid()).count(":") == 2 and (not _boot_id() or surec_zamani(os.getpid()).endswith(_boot_id())))
         pid_yaz(d10, {"e": {"pid": yabanci.pid, "olusturma": surec_zamani(yabanci.pid), "port": p3, "baslangic": "-"}}); log, rp = [], {}
         try:
-            globals()["surec_zamani"] = lambda pid: ERISIM
+            gz = gercek  # secici patch: YALNIZ yabanci pid sorgulanamaz (global patch yeni servisin canlilik kontrolunu zehirler — olculdu)
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gz(pid)
             y27 = baslat(d10, [_sahte("e", p3)], out=log.append, rapor=rp)
         finally:
             globals()["surec_zamani"] = gercek
-        t("S27 baslat: kayitli surec sorgulanamiyor (erisim reddi) -> kayit SILINMEZ, yeniden baslatilmaz, kod 1",
+        t("S27 baslat: ERISIM+port ACIK (yabanci p3'u tutuyor) -> temkin: kayit SILINMEZ, yeniden baslatilmaz, kod 1",
           y27 == [] and rp.get("kod") == 1 and "e" in pid_oku(d10)[0] and any("KORUNDU" in l for l in log))
+        pid_yaz(d10, {})
+        p34 = _bos_port(); log = []
+        pid_yaz(d10, {"e": {"pid": yabanci.pid, "olusturma": "x", "port": p34, "baslangic": "-"}})
+        try:
+            gz2 = gercek
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gz2(pid)
+            y34 = baslat(d10, [_sahte("e", p34)], out=log.append)
+        finally:
+            globals()["surec_zamani"] = gercek
+        t("S34 (D-203) ERISIM+port KAPALI: bayat kayit arsivlenir, servis BASLATILIR, stale jsonl yazilir (WUDFHost senaryosu)",
+          y34 == ["e"] and "e" in pid_oku(d10)[0] and any("BAYAT" in l for l in log)
+          and os.path.exists(os.path.join(d10, "ofis_pids_stale.jsonl")))
+        kapat(d10, out=sus)
         pid_yaz(d10, {})
         d11 = yeni_dizin("d11"); p11 = _bos_port(); os.makedirs(os.path.join(d11, "logs", "x.log"))  # log yolu DIZIN: pompa dosyayi acamaz
         baslat(d11, [_sahte("x", p11)], out=sus); a11 = _bekle(p11, True)
