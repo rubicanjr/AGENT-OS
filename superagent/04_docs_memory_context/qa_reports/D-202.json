@@ -1,0 +1,15 @@
+{
+ "decision": "D-202",
+ "scores": {
+  "kapsam": 5,
+  "dogruluk": 3,
+  "test": 5,
+  "guvenlik": 5,
+  "geri_alinabilirlik": 5,
+  "olcum": 5,
+  "durustluk": 5,
+  "governance": 5
+ },
+ "total": 38,
+ "note": "bagimsiz verify yok -> dogruluk 3"
+}

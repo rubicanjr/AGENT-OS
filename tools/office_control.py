@@ -29,6 +29,10 @@ SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
         "commit": ("Commit (gate sonrasi)", ["decision_id", "message"], "gate -> git add -- <allowlist yollari> -> git commit -m <did>: <msg> -> git log -1"),
         "audit": ("Bagimsiz denetim", ["decision_id", "module?"], "independent_audit.py --decision <did> --module <m> --limit <m>=<n>"),
         "chat": ("Ofis sohbeti (D-126)", ["decision_id", "text"], "office_chat.parse -> tier -> WRITE icin confirm sart -> ic niyet")}
+def _is_nt(): return os.name == "nt"  # test seam: monkeypatch ile posix simule edilir (os.name patch'i pathlib'i kirar - olculdu)
+def _ps():
+    import shutil as _s
+    return _s.which("powershell") or _s.which("pwsh") or "powershell"  # PS cross-platform; yoksa OSError graceful
 def token_dir(): return Path(os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os"))
 def token_path(): return token_dir() / "control.token"
 def mask(t): return (t[:4] + "…") if len(t) > 4 else "***"
@@ -62,7 +66,7 @@ def _argv(kind, b, did):
     if kind == "verify":
         p = (ROOT / "scripts" / ("office_verifier_%s.ps1" % did.replace("-", "").lower())).resolve()
         if p.parent != (ROOT / "scripts").resolve(): raise ValueError("verify_outside_scripts")
-        return ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(p)]
+        return [_ps(), "-ExecutionPolicy", "Bypass", "-File", str(p)]
     if kind == "dispatch": return [PY, s("office_dispatch.py"), "--decision", did]
     if kind == "gate": return [PY, s("role_gate.py"), "--check", did, "commit", "COMMITTER", "rubi-committer"]
     if kind == "audit":
@@ -123,7 +127,7 @@ def _persist(tok):
         p = token_path(); p.write_text(tok, encoding="utf-8")
         try: os.chmod(p, 0o600)
         except OSError: pass
-        if subprocess.run(["icacls", str(p), "/inheritance:r", "/grant:r", (os.environ.get("USERNAME") or "USER") + ":F"], capture_output=True, timeout=15).returncode: print("[WARN] token ACL uygulanamadi", file=sys.stderr)
+        if _is_nt() and subprocess.run(["icacls", str(p), "/inheritance:r", "/grant:r", (os.environ.get("USERNAME") or "USER") + ":F"], capture_output=True, timeout=15).returncode: print("[WARN] token ACL uygulanamadi", file=sys.stderr)
     except (OSError, subprocess.SubprocessError) as e: print("[WARN] token dosyasi yazilamadi: %s" % e, file=sys.stderr)
 def run_intent(kind, body, deps=None):
     d = deps or {}
@@ -276,6 +280,15 @@ def self_test():
         st, got = io.StringIO(), []; s2 = show_token(st, got.append); txt = st.getvalue()
         a2 = s2 == 0 and TOKEN not in txt and mask(TOKEN) in txt and got == [TOKEN]
         chk("C15 show-token: yok->exit2, var->maske+exit0", a1 and a2)
+        import unittest.mock as _um
+        g = globals(); orig_nt = g["_is_nt"]; g["_is_nt"] = lambda: False  # posix simulasyonu (seam)
+        try:
+            with _um.patch("subprocess.run") as mr:
+                _persist("T" * 10)
+            chk("C22 posix simulasyonu: icacls hic cagrilmaz (chmod 600 POSIX ACL yeterli)", mr.call_count == 0)
+        finally:
+            g["_is_nt"] = orig_nt
+        chk("C23 _ps() her zaman string doner (pwsh fallback dahil)", isinstance(_ps(), str) and len(_ps()) > 0)
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:
         srv.shutdown(); srv.server_close(); th.join(5)

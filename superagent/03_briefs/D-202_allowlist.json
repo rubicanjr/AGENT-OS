@@ -1,0 +1,30 @@
+{
+ "decision": "D-202",
+ "unfrozen": [
+  "superagent/03_briefs/D-202_BRIEF.md",
+  "superagent/03_briefs/D-202_allowlist.json",
+  "scripts/office_verifier_d202.ps1",
+  "tools/office_control.py",
+  "superagent/03_briefs/D-202_REPORT.md",
+  "superagent/04_docs_memory_context/qa_reports/D-202.json",
+  "superagent/00_charter/DECISION_LOG.md",
+  "scripts/ci_regression.txt"
+ ],
+ "unfreeze_scope": {
+  "tools/office_control.py": "posix adaptasyon: icacls guard + pwsh secimi + C22/C23 testleri"
+ },
+ "limits": {
+  "superagent/03_briefs/D-202_BRIEF.md": 40,
+  "superagent/03_briefs/D-202_allowlist.json": 50,
+  "scripts/office_verifier_d202.ps1": 120,
+  "tools/office_control.py": 340,
+  "superagent/03_briefs/D-202_REPORT.md": 60,
+  "superagent/04_docs_memory_context/qa_reports/D-202.json": 20,
+  "superagent/00_charter/DECISION_LOG.md": 300,
+  "scripts/ci_regression.txt": 40
+ },
+ "frozen": [],
+ "tests": [
+  "office_control"
+ ]
+}
