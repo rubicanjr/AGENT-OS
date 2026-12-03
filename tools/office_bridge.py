@@ -29,7 +29,13 @@ def payload(kind, journal):
         return stream.waiting(journal)
     if kind == "snapshot":
         # D-199: events+board+waiting TEK journal okumasindan — istemci yirtik anlik goruntu alamaz.
-        evs = stream.read_events(journal)
+        try: evs = stream.read_events(journal)
+        except UnicodeDecodeError:
+            # miras gap [CAPABILITY_GAP: stream_utf8_crash]: office_stream FROZEN, tek bozuk bayt tum okumayi cokertir.
+            # bridge fail-closed: 500/crash YOK; bos gorunum + acik hata alani (susmak YOK).
+            return {"columns": COLS, "rows": [], "events": [], "waiting": [], "seq": 0,
+                    "journal_error": "utf8_decode: journal gecersiz bayt iceriyor (office_stream miras gap)"}
+
         sts, ords = stream.states(evs), {x.value: i for i, x in enumerate(stream.State)}
         srows = sorted(([v["state"], k, v["decision_id"], v["role"], v["status"]] for k, v in sts.items()),
                        key=lambda r: (ords.get(r[0], 99), r[1], r[2]))
@@ -165,23 +171,61 @@ def self_test():
             and all(isinstance(w, str) for w in s.get("waiting", []))
     jc = os.path.join(base, "eszamanli.jsonl")
     stream.emit("D-122", "TC", "BUILDER", "TRANSITION:SCHEDULED", "OK", "", jc)
-    stop_w, errs = {"x": False}, []
+    stop_w, errs, seen = {"x": False}, [], [0]
     def writer():
-        for i in range(25):
-            stream.emit("D-122", "TC", "BUILDER", "TRANSITION:IN_PROGRESS", "OK", "", jc)
+        try:
+            for i in range(25):
+                stream.emit("D-122", "TC", "BUILDER", "TRANSITION:IN_PROGRESS", "OK", "", jc)
+        except Exception as e: errs.append("writer-exc: %r" % e)  # thread exception test sonucuna TASINIR
     def reader():
-        while not stop_w["x"]:
-            ss = payload("snapshot", jc)
-            if not consistent(ss): errs.append(ss)
+        try:
+            while not stop_w["x"]:
+                ss = payload("snapshot", jc); seen[0] += 1
+                if not consistent(ss): errs.append(ss)
+        except Exception as e: errs.append("reader-exc: %r" % e)
     wt = threading.Thread(target=writer); rt = threading.Thread(target=reader)
-    rt.start(); wt.start(); wt.join(); stop_w["x"] = True; rt.join(5)
-    chk("B17 eszamanli append sirasinda her snapshot ic-tutarli (seq==len(events), satir semasi)",
-        errs == [] and consistent(payload("snapshot", jc)))
+    rt.start(); wt.start(); wt.join(10); stop_w["x"] = True; rt.join(5)
+    chk("B17 eszamanli append: ic-tutarlilik + thread exception yok + ara gozlem yapildi + thread'ler sonlandi",
+        errs == [] and seen[0] > 0 and not wt.is_alive() and not rt.is_alive()
+        and consistent(payload("snapshot", jc)))
     import hashlib as _hl
     h0 = _hl.sha256(open(j, "rb").read()).hexdigest()
     _probe(j, [("GET", "/snapshot"), ("GET", "/events"), ("GET", "/board"), ("GET", "/waiting")])
     chk("B18 bayt-seviyesi salt-okur: sha256(journal) tum GET'lerden sonra degismedi (B11'in guclu bicimi)",
         _hl.sha256(open(j, "rb").read()).hexdigest() == h0)
+    orig_re, cnt = stream.read_events, [0]
+    def counting(path=None):
+        cnt[0] += 1; return orig_re(path)
+    stream.read_events = counting
+    s20 = payload("snapshot", j); one = cnt[0]
+    cnt[0] = 0
+    evs1, evs2 = payload("events", j), payload("events", j)  # kusurlu coklu-okuma simulasyonu
+    multi = cnt[0]
+    stream.read_events = orig_re
+    # bagimsiz beklenti: snapshot rows/waiting AYNI events listesinden yeniden hesaplanir
+    evs_obj = orig_re(j)
+    sts_x, ords_x = stream.states(evs_obj), {x.value: i for i, x in enumerate(stream.State)}
+    exp_rows = sorted(([v["state"], k, v["decision_id"], v["role"], v["status"]] for k, v in sts_x.items()),
+                      key=lambda r: (ords_x.get(r[0], 99), r[1], r[2]))
+    chk("B20 tek-okuma deterministik: snapshot tam 1 read_events; coklu-okuma yakalanir; rows/waiting ayni listeden",
+        one == 1 and multi == 2 and s20["rows"] == exp_rows and s20["waiting"] == stream.waiting(evs_obj)
+        and s20["seq"] == len(evs_obj) == len(s20["events"]))
+    s_b2 = payload("snapshot", j2)  # j2: bozuk satir + gecerli olaylar
+    chk("B21 PARSE_ERROR sentinel yayilimi: sentinel events'te BLOCKED, gecerli olay rows/waiting'e yansir",
+        any(e.get("action") == stream.SENT and e.get("status") == "BLOCKED" for e in s_b2["events"])
+        and any(row[1] == "T1" for row in s_b2["rows"]) and isinstance(s_b2["waiting"], list))
+    jx = os.path.join(base, "encoding.jsonl")
+    with open(jx, "wb") as f:
+        f.write(bytes((123, 34, 116, 97, 115, 107, 95, 105, 100, 34, 58, 32, 34, 84, 69, 34, 125, 10)))
+        f.write(bytes((255, 254, 32, 98, 105, 110, 32, 99, 111, 112, 10)))
+        f.write(bytes((123, 34, 120, 34, 58, 32, 195)))
+    s_x = payload("snapshot", jx)
+    chk("B22 gecersiz/kismi UTF-8: cokezmez, fail-closed hata alani beyanli, invariant korunur",
+        s_x["seq"] == len(s_x["events"]) and "journal_error" in s_x)
+    j_missing = os.path.join(base, "hic_yok.jsonl")  # var olmayan dosya: bos ile AYNI davranis (ayrim gozlenemez -> beyan)
+    s_m, s_e2 = payload("snapshot", j_missing), payload("snapshot", je)
+    chk("B23 eksik journal == bos journal davranisi (200-benzeri bos sonuc, crash yok; okunamaz ayrimi gozlenemez)",
+        s_m["seq"] == 0 and s_m["events"] == [] and s_m["seq"] == s_e2["seq"])
     jb = os.path.join(base, "buyuk.jsonl")
     for i in range(2000): stream.emit("D-122", "TB%d" % (i % 50), "BUILDER", "TRANSITION:IN_PROGRESS", "OK", "", jb)
     t0 = time.time(); sb = payload("snapshot", jb); ms = int((time.time() - t0) * 1000)

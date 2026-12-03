@@ -3,7 +3,7 @@ office_chat 24
 office_stream 17
 office_dispatch 29
 role_gate 15
-office_bridge 19
+office_bridge 23
 office_view 12
 compaction_policy 18
 memory_recall 16
