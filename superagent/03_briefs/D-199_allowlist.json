@@ -8,7 +8,8 @@
     "tools/office_bridge.py",
     "superagent/03_briefs/D-199_REPORT.md",
     "superagent/04_docs_memory_context/qa_reports/D-199.json",
-    "superagent/00_charter/DECISION_LOG.md"
+    "superagent/00_charter/DECISION_LOG.md",
+    "scripts/ci_regression.txt"
   ],
   "unfreeze_scope": {
     "superagent/03_briefs/D-199_BRIEF.md": "Snapshot tutarsizligi: taban olcumu, dar cozum sinirlari.",
@@ -17,16 +18,18 @@
     "tools/office_bridge.py": "Yeni /snapshot endpoint'i + B13 testi; mevcut endpoint davranisi degismez.",
     "superagent/03_briefs/D-199_REPORT.md": "Faz B teslim raporu.",
     "superagent/04_docs_memory_context/qa_reports/D-199.json": "8 kriterli QA self-report.",
-    "superagent/00_charter/DECISION_LOG.md": "Yalniz append-only D-199 kapanis satiri."
+    "superagent/00_charter/DECISION_LOG.md": "Yalniz append-only D-199 kapanis satiri.",
+    "scripts/ci_regression.txt": "Yalniz office_bridge tabani 12->19 (test artti, liste kuculmedi)."
   },
   "limits": {
     "superagent/03_briefs/D-199_BRIEF.md": 60,
     "superagent/03_briefs/D-199_allowlist.json": 50,
     "scripts/office_verifier_d199.ps1": 120,
-    "tools/office_bridge.py": 200,
+    "tools/office_bridge.py": 220,
     "superagent/03_briefs/D-199_REPORT.md": 80,
     "superagent/04_docs_memory_context/qa_reports/D-199.json": 20,
-    "superagent/00_charter/DECISION_LOG.md": 270
+    "superagent/00_charter/DECISION_LOG.md": 270,
+    "scripts/ci_regression.txt": 40
   },
   "frozen": [
     "* (unfrozen disindaki tum yollar)"

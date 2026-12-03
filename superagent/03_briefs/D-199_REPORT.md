@@ -8,3 +8,11 @@ tools/office_bridge.py — yeni /snapshot endpoint'i: events+rows+waiting+seq TE
 
 ## Beyan
 Builder: devin-local, kullanici acik izni; enjekte kaynak beyani D-197_REPORT ile ayni. Commit bu dalda; merge/verify/denetim yapilmadi. Bagimsiz review YAPILMADI — merge oncesi insan review zorunlu. Viewer'in /snapshot kullanimina gecisi bu kararin kapsami disinda.
+
+## Delta (eksik testler tamamlandi — kullanici Faz-3 talimati)
+Yeni testler B14-B19: bos journal, kismi son satir, bozuk satir, eszamanli append ic-tutarliligi,
+bayt-seviyesi salt-okur (sha256, B11'in boyut-kontrolunu asan guclu bicim), 2000-olay performans olcumu.
+Sonuc: self-test 19/19 OK exit=0 (Windows, Python 3.11.9). Performans: 2000-olay snapshot 67 ms (esik yok, bilgi).
+B13 dürüst notu: B13 statik tutarlilik sinar, concurrency SINAMAZ — concurrency kapsami B17'dedir;
+B17'nin assertion'i zamanlamadan bagimsizdir (her ara snapshot icin seq==len(events) invarianti).
+SUPERSESSION BEYANI: office_bridge.py limit 200->220 (test satirlari zorunlu; test azaltilmadi, esik korundu).

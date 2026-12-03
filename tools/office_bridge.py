@@ -144,6 +144,50 @@ def self_test():
         and snap[1]["columns"] == COLS and snap[1]["waiting"] == ["T2"]
         and any(row[1] == "T1" and row[0] == "IN_PROGRESS" for row in snap[1]["rows"])
         and snap[1]["events"] == events[1])
+    # D-199 delta: eksik senaryolar — bos/bozuk/kismi journal, eszamanli append, bayt-salt-okur, performans.
+    je = os.path.join(base, "bos.jsonl"); open(je, "w").close()
+    _, _, re_ = _probe(je, [("GET", "/snapshot")])
+    s_e = re_[0][1] or {}
+    chk("B14 bos journal: snapshot 200, seq=0, tum gorunumler bos",
+        re_[0][0] == 200 and s_e.get("seq") == 0 and s_e.get("events") == [] and s_e.get("rows") == [] and s_e.get("waiting") == [])
+    jp = os.path.join(base, "kismi.jsonl")
+    with open(jp, "w", encoding="utf-8") as f: f.write('{"task_id": "T9", "act')  # yarim satir, newline YOK
+    _, _, rp = _probe(jp, [("GET", "/snapshot")])
+    s_p = rp[0][1] or {}
+    chk("B15 kismi son satir: cokezmez, 200, seq==len(events) invarianti korunur",
+        rp[0][0] == 200 and s_p.get("seq") == len(s_p.get("events", [])))
+    _, _, rb = _probe(j2, [("GET", "/snapshot")])  # j2: bozuk satir + 1 gecerli (B3'teki)
+    s_b = rb[0][1] or {}
+    chk("B16 bozuk satirli journal: snapshot 200, seq==len(events), gecerli olay gorunumde",
+        rb[0][0] == 200 and s_b.get("seq") == len(s_b.get("events", [])) == 2)
+    def consistent(s):
+        return s.get("seq") == len(s.get("events", [])) and all(len(r) == 5 for r in s.get("rows", [])) \
+            and all(isinstance(w, str) for w in s.get("waiting", []))
+    jc = os.path.join(base, "eszamanli.jsonl")
+    stream.emit("D-122", "TC", "BUILDER", "TRANSITION:SCHEDULED", "OK", "", jc)
+    stop_w, errs = {"x": False}, []
+    def writer():
+        for i in range(25):
+            stream.emit("D-122", "TC", "BUILDER", "TRANSITION:IN_PROGRESS", "OK", "", jc)
+    def reader():
+        while not stop_w["x"]:
+            ss = payload("snapshot", jc)
+            if not consistent(ss): errs.append(ss)
+    wt = threading.Thread(target=writer); rt = threading.Thread(target=reader)
+    rt.start(); wt.start(); wt.join(); stop_w["x"] = True; rt.join(5)
+    chk("B17 eszamanli append sirasinda her snapshot ic-tutarli (seq==len(events), satir semasi)",
+        errs == [] and consistent(payload("snapshot", jc)))
+    import hashlib as _hl
+    h0 = _hl.sha256(open(j, "rb").read()).hexdigest()
+    _probe(j, [("GET", "/snapshot"), ("GET", "/events"), ("GET", "/board"), ("GET", "/waiting")])
+    chk("B18 bayt-seviyesi salt-okur: sha256(journal) tum GET'lerden sonra degismedi (B11'in guclu bicimi)",
+        _hl.sha256(open(j, "rb").read()).hexdigest() == h0)
+    jb = os.path.join(base, "buyuk.jsonl")
+    for i in range(2000): stream.emit("D-122", "TB%d" % (i % 50), "BUILDER", "TRANSITION:IN_PROGRESS", "OK", "", jb)
+    t0 = time.time(); sb = payload("snapshot", jb); ms = int((time.time() - t0) * 1000)
+    print("  [perf] 2000-olay journal snapshot: %d ms (esik YOK, olcum bilgi)" % ms)
+    chk("B19 buyuk journal: snapshot tamamlanir ve tutarli (performans olculdu, keyfi esik konmadi)",
+        consistent(sb) and sb["seq"] == 2000)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     shutil.rmtree(base, ignore_errors=True)
     return 0 if all(x for _, x in ok) else 1
