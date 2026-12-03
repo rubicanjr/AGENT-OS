@@ -17,4 +17,4 @@ teslim_plan 22
 yerel_kapi 25
 eval_task_runner 15
 kanit_dogrula 28
-review_prep 26
+review_prep 33

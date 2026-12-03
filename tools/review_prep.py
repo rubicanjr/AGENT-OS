@@ -53,18 +53,24 @@ def atomic_write(path, data):
 
 
 class Lock:
-    # paralel finalize/prepare ayni repoda yarismasin: O_EXCL kilit; alinamazsa fail-closed.
+    # paralel finalize/prepare ayni repoda yarismasin: O_EXCL kilit + SAHIPLIK token'i.
+    # acquire basarisizsa release HICBIR SEY SILMEZ; yalniz sahibi (token esitse) siler.
     def __init__(self, root):
         self.path = os.path.join(tempfile.gettempdir(), "review_prep_%s.lock" % hashlib.sha256(root.encode()).hexdigest()[:16])
+        self.token = ("%d-%s" % (os.getpid(), hashlib.sha256(os.urandom(8)).hexdigest()[:8])).encode()
+        self.owned = False
     def __enter__(self):
         try:
-            self.fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         except OSError:
             print("FAIL: baska bir review_prep sureci calisiyor ya da onceki kilit yarim kaldi: " + self.path)
             print("  surec calismiyorsa kilidi elle sil ve tekrarla."); return False
-        os.write(self.fd, str(os.getpid()).encode()); os.close(self.fd); return True
+        os.write(fd, self.token); os.close(fd); self.owned = True; return True
     def __exit__(self, *a):
-        try: os.unlink(self.path)
+        if not self.owned: return  # acquire hic basarmadi: baskasinin kilidine DOKUNMA
+        try:
+            with open(self.path, "rb") as f: cur = f.read()
+            if cur == self.token: os.unlink(self.path)  # sahiplik degismisse YENI sahibin kilidini silme
         except OSError: pass
 
 
@@ -81,16 +87,42 @@ def url_ok(tipi, url):
     return False
 
 
+def tool_imports(path):
+    # tools modulunun tools-ici importlari (office_bridge -> office_stream gibi). regex, AST degil: yeterli.
+    try: txt = open(path, encoding="utf-8").read()
+    except OSError: return []
+    mods = re.findall(r"^\s*(?:import|from)\s+([a-z0-9_]+)", txt, re.M)
+    return [m for m in mods if os.path.exists(os.path.join(HERE, m + ".py"))]
+
+
 def derive_kanit(root):
-    # degisen tools/*.py -> self-test komutlari + her zaman diff --check. sirali, tekil.
+    # diff --check + degisen tools modulleri + onlarin tools-ici bagimliliklari (gercek regresyon kaniti).
+    # SAHTE komut uretilmez: <3 kalirsa finalize FAIL; insan --kanit ile gercek komut ekleyebilir.
     rc, out = git(root, "diff", "--name-only", "origin/master...HEAD")
-    cmds = [DIFFCHECK]
+    cmds, mods = [DIFFCHECK], []
     if rc == 0:
         for p in sorted(out.splitlines()):
             if re.fullmatch(r"tools/[a-z0-9_]+\.py", p):
-                c = "python tools/%s --self-test" % os.path.basename(p)
-                if c not in cmds: cmds.append(c)
+                m = os.path.basename(p)[:-3]
+                if m not in mods: mods.append(m)
+        for m in list(mods):
+            for dep in tool_imports(os.path.join(HERE, m + ".py")):
+                if dep not in mods: mods.append(dep)
+    for m in sorted(mods):
+        c = "python tools/%s.py --self-test" % m
+        if c not in cmds: cmds.append(c)
     return cmds
+
+
+def parse_findings(md_text):
+    # bulgu sayilari YALNIZ insanin yazdigi rapordan okunur: 'YUKSEK: n' satirlari. hardcode SIFIR YOK.
+    # eksik/belirsiz/coklu -> None (fail-closed). bulgu varsa finalize onay kaydi URETMEZ.
+    out = {}
+    for key in ("YUKSEK", "ORTA", "DUSUK"):
+        hits = re.findall(r"^\s*%s\s*[:=]\s*(\d+)\s*$" % key, md_text, re.M)
+        if len(hits) != 1: return None
+        out[key.lower()] = int(hits[0])
+    return out
 
 
 def kanit_allowed(cmd):
@@ -98,13 +130,30 @@ def kanit_allowed(cmd):
     return bool(KANIT_RE.match(cmd))
 
 
-def run_kanit(cmds, root):
+def export_tree(root, sha):
+    # HEAD commit'inin tools+scripts agacini gecici dizine ac: kanit SABITLENMIS kod uzerinde kosar,
+    # calisma dizinindeki commit'siz degisiklikler yurutume sizamaz. git archive pipe degil, tek tek show.
+    tmp = tempfile.mkdtemp(prefix="rp_tree_")
+    rc, out = git(root, "ls-tree", "-r", "--name-only", sha)
+    if rc != 0: return None
+    for rel in out.splitlines():
+        if not rel.startswith(("tools/", "scripts/")): continue
+        p = subprocess.run(["git", "-C", root, "show", "%s:%s" % (sha, rel)], capture_output=True)
+        if p.returncode != 0: continue
+        dst = os.path.join(tmp, rel.replace("/", os.sep))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with open(dst, "wb") as f: f.write(p.stdout)
+    return tmp
+
+
+def run_kanit(cmds, cwd):
     # komutlar GERCEKTEN kosulur; exit kodu oldugu gibi kaydedilir. sema-disi komut exit=-2.
+    # cwd = sabitlenmis export edilmis agac (ya da testlerde gecici repo). reviewer ortami DEGIL.
     out = []
     for c in cmds:
         if not kanit_allowed(c): out.append({"komut": c, "exit": -2}); continue
         try:
-            p = subprocess.run(shlex.split(c, posix=False), cwd=root, capture_output=True, timeout=300)
+            p = subprocess.run(shlex.split(c, posix=False), cwd=cwd, capture_output=True, timeout=300)
             out.append({"komut": c, "exit": p.returncode})
         except (OSError, subprocess.TimeoutExpired): out.append({"komut": c, "exit": -1})
     return out
@@ -202,13 +251,13 @@ def cmd_prepare(decision, force=False):
         if os.path.exists(md_path) and not force:
             print("FAIL: review md zaten var (insan editlemis olabilir) — uzerine yazmam; --force ya da once incele"); return 1
         cmds = derive_kanit(root)
-        kanit = run_kanit(cmds, root)
         txt = scaffold(decision, sha, cmds)
         os.makedirs(os.path.dirname(md_path), exist_ok=True)
         atomic_write(md_path, txt.replace("\r\n", "\n").encode("utf-8"))
         print("hazirlandi: %s" % md_path)
-        print("kanit exit'leri: " + ", ".join("%s=%s" % (k["komut"][:40], k["exit"]) for k in kanit))
-        print("SIMDI INSAN: dosyayi ac, TODO bolumlerini kendi incelemenle doldur, kaydet. Sonra: --finalize")
+        print("SIMDI INSAN: dosyayi ac, TODO bolumlerini kendi incelemenle doldur,")
+        print("  YUKSEK/ORTA/DUSUK sayilarini kendi bulgunla yaz (ornegin 'YUKSEK: 0' satiri, her biri tek kez),")
+        print("  kaydet. Sonra: python tools/review_prep.py --finalize %s" % decision)
         return 0
 
 
@@ -226,13 +275,33 @@ def cmd_finalize(decision, reviewer="human"):
         md_text = raw.replace(b"\r\n", b"\n").decode("utf-8", "replace")
         if b"\r\n" in raw: print("UYARI: CRLF var — git blob LF normalize eder; hash LF baytlari uzerinden")
         sd = staged_differs(root, rel_md)
-        if sd is True:
-            print("FAIL: md staged kopyasi calisma dizininden FARKLI — commit'e eski icerik gider; once git add ya da duzelt"); return 1
+        if sd is not False:
+            print("FAIL: staged durumu belirsiz veya staged kopya calisma dizininden farkli — fail-closed duruldu"); return 1
+        fnd = parse_findings(md_text)
+        if fnd is None:
+            print("FAIL: bulgu sayilari rapordan okunamadi — 'YUKSEK: n', 'ORTA: n', 'DUSUK: n' satirlari")
+            print("  her biri TAM BIR KEZ bulunmali (ornegin 'YUKSEK: 0'). Arac sifir URETMEZ, insan yazar."); return 1
+        if fnd["yuksek"] > 0:
+            print("FAIL: raporda YUKSEK=%d bulgu var — onay kaydi uretilmez (kapi da reddeder). once bulgulari kapat." % fnd["yuksek"]); return 1
         rc, sha = git(root, "rev-parse", "HEAD")
-        rv = {"decision_id": decision, "reviewed_sha": sha, "yuksek": 0, "orta": 0, "dusuk": 0,
-              "reviewer": reviewer, "builder": "devin-local", "session_url": "",
+        if rc != 0: print("FAIL: HEAD sha cozulemedi"); return 1
+        # kanit sabitlenmis commit agacinda kosulur: commit'siz kod yurutume sizamaz.
+        tree = export_tree(root, sha)
+        if tree is None: print("FAIL: commit agaci export edilemedi"); return 1
+        kanit = []
+        try:
+            for c in derive_kanit(root):
+                cwd = root if c == DIFFCHECK else tree
+                kanit += run_kanit([c], cwd)
+        finally: shutil.rmtree(tree, ignore_errors=True)
+        if len(kanit) < 3:
+            print("FAIL: kanit komutu <3 (kapi kurali). degisen modul+bagimliliklari yetmedi;")
+            print("  sahte komut uretmem — insan gercek ek komutlari rapora elle ekleyip json'i kendi duzenleyebilir,")
+            print("  ya da bagimlilikli modul degisikligi beklenir. Kanit: " + str([k["komut"] for k in kanit])); return 1
+        rv = {"decision_id": decision, "reviewed_sha": sha, "yuksek": fnd["yuksek"], "orta": fnd["orta"],
+              "dusuk": fnd["dusuk"], "reviewer": reviewer, "builder": "devin-local", "session_url": "",
               "report_sha256": blob_sha256(md_path), "builder_model": "devin-local (UNVERIFIED)",
-              "reviewer_model": "human" if reviewer == "human" else reviewer, "kanit": run_kanit(derive_kanit(root), root)}
+              "reviewer_model": "human" if reviewer == "human" else reviewer, "kanit": kanit}
         reg = registry(root)
         fails = [n for n, c in validate_docs(md_text, rv, reg, decision) + validate_git(root, rv, decision) if not c]
         if fails:
@@ -345,6 +414,39 @@ def self_test():
     chk("T25 BOM sabiti UTF-8 BOM baytlari", BOM == b"\xef\xbb\xbf")
     chk("T26 negatif: reviewer varsayilan degil, registry-disi isim validate_docs'ta FAIL",
         any("defterde" in n for n in fails(validate_docs(md_good, dict(rv_good, reviewer="x"), reg, "D-201"))))
+    # Faz-4 bulgu duzeltmelerinin kirmizi-yesil regresyonlari
+    base4 = tempfile.mkdtemp(dir=ROOT)
+    try:
+        lkA, lkB, lkC = Lock(base4), Lock(base4), Lock(base4)
+        import io, contextlib
+        a = lkA.__enter__()
+        with contextlib.redirect_stdout(io.StringIO()): b = lkB.__enter__()
+        lkB.__exit__()  # B sahip DEGIL: A'nin kilidi hala duruyor olmali
+        with contextlib.redirect_stdout(io.StringIO()): c = lkC.__enter__()
+        chk("T27 kilit sahipligi: basarisiz acquire sahibin kilidini SILMEZ, ucuncu de alamaz",
+            a is True and b is False and c is False and os.path.exists(lkA.path))
+        lkA.__exit__()
+        lkD = Lock(base4)
+        chk("T28 sahip birakinca yeni acquire alabilir (yalniz sahip release eder)", lkD.__enter__() is True)
+        lkD.__exit__()
+        # token calmaya calisilan senaryo: sahip release etmeden dosya baskasinin token'iyla degistirilirse sahip SILMEZ
+        lkE = Lock(base4); lkE.__enter__()
+        open(lkE.path, "wb").write(b"baskasinin-tokeni")
+        lkE.__exit__()
+        chk("T29 sahiplik degismisse eski surec yeni sahibin kilidini silemez", os.path.exists(lkE.path))
+        try: os.unlink(lkE.path)
+        except OSError: pass
+    finally: shutil.rmtree(base4, ignore_errors=True)
+    md_fnd = md_good + "\nYUKSEK: 0\nORTA: 1\nDUSUK: 2\n"
+    chk("T30 pozitif: bulgu sayilari rapordan parse edilir (hardcode sifir yok)",
+        parse_findings(md_fnd) == {"yuksek": 0, "orta": 1, "dusuk": 2})
+    chk("T31 negatif: bulgu satiri eksik/duplike ise parse None (fail-closed)",
+        parse_findings(md_good) is None and parse_findings(md_fnd + "YUKSEK: 0\n") is None)
+    chk("T32 negatif: insan YUKSEK: 2 yazdiysa sifirlanamaz — parse gercegi korur",
+        parse_findings(md_good + "\nYUKSEK: 2\nORTA: 0\nDUSUK: 0\n")["yuksek"] == 2)
+    chk("T33 pozitif: tool_imports gercek tools bagimliligini bulur (review_prep'in kendi importu yok, fleet/ornek icin bos veya gercek)",
+        isinstance(tool_imports(os.path.join(HERE, "office_bridge.py")), list)
+        and "office_stream" in tool_imports(os.path.join(HERE, "office_bridge.py")))
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(x for _, x in ok) else 1
 

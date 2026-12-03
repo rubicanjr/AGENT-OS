@@ -45,3 +45,19 @@ Eklenen korumalar (hepsi pozitif+negatif testli, self-test 16->26):
 SUPERSESSION BEYANI: review_prep.py limit 260->380 (korumalarin testleri zorunlu; test azaltilmadi).
 Kalan riskler (dürüst): kilit sistem temp'inde — repo-bazli degil; crash sonrasi bayat kilit elle silinir;
 kanit komutlari builder'in kodunu kosar — kotu niyetli self-test'i arac bilemez (tek savunma gercek insan diff incelemesi).
+
+## Delta-2 (Faz-4 bagimsiz delta denetimi bulgulari — kirmizi-yesil)
+- CI-01 FIXED: allowlist tests artik modul adi (review_prep) — verifier '^[a-z0-9_]+$' bekliyor
+- CI-02 FIXED: DECISION_LOG satirlari governance bicimi '| **D-201** | ... | ICRA | D-201 CLOSED_WITH_GAPS |'
+- LOCK SAHIPLIK (kritik): eski Lock basarisiz acquire'da bile unlink yapiyordu — A'nin kilidini B silebilirdi.
+  Kirmizi kanit T27-T29: artik token-sahiplikli; sahip degilse HICBIR SEY silmez, token calmaya karsi korumali.
+- BULGU SIFIRLAMA (kritik): yuksek/orta/dusuk hardcode 0 idi — artik YALNIZ insanin raporundan parse edilir
+  ('YUKSEK: n' tek satir); eksik/duplike -> FAIL; yuksek>0 -> onay kaydi URETILMEZ (T30-T32).
+- GUVENILMEYEN KOD: kanit artik 'git show' ile export edilen SABITLENMIS commit agacinda kosar —
+  commit'siz calisma dizini kodu yurutume sizamaz. Kalan gap (dürüst): incelenen kod zaten builder'in kodu;
+  credential-rich ortamda yurutme riski ancak CI-kanit yeniden-kullanimiyla tam kapanir (ayri karar, acik gap).
+- FAIL-CLOSED: staged_differs None/True ayrimi — belirsizlik durumunda finalize durur.
+- kanit<3: sahte komut uretme YOK; modul+bagimlilik (tool_imports) gercek regresyon kaniti uretir.
+- E2E durumu: derive_kanit artik bagimliliklari da ekler (office_bridge -> office_stream gibi);
+  tek-modul PR'larda >=3 garantisi YOK — fail-closed + insan ek kanit yolu acik birakildi.
+SUPERSESSION: limit 380->480 (koruma+test zorunlulugu). self-test 33/33 exit=0.

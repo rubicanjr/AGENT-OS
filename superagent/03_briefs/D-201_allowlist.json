@@ -25,12 +25,14 @@
     "superagent/03_briefs/D-201_BRIEF.md": 60,
     "superagent/03_briefs/D-201_allowlist.json": 55,
     "scripts/office_verifier_d201.ps1": 120,
-    "tools/review_prep.py": 380,
+    "tools/review_prep.py": 480,
     "superagent/03_briefs/D-201_REPORT.md": 80,
     "superagent/04_docs_memory_context/qa_reports/D-201.json": 20,
     "superagent/00_charter/DECISION_LOG.md": 290,
     "scripts/ci_regression.txt": 40
   },
   "frozen": [],
-  "tests": ["python tools/review_prep.py --self-test"]
+  "tests": [
+    "review_prep"
+  ]
 }
