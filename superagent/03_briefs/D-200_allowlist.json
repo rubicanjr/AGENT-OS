@@ -1,0 +1,38 @@
+{
+  "decision": "D-200",
+  "phase": "B_builder",
+  "unfrozen": [
+    "superagent/03_briefs/D-200_BRIEF.md",
+    "superagent/03_briefs/D-200_allowlist.json",
+    "scripts/office_verifier_d200.ps1",
+    "tools/office_chat.py",
+    "superagent/03_briefs/D-200_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-200.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-200_BRIEF.md": "Zamanlama sessiz dusurme: taban olcumu, fail-closed cozum sinirlari.",
+    "superagent/03_briefs/D-200_allowlist.json": "Faz B: tek urun yolu office_chat.py + rapor/QA/kapanis.",
+    "scripts/office_verifier_d200.ps1": "D-139 sablonunun karar kimligi ikameli bayt-esit kopyasi.",
+    "tools/office_chat.py": "Zamanlama tespiti + ret mesaji + CH23/CH24 testleri; baska davranis degismez.",
+    "superagent/03_briefs/D-200_REPORT.md": "Faz B teslim raporu.",
+    "superagent/04_docs_memory_context/qa_reports/D-200.json": "8 kriterli QA self-report.",
+    "superagent/00_charter/DECISION_LOG.md": "Yalniz append-only D-200 kapanis satiri."
+  },
+  "limits": {
+    "superagent/03_briefs/D-200_BRIEF.md": 60,
+    "superagent/03_briefs/D-200_allowlist.json": 50,
+    "scripts/office_verifier_d200.ps1": 120,
+    "tools/office_chat.py": 190,
+    "superagent/03_briefs/D-200_REPORT.md": 80,
+    "superagent/04_docs_memory_context/qa_reports/D-200.json": 20,
+    "superagent/00_charter/DECISION_LOG.md": 280
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "office_chat",
+    "journal_sha_unchanged"
+  ]
+}

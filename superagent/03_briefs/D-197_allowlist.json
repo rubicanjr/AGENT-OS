@@ -1,0 +1,38 @@
+{
+  "decision": "D-197",
+  "phase": "B_builder",
+  "unfrozen": [
+    "superagent/03_briefs/D-197_BRIEF.md",
+    "superagent/03_briefs/D-197_allowlist.json",
+    "scripts/office_verifier_d197.ps1",
+    "tools/fleet.py",
+    "superagent/03_briefs/D-197_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-197.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-197_BRIEF.md": "Üç Fleet hatası: taban ölçümü, önerilen uygulama sınırı ve ön inceleme soruları.",
+    "superagent/03_briefs/D-197_allowlist.json": "Faz B: tek ürün yolu tools/fleet.py + rapor ve QA self-report.",
+    "scripts/office_verifier_d197.ps1": "Yalnız tabandaki D-139 şablonunun karar kimliği ikameli bayt-eşit kopyası.",
+    "tools/fleet.py": "Üç davranış (sahte kabul, bilinmeyen önkoşul, döngü), demo, olay semantiği ve aynı modülün self-testi. Brief'in önerilen Faz B farkı.",
+    "superagent/03_briefs/D-197_REPORT.md": "Faz B teslim raporu.",
+    "superagent/04_docs_memory_context/qa_reports/D-197.json": "8 kriterli QA self-report.",
+    "superagent/00_charter/DECISION_LOG.md": "Yalniz append-only D-197 kapanis satiri; mevcut satirlar degismez."
+  },
+  "limits": {
+    "superagent/03_briefs/D-197_BRIEF.md": 100,
+    "superagent/03_briefs/D-197_allowlist.json": 40,
+    "scripts/office_verifier_d197.ps1": 120,
+    "tools/fleet.py": 520,
+    "superagent/03_briefs/D-197_REPORT.md": 120,
+    "superagent/04_docs_memory_context/qa_reports/D-197.json": 30,
+    "superagent/00_charter/DECISION_LOG.md": 250
+  },
+  "frozen": [
+    "* (unfrozen dışındaki tüm yollar)"
+  ],
+  "tests": [
+    "fleet",
+    "journal_sha_unchanged"
+  ]
+}

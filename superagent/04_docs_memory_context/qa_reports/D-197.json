@@ -1,0 +1,16 @@
+{
+  "decision": "D-197",
+  "builder": "devin-local",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 5,
+    "test_kaniti": 5,
+    "guvenlik": 5,
+    "izin_listesi": 5,
+    "armut_degil_elma": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 38,
+  "not": "dogruluk 3: bagimsiz verify henuz yok (CI bekleniyor)"
+}
