@@ -73,3 +73,8 @@ SUPERSESSION: limit 380->480 (koruma+test zorunlulugu). self-test 33/33 exit=0.
 - F07: Brief/Report/DECISION_LOG/ci_regression (33->40) guncellendi; allowlist `unfreeze_scope` tarihsel 16 notu korunur (limit degismedi).
 - 44/45 vs 33/33: repo git gecmisinde `44/45` NOT_FOUND (olasi harici DSH harness; DSH yerel alana erisim yok, kayip test yok).
 - Olcum (Linux Ubuntu, Python 3.10.12): `python3 tools/review_prep.py --self-test` -> 40/40 OK, exit 0. Yerel Windows: NOT_RUN (CI windows job'u ayri olcecek). Bagimsiz review: YOK (`D-201-review.json` insanda).
+
+## Delta-4 (R02/R06 onayli final kapatma)
+- R02 FIXED: `cmd_finalize` artik `report_sha256` degerini dogrulanan `lf_raw` bellek baytlarindan hesaplar (diskten tekrar okuma/TOCTOU kapali; `tools/review_prep.py` 480/480 satir, 40/40 self-test).
+- R06 FIXED: `D-201_allowlist.json` `unfrozen`/`unfreeze_scope`'a yalniz `D-201_INDEPENDENT_REVIEW.md` ve `D-201-review.json` eklendi (43/55 satir); izole `/tmp` E2E gate pozitif/negatif dogrulandi.
+- Acik kalan riskler (R01/R03/R04/R05): whitelist sandbox DEGILDIR; credential bulunan ortamda guvenilmeyen aday kod calistirilmaz; merge blocker karari bagimsiz reviewer'dadir. Provenance: ortam `Devin`, model `Gemini 4 Neon` (kesin surum ortamdan dogrulanamadi / UNVERIFIED).

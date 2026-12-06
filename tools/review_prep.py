@@ -315,7 +315,8 @@ def cmd_finalize(decision, reviewer="human", builder="devin-local", builder_mode
         if not os.path.exists(md_path): print("FAIL: review md yok — once --prepare + insan hukmu"); return 1
         raw = open(md_path, "rb").read()
         if raw.startswith(BOM): print("FAIL: dosya BOM'lu — BOM'suz UTF-8 kaydet"); return 1
-        md_text = raw.replace(b"\r\n", b"\n").decode("utf-8", "replace")
+        lf_raw = raw.replace(b"\r\n", b"\n")
+        md_text = lf_raw.decode("utf-8", "replace")
         if b"\r\n" in raw: print("UYARI: CRLF var — hash LF baytlari uzerinden")
         if staged_differs(root, rel_md) is not False:
             print("FAIL: staged durumu belirsiz veya worktree'den farkli — fail-closed duruldu"); return 1
@@ -336,7 +337,7 @@ def cmd_finalize(decision, reviewer="human", builder="devin-local", builder_mode
             return 1
         rv = {"decision_id": decision, "reviewed_sha": sha, "yuksek": fnd["yuksek"], "orta": fnd["orta"],
               "dusuk": fnd["dusuk"], "reviewer": reviewer, "builder": builder, "session_url": "",
-              "report_sha256": blob_sha256(md_path), "builder_model": builder_model,
+              "report_sha256": hashlib.sha256(lf_raw).hexdigest(), "builder_model": builder_model,
               "reviewer_model": "human" if reviewer == "human" else reviewer, "kanit": kanit}
         crit = is_critical_pr(root, decision)
         fails = [n for n, c in validate_docs(md_text, rv, registry(root), decision, critical=crit) + validate_git(root, rv, decision) if not c]
