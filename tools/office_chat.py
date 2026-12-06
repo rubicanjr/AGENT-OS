@@ -60,6 +60,12 @@ def parse(text, default_did=None):
     if not t: return {"ok": False, "clarify": "bos mesaj. " + EXAMPLES}
     if len(t) > MAXLEN: return {"ok": False, "clarify": "mesaj cok uzun (en cok %d karakter)" % MAXLEN}
     low = _norm(t)
+    # D-200: zamanlama ifadesi sessizce DUSURULMEZ — ya desteklenir ya acikca reddedilir.
+    # Zamanlama motoru D-131'in konusu; burada fail-closed clarify uretilir (aksi halde
+    # kullanici "sonra" yazdigini sanirken is HEMEN kosar — sessiz davranis guvenlik hatasi).
+    zm = re.search(r"(\b\d+\s*(dakika|dk|saat|gun|sn|saniye|hafta)\b|\bsonra\b|\byarin\b|\bsaat\s*\d|\bertele\w*\b)", low)
+    if zm:
+        return {"ok": False, "clarify": "zamanlama ifadesi algilandi ('%s'); zamanlama henuz desteklenmiyor (ayri karar). zamansiz yazarsan komut HEMEN kosulur." % zm.group(0)}
     hits = _hits(low)
     if not hits: return {"ok": False, "clarify": "anlasilmadi; niyet bulunamadi. " + EXAMPLES}
     if len(set(hits)) > 1:
@@ -126,6 +132,13 @@ def self_test():
     chk("CH21 buyuk harf Turkce (İ) niyet eslesir", p["ok"] and p["kind"] == "audit")
     p = parse("D-126 commit mesaj bir duzeltme")
     chk("CH22 'bir' mesaj icerigi korunur", p["ok"] and p["body"]["message"] == "bir duzeltme")
+    for tx, bekle in (("D-126 dispatch 10 dakika sonra", False), ("D-126 verify yarin", False),
+                      ("D-126 dispatch saat 15:00", False), ("D-126 dispatch 2 saat sonra", False),
+                      ("D-126 dispatch", True), ("D-126 verify simdi", True)):
+        pz = parse(tx)
+        chk("CH23 zamanlama fail-closed '%s'" % tx, pz["ok"] == bekle and (bekle or "zamanlama" in pz.get("clarify", "")))
+    pz = parse("D-126 dispatch 10 dakika sonra")
+    chk("CH24 ret mesaji hemen-calisma uyarisi icerir", (not pz["ok"]) and "HEMEN" in pz["clarify"])
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(p for _, p in ok) else 1
 
