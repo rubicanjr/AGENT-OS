@@ -33,3 +33,8 @@ eksik alan, sha metni yok, kanit<3, exit!=0, komut md'de yok, CRLF/LF hash, yanl
 
 ## TRAP
 T2 (olcumden once hukum yok), T6 (builder kendi olcumunu PASS sayamaz — PASS yalniz CI), T8 (fail-closed).
+
+## Guncel Kapsam (Delta-3 — F01..F07 konsolidasyon)
+- `tools/review_prep.py`: 479/480 satir (mevcut limit korundu; supersession yok), 40/40 self-test.
+- CLI: `--prepare|--finalize D-NNN [--force] [--reviewer=human] [--builder=...] [--builder-model=...] [--kanit='...']`.
+- F01: `sys.executable` + dogrudan argv (shell/shlex yok); F02: whitelist'li `--kanit` (`>=3` sert); F03: scaffold/parser ayri satir; F04: korunan yolda `kritik=True` + `--builder`; F05: fd-guvenli + `O_NOFOLLOW` Lock; F06: symlink/traversal reddeden `export_tree` + sabit commit'ten `derive_kanit`.

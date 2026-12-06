@@ -61,3 +61,15 @@ kanit komutlari builder'in kodunu kosar — kotu niyetli self-test'i arac bileme
 - E2E durumu: derive_kanit artik bagimliliklari da ekler (office_bridge -> office_stream gibi);
   tek-modul PR'larda >=3 garantisi YOK — fail-closed + insan ek kanit yolu acik birakildi.
 SUPERSESSION: limit 380->480 (koruma+test zorunlulugu). self-test 33/33 exit=0.
+
+## Delta-3 (P0 konsolidasyon — F01..F07, master 18ae3562 merge)
+- `tools/review_prep.py`: 479/480 satir (limit degismedi), LF sha256 `865921e10f4fae26dad9b75a6be6700111907235cfa61320dafb2077609ad86d`.
+- F01: `kanit_argv()` shell/shlex kaldirildi, `sys.executable` + bosluklu yol + timeout testi (T34).
+- F02: `--kanit=<cmd>` CLI eklendi (yalniz whitelist + agacta mevcut modul; `>=3` sert, sahte komut yok) (T35).
+- F03: `scaffold()` bulgulari ayri satirlara aldi (`YUKSEK: ?\nORTA: ?\nDUSUK: ?`), round-trip testi (T36).
+- F04: `is_critical_pr()` + `validate_docs(..., critical=True)` (`kritik is True`), `--builder`/`--builder-model` (T37-T38).
+- F05: `Lock` fd close-before-unlink + `O_NOFOLLOW` + regular-file dogrulamasi (T20-T21, T27-T29).
+- F06: `export_tree()` yalniz `100644/100755` blob + `safe_rel()` traversal engeli; `derive_kanit()` canli HERE okumaz (T39-T40).
+- F07: Brief/Report/DECISION_LOG/ci_regression (33->40) guncellendi; allowlist `unfreeze_scope` tarihsel 16 notu korunur (limit degismedi).
+- 44/45 vs 33/33: repo git gecmisinde `44/45` NOT_FOUND (olasi harici DSH harness; DSH yerel alana erisim yok, kayip test yok).
+- Olcum (Linux Ubuntu, Python 3.10.12): `python3 tools/review_prep.py --self-test` -> 40/40 OK, exit 0. Yerel Windows: NOT_RUN (CI windows job'u ayri olcecek). Bagimsiz review: YOK (`D-201-review.json` insanda).
