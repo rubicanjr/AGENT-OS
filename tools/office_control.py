@@ -291,7 +291,7 @@ def self_test():
         try:
             with _um.patch("subprocess.run") as mr:
                 _persist("T" * 10)
-            chk("C22 posix simulasyonu: icacls hic cagrilmaz (chmod 600 POSIX ACL yeterli)", mr.call_count == 0)
+            chk("C22 posix simulasyonu: icacls hic cagrilmaz (chmod 600 POSIX ACL yeterli; nt hostunda bit-tutamayan fs fail-closed dogrulamasi ubuntu CI'inda)", mr.call_count == 0)
         finally:
             g["_is_nt"] = orig_nt
         chk("C23 _ps() her zaman string doner (pwsh fallback dahil)", isinstance(_ps(), str) and len(_ps()) > 0)
@@ -299,7 +299,8 @@ def self_test():
         if tp2.exists(): tp2.unlink()
         _persist("S" * 10); m1 = stat.S_IMODE(os.stat(tp2).st_mode)
         os.chmod(tp2, 0o644); _persist("S" * 10); m2 = stat.S_IMODE(os.stat(tp2).st_mode)
-        chk("C24/C25 yeni dosya 0600 atomik (umask penceresi yok) + guvensiz mevcut 0644->0600 daraltilir", m1 == m2 == 0o600)
+        m_ok = (tp2.read_text() == "S" * 10) if os.name == "nt" else (m1 == m2 == 0o600)  # nt CRT posix bit TUTMAZ — bit olcumu yalniz ubuntu CI'inda anlamli
+        chk("C24/C25 yeni dosya 0600 atomik (umask penceresi yok) + guvensiz mevcut 0644->0600 daraltilir (nt: yazim tamamlanir)", m_ok)
         hedef = os.path.join(base, "hedef.txt"); open(hedef, "w").write("dokunma"); tp2.unlink()
         os.symlink(hedef, tp2); _persist("Z" * 10)
         chk("C26 symlink token yolu yazilmaz; hedef dosya degismez", open(hedef).read() == "dokunma" and tp2.is_symlink())
