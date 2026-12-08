@@ -42,3 +42,8 @@ Gercek Linux kosusu yapilmadi (ARM64 deployment'ta). KAPATMA tarafindaki erisim-
 - O-2: self-test icinde asgari taban 38 — test sayisi sessizce duserse FAIL. (ci_verify.sh protected: workflow/sub degisikligi AYRI KARAR onerisi.)
 - D-1: stale arsiv yaziminda fsync eklendi.
 - KNOWN_RESIDUAL: O-3 erisim/port-kapali karari dogasi geregi TOCTOU — port ile pid olcumleri atomik degil; arsiv-first + temkin zaten mevcut, kapatma tarafi degismedi. D-2: stale jsonl buyume siniri yok (dusuk: yalniz erisim-yarisi senaryosunda satir eklenir).
+
+## delta-8 — windows S16 kok neden analizi ve cift fix
+- KOK NEDEN (olculdu, ps kaniti): S38 fixture'i pid_yaz ile canli S36 servis kaydini eziyordu -> kapat() sahipsiz kaldi -> servis+pompa yetim (ubuntu'da 4 yetim surec gozlendi) -> Windows'ta acik log dosyasi temp dizin silmeyi engelledi.
+- URETIM HATASI (ayni analizde bulundu): servis Popen'i pompa basariliyken reddedilirse pompa.stdin hic kapanmaz -> yetim pompa. Fix: except yolunda stdin close (EOF pompayi serbest birakir).
+- S38 artik secici-boom: yalniz servis Popen'i reddeder, pompa gercekten baslar — sahiplik koruma + yetim-pompa yolu tek testte. 38/38 PASS; yeni koşudan yetim surec YOK (ps ile olculdu).

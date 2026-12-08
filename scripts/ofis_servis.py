@@ -302,6 +302,8 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
                                  stdin=subprocess.DEVNULL, stdout=pompa.stdin, stderr=subprocess.STDOUT, close_fds=True, env=cevre, **kw)
             pompa.stdin.close()  # pompa, servis kapaninca (boru EOF) kendiliginden cikar
         except OSError as e:
+            try: pompa.stdin.close()  # servis hic baslamadiysa pompa EOF bekler: boru kapanmazsa yetim pompa log dosyasini acik tutar (windows silme engeli — olculdu)
+            except (OSError, ValueError, UnboundLocalError): pass
             out("%s BASLATILAMADI: %s" % (ad, e)); rapor["kod"] = rapor["kod"] or 1; continue
         z = surec_zamani(p.pid)
         if z is None or z == ERISIM:
@@ -583,20 +585,23 @@ def self_test():
           y36 == ["e"] and arsiv_ok and yabanci.poll() is None)
         t("S36b sahte-basari yok: FAIL-CLOSED mesajinda basari iddiasi bulunmaz (S35 logu), belirsizlik durustlugunda kesinlik iddiasi yok (S34 logu)",
           not any("baslatildi" in l or "arsivlendi," in l for l in log35) and any("KORUNDU" in l for l in log35))
-        # --- S38 (DSH O-1): baslatma basarisizliginda bayat kayit sahipligi kaybolmaz
-        def _boom38(*a, **k): raise OSError("simule popen reddi")
+        # --- S38 (DSH O-1): servis-Popen reddinde bayat kayit sahipligi kaybolmaz + yetim pompa kalmaz
+        def _boom38(*a, **k):  # yalniz SERVIS Popen'i reddeder; pompa normal baslar — yetim-pompa yolu da gercekten olculur
+            if any("--log-pompa" in str(x) for x in (a[0] if a else [])): return _gpop38(*a, **k)
+            raise OSError("simule servis popen reddi")
         p38 = _bos_port(); log = []
-        pid_yaz(d10, {"e": {"pid": yabanci.pid, "olusturma": "x", "port": p38, "baslangic": "-"}})
-        gpop = subprocess.Popen
+        onceki38 = pid_oku(d10)[0]; kay38 = dict(onceki38)  # canli S36 kaydi KORUNUR (ezme = yetim servis — olculdu)
+        kay38["e38"] = {"pid": yabanci.pid, "olusturma": "x", "port": p38, "baslangic": "-"}; pid_yaz(d10, kay38)
+        _gpop38 = subprocess.Popen
         try:
             globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
             subprocess.Popen = _boom38
-            y38 = baslat(d10, [_sahte("e", p38)], out=log.append)
+            y38 = baslat(d10, [_sahte("e38", p38)], out=log.append)
         finally:
-            globals()["surec_zamani"] = gercek; subprocess.Popen = gpop
-        t("S38 baslatma basarisiz (Popen OSError): bayat kayit sahipligi KORUNUR (pop yok; OFIS_KAPAT kaybi yok)",
-          y38 == [] and pid_oku(d10)[0].get("e", {}).get("pid") == yabanci.pid)
-        pid_yaz(d10, {})
+            globals()["surec_zamani"] = gercek; subprocess.Popen = _gpop38
+        t("S38 servis-Popen reddi: bayat kayit sahipligi KORUNUR (pop yok) + pompa yetim kalmaz (S16 windows kaniti)",
+          y38 == [] and pid_oku(d10)[0].get("e38", {}).get("pid") == yabanci.pid)
+        pid_yaz(d10, onceki38)
         kapat(d10, out=sus); pid_yaz(d10, {})
         d11 = yeni_dizin("d11"); p11 = _bos_port(); os.makedirs(os.path.join(d11, "logs", "x.log"))  # log yolu DIZIN: pompa dosyayi acamaz
         baslat(d11, [_sahte("x", p11)], out=sus); a11 = _bekle(p11, True)
