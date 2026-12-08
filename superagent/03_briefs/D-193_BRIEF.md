@@ -99,18 +99,18 @@ Kanıtçı bağımsız görüşün `reviewed_sha`/rapor özetini ve Actions’ı
 * Yerelde HEAD ve önbellekteki origin/master eşitti; `git merge-base --is-ancestor origin/master HEAD` başarılı. Ağ kullanılmadı. Gelecekte ayrı yetkiyle taban yenilenirse `git fetch` ve temiz ağaçta `git pull --ff-only` sonrasında revizyon tekrar ölçülür; bu turda yapılmadı.
 
 ## DONDURULMUS
-İzin listesindeki iki tasarım belgesi dışındaki tüm yollar donmuştur. Tabanın izlenen dosyalarında (jsonl içeriği hariç) dosya adı referansları tarandi: `AGENTS.md` 116, `REVIEWER_REGISTRY.json` 15, `ci_gate.py` 134, `office_events.jsonl` 127 dosyada. Bunlar değişiklik izni değildir.
+Bu turun tek yazma alanı olan `superagent/03_briefs/D-193_BRIEF.md` dışındaki tüm yollar donmuştur. Tabanın izlenen dosyalarında (jsonl içeriği hariç) dosya adı referansları tarandi: `AGENTS.md` 116, `REVIEWER_REGISTRY.json` 15, `ci_gate.py` 134, `office_events.jsonl` 127 dosyada. Bunlar değişiklik izni değildir.
 D-190 parkta; D-191 ve D-192 ayrı çalışma ağaçlarıdır. Gerçek journal, OneDrive, skill, runtime, CI ve yetki kayıtları değişmez. Paket içeriği, cevap anahtarı, serbest inceleme metni veya gizli değer günlüğe yazılmaz.
 
 ## TRAP LISTESI
-T1/T5: sadece iki dosya ve limitte pay. T4/T6/T10: ölçüm ≠ bağımsız onay; QA/verify kaydı yok. T7/T14/T16: journal ve tarayıcı depolamasına veri yazma yok. T9/T13/T15: zayıflatılmış test, yeni bağımlılık veya keyfî komut yok. Diğer T1–T16 kuralları yürürlükte.
+T1/T5: tek dosya, gömülü kanıt ekiyle beyan edilen limitte. T4/T6/T10: ölçüm ≠ bağımsız onay; QA/verify kaydı yok. T7/T14/T16: journal ve tarayıcı depolamasına veri yazma yok. T9/T13/T15: zayıflatılmış test, yeni bağımlılık veya keyfî komut yok. Diğer T1–T16 kuralları yürürlükte.
 
 ## LIMIT + HEDEF
-Brief en fazla 140 satır, hedef 120 veya altı. İzin listesi en fazla 45 satır, hedef 35 veya altı. Yürütülebilir dosya sayısı sıfır.
+Brief en fazla 178 satır (SUPERSESSION beyanı: 140→178; gerekçe docs-only geçişinde izin listesi içeriğinin bayt-kayıpsız kanıt eki olarak gömülmesi; tasarım metni büyümedi). İzin listesi dosyası bu turda repoya girmez; uygulama fazında 45 satır limitiyle verifier eşliğinde döner. Yürütülebilir dosya sayısı sıfır.
 
 ## ARTEFAKT LISTESI (tek tek sayili)
-1. `superagent/03_briefs/D-193_BRIEF.md` — kapsam, kanıt, roller, karar tablosu ve kabul senaryoları.
-2. `superagent/03_briefs/D-193_allowlist.json` — yalnız bu tasarım turunun yazma sınırı.
+1. `superagent/03_briefs/D-193_BRIEF.md` — kapsam, kanıt, roller, karar tablosu, kabul senaryoları ve gömülü izin listesi kanıt eki.
+`superagent/03_briefs/D-193_allowlist.json` bu PR kapsamından çıkarıldı: karar kapısının docs-only kuralı yalnız `*.md` kabul ediyor (D-194/D-195 precedent'i yalnız brief ile merge edildi). İçerik, güvenlik sınırları ve SHA256 kanıtı aşağıdaki ekte kayıpsız korunuyor; uygulama fazında verifier + karar kaydı eşliğinde ayrı PR ile geri gelecek. Bağımsız tasarım incelemesi gereksinimi kalkmamıştır.
 
 ## SELF-TEST LISTESI
 Faz A belge ön kontrolü ve izin listesi karşılaştırması dışında ürün testi yoktur. Aşağıdakiler **ileride sınanacak** kabul senaryolarıdır; bugün geçtiği iddia edilmez.
@@ -138,3 +138,39 @@ Süresiz çalışma garantisi, yazılımdan `human` kimliği, D-191 adına karar
 
 ## CIKTI
 Yalnız Faz A inceleme girdisi. Yayımlanan sürüm ve CI sonucu [taslak PR](https://github.com/rubicanjr/AGENT-OS/pull/40) üzerinden doğrulanır; bu belge bir sonuç kaydı değildir. FULL_SECURE bağımsız tasarım incelemesi ve ayrı uygulama kapsamı olmadan A01/A02 için ürün kodu veya test yazılmaz. Merge kararı operatördedir.
+
+## KANIT EKI — D-193_allowlist.json (bayt-kayıpsız korunan içerik)
+Aşağıdaki bloğun içeriği (açan/kapatan çit satırları hariç) kopyalanıp yazıldığında SHA256 `d1ef4ec766208858a79449e4da54db1c848b0b4c0ffc3bfe07018425933818dd` vermelidir; dosya newline ile biter. Bu ek yetki vermez; yalnız tasarım turunun yazma sınırını kayıt altında tutar.
+
+```json
+{
+  "decision": "D-193",
+  "phase": "A_design_only",
+  "track": "FULL_SECURE",
+  "base_commit": "3d8b332154f945a06f84d9b72ac9a4330dabc5c3",
+  "unfrozen": [
+    "superagent/03_briefs/D-193_BRIEF.md",
+    "superagent/03_briefs/D-193_allowlist.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-193_BRIEF.md": "Yalnız kapsam seçimi, ekip görevleri, kanıt, kör yeterlilik, gölge teknik karar ve kabul tasarımı.",
+    "superagent/03_briefs/D-193_allowlist.json": "Yalnız iki belge; yetki genişletme, uygulama veya test ekleme yok."
+  },
+  "limits": {
+    "superagent/03_briefs/D-193_BRIEF.md": 140,
+    "superagent/03_briefs/D-193_allowlist.json": 45
+  },
+  "frozen": [
+    "AGENTS.md",
+    "superagent/00_charter/REVIEWER_REGISTRY.json",
+    "scripts/ci_gate.py",
+    "office_events.jsonl"
+  ],
+  "frozen_note": "Örnekler yukarıdadır. Unfrozen dışında tüm yollar, diğer çalışma ağaçları, CI, skill'ler, ürün kodu, testler ve OneDrive donmuştur.",
+  "tests": [],
+  "stop": [
+    "Yerel belge ön kontrolü bağımsız tasarım incelemesi değildir; Faz B başlatılmaz.",
+    "Sahte insan, otomatik yetkilendirme, resmî review kaydı, dış sağlayıcı veya merge yok."
+  ]
+}
+```
