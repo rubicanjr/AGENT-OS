@@ -8,11 +8,16 @@
   "superagent/03_briefs/D-204_REPORT.md",
   "superagent/04_docs_memory_context/qa_reports/D-204.json",
   "superagent/00_charter/DECISION_LOG.md",
-  "scripts/ci_regression.txt"
+  "scripts/ci_regression.txt",
+  "superagent/03_briefs/D-204_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-204-review.json"
  ],
  "unfreeze_scope": {
-  "tools/office_health.py": "YENI: readiness probe + 7-durum siniflandirma + self-test"
+  "tools/office_health.py": "YENI: readiness probe + 7-durum siniflandirma + self-test",
+  "superagent/03_briefs/D-204_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
+  "superagent/04_docs_memory_context/qa_reports/D-204-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ."
  },
+ "limits_note": "Review dosyalari (D-204_INDEPENDENT_REVIEW.md<=200, D-204-review.json<=40) insan review'unda yazilir; verifier:33 nedeniyle limits'e eklenmedi (D-184/D-186 deseni).",
  "limits": {
   "superagent/03_briefs/D-204_BRIEF.md": 30,
   "superagent/03_briefs/D-204_allowlist.json": 50,
