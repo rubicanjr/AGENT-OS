@@ -110,10 +110,10 @@ def registry(root):
     except ValueError: return None
     if not isinstance(d, dict) or d.get("version") != 1 or not isinstance(d.get("reviewers"), list): return None
     return {r["kimlik"]: r for r in d["reviewers"] if isinstance(r, dict) and isinstance(r.get("kimlik"), str)}
-def url_ok(tipi, url):
-    if tipi == "bos_ya_da_https": return url == "" or (isinstance(url, str) and url.startswith("https://"))
-    if tipi == "claude_session": return isinstance(url, str) and url.startswith("https://claude")
-    if tipi == "devin_session": return isinstance(url, str) and url.startswith("https://")
+def url_ok(tipi, url):  # gate ile AYNI desenler (ci_gate.py:27-32) — istemci aynasi gevsek degil
+    if tipi == "bos_ya_da_https": return url == "" or (isinstance(url, str) and bool(re.fullmatch(r"https://\S+", url)))
+    if tipi == "claude_session": return isinstance(url, str) and bool(re.fullmatch(r"https://claude\.ai/code/session_[A-Za-z0-9_-]+", url))
+    if tipi == "devin_session": return isinstance(url, str) and bool(re.fullmatch(r"https://app\.devin\.ai/sessions/[0-9a-f]{32}", url))
     return False
 def is_critical_pr(root, decision):
     rc, raw = git_bytes(root, "show", "origin/master:" + PROTECTED)
@@ -196,6 +196,7 @@ def load_external_kanit(path):
     src, prov, run = d.get("source"), d.get("provenance"), d.get("run_id")
     if not (isinstance(src, str) and 0 < len(src) <= 120 and isinstance(prov, str) and 0 < len(prov) <= 300): return None, "evidence_provenance"
     if not (isinstance(run, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/=-]{0,159}", run)): return None, "evidence_run_id"
+    if re.fullmatch(r"[0-9]+", run or "") and ("/actions/runs/" + run) not in prov: return None, "evidence_run_binding"  # CI iddiasi: provenance run URL ile bagli olmali
     if not (isinstance(d.get("reviewed_sha"), str) and SHA_RE.match(d["reviewed_sha"]) and isinstance(d.get("base_sha"), str) and SHA_RE.match(d["base_sha"])): return None, "evidence_commit_binding_schema"
     try: canon = json.dumps({k: d[k] for k in ("source", "provenance", "reviewed_sha", "base_sha", "run_id", "entries")}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     except UnicodeEncodeError: return None, "evidence_schema"
@@ -207,7 +208,7 @@ def load_external_kanit(path):
         if "yurutme" in e and not isinstance(e["yurutme"], str): return None, "evidence_entry_schema"
         if not kanit_allowed(e["komut"]): return None, "evidence_command_not_allowed"
         if str(e.get("yurutme", "")).startswith("review_prep"): return None, "local_execution_claim_rejected"
-        out.append({"komut": e["komut"], "exit": e["exit"], "durum": "EXTERNAL_STATIC_EVIDENCE", "kaynak": src, "run_id": run, "provenance": prov, "commit_binding": d["reviewed_sha"] + d["base_sha"]})
+        out.append({"komut": e["komut"], "exit": e["exit"], "durum": "EXTERNAL_STATIC_EVIDENCE", "dogrulama": "dogrulanmamis_harici_beyan", "kaynak": src, "run_id": run, "provenance": prov, "commit_binding": d["reviewed_sha"] + d["base_sha"]})
     return out, None
 def external_kanit(path, expected, reviewed_sha, base_sha):
     if not path: return None, "execution_disabled_external_evidence_required"
@@ -345,6 +346,7 @@ def cmd_finalize(decision, reviewer="human", builder="devin-local", builder_mode
             if json.dumps(old, sort_keys=True, ensure_ascii=False) == json.dumps(rv, sort_keys=True, ensure_ascii=False):
                 print("idempotent: json zaten ayni icerikte — yazma atlandi"); return 0
             print("FAIL: mevcut review json farkli icerikte — yetkisiz uzerine yazma YOK"); return 1
+        print("UYARI: kanit kayitlari dogrulanmamis harici beyandir — reviewer komutlarin sonucunu KENDI gozuyle dogrulamadan imza GECERSIZDIR")
         os.makedirs(os.path.dirname(js_path), exist_ok=True)
         atomic_write(js_path, new)
         print("yazildi: %s\nONEMLI: kayit yalniz INSAN reviewer calistirdiysa gecerlidir; git add+commit+push insanda." % js_path)
@@ -424,8 +426,8 @@ def self_test():
         try: os.unlink(lkS.path)
         except OSError: pass
         evp = os.path.join(tmp, "evidence.json")
-        def evdoc(entries, reviewed=sha, bsha=base):
-            d = {"version": 1, "source": "external-ci", "provenance": "reviewer inspected run logs", "reviewed_sha": reviewed, "base_sha": bsha, "run_id": "run-1", "entries": entries}
+        def evdoc(entries, reviewed=sha, bsha=base, runid="run-1", prov="reviewer inspected run logs"):
+            d = {"version": 1, "source": "external-ci", "provenance": prov, "reviewed_sha": reviewed, "base_sha": bsha, "run_id": runid, "entries": entries}
             d["kanit_sha256"] = hashlib.sha256(json.dumps({k: d[k] for k in ("source", "provenance", "reviewed_sha", "base_sha", "run_id", "entries")}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest(); return d
         def evwrite(d): atomic_write(evp, json.dumps(d).encode()); return external_kanit(evp, cmds, sha, base)
         ev_good = evdoc([{"komut": c, "exit": 0} for c in cmds]); ent, err = evwrite(ev_good); chk("T45 commit-bound external evidence exact coverage kabul", err is None and len(ent) == 3 and all(x["durum"] == "EXTERNAL_STATIC_EVIDENCE" for x in ent))
@@ -455,6 +457,7 @@ def self_test():
             try: r64, exc64 = external_kanit(evp, cmds, sha, base), False
             except UnicodeEncodeError: r64, exc64 = (None, "crash"), True
         chk("T64 R16: evidence nested escaped surrogate kontrollu ret (canonical encode cokme yok)", exc64 is False and r64[0] is None and r64[1] == "evidence_schema")
+        chk("T65/T66 Y1: numerik run_id provenance run-URL baglantisiz ret + kayitlar beyan/dogrulama ayrimi tasir", evwrite(evdoc(ev_good["entries"], runid="12345", prov="baglantisiz iddia"))[1] == "evidence_run_binding" and evwrite(evdoc(ev_good["entries"], runid="12345", prov="https://github.com/o/r/actions/runs/12345"))[1] is None and all(x.get("dogrulama") == "dogrulanmamis_harici_beyan" for x in ent))
     finally: shutil.rmtree(tmp, ignore_errors=True)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(x for _, x in ok) else 1

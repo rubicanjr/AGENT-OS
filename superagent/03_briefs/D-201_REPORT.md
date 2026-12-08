@@ -1,13 +1,13 @@
 # D-201 REPORT — REVIEW_PREP
 
 ## Degisen dosyalar
-- tools/review_prep.py — YENI, 254/260 satir
+- tools/review_prep.py — YENI, 479/480 satir (delta-5 itibariyle; tarihsel limit supersessionlari DECISION_LOG'da)
 - scripts/office_verifier_d201.ps1 — D-139 ikameli bayt-esit kopya
-- scripts/ci_regression.txt — append: `review_prep 16` (liste kuculmedi)
+- scripts/ci_regression.txt — `review_prep 63` (ratchet yalniz yukari; liste kuculmedi)
 - brief/allowlist/report/qa + DECISION_LOG append
 
 ## Self-test kaniti
-`python tools/review_prep.py --self-test` → 16/16 OK, exit=0 (Windows, Python 3.11.9).
+`python tools/review_prep.py --self-test` → guncel 63/63 OK, exit=0 (CI ubuntu+windows; ilk teslim 16/16 idi, delta'lar DECISION_LOG'da).
 Pozitif: gecerli md+json tum kontrollerden gecer. Negatifler (hepsi FAIL uretiyor):
 TODO isareti, yanlis decision_id, float yuksek, sahte reviewer, alt-kimlik builder, eksik alan,
 sha metni yok, kanit<3, kanit exit!=0, komut md'de yok, CRLF/LF hash esitligi, yanlis dal, url ihlali.
@@ -78,3 +78,8 @@ SUPERSESSION: limit 380->480 (koruma+test zorunlulugu). self-test 33/33 exit=0.
 - R02 FIXED: `cmd_finalize` artik `report_sha256` degerini dogrulanan `lf_raw` bellek baytlarindan hesaplar (diskten tekrar okuma/TOCTOU kapali; `tools/review_prep.py` 480/480 satir, 40/40 self-test).
 - R06 FIXED: `D-201_allowlist.json` `unfrozen`/`unfreeze_scope`'a yalniz `D-201_INDEPENDENT_REVIEW.md` ve `D-201-review.json` eklendi (43/55 satir); izole `/tmp` E2E gate pozitif/negatif dogrulandi.
 - Acik kalan riskler (R01/R03/R04/R05): whitelist sandbox DEGILDIR; credential bulunan ortamda guvenilmeyen aday kod calistirilmaz; merge blocker karari bagimsiz reviewer'dadir. Provenance: ortam `Devin`, model `Gemini 4 Neon` (kesin surum ortamdan dogrulanamadi / UNVERIFIED).
+
+## delta-5 — DSH Y-1/O-1/O-2 (63/63 test, 479/480 satir)
+- Y-1 RED/GREEN: numerik run_id provenance-URL baglantisiz sahte-CI kaniti kabuldu -> `evidence_run_binding` ret + `dogrulama:dogrulanmamis_harici_beyan` + finalize uyarisi (T65/T66). RESIDUAL: run'in varligi offline dogrulanamaz; gate'te CI-run dogrulamasi AYRI KARAR (ci_gate korunan).
+- TOCTOU repro: token-okuma->unlink penceresinde P2 kilidi silinebildi (enjekte). Accidental kapatma token-kontrolunde; tam kapatma yalniz fd-held locking ile olur, R05 sozlesmesini degistirir — AYRI KARAR onerisi. Bu turda kod degismedi.
+- O-2: url_ok ci_gate desenleriyle birebir esitlendi.

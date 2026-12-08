@@ -21,7 +21,7 @@
     "superagent/03_briefs/D-201_REPORT.md": "Faz B teslim raporu.",
     "superagent/04_docs_memory_context/qa_reports/D-201.json": "8 kriterli QA self-report.",
     "superagent/00_charter/DECISION_LOG.md": "Yalniz append-only D-201 kapanis satiri.",
-    "scripts/ci_regression.txt": "Yalniz append: review_prep 16.",
+    "scripts/ci_regression.txt": "Yalniz append/guncelleme: review_prep tabani (guncel 63).",
     "superagent/03_briefs/D-201_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
     "superagent/04_docs_memory_context/qa_reports/D-201-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ."
   },
