@@ -1,9 +1,9 @@
 ﻿# Super Agent Yol Haritası Uygulama Planı
 
-**Versiyon:** 5.3.0 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-11-26 · **Track:** STANDARD (internal-spec, non-factual) · **QA min:** 32/40
-**Yürütme modeli:** 2026-11-28'den itibaren **tek yürütücü: DSH** (DeepSeek Harness) + COMMITTER insan. Bkz. §"Yürütme Modeli Değişikliği".
-**Canonical:** `00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt` (sha256 `e3fc9645787f`, 4.777 satır) — satır atıfları bu dosyayadır.
-**Kilit durum:** `FS-4 LOCKDOWN` (kapsam: FULL_SECURE factual delivery) · `consensus_model_1/2 = OPEN` · `confidence = N/A [COLD_START_N/A]` → CR-016, `03_security_governance/CIRCUIT_STATE_current.yaml`.
+**Versiyon:** 5.4.5 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-12-02 · **Track:** STANDARD (plan; uygulama onayı değildir) · **QA min:** 32/40
+**Ofiste bugün:** Önce D-191 Faz 3a bağımsız ön incelemesi; D-190 parkta, Faz 3b kapalı. İnsan merge eder. Güncel sıra ve tamamlanma ölçüsü: [Ofisten geliştirme](#ofisten-gelistirme). 26 Kasım'daki DSH-only tahmini güncel görev ataması değildir.
+**Canonical:** İlk planın satır atıfları o günkü metne aittir (`e3fc9645787f`, 4.777 satır); [sabit repo tabanındaki metin](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt) 5.720 satır, SHA256 `f2a3298e6b474f12b0031c65d49d677e26a0afa7400dd410966b50e0d5ed6311`. Eski satır numarası tek başına yeni metin için kanıt değildir.
+**Devre durumu:** İlk plandaki FS-4 LOCKDOWN, [5 Kasım kaydında](03_security_governance/CIRCUIT_STATE_current.yaml#L72-L89) ilgili ortam için kaldırılmıştır. Bu geçmiş kayıt bugünkü ofisin sağlığını veya harici olgusal teslim yetkisini göstermez; soğuk başlangıçtaki güven puanı ayrı koşuldur.
 **Etiket:** MODEL_SELF_ASSESSMENT (G7, satır 368) · Merge yetkisi kullanıcıda (RG-17, satır 2700–2703).
 
 ---
@@ -78,7 +78,11 @@
 
 ## Faz Tablosu
 
-| Faz | Amaç | Deliverables | Track | QA Min | Test Kanıtı | Risk | Owner | Durum |
+**1 Aralık ilerleme ölçüsü: %60 kayıtlı faz kapanışı (6/10); çalışan ürün yüzdesi değil.** Payda aşağıdaki eşit sayılan on ana fazdır. Pay, sabit tabandaki [durum özetinde](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/manifests/roadmap_state.json#L314) kapalı yazan 0–5 numaralarıdır. Faz 0 [açık maddelerle](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/manifests/roadmap_state.json#L12-L18) kapandı; Faz 5 [iki tasarım belgesini teslim etti, runtime bağlamadı](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/06_multi_agent_swarm/faz5_completion_report.md#L9-L16). Kısmi ilerleme, geçen testler veya yeni bir PR bu paya eklenmez.
+
+**Faz 6 adı iki kaynakta farklıdır.** Durum özeti “Production Telemetry & Resilience” için `IN_PROGRESS` der; aşağıdaki planın Faz 6'sı bilgisayar kullanımı ve entegrasyonlardır. Eşdeğer kapsam doğrulanmadığından ikincisi için ilkinden ilerleme yüzdesi türetilmez. Faz 7–9 için özette kapanış yok; bu, hiç iş yapılmadığı anlamına gelmez.
+
+| Faz | Amaç | Deliverables | Track | QA Min | Test Kanıtı | Risk | Owner | Plan yazıldığındaki durum (güncel kapanış sayacı değil) |
 |---|---|---|---|---:|---|---|---|---|
 | **0** | Charter + canonical uyum | `BOOT_REPORT.md`, `PHASE0_CHARTER_CLOSURE.md`, `DECISION_LOG.md`, `CONTEXT_LOADING_CONTRACT.md`, register'lar, artifact tree, track policy, owner matrix | STANDARD | 32 | BT-01..10, BT-N1..N8, PG-01..10 | Düşük | ARCHITECT | ✅ CLOSED_WITH_OPEN_ITEMS (38/40) |
 | **1** | Model-agnostik AI Gateway / LLM Router | `superagent_architecture.md`, `ai_gateway_spec.md`, `model_registry.yaml`, `router_policy.yaml`, `semantic_cache_contract.yaml`, `provider_token_counter_spec.md`, `master_prompt_compiler_spec.md`, `model_agnostic_portability_contract.md`, `cascade_policy.yaml`, `semantic_routing_embeddings_spec.md`, `kv_cache_context_compression.md`, `vendor_lock_in_risk_register.md`, `cost_latency_budgets.yaml` | STANDARD (Güvenlik bölümleri FULL_SECURE-hedefli, LOCKDOWN'da teslim edilmez) | 32 / 36 | RT-01..16, GW-01..14, TC-01..12, CA-01..08, MPC-01..12, MAP-01..12, CC-01..08, SR-01..06, KV-01..06, VL-01..06, CL-01..06 | Orta | ARCHITECT + ENGINEER | 🟡 REV-01 ile tamamlanıyor |
@@ -107,16 +111,16 @@ FAZ 0 ──► FAZ 1 ──┬─► FAZ 2 ──┬─► FAZ 5 ──► FAZ 
    (FAZ 2 threat model + FAZ 4 skill güvenliği + FAZ 6 entegrasyon riski) ─┘
 ```
 
-| Düğüm | Bağımlı olduğu | Engelleyen | Kritik yol |
+| Düğüm | Bağımlı olduğu | Bekleyen iş örnekleri (tam liste değil) | Kritik yol |
 |---|---|---|---|
 | FAZ 1 | FAZ 0 | FAZ 2–7 | ✅ |
 | FAZ 2 | FAZ 1 (gateway güvenliği), FAZ 0 | FAZ 5, FAZ 6, FAZ 8 | ✅ |
 | FAZ 3 | FAZ 1 (context/token budget) | FAZ 4 (doc tabanlı skill), FAZ 8 | — |
 | FAZ 4 | FAZ 1 (USF/compiler), FAZ 3 (doc parser) | FAZ 5, FAZ 7 | — |
-| FAZ 5 | FAZ 1, FAZ 2 | FAZ 6 | ✅ |
+| FAZ 5 | FAZ 1, FAZ 2, FAZ 3, FAZ 4 (yukarıdaki şemanın birleşim noktası) | FAZ 6 | ✅ |
 | FAZ 6 | FAZ 2 (egress/ToS), FAZ 5 (sandbox) | FAZ 7 | ✅ |
 | FAZ 7 | FAZ 4 (rol kartı skill'leri), FAZ 6 (connector), FAZ 3 (doc) | FAZ 8 | — |
-| FAZ 8 | tüm fazlar | FAZ 9, final delivery | ✅ |
+| FAZ 8 | önceki fazlar (0–7); kendisi ve kendisinden sonra gelen Faz 9 değil | FAZ 9, final delivery | ✅ |
 | FAZ 9 | FAZ 8 (golden set, baseline) | evrim döngüsü | — |
 
 **Kritik dış bağımlılıklar (kullanıcı girdisi):** `superagent.txt` → FAZ 1 REV-01 + FAZ 5 anlatısı · gateway/portföy tanımı → FAZ 1 `model_registry` nüfusu + FS-4 kalkması · Lead Gen görseli → FAZ 7 hücre doğrulaması · transcript dosyaları → FAZ 3/FAZ 6.
@@ -166,23 +170,23 @@ FAZ 0 ──► FAZ 1 ──┬─► FAZ 2 ──┬─► FAZ 5 ──► FAZ 
 
 ## Open Findings Register Şablonu
 
-Persist: `manifests/open_findings_register.json` · Durum değerleri: `CLOSED` / `PARTIALLY_CLOSED` / `OPEN_ACCESS` (erişim bekliyor) / `OPEN`.
+Sabit tabandaki [asıl kayıt](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/manifests/open_findings_register.json) `findings` dizisidir. Aşağıdaki 13 satır bir seçkidir. Dizinin 27 benzersiz kaydı: 14 `CLOSED`, 9 `OPEN`, 1 `OPEN_ACCESS`, 3 `PARTIALLY_CLOSED`. Hazır özetin sayıları eski; faz, ürün veya izin durumu bu toplamdan türetilmez.
 
 | ID | Bulgu | Severite | Durum | Sahip | Çözüm | Kanıt |
 |---|---|---|---|---|---|---|
-| OF-001 | `superagent.txt` erişilemez; kullanıcı beyanı ("ilk mesajdaydı") kanıtla çürütüldü | HIGH | OPEN_ACCESS | USER | metin yapıştırma/yükleme → REV-01 | `logs/input_verification.log [INPUT-1]`, CR-010 |
+| OF-001 | İlk planda erişilemeyen kaynak | HIGH | CLOSED | USER | [Kaynak](00_charter/CANONICAL_SOURCES/superagent.txt) ve [gereksinimler](00_charter/CANONICAL_SOURCES/USER_REQUIREMENTS.md) depoda; yeniden yükleme gerekmiyor. | D-11, D-15 |
 | OF-002 | Lead Gen görseli workspace'te yok (2 beyan, 2 doğrulama) | MEDIUM | PARTIALLY_CLOSED | USER | görsel yüklenirse hücre OCR doğrulaması | CR-011, CR-019; `leadgen_resources.json` |
-| OF-003 | `anthropics/skills` lisans belirsiz (API `/license` 404) | HIGH | OPEN | AUDITOR | lisans teyidi; o zamana karantina | CR-006, `adoption_decisions.json` |
-| OF-004 | `hesreallyhim/awesome-claude-code` `NOASSERTION` | MEDIUM | OPEN | AUDITOR | LICENSE okunup sınıflandırılsın | `github_repo_probe.json` |
-| OF-005 | Consensus yok → FS-4 LOCKDOWN | HIGH | PARTIALLY_CLOSED | USER + ARCHITECT | D-87 runtime + D-89 GLM 5.3 kör teyit ile kısmi kapandı | CR-013, CR-016, `CIRCUIT_STATE_current.yaml`, D-87, D-89 |
+| OF-003 | `anthropics/skills`: depo geneli için tek lisans doğrulanmadı | HIGH | OPEN | AUDITOR | [Bu sürümdeki](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills) 19 üst düzey beceri dizininin 18'inde [Apache 2.0 metni](https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/mcp-builder/LICENSE.txt) var; `doc-coauthoring` için dizin lisansı yok. | [Üçüncü taraf bileşenleri](https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/THIRD_PARTY_NOTICES.md) ayrı koşullara tabi; karantina sürer, kod/asset alınmaz. |
+| OF-004 | `awesome-claude-code`: API etiketinden değil metinden teşhis | MEDIUM | OPEN | AUDITOR | [Kök lisans](https://github.com/hesreallyhim/awesome-claude-code/blob/44f9f0260017c9449a63ee0a1c286960eec7fcbf/LICENSE) bu listeyi CC BY-NC-ND 4.0 olarak adlandırıyor. §8 gereği içerik alınmaz; listedeki bağlantıların hedeflerine aynı lisans atfedilmez. | Lisans tespiti tamam; resmî bulgu kaydı değiştirilmedi. |
+| OF-005 | İki consensus devresi ilk ortamda açıktı | HIGH | CLOSED | USER + ARCHITECT | Kaydedilen ortamda CT-HO-01 sonrası kapandı; bu ofiste canlı model denemesi değildir. | [REV-01](03_security_governance/CIRCUIT_STATE_current.yaml#L72-L89) |
 | OF-006 | `confidence = N/A` (cold-start, labeled sample 0/30) | HIGH | OPEN | AUDITOR | ilk 30 üretimin human-audit etiketlemesi (2349–2367) | canonical 2349–2378, 2413–2425 |
 | OF-007 | Transcript aracı bağlı değil (TR-004..011 enjekte edilemez) | MEDIUM | OPEN_ACCESS | USER | dosya yükleme | COR-005, `capability_gaps.log` |
 | OF-008 | 2 repo README'sinde 4 e-posta (PII) | LOW | CLOSED | ENGINEER | `[REDACTED_PII:EMAIL]` + quarantine; cache'e yazılmadı | DALGA-1 scan, PG-06 |
 | OF-009 | Lead-gen 17 PII + 8 outreach hücresi | MEDIUM | OPEN | AUDITOR + USER | implementasyonda hukuk/uzman incelemesi; consent + rate limit kontrolü | CR-020 |
-| OF-010 | YAML parse doğrulaması yapılamıyor | LOW | OPEN | ENGINEER | kullanıcı ortamında `yaml.safe_load` | `logs/yaml_lint.log` |
+| OF-010 | YAML ayrıştırıcısına erişim | MEDIUM | CLOSED | ENGINEER | 2 Aralık Linux kontrolü: sabit tabanda `superagent/` altındaki izlenen sekiz YAML belgesinin tümü PyYAML 5.4.1 `safe_load` ile sözlük olarak okundu; bozuk kontrol `a: [1,` reddedildi. | Sözdizimi kontrolüdür; şema, politika davranışı ya da Windows kurulumu doğrulanmadı. |
 | OF-011 | Rol ayrımı tek modelde (bağımsız denetim zayıf) | MEDIUM | PARTIALLY_CLOSED | USER | D-89 ile ilk heterojen verifier koşusu tamamlandı | G7 (368), RG-17 (2700–2703), D-89 |
-| OF-012 | Fiyat/limit verisi yok → CST-01/CST-03 hesaplanamaz | MEDIUM | OPEN_ACCESS | USER | `INTAKE_TEMPLATE.md` §1/§3 | GAP-T3 |
-| OF-013 | Craft Anything (skill_app_cloner) scope talebi | LOW | CLOSED | ARCHITECT | G8/G10 riski nedeniyle kalıcı olarak reddedildi; skill_factory (USF) güvenli alternatif | D-95 Decision Log |
+| OF-012 | Doğrulanmış fiyat/limit yok → CST-01/CST-03 hesaplanamaz | MEDIUM | OPEN | USER | Portföy kabulü birim fiyat veya gerçek maliyet ölçümü değildir. | D-09, GAP-T3 |
+| OF-013 | Craft Anything (skill_app_cloner) scope talebi | MEDIUM | CLOSED | ARCHITECT | G8/G10 riski nedeniyle kalıcı olarak reddedildi; skill_factory (USF) alternatif | D-95 Decision Log |
 
 ---
 
@@ -300,7 +304,7 @@ Bunlar dışında routine + geri döndürülebilir iş (spec/doc/analiz/envanter
 ### Craft Anything Analizi
 - Yol A+B önerildi (Tool Registry + skill_app_cloner.md)
 - Karar: ✅ CLOSED (REJECTED). G8/G10 riski ve skill_factory duplikasyonu nedeniyle scope'a alınmayacaktır.
-- Dayanak: D-95 (DECISION_LOG.md); register: OF-CRAFT-001 (CLOSED)
+- Dayanak: D-95 (DECISION_LOG.md); register: OF-013 (CLOSED)
 
 ### Model Portföyü SWOT
 - 7 küme analizi (frontier, hız/maliyet, görüntü, video, ses, embedding, erişim)
@@ -308,9 +312,9 @@ Bunlar dışında routine + geri döndürülebilir iş (spec/doc/analiz/envanter
 
 ---
 
-## Yürütme Modeli Değişikliği — 2026-11-26 (KRİTİK)
+## Yürütme Modeli Değişikliği — 2026-11-26 (tarihsel senaryo)
 
-Bu bölüm planın geri kalanını yeniden yorumlar. Önceki bölümlerdeki rol atıfları bu bölüme göre okunmalıdır.
+Bu bölüm, izleyen 26 Kasım durum/borç tabloları ve DSH-only kuralları o günkü kota varsayımını ve ölçümleri korur. Bunlar bugünün yetki kaynağı değildir; ofis için güncel durum aşağıdadır.
 
 ### Ne değişti
 
@@ -393,3 +397,102 @@ Sonuç: `KRITIK_REVIEWER`'ı değiştiren PR, master'ın **mevcut** kuralını (
 - D-181'in DSH ile yeniden başlatılabilirliği denenmedi. `[UNVERIFIED]`
 - D-176 görev seti hâlâ 21 görev; model karşılaştırması için kol başına ~385 gerekiyor (Wilson, ±5pp). Bu set **yalnız regresyon tespiti** için yeterlidir, model seçimi için değil. `[ÖLÇÜLDÜ]`
 - 11 aşamalı STAGE 0–7 boru hattının **kodu yoktur**; `superagent/01_architecture/` 2026-11-04'ten beri değişmedi. `[ÖLÇÜLDÜ]`
+
+<a id="ofisten-gelistirme"></a>
+
+## Ofisten geliştirme — 1 Aralık 2026
+
+**Hedef:** Operatör ofisten kapsamı belli bir işi verir; hangi worker'ın ne teslim ettiğini, CI ve incelemenin hangi değişikliğe ait olduğunu görür; son kararı kendisi verir. **Bugün:** ofis kayıtları okuyor ve tanımlı niyetleri işliyor. Bu, ofisten gerçek bir uzak kodlama oturumu başlatıldığı veya uçtan uca teslimin kanıtlandığı anlamına gelmez.
+
+**Ofis kabul ölçüsü: doğrulanmış uçtan uca pilot 0.** Aynı gerçek görev için beş kanıt birlikte gerekir: ofis talebi; kimliği ve çalışma alanının izolasyonu doğrulanmış işçi; o işçinin o denemedeki çıktısının aynı revizyonda kabul testini geçmesi; PR'ın güncel head commit'i için son `verify` denemesinde `ubuntu`, `windows` ve `gate` işlerinin üçünün de `success` olması; güncel değişikliğe ait yetkili bağımsız inceleme ve açık bulgu kalmaması. Eksik, atlanmış, iptal edilmiş veya eski bir sonuç kabul değildir. Düzeltme istenirse yeni çıktı, test, CI ve inceleme yine aynı göreve bağlanır; merge kararı insanda kalır. Bugünkü [dağıtım kodu](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/tools/office_dispatch.py#L265-L268) kod yazacak işçiyi başlatmıyor. D-193 tasarımı yetkili bağımsız inceleme bekliyor; [inceleyici defteri](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/00_charter/REVIEWER_REGISTRY.json#L1-L8) uygun rolü tanımlar, paketi teslim almış bir kişiyi veya oturumu değil.
+
+Bu bölüm 30 Kasım–1 Aralık kararlarını [ölçülen repo tabanı](https://github.com/rubicanjr/AGENT-OS/tree/3d8b332154f945a06f84d9b72ac9a4330dabc5c3) ile karşılaştırır. Genel Faz 0–9 aşağıdaki ofis sırasından ayrıdır; **3a/3b yalnız D-191'in alt fazlarıdır.** “Birleşti” git geçmişini, “kapsam onaylı” izin verilen işi, “öneri” ise henüz yetki verilmemiş işi ifade eder.
+
+### Başlangıç: çalışanı yeniden planlama
+
+| Alan | Kanıtlanan durum | Bundan çıkarılamayacak sonuç |
+|---|---|---|
+| Ofis sohbeti | [D-126 / PR #36](https://github.com/rubicanjr/AGENT-OS/pull/36) birleşti. [Sunucu](../tools/office_control.py#L93-L106) belirsiz isteği netleştirir ve sohbetten yazma niyeti için onay ister. | Serbest metinden keyfî komut veya uzak worker başlatma yetkisi yok. |
+| Görevi yürütme | [D-189 / PR #37](https://github.com/rubicanjr/AGENT-OS/pull/37) birleşti. [Dispatch](../tools/office_dispatch.py#L50-L87) journal yazılamazsa başarılı saymaz, detached HEAD'de durur. | Birleşmiş PR veya yerel `DONE`, belirli bir GitHub CI denemesinin sonucu değildir. |
+| Yetki ve inceleme | [D-183](https://github.com/rubicanjr/AGENT-OS/pull/31) ve [D-184](https://github.com/rubicanjr/AGENT-OS/pull/32) birleşti. [Reviewer defterinde](00_charter/REVIEWER_REGISTRY.json) kritik iş için insan ve Claude kayıtlıdır; [kapı](../scripts/ci_gate.py#L364-L390) raporu, incelenen commit'i ve sonraki kod farkını bağlar. | DSH veya ChatGPT Deep Research bulgu ve kaynak sağlayabilir; ayrı oturum açılması tek başına bağımsız onay, CI veya merge yetkisi vermez. |
+| GitHub dal koruması | 2 Aralık 00.30 İstanbul'da repo erişimiyle alınan yanıtın üç alanı aşağıda sabitlendi. | CI'nin koşması birleşmenin veya doğrudan yazmanın engellendiğini kanıtlamaz. `stable` için yalnız Actions yazabilir varsayılmaz; merge operatöründür. |
+| D-191 kaynak ölçümü | Bootcamp'ta 9 modül, 19 konu, 8 aktif aday; dokuz görsel dahil 3.887/3.887 içerik incelendi. 21 maskeli URL'nin 0'ı credential olarak doğrulandı; 21'i belirsiz. | Kapsama, ders iddialarının doğruluğu veya kodun düzeltildiği anlamına gelmez. Gövde `SESSION_ONLY`; kalıcı indeks yalnız metadata. |
+
+**Dal gözlemi (2026-12-01 21:30:23–24 UTC).** `gh api repos/rubicanjr/AGENT-OS/branches/<dal> --jq '[.name,.protected,.commit.sha]|@tsv'` çıktısı (sekme ayraçlı; izin veya ayar değişikliği yapılmadı):
+
+```text
+master	false	3d8b332154f945a06f84d9b72ac9a4330dabc5c3
+stable	false	3d8b332154f945a06f84d9b72ac9a4330dabc5c3
+```
+
+Bu yalnız ölçüm anındaki API yanıtıdır. Sonraki ölçüm eski gözlemin yerine geçmez; erişim hatası bilinmeyen durumdur, `false` değildir.
+
+### Kritik yol: güvenlikten kanıtlı iş devrine
+
+**Tekrarı önleme defteri — ilk pilotun kabul koşulları.** Bunlar 1 Aralık'ta gözlenen hatalardan türetilmiş şartlardır; üretimde uygulanmış kontroller veya yeni yetkiler değildir. Pilot sahibi, aşağıdaki olumsuz örneğin reddini ve doğru karşı örneğin kabulünü aynı revizyonda göstermeden ilgili satırı kapatmaz.
+
+| Sorumlu | Gözlenen sınır | Yeniden sınanacak iki durum |
+|---|---|---|
+| Koordinatör | [Filo](../tools/fleet.py#L79-L88) ters bildirimleri ayırır; salt `succeeded` ile ikinci atama yapılabildi. | İlk görevin yalnız bildirimi varsa bağımlı işe sıfır atama; aynı görev, deneme, revizyon ve çıktı için kabul testi geçtiyse bir atama. |
+| İşçi çalıştırıcısı | İki hazır pakette araç adı var. [Model isteği](../tools/agent_runner.py#L102-L116) yalnız `model` ve `messages` taşıyor. | Yazılı araç adı veya modelin “çalıştırdım” sözü teslim değildir; izinli çalıştırıcı aynı çağrı kimliğiyle gerçekten sonuç döndürürse araç çalıştı sayılır. |
+| Paket sorumlusu | Premium yeniden paketlenemediğinde eski talimat kaldı; Social aynı kaynak gövdesiyle yeniden üretildi. | Dosyanın varlığı yetmez: yeni deneme reddedildiyse eski dosyayı dağıtma; başarılı denemenin paketini kaynak kimliği, revizyonu ve talimatıyla eşleştir. |
+| Değerlendirici | [Yerel seçim](../tools/agent_runner.py#L125-L135) örnek yanıt döndürebiliyor. Erişim engeli yanıt değildir. | Mock, yedek yanıt veya erişim reddini model kalitesine katma; doğrulanmış modelin gerçekten verdiği yanlış yanıtı başarısız olarak say. |
+| Kanıt sorumlusu | Gizli görev sayısı eski açıklamadan yanlış okundu; eğitim kartından önce ve sonra skor aynıydı. | Sayımda geçerli [sınav kaydını](05_skills/eval/README.md#L52-L63) kullan, gizli içeriği açma. Gösterilmemiş eşdeğer örneklerde eşit sonuç, gelişme değil beraberliktir. |
+| Oturum sorumlusu | Ara teslimden sonra izinli iş varken duruldu; planlı iki çağrı oturuma ulaşmadı. | Ara teslimde hazır ve izinli iş varsa devam et. Yalnız engelli işler kaldıysa eksik kanıtı ve sahibini bildir; planlanan saat yerine teslim alınan çağrıyı kaydet. |
+
+**Araç sonucunu model gördü mü?** Aynı soruyla iki ayrı, ağsız denemede AI Engineer’ın toplama işlevi 41 ve 103 döndürdü. [Döngü](../tools/agent_loop.py#L176-L202) her sonucu o denemenin yerel `c2` çağrısıyla eşledi. [Bağdaştırıcı](../tools/agent_loop.py#L45-L61) ise iki seferde de yalnız başlangıç talimatını ve soruyu içeren aynı ikinci isteği hazırladı. HTTP yerine bellek içi alıcı kullanıldı; araç adımını ölçüm verdi, bir model seçmedi. Çalışan kod doğru hesapladı; kayıtta sonucun bulunması sonraki isteğin onu taşıdığını göstermedi.
+
+İlk pilotta üç kanıt ayrı tutulur: **(1)** izinli aracın sonucu, **(2)** aynı deneme ve çağrıdaki sonucun model için hazırlanan sonraki istekte bulunması, **(3)** doğrulanmış modelin o sonuçla verdiği cevap. Karşı örnek: yalnız tablo değerini değiştir; sonuç değiştiği hâlde sonraki istek aynıysa ikinci ölçüt başarısızdır. Doğru örnek: iki isteğin her biri yalnız kendi çağrısının izinli sonucunu taşır. Başka denemenin aynı `c2` kimliği veya ilgisiz bellek içeriği taşınmaz. Canlı model yoksa üçüncü ölçüt “çalıştırılmadı” kalır. Bu koşul üretim izni değildir.
+
+| Sıra ve yetki | Kim / çıktı | Kabul veya durma koşulu |
+|---|---|---|
+| **1. D-191 Faz 3a — kapsam tanımlı, bağımsız ön inceleme bekliyor.** | Dayanak: operatöre teslim edilen D-191 R2 paketi, B1 izin listesi (`SHA256: 6ffe847f3c18f8e18ec3d8b1788c64a5c7de038db21252a6c8b88ac1039fb1cd`); bu liste sabit repo tabanında yoktur ve uygulama onayı değildir. Bağımsız insan/Claude üç tehdidi ve kabul ölçütlerini ayrı değerlendirir. | Üç gerekçeli karar gelmeden kod/test yok. İnceleme sonrası üç kabul testi **önce kırmızı** olmalı. Rapor/QA için üçü ve B1 satır 93’teki 11 regresyon yeşil olmalı: `office_stream`, `office_dispatch`, `office_view`, `role_gate`, `compaction_policy`, `memory_recall`, `memory`, `skill_lint`, `incident_log`, `independent_audit`, `fleet`. Açık bulguda dur; en çok üç uygulama turu. FULL_SECURE ≥36/40, herhangi bir kriter 0 ise FAIL; öz değerlendirme bağımsız PASS değildir. |
+| **2. D-190 — PARK.** Görünürlük için gerekli tasarım; sırada yazması yeniden açmaz. | Kullanıcı yeniden açarsa önce architect ortak verifier'da zorunlu test veya limit eksilmesini mekanik reddetmenin **ayrı kapsamını** önerir; Windows `TestDir` bağlantı sınırını açık bırakmaz. Ardından D-190 için bağımsız tasarım incelemesi. | Seçili public PR → dosya listesi → ilgili head SHA/run → attempt → o denemenin işleri gerçek yanıttan eşleşmeli. Eşleşme yoksa **CI bilinmiyor**; ölçülen başarısız iş varsa **son ölçümde başarısız**. Yerel PASS veya eski yeşil kullanılamaz. SSE yalnız değişiklik bildirir; sessiz kopuşta okumaya dönülür. Park dosyaları bu planla açılmaz. |
+| **3. Salt-okur karar kuyruğu — ilk ürün önerisi.** 3D görünümden önce operatörün “Benden ne bekleniyor?” sorusu. | Ürün/arayüz worker'ı mevcut [bekleyen görevler](../tools/office_stream.py#L94-L117) ve [okuma köprüsü](../tools/office_bridge.py#L21-L32) üstünde karar, sorumlu, kanıt, eksik parça ve son gözlem zamanını gösterir. Yeni onay motoru veya yazma düğmesi gerekmez. | Örnek: “D-191 · bağımsız inceleyici bekleniyor · paket hazır · üç gerekçe eksik.” Kartı açmak hiçbir iş başlatmaz. [3D sahnede](../office3d/office3d.js#L136-L155) geçiş → sıradan kayıt → yenileme senaryosunda son geçerli durum korunur. Görev durumu, PR/CI ve ajan canlılığı ayrı; kanıtsız olan bilinmiyor. D-190 ile ortak yüzey ayrı onay olmadan değiştirilmez. |
+| **4. Eksik önkoşulda devri durdur — worker çalıştırmadan önce teknik öncelik; onaysız.** | Filo sorumlusu [bağımlılık hesabını](../tools/fleet.py#L72-L100) sınar: mevcut kod yalnız tabloda bulunan kimlikleri değerlendirir. Bu kaynak gözlemidir, canlıda yanlış dispatch tespiti değildir. G-08'den ayrı bir sorudur ve D-191 3a kapsamı dışıdır. | Olmayan önkoşul → eksik kimlik görünür, görev hazır değil, **sıfır dispatch**. Var olan ama bitmemiş önkoşul bekler; geçerli ve tamamlanmış önkoşul devri açar. Ayrı kapsam ve test olmadan hazır ilan edilmez. |
+| **5. D-128 yönü — önce tek gerçek worker, sonra geri bildirim; öneri.** | İlk pilot: ofisten verilen bir brief'i izole çalışma alanındaki tek worker alsın. Karar/görev → dispatch → oturum → dal/PR → incelenen SHA ilişkisi gösterilsin. Sonra aynı PR'ın başarısız kontrolü veya review yorumu doğru işi yapan oturuma gitsin; operatör sonucu görsün. | Yanlış oturum, eski deneme veya yinelenen bildirim ikinci iş açmaz. Kimlik yoksa atama yapılmaz. Her devirde girdi, çıktı, kabul/ret nedeni ve sonraki sahip bellidir. Worktree güvenlik sandbox'ı değildir. Tek worker kanıtlanmadan paralel çalışma yok; sonra ayrık dosya izinleri ve bütçe sınırı şart. |
+
+#### Çoklu iş pilotu: eksik girdiyle ortak rapor yayımlama
+
+[Muhammed Sevimli, Ajan Filosu](https://muhammedsevimli.com/sistemler/ajan-filosu) · [tanıtım, 00:09–00:23](https://muhammedsevimli.com/sistemler/ajan-filosu.mp4#t=9): üç envanter → bunlara dayanan bir harita → ortak deftere sıralı yazım. Bu bir tasarım örneğidir. Videodaki 1,63 kat oranı gösterilen sürelerle tutarlı; kurulum ve ham koşu kayıtları incelenmedi. AGENT OS için hız hedefi veya Claude Code bağımlılığı getirmez.
+
+**Ölçüm.** [Sabit filo sürümünde](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/tools/fleet.py#L72-L88) üç önkoşulu elle tanımlanan bir ortak iş ve ona bağlı bir defter işi kuruldu. Her önkoşul için dört durum (başarı bildirimi, bekliyor, hata bildirimi, kayıt yok) bellekte çaprazlandı. Ortak iş 64 durumun sekizinde hazır göründü; yedisinde en az bir zorunlu kayıt yoktu. Örneğin iki başarı bildirimi + bulunamayan üçüncü kimlik → `ready`. Gerçekten bekleyen veya hata bildiren bir önkoşul varsa hazır olmadı. Hiçbir ortak iş yürütülmedi; diğer birimdeki tek başına başarı bildirimi de dosya/test kanıtı değildir.
+
+| Ne zaman / kim | AGENT OS'a uyarlama | Kabul veya durma koşulu |
+|---|---|---|
+| **Şimdi — planlayıcı, salt-okur önizleme.** | İlk örnek: aynı paket revizyonu için kaynak-paket uyumu, araç sözleşmesi ve revizyon kimliği ayrı kontroller; paket değerlendirmesi üçünü bekler. Beklenen girdiler bağımsız görev tanımından gelir, gelen sonuçlardan türetilmez. | Eksik, yinelenen veya döngülü görev kimliği; belirsiz bağımlılık; ortak yazma hedefi → nedeni göster, paralel atama yapma. Serbest metinden çıkan öneri yürütme izni değildir. |
+| **Tek gerçek işçi doğrulandıktan ve ayrı kapsam açıldıktan sonra — koordinatör.** | Her sonuç için görev, deneme, revizyon, çıktı ve kabul kanıtını beklenen listeyle eşleştir. Her işe ayrı yazma alanı; ortak deftere tek yazar. | Üç uyumlu teslim → bir ortak değerlendirme; ikisi doğru, biri eksik/eski/başarısız → bir **kısmi durum raporu**, sıfır tamamlanmış teslim. Tekrar bildirim ikinci yayın üretmez. |
+| **Paralellik kararında — ölçüm sorumlusu.** | Aynı girdiler, revizyon, kabul ölçütleri ve toplam bütçede seri temel ile sınırlı paralel koşuyu karşılaştır. İstekten kabul edilmiş son rapora kadar gerçek süreyi ölç; planlama, bekleme, yeniden deneme ve ortak yazım dahil. | Çıktılar farklıysa, kalite düşerse, kota aşılırsa veya son adım ölçülmezse hız üstünlüğü ilan edilmez. Ölçülmüş kazanç yoksa seri temel korunur. |
+
+Bu bölüm kabul tasarımıdır. Gerçek işçi, eşzamanlılık, otomatik bağımlılık çıkarımı ve hız ölçülmedi. D-191/D-193 kapsamı veya izinleri değişmez.
+
+**3a'nın sınanacak üç sonucu:**
+
+- **G-01 / bellek:** İki sentetik işaret gerçekten işlenir; doğrulanmış olan aynı oturumda okunur, doğrulanmamış olan kendiliğinden yüklenmez. İki disk hedefi değişmez, yeni oturumda iki işaret de yoktur. Normal kalıcı mod korunur. [Mevcut yazma yolu](../tools/memory.py#L74-L120).
+- **G-02 / trace:** İç içe üç hassas alanın her biri doğru yerde maskelenir, ham işaret kalmaz, komşu sayısal sayaç değişmez. [Bugünkü maskeleme](../tools/tracing.py#L17-L27) ile [trace yazıcısı](../tools/tracing.py#L60-L70) arasındaki sözleşme korunur.
+- **D-129 / journal:** Gerçek `emit → append → JSONL` yolunda dönen olay ve yazılan satır maskeli, ayrı hash alanı korunmuş olmalıdır. [Journal yazıcısı](../tools/office_stream.py#L60-L71) bugün trace maskelemesini çağırmaz. Hedef iki yazıcının tek maskeleme yordamını kullanmasıdır; D-129'un tüm açıklarını kapatma iddiası değildir.
+
+### Faz 3b — kapalı aday listesi
+
+Hiçbiri 3a'ya eklenmez. Aşağıdaki sıra bir uygulama sözü değil, yeniden açılırsa hangi sonuçla değerlendirileceğidir.
+
+| Aday | Gösterilecek fark | Kabul örneği |
+|---|---|---|
+| G-03 · yanıt bütünlüğü | Sağlayıcıdan tamamlanmış yanıt, eksik yanıt ve yedek yanıt ayrı. | Aynı metinde `stop` ≠ `length`; bozuk JSON tam cevap olamaz. |
+| G-04 · kota ve süre | Yeniden deneme istek bütçesini aşmaz. | Sahte saatle bütçeye sığan bekleme en çok bir tekrar; aşımda sıfır. |
+| G-05 · token ölçümü | Bildirilen kullanım tahminden ayrılır. | Sağlayıcı sayı vermediyse `null`; mock/fallback ölçülmüş sayılmaz. |
+| G-06 · değerlendirme | Medyanın yanında dağılım, tamamlanma ve ilk sapma incelenir. | Eşit medyanlı ama farklı dağılımlı iki kol ayırt edilir; altyapı hatası gizlenmez. |
+| G-07 · bellek araması | Sıralama kalitesi etiketli sorularla ölçülür. | Örnek: dört sorgunun her birinde bir ilgili kayıt var. Bu kayıt üç sorguda ilk iki sonuç arasındaysa sorgu başına recall ortalaması `(1+1+1+0)/4 = 0,75` olur. Aynı girdide sıralama tekrarlanabilmelidir. |
+| G-08 · uzak worker | Yerel görev kaydı, uzak oturum gözleminden ayrılır. | Eşleşen kimlikte son gözlem zamanı; yanlış veya yoksa “bilinmiyor”. |
+
+### Kaynağın plana katkısı ve sınırı
+
+| Kaynak | Alınan karar / alınmayan iddia |
+|---|---|
+| Bootcamp Faz 2 raporu ve gövdesiz indeks (oturumda teslim edildi) | Adaylar repo satırına ve teste bağlı. G-01 için M6-0468/M9-0147, G-02 için M8-0120/M9-0034; journal ise repo kökenli D-129 takibi. Paket gövdesini veya gizli değerleri yol haritasına aktarma. |
+| 1 Aralık video transkripti (oturumluk; 01:15–04:04, 06:49–08:35, 30:48–31:22) | İnsan tarafından beklenen sonucu sabitlenmiş küçük görevler kullan; ilk sapmayı ve hata sınıfını göster. [Mevcut değerlendirme](../tools/eval_contract.py#L58-L74) altyapı hatasını zaten ayırıyor. Yeni puanlama motoru veya ölçülmemiş performans artışı çıkarmıyoruz. |
+| [24 ajanlık asıl çalışma rehberi](https://conscious-bone-261.notion.site/The-24-Agent-Outbound-Office-424cb192d11e8165a931d74f2a4dea4c) · [tanıtım sayfası](https://conscious-bone-261.notion.site/The-24-Agent-Outbound-Office-424cb192d11e81e0a06df0de7277a1e7) | Gözlem/çıkarım/varsayım ayrımı, her devirde ret ölçütü, insan karar kuyruğu. Varsayım ve çıktı şeması [bizde zaten var](05_skills/skill_template_v2.md#L61-L68). 24 beceri, 24 bağımsız çalışan ajan kanıtı değil. Satış otomasyonu, MCP, müşteri verisi ve kurgu başarı oranları kapsam dışı. |
+| [Orchestrator](https://orchestrator.inc/) · [Herdr](https://herdr.dev/) · 30 Kasım filo/harness karşılaştırması | D-128 için “insan bekleniyor / incelemede” ayrımı ve CI/review geri dönüşünü doğru worker'a yönlendirme deseni. Ürün iddiaları AGENT OS'ta ölçüm değil. ECC ve mattpocock/skills yalnız D-130 için sonraki lisans/sözleşme araştırması; D-127 video öğrenimi ve D-131 zamanlayıcı ayrı kapsam. Kurulum veya kod aktarımı yok. |
+| DSH tasarım ön incelemesi ve operatörün Windows gözlemi | D-190 Rev. 2'de 24 noktanın 19'u yalnız tasarımda yeterli, 3'ü açık, 2'si ayrı karar gerektiriyor. Bu sonuç test veya bağımsız PASS değil. Deep Research için faydalı soru: “PR/attempt kimliği değişince yanlış worker'a geri bildirim nasıl önlenir?” Yanıt referanstır; repo kanıtı yerine geçmez. |
+
+**Bulgusuz inceleme nasıl sayılır?** [Ofis kabul ölçüsündeki](#ofisten-gelistirme) bütün koşullar sağlandıysa (işçinin kimliği ve çalışma alanının izolasyonu dahil) düzeltme istenmemesi pilotu açık bırakmaz. İnceleyici düzeltme istediyse aynı görevde yeni çıktı, test, CI ve bağımsız görüş doğrulanana kadar pilot açık kalır. **Düzeltme döngüsü ayrıca ölçülür:** bulgusuz bir teslim bu yeteneği kanıtlamaz; geri bildirimin doğru işçiye ulaştığı ve düzeltmesinin kabul edildiği gerçek bir vaka gerekir. Süre ve başarı oranı yalnız gözlem ve paydasıyla bildirilir.
