@@ -16,3 +16,13 @@ Sonuc: self-test 19/19 OK exit=0 (Windows, Python 3.11.9). Performans: 2000-olay
 B13 dürüst notu: B13 statik tutarlilik sinar, concurrency SINAMAZ — concurrency kapsami B17'dedir;
 B17'nin assertion'i zamanlamadan bagimsizdir (her ara snapshot icin seq==len(events) invarianti).
 SUPERSESSION BEYANI: office_bridge.py limit 200->220 (test satirlari zorunlu; test azaltilmadi, esik korundu).
+
+## delta-2 — guncel olcumler ve sozlesme notlari (2026-12-08; tarihsel olcumler korunur)
+
+**Guncel olcum (bu turda):** `tools/office_bridge.py` 260 satir, sha256 `66d8e7e8d7a9cdc996c4fd29e76aaef664156828bf8f000364f244f70ab0928f`, self-test 23/23 OK (B20-B23 sonraki delta'larin ekleri). Yukaridaki 13/13 ve 19/19 sayimlari ile 172/220 satir beyanlari TARIHSELDIR — sirasiyla ilk teslim ve delta-1 olcumleridir; DSH incelemesinin isaret ettigi rapor/kod uyumsuzlugu bu guncelleme ile kapatilmistir.
+
+**seq sozlesmesi (DSH O-2 degerlendirmesi):** `/snapshot` yanıtındaki `seq` = o anki gecerli olay SAYISI (`len(evs)`); journal kayitlarinin kendi `seq` alani (office_stream, tek-yazar monoton kimlik) ile ayni anlamda degildir — bozuk satir atlanirsa sayi < son seq olabilir. Tuketici sozlesmesi: snapshot.seq yalniz "bu goruntude kac olay var" ve degisim-saptama (snapshot'lar arasi karsilastirma) icindir; journal konumu/cursor olarak KULLANILMAMALIDIR. Cursor semantigi gerekiyorsa `/events` uzerindeki kayit-seq alani yetkilidir. B15 invarianti (`seq==len(events)`) bu sozlesmeyi zorlar.
+
+**journal hatasi gorunurlugu (DSH O-3 degerlendirmesi):** utf8 cozumleme hatasinda snapshot 200 + bos gorunum DONER ama sessiz degildir: `journal_error` alani acik hata metni tasir (fail-closed degil, acik-bozuk — tasarim karari: kontrol duzlemi bos board'u hatasiz sanmasin diye alan zorunlu). Kalan risk: UI tuketicisi (office3d) bu alani henuz gorunur bicimde yuzeye tasimiyorsa kullanici bos board'u gercek sanabilir — bu viewer-kapsamidir, D-199 kapsami disinda AYRI IS olarak onerilir.
+
+**pagination (DSH D-1):** snapshot her seferinde TUM olaylari dondurur; journal sinirsiz buyurse yanit da buyur. Bilinen tasarim siniridir (KNOWN_RESIDUAL): tek-okuma tutarliligi ile cursor-pagination catisir; buyuk-journal performansi B19'da olculmustur (2000 olay ~67 ms tarihsel, Windows). Esik asiminda ayri karar.
