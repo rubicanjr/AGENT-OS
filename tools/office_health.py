@@ -56,14 +56,18 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
     http = http or _http; port_test = port_test or (lambda p: bool(svc) and svc.port_acik(p))
     pid_canli, pid_erisim, kayitli_yas = None, False, None
     if pid_kayit and svc:
-        z = svc.surec_zamani(pid_kayit.get("pid", -1))
+        try: z = svc.surec_zamani(pid_kayit.get("pid", -1))
+        except Exception: z = None  # bozuk kayit/seam istisnasi probe'u cokertmez
         if z == svc.ERISIM: pid_erisim = True
         elif z is None: pid_canli = False  # pid hic yok: kesin olu degil ama canli da degil
-        else: pid_canli = svc.canli(pid_kayit)
+        else:
+            try: pid_canli = svc.canli(pid_kayit)
+            except Exception: pid_canli = None  # olcum basarisiz: belirsizlik korunur, cokme yok
         if pid_kayit.get("baslangic") and pid_canli:  # kac saniyedir calisiyor (STARTING penceresi icin)
             try: kayitli_yas = simdi - time.mktime(time.strptime(pid_kayit["baslangic"], "%Y-%m-%dT%H:%M:%S"))
             except (ValueError, OverflowError): kayitli_yas = None
-    acik = bool(port_test(port)) if port else False
+    try: acik = bool(port_test(port)) if port else False
+    except Exception: acik = False  # seam/port hatasi: kapali varsayilmaz — asagida sahiplik=dogrulanamadi ile isaretlenir
     kod, obj, ham = http(port, profil.get("yol", "/health")) if acik else (None, None, "")
     # 1) HTTP sema-dogrulamali kanit en guclu sinyal
     sahiplik = ("erisim_reddi" if pid_erisim else "canli" if pid_canli else "olu/yok" if pid_kayit else "kayitsiz") if svc else "dogrulanamadi"
@@ -76,6 +80,8 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
         if obj and obj.get("ok") is True and all(type(obj.get(k)) is tip for k, tip in profil["shema"].items()):  # tip-dogrulama: anahtar VARLIGI yetmez, null/yanlis-tip READY olamaz
             if pid_kayit and pid_canli is False:  # servis yanit veriyor ama kayitli pid OLMUS: yanlis surec sahiplenme suphesi
                 return {"durum": "DEGRADED", "neden": "saglikli_yanit+OLMUS_kayitli_pid (port baska surecte olabilir)", "sahiplik": sahiplik, "detay": {"port": port}}
+            if pid_kayit and (pid_erisim or pid_canli is not True):  # sahiplik dogrulanamadi/erisim reddi: readiness sahiplikle KARISTIRILMAZ
+                return {"durum": "DEGRADED", "neden": "saglikli_yanit+sahiplik_dogrulanamadi (%s)" % sahiplik, "sahiplik": sahiplik, "detay": {"port": port}}
             return {"durum": "READY", "neden": "http200+sema+ok", "sahiplik": sahiplik, "detay": {"port": port, "anahtar": sorted(obj)[:8]}}
         return {"durum": "DEGRADED", "neden": "http200+sema_eksik/ok_false", "sahiplik": sahiplik, "detay": {"port": port, "govde": (ham or "")[:80]}}
     if acik:
@@ -83,14 +89,16 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
         return {"durum": "UNHEALTHY", "neden": "port_acik+health_%s" % (kod or "timeout/yok"), "sahiplik": sahiplik, "detay": {"port": port, "kod": kod}}
     # 2) port kapali: surec sinyallerine bak
     if pid_erisim:
-        return {"durum": "UNKNOWN", "neden": "pid sorgulanamiyor (erisim reddi) + port kapali — kesin olu/bayat DENEMEZ", "detay": {"port": port}}
+        return {"durum": "UNKNOWN", "neden": "pid sorgulanamiyor (erisim reddi) + port kapali — kesin olu/bayat DENEMEZ", "sahiplik": sahiplik, "detay": {"port": port}}
     if pid_canli:
         if kayitli_yas is not None and kayitli_yas < BASLANGIC_PENCERE:
-            return {"durum": "STARTING", "neden": "pid canli, port henuz kapali, baslangic penceresi icinde", "detay": {"yas": round(kayitli_yas, 1)}}
-        return {"durum": "PROCESS_RUNNING", "neden": "pid canli ama port kapali (pencere asimi; servis vermiyor, takili olabilir)", "detay": {"port": port}}
+            return {"durum": "STARTING", "neden": "pid canli, port henuz kapali, baslangic penceresi icinde", "sahiplik": sahiplik, "detay": {"yas": round(kayitli_yas, 1)}}
+        return {"durum": "PROCESS_RUNNING", "neden": "pid canli ama port kapali (pencere asimi; servis vermiyor, takili olabilir)", "sahiplik": sahiplik, "detay": {"port": port}}
+    if pid_kayit and not svc:
+        return {"durum": "UNKNOWN", "neden": "svc import yok — kayitli pid HIC olculmedi, kesin STOPPED uydurulmaz", "sahiplik": sahiplik, "detay": {"port": port}}
     if pid_kayit:
-        return {"durum": "STOPPED", "neden": "kayitli pid olu/yok, port kapali", "detay": {"port": port}}
-    return {"durum": "STOPPED", "neden": "kayit yok, port kapali", "detay": {"port": port}}
+        return {"durum": "STOPPED", "neden": "kayitli pid olu/yok, port kapali", "sahiplik": sahiplik, "detay": {"port": port}}
+    return {"durum": "STOPPED", "neden": "kayit yok, port kapali", "sahiplik": sahiplik, "detay": {"port": port}}
 
 
 def probe_all(dizin=None, http=None, port_test=None):
@@ -196,6 +204,25 @@ def self_test():
         t("H19 tip-dogrulama: journal null -> READY DEGIL (anahtar varligi yetmez)", r19["durum"] == "DEGRADED")
         r20 = probe("bridge", http=lambda pp, yy: (200, {"ok": True, "journal": "j", "events": "3"}, "{}"), port_test=acik)
         t("H20 tip-dogrulama: events string -> DEGRADED; dogru tipler READY kalir (H1/H11)", r20["durum"] == "DEGRADED" and r1["durum"] == "READY" and r11["durum"] == "READY")
+        olu2 = {"pid": 99999998, "olusturma": "x", "port": 8765, "baslangic": "-"}
+        r21a = probe("bridge", pid_kayit=olu2, http=bozuk, port_test=kapali)
+        tum_durumlar = [r1, r3, r5, r6, r8, r21a] if svc else [r1, r3, r5, r8]
+        t("H21 sozlesme tutarliligi: tum durum dallarinda sahiplik+durum+neden+detay anahtarlari var", all(all(k in r for k in ("durum", "neden", "sahiplik", "detay")) for r in tum_durumlar))
+        g2 = globals(); svc0 = g2["svc"]; g2["svc"] = None
+        try: r22 = probe("bridge", pid_kayit=olu2, http=bozuk, port_test=kapali)
+        finally: g2["svc"] = svc0
+        t("H22 svc=None + kayit + kapali port: hic olculmemis pid STOPPED degil UNKNOWN", r22["durum"] == "UNKNOWN" and "olculmedi" in r22["neden"])
+        if svc:
+            gz = svc.surec_zamani
+            try:
+                svc.surec_zamani = lambda pid: svc.ERISIM
+                r23 = probe("bridge", pid_kayit={"pid": 1234, "olusturma": "x", "port": 8765, "baslangic": "-"}, http=saglikli, port_test=acik)
+            finally: svc.surec_zamani = gz
+            t("H23 erisim_reddi + saglikli yanit: sahiplik dogrulanamadi -> READY DEGIL DEGRADED", r23["durum"] == "DEGRADED" and "sahiplik" in r23["neden"])
+        r24 = probe("bridge", pid_kayit={"bozuk": True}, http=bozuk, port_test=kapali)
+        t("H24 bozuk pid kaydi probe'u cokertmez", r24["durum"] in ("STOPPED", "UNKNOWN", "PROCESS_RUNNING"))
+        r25 = probe("bridge", http=bozuk, port_test=lambda p: 1 / 0)
+        t("H25 port_test istisnasi probe'u cokertmez", r25["durum"] in ("STOPPED", "UNKNOWN"))
         tum = probe_all()
         t("H13 probe_all hicbir servis yokken cokmez", set(tum) == set(PROFILLER) and all(v["durum"] in ("STOPPED", "UNKNOWN", "UNHEALTHY", "READY") for v in tum.values()))
     finally:

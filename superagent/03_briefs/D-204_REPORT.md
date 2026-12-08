@@ -20,3 +20,10 @@
 ## delta-3 — tip dogrulama
 - RED: `{"ok":true,"journal":null}` ve `events:"3"` READY kabul ediliyordu (anahtar-varlik kontrolu).
 - Fix: sema key->type sozlugu; `type(v) is tip` strict kontrol; H19/H20 red-green. 20/20 PASS. regression 13->20, limit 211/230.
+
+## delta-4 — DSH O-1/O-2/O-3 sozlesme duzeltmeleri
+- O-1: tum durum dallari ayni anahtarlari dondurur (durum/neden/sahiplik/detay) — H21.
+- O-2: svc import yoksa kayitli pid HIC olculmemistir -> STOPPED degil UNKNOWN — H22.
+- O-3: erisim_reddi/olculememis sahiplik + saglikli yanit -> READY degil DEGRADED (readiness sahiplikle karistirilmaz) — H23; kayitsiz READY korunur.
+- Negatifler: bozuk pid kaydi (H24), port_test/svc istisnalari (H25, exception guard). 25/25 PASS. regression 20->25, limit 230->245 supersession beyanli.
+- KNOWN_RESIDUAL: _http deadline tek-read socket-timeout kadar yumusak (ust sinir ~2x timeout); sahte health yaniti kriptografik baglanti disinda.
