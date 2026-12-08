@@ -9,7 +9,9 @@
   "superagent/03_briefs/D-199_REPORT.md",
   "superagent/04_docs_memory_context/qa_reports/D-199.json",
   "superagent/00_charter/DECISION_LOG.md",
-  "scripts/ci_regression.txt"
+  "scripts/ci_regression.txt",
+  "superagent/03_briefs/D-199_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-199-review.json"
  ],
  "unfreeze_scope": {
   "superagent/03_briefs/D-199_BRIEF.md": "Snapshot tutarsizligi: taban olcumu, dar cozum sinirlari.",
@@ -19,8 +21,11 @@
   "superagent/03_briefs/D-199_REPORT.md": "Faz B teslim raporu.",
   "superagent/04_docs_memory_context/qa_reports/D-199.json": "8 kriterli QA self-report.",
   "superagent/00_charter/DECISION_LOG.md": "Yalniz append-only D-199 kapanis satiri.",
-  "scripts/ci_regression.txt": "Yalniz office_bridge tabani 12->19 (test artti, liste kuculmedi)."
+  "scripts/ci_regression.txt": "Yalniz office_bridge tabani 12->19 (test artti, liste kuculmedi).",
+  "superagent/03_briefs/D-199_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
+  "superagent/04_docs_memory_context/qa_reports/D-199-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ."
  },
+ "limits_note": "Review dosyalari (D-199_INDEPENDENT_REVIEW.md<=200, D-199-review.json<=40) insan review'unda yazilir; verifier:33 nedeniyle limits'e eklenmedi (D-184/D-186 deseni).",
  "limits": {
   "superagent/03_briefs/D-199_BRIEF.md": 60,
   "superagent/03_briefs/D-199_allowlist.json": 50,
