@@ -7,11 +7,16 @@
   "scripts/ofis_servis.py",
   "superagent/03_briefs/D-203_REPORT.md",
   "superagent/04_docs_memory_context/qa_reports/D-203.json",
-  "superagent/00_charter/DECISION_LOG.md"
+  "superagent/00_charter/DECISION_LOG.md",
+  "superagent/03_briefs/D-203_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-203-review.json"
  ],
  "unfreeze_scope": {
-  "scripts/ofis_servis.py": "bayat-kayit: ERISIM+port-kapali durumunda arsivle+baslat; S27/S28 testleri"
+  "scripts/ofis_servis.py": "bayat-kayit: ERISIM+port-kapali durumunda arsivle+baslat; S27/S28 testleri",
+  "superagent/03_briefs/D-203_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
+  "superagent/04_docs_memory_context/qa_reports/D-203-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ."
  },
+ "limits_note": "Review dosyalari (D-203_INDEPENDENT_REVIEW.md<=200, D-203-review.json<=40) insan review'unda yazilir; verifier:33 nedeniyle limits'e eklenmedi (D-184/D-186 deseni).",
  "limits": {
   "superagent/03_briefs/D-203_BRIEF.md": 40,
   "superagent/03_briefs/D-203_allowlist.json": 50,
