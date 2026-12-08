@@ -1,0 +1,38 @@
+{
+  "decision": "D-198",
+  "phase": "B_builder",
+  "unfrozen": [
+    "superagent/03_briefs/D-198_BRIEF.md",
+    "superagent/03_briefs/D-198_allowlist.json",
+    "scripts/office_verifier_d198.ps1",
+    "tools/office_view.py",
+    "superagent/03_briefs/D-198_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-198.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-198_BRIEF.md": "Masa/board celiskisi: taban olcumu, dar duzeltme sinirlari.",
+    "superagent/03_briefs/D-198_allowlist.json": "Faz B: tek urun yolu office_view.py + rapor/QA/kapanis.",
+    "scripts/office_verifier_d198.ps1": "D-139 sablonunun karar kimligi ikameli bayt-esit kopyasi.",
+    "tools/office_view.py": "compute_layout filtre degisikligi + V13 testi; baska davranis degismez.",
+    "superagent/03_briefs/D-198_REPORT.md": "Faz B teslim raporu.",
+    "superagent/04_docs_memory_context/qa_reports/D-198.json": "8 kriterli QA self-report.",
+    "superagent/00_charter/DECISION_LOG.md": "Yalniz append-only D-198 kapanis satiri."
+  },
+  "limits": {
+    "superagent/03_briefs/D-198_BRIEF.md": 60,
+    "superagent/03_briefs/D-198_allowlist.json": 50,
+    "scripts/office_verifier_d198.ps1": 120,
+    "tools/office_view.py": 240,
+    "superagent/03_briefs/D-198_REPORT.md": 80,
+    "superagent/04_docs_memory_context/qa_reports/D-198.json": 20,
+    "superagent/00_charter/DECISION_LOG.md": 260
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "office_view",
+    "journal_sha_unchanged"
+  ]
+}
