@@ -239,3 +239,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-202** | office_control POSIX adaptasyonu: icacls os.name guard + pwsh fallback, C22/C23 red-green; limit 310->340, regression 22->24 SUPERSESSION | ICRA | D-202 CLOSED_WITH_GAPS |
 | **D-202** (delta-2) | TOKEN_IZIN_Y1: write+chmod penceresi/sessiz-yutma fix — os.open 0600 atomik + chmod-once fail-closed + symlink reddi + mod-dogrulama; C24-C27 red-green; regression 24->27 | ICRA | D-202 OPEN |
 | **D-202** (delta-3) | DSH bulgu duzeltme sonrasi windows CI: nt CRT posix bit tutmaz — C24/C25 bit olcumu ubuntu-only, nt yazim-tamamlanma olcer (platform-gercek test) | ICRA | D-202 OPEN |
+| **D-202** (delta-4) | N53-1..4 token guvenlik son iterasyon: _persist True/False aktarimi + atomik temp+rename (O_TRUNC yarim-yazim kapatildi) + icacls fail-closed + servis BASLATILMAMA kurali; C27-30 red-green; 30/30; limit 340->360 supersession beyanli | ICRA | D-202 OPEN |

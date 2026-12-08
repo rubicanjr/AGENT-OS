@@ -22,7 +22,7 @@
   "superagent/03_briefs/D-202_BRIEF.md": 40,
   "superagent/03_briefs/D-202_allowlist.json": 50,
   "scripts/office_verifier_d202.ps1": 120,
-  "tools/office_control.py": 340,
+  "tools/office_control.py": 360,
   "superagent/03_briefs/D-202_REPORT.md": 60,
   "superagent/04_docs_memory_context/qa_reports/D-202.json": 20,
   "superagent/00_charter/DECISION_LOG.md": 300,

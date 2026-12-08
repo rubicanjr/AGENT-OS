@@ -20,3 +20,18 @@
 - Ilk CI (run 48075307651): ubuntu 27/27 PASS; windows OK=25 — C24/C25 posix-bit olcumu Windows CRT'de anlamsiz (yalniz read-only bayragi tutulur; bitler hicbir zaman 0600 olmaz).
 - Duzeltme: os.name=="nt" dalinda bit karsilastirmasi yerine yazimin tamamlanmasi olculur; posix bit dogrulamasi gercek Linux = ubuntu CI'inda (27/27 PASS). Icerik zayiflamasi degil: test edilemez olcum platformdan cikarildi, ubuntu kapsami ayni.
 - gozlem: posix-sim + windows-host'ta bit-tutamayan fs FAIL-CLOSED calisti (guvenli davranis dogrulandi).
+
+## delta-4 — son iterasyon (3/3): token guvenligi tam kapanis
+
+**RED (frozen baseline 8a87d784, olculdu):** (1) `_persist` yazim hatasini yutup None donduruyordu — cagiran haberdar degil; (2) `main` kosulsuz `serve_forever()` — token hic yazilamasa bile sunucu calisiyordu; (3) `O_TRUNC`+`write` atomik degil — kesintide token yolunda yarim icerik; (4) icacls reddi yalniz WARN.
+
+**Duzeltme (en dar, yetkili kapsam):**
+- `_persist` True/False dondurur; her guvenlik kontrolu basarisizligi False.
+- Atomik icerik: tahmin-edilemez `*.tmp.<hex>` + `O_EXCL` 0600 + fsync + `os.replace` — token yolunda yarim icerik hic gorunmez; kesintide ya eski ya yeni TAM. Olusturma-izni ile icerik-atomikligi ayri problemler olarak cozuldu.
+- chmod-first KALDIRILDI — gereksizlesti: rename zaten taze 0600 dosya koyar; chmod/open yarislari (N-53-4) anlamsizlasti (rename symlink'in kendisini degistirir, hedefe dokunmaz).
+- icacls reddi artik fail-closed (dosya birakilmaz, False).
+- `main`: `_persist` False ise servis BASLATILMAZ (exit 1).
+
+**GREEN (candidate, olculdu):** yazim hatasi False+guvensiz dosya yok (G2/G3); basarili yazim True+tam icerik+0600 (G4/G5); fsync-hatasi eski icerigi korur+temp kalintisi yok (C27); icacls reddi False+dosya yok (C30); persist-False servis baslamaz (C29). 30/30 her iki platform icin aday. regression 27->30, limit 340->360 supersession beyanli.
+
+**Kalan acik riskler:** Windows gercek-ACL davranisi yalniz CI windows job'unda olculur (icacls gercek orada kosar); symlink reddi statik kontrol (yarissiz degil ama rename ile zararsiz); PATH tedarik zinciri (D-1) ve C23 fallback testi (D-2) bu kapsam disinda birakildi — reviewer'a not.

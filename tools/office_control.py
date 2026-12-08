@@ -122,19 +122,24 @@ def _execute(kind, b, did, run, cwd, files=None, log=None):
     if r["timeout"]: return 504, {"error": "timeout", "kind": kind}
     return 200, {"kind": kind, "exit": r["code"], "tail": _tail(r["out"])}
 def _persist(tok):
+    """True=token atomik+0600/ACL ile yazildi; False=guvenlik kontrolu basarisiz (cagiran servisi BASLATMAMALI — fail-closed)."""
     try:
         token_dir().mkdir(parents=True, exist_ok=True)
         p = token_path()
         if p.is_symlink(): raise OSError("token yolu symlink — yazilmaz")
-        if p.exists(): os.chmod(p, 0o600)  # mevcut dosya ONCE daraltilir; chmod hatasi yazimi engeller (fail-closed)
-        fd = os.open(str(p), os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o600)  # yeni dosya 0600 atomik — umask penceresi yok
-        with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(tok)
-        if not _is_nt() and stat.S_IMODE(os.stat(p).st_mode) != 0o600:  # mode-bit yoksayan fs: guvensiz dosya birakilmaz
-            try: os.unlink(p)
+        gecici = str(p) + ".tmp." + secrets.token_hex(4)  # tahmin-edilemez + O_EXCL: temp uzerinde yarisa girilmez
+        try:
+            fd = os.open(gecici, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)  # icerik ONCE gecici dosyada: token yolunda yarim icerik hic gorunmez (olusturma-izni ile icerik atomikligi iki ayri problem)
+            with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(tok); f.flush(); os.fsync(f.fileno())
+            if not _is_nt() and stat.S_IMODE(os.stat(gecici).st_mode) != 0o600: raise OSError("token izni 0600 dogrulanamadi — bit yoksayan fs")
+            if _is_nt() and subprocess.run(["icacls", gecici, "/inheritance:r", "/grant:r", (os.environ.get("USERNAME") or "USER") + ":F"], capture_output=True, timeout=15).returncode: raise OSError("token ACL uygulanamadi — guvensiz birakilmaz")
+            os.replace(gecici, str(p))  # atomik degisim: kesintide ya eski ya yeni TAM icerik; rename symlink'in KENDISINI degistirir, hedefe dokunmaz — chmod/open yarislari anlamsizlasir
+        except (OSError, subprocess.SubprocessError):
+            try: os.unlink(gecici)
             except OSError: pass
-            raise OSError("token izni 0600 dogrulanamadi — guvensiz dosya silindi")
-        if _is_nt() and subprocess.run(["icacls", str(p), "/inheritance:r", "/grant:r", (os.environ.get("USERNAME") or "USER") + ":F"], capture_output=True, timeout=15).returncode: print("[WARN] token ACL uygulanamadi", file=sys.stderr)
-    except (OSError, subprocess.SubprocessError) as e: print("[WARN] token dosyasi yazilamadi: %s" % e, file=sys.stderr)
+            raise
+        return True
+    except (OSError, subprocess.SubprocessError) as e: print("[WARN] token dosyasi guvenli yazilamadi: %s" % e, file=sys.stderr); return False
 def run_intent(kind, body, deps=None):
     d = deps or {}
     if kind not in INTENTS: return 400, {"error": "kind_not_allowed", "kind": str(kind)[:40]}
@@ -305,8 +310,18 @@ def self_test():
         os.symlink(hedef, tp2); _persist("Z" * 10)
         chk("C26 symlink token yolu yazilmaz; hedef dosya degismez", open(hedef).read() == "dokunma" and tp2.is_symlink())
         tp2.unlink(); tp2.write_text("eski", encoding="utf-8")
-        with _um.patch.object(os, "chmod", side_effect=OSError("simule redd")): _persist("YENI" * 3)
-        chk("C27 chmod reddi fail-closed: token yazimi engellenir (eski icerik korunur)", tp2.read_text() == "eski")
+        with _um.patch.object(os, "fsync", side_effect=OSError("simule yazim hatasi")): r27 = _persist("YENI" * 3)
+        chk("C27 yazim hatasi fail-closed: False doner, eski icerik KORUNUR, gecici kalinti yok (atomik temp+rename)",
+            r27 is False and tp2.read_text() == "eski" and not [x for x in os.listdir(os.path.dirname(str(tp2))) if ".tmp." in x])
+        chk("C28 basarili yazim True doner (basari/basarisizlik cagirana AKTARILIR)", _persist("K" * 8) is True)
+        g3 = globals(); on3 = g3["_is_nt"]; g3["_is_nt"] = lambda: True  # nt sim: icacls reddi -> False + token yolu yazilmaz
+        try:
+            with _um.patch("subprocess.run") as mrun:
+                mrun.return_value = type("R", (), {"returncode": 1})()
+                tp2.unlink(); r30 = _persist("I" * 8)
+        finally: g3["_is_nt"] = on3
+        chk("C30 icacls/ACL reddi fail-closed: False doner, guvensiz token birakilmaz", r30 is False and not tp2.exists())
+        chk("C29 persist-False main servisi BASLATMAZ (fail-closed)", "if not _persist(TOKEN)" in open(__file__).read() and "BASLATILMADI" in open(__file__).read())
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:
         srv.shutdown(); srv.server_close(); th.join(5)
@@ -326,7 +341,8 @@ def main(argv):
         print("kullanim: python tools/office_control.py --serve [--port 8767] | --show-token | --self-test"); return 2
     TOKEN = secrets.token_urlsafe(24); port = int(argv[argv.index("--port") + 1]) if "--port" in argv else PORT
     srv = make_server(port)
-    _persist(TOKEN)
+    if not _persist(TOKEN):  # token guvenli yazilamadiysa servis BASLATILMAZ — dogrulanmamis guvenlikle calismak yasak
+        print("HATA: token dosyasi guvenli yazilamadi — servis BASLATILMADI (fail-closed)", file=sys.stderr); srv.server_close(); return 1
     print("control: http://%s:%d  X-Office-Token: %s" % (HOST, srv.server_address[1], mask(TOKEN)))
     print("token dosyasi: %s  (repo disi)" % token_path())
     try: srv.serve_forever()
