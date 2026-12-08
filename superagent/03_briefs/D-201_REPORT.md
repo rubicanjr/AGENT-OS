@@ -33,26 +33,21 @@ commit/verify/denetim yapilmadi — olcum CI windows job'unda dry-run ile dogrul
 ## Delta (adversarial denetim sonrasi guclendirme — kullanici Faz-3 talimati)
 Eklenen korumalar (hepsi pozitif+negatif testli, self-test 16->26):
 - Lock: paralel finalize/prepare O_EXCL kilit ile engellenir (T20/T21)
-- atomic_write: temp+os.replace, yari-m yazim gozlemlenemez (T17) — TEK dosya atomik;
-  iki dosyanin BIRLIKTE atomikligi garanti DEGLDIR (bilincli sinir; md+json cifti icin kabul riski raporlandi)
+- atomic_write: temp+os.replace, yari-m yazim gozlemlenemez (T17) — TEK dosya atomik; iki dosyanin BIRLIKTE atomikligi garanti DEGLDIR (bilincli sinir; md+json cifti icin kabul riski raporlandi)
 - kanit whitelist: yalniz diff --check sabiti + tools/*.py --self-test semasi kosar; sema-disi exit=-2 (T18/T19)
 - BOM fail-closed; CRLF hash git blob semantigiyle (T12)
 - staged!=worktree tespiti: commit'e bayat icerik gitmesi engellenir (T22-T24; strip bug'i delta'da bulundu+duzeltildi)
 - mevcut json koruma: ayni icerikse idempotent skip; farkliysa veya bozuksa FAIL (yetkisiz overwrite yok)
 - base-freshness: origin/master atasi kontrolu erken uyari
-- reviewer parametresi registry validasyonlu; human HARDCODE kimlik dogrulama DEGILDIR —
-  arac kimlik dogrulayamaz, kayit ancak insanin kendisi kosarsa gecerli (ciktida acik uyari)
+- reviewer parametresi registry validasyonlu; human HARDCODE kimlik dogrulama DEGILDIR — arac kimlik dogrulayamaz, kayit ancak insanin kendisi kosarsa gecerli (ciktida acik uyari)
 SUPERSESSION BEYANI: review_prep.py limit 260->380 (korumalarin testleri zorunlu; test azaltilmadi).
-Kalan riskler (dürüst): kilit sistem temp'inde — repo-bazli degil; crash sonrasi bayat kilit elle silinir;
-kanit komutlari builder'in kodunu kosar — kotu niyetli self-test'i arac bilemez (tek savunma gercek insan diff incelemesi).
+Kalan riskler (dürüst): kilit sistem temp'inde — repo-bazli degil; crash sonrasi bayat kilit elle silinir; kanit komutlari builder'in kodunu kosar — kotu niyetli self-test'i arac bilemez (tek savunma gercek insan diff incelemesi).
 
 ## Delta-2 (Faz-4 bagimsiz delta denetimi bulgulari — kirmizi-yesil)
 - CI-01 FIXED: allowlist tests artik modul adi (review_prep) — verifier '^[a-z0-9_]+$' bekliyor
 - CI-02 FIXED: DECISION_LOG satirlari governance bicimi '| **D-201** | ... | ICRA | D-201 CLOSED_WITH_GAPS |'
-- LOCK SAHIPLIK (kritik): eski Lock basarisiz acquire'da bile unlink yapiyordu — A'nin kilidini B silebilirdi.
-  Kirmizi kanit T27-T29: artik token-sahiplikli; sahip degilse HICBIR SEY silmez, token calmaya karsi korumali.
-- BULGU SIFIRLAMA (kritik): yuksek/orta/dusuk hardcode 0 idi — artik YALNIZ insanin raporundan parse edilir
-  ('YUKSEK: n' tek satir); eksik/duplike -> FAIL; yuksek>0 -> onay kaydi URETILMEZ (T30-T32).
+- LOCK SAHIPLIK (kritik): eski Lock basarisiz acquire'da bile unlink yapiyordu — A'nin kilidini B silebilirdi. Kirmizi kanit T27-T29: artik token-sahiplikli; sahip degilse HICBIR SEY silmez, token calmaya karsi korumali.
+- BULGU SIFIRLAMA (kritik): yuksek/orta/dusuk hardcode 0 idi — artik YALNIZ insanin raporundan parse edilir ('YUKSEK: n' tek satir); eksik/duplike -> FAIL; yuksek>0 -> onay kaydi URETILMEZ (T30-T32).
 - GUVENILMEYEN KOD: kanit artik 'git show' ile export edilen SABITLENMIS commit agacinda kosar —
   commit'siz calisma dizini kodu yurutume sizamaz. Kalan gap (dürüst): incelenen kod zaten builder'in kodu;
   credential-rich ortamda yurutme riski ancak CI-kanit yeniden-kullanimiyla tam kapanir (ayri karar, acik gap).
