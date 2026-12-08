@@ -37,3 +37,8 @@ Gercek Linux kosusu yapilmadi (ARM64 deployment'ta). KAPATMA tarafindaki erisim-
 - Yeni sozlesme: ARSIV-FIRST + FAIL-CLOSED. Kanit once dayanikli yazilir; arsiv yazilamazsa kayit KORUNUR ve servis BASLATILMAZ (kullanici direktifi: belirsizlikte fail-closed). onceki_bayat gomme gereksizlesti, kaldirildi.
 - Red-green: S35/S36/S36b FAIL -> fix + test-akisi duzeltmesi -> 37/37 PASS exit=0. Test tasarim hatasi da bulundu: S35-S36 arasi stray pid_yaz kaydi siliyordu (izole repro implementasyonun dogru oldugunu kanitladi).
 - Kapsam: 37/37 regresyon korundu, hicbir test zayiflatilmadi; S36 placeholder yerine gercek iyilesme-aki testi yazildi.
+## delta-7 — DSH O-1/O-2 duzeltmeleri
+- O-1: erisim+port-kapali yolunda kayitlar.pop KALDIRILDI — basarisizlikta (Popen OSError/erken olum) eski kayit dosyada kalir, OFIS_KAPAT kaybi yok; basarili baslatmada yeni kayit uzerine yazar. Erken-olum dogrulama yolunda eski kayit geri yazilir. RED: pop geri konunca S38 FAIL; GREEN: 38/38.
+- O-2: self-test icinde asgari taban 38 — test sayisi sessizce duserse FAIL. (ci_verify.sh protected: workflow/sub degisikligi AYRI KARAR onerisi.)
+- D-1: stale arsiv yaziminda fsync eklendi.
+- KNOWN_RESIDUAL: O-3 erisim/port-kapali karari dogasi geregi TOCTOU — port ile pid olcumleri atomik degil; arsiv-first + temkin zaten mevcut, kapatma tarafi degismedi. D-2: stale jsonl buyume siniri yok (dusuk: yalniz erisim-yarisi senaryosunda satir eklenir).

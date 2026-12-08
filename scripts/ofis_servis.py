@@ -257,7 +257,7 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
         out("UYARI: %s; dosya ofis_pids.json.bozuk olarak saklandi. Onceden baslatilmis servis varsa OFIS_KAPAT onu KAPATAMAZ." % hata)
         rapor["kod"] = 3
     logdir = os.path.join(dizin, "logs"); os.makedirs(logdir, exist_ok=True)
-    yeni, surecler = [], {}
+    yeni, surecler, eski = [], {}, {}  # eski: bayat sayilan kayitlar — basarisizlikta geri yazilir (sahiplik kaybolmaz)
     # Boruya giden cikti her yerelde ayni kodlanir (ASCII disi karakter servisi cokertmez); log'lar UTF-8.
     cevre = dict(os.environ if env is None else env, PYTHONIOENCODING="utf-8")
     for ad, port, argv, cwd in servisler:
@@ -271,11 +271,12 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
             # boylece Popen-hatasi/erken-olum/port-yarisi/baslatici-cokmesi senaryolarinin HICBIRINDE kanit kaybolmaz (adversarial R4).
             stale = kayitlar[ad]
             try:
-                with open(os.path.join(dizin, "ofis_pids_stale.jsonl"), "a", encoding="utf-8") as f: f.write(json.dumps({"servis": ad, "kayit": stale, "neden": "erisim_reddi+port_kapali"}) + chr(10))
+                with open(os.path.join(dizin, "ofis_pids_stale.jsonl"), "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"servis": ad, "kayit": stale, "neden": "erisim_reddi+port_kapali"}) + chr(10)); f.flush(); os.fsync(f.fileno())  # dayanikli iddiasi fsync ister (OS cokmesi)
             except OSError as e:
                 out("%s: bayat kayit arsivlenemedi (%s) — kanit kaybini onlemek icin FAIL-CLOSED: kayit KORUNDU, servis BASLATILMADI." % (ad, e.__class__.__name__))
                 rapor["kod"] = rapor["kod"] or 1; continue
-            kayitlar.pop(ad)
+            eski[ad] = kayitlar[ad]  # pop YOK: basarisizlikta sahiplik kaybolmaz; basarili baslatmada yeni kayit uzerine yazar (D-203 delta-7)
             out("%s: kayitli pid %d sorgulanamadi ama port %d KAPALI — kayit bayat sayildi (sorgulanamadigi icin durumu belirsizdi), arsivlendi, servis baslatiliyor." % (ad, stale["pid"], port))
         if port_acik(port):
             if ad in kayitlar and canli(kayitlar[ad]):
@@ -313,7 +314,9 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
         p, log = surecler[ad]
         if p.poll() is not None or not canli(kayitlar[ad]):
             out("%s BASLAMADI (hemen kapandi; port baska surecte olabilir); log: %s" % (ad, log))
-            yeni.remove(ad); kayitlar.pop(ad, None); rapor["kod"] = rapor["kod"] or 1
+            yeni.remove(ad); kayitlar.pop(ad, None)
+            if ad in eski: kayitlar[ad] = eski[ad]  # basarisizlikta belirsiz sahiplik geri yazilir — OFIS_KAPAT kaybi yok
+            rapor["kod"] = rapor["kod"] or 1
         else:
             out("%s baslatildi (%d, pid %d, gizli; log: %s)" % (ad, kayitlar[ad]["port"], p.pid, log))
     pid_yaz(dizin, kayitlar)
@@ -580,6 +583,20 @@ def self_test():
           y36 == ["e"] and arsiv_ok and yabanci.poll() is None)
         t("S36b sahte-basari yok: FAIL-CLOSED mesajinda basari iddiasi bulunmaz (S35 logu), belirsizlik durustlugunda kesinlik iddiasi yok (S34 logu)",
           not any("baslatildi" in l or "arsivlendi," in l for l in log35) and any("KORUNDU" in l for l in log35))
+        # --- S38 (DSH O-1): baslatma basarisizliginda bayat kayit sahipligi kaybolmaz
+        def _boom38(*a, **k): raise OSError("simule popen reddi")
+        p38 = _bos_port(); log = []
+        pid_yaz(d10, {"e": {"pid": yabanci.pid, "olusturma": "x", "port": p38, "baslangic": "-"}})
+        gpop = subprocess.Popen
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            subprocess.Popen = _boom38
+            y38 = baslat(d10, [_sahte("e", p38)], out=log.append)
+        finally:
+            globals()["surec_zamani"] = gercek; subprocess.Popen = gpop
+        t("S38 baslatma basarisiz (Popen OSError): bayat kayit sahipligi KORUNUR (pop yok; OFIS_KAPAT kaybi yok)",
+          y38 == [] and pid_oku(d10)[0].get("e", {}).get("pid") == yabanci.pid)
+        pid_yaz(d10, {})
         kapat(d10, out=sus); pid_yaz(d10, {})
         d11 = yeni_dizin("d11"); p11 = _bos_port(); os.makedirs(os.path.join(d11, "logs", "x.log"))  # log yolu DIZIN: pompa dosyayi acamaz
         baslat(d11, [_sahte("x", p11)], out=sus); a11 = _bekle(p11, True)
@@ -633,8 +650,9 @@ def self_test():
                 time.sleep(0.25)
     t("S16 gecici dizin silindi", not os.path.exists(tmp))
     ok = all(res)
-    print("SELFTEST %s (%d/%d)" % ("PASS" if ok else "FAIL", sum(res), len(res)))
-    return 0 if ok else 1
+    eksik = len(res) < 38  # DSH O-2: test sayisi sessizce dusurulemesin — asgari taban 38 (azalma FAIL olur)
+    print("SELFTEST %s (%d/%d, taban=38)" % ("PASS" if ok and not eksik else "FAIL", sum(res), len(res)))
+    return 0 if ok and not eksik else 1
 
 
 def main(argv=None):
