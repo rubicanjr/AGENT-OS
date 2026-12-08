@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # office_control.py - D-125/D-134 OFFICE_CONTROL_PLANE: niyet konsolu. NIYET -> SABIT komut sablonu.
 # KEYFI SHELL YOK. stdlib-only; bind YALNIZ 127.0.0.1; port 8767. Token: startup stdout + --show-token (maske).
-import http.client, io, json, os, re, secrets, shutil, subprocess, sys, tempfile, threading
+import http.client, io, json, os, re, secrets, shutil, stat, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib import request as urlreq
@@ -124,9 +124,15 @@ def _execute(kind, b, did, run, cwd, files=None, log=None):
 def _persist(tok):
     try:
         token_dir().mkdir(parents=True, exist_ok=True)
-        p = token_path(); p.write_text(tok, encoding="utf-8")
-        try: os.chmod(p, 0o600)
-        except OSError: pass
+        p = token_path()
+        if p.is_symlink(): raise OSError("token yolu symlink — yazilmaz")
+        if p.exists(): os.chmod(p, 0o600)  # mevcut dosya ONCE daraltilir; chmod hatasi yazimi engeller (fail-closed)
+        fd = os.open(str(p), os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o600)  # yeni dosya 0600 atomik — umask penceresi yok
+        with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(tok)
+        if not _is_nt() and stat.S_IMODE(os.stat(p).st_mode) != 0o600:  # mode-bit yoksayan fs: guvensiz dosya birakilmaz
+            try: os.unlink(p)
+            except OSError: pass
+            raise OSError("token izni 0600 dogrulanamadi — guvensiz dosya silindi")
         if _is_nt() and subprocess.run(["icacls", str(p), "/inheritance:r", "/grant:r", (os.environ.get("USERNAME") or "USER") + ":F"], capture_output=True, timeout=15).returncode: print("[WARN] token ACL uygulanamadi", file=sys.stderr)
     except (OSError, subprocess.SubprocessError) as e: print("[WARN] token dosyasi yazilamadi: %s" % e, file=sys.stderr)
 def run_intent(kind, body, deps=None):
@@ -289,6 +295,17 @@ def self_test():
         finally:
             g["_is_nt"] = orig_nt
         chk("C23 _ps() her zaman string doner (pwsh fallback dahil)", isinstance(_ps(), str) and len(_ps()) > 0)
+        os.umask(0o022); tp2 = token_path()
+        if tp2.exists(): tp2.unlink()
+        _persist("S" * 10); m1 = stat.S_IMODE(os.stat(tp2).st_mode)
+        os.chmod(tp2, 0o644); _persist("S" * 10); m2 = stat.S_IMODE(os.stat(tp2).st_mode)
+        chk("C24/C25 yeni dosya 0600 atomik (umask penceresi yok) + guvensiz mevcut 0644->0600 daraltilir", m1 == m2 == 0o600)
+        hedef = os.path.join(base, "hedef.txt"); open(hedef, "w").write("dokunma"); tp2.unlink()
+        os.symlink(hedef, tp2); _persist("Z" * 10)
+        chk("C26 symlink token yolu yazilmaz; hedef dosya degismez", open(hedef).read() == "dokunma" and tp2.is_symlink())
+        tp2.unlink(); tp2.write_text("eski", encoding="utf-8")
+        with _um.patch.object(os, "chmod", side_effect=OSError("simule redd")): _persist("YENI" * 3)
+        chk("C27 chmod reddi fail-closed: token yazimi engellenir (eski icerik korunur)", tp2.read_text() == "eski")
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:
         srv.shutdown(); srv.server_close(); th.join(5)
