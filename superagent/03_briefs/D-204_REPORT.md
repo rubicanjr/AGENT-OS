@@ -17,3 +17,6 @@
 - B7 DOGRULANDI+fix: 'if svc else True' auto-pass kalibi -> svc zorunlu, yoksa FAIL.
 - B8 DOGRULANDI+fix: trickle sunucusunda toplam sure sinirsizdi -> toplam deadline; H18 olculen 4.8s < 6s.
 - 18/18 PASS exit=0. Limit 200->230 supersession beyanli.
+## delta-3 — tip dogrulama
+- RED: `{"ok":true,"journal":null}` ve `events:"3"` READY kabul ediliyordu (anahtar-varlik kontrolu).
+- Fix: sema key->type sozlugu; `type(v) is tip` strict kontrol; H19/H20 red-green. 20/20 PASS. regression 13->20, limit 211/230.

@@ -17,9 +17,9 @@ except ImportError:  # scripts/ yoksa probe degrade olur, cokmez
 HOST, TIMEOUT = "127.0.0.1", 3.0
 # Servis profilleri: port + /health icin zorunlu anahtarlar (sema sozlesmesi). viewer'in JSON health'i YOK: HTTP 200 + govde yeterli.
 PROFILLER = {
- "bridge":  {"port": 8765, "shema": ("ok", "journal", "events"), "yol": "/health"},
- "control": {"port": 8767, "shema": ("ok", "port", "kinds"), "yol": "/health"},
- "viewer":  {"port": 8899, "shema": (), "yol": "/"},  # statik sunucu: 200+govde yeterli, JSON beklenmez
+ "bridge":  {"port": 8765, "shema": {"ok": bool, "journal": str, "events": int}, "yol": "/health"},
+ "control": {"port": 8767, "shema": {"ok": bool, "port": int, "kinds": int}, "yol": "/health"},
+ "viewer":  {"port": 8899, "shema": {}, "yol": "/"},  # statik sunucu: 200+govde yeterli, JSON beklenmez
 }
 BASLANGIC_PENCERE = 30.0  # bu sure icinde port acilmadiysa STARTING degil PROCESS_RUNNING (takili)
 
@@ -73,7 +73,7 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
             return {"durum": "DEGRADED", "neden": "http200 ama govde BOS — kanit zayif", "sahiplik": sahiplik, "detay": {"port": port}}
         if obj is not None and not isinstance(obj, dict):  # B1: JSON objesi olmayan gecerli yanit — cokme yok
             return {"durum": "DEGRADED", "neden": "http200 ama JSON obje degil (%s)" % type(obj).__name__, "sahiplik": sahiplik, "detay": {"port": port}}
-        if obj and obj.get("ok") is True and all(k in obj for k in profil["shema"]):
+        if obj and obj.get("ok") is True and all(type(obj.get(k)) is tip for k, tip in profil["shema"].items()):  # tip-dogrulama: anahtar VARLIGI yetmez, null/yanlis-tip READY olamaz
             if pid_kayit and pid_canli is False:  # servis yanit veriyor ama kayitli pid OLMUS: yanlis surec sahiplenme suphesi
                 return {"durum": "DEGRADED", "neden": "saglikli_yanit+OLMUS_kayitli_pid (port baska surecte olabilir)", "sahiplik": sahiplik, "detay": {"port": port}}
             return {"durum": "READY", "neden": "http200+sema+ok", "sahiplik": sahiplik, "detay": {"port": port, "anahtar": sorted(obj)[:8]}}
@@ -159,7 +159,7 @@ def self_test():
             def log_message(self, *a): pass
         srv = ThreadingHTTPServer(("127.0.0.1", 0), H); prt = srv.server_address[1]
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        profil = {"port": prt, "shema": ("ok", "journal", "events"), "yol": "/health"}
+        profil = {"port": prt, "shema": {"ok": bool, "journal": str, "events": int}, "yol": "/health"}
         r11 = probe("bridge", profil=profil)
         t("H11 gercek HTTP probe: READY uctan uca", r11["durum"] == "READY")
         srv.shutdown(); srv.server_close(); time.sleep(0.3)
@@ -192,6 +192,10 @@ def self_test():
         t0 = time.time(); _http(srv3.server_address[1], "/", timeout=2.0); gecen = time.time() - t0
         srv3.shutdown(); srv3.server_close()
         t("H18 B8: trickle sunucusunda toplam sure sinirli (<%gs, olculen %.1f)" % (6.0, gecen), gecen < 6.0)
+        r19 = probe("bridge", http=lambda pp, yy: (200, {"ok": True, "journal": None, "events": 3}, "{}"), port_test=acik)
+        t("H19 tip-dogrulama: journal null -> READY DEGIL (anahtar varligi yetmez)", r19["durum"] == "DEGRADED")
+        r20 = probe("bridge", http=lambda pp, yy: (200, {"ok": True, "journal": "j", "events": "3"}, "{}"), port_test=acik)
+        t("H20 tip-dogrulama: events string -> DEGRADED; dogru tipler READY kalir (H1/H11)", r20["durum"] == "DEGRADED" and r1["durum"] == "READY" and r11["durum"] == "READY")
         tum = probe_all()
         t("H13 probe_all hicbir servis yokken cokmez", set(tum) == set(PROFILLER) and all(v["durum"] in ("STOPPED", "UNKNOWN", "UNHEALTHY", "READY") for v in tum.values()))
     finally:
