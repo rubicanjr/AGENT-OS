@@ -98,10 +98,9 @@ class Lock:
         if not self.owned: return
         try:
             fd = os.open(self.path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
-            try:
-                st, cur = os.fstat(fd), os.read(fd, len(self.token) + 16)
-                if stat.S_ISREG(st.st_mode) and cur == self.token: os.unlink(self.path)
+            try: st, cur = os.fstat(fd), os.read(fd, len(self.token) + 16)
             finally: os.close(fd)
+            if stat.S_ISREG(st.st_mode) and cur == self.token: os.unlink(self.path)
         except OSError: pass
 def registry(root):
     # ci_gate ile ayni TRUST sozlesmesi: defter YALNIZ origin/master'dan okunur; worktree tahribi yansimaz, okunamazsa None (fail-closed).
