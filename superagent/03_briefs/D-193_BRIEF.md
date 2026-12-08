@@ -3,6 +3,20 @@
 ## KARAR ID
 D-193 · FULL_SECURE · yalnız Faz A · yerel dal `d-193-inceleme-surum` · taban `3d8b332154f945a06f84d9b72ac9a4330dabc5c3`. Yerel taslak; karar defterine kapanış değildir.
 
+## Güncel taban tazelemesi (2026-12-08; tarihsel kanıtlar korunur, bu bölüm EKTİR)
+
+Bu brief'in çözümlemesi **tarihsel taban** `3d8b332` üzerinde yapılmıştır; yukarıdaki tüm `fleet.py:NN` atıfları o tabana aittir ve tarihsel kanıt olarak korunur. Güncel `master`/`stable` `18ae3562` ile arada 33 commit vardır; `tools/fleet.py` bu arada **D-197** ("Fleet kanıtlı kabul", `11291df`) ile yeniden yazılmıştır (489 satır). Güncel tabanda satır eşlemesi:
+
+| Kavram (tarihsel atıf) | Güncel `18ae3562` karşılığı |
+|---|---|
+| karar işlevi (`fleet.py:38`) | `termination_guardrails` `fleet.py:38` — aynı konum, üç-koşul sözleşmesi korunuyor |
+| kesinti gözlemi (`fleet.py:48`/`:59`) | `Fleet.__init__` `:48`, `emit` `:54`, `tail` `:64` |
+| bilinmeyen önkoşul süzme (`fleet.py:84`) | `_grafik` üç-renk DFS `:79-98` — **davranış değişti**: bilinmeyen kimlik yok sayılmıyor, `eksik` listesine yazılıyor |
+| işçiye atama kaydı (`fleet.py:97`) | `dispatch` `:134-152` (olgu `task.dispatched` emit'i `:151`) |
+| bekleme/atama reddi (`fleet.py:149`) | `status` gate denetimi `:108-110` (`blocked`), `dispatch` `ValueError` `:138-142` |
+
+**D-197 yeniden değerlendirmesi (ölçüldü, bu turda):** tarihsel brief'in "bilinmeyen önkoşul → `ready` seçim hatası" gözlemi güncel tabanda **giderilmiştir** — sentetik ölçüm: `deps=["OLMAYAN-ID"]` ile görev `pending` döndü (ready değil), `dispatch` çağrısı `ValueError: dispatch reddedildi: task durumu pending eksik:OLMAYAN-ID` ile reddedildi. Ayrıca D-197 ile `completed` yalnız `accepted` olgusundan türüyor (işçi bildirimi kabul sayılmıyor) ve üç-renk DFS döngü/ortak-ata ayrımı yapıyor. Tarihsel çözümleme hâlâ tasarım gerekçesi olarak geçerlidir; ancak bulgu listesindeki bu iki madde güncel kod için **kapanmış** sayılmalıdır. Kesinti gözlemi (yeni süreç journal'ı yüklemiyor) ve rezervasyon/başlatma atomikliği soruları D-197 kapsamı dışındadır — güncel tabanda yeniden ölçüm ayrı iş ister. Bağımsız tasarım incelemesi şartı bu tazelemeden etkilenmez, korunur.
+
 ## ROL
 **Ekip kartı: `SURUM-MASASI/v1`** — BUILDER yazar, mevcut VERIFIER ölçer; aşağıdaki üyeler bunların yerine geçmez. Kart yetki vermeyen bir tasarım kaydıdır: çalışan süreç, doğrulanmış kimlik veya onay değildir. Hiçbir üye `human` olarak tanımlanmaz.
 
