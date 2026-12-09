@@ -1,13 +1,13 @@
 # D-201 REPORT — REVIEW_PREP
 
 ## Degisen dosyalar
-- tools/review_prep.py — YENI, 479/480 satir (delta-5 itibariyle; tarihsel limit supersessionlari DECISION_LOG'da)
+- tools/review_prep.py — YENI, 480/480 satir (delta-6 itibariyle; tarihsel limit supersessionlari DECISION_LOG'da)
 - scripts/office_verifier_d201.ps1 — D-139 ikameli bayt-esit kopya
-- scripts/ci_regression.txt — `review_prep 63` (ratchet yalniz yukari; liste kuculmedi)
+- scripts/ci_regression.txt — `review_prep 65` (ratchet yalniz yukari; liste kuculmedi)
 - brief/allowlist/report/qa + DECISION_LOG append
 
 ## Self-test kaniti
-`python tools/review_prep.py --self-test` → guncel 63/63 OK, exit=0 (CI ubuntu+windows; ilk teslim 16/16 idi, delta'lar DECISION_LOG'da).
+`python tools/review_prep.py --self-test` → guncel 65/65 OK, exit=0 (CI ubuntu+windows; ilk teslim 16/16 idi, delta'lar DECISION_LOG'da).
 Pozitif: gecerli md+json tum kontrollerden gecer. Negatifler (hepsi FAIL uretiyor):
 TODO isareti, yanlis decision_id, float yuksek, sahte reviewer, alt-kimlik builder, eksik alan,
 sha metni yok, kanit<3, kanit exit!=0, komut md'de yok, CRLF/LF hash esitligi, yanlis dal, url ihlali.
@@ -78,3 +78,4 @@ SUPERSESSION: limit 380->480 (koruma+test zorunlulugu). self-test 33/33 exit=0.
 - Y-1 RED/GREEN: numerik run_id provenance-URL baglantisiz sahte-CI kaniti kabuldu -> `evidence_run_binding` ret + `dogrulama:dogrulanmamis_harici_beyan` + finalize uyarisi (T65/T66). RESIDUAL: run'in varligi offline dogrulanamaz; gate'te CI-run dogrulamasi AYRI KARAR (ci_gate korunan).
 - TOCTOU repro: token-okuma->unlink penceresinde P2 kilidi silinebildi (enjekte). Accidental kapatma token-kontrolunde; tam kapatma yalniz fd-held locking ile olur, R05 sozlesmesini degistirir — AYRI KARAR onerisi. Bu turda kod degismedi.
 - O-2: url_ok ci_gate desenleriyle birebir esitlendi.
+- delta-6 (yerel aday, push yok): D-1 kok-dizin non-md koruma paritesi ve D-2 transitif kanit bagimliligi kapatildi; RED harness iki kusuru da bastan uretti, GREEN self-test T67/T68 ile 65/65 exit=0. TOCTOU/external-evidence kimlik baglanti riskleri ayri karar olarak acik.

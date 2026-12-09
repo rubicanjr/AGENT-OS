@@ -124,7 +124,7 @@ def is_critical_pr(root, decision):
     _, tmpl = git_bytes(root, "show", "origin/master:scripts/office_verifier_d139.ps1")
     num = decision.split("-", 1)[1] if "-" in decision else ""
     for p in [x for x in out.split("\0") if x]:
-        if not any(fnmatch.fnmatch(p, pat) or (pat.endswith("/**") and p.startswith(pat[:-2])) for pat in pats): continue
+        if not (("/" not in p and not p.casefold().endswith(".md")) or any(fnmatch.fnmatch(p, pat) or (pat.endswith("/**") and p.startswith(pat[:-2])) for pat in pats)): continue
         if num and p == "scripts/office_verifier_d%s.ps1" % num and tmpl:
             rc3, cur = git_bytes(root, "show", "HEAD:" + p)
             if rc3 == 0 and cur.replace(decision.encode(), b"D-NNN") == tmpl.replace(b"D-139", b"D-NNN"): continue
@@ -147,12 +147,14 @@ def derive_kanit(root, sha="HEAD", extra=None, base="origin/master"):
         if re.fullmatch(r"tools/[a-z0-9_]+\.py", p):
             m = os.path.basename(p)[:-3]
             if m not in mods: mods.append(m)
-    for m in list(mods):
+    seen, queue = set(mods), list(mods)
+    while queue:
+        m = queue.pop(0)
         rc_s, raw = git_bytes(root, "show", "%s:tools/%s.py" % (sha, m))
         if rc_s != 0: return None
         deps = [x for x in re.findall(r"^\s*(?:import|from)\s+([a-z0-9_]+)", raw.decode("utf-8", "replace"), re.M) if x in avail]
         for dep in deps:
-            if dep not in mods: mods.append(dep)
+            if dep not in seen: seen.add(dep); mods.append(dep); queue.append(dep)
     for m in sorted(mods):
         c = "python tools/%s.py --self-test" % m
         if c not in cmds: cmds.append(c)
@@ -441,10 +443,9 @@ def self_test():
             os.symlink(evp, lp); link_err = load_external_kanit(lp)[1]
         except (OSError, NotImplementedError): link_err = "evidence_not_regular_file"
         chk("T51 symlink evidence regular-file olarak reddedilir", link_err == "evidence_not_regular_file"); chk("T52 lock kullaniciya ayrilmis state dizininde (paylasilan temp root degil)", "agent_os" in Lock(r1).path and "review_prep_locks" in Lock(r1).path)
-        g("checkout", "-qb", "d-201-test"); g("reset", "-q"); open(os.path.join(r1, "tools", "kévil.py"), "w").write("# x\n"); g("add", "tools/kévil.py"); g("commit", "-qm", "unicode-yol")
-        chk("T60 R12: unicode yol korunan siniflandirmadan kacmaz (git -z parse)", is_critical_pr(r1, "D-201") is True)
-        open(os.path.join(r1, REGISTRY), "w").write(json.dumps({"version": 1, "reviewers": [{"kimlik": "human", "kritik": False}]}))
-        chk("T61 R13: registry TRUST/origin/master'dan okunur (worktree tahribi yansimaz)", registry(r1)["human"]["kritik"] is True)
+        g("checkout", "-qb", "d-201-test"); g("reset", "-q"); root0 = is_critical_pr(r1, "D-201"); open(os.path.join(r1, "launcher"), "w").write("x\n"); g("add", "launcher"); g("commit", "-qm", "root-file"); root1 = is_critical_pr(r1, "D-201"); open(os.path.join(r1, "tools", "ok_mod.py"), "w").write("import slow_mod\n"); open(os.path.join(r1, "tools", "slow_mod.py"), "w").write("import canary_mod\n"); open(os.path.join(r1, "tools", "canary_mod.py"), "w").write("# c\n"); g("add", "tools/ok_mod.py", "tools/slow_mod.py", "tools/canary_mod.py"); g("commit", "-qm", "dep-chain"); trans_cmds = derive_kanit(r1); open(os.path.join(r1, "tools", "kévil.py"), "w").write("# x\n"); g("add", "tools/kévil.py"); g("commit", "-qm", "unicode-yol")
+        chk("T60 R12: unicode yol korunan siniflandirmadan kacmaz (git -z parse)", is_critical_pr(r1, "D-201") is True); open(os.path.join(r1, REGISTRY), "w").write(json.dumps({"version": 1, "reviewers": [{"kimlik": "human", "kritik": False}]}))
+        chk("T67 D1: kok-dizin non-md degisimi ci_gate root-rule parity ile kritik sayilir", root0 is False and root1 is True); chk("T68 D2: kanit bagimliliklari transitif kapanir (ok_mod->slow_mod->canary_mod)", bool(trans_cmds) and all("python tools/%s.py --self-test" % x in trans_cmds for x in ("ok_mod", "slow_mod", "canary_mod"))); chk("T61 R13: registry TRUST/origin/master'dan okunur (worktree tahribi yansimaz)", registry(r1)["human"]["kritik"] is True)
         old_root = globals()["ROOT"]; globals()["ROOT"] = r1
         with contextlib.redirect_stdout(io.StringIO()):
             try: r62, exc62 = cmd_prepare("D-201", builder_model="m\udcffx"), False
