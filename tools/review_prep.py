@@ -97,7 +97,7 @@ class Lock:
     def __exit__(self, *a):
         if not self.owned: return
         try:
-            fd = os.open(self.path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            fd = os.open(self.path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
             try: st, cur = os.fstat(fd), os.read(fd, len(self.token) + 16)
             finally: os.close(fd)
             if stat.S_ISREG(st.st_mode) and cur == self.token: os.unlink(self.path)
@@ -134,7 +134,7 @@ def tool_imports(path, tools_dir=None):
     tdir = tools_dir or os.path.dirname(os.path.abspath(path))
     try: txt = open(path, encoding="utf-8").read()
     except OSError: return []
-    mods = re.findall(r"^\s*(?:import|from)\s+([a-z0-9_]+)", txt, re.M)
+    mods = [p.strip().split()[0] for imp in re.findall(r"^\s*import\s+([^#\n]+)", txt, re.M) for p in imp.split(",")] + re.findall(r"^\s*from\s+([a-z0-9_]+)\s+import\s+", txt, re.M)
     return [m for m in mods if os.path.exists(os.path.join(tdir, m + ".py"))]
 def derive_kanit(root, sha="HEAD", extra=None, base="origin/master"):
     rc, out = git(root, "diff", "--name-only", "-z", base + "..." + sha)
@@ -152,7 +152,7 @@ def derive_kanit(root, sha="HEAD", extra=None, base="origin/master"):
         m = queue.pop(0)
         rc_s, raw = git_bytes(root, "show", "%s:tools/%s.py" % (sha, m))
         if rc_s != 0: return None
-        deps = [x for x in re.findall(r"^\s*(?:import|from)\s+([a-z0-9_]+)", raw.decode("utf-8", "replace"), re.M) if x in avail]
+        deps = [x for x in [p.strip().split()[0] for imp in re.findall(r"^\s*import\s+([^#\n]+)", raw.decode("utf-8", "replace"), re.M) for p in imp.split(",")] + re.findall(r"^\s*from\s+([a-z0-9_]+)\s+import\s+", raw.decode("utf-8", "replace"), re.M) if x in avail]
         for dep in deps:
             if dep not in seen: seen.add(dep); mods.append(dep); queue.append(dep)
     for m in sorted(mods):
@@ -186,7 +186,7 @@ def load_external_kanit(path):
     # Statik paket bicimi/commit baglantisini dogrular; kimlik veya kaynak dogrulamasi YAPMAZ.
     try:
         if os.path.islink(path): return None, "evidence_not_regular_file"
-        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode): os.close(fd); return None, "evidence_not_regular_file"
         with os.fdopen(fd, "rb") as f: raw = f.read(MAX_EVIDENCE_BYTES + 1)
@@ -404,8 +404,8 @@ def self_test():
         except OSError: pass
         md_fnd = md_good + "\nYUKSEK: 0\nORTA: 1\nDUSUK: 2\n"; chk("T30 pozitif: bulgu sayilari rapordan parse edilir (hardcode sifir yok)", parse_findings(md_fnd) == {"yuksek": 0, "orta": 1, "dusuk": 2}); chk("T31 negatif: bulgu satiri eksik/duplike ise parse None (fail-closed)", parse_findings(md_good) is None and parse_findings(md_fnd + "YUKSEK: 0\n") is None)
         chk("T32 negatif: insan YUKSEK: 2 yazdiysa sifirlanamaz — parse gercegi korur", parse_findings(md_good + "\nYUKSEK: 2\nORTA: 0\nDUSUK: 0\n")["yuksek"] == 2)
-        fx = os.path.join(tmp, "fixture_tools"); os.makedirs(fx); open(os.path.join(fx, "office_stream.py"), "w").write("# fixture\n"); open(os.path.join(fx, "office_bridge.py"), "w").write("import office_stream\n")
-        chk("T33 pozitif: tool_imports sentetik fixture bagimliligini bulur", "office_stream" in tool_imports(os.path.join(fx, "office_bridge.py")))
+        fx = os.path.join(tmp, "fixture_tools"); os.makedirs(fx); open(os.path.join(fx, "office_stream.py"), "w").write("# fixture\n"); open(os.path.join(fx, "office_stream_extra.py"), "w").write("# fixture\n"); open(os.path.join(fx, "office_bridge.py"), "w").write("import office_stream, office_stream_extra\n")
+        chk("T33 pozitif: tool_imports sentetik fixture coklu-import bagimliligini bulur", all(x in tool_imports(os.path.join(fx, "office_bridge.py")) for x in ("office_stream", "office_stream_extra")))
         nr = run_kanit(["python tools/ok_mod.py --self-test"], r1)
         chk("T34 F01: execution kapali — guvenilir fixture bile calistirilmaz, NOT_RUN", nr == [{"komut": "python tools/ok_mod.py --self-test", "exit": NOT_RUN, "durum": "NOT_RUN", "neden": EXECUTION_DISABLED_REASON}])
         chk("T35 F02: whitelist disi --kanit reddedilir; execution kapali modda bile komut shape dogrulanir", run_kanit(["python tools/yok_mod.py --self-test", "python -c 1"], r1)[1] == {"komut": "python -c 1", "exit": -2, "durum": "REJECTED"})
@@ -438,14 +438,14 @@ def self_test():
         chk("T50 exit bool/gecersiz evidence schema ret", evwrite(evdoc([dict(ev_good["entries"][0], exit=True)] + ev_good["entries"][1:]))[1] == "evidence_entry_schema"); chk("T53/T54 version bool ve bilinmeyen top-level alan strict-schema ret", evwrite(dict(ev_good, version=True))[1] == "evidence_schema" and evwrite(dict(ev_good, bilinmeyen=1))[1] == "evidence_schema")
         chk("T59 bilinmeyen entry alani strict-schema ret", evwrite(evdoc([dict(ev_good["entries"][0], bilinmeyen=1)] + ev_good["entries"][1:]))[1] == "evidence_entry_schema")
         dup = json.dumps(ev_good); atomic_write(evp, (dup[:1] + '"version":1,' + dup[1:]).encode()); chk("T55 duplicate JSON key reddedilir", load_external_kanit(evp)[1] in ("evidence_unreadable", "evidence_schema")); chk("T56/T57 evidence commit veya kanit hash uyuşmazsa ret", evwrite(evdoc(ev_good["entries"], reviewed="c" * 40))[1] == "evidence_commit_mismatch" and evwrite(dict(ev_good, kanit_sha256="0" * 64))[1] == "evidence_hash_mismatch")
-        lp = os.path.join(tmp, "evidence_link.json")
+        lp = os.path.join(tmp, "evidence_link.json"); fp = os.path.join(tmp, "evidence_fifo")
         try:
-            os.symlink(evp, lp); link_err = load_external_kanit(lp)[1]
-        except (OSError, NotImplementedError): link_err = "evidence_not_regular_file"
-        chk("T51 symlink evidence regular-file olarak reddedilir", link_err == "evidence_not_regular_file"); chk("T52 lock kullaniciya ayrilmis state dizininde (paylasilan temp root degil)", "agent_os" in Lock(r1).path and "review_prep_locks" in Lock(r1).path)
-        g("checkout", "-qb", "d-201-test"); g("reset", "-q"); root0 = is_critical_pr(r1, "D-201"); open(os.path.join(r1, "launcher"), "w").write("x\n"); g("add", "launcher"); g("commit", "-qm", "root-file"); root1 = is_critical_pr(r1, "D-201"); open(os.path.join(r1, "tools", "ok_mod.py"), "w").write("import slow_mod\n"); open(os.path.join(r1, "tools", "slow_mod.py"), "w").write("import canary_mod\n"); open(os.path.join(r1, "tools", "canary_mod.py"), "w").write("# c\n"); g("add", "tools/ok_mod.py", "tools/slow_mod.py", "tools/canary_mod.py"); g("commit", "-qm", "dep-chain"); trans_cmds = derive_kanit(r1); open(os.path.join(r1, "tools", "kévil.py"), "w").write("# x\n"); g("add", "tools/kévil.py"); g("commit", "-qm", "unicode-yol")
+            os.symlink(evp, lp); link_err = load_external_kanit(lp)[1]; probe = "import sys;sys.path.insert(0,%r);import review_prep as rp;print(rp.load_external_kanit(%r)[1])" % (HERE, fp); fifo_rc, fifo_out = (0, b"evidence_not_regular_file") if os.name == "nt" else (os.mkfifo(fp) or run_bounded([sys.executable, "-c", probe], timeout=4))
+        except (OSError, NotImplementedError): link_err = "evidence_not_regular_file"; fifo_rc, fifo_out = -1, b""
+        chk("T51 symlink/FIFO evidence regular-file olarak ve bloklanmadan reddedilir", link_err == "evidence_not_regular_file" and fifo_rc == 0 and b"evidence_not_regular_file" in fifo_out); chk("T52 lock kullaniciya ayrilmis state dizininde (paylasilan temp root degil)", "agent_os" in Lock(r1).path and "review_prep_locks" in Lock(r1).path)
+        g("checkout", "-qb", "d-201-test"); g("reset", "-q"); root0 = is_critical_pr(r1, "D-201"); open(os.path.join(r1, "launcher"), "w").write("x\n"); g("add", "launcher"); g("commit", "-qm", "root-file"); root1 = is_critical_pr(r1, "D-201"); open(os.path.join(r1, "tools", "ok_mod.py"), "w").write("import slow_mod\n"); open(os.path.join(r1, "tools", "slow_mod.py"), "w").write("import canary_mod, extra_mod\n"); open(os.path.join(r1, "tools", "canary_mod.py"), "w").write("# c\n"); open(os.path.join(r1, "tools", "extra_mod.py"), "w").write("# e\n"); g("add", "tools/ok_mod.py", "tools/slow_mod.py", "tools/canary_mod.py", "tools/extra_mod.py"); g("commit", "-qm", "dep-chain"); trans_cmds = derive_kanit(r1); open(os.path.join(r1, "tools", "kévil.py"), "w").write("# x\n"); g("add", "tools/kévil.py"); g("commit", "-qm", "unicode-yol")
         chk("T60 R12: unicode yol korunan siniflandirmadan kacmaz (git -z parse)", is_critical_pr(r1, "D-201") is True); open(os.path.join(r1, REGISTRY), "w").write(json.dumps({"version": 1, "reviewers": [{"kimlik": "human", "kritik": False}]}))
-        chk("T67 D1: kok-dizin non-md degisimi ci_gate root-rule parity ile kritik sayilir", root0 is False and root1 is True); chk("T68 D2: kanit bagimliliklari transitif kapanir (ok_mod->slow_mod->canary_mod)", bool(trans_cmds) and all("python tools/%s.py --self-test" % x in trans_cmds for x in ("ok_mod", "slow_mod", "canary_mod"))); chk("T61 R13: registry TRUST/origin/master'dan okunur (worktree tahribi yansimaz)", registry(r1)["human"]["kritik"] is True)
+        chk("T67 D1: kok-dizin non-md degisimi ci_gate root-rule parity ile kritik sayilir", root0 is False and root1 is True); chk("T68 D2: kanit bagimliliklari transitif+coklu-import kapanir (ok_mod->slow_mod->canary_mod/extra_mod)", bool(trans_cmds) and all("python tools/%s.py --self-test" % x in trans_cmds for x in ("ok_mod", "slow_mod", "canary_mod", "extra_mod"))); chk("T61 R13: registry TRUST/origin/master'dan okunur (worktree tahribi yansimaz)", registry(r1)["human"]["kritik"] is True)
         old_root = globals()["ROOT"]; globals()["ROOT"] = r1
         with contextlib.redirect_stdout(io.StringIO()):
             try: r62, exc62 = cmd_prepare("D-201", builder_model="m\udcffx"), False

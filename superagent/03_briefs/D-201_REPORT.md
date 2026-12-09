@@ -76,6 +76,5 @@ SUPERSESSION: limit 380->480 (koruma+test zorunlulugu). self-test 33/33 exit=0.
 
 ## delta-5 — DSH Y-1/O-1/O-2 (63/63 test, 479/480 satir)
 - Y-1 RED/GREEN: numerik run_id provenance-URL baglantisiz sahte-CI kaniti kabuldu -> `evidence_run_binding` ret + `dogrulama:dogrulanmamis_harici_beyan` + finalize uyarisi (T65/T66). RESIDUAL: run'in varligi offline dogrulanamaz; gate'te CI-run dogrulamasi AYRI KARAR (ci_gate korunan).
-- TOCTOU repro: token-okuma->unlink penceresinde P2 kilidi silinebildi (enjekte). Accidental kapatma token-kontrolunde; tam kapatma yalniz fd-held locking ile olur, R05 sozlesmesini degistirir — AYRI KARAR onerisi. Bu turda kod degismedi.
-- O-2: url_ok ci_gate desenleriyle birebir esitlendi.
-- delta-6 (yerel aday, push yok): D-1 kok-dizin non-md koruma paritesi ve D-2 transitif kanit bagimliligi kapatildi; RED harness iki kusuru da bastan uretti, GREEN self-test T67/T68 ile 65/65 exit=0. TOCTOU/external-evidence kimlik baglanti riskleri ayri karar olarak acik.
+- TOCTOU repro: token-okuma->unlink penceresinde P2 kilidi silinebildi (enjekte). Accidental kapatma token-kontrolunde; tam kapatma yalniz fd-held locking ile olur, R05 sozlesmesini degistirir — AYRI KARAR onerisi; bu turda kod degismedi. O-2: url_ok ci_gate desenleriyle birebir esitlendi.
+- delta-6/7 (yerel aday, push yok): D-1 kok-dizin non-md paritesi ve D-2 transitif kanit bagimliligi kapatildi; delta-7'de coklu-import dependency tespiti T33/T68 karsi-ornekleriyle ve POSIX FIFO/special-file icin O_NONBLOCK fail-closed ret T51 ile dogrulandi. self-test 65/65 exit=0; rapor gercek 80/80 satir (splitlines ve newline sonu). TOCTOU/external-evidence kimlik baglanti riskleri ayri karar olarak acik.
