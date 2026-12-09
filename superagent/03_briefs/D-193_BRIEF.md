@@ -120,11 +120,11 @@ D-190 parkta; D-191 ve D-192 ayrı çalışma ağaçlarıdır. Gerçek journal, 
 T1/T5: tek dosya, gömülü kanıt ekiyle beyan edilen limitte. T4/T6/T10: ölçüm ≠ bağımsız onay; QA/verify kaydı yok. T7/T14/T16: journal ve tarayıcı depolamasına veri yazma yok. T9/T13/T15: zayıflatılmış test, yeni bağımlılık veya keyfî komut yok. Diğer T1–T16 kuralları yürürlükte.
 
 ## LIMIT + HEDEF
-Brief en fazla 178 satır (SUPERSESSION beyanı: 140→178; gerekçe docs-only geçişinde izin listesi içeriğinin bayt-kayıpsız kanıt eki olarak gömülmesi; tasarım metni büyümedi). İzin listesi dosyası bu turda repoya girmez; uygulama fazında 45 satır limitiyle verifier eşliğinde döner. Yürütülebilir dosya sayısı sıfır.
+Brief en fazla 190 satır (SUPERSESSION zinciri: 140→178→190; gerekçe docs-only kanıt eki ve güncel taban tazelemesi). Kanıt ekteki JSON tarihsel ilk izin listesidir: `140` değeri operatif limit değildir ve bayt-kayıpsız SHA256 kanıtı için bilinçli değiştirilmez. İzin listesi dosyası bu turda repoya girmez; uygulama fazında 45 satır limitiyle verifier eşliğinde döner. Yürütülebilir dosya sayısı sıfır.
 
 ## ARTEFAKT LISTESI (tek tek sayili)
-1. `superagent/03_briefs/D-193_BRIEF.md` — kapsam, kanıt, roller, karar tablosu, kabul senaryoları ve gömülü izin listesi kanıt eki.
-`superagent/03_briefs/D-193_allowlist.json` bu PR kapsamından çıkarıldı: karar kapısının docs-only kuralı yalnız `*.md` kabul ediyor (D-194/D-195 precedent'i yalnız brief ile merge edildi). İçerik, güvenlik sınırları ve SHA256 kanıtı aşağıdaki ekte kayıpsız korunuyor; uygulama fazında verifier + karar kaydı eşliğinde ayrı PR ile geri gelecek. Bağımsız tasarım incelemesi gereksinimi kalkmamıştır.
+1. `superagent/03_briefs/D-193_BRIEF.md` — YENI dosya: kapsam, kanıt, roller, karar tablosu, kabul senaryoları ve gömülü izin listesi kanıt eki.
+`superagent/03_briefs/D-193_allowlist.json` bu PR kapsamından çıkarıldı ve uygulama fazında YENI dosya olarak döner: karar kapısının docs-only kuralı yalnız `*.md` kabul ediyor (D-194/D-195 precedent'i yalnız brief ile merge edildi). İçerik, güvenlik sınırları ve SHA256 kanıtı aşağıdaki ekte kayıpsız korunuyor; uygulama fazında verifier + karar kaydı eşliğinde ayrı PR ile geri gelecek. Bağımsız tasarım incelemesi gereksinimi kalkmamıştır.
 
 ## SELF-TEST LISTESI
 Faz A belge ön kontrolü ve izin listesi karşılaştırması dışında ürün testi yoktur. Aşağıdakiler **ileride sınanacak** kabul senaryolarıdır; bugün geçtiği iddia edilmez.
