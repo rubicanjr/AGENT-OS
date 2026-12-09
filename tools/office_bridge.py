@@ -29,13 +29,9 @@ def payload(kind, journal):
         return stream.waiting(journal)
     if kind == "snapshot":
         # D-199: events+board+waiting TEK journal okumasindan — istemci yirtik anlik goruntu alamaz.
-        try: evs = stream.read_events(journal)
-        except UnicodeDecodeError:
-            # miras gap [CAPABILITY_GAP: stream_utf8_crash]: office_stream FROZEN, tek bozuk bayt tum okumayi cokertir.
-            # bridge fail-closed: 500/crash YOK; bos gorunum + acik hata alani (susmak YOK).
-            return {"columns": COLS, "rows": [], "events": [], "waiting": [], "seq": 0,
-                    "journal_error": "utf8_decode: journal gecersiz bayt iceriyor (office_stream miras gap)"}
-
+        # read_events_safe: gercek open/read sonucu tek binary okumada siniflanir — eksik/okunamaz/ozel/utf8 ayrimi, TOCTOU/ikinci-okuma/bloklama yok.
+        evs, err = stream.read_events_safe(journal)
+        if err: return {"columns": COLS, "rows": [], "events": [], "waiting": [], "seq": 0, "journal_error": err}
         sts, ords = stream.states(evs), {x.value: i for i, x in enumerate(stream.State)}
         srows = sorted(([v["state"], k, v["decision_id"], v["role"], v["status"]] for k, v in sts.items()),
                        key=lambda r: (ords.get(r[0], 99), r[1], r[2]))
@@ -193,21 +189,21 @@ def self_test():
     _probe(j, [("GET", "/snapshot"), ("GET", "/events"), ("GET", "/board"), ("GET", "/waiting")])
     chk("B18 bayt-seviyesi salt-okur: sha256(journal) tum GET'lerden sonra degismedi (B11'in guclu bicimi)",
         _hl.sha256(open(j, "rb").read()).hexdigest() == h0)
-    orig_re, cnt = stream.read_events, [0]
-    def counting(path=None):
-        cnt[0] += 1; return orig_re(path)
-    stream.read_events = counting
-    s20 = payload("snapshot", j); one = cnt[0]
-    cnt[0] = 0
+    orig_safe, orig_re, cnt = stream.read_events_safe, stream.read_events, {"s": 0, "e": 0}
+    def cnt_safe(p=None): cnt["s"] += 1; return orig_safe(p)
+    def cnt_re(p=None): cnt["e"] += 1; return orig_re(p)
+    stream.read_events_safe, stream.read_events = cnt_safe, cnt_re
+    s20 = payload("snapshot", j); one = cnt["s"]
+    cnt["e"] = 0
     evs1, evs2 = payload("events", j), payload("events", j)  # kusurlu coklu-okuma simulasyonu
-    multi = cnt[0]
-    stream.read_events = orig_re
+    multi = cnt["e"]
+    stream.read_events_safe, stream.read_events = orig_safe, orig_re
     # bagimsiz beklenti: snapshot rows/waiting AYNI events listesinden yeniden hesaplanir
     evs_obj = orig_re(j)
     sts_x, ords_x = stream.states(evs_obj), {x.value: i for i, x in enumerate(stream.State)}
     exp_rows = sorted(([v["state"], k, v["decision_id"], v["role"], v["status"]] for k, v in sts_x.items()),
                       key=lambda r: (ords_x.get(r[0], 99), r[1], r[2]))
-    chk("B20 tek-okuma deterministik: snapshot tam 1 read_events; coklu-okuma yakalanir; rows/waiting ayni listeden",
+    chk("B20 tek-okuma deterministik: snapshot tam 1 safe-read; coklu-okuma yakalanir; rows/waiting ayni listeden",
         one == 1 and multi == 2 and s20["rows"] == exp_rows and s20["waiting"] == stream.waiting(evs_obj)
         and s20["seq"] == len(evs_obj) == len(s20["events"]))
     s_b2 = payload("snapshot", j2)  # j2: bozuk satir + gecerli olaylar
@@ -222,10 +218,23 @@ def self_test():
     s_x = payload("snapshot", jx)
     chk("B22 gecersiz/kismi UTF-8: cokezmez, fail-closed hata alani beyanli, invariant korunur",
         s_x["seq"] == len(s_x["events"]) and "journal_error" in s_x)
-    j_missing = os.path.join(base, "hic_yok.jsonl")  # var olmayan dosya: bos ile AYNI davranis (ayrim gozlenemez -> beyan)
+    j_missing = os.path.join(base, "hic_yok.jsonl")  # var olmayan dosya: artik bos ile AYNI DEGIL — ayrim zorunlu
     s_m, s_e2 = payload("snapshot", j_missing), payload("snapshot", je)
-    chk("B23 eksik journal == bos journal davranisi (200-benzeri bos sonuc, crash yok; okunamaz ayrimi gozlenemez)",
-        s_m["seq"] == 0 and s_m["events"] == [] and s_m["seq"] == s_e2["seq"])
+    chk("B23 eksik journal ayrimi: journal_error=missing, bos journal'da alan YOK; ikisi de crash'siz bos gorunum (kontrol duzlemi karistirmaz)",
+        s_m.get("journal_error") == "missing: journal dosya yok" and "journal_error" not in s_e2 and s_m["seq"] == 0 == s_e2["seq"])
+    jd24 = os.path.join(base, "degil_dizin"); open(jd24, "w").close()
+    s24 = payload("snapshot", os.path.join(jd24, "icinde.jsonl"))  # yol bileseni dosya: NotADirectoryError — izin/ACL ortamina bagimli OLMAYAN deterministik io: probe (root/ACL yanlis-pass riski sifir)
+    chk("B24 okunamaz journal (ENOTDIR probe): io: sinifli, bos-ayrimli, crash yok; dizin probe'u not_regular_file sinifina duser (B25 ile ayni dal)",
+        s24.get("journal_error", "").startswith("io:") and s24["seq"] == 0 and "journal_error" not in payload("snapshot", je))
+    r25 = "skip"
+    if os.name == "posix" and hasattr(os, "mkfifo"):
+        os.mkfifo(os.path.join(base, "fifo.jsonl")); r25 = payload("snapshot", os.path.join(base, "fifo.jsonl")).get("journal_error", "")
+    chk("B25 fifo/ozel dosya: sonsuz bloklama YOK, not_regular_file (posix strict; nt'de fifo yok)", r25.startswith("not_regular_file") or os.name != "posix")
+    chk("B26 hata yokken journal_error alani uretilmez (kontrol yuzu sozlesmesi bozulmaz)",
+        "journal_error" not in s20 and "journal_error" not in snap[1])
+    chk("B27 hata siniflari karismaz: eksik=missing, okunamaz=io:, bozuk-bayt=utf8_decode; invariant seq==len(events) her durumda",
+        s_m["journal_error"].startswith("missing") and s24["journal_error"].startswith("io:") and s_x["journal_error"].startswith("utf8_decode")
+        and all(x["seq"] == len(x["events"]) for x in (s_m, s24, s_x)))
     jb = os.path.join(base, "buyuk.jsonl")
     for i in range(2000): stream.emit("D-122", "TB%d" % (i % 50), "BUILDER", "TRANSITION:IN_PROGRESS", "OK", "", jb)
     t0 = time.time(); sb = payload("snapshot", jb); ms = int((time.time() - t0) * 1000)

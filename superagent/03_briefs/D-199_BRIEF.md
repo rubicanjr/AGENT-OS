@@ -9,6 +9,9 @@ Uretildi: payload(events) sonrasi journal'a yeni olay, payload(board) yeni olayi
 ## Kapsam
 Tek urun yolu: tools/office_bridge.py (yeni endpoint + B13 testi). Limit 200 satir.
 
+## delta-4 kapsam (journal ayrimi)
+Eksik/okunamayan/ozel-dosya/bozuk-UTF8 ayrimi zorunlu. TOCTOU/ikinci-okuma yasak: gercek open/read sonucu tek binary okumada siniflanir. office_stream'a additive read_events_safe + parse tek-kaynak refactor (read_events davranisi degismez) — minimal unfreeze operatör yetkisi gerekir. office_bridge 269/270, office_stream 250/255, regression 23->27.
+
 ## Riskler
 Journal okuma sonrasi degisirse snapshot yine eski kalir — bu dogal; garanti kapsam-ici tutarlilik, zamansizlik degil. Viewer'in /snapshot'a gecisi ayri karar.
 

@@ -6,6 +6,7 @@
   "superagent/03_briefs/D-199_allowlist.json",
   "scripts/office_verifier_d199.ps1",
   "tools/office_bridge.py",
+  "tools/office_stream.py",
   "superagent/03_briefs/D-199_REPORT.md",
   "superagent/04_docs_memory_context/qa_reports/D-199.json",
   "superagent/00_charter/DECISION_LOG.md",
@@ -17,13 +18,14 @@
   "superagent/03_briefs/D-199_BRIEF.md": "Snapshot tutarsizligi: taban olcumu, dar cozum sinirlari.",
   "superagent/03_briefs/D-199_allowlist.json": "Faz B: tek urun yolu office_bridge.py + rapor/QA/kapanis.",
   "scripts/office_verifier_d199.ps1": "D-139 sablonunun karar kimligi ikameli bayt-esit kopyasi.",
-  "tools/office_bridge.py": "Yeni /snapshot endpoint'i + B13 testi; mevcut endpoint davranisi degismez.",
+  "tools/office_bridge.py": "Yeni /snapshot endpoint'i + B13 testi; snapshot read_events_safe'e gecer (journal ayrimi B23-B27); mevcut endpoint davranisi degismez.",
   "superagent/03_briefs/D-199_REPORT.md": "Faz B teslim raporu.",
   "superagent/04_docs_memory_context/qa_reports/D-199.json": "8 kriterli QA self-report.",
   "superagent/00_charter/DECISION_LOG.md": "Yalniz append-only D-199 kapanis satiri.",
-  "scripts/ci_regression.txt": "Yalniz office_bridge tabani 12->19 (test artti, liste kuculmedi).",
+  "scripts/ci_regression.txt": "office_bridge 12->27 + office_stream 17->18 (test artti, liste kuculmedi).",
   "superagent/03_briefs/D-199_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
-  "superagent/04_docs_memory_context/qa_reports/D-199-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ."
+  "superagent/04_docs_memory_context/qa_reports/D-199-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ.",
+  "tools/office_stream.py": "read_events_safe additive + _events_from_lines refactor (davranis-esit) + O16 izin-reddi guvenlik testi; read_events degismez."
  },
  "limits_note": "Review dosyalari (D-199_INDEPENDENT_REVIEW.md<=200, D-199-review.json<=40) insan review'unda yazilir; verifier:33 nedeniyle limits'e eklenmedi (D-184/D-186 deseni).",
  "limits": {
@@ -34,7 +36,8 @@
   "superagent/03_briefs/D-199_REPORT.md": 80,
   "superagent/04_docs_memory_context/qa_reports/D-199.json": 20,
   "superagent/00_charter/DECISION_LOG.md": 270,
-  "scripts/ci_regression.txt": 40
+  "scripts/ci_regression.txt": 40,
+  "tools/office_stream.py": 255
  },
  "frozen": [
   "* (unfrozen disindaki tum yollar)"

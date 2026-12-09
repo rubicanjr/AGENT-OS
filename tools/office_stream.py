@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # office_stream.py - D-117 OFFICE_EVENT_CONTRACT: tek append-only olay akisi + salt-okuyucu kanban.
 # Yalniz stdlib; ag yok, LLM yok. Olay = semali jsonl kaydi; print/log olay DEGILDIR (v9 §11).
-import hashlib, io, json, os, sys, tempfile, time
+import hashlib, io, json, os, stat, subprocess, sys, tempfile, time
 from contextlib import redirect_stdout
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -72,10 +72,10 @@ def append(rec, path=None):
 
 def _sentinel(i, why): return Event(i, "", "?", "?", "SYSTEM", SENT, "BLOCKED", why, sha16(why))
 
-def read_events(path=None):
-    # salt-okuyucu: yazmaz; bozuk satir BLOCKED sentinel olur, okuma durmaz (fail-closed)
+def _events_from_lines(lns):
+    # parse govdesi read_events ile read_events_safe arasinda TEK kaynak (kopya yok); davranis degismez
     out = []
-    for i, l in enumerate(_lines(path or stream_path()), 1):
+    for i, l in enumerate(lns, 1):
         try: d = json.loads(l)
         except ValueError:
             out.append(_sentinel(i, "bad_json")); continue
@@ -88,6 +88,24 @@ def read_events(path=None):
                              str(d.get("evidence_sha256", ""))))
         except (KeyError, TypeError, ValueError): out.append(_sentinel(i, "field_type"))
     return out
+
+def read_events(path=None):
+    # salt-okuyucu: yazmaz; bozuk satir BLOCKED sentinel olur, okuma durmaz (fail-closed)
+    return _events_from_lines(_lines(path or stream_path()))
+
+def read_events_safe(path=None):
+    """(events, hata): TEK binary okuma — eksik/okunamaz/ozel/utf8 AYRIMLI; bos dosya hata degil; O_NONBLOCK+fstat bloklama/TOCTOU yok; read_events miras davranisi degismez."""
+    try: fd = os.open(path or stream_path(), os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    except FileNotFoundError: return [], "missing: journal dosya yok"
+    except (OSError, ValueError) as e: return [], "io:" + type(e).__name__
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode): return [], "not_regular_file: journal normal dosya degil"
+        data = b"".join(iter(lambda: os.read(fd, 1 << 20), b""))
+    except OSError as e: return [], "io:" + type(e).__name__
+    finally: os.close(fd)
+    try: text = data.decode("utf-8")
+    except UnicodeDecodeError: return [], "utf8_decode: journal gecersiz bayt iceriyor"
+    return _events_from_lines([l for l in text.splitlines() if l.strip()]), None
 
 def _evs(src=None): return read_events(src) if src is None or isinstance(src, str) else list(src)
 
@@ -153,40 +171,32 @@ def demo():
 
 def self_test():
     base, ok = tempfile.mkdtemp(prefix="d117_", dir=ROOT), []
-    q, s3, w5, b7, e8, m9, cli = (os.path.join(base, n) for n in
-                                  ("e.jsonl", "s.jsonl", "w.jsonl", "bad.jsonl", "empty.jsonl", "multi.jsonl", "cli.jsonl"))
+    q, s3, w5, b7, e8, m9, cli = (os.path.join(base, n) for n in ("e.jsonl", "s.jsonl", "w.jsonl", "bad.jsonl", "empty.jsonl", "multi.jsonl", "cli.jsonl"))
     o1 = emit("D-117", "T1", "BUILDER", TRANS + "SCHEDULED", "OK", "basla", q)
-    ok.append(("O1 append -> 1 satir, seq=1", o1["status"] == "WRITTEN" and len(_lines(q)) == 1
-               and read_events(q)[0].seq == 1))
+    ok.append(("O1 append -> 1 satir, seq=1", o1["status"] == "WRITTEN" and len(_lines(q)) == 1 and read_events(q)[0].seq == 1))
     o2 = append({"decision_id": "D-117", "role": "BUILDER", "action": "x", "status": "OK"}, q)
-    ok.append(("O2 task_id yok -> BLOCKED, yazilmaz", o2["status"] == "BLOCKED"
-               and o2["reason"] == "missing_field:task_id" and len(_lines(q)) == 1))
+    ok.append(("O2 task_id yok -> BLOCKED, yazilmaz", o2["status"] == "BLOCKED" and o2["reason"] == "missing_field:task_id" and len(_lines(q)) == 1))
     for i in range(3): emit("D-117", "T%d" % i, "BUILDER", "x", "OK", "", s3)
     ok.append(("O3 seq monotonik 1,2,3", [e.seq for e in read_events(s3)] == [1, 2, 3]))
     raw = open(q, "rb").read()
     ok.append(("O4 BOM yok (EF BB BF degil)", not raw.startswith(b"\xef\xbb\xbf") and raw[:1] == b"{"))
     emit("D-117", "T9", "BUILDER", TRANS + "WAITING_DECISION", "OK", "onay", w5)
-    ok.append(("O5 WAITING_DECISION yazilir/okunur", read_events(w5)[0].action == TRANS + "WAITING_DECISION"
-               and waiting(w5) == ["T9"]))
+    ok.append(("O5 WAITING_DECISION yazilir/okunur", read_events(w5)[0].action == TRANS + "WAITING_DECISION" and waiting(w5) == ["T9"]))
     o6 = emit("D-117", "T9", "BUILDER", TRANS + "PENDING", "OK", "", w5)
-    ok.append(("O6 gecersiz durum -> BLOCKED (crash yok)", o6["status"] == "BLOCKED"
-               and o6["reason"] == "bad_state:PENDING" and len(_lines(w5)) == 1))
+    ok.append(("O6 gecersiz durum -> BLOCKED (crash yok)", o6["status"] == "BLOCKED" and o6["reason"] == "bad_state:PENDING" and len(_lines(w5)) == 1))
     good = {"seq": 2, "ts": "", "decision_id": "D-117", "task_id": "T1", "role": "SYSTEM",
             "action": "noop", "status": "OK", "detail": "", "evidence_sha256": ""}
     open(b7, "w", encoding="utf-8").write("{bozuk json\n" + json.dumps(good) + "\n")
     ev7 = read_events(b7)
-    ok.append(("O7 bozuk satir -> BLOCKED sentinel + devam", len(ev7) == 2 and ev7[0].status == "BLOCKED"
-               and ev7[0].action == SENT and ev7[1].task_id == "T1"))
+    ok.append(("O7 bozuk satir -> BLOCKED sentinel + devam", len(ev7) == 2 and ev7[0].status == "BLOCKED" and ev7[0].action == SENT and ev7[1].task_id == "T1"))
     b8 = board(path=e8)
-    ok.append(("O8 board 5 kolon, bos dosyada crash yok", b8.splitlines()[0].count("|") == 4
-               and len(b8.splitlines()) == 2))
+    ok.append(("O8 board 5 kolon, bos dosyada crash yok", b8.splitlines()[0].count("|") == 4 and len(b8.splitlines()) == 2))
     emit("D-117", "T1", "COMMITTER", TRANS + "DONE", "OK", "", m9)
     emit("D-117", "T2", "BUILDER", TRANS + "WAITING_DECISION", "OK", "", m9)
     emit("D-117", "T3", "BUILDER", TRANS + "ON_HOLD", "OK", "", m9)
     ok.append(("O9 waiting() yalniz WAITING_DECISION", waiting(m9) == ["T2"]))
     r10 = board(path=m9).splitlines()
-    ok.append(("O10 determinizm: ayni girdi -> ayni tablo", board(path=m9) == "\n".join(r10)
-               and r10[2].startswith("WAITING_DECISION") and r10[4].startswith("DONE")))
+    ok.append(("O10 determinizm: ayni girdi -> ayni tablo", board(path=m9) == "\n".join(r10) and r10[2].startswith("WAITING_DECISION") and r10[4].startswith("DONE")))
     os.environ[ENV], buf = cli, io.StringIO()
     with redirect_stdout(buf): c11, c12 = main(["--emit", "D-117", "T7", "VERIFIER", "verify", "OK", "kanit"]), main(["--show"])
     ok.append(("O11 --emit tek olay + --show gorunur", c11 == 0 and c12 == 0 and len(_lines(cli)) == 1
@@ -205,6 +215,19 @@ def self_test():
     ok.append(("O15c repo disi ENV -> emit BLOCKED", emit("D-117", "T1", "BUILDER", "x", "OK", "", None)["status"] == "BLOCKED"))
     os.environ[ENV] = os.path.join(base, "in.jsonl")
     ok.append(("O15b repo ici ENV -> kabul", stream_path() == os.environ[ENV]))
+    pr = os.path.join(base, "izin.jsonl"); emit("D-117", "TP", "BUILDER", TRANS + "SCHEDULED", "OK", "", pr)
+    if os.name == "posix":
+        os.chmod(pr, 0)  # temp dosya: silme icin restore GEREKMEZ (silme dizin yetkisine bakar)
+        if hasattr(os, "seteuid") and os.geteuid() == 0:  # root her seyi okur — nobody'ye dusurulmeden olcum YANLIS-PASS olur
+            try: os.setegid(65534); os.seteuid(65534); r16 = read_events_safe(pr)
+            except OSError: r16 = ([], "drop_failed")
+            finally: os.seteuid(0); os.setegid(0)
+        else: r16 = read_events_safe(pr)
+    else:
+        subprocess.run(["icacls", pr, "/inheritance:r", "/deny", "*S-1-1-0:(R)"], capture_output=True)  # deny once gelir: admin bile okuyamaz
+        r16 = read_events_safe(pr)
+    ok.append(("O16 izin-reddi: events bos + io:PermissionError (posix chmod+root-drop / windows icacls-deny; dogrulanamazsa FAIL, yanlis-pass YOK)",
+               r16[0] == [] and str(r16[1]).startswith("io:PermissionError")))
     os.environ.pop(ENV, None); _rm(base)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(x for _, x in ok) else 1
