@@ -40,3 +40,19 @@ SUPERSESSION BEYANI: office_bridge.py limit 200->220 (test satirlari zorunlu; te
 **O16 guvenlik testi (operatör talimati: eksik guvenlik testleri):** izin-reddi siniflandirmasi artik stream self-test'inde — POSIX `chmod 000` (+root'ta nobody'ye euid-drop; drop'suz olcum yanlis-pass olurdu) ve Windows `icacls` deny-Everyone. Yanlis-pass onlemi: dogrulama basarisizsa test FAIL olur, sessiz gecis yok; restore gereksiz (temp dosya silimi dizin yetkisine bakar). RED kaniti: base bridge chmod-000 journal'da `journal_error` URETMEZ (sessiz bos, olculdu); aday `io:PermissionError` + bos events dondurur (olculdu). Test toplami: 27 bridge + 18 stream = 45 (mevcut 44 korundu, 1 guvenlik testi eklendi).
 
 **Ek yetki gerekcesi (BLOCKED degil, karar gerekli):** frozen-preservation bridge-ici parse KOPYASI gerektiriyordu — ~20 satir maliyet 270 limitinde ancak test zayiflatma veya agir formatlama gurultusu ile mumkundu (ikisi de review kalitesini/durustlugu bozar); ayrica iki ayri parser arasinda drift riski dogururdu. stream-ici additive cozum minimal ve davranis-koruyucudur. Gereken yetki: allowlist `unfrozen`'a `tools/office_stream.py` + limit 255 (korunan yol review zorunlulugu zaten mevcut, degismez).
+
+## delta-5 — Windows remediation (2026-12-09, DSH FIX_REQUIRED bulgulari F1-F4)
+
+**RED kaniti (DSH olcumlu, rapor: PR51_WINDOWS_ACCEPTANCE_2026-12-09.md):** gercek Windows 26100/PS5.1'de bridge 25/27 — B24+B27 FAIL (file-as-directory `missing` ile `io:` cakisiyor: Windows `os.open` FileNotFoundError uretiyor, NotADirectoryError degil); O16 ACL temizligi yetersiz — deny-ACE DELETE yetkisiz biraktigi icin temp dosya silinemiyor, CI temiz-agac FAIL; B25 Windows'ta fifo olmadan OK sayiliyordu (sahte-pass).
+
+**Duzeltmeler (urun davranisi):**
+- `office_stream.py` F1: `except FileNotFoundError` icinde `winerror == 267` (ERROR_DIRECTORY) `io:NotADirectoryError` sinifina ayrilir — ayrim gercek open hatasindan gelir, on-probe/TOCTOU/ikinci-okuma YOK. POSIX davranisi bayt-esit (posix'te winerror hic yok; ENOTDIR zaten NotADirectoryError olarak siniflaniyordu).
+- F2: O16 sonrasi `icacls /reset` (O16c testi) — deny-ACE kaldirilip inheritance geri yuklenir; reset exit!=0 ise test FAIL (temizlik basarisizligi gizlenmez). POSIX'te gereksiz (silme ust-dizin yetkisine bakar) — N/A degil gercek-pass degil, platforma ozgu kosul acikca etiketli.
+- F3: B25 yeniden — posix fifo (bloklama-yok) korunur; windows'ta `NUL` ozel aygiti ile S_ISREG ayrimi gercekten olculur (DSH probe'u NUL -> not_regular_file olcmustu). Platform-kacisli PASS kaldirildi.
+
+**Olcumler (Linux, bu oturum):** stream 19/19 exit 0 (O16c eklendi; regression 17->19), bridge 27/27 exit 0; bridge 269/270, stream 255/255 satir. Windows olcumleri: bu VM Linux — gercek Windows kaniti DSH/CI windows job'unda uretilir, burada NOT_RUN olarak raporlanir (PASS yazilmaz).
+
+**F4 kayit tutarliligi:**
+- Yetki celiskisi duzeltildi: qa notu artik onayin kanitini tasiyor — operator mesaji 2026-12-09 21:45+03 (oturum f02da653455d48aa921fde46720e282e, event-01a25c2040967af8961c1715334cdfb2): "office_stream icin 255 satirla sinirli degisiklik izni, office_bridge icin 270 satir sinir korunsun...".
+- **Iterasyon durustlugu:** onceki "hazirlik tek iterasyonda tamamlandi" ifadesi yalniz merge-prep turunu kapsiyordu; kumulatif maddi kod turu: cd80ebc(1) 66ff4ba(2) fca9654(3) 592c3a2(4) + bu delta-5(5) + 2 merge-prep turu. AGENTS.md §2.6 tavani 3 — kayitli istisna YOK; operatorun gerekceli istisna kaydi gerekir (builder istisna uretmez, BLOCKED degil — operator eylemi olarak envanterde).
+- DECISION_LOG durum celiskisi (CLOSED_WITH_GAPS sonra OPEN delta satirlari): mevcut kayitlar degistirilemez; append-only cozum operatore birakildi — envanterde.

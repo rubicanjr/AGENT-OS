@@ -226,10 +226,10 @@ def self_test():
     s24 = payload("snapshot", os.path.join(jd24, "icinde.jsonl"))  # yol bileseni dosya: NotADirectoryError — izin/ACL ortamina bagimli OLMAYAN deterministik io: probe (root/ACL yanlis-pass riski sifir)
     chk("B24 okunamaz journal (ENOTDIR probe): io: sinifli, bos-ayrimli, crash yok; dizin probe'u not_regular_file sinifina duser (B25 ile ayni dal)",
         s24.get("journal_error", "").startswith("io:") and s24["seq"] == 0 and "journal_error" not in payload("snapshot", je))
-    r25 = "skip"
     if os.name == "posix" and hasattr(os, "mkfifo"):
         os.mkfifo(os.path.join(base, "fifo.jsonl")); r25 = payload("snapshot", os.path.join(base, "fifo.jsonl")).get("journal_error", "")
-    chk("B25 fifo/ozel dosya: sonsuz bloklama YOK, not_regular_file (posix strict; nt'de fifo yok)", r25.startswith("not_regular_file") or os.name != "posix")
+    else: r25 = payload("snapshot", "NUL").get("journal_error", "")  # windows NUL ozel aygiti (her zaman var): S_ISREG ayrimi gercekten olculur — posix fifo bloklama testi korunur, sahte-pass yok
+    chk("B25 ozel dosya not_regular_file: posix fifo (sonsuz bloklama YOK) / windows NUL — iki platformda da gercek olcum, platform-kacisli PASS yok", r25.startswith("not_regular_file"))
     chk("B26 hata yokken journal_error alani uretilmez (kontrol yuzu sozlesmesi bozulmaz)",
         "journal_error" not in s20 and "journal_error" not in snap[1])
     chk("B27 hata siniflari karismaz: eksik=missing, okunamaz=io:, bozuk-bayt=utf8_decode; invariant seq==len(events) her durumda",

@@ -96,7 +96,7 @@ def read_events(path=None):
 def read_events_safe(path=None):
     """(events, hata): TEK binary okuma — eksik/okunamaz/ozel/utf8 AYRIMLI; bos dosya hata degil; O_NONBLOCK+fstat bloklama/TOCTOU yok; read_events miras davranisi degismez."""
     try: fd = os.open(path or stream_path(), os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
-    except FileNotFoundError: return [], "missing: journal dosya yok"
+    except FileNotFoundError as e: return [], "io:NotADirectoryError" if getattr(e, "winerror", None) == 267 else "missing: journal dosya yok"  # windows CRT ENOENT indirger: ara-bilesen dosya-cakismasi (winerror 267 ERROR_DIRECTORY) gercek eksikten AYRILIR — ayrim gercek open hatasindan gelir, on-probe/TOCTOU yok
     except (OSError, ValueError) as e: return [], "io:" + type(e).__name__
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode): return [], "not_regular_file: journal normal dosya degil"
@@ -199,8 +199,7 @@ def self_test():
     ok.append(("O10 determinizm: ayni girdi -> ayni tablo", board(path=m9) == "\n".join(r10) and r10[2].startswith("WAITING_DECISION") and r10[4].startswith("DONE")))
     os.environ[ENV], buf = cli, io.StringIO()
     with redirect_stdout(buf): c11, c12 = main(["--emit", "D-117", "T7", "VERIFIER", "verify", "OK", "kanit"]), main(["--show"])
-    ok.append(("O11 --emit tek olay + --show gorunur", c11 == 0 and c12 == 0 and len(_lines(cli)) == 1
-               and "T7" in buf.getvalue() and "VERIFIER" in buf.getvalue()))
+    ok.append(("O11 --emit tek olay + --show gorunur", c11 == 0 and c12 == 0 and len(_lines(cli)) == 1 and "T7" in buf.getvalue() and "VERIFIER" in buf.getvalue()))
     before = (len(_read(m9)), os.path.getsize(m9)); read_events(m9)
     ok.append(("O12 viewer salt-okuyucu: boyut degismez", before == (len(_read(m9)), os.path.getsize(m9))))
     ok.append(("O13 evidence_sha256 = sha256(detail)[:16]",
@@ -228,6 +227,9 @@ def self_test():
         r16 = read_events_safe(pr)
     ok.append(("O16 izin-reddi: events bos + io:PermissionError (posix chmod+root-drop / windows icacls-deny; dogrulanamazsa FAIL, yanlis-pass YOK)",
                r16[0] == [] and str(r16[1]).startswith("io:PermissionError")))
+    cl16 = subprocess.run(["icacls", pr, "/reset"], capture_output=True) if os.name != "posix" else None  # reset: deny-ACE kaldirilir, inheritance geri — yoksa dosya SILINEMEZ ve CI temiz-agac FAIL olur
+    ok.append(("O16c ACL temizlik: /reset exit 0 (windows) — temizlik basarisizligi gizlenmez, posix'te gereksiz (silme ust-dizin yetkisine bakar)",
+               cl16 is None or cl16.returncode == 0))
     os.environ.pop(ENV, None); _rm(base)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(x for _, x in ok) else 1
