@@ -83,11 +83,14 @@ def read_events(path=None):
     # salt-okuyucu: yazmaz; bozuk satir BLOCKED sentinel olur, okuma durmaz (fail-closed)
     return _events_from_lines(_lines(path or stream_path()))
 def _bilesen_dosya(path):
-    # hata-SONRASI teshis (on-probe/TOCTOU degil): ust bilesenlerden biri dizin degil DOSYA mi — yalniz winerror-3 ayrimi icin
+    # hata-SONRASI teshis: ust bilesen dosya mi — sinirli derinlik (64) + sabit-nokta kontrolu: olmayan-surucu/kok/UNC/derin yolda SONSUZ DONGU YOK, sinirli surede fail-closed
     p = os.path.dirname(os.path.abspath(path))
-    while p and not os.path.isdir(p):
+    for _ in range(64):
+        if not p or os.path.isdir(p): return False
         if os.path.isfile(p): return True
-        p = os.path.dirname(p)
+        u = os.path.dirname(p)
+        if u == p: return False
+        p = u
     return False
 def _win_open(p):
     """windows (fd,hata): CreateFileW+GetLastError — Win32 kodundan kesin sinif (CRT belirsizligi yok); share R/W/D; BACKUP_SEMANTICS yok; handle 32/64-bit guvenli, her yolda sahiplik/temizlik."""
@@ -107,7 +110,7 @@ def _win_open(p):
         return -1, "io:ERROR_%d" % e
     if k32.GetFileType(h) != 1:  # FILE_TYPE_DISK degilse: pipe/char(NUL)/bilinmeyen — duz dosya degil
         k32.CloseHandle(h); return -1, "not_regular_file: journal normal dosya degil"
-    try: return msvcrt.open_osfhandle(h, os.O_RDONLY), None  # sahiplik fd'ye gecer
+    try: return msvcrt.open_osfhandle(h, os.O_RDONLY | os.O_BINARY), None  # sahiplik fd'ye gecer; O_BINARY zorunlu — text-mode CRLF/0x1A cevirisi bayt butunlugunu bozardi
     except OSError:
         k32.CloseHandle(h); return -1, "io:ERROR_osfhandle"
 def read_events_safe(path=None):
@@ -243,6 +246,15 @@ def self_test():
     r17 = read_events_safe(os.path.join(base, "olmayan_dizin", "icinde.jsonl"))
     r18 = read_events_safe(os.path.join(base, "x\0y.jsonl"))
     ok.append(("O17 eksik ust-dizin missing (io ile karismaz) + O18 gomulu-NUL io:ValueError — iki platformda ayni sozlesme", r17[0] == [] and str(r17[1]).startswith("missing") and str(r18[1]) == "io:ValueError"))
+    deep = os.path.join(base, *["d%d" % i for i in range(80)], "x.jsonl")  # 80 bilesen — sinir(64) asimi
+    t9 = time.time(); bd = (_bilesen_dosya(deep), _bilesen_dosya(os.path.join(base, "izin.jsonl", "icinde.jsonl"))); ms9 = int((time.time() - t9) * 1000)
+    ok.append(("O19 _bilesen_dosya sonlanir: derin/gecersiz yolda sinirli surede biter, dosya-bilesen True, olmayan yol False (sonsuz dongu yok)",
+               ms9 < 2000 and bd[0] is False and bd[1] is True))
+    jb2 = os.path.join(base, "bayt.jsonl")
+    open(jb2, "wb").write(b'{"a":1}\r\n' + b"\x1a" + b"\xff\xfe" + b"tail\r\n")
+    raw_ok = len(open(jb2, "rb").read()) == os.path.getsize(jb2)
+    e20, h20 = read_events_safe(jb2)  # ham bayt butunlugu: CRLF cevirisiz + 0x1A EOF-degil + binary -> utf8_decode sinifi ama TAM okuma
+    ok.append(("O20 ham bayt butunlugu: CRLF donusmez, 0x1A okumayi kesmez — sinif utf8_decode (O_BINARY/windows + posix ayni)", raw_ok and str(h20).startswith("utf8_decode")))
     os.environ.pop(ENV, None); _rm(base)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(x for _, x in ok) else 1
