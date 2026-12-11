@@ -29,8 +29,8 @@ def _ps():
     import shutil as _s; return _s.which("powershell") or _s.which("pwsh") or "powershell"  # PS cross-platform; yoksa OSError graceful
 def _win_acl_lock(yol, kur):
     ps = ("$ErrorActionPreference='Stop';$p=$env:AGENT_OS_ACL_PATH;$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;if($env:AGENT_OS_ACL_VERIFY_ONLY -ne '1'){$acl=New-Object System.Security.AccessControl.FileSecurity;$acl.SetAccessRuleProtection($true,$false);"
-          "$rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,[System.IO.FileSystemRights]::FullControl,[System.Security.AccessControl.AccessControlType]::Allow);$acl.SetAccessRule($rule);$fs=[System.IO.FileStream]::new($p,[System.IO.FileMode]::CreateNew,[System.IO.FileSystemRights]::FullControl,[System.IO.FileShare]::None,4096,[System.IO.FileOptions]::None,$acl);$fs.Close()};"
-          "$a=Get-Acl -LiteralPath $p;$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));if($a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.IO.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited){exit 0};exit 1")
+          "$rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.Security.AccessControl.AccessControlType]::Allow);$acl.SetAccessRule($rule);$fs=[System.IO.FileStream]::new($p,[System.IO.FileMode]::CreateNew,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.IO.FileShare]::None,4096,[System.IO.FileOptions]::None,$acl);$fs.Close()};"
+          "$a=Get-Acl -LiteralPath $p;$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));if($a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited){exit 0};exit 1")
     env = dict(os.environ, AGENT_OS_ACL_PATH=yol, AGENT_OS_ACL_VERIFY_ONLY="0" if kur else "1"); enc = base64.b64encode(ps.encode("utf-16le")).decode("ascii")
     return subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc], capture_output=True, env=env, timeout=15).returncode == 0
 def token_dir(): return Path(os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os"))
@@ -296,11 +296,11 @@ def self_test():
         chk("C23 _ps() her zaman string doner (pwsh fallback dahil)", isinstance(_ps(), str) and len(_ps()) > 0)
         os.umask(0o022); tp2 = token_path()
         if tp2.exists(): tp2.unlink()
-        _persist("S" * 10); m1 = stat.S_IMODE(os.stat(tp2).st_mode)
-        os.chmod(tp2, 0o644); _persist("S" * 10); m2 = stat.S_IMODE(os.stat(tp2).st_mode)
-        m_ok = (tp2.read_text() == "S" * 10) if os.name == "nt" else (m1 == m2 == 0o600)  # nt CRT posix bit TUTMAZ — bit olcumu yalniz ubuntu CI'inda anlamli
-        chk("C24/C25 yeni dosya 0600 atomik (umask penceresi yok) + guvensiz mevcut 0644->0600 daraltilir (nt: yazim tamamlanir)", m_ok)
-        hedef = os.path.join(base, "hedef.txt"); open(hedef, "w").write("dokunma"); tp2.unlink()
+        r24 = _persist("S" * 10); m1 = stat.S_IMODE(os.stat(tp2).st_mode) if tp2.exists() else -1
+        if tp2.exists(): os.chmod(tp2, 0o644)
+        r25 = _persist("S" * 10); m2 = stat.S_IMODE(os.stat(tp2).st_mode) if tp2.exists() else -1; m_ok = (tp2.exists() and tp2.read_text() == "S" * 10) if os.name == "nt" else (m1 == m2 == 0o600)
+        chk("C24/C25 persist=True + control.token mevcut; yeni dosya 0600 atomik + 0644->0600 daraltilir (nt: yazim tamamlanir)", r24 and r25 and m_ok)
+        hedef = os.path.join(base, "hedef.txt"); open(hedef, "w").write("dokunma"); (tp2.exists() or tp2.is_symlink()) and tp2.unlink()
         os.symlink(hedef, tp2); _persist("Z" * 10)
         chk("C26 symlink token yolu yazilmaz; hedef dosya degismez", open(hedef).read() == "dokunma" and tp2.is_symlink())
         tp2.unlink(); tp2.write_text("eski", encoding="utf-8")
