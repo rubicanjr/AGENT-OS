@@ -1,9 +1,9 @@
 office_control 22
 office_chat 24
-office_stream 17
+office_stream 22
 office_dispatch 29
 role_gate 15
-office_bridge 12
+office_bridge 27
 office_view 12
 compaction_policy 18
 memory_recall 16
