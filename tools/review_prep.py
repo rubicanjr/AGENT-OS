@@ -20,8 +20,7 @@ def utf8_ok(*vals):
 def child_env():
     # whitelist: credential/token/cookie ve PATH belirsizligi parent'ten tasinmaz.
     e = {"PATH": os.path.dirname(GIT_EXE or "") or os.defpath, "LC_ALL": "C", "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_SYSTEM": os.devnull, "GIT_CONFIG_GLOBAL": os.devnull}
-    e.update({k: os.environ[k] for k in ("TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "COMSPEC") if os.environ.get(k)})
-    return e
+    e.update({k: os.environ[k] for k in ("TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "COMSPEC") if os.environ.get(k)}); return e
 def _kill_proc(p):
     try: os.killpg(os.getpgid(p.pid), signal.SIGKILL) if os.name != "nt" else p.kill()
     except (OSError, ProcessLookupError): pass
@@ -43,8 +42,7 @@ def git_bytes(root, *args):
     if GIT_EXE is None: return -2, b"git_executable_unavailable"
     return run_bounded([GIT_EXE, "-C", root, "-c", "diff.external=", "-c", "core.hooksPath=" + ("NUL" if os.name == "nt" else os.devnull), "-c", "credential.helper=", "-c", "core.sshCommand=", "-c", "protocol.allow=never", "-c", "core.fsmonitor=false"] + list(args), timeout=30)
 def git(root, *args):
-    rc, raw = git_bytes(root, *args)
-    return rc, raw.decode("utf-8", "replace").strip()
+    rc, raw = git_bytes(root, *args); return rc, raw.decode("utf-8", "replace").strip()
 def load_json(path):
     try:
         with open(path, encoding="utf-8") as f: return json.load(f)
@@ -73,15 +71,14 @@ class Lock:
     # O_EXCL + token sahipligi. Stale lock otomatik SILINMEZ; acik BLOCKED + manuel insan karari.
     def __init__(self, root):
         key = hashlib.sha256(os.path.realpath(root).encode("utf-8")).hexdigest()[:16]
-        self.path = os.path.join(lock_dir(root), "review_prep_%s.lock" % key)
-        self.token = json.dumps({"pid": os.getpid(), "nonce": hashlib.sha256(os.urandom(8)).hexdigest()[:16]}, sort_keys=True).encode()
-        self.owned, self.reason = False, None
+        try: self.path, self.dir_error = os.path.join(lock_dir(root), "review_prep_%s.lock" % key), None
+        except OSError as e: self.path, self.dir_error = None, e
+        self.token = json.dumps({"pid": os.getpid(), "nonce": hashlib.sha256(os.urandom(8)).hexdigest()[:16]}, sort_keys=True).encode(); self.owned, self.reason = False, None
     def __enter__(self):
+        if self.path is None: self.reason = "lock_dir_unavailable"; print("BLOCKED: lock dizini olusturulamadi — kontrollu durma (otomatik kurtarma YOK): %s" % self.dir_error); return False
         try: fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except OSError:
-            self.reason = "lock_exists_manual_recovery_required"
-            print("BLOCKED: baska bir review_prep sureci calisiyor ya da stale lock var; otomatik silme YOK: " + self.path)
-            return False
+            self.reason = "lock_exists_manual_recovery_required"; print("BLOCKED: baska bir review_prep sureci calisiyor ya da stale lock var; otomatik silme YOK: " + self.path); return False
         wrote = False
         try:
             os.write(fd, self.token); wrote = True
@@ -140,8 +137,7 @@ def derive_kanit(root, sha="HEAD", extra=None, base="origin/master"):
     rc, out = git(root, "diff", "--name-only", "-z", base + "..." + sha)
     rc_ls, ls_out = git(root, "ls-tree", "-r", "--name-only", "-z", sha)
     if rc != 0 or rc_ls != 0: return None
-    cmds, mods = [DIFFCHECK], []
-    avail = {os.path.basename(p)[:-3] for p in ls_out.split("\0") if re.fullmatch(r"tools/[a-z0-9_]+\.py", p)}
+    cmds, mods = [DIFFCHECK], []; avail = {os.path.basename(p)[:-3] for p in ls_out.split("\0") if re.fullmatch(r"tools/[a-z0-9_]+\.py", p)}
     for p in sorted(out.split("\0")):
         if re.fullmatch(r"tools/[^/]+\.py", p) and not re.fullmatch(r"tools/[a-z0-9_]+\.py", p): return None
         if re.fullmatch(r"tools/[a-z0-9_]+\.py", p):
@@ -457,8 +453,12 @@ def self_test():
         with contextlib.redirect_stdout(io.StringIO()):
             try: r64, exc64 = external_kanit(evp, cmds, sha, base), False
             except UnicodeEncodeError: r64, exc64 = (None, "crash"), True
-        chk("T64 R16: evidence nested escaped surrogate kontrollu ret (canonical encode cokme yok)", exc64 is False and r64[0] is None and r64[1] == "evidence_schema")
-        chk("T65/T66 Y1: numerik run_id provenance run-URL baglantisiz ret + kayitlar beyan/dogrulama ayrimi tasir", evwrite(evdoc(ev_good["entries"], runid="12345", prov="baglantisiz iddia"))[1] == "evidence_run_binding" and evwrite(evdoc(ev_good["entries"], runid="12345", prov="https://github.com/o/r/actions/runs/12345"))[1] is None and all(x.get("dogrulama") == "dogrulanmamis_harici_beyan" for x in ent))
+        chk("T64 R16: evidence nested escaped surrogate kontrollu ret (canonical encode cokme yok)", exc64 is False and r64[0] is None and r64[1] == "evidence_schema"); bf69 = os.path.join(tmp, "dir-degil"); open(bf69, "w").write("x"); ev69 = {k: os.environ.get(k) for k in ("XDG_RUNTIME_DIR", "LOCALAPPDATA")}; os.environ.update({"XDG_RUNTIME_DIR": bf69, "LOCALAPPDATA": bf69})
+        try:
+            try: lk69 = Lock(r1); acq69, exc69 = lk69.__enter__(), False
+            except OSError: lk69, acq69, exc69 = None, None, True
+        finally: [os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v) for k, v in ev69.items()]
+        chk("T69 B-4: lock_dir olusturma hatasi kontrollu durma — traceback yok, False + lock_dir_unavailable", not exc69 and acq69 is False and lk69.reason == "lock_dir_unavailable"); chk("T65/T66 Y1: numerik run_id provenance run-URL baglantisiz ret + kayitlar beyan/dogrulama ayrimi tasir", evwrite(evdoc(ev_good["entries"], runid="12345", prov="baglantisiz iddia"))[1] == "evidence_run_binding" and evwrite(evdoc(ev_good["entries"], runid="12345", prov="https://github.com/o/r/actions/runs/12345"))[1] is None and all(x.get("dogrulama") == "dogrulanmamis_harici_beyan" for x in ent))
     finally: shutil.rmtree(tmp, ignore_errors=True)
     for name, passed in ok: print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(x for _, x in ok) else 1
