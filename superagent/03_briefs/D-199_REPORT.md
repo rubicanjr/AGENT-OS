@@ -12,4 +12,3 @@ Kapsam: bagimsiz kabul bulgularinin hedefli kapatilmasi; yeni ozellik YOK.
 - QC-07: REVIEWER_HANDOFF.md guncel kaynakla senkronize edildi (280 limit, native CreateFileW).
 - Satirlar: stream 278/280 (INC-06 payi 2 — SIINRDA; daha fazla ekleme icin yeni limit karari gerekir), bridge 269/270.
 - Windows olcumleri: NOT_RUN (bu VM Linux); gercek olcum DSH v3 betigiyle.
-
