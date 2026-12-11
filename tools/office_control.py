@@ -325,11 +325,11 @@ def self_test():
         def acl_izle(yol, kur):
             kayit.append((kur, os.path.getsize(yol) if os.path.exists(yol) else -1))
             if kur: open(yol, "w").close()
-            return True
+            return kur
         ow, on4 = globals()["_win_acl_lock"], globals()["_is_nt"]; globals()["_win_acl_lock"], globals()["_is_nt"] = acl_izle, lambda: True
         try: r31 = _persist("Q" * 12)
         finally: globals()["_win_acl_lock"], globals()["_is_nt"] = ow, on4
-        chk("C31 Windows ACL yazimdan once + sonra dogrulanir (ilk kilit bos, ikinci token boyutu)", r31 is True and kayit[0] == (True, -1) and kayit[-1] == (False, 12))
+        chk("C31 Windows ACL yazimdan once + sonra dogrulanir; ikinci red fail-closed", r31 is False and kayit[0] == (True, -1) and kayit[-1] == (False, 12) and not tp2.exists() and not [x for x in os.listdir(os.path.dirname(str(tp2))) if ".tmp." in x])
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:
         srv.shutdown(); srv.server_close(); th.join(5)
