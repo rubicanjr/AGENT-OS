@@ -1,0 +1,17 @@
+{
+ "decision": "D-199",
+ "builder": "devin-local",
+ "kriterler": {
+  "dogruluk": 3,
+  "kapsam": 5,
+  "test_kaniti": 5,
+  "guvenlik": 5,
+  "izin_listesi": 5,
+  "armut_degil_elma": 5,
+  "durustluk": 5,
+  "rapor": 5
+ },
+ "total": 38,
+ "not": "dogruluk 3: bagimsiz verify yok. Yetkiler: unfreeze+255 (2026-12-09 21:45, event-01a25c2040967af8961c1715334cdfb2); ONAY-03 tek-seferlik 6. iterasyon + ONAY-04 stream limit 280 (2026-12-10 15:09, event-01a25fdbc82b7f4fa7e670d11c8dc784). delta-6: native CreateFileW.",
+ "notlar": " | delta-7: ONAY-05 tek-seferlik 7. iterasyon — sonlanma+O_BINARY+O19/O20; QC-01..04/07 kapatildi; stream 278/280; testler 22+27"
+}

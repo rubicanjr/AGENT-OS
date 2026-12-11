@@ -1,0 +1,43 @@
+{
+  "decision": "D-201",
+  "phase": "B_builder",
+  "unfrozen": [
+    "superagent/03_briefs/D-201_BRIEF.md",
+    "superagent/03_briefs/D-201_allowlist.json",
+    "scripts/office_verifier_d201.ps1",
+    "tools/review_prep.py",
+    "superagent/03_briefs/D-201_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-201.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "scripts/ci_regression.txt",
+    "superagent/03_briefs/D-201_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-201-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-201_BRIEF.md": "Arac hedefi, sinirlar, riskler.",
+    "superagent/03_briefs/D-201_allowlist.json": "Faz B izin listesi.",
+    "scripts/office_verifier_d201.ps1": "D-139 sablonunun karar kimligi ikameli bayt-esit kopyasi.",
+    "tools/review_prep.py": "Yeni modul: prepare/finalize/self-test; baska modul degismez.",
+    "superagent/03_briefs/D-201_REPORT.md": "Faz B teslim raporu.",
+    "superagent/04_docs_memory_context/qa_reports/D-201.json": "8 kriterli QA self-report.",
+    "superagent/00_charter/DECISION_LOG.md": "Yalniz append-only D-201 kapanis satiri.",
+    "scripts/ci_regression.txt": "Yalniz append/guncelleme: review_prep tabani (guncel 63).",
+    "superagent/03_briefs/D-201_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
+    "superagent/04_docs_memory_context/qa_reports/D-201-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ."
+  },
+  "limits_note": "Review dosyalari (D-201_INDEPENDENT_REVIEW.md<=200, D-201-review.json<=40) insan review'unda yazilir; verifier:33 nedeniyle limits'e eklenmedi (D-184/D-186 deseni).",
+  "limits": {
+    "superagent/03_briefs/D-201_BRIEF.md": 60,
+    "superagent/03_briefs/D-201_allowlist.json": 55,
+    "scripts/office_verifier_d201.ps1": 120,
+    "tools/review_prep.py": 480,
+    "superagent/03_briefs/D-201_REPORT.md": 80,
+    "superagent/04_docs_memory_context/qa_reports/D-201.json": 20,
+    "superagent/00_charter/DECISION_LOG.md": 290,
+    "scripts/ci_regression.txt": 40
+  },
+  "frozen": [],
+  "tests": [
+    "review_prep"
+  ]
+}
