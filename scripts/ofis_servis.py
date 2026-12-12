@@ -265,8 +265,8 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
             if port_acik(port):  # bir sey servis veriyor: temkin — cift-baslatma riski alinmaz
                 out("%s: kayitli pid %d sorgulanamadi (erisim reddi); calisiyor OLABILIR, kayit KORUNDU, yeniden BASLATILMADI." % (ad, kayitlar[ad]["pid"]))
                 rapor["kod"] = rapor["kod"] or 1; continue
-            # D-203: port KAPALI ise servis kesinlikle servis vermiyor — kayit bayattir (canli kanit: WUDFHost pid-reuse kilidi).
-            # Baslatmak guvenli: cakisma olsa bind hatasiyla zararsiz cikilir. KAPATMA tarafinda temkin aynen korunur (S24).
+            # D-203: port KAPALI yalniz o anda servis verilmedigini gosterir; ERISIM'de surecin canli/olu durumu BELIRSIZDIR.
+            # Kayit bayat SAYILIR ama kesinlik iddiasi yoktur; cakisma/binda erken-olum kontrolu sahte basariyi engeller. KAPATMA temkini korunur (S24).
             # delta-6 sozlesmesi: kanit ONCE dayanikli yazilir (arsiv-first). Yazilamazsa FAIL-CLOSED — kayit korunur, baslatma yapilmaz;
             # boylece Popen-hatasi/erken-olum/port-yarisi/baslatici-cokmesi senaryolarinin HICBIRINDE kanit kaybolmaz (adversarial R4).
             stale = kayitlar[ad]
@@ -603,6 +603,30 @@ def self_test():
           y38 == [] and pid_oku(d10)[0].get("e38", {}).get("pid") == yabanci.pid)
         pid_yaz(d10, onceki38)
         kapat(d10, out=sus); pid_yaz(d10, {})
+        # --- S39: ikinci kapali olcumden sonra port degisir; cocuk gercek bind hatasiyla erken cikar
+        d13 = yeni_dizin("d13"); p39 = _bos_port(); log, rp39 = [], {}
+        kay39 = {"pid": yabanci.pid, "olusturma": "x", "port": p39, "baslangic": "-"}; pid_yaz(d13, {"e39": kay39})
+        pa_gercek = globals()["port_acik"]; cagri39, tut39 = {"n": 0}, {}
+        def pa_yaris(port, timeout=0.5):
+            acik = pa_gercek(port, timeout)
+            if port == p39:
+                cagri39["n"] += 1
+                if cagri39["n"] == 2 and not acik:
+                    s = socket.socket(); s.bind((HOST, port)); s.listen(1); tut39["s"] = s
+            return acik
+        bind39 = "import socket,sys\ns=socket.socket()\ntry: s.bind(('127.0.0.1',int(sys.argv[1])))\nexcept OSError: print('BIND_HATASI'); sys.exit(1)\nprint('BIND_BEKLENMEDIK_BASARI'); sys.exit(2)"
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            globals()["port_acik"] = pa_yaris
+            y39 = baslat(d13, [("e39", p39, ["-c", bind39, str(p39)], "")], out=log.append, rapor=rp39)
+        finally:
+            globals()["surec_zamani"] = gercek; globals()["port_acik"] = pa_gercek
+            if "s" in tut39: tut39["s"].close()
+        son39 = time.time() + 5
+        while time.time() < son39 and b"BIND_HATASI" not in _oku(d13, "e39"): time.sleep(0.05)
+        t("S39 port yarisi+gercek bind erken-olum: sahte basari yok, kod 1, bayat kayit geri yazilir (olu pid kayda girmez)",
+          y39 == [] and rp39.get("kod") == 1 and pid_oku(d13)[0].get("e39") == kay39 and b"BIND_HATASI" in _oku(d13, "e39")
+          and any("BASLAMADI" in l for l in log) and not any(l.startswith("e39 baslatildi") for l in log))
         d11 = yeni_dizin("d11"); p11 = _bos_port(); os.makedirs(os.path.join(d11, "logs", "x.log"))  # log yolu DIZIN: pompa dosyayi acamaz
         baslat(d11, [_sahte("x", p11)], out=sus); a11 = _bekle(p11, True)
         yanit = 0
@@ -655,8 +679,8 @@ def self_test():
                 time.sleep(0.25)
     t("S16 gecici dizin silindi", not os.path.exists(tmp))
     ok = all(res)
-    eksik = len(res) < 38  # DSH O-2: test sayisi sessizce dusurulemesin — asgari taban 38 (azalma FAIL olur)
-    print("SELFTEST %s (%d/%d, taban=38)" % ("PASS" if ok and not eksik else "FAIL", sum(res), len(res)))
+    eksik = len(res) < 39  # DSH O-2: test sayisi sessizce dusurulemesin — asgari taban 39 (azalma FAIL olur)
+    print("SELFTEST %s (%d/%d, taban=39)" % ("PASS" if ok and not eksik else "FAIL", sum(res), len(res)))
     return 0 if ok and not eksik else 1
 
 

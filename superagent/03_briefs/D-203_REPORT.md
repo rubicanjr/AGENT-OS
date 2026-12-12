@@ -3,7 +3,7 @@
 ## Canli kanit (olay)
 Bridge oldu; Windows PID'i WUDFHost sistem surecine verdi. ofis_servis --baslat: pid erisim-reddi + port KAPALI olmasina ragmen servis hic baslatilmadi — kullanici terminal acmadan kurtulamiyordu. Elle arsivleme sonrasi bridge basladi (sistem su an CANLI: 8765/8767/8899 up).
 ## Fix
-scripts/ofis_servis.py _baslat: ERISIM + port ACIK -> eski temkin aynen (cift-baslatma yok). ERISIM + port KAPALI -> kayit ofis_pids_stale.jsonl'e arsivlenir, servis baslatilir. KAPATMA tarafi DEGISMEDI (S24 yabanci surece dokunmama korumasi canli dogrulandi: WUDFHost hayatta kaldi).
+scripts/ofis_servis.py _baslat: ERISIM + port ACIK -> eski temkin aynen (cift-baslatma yok). ERISIM + port KAPALI -> kayit ofis_pids_stale.jsonl'e arsivlenir, servis baslatilir. Port-kapali olcum surecin canli/olu durumunu KANITLAMAZ; ERISIM'de mevcut surecin durumu belirsizdir ve kayit ancak "bayat sayildi" diye siniflanir. Arsiv yazimi basarisizsa guncel davranis FAIL-CLOSED'dir: kayit korunur, servis baslatilmaz. KAPATMA tarafi DEGISMEDI (S24 yabanci surece dokunmama korumasi canli dogrulandi: WUDFHost hayatta kaldi).
 ## Testler
 - S27 orijinali KORUNDU (senaryosu zaten port-acikmis — yabanci p3'u tutuyor, bu oturumda kesfedildi).
 - S33 yeni: ERISIM+port ACIK cift-baslatma yok. - S34 yeni: ERISIM+port KAPALI gercek olay senaryosu.
@@ -27,7 +27,7 @@ Gercek Linux kosusu yapilmadi (ARM64 deployment'ta). KAPATMA tarafindaki erisim-
 
 ## delta-5 — kayit butunlugu sozlesmesi (adversarial R3)
 - B1-devami PARTIALLY_FIXED idi: arsiv OSError'de bayat kayit hicbir yerde saklanmadan dusuyordu -> sahiplik kaniti kaybi.
-- Yeni sozlesme: arsiv basarili -> kayit jsonl'de; arsiv BASARISIZ -> bayat kayit yeni servis kaydina onceki_bayat olarak gomulur, ofis_pids.json'da dayanikli kalir. Hicbir senaryoda sessiz kayip yok.
+- TARIHSEL sozlesme (delta-6'da gecersiz/kaldirildi): arsiv basarili -> kayit jsonl'de; arsiv BASARISIZ -> bayat kayit yeni servis kaydina onceki_bayat olarak gomulurdu, ofis_pids.json'da dayanikli kalirdi. Hicbir senaryoda sessiz kayip yoktu.
 - Belirsizlik durustlugu: mesaj 'bayat sayildi (sorgulanamadigi icin durumu belirsizdi)' — kesinlik iddiasi yok. S34 esdeger-sart guncellemesi beyanli.
 - Red-green: S36+S36b FAIL -> fix -> 37/37 PASS exit=0. Yabanci surece dokunulmuyor (S36b olcmu).
 - Limit 660->700 supersession beyanli. Kapsam disi birakilan testler: disk-dolu/kismi-yazma enjeksiyonu (dizin-yolu yontemi erisim/hata sinifini kapsiyor; kismi yazma OS-seviyesinde ek enjeksiyon gerektirir — aday backlog).
@@ -47,3 +47,9 @@ Gercek Linux kosusu yapilmadi (ARM64 deployment'ta). KAPATMA tarafindaki erisim-
 - KOK NEDEN (olculdu, ps kaniti): S38 fixture'i pid_yaz ile canli S36 servis kaydini eziyordu -> kapat() sahipsiz kaldi -> servis+pompa yetim (ubuntu'da 4 yetim surec gozlendi) -> Windows'ta acik log dosyasi temp dizin silmeyi engelledi.
 - URETIM HATASI (ayni analizde bulundu): servis Popen'i pompa basariliyken reddedilirse pompa.stdin hic kapanmaz -> yetim pompa. Fix: except yolunda stdin close (EOF pompayi serbest birakir).
 - S38 artik secici-boom: yalniz servis Popen'i reddeder, pompa gercekten baslar — sahiplik koruma + yetim-pompa yolu tek testte. 38/38 PASS; yeni koşudan yetim surec YOK (ps ile olculdu).
+
+## delta-9 — belirsizlik beyani + port-yarisi/bind kaniti
+- Kod yorumu ve Fix sozlesmesi netlesti: ERISIM+port-kapali olcum mevcut surecin canli/olu durumunu KANITLAMAZ; kayit ancak "bayat sayilir". delta-5 `onceki_bayat` davranisi TARIHSEL; guncel arsiv-first FAIL-CLOSED'dir.
+- Kanit boslugu vardi: S38 Popen reddini olcuyordu ama port degisimiyle gercek bind/erken-olum yolu ayrica olculmuyordu. S39 eklendi: ikinci kapali olcumden sonra port doluyor, cocuk gercek bind hatasiyla cikiyor.
+- S39 sonucu: `baslatildi` mesaji YOK, rapor kodu 1, olu cocuk PID'i kayda girmez, belirsiz bayat kayit `ofis_pids.json`'a geri yazilir; kanit `ofis_pids_stale.jsonl`'de kalir. Linux olcum: 39/39 PASS exit=0.
+- Limit 700->720 supersession (olculen 718); test/kontrol gevsetilmedi.

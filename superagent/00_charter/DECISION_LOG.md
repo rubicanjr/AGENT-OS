@@ -262,3 +262,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-203** (delta-6) | arsiv-first + FAIL-CLOSED kayit sozlesmesi (R4 4 bulgu); S35/S36/S36b red-green, 37/37 | ICRA | D-203 CLOSED_WITH_GAPS |
 | **D-203** (delta-7) | DSH_O1: baslatma basarisizliginda bayat kayit sahipligi korunur (pop yok, basarida uzerine yazilir); fsync arsiv; self-test tabani 38 (O-2); S38 red-green; 38/38 | ICRA | D-203 OPEN |
 | **D-203** (delta-8) | windows S16 kok neden: S38 fixture canli S36 kaydini eziyordu (yetim servis) + servis-Popen reddinde yetim pompa uretim hatasi; ikisi de fix; S38 secici-boom ile her iki senaryoyu olcer | ICRA | D-203 OPEN |
+| **D-203** (delta-9) | ERISIM+port-kapali belirsizlik beyani netlestirildi; onceki_bayat tarihsel; S39 port-yarisi/gercek-bind erken-olum regresyonu: sahte basari yok, kod 1, bayat kayit geri yazilir; 39/39; limit 700->720 supersession | ICRA | D-203 OPEN |
