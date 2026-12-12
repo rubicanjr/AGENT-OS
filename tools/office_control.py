@@ -27,12 +27,22 @@ SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
 def _is_nt(): return os.name == "nt"  # test seam: monkeypatch ile posix simule edilir (os.name patch'i pathlib'i kirar - olculdu)
 def _ps():
     import shutil as _s; return _s.which("powershell") or _s.which("pwsh") or "powershell"  # PS cross-platform; yoksa OSError graceful
-def _win_acl_lock(yol, kur):
-    ps = ("$ErrorActionPreference='Stop';$p=$env:AGENT_OS_ACL_PATH;$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;if($env:AGENT_OS_ACL_VERIFY_ONLY -ne '1'){$acl=New-Object System.Security.AccessControl.FileSecurity;$acl.SetAccessRuleProtection($true,$false);"
-          "$rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.Security.AccessControl.AccessControlType]::Allow);$acl.SetAccessRule($rule);$fs=[System.IO.FileStream]::new($p,[System.IO.FileMode]::CreateNew,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.IO.FileShare]::None,4096,[System.IO.FileOptions]::None,$acl);$fs.Close()};"
+def _win_acl_verify(yol):
+    ps = ("$ErrorActionPreference='Stop';$p=$env:AGENT_OS_ACL_PATH;$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;"
           "$a=Get-Acl -LiteralPath $p;$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));if($a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited){exit 0};exit 1")
-    env = dict(os.environ, AGENT_OS_ACL_PATH=yol, AGENT_OS_ACL_VERIFY_ONLY="0" if kur else "1"); enc = base64.b64encode(ps.encode("utf-16le")).decode("ascii")
+    env, enc = dict(os.environ, AGENT_OS_ACL_PATH=yol), base64.b64encode(ps.encode("utf-16le")).decode("ascii")
     return subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc], capture_output=True, env=env, timeout=15).returncode == 0
+def _win_acl_write(yol, tok):
+    # Token stdin'den gelir (komut satirina/script'e yazilmaz). DACL, yazilan baytlar ONCESI ayni acik $fs handle'i uzerinden dogrulanir.
+    ps = ("$ErrorActionPreference='Stop';$p=$env:AGENT_OS_ACL_PATH;$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;"
+          "$acl=New-Object System.Security.AccessControl.FileSecurity;$acl.SetAccessRuleProtection($true,$false);"
+          "$rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.Security.AccessControl.AccessControlType]::Allow);$acl.SetAccessRule($rule);$fs=$null;try{"
+          "$fs=[System.IO.FileStream]::new($p,[System.IO.FileMode]::CreateNew,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.IO.FileShare]::None,4096,[System.IO.FileOptions]::None,$acl);"
+          "$a=$fs.GetAccessControl();$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));"
+          "if(-not($a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited)){exit 3};"
+          "$tok=[Console]::In.ReadToEnd();$b=[System.Text.Encoding]::UTF8.GetBytes($tok);$fs.Write($b,0,$b.Length);$fs.Flush($true);exit 0}finally{if($fs){$fs.Close()}}")
+    env, enc = dict(os.environ, AGENT_OS_ACL_PATH=yol), base64.b64encode(ps.encode("utf-16le")).decode("ascii")
+    return subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc], input=tok, text=True, capture_output=True, env=env, timeout=15).returncode == 0
 def token_dir(): return Path(os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os"))
 def token_path(): return token_dir() / "control.token"
 def mask(t): return (t[:4] + "…") if len(t) > 4 else "***"
@@ -130,13 +140,12 @@ def _persist(tok):
         gecici = str(p) + ".tmp." + secrets.token_hex(4)  # tahmin-edilemez + O_EXCL: temp uzerinde yarisa girilmez
         try:
             if _is_nt():
-                if not _win_acl_lock(gecici, True): raise OSError("token ACL yazimdan once uygulanamadi/dogrulanamadi — guvensiz birakilmaz")
-                fd = os.open(gecici, os.O_WRONLY | os.O_TRUNC | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0))
+                if not _win_acl_write(gecici, tok): raise OSError("token ACL ayni acik handle uzerinde yazimdan once dogrulanamadi/yazim basarisiz — guvensiz birakilmaz")
+                if not _win_acl_verify(gecici): raise OSError("token ACL yazim sonrasi dogrulanamadi — guvensiz birakilmaz")
             else:
                 fd = os.open(gecici, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)  # icerik ONCE gecici dosyada: token yolunda yarim icerik hic gorunmez
-            with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(tok); f.flush(); os.fsync(f.fileno())
-            if not _is_nt() and stat.S_IMODE(os.stat(gecici).st_mode) != 0o600: raise OSError("token izni 0600 dogrulanamadi — bit yoksayan fs")
-            if _is_nt() and not _win_acl_lock(gecici, False): raise OSError("token ACL yazim sonrasi dogrulanamadi — guvensiz birakilmaz")
+                with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(tok); f.flush(); os.fsync(f.fileno())
+                if stat.S_IMODE(os.stat(gecici).st_mode) != 0o600: raise OSError("token izni 0600 dogrulanamadi — bit yoksayan fs")
             os.replace(gecici, str(p))  # atomik degisim: kesintide ya eski ya yeni TAM icerik; rename symlink'in KENDISINI degistirir, hedefe dokunmaz
         except (OSError, subprocess.SubprocessError):
             try: os.unlink(gecici)
@@ -322,14 +331,25 @@ def self_test():
         except OSError: dinliyor = False
         chk("C29 persist-False davranissal: exit1 + port dinlenmiyor + servis BASLATILMADI", cp.returncode == 1 and not dinliyor and "BASLATILMADI" in cp.stderr and "control: http" not in cp.stdout)
         kayit = []
-        def acl_izle(yol, kur):
-            kayit.append((kur, os.path.getsize(yol) if os.path.exists(yol) else -1))
-            if kur: open(yol, "w").close()
-            return kur
-        ow, on4 = globals()["_win_acl_lock"], globals()["_is_nt"]; globals()["_win_acl_lock"], globals()["_is_nt"] = acl_izle, lambda: True
+        def yaz_izle(yol, veri):
+            kayit.append(("write", len(veri), veri == "Q" * 12)); open(yol, "w", encoding="utf-8").write(veri); return True
+        def dog_red(yol):
+            kayit.append(("verify", os.path.getsize(yol))); return False
+        ow, ov, on4 = globals()["_win_acl_write"], globals()["_win_acl_verify"], globals()["_is_nt"]
+        globals()["_win_acl_write"], globals()["_win_acl_verify"], globals()["_is_nt"] = yaz_izle, dog_red, lambda: True
         try: r31 = _persist("Q" * 12)
-        finally: globals()["_win_acl_lock"], globals()["_is_nt"] = ow, on4
-        chk("C31 Windows ACL yazimdan once + sonra dogrulanir; ikinci red fail-closed", r31 is False and kayit[0] == (True, -1) and kayit[-1] == (False, 12) and not tp2.exists() and not [x for x in os.listdir(os.path.dirname(str(tp2))) if ".tmp." in x])
+        finally: globals()["_win_acl_write"], globals()["_win_acl_verify"], globals()["_is_nt"] = ow, ov, on4
+        chk("C31 Windows yazim tek akista token alir; yazim-sonrasi ACL reddi fail-closed",
+            r31 is False and kayit == [("write", 12, True), ("verify", 12)] and not tp2.exists() and not [x for x in os.listdir(os.path.dirname(str(tp2))) if ".tmp." in x])
+        with _um.patch("subprocess.run") as m32:
+            m32.return_value = type("R", (), {"returncode": 0})(); ok32 = _win_acl_write(str(tp2) + ".statik", "STATIC")
+        argv32, kw32 = m32.call_args[0][0], m32.call_args[1]; ps32 = base64.b64decode(argv32[-1]).decode("utf-16le")
+        ia, iw = ps32.find("$fs.GetAccessControl()"), ps32.find("$fs.Write(")
+        chk("C32 ayni-handle sozlesmesi: GetAccessControl Write'dan once, token stdin'de, script'te yok",
+            ok32 and kw32.get("input") == "STATIC" and "STATIC" not in ps32 and ia >= 0 and iw > ia and "$fs.Flush($true)" in ps32)
+        r33 = _persist("F" * 8)
+        chk("C33 nihai token izinleri: Windows DACL protected-owner FullControl (posix: NOT_RUN; 0600 C24'te)",
+            r33 is True and (os.name != "nt" or _win_acl_verify(str(tp2))))
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:
         srv.shutdown(); srv.server_close(); th.join(5)

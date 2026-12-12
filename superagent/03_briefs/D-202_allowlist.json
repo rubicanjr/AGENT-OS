@@ -13,7 +13,7 @@
   "superagent/04_docs_memory_context/qa_reports/D-202-review.json"
  ],
  "unfreeze_scope": {
-  "tools/office_control.py": "posix adaptasyon: icacls guard + pwsh secimi + C22/C23 testleri",
+  "tools/office_control.py": "posix adaptasyon + Windows token yaziminda ayni-handle DACL dogrulamasi ve C22-C33 testleri",
   "superagent/03_briefs/D-202_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
   "superagent/04_docs_memory_context/qa_reports/D-202-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ."
  },
@@ -22,7 +22,7 @@
   "superagent/03_briefs/D-202_BRIEF.md": 40,
   "superagent/03_briefs/D-202_allowlist.json": 50,
   "scripts/office_verifier_d202.ps1": 120,
-  "tools/office_control.py": 360,
+  "tools/office_control.py": 400,
   "superagent/03_briefs/D-202_REPORT.md": 60,
   "superagent/04_docs_memory_context/qa_reports/D-202.json": 20,
   "superagent/00_charter/DECISION_LOG.md": 300,

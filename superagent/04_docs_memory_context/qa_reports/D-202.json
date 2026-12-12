@@ -11,5 +11,5 @@
   "governance": 5
  },
  "total": 38,
- "note": "bagimsiz verify yok -> dogruluk 3"
+ "note": "delta-5 ayni-handle DACL duzeltmesi; builder self-test 33/33; bagimsiz verify/review yok -> dogruluk 3"
 }
