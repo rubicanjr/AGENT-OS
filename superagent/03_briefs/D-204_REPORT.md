@@ -27,3 +27,10 @@
 - O-3: erisim_reddi/olculememis sahiplik + saglikli yanit -> READY degil DEGRADED (readiness sahiplikle karistirilmaz) — H23; kayitsiz READY korunur.
 - Negatifler: bozuk pid kaydi (H24), port_test/svc istisnalari (H25, exception guard). 25/25 PASS. regression 20->25, limit 230->245 supersession beyanli.
 - KNOWN_RESIDUAL: _http deadline tek-read socket-timeout kadar yumusak (ust sinir ~2x timeout); sahte health yaniti kriptografik baglanti disinda.
+
+## delta-5 — D-203 sonrasi uyum + olcum belirsizligi kapanisi
+- Master entegrasyonu sonrasi `ofis_servis` primitifleri ayni kaldi: ERISIM/canli/port_acik/pid_oku mevcut; `ofis_servis --self-test` 40/40 PASS exit=0 olculdu.
+- RED: port_test istisnasi ve svc.canli istisnasi her ikisi de STOPPED raporluyordu (`port_test_exception_durum STOPPED`, `canli_exception_durum STOPPED`); bu kesinlik uydurma riskiydi.
+- Fix: port/pid olcum hatasi kapali/olu kaniti sayilmaz; UNKNOWN doner, sahiplik dogrulanamadi isaretlenir. H26/H27 hedefli regresyon. Readiness/liveness ayrimi degismedi: READY icin sema+HTTP200 sart, PROCESS_RUNNING/STARTING yalniz liveness sinyali.
+- GREEN: `office_health --self-test` 27/27 PASS exit=0. regression 25->27; limit 245->270 supersession (olculen 253). Hata durumlari basari olarak raporlanmiyor: erisim reddi UNKNOWN/DEGRADED, health bozuk/500 UNHEALTHY/DEGRADED.
+- Kalan kapsam-disi gapler: watchdog entegrasyonu ve health yanitinin kriptografik baglanmasi; mevcut kabul olcutlerini engellemez.

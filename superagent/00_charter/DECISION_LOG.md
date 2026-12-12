@@ -268,3 +268,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-204** (delta-2) | adversarial 8 bulgu: 7 fix + 1 kismen; 18/18 self-test; limit 200->230 supersession | ICRA | D-204 OPEN |
 | **D-204** (delta-3) | TIP_DOGRULAMA: sema anahtar-varligi yetmez — yanlis-tipli/null degerler READY kabul ediliyordu (red-green H19/H20); 20/20 self-test; regression tabani 13->20 | ICRA | D-204 OPEN |
 | **D-204** (delta-4) | DSH_O1-O3: tutarli sonuc semasi + svc=None/erisim/bozuk-kayit UNKNOWN+DEGRADED + sahiplik-readiness ayrimi + istisna guardlari; H21-H25 red-green; 25/25; limit 230->245 supersession beyanli | ICRA | D-204 OPEN |
+| **D-204** (delta-5) | D-203 sonrasi uyum + olcum belirsizligi: port/pid olcum hatasi STOPPED degil UNKNOWN, sahiplik dogrulanamadi; H26-H27 red-green; 27/27; regression 25->27, limit 245->270 supersession beyanli | ICRA | D-204 OPEN |

@@ -66,11 +66,12 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
         if pid_kayit.get("baslangic") and pid_canli:  # kac saniyedir calisiyor (STARTING penceresi icin)
             try: kayitli_yas = simdi - time.mktime(time.strptime(pid_kayit["baslangic"], "%Y-%m-%dT%H:%M:%S"))
             except (ValueError, OverflowError): kayitli_yas = None
+    port_hata = False
     try: acik = bool(port_test(port)) if port else False
-    except Exception: acik = False  # seam/port hatasi: kapali varsayilmaz — asagida sahiplik=dogrulanamadi ile isaretlenir
+    except Exception: acik, port_hata = False, True  # olcum hatasi kapali KANITI degildir
     kod, obj, ham = http(port, profil.get("yol", "/health")) if acik else (None, None, "")
     # 1) HTTP sema-dogrulamali kanit en guclu sinyal
-    sahiplik = ("erisim_reddi" if pid_erisim else "canli" if pid_canli else "olu/yok" if pid_kayit else "kayitsiz") if svc else "dogrulanamadi"
+    sahiplik = ("erisim_reddi" if pid_erisim else "canli" if pid_canli is True else "olu/yok" if pid_kayit and pid_canli is False else "dogrulanamadi" if pid_kayit else "kayitsiz") if svc else "dogrulanamadi"
     if kod == 200:
         if not profil.get("shema"):  # viewer profili: 200 + BOS OLMAYAN govde (B2)
             if ham.strip(): return {"durum": "READY", "neden": "http200+govde", "sahiplik": sahiplik, "detay": {"port": port}}
@@ -87,9 +88,13 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
     if acik:
         # port acik ama health yok/bozuk: bir sey servis veriyor, saglikli oldugu KANITLANAMADI
         return {"durum": "UNHEALTHY", "neden": "port_acik+health_%s" % (kod or "timeout/yok"), "sahiplik": sahiplik, "detay": {"port": port, "kod": kod}}
-    # 2) port kapali: surec sinyallerine bak
+    # 2) port kapali gorunuyor: once olcum belirsizlikleri; kesinlik uydurma yok
+    if port_hata:
+        return {"durum": "UNKNOWN", "neden": "port olculemedi — kapali/STOPPED sayilmaz", "sahiplik": sahiplik, "detay": {"port": port}}
     if pid_erisim:
         return {"durum": "UNKNOWN", "neden": "pid sorgulanamiyor (erisim reddi) + port kapali — kesin olu/bayat DENEMEZ", "sahiplik": sahiplik, "detay": {"port": port}}
+    if pid_kayit and svc and pid_canli is None:
+        return {"durum": "UNKNOWN", "neden": "pid olculemedi — kesin olu/STOPPED sayilmaz", "sahiplik": sahiplik, "detay": {"port": port}}
     if pid_canli:
         if kayitli_yas is not None and kayitli_yas < BASLANGIC_PENCERE:
             return {"durum": "STARTING", "neden": "pid canli, port henuz kapali, baslangic penceresi icinde", "sahiplik": sahiplik, "detay": {"yas": round(kayitli_yas, 1)}}
@@ -223,6 +228,16 @@ def self_test():
         t("H24 bozuk pid kaydi probe'u cokertmez", r24["durum"] in ("STOPPED", "UNKNOWN", "PROCESS_RUNNING"))
         r25 = probe("bridge", http=bozuk, port_test=lambda p: 1 / 0)
         t("H25 port_test istisnasi probe'u cokertmez", r25["durum"] in ("STOPPED", "UNKNOWN"))
+        r26 = probe("bridge", pid_kayit=olu2, http=bozuk, port_test=lambda p: 1 / 0)
+        t("H26 port olcum hatasi kapali KANITI degil: UNKNOWN, STOPPED/READY uydurulmaz", r26["durum"] == "UNKNOWN" and "port olculemedi" in r26["neden"])
+        if svc:
+            oc0 = svc.canli
+            def boz_canli(k): raise RuntimeError("simule pid olcum hatasi")
+            try:
+                svc.canli = boz_canli
+                r27 = probe("bridge", pid_kayit=kayit_canli, http=bozuk, port_test=kapali)
+            finally: svc.canli = oc0
+            t("H27 pid olcum hatasi STOPPED degil UNKNOWN; sahiplik dogrulanamadi", r27["durum"] == "UNKNOWN" and r27["sahiplik"] == "dogrulanamadi")
         tum = probe_all()
         t("H13 probe_all hicbir servis yokken cokmez", set(tum) == set(PROFILLER) and all(v["durum"] in ("STOPPED", "UNKNOWN", "UNHEALTHY", "READY") for v in tum.values()))
     finally:
