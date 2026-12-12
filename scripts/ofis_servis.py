@@ -257,19 +257,36 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
         out("UYARI: %s; dosya ofis_pids.json.bozuk olarak saklandi. Onceden baslatilmis servis varsa OFIS_KAPAT onu KAPATAMAZ." % hata)
         rapor["kod"] = 3
     logdir = os.path.join(dizin, "logs"); os.makedirs(logdir, exist_ok=True)
-    yeni, surecler = [], {}
+    yeni, surecler, eski = [], {}, {}  # eski: bayat sayilan kayitlar — basarisizlikta geri yazilir (sahiplik kaybolmaz)
     # Boruya giden cikti her yerelde ayni kodlanir (ASCII disi karakter servisi cokertmez); log'lar UTF-8.
     cevre = dict(os.environ if env is None else env, PYTHONIOENCODING="utf-8")
     for ad, port, argv, cwd in servisler:
         if ad in kayitlar and surec_zamani(kayitlar[ad]["pid"]) == ERISIM:  # sorgulanamayan surec "olu" SAYILMAZ (kapat ile ayni kural)
-            out("%s: kayitli pid %d sorgulanamadi (erisim reddi); calisiyor OLABILIR, kayit KORUNDU, yeniden BASLATILMADI." % (ad, kayitlar[ad]["pid"]))
-            rapor["kod"] = rapor["kod"] or 1; continue
+            if port_acik(port):  # bir sey servis veriyor: temkin — cift-baslatma riski alinmaz
+                out("%s: kayitli pid %d sorgulanamadi (erisim reddi); calisiyor OLABILIR, kayit KORUNDU, yeniden BASLATILMADI." % (ad, kayitlar[ad]["pid"]))
+                rapor["kod"] = rapor["kod"] or 1; continue
+            # D-203: port KAPALI yalniz o anda servis verilmedigini gosterir; ERISIM'de surecin canli/olu durumu BELIRSIZDIR.
+            # Kayit bayat SAYILIR ama kesinlik iddiasi yoktur; cakisma/binda erken-olum kontrolu sahte basariyi engeller. KAPATMA temkini korunur (S24).
+            # delta-6 sozlesmesi: kanit ONCE dayanikli yazilir (arsiv-first). Yazilamazsa FAIL-CLOSED — kayit korunur, baslatma yapilmaz;
+            # boylece Popen-hatasi/erken-olum/port-yarisi/baslatici-cokmesi senaryolarinin HICBIRINDE kanit kaybolmaz (adversarial R4).
+            stale = kayitlar[ad]
+            try:
+                with open(os.path.join(dizin, "ofis_pids_stale.jsonl"), "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"servis": ad, "kayit": stale, "neden": "erisim_reddi+port_kapali"}) + chr(10)); f.flush(); os.fsync(f.fileno())  # dayanikli iddiasi fsync ister (OS cokmesi)
+            except OSError as e:
+                out("%s: bayat kayit arsivlenemedi (%s) — kanit kaybini onlemek icin FAIL-CLOSED: kayit KORUNDU, servis BASLATILMADI." % (ad, e.__class__.__name__))
+                rapor["kod"] = rapor["kod"] or 1; continue
+            eski[ad] = kayitlar[ad]  # pop YOK: basarisizlikta sahiplik kaybolmaz; basarili baslatmada yeni kayit uzerine yazar (D-203 delta-7)
+            out("%s: kayitli pid %d sorgulanamadi ama port %d KAPALI — kayit bayat sayildi (sorgulanamadigi icin durumu belirsizdi), arsivlendi, servis baslatiliyor." % (ad, stale["pid"], port))
         if port_acik(port):
             if ad in kayitlar and canli(kayitlar[ad]):
                 out("%s zaten acik (%d, pid %d)" % (ad, port, kayitlar[ad]["pid"]))
                 if not pompa_canli(kayitlar[ad]):
                     out("UYARI: %s log pompasi CALISMIYOR; servis ciktisi yazilamaz ve servis yanit vermeyebilir. OFIS_KAPAT, sonra OFIS_AC." % ad)
                     rapor["kod"] = rapor["kod"] or 1
+            elif ad in eski:  # port baslatma sirasinda acti: sorgulanamayan eski surec de sahip olabilir — kayitsiz SAYMA
+                out("%s: port %d baslatma sirasinda ACTI; kayitli pid %d sorgulanamadigi icin sahiplik BELIRSIZ — kayit KORUNDU, yeni servis BASLATILMADI." % (ad, port, eski[ad]["pid"]))
+                rapor["kod"] = rapor["kod"] or 1
             else:
                 kayitlar.pop(ad, None); rapor["kayitsiz"].append(ad)
                 out("%s zaten acik (%d) ama PID kaydi yok: OFIS_AC'in baslatmadigi bir surec; OFIS_KAPAT onu kapatmaz." % (ad, port))
@@ -288,6 +305,8 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
                                  stdin=subprocess.DEVNULL, stdout=pompa.stdin, stderr=subprocess.STDOUT, close_fds=True, env=cevre, **kw)
             pompa.stdin.close()  # pompa, servis kapaninca (boru EOF) kendiliginden cikar
         except OSError as e:
+            try: pompa.stdin.close()  # servis hic baslamadiysa pompa EOF bekler: boru kapanmazsa yetim pompa log dosyasini acik tutar (windows silme engeli — olculdu)
+            except (OSError, ValueError, UnboundLocalError): pass
             out("%s BASLATILAMADI: %s" % (ad, e)); rapor["kod"] = rapor["kod"] or 1; continue
         z = surec_zamani(p.pid)
         if z is None or z == ERISIM:
@@ -300,7 +319,9 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
         p, log = surecler[ad]
         if p.poll() is not None or not canli(kayitlar[ad]):
             out("%s BASLAMADI (hemen kapandi; port baska surecte olabilir); log: %s" % (ad, log))
-            yeni.remove(ad); kayitlar.pop(ad, None); rapor["kod"] = rapor["kod"] or 1
+            yeni.remove(ad); kayitlar.pop(ad, None)
+            if ad in eski: kayitlar[ad] = eski[ad]  # basarisizlikta belirsiz sahiplik geri yazilir — OFIS_KAPAT kaybi yok
+            rapor["kod"] = rapor["kod"] or 1
         else:
             out("%s baslatildi (%d, pid %d, gizli; log: %s)" % (ad, kayitlar[ad]["port"], p.pid, log))
     pid_yaz(dizin, kayitlar)
@@ -499,6 +520,20 @@ def self_test():
         t("S24 surec sorgulanamiyor (erisim reddi): 'kapali' SAYILMAZ, kayit korunur, exit 1, surece dokunulmaz",
           kod == 1 and "e" in pid_oku(d10)[0] and yabanci.poll() is None and any("KORUNDU" in l for l in log))
         pid_yaz(d10, {})
+        # --- D-203: bayat-kayit kilidi (S27 revize + S33 yeni)
+        d22 = yeni_dizin("d22"); p22 = _bos_port(); log = []
+        baslat(d22, [_sahte("t", p22)], out=sus)  # gercek servis portu acik tutuyor
+        _bekle(p22, True, 30.0)
+        kayit12 = pid_oku(d22)[0]["t"]
+        pid_yaz(d22, {"t": {"pid": yabanci.pid, "olusturma": "x", "port": p22, "baslangic": "-"}})  # bozuk/bayat kayit
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            r12 = baslat(d22, [_sahte("t", p22)], out=log.append)
+        finally:
+            globals()["surec_zamani"] = gercek
+        t("S33 ERISIM+port ACIK: temkin korunur — servis BASLATILMAZ, kayit korunur (cift-baslatma yok)",
+          r12 == [] and pid_oku(d22)[0]["t"]["pid"] == yabanci.pid and any("KORUNDU" in l or "BASLATILMADI" in l for l in log))
+        pid_yaz(d22, {"t": kayit12}); kapat(d22, out=sus)
         t("S25 sonlandir: olusturma zamani farkliysa 'baska' (oldurmez); bitmis surec 'yok'",
           sonlandir({"pid": yabanci.pid, "olusturma": "sahte"}) == "baska" and yabanci.poll() is None
           and sonlandir({"pid": olu.pid, "olusturma": "sahte"}) == "yok")
@@ -506,13 +541,116 @@ def self_test():
           WIN or surec_zamani(os.getpid()).count(":") == 2 and (not _boot_id() or surec_zamani(os.getpid()).endswith(_boot_id())))
         pid_yaz(d10, {"e": {"pid": yabanci.pid, "olusturma": surec_zamani(yabanci.pid), "port": p3, "baslangic": "-"}}); log, rp = [], {}
         try:
-            globals()["surec_zamani"] = lambda pid: ERISIM
+            gz = gercek  # secici patch: YALNIZ yabanci pid sorgulanamaz (global patch yeni servisin canlilik kontrolunu zehirler — olculdu)
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gz(pid)
             y27 = baslat(d10, [_sahte("e", p3)], out=log.append, rapor=rp)
         finally:
             globals()["surec_zamani"] = gercek
-        t("S27 baslat: kayitli surec sorgulanamiyor (erisim reddi) -> kayit SILINMEZ, yeniden baslatilmaz, kod 1",
+        t("S27 baslat: ERISIM+port ACIK (yabanci p3'u tutuyor) -> temkin: kayit SILINMEZ, yeniden baslatilmaz, kod 1",
           y27 == [] and rp.get("kod") == 1 and "e" in pid_oku(d10)[0] and any("KORUNDU" in l for l in log))
         pid_yaz(d10, {})
+        p34 = _bos_port(); log = []
+        pid_yaz(d10, {"e": {"pid": yabanci.pid, "olusturma": "x", "port": p34, "baslangic": "-"}})
+        try:
+            gz2 = gercek
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gz2(pid)
+            y34 = baslat(d10, [_sahte("e", p34)], out=log.append)
+        finally:
+            globals()["surec_zamani"] = gercek
+        t("S34 (D-203) ERISIM+port KAPALI: bayat kayit arsivlenir, servis BASLATILIR, stale jsonl yazilir (WUDFHost senaryosu)",
+          y34 == ["e"] and "e" in pid_oku(d10)[0] and any("bayat sayildi" in l for l in log)
+          and os.path.exists(os.path.join(d10, "ofis_pids_stale.jsonl")))
+        kapat(d10, out=sus)
+        pid_yaz(d10, {})
+        # --- S35 (adversarial R2): arsiv yazimi OSError ile basarisizsa mesaj "arsivlendi" DEMEMELI
+        p35 = _bos_port(); log = []
+        sp = os.path.join(d10, "ofis_pids_stale.jsonl")
+        if os.path.exists(sp): os.remove(sp)  # S34'un yazdigi arsiv
+        os.mkdir(sp)  # arsiv yolu DIZIN: open() OSError verir
+        pid_yaz(d10, {"e": {"pid": yabanci.pid, "olusturma": "x", "port": p35, "baslangic": "-"}})
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            y35 = baslat(d10, [_sahte("e", p35)], out=log.append)
+        finally:
+            globals()["surec_zamani"] = gercek
+        os.rmdir(sp); log35 = list(log)
+        t("S35 arsiv OSError: FAIL-CLOSED — servis BASLATILMAZ, kayit KORUNUR (kanit ofis_pids.json'da dayanikli), mesaj durust",
+          y35 == [] and any("FAIL-CLOSED" in l for l in log) and "e" in pid_oku(d10)[0])
+        # --- S36 (adversarial R3/delta-6): FAIL-CLOSED sonrasi iyilesme — arsiv yolu duzelince baslatma basarili, kanit jsonl'de
+        log = []  # S35'te kayit korunmustu ("e" hala ofis_pids.json'da) ve arsiv-dizini rmdir ile temizlendi
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            y36 = baslat(d10, [_sahte("e", p35)], out=log.append)
+        finally:
+            globals()["surec_zamani"] = gercek
+        arsiv_ok = os.path.exists(sp) and (chr(10) + open(sp, encoding="utf-8").read() + chr(10)).count(str(yabanci.pid)) > 0
+        t("S36 FAIL-CLOSED sonrasi iyilesme: servis baslar, bayat kayit arsiv jsonl'de DAYANIKLI (pid eslesmesi), kanit zinciri tamam",
+          y36 == ["e"] and arsiv_ok and yabanci.poll() is None)
+        t("S36b sahte-basari yok: FAIL-CLOSED mesajinda basari iddiasi bulunmaz (S35 logu), belirsizlik durustlugunda kesinlik iddiasi yok (S34 logu)",
+          not any("baslatildi" in l or "arsivlendi," in l for l in log35) and any("KORUNDU" in l for l in log35))
+        # --- S38 (DSH O-1): servis-Popen reddinde bayat kayit sahipligi kaybolmaz + yetim pompa kalmaz
+        def _boom38(*a, **k):  # yalniz SERVIS Popen'i reddeder; pompa normal baslar — yetim-pompa yolu da gercekten olculur
+            if any("--log-pompa" in str(x) for x in (a[0] if a else [])): return _gpop38(*a, **k)
+            raise OSError("simule servis popen reddi")
+        p38 = _bos_port(); log = []
+        onceki38 = pid_oku(d10)[0]; kay38 = dict(onceki38)  # canli S36 kaydi KORUNUR (ezme = yetim servis — olculdu)
+        kay38["e38"] = {"pid": yabanci.pid, "olusturma": "x", "port": p38, "baslangic": "-"}; pid_yaz(d10, kay38)
+        _gpop38 = subprocess.Popen
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            subprocess.Popen = _boom38
+            y38 = baslat(d10, [_sahte("e38", p38)], out=log.append)
+        finally:
+            globals()["surec_zamani"] = gercek; subprocess.Popen = _gpop38
+        t("S38 servis-Popen reddi: bayat kayit sahipligi KORUNUR (pop yok) + pompa yetim kalmaz (S16 windows kaniti)",
+          y38 == [] and pid_oku(d10)[0].get("e38", {}).get("pid") == yabanci.pid)
+        pid_yaz(d10, onceki38)
+        kapat(d10, out=sus); pid_yaz(d10, {})
+        # --- S39: ikinci kapali olcumden sonra port degisir; cocuk gercek bind hatasiyla erken cikar
+        d13 = yeni_dizin("d13"); p39 = _bos_port(); log, rp39 = [], {}
+        kay39 = {"pid": yabanci.pid, "olusturma": "x", "port": p39, "baslangic": "-"}; pid_yaz(d13, {"e39": kay39})
+        pa_gercek = globals()["port_acik"]; cagri39, tut39 = {"n": 0}, {}
+        def pa_yaris(port, timeout=0.5):
+            acik = pa_gercek(port, timeout)
+            if port == p39:
+                cagri39["n"] += 1
+                if cagri39["n"] == 2 and not acik:
+                    s = socket.socket(); s.bind((HOST, port)); s.listen(1); tut39["s"] = s
+            return acik
+        bind39 = "import socket,sys\ns=socket.socket()\ntry: s.bind(('127.0.0.1',int(sys.argv[1])))\nexcept OSError: print('BIND_HATASI'); sys.exit(1)\nprint('BIND_BEKLENMEDIK_BASARI'); sys.exit(2)"
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            globals()["port_acik"] = pa_yaris
+            y39 = baslat(d13, [("e39", p39, ["-c", bind39, str(p39)], "")], out=log.append, rapor=rp39)
+        finally:
+            globals()["surec_zamani"] = gercek; globals()["port_acik"] = pa_gercek
+            if "s" in tut39: tut39["s"].close()
+        son39 = time.time() + 5
+        while time.time() < son39 and b"BIND_HATASI" not in _oku(d13, "e39"): time.sleep(0.05)
+        t("S39 port yarisi+gercek bind erken-olum: sahte basari yok, kod 1, bayat kayit geri yazilir (olu pid kayda girmez)",
+          y39 == [] and rp39.get("kod") == 1 and pid_oku(d13)[0].get("e39") == kay39 and b"BIND_HATASI" in _oku(d13, "e39")
+          and any("BASLAMADI" in l for l in log) and not any(l.startswith("e39 baslatildi") for l in log))
+        # --- S40: port ikinci kontrolden once dolarsa sahiplik belirsiz kalir; kayit 'kayitsiz' sayilamaz
+        d14 = yeni_dizin("d14"); p40 = _bos_port(); log, rp40 = [], {}
+        kay40 = {"pid": yabanci.pid, "olusturma": "x", "port": p40, "baslangic": "-"}; pid_yaz(d14, {"e40": kay40})
+        cagri40, tut40 = {"n": 0}, {}
+        def pa_erken(port, timeout=0.5):
+            acik = pa_gercek(port, timeout)
+            if port == p40:
+                cagri40["n"] += 1
+                if cagri40["n"] == 1 and not acik:
+                    s = socket.socket(); s.bind((HOST, port)); s.listen(1); tut40["s"] = s
+            return acik
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            globals()["port_acik"] = pa_erken
+            y40 = baslat(d14, [_sahte("e40", p40)], out=log.append, rapor=rp40)
+        finally:
+            globals()["surec_zamani"] = gercek; globals()["port_acik"] = pa_gercek
+            if "s" in tut40: tut40["s"].close()
+        t("S40 erken port yarisi: kayit KORUNUR, kod 1, kayitsiz/yanlis basari YOK (fail-closed sahiplik belirsizligi)",
+          y40 == [] and rp40.get("kod") == 1 and rp40.get("kayitsiz") == [] and pid_oku(d14)[0].get("e40") == kay40
+          and any("KORUNDU" in l and "BASLATILMADI" in l for l in log) and not any("PID kaydi yok" in l or l.startswith("e40 baslatildi") for l in log))
         d11 = yeni_dizin("d11"); p11 = _bos_port(); os.makedirs(os.path.join(d11, "logs", "x.log"))  # log yolu DIZIN: pompa dosyayi acamaz
         baslat(d11, [_sahte("x", p11)], out=sus); a11 = _bekle(p11, True)
         yanit = 0
@@ -565,8 +703,9 @@ def self_test():
                 time.sleep(0.25)
     t("S16 gecici dizin silindi", not os.path.exists(tmp))
     ok = all(res)
-    print("SELFTEST %s (%d/%d)" % ("PASS" if ok else "FAIL", sum(res), len(res)))
-    return 0 if ok else 1
+    eksik = len(res) < 40  # DSH O-2: test sayisi sessizce dusurulemesin — asgari taban 40 (azalma FAIL olur)
+    print("SELFTEST %s (%d/%d, taban=40)" % ("PASS" if ok and not eksik else "FAIL", sum(res), len(res)))
+    return 0 if ok and not eksik else 1
 
 
 def main(argv=None):
