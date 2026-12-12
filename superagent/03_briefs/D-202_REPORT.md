@@ -46,4 +46,6 @@
 
 **GREEN (Linux olcumu):** `python3 tools/office_control.py --self-test` exit=0, 33/33 OK. C31 yazim-sonrasi red fail-closed; C32 GetAccessControl'in Write'dan once ayni `$fs` uzerinde oldugunu ve tokenin scriptte olmadigini statik olctu. Windows gercek DACL olcumu CI windows job'una bagli; Linux simulasyonu Windows PASS sayilmaz.
 
-**Limit/regresyon:** office_control.py olculen 380 satir; limit 360->400 supersession. regression tabani 31->33. Test esigi zayiflatilmadi.
+**Limit/regresyon:** office_control.py olculen 391 satir; limit 360->400 supersession. regression tabani 31->33. Test esigi zayiflatilmadi.
+
+**CI iterasyon 1 (RED):** exact-head `2bc1edbcafc85054cd4ad95bb7f05ebc63fb6c6b` windows job exit=1, office_control OK=31/33. Teshis: C27 Windows dalinda artik os.fsync cagrilmadigi icin eski yazim-hatasi seam'i etkisizdi; C27 platforma ozgu `_win_acl_write` hata enjeksiyonuyla duzeltildi. Ayrica FAIL adlari stderr'e erken yazilir oldu; token degeri yazilmaz.

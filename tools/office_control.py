@@ -235,7 +235,10 @@ def self_test():
     global TOKEN
     base, ok, seen = Path(tempfile.mkdtemp(prefix="d125_")), [], []; sbase = Path(tempfile.mkdtemp(prefix=".d125s_", dir=str(ROOT)))
     old, oldtd = os.environ.get(stream.ENV), os.environ.get(TDIR_ENV); TOKEN = secrets.token_urlsafe(24)
-    os.environ[stream.ENV], os.environ[TDIR_ENV] = str(sbase / "ev.jsonl"), str(base / "tokdir"); chk = lambda n, c: ok.append((n, bool(c)))
+    os.environ[stream.ENV], os.environ[TDIR_ENV] = str(sbase / "ev.jsonl"), str(base / "tokdir")
+    def chk(n, c):
+        ok.append((n, bool(c)))
+        if not c: print("[FAIL-ERKEN] " + n, file=sys.stderr)  # CI stderr'i yakalanir; FAIL adi kaybolmaz
     gitlog = lambda repo: len([l for l in _sh(["git", "log", "--oneline"], 30, str(repo))["out"].splitlines() if l.strip()])
     def gate(allow):
         def run(argv, timeout=TIMEOUT, cwd=None):
@@ -313,7 +316,15 @@ def self_test():
         os.symlink(hedef, tp2); _persist("Z" * 10)
         chk("C26 symlink token yolu yazilmaz; hedef dosya degismez", open(hedef).read() == "dokunma" and tp2.is_symlink())
         tp2.unlink(); tp2.write_text("eski", encoding="utf-8")
-        with _um.patch.object(os, "fsync", side_effect=OSError("simule yazim hatasi")): r27 = _persist("YENI" * 3)
+        if os.name == "nt":
+            def yazim_hata(yol, veri):
+                with open(yol, "w", encoding="utf-8") as f: f.write(veri[:2])
+                return False
+            ow2 = globals()["_win_acl_write"]; globals()["_win_acl_write"] = yazim_hata
+            try: r27 = _persist("YENI" * 3)
+            finally: globals()["_win_acl_write"] = ow2
+        else:
+            with _um.patch.object(os, "fsync", side_effect=OSError("simule yazim hatasi")): r27 = _persist("YENI" * 3)
         chk("C27 yazim hatasi fail-closed: False doner, eski icerik KORUNUR, gecici kalinti yok (atomik temp+rename)",
             r27 is False and tp2.read_text() == "eski" and not [x for x in os.listdir(os.path.dirname(str(tp2))) if ".tmp." in x])
         chk("C28 basarili yazim True doner (basari/basarisizlik cagirana AKTARILIR)", _persist("K" * 8) is True)
