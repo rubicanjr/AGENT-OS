@@ -284,6 +284,9 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
                 if not pompa_canli(kayitlar[ad]):
                     out("UYARI: %s log pompasi CALISMIYOR; servis ciktisi yazilamaz ve servis yanit vermeyebilir. OFIS_KAPAT, sonra OFIS_AC." % ad)
                     rapor["kod"] = rapor["kod"] or 1
+            elif ad in eski:  # port baslatma sirasinda acti: sorgulanamayan eski surec de sahip olabilir — kayitsiz SAYMA
+                out("%s: port %d baslatma sirasinda ACTI; kayitli pid %d sorgulanamadigi icin sahiplik BELIRSIZ — kayit KORUNDU, yeni servis BASLATILMADI." % (ad, port, eski[ad]["pid"]))
+                rapor["kod"] = rapor["kod"] or 1
             else:
                 kayitlar.pop(ad, None); rapor["kayitsiz"].append(ad)
                 out("%s zaten acik (%d) ama PID kaydi yok: OFIS_AC'in baslatmadigi bir surec; OFIS_KAPAT onu kapatmaz." % (ad, port))
@@ -627,6 +630,27 @@ def self_test():
         t("S39 port yarisi+gercek bind erken-olum: sahte basari yok, kod 1, bayat kayit geri yazilir (olu pid kayda girmez)",
           y39 == [] and rp39.get("kod") == 1 and pid_oku(d13)[0].get("e39") == kay39 and b"BIND_HATASI" in _oku(d13, "e39")
           and any("BASLAMADI" in l for l in log) and not any(l.startswith("e39 baslatildi") for l in log))
+        # --- S40: port ikinci kontrolden once dolarsa sahiplik belirsiz kalir; kayit 'kayitsiz' sayilamaz
+        d14 = yeni_dizin("d14"); p40 = _bos_port(); log, rp40 = [], {}
+        kay40 = {"pid": yabanci.pid, "olusturma": "x", "port": p40, "baslangic": "-"}; pid_yaz(d14, {"e40": kay40})
+        cagri40, tut40 = {"n": 0}, {}
+        def pa_erken(port, timeout=0.5):
+            acik = pa_gercek(port, timeout)
+            if port == p40:
+                cagri40["n"] += 1
+                if cagri40["n"] == 1 and not acik:
+                    s = socket.socket(); s.bind((HOST, port)); s.listen(1); tut40["s"] = s
+            return acik
+        try:
+            globals()["surec_zamani"] = lambda pid: ERISIM if pid == yabanci.pid else gercek(pid)
+            globals()["port_acik"] = pa_erken
+            y40 = baslat(d14, [_sahte("e40", p40)], out=log.append, rapor=rp40)
+        finally:
+            globals()["surec_zamani"] = gercek; globals()["port_acik"] = pa_gercek
+            if "s" in tut40: tut40["s"].close()
+        t("S40 erken port yarisi: kayit KORUNUR, kod 1, kayitsiz/yanlis basari YOK (fail-closed sahiplik belirsizligi)",
+          y40 == [] and rp40.get("kod") == 1 and rp40.get("kayitsiz") == [] and pid_oku(d14)[0].get("e40") == kay40
+          and any("KORUNDU" in l and "BASLATILMADI" in l for l in log) and not any("PID kaydi yok" in l or l.startswith("e40 baslatildi") for l in log))
         d11 = yeni_dizin("d11"); p11 = _bos_port(); os.makedirs(os.path.join(d11, "logs", "x.log"))  # log yolu DIZIN: pompa dosyayi acamaz
         baslat(d11, [_sahte("x", p11)], out=sus); a11 = _bekle(p11, True)
         yanit = 0
@@ -679,8 +703,8 @@ def self_test():
                 time.sleep(0.25)
     t("S16 gecici dizin silindi", not os.path.exists(tmp))
     ok = all(res)
-    eksik = len(res) < 39  # DSH O-2: test sayisi sessizce dusurulemesin — asgari taban 39 (azalma FAIL olur)
-    print("SELFTEST %s (%d/%d, taban=39)" % ("PASS" if ok and not eksik else "FAIL", sum(res), len(res)))
+    eksik = len(res) < 40  # DSH O-2: test sayisi sessizce dusurulemesin — asgari taban 40 (azalma FAIL olur)
+    print("SELFTEST %s (%d/%d, taban=40)" % ("PASS" if ok and not eksik else "FAIL", sum(res), len(res)))
     return 0 if ok and not eksik else 1
 
 

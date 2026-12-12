@@ -53,3 +53,8 @@ Gercek Linux kosusu yapilmadi (ARM64 deployment'ta). KAPATMA tarafindaki erisim-
 - Kanit boslugu vardi: S38 Popen reddini olcuyordu ama port degisimiyle gercek bind/erken-olum yolu ayrica olculmuyordu. S39 eklendi: ikinci kapali olcumden sonra port doluyor, cocuk gercek bind hatasiyla cikiyor.
 - S39 sonucu: `baslatildi` mesaji YOK, rapor kodu 1, olu cocuk PID'i kayda girmez, belirsiz bayat kayit `ofis_pids.json`'a geri yazilir; kanit `ofis_pids_stale.jsonl`'de kalir. Linux olcum: 39/39 PASS exit=0.
 - Limit 700->720 supersession (olculen 718); test/kontrol gevsetilmedi.
+
+## delta-10 — erken port yarisi FAIL-CLOSED duzeltmesi
+- RED: S40 gosterdi — port ikinci kontrolden once dolarsa kod kaydi `kayitsiz` sayip aktif PID dosyasindan dusuruyor ve rapor kodu 0 kaliyordu (sahiplik belirsizligi kaybi).
+- FIX: `ad in eski` yolu eklendi — port baslatma sirasinda acilirsa kayit KORUNUR, yeni servis BASLATILMAZ, rapor kodu 1 olur; kayit `kayitsiz` sayilmaz. GREEN: 40/40 PASS exit=0.
+- Limit 720->750 supersession (olculen 742); test/kontrol gevsetilmedi.
