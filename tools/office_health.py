@@ -56,13 +56,13 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
     http = http or _http; port_test = port_test or (lambda p: bool(svc) and svc.port_acik(p))
     pid_canli, pid_erisim, kayitli_yas = None, False, None
     if pid_kayit and svc:
-        try: z = svc.surec_zamani(pid_kayit.get("pid", -1))
-        except Exception: z = None  # bozuk kayit/seam istisnasi probe'u cokertmez
-        if z == svc.ERISIM: pid_erisim = True
-        elif z is None: pid_canli = False  # pid hic yok: kesin olu degil ama canli da degil
-        else:
-            try: pid_canli = svc.canli(pid_kayit)
-            except Exception: pid_canli = None  # olcum basarisiz: belirsizlik korunur, cokme yok
+        try:
+            z = svc.surec_zamani(pid_kayit.get("pid", -1))
+            if z == svc.ERISIM: pid_erisim = True
+            elif z is None: pid_canli = False  # normal None: surec bulunamadi
+            else: pid_canli = svc.canli(pid_kayit)
+        except Exception:
+            pid_canli = None  # iki olcumde de istisna, surecin yokluguna kanit degil
         if pid_kayit.get("baslangic") and pid_canli:  # kac saniyedir calisiyor (STARTING penceresi icin)
             try: kayitli_yas = simdi - time.mktime(time.strptime(pid_kayit["baslangic"], "%Y-%m-%dT%H:%M:%S"))
             except (ValueError, OverflowError): kayitli_yas = None
@@ -74,6 +74,8 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
     sahiplik = ("erisim_reddi" if pid_erisim else "canli" if pid_canli is True else "olu/yok" if pid_kayit and pid_canli is False else "dogrulanamadi" if pid_kayit else "kayitsiz") if svc else "dogrulanamadi"
     if kod == 200:
         if not profil.get("shema"):  # viewer profili: 200 + BOS OLMAYAN govde (B2)
+            if ham.strip() and pid_kayit and pid_canli is None:
+                return {"durum": "DEGRADED", "neden": "http200+govde ama pid olculemedi", "sahiplik": sahiplik, "detay": {"port": port}}
             if ham.strip(): return {"durum": "READY", "neden": "http200+govde", "sahiplik": sahiplik, "detay": {"port": port}}
             return {"durum": "DEGRADED", "neden": "http200 ama govde BOS — kanit zayif", "sahiplik": sahiplik, "detay": {"port": port}}
         if obj is not None and not isinstance(obj, dict):  # B1: JSON objesi olmayan gecerli yanit — cokme yok
@@ -115,13 +117,17 @@ def probe_all(dizin=None, http=None, port_test=None):
         except Exception: kayitlar, kayit_hata = {}, "okunamadi"
     out = {ad: probe(ad, pid_kayit=kayitlar.get(ad), http=http, port_test=port_test) for ad in PROFILLER}
     if kayit_hata:
-        for v in out.values(): v["sahiplik"] = "kayit_bozuk: %s" % str(kayit_hata)[:60]  # sahiplik kaniti guvenilmez — sessizce yok sayilmadi
+        for v in out.values():
+            v["sahiplik"] = "kayit_bozuk: %s" % str(kayit_hata)[:60]
+            if v["durum"] == "STOPPED": v.update(durum="UNKNOWN", neden="pid kaydi okunamadi, port kapali")
+            elif v["durum"] == "READY": v.update(durum="DEGRADED", neden="saglikli yanit ama pid kaydi okunamadi")
     return out
 
 
 def self_test():
     import shutil, tempfile, threading
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from unittest.mock import patch
     res = []
     def t(ad, ok): res.append((ad, bool(ok))); print(("[OK]   " if ok else "[FAIL] ") + ad)
     tmp = tempfile.mkdtemp(prefix="_oh_tmp_", dir=os.path.dirname(HERE))
@@ -152,7 +158,7 @@ def self_test():
         t("H7 PROCESS_RUNNING: canli pid + pencere ASIMI + port kapali (takili)", bool(svc) and r7["durum"] == "PROCESS_RUNNING")
         olu = {"pid": 99999999, "olusturma": "x", "port": 8765, "baslangic": "-"}
         r8 = probe("bridge", pid_kayit=olu, http=bozuk, port_test=kapali)
-        t("H8 STOPPED: kayitli pid olu + port kapali", r8["durum"] == "STOPPED")
+        t("H8 STOPPED: kayitli pid olu + port kapali", r8["durum"] == "STOPPED" and r8["sahiplik"] == "olu/yok")
         r9 = probe("bridge", pid_kayit=olu, http=saglikli, port_test=acik)
         t("H9 DEGRADED: saglikli yanit ama kayitli pid OLU — yanlis-surec sahiplenme suphesi", r9["durum"] == "DEGRADED")
         if svc:
@@ -231,13 +237,20 @@ def self_test():
         r26 = probe("bridge", pid_kayit=olu2, http=bozuk, port_test=lambda p: 1 / 0)
         t("H26 port olcum hatasi kapali KANITI degil: UNKNOWN, STOPPED/READY uydurulmaz", r26["durum"] == "UNKNOWN" and "port olculemedi" in r26["neden"])
         if svc:
-            oc0 = svc.canli
-            def boz_canli(k): raise RuntimeError("simule pid olcum hatasi")
-            try:
-                svc.canli = boz_canli
+            with patch.object(svc, "canli", side_effect=RuntimeError("simule pid olcum hatasi")):
                 r27 = probe("bridge", pid_kayit=kayit_canli, http=bozuk, port_test=kapali)
-            finally: svc.canli = oc0
             t("H27 pid olcum hatasi STOPPED degil UNKNOWN; sahiplik dogrulanamadi", r27["durum"] == "UNKNOWN" and r27["sahiplik"] == "dogrulanamadi")
+            with patch.object(svc, "surec_zamani", side_effect=RuntimeError("simule surec zamani hatasi")):
+                r28 = probe("bridge", pid_kayit=kayit_canli, http=bozuk, port_test=kapali)
+                v28 = probe("viewer", pid_kayit=dict(kayit_canli, port=8899), http=saglikli, port_test=acik)
+            t("H28 surec_zamani istisnasi: kapali port UNKNOWN, viewer 200 DEGRADED",
+              r28["durum"] == "UNKNOWN" and v28["durum"] == "DEGRADED"
+              and r28["sahiplik"] == v28["sahiplik"] == "dogrulanamadi")
+            with patch.object(svc, "pid_oku", side_effect=RuntimeError("simule kayit okuma hatasi")):
+                kapali29 = probe_all(tmp, saglikli, kapali)["bridge"]
+                acik29 = probe_all(tmp, saglikli, acik)["bridge"]
+            t("H29 pid_oku istisnasi: kayit yok sayilmaz", kapali29["durum"] == "UNKNOWN"
+              and acik29["durum"] == "DEGRADED" and all(r["sahiplik"].startswith("kayit_bozuk:") for r in (kapali29, acik29)))
         tum = probe_all()
         t("H13 probe_all hicbir servis yokken cokmez", set(tum) == set(PROFILLER) and all(v["durum"] in ("STOPPED", "UNKNOWN", "UNHEALTHY", "READY") for v in tum.values()))
     finally:

@@ -7,8 +7,10 @@ Yeni modul tools/office_health.py; ofis_servis primitifleri yeniden kullanilir (
 ## Riskler
 Yeni dosya, mevcut akisa bagli degil; degrade-import (svc None) da cokmez. UNKNOWN kesinlik uydurmaz.
 ## Guncel sozlesme
-Readiness sema-dogrulamali HTTP kanitidir; liveness ancak PROCESS_RUNNING/STARTING sinyalidir. Erisim reddi, port olcum hatasi veya pid olcum hatasi STOPPED/READY uydurmaz: UNKNOWN/DEGRADED. D-203 sonrasi `ofis_servis` primitifleri (ERISIM/canli/port_acik/pid_oku) ayni kaldi.
+Readiness HTTP kaniti gerektirir; PROCESS_RUNNING/STARTING yalniz liveness sinyalidir. D-203 `ofis_servis` primitifleri degismedi.
+Kayitli PID + kapali port: `surec_zamani` normal None donerse STOPPED/olu/yok; ERISIM ise UNKNOWN/erisim_reddi; `surec_zamani` veya `canli` istisnasinda UNKNOWN/dogrulanamadi. Istisnada saglikli yanit bile (viewer dahil) DEGRADED.
+`pid_oku` hatasi kayit yoklugu degildir: `kayit_bozuk` korunur, kapali portta UNKNOWN, saglikli yanitta DEGRADED. Hatasiz bos kayit davranisi degismez.
 ## Test
-H1-H25 korunur. H26 port olcum hatasinin kapali sayilmadigini, H27 pid olcum hatasinin STOPPED sayilmadigini olcer. Regression 25->27.
+H1-H27 korunur. H8 bulunamayan PID'nin sahipligini de denetler. H26 port, H27 `canli`, H28 `surec_zamani` ve H29 `pid_oku` istisnalarini ayri olcer. Regression 27->29.
 ## Bagimsiz review
-YAPILMADI — korunan yol PR'i, insan review bekler.
+Yeni aday icin bagimsiz inceleme kaydi bekleniyor.

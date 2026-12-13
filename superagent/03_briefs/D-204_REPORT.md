@@ -1,5 +1,4 @@
-# D-204 RAPOR
-
+# D-204 RAPOR — delta-1..5 tarihsel, guncel sonuc delta-6
 - tools/office_health.py YENI (159 satir): probe/probe_all + 7-durum sozlesmesi; ofis_servis import-safe yeniden kullanim.
 - Self-test 13/13 PASS exit=0 (H1-H13: tum durumlar, seam+gercek-mini-sunucu uctan uca, bayat-kanit uretilmez H12).
 - Gercek bug yakalandi: surec-olmayan pid icin pid_canli hic set edilmiyordu -> H9 kirmizi yesil duzeltmesiyle kanitlandi.
@@ -34,3 +33,7 @@
 - Fix: port/pid olcum hatasi kapali/olu kaniti sayilmaz; UNKNOWN doner, sahiplik dogrulanamadi isaretlenir. H26/H27 hedefli regresyon. Readiness/liveness ayrimi degismedi: READY icin sema+HTTP200 sart, PROCESS_RUNNING/STARTING yalniz liveness sinyali.
 - GREEN: `office_health --self-test` 27/27 PASS exit=0. regression 25->27; limit 245->270 supersession (olculen 253). Hata durumlari basari olarak raporlanmiyor: erisim reddi UNKNOWN/DEGRADED, health bozuk/500 UNHEALTHY/DEGRADED.
 - Kalan kapsam-disi gapler: watchdog entegrasyonu ve health yanitinin kriptografik baglanmasi; mevcut kabul olcutlerini engellemez.
+## delta-6 — PID olcum istisnasi (8e42488 uzerinde, Linux builder, python3 tools/office_health.py --self-test)
+- H28 RED 27/28 exit=1: `surec_zamani` RuntimeError -> z=None -> pid_canli=False -> kapali port STOPPED/olu/yok; viewer 200 READY. Artik iki PID olcumunde de istisna UNKNOWN/dogrulanamadi, saglikli yanit DEGRADED. Normal None H8 STOPPED/olu/yok; H26/H27 korundu. Ara GREEN 28/28 exit=0.
+- H29 RED 28/29 exit=1: `pid_oku` hatasinda bos liste STOPPED/READY uretiyordu; `kayit_bozuk` korunarak UNKNOWN/DEGRADED. Son GREEN 29/29 exit=0; regression 27->29. Bagimsiz inceleme kaydi bekleniyor.
+- tools/office_health.py 266/270 SHA256 5a4b07da6d6f9912418f63e71d11a5e8fb02f0a179f516a68023f1b9ac274e3b. Sinir: D-203 icinde None/False'a donusturulen hatalar cagiran taraftan ayirt edilemez.

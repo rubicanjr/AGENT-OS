@@ -11,5 +11,5 @@
   "belgeleme": 5
  },
  "total": 38,
- "note": "delta-5 builder self-test 27/27; bagimsiz review yok -> dogruluk 3"
+ "note": "delta-6 builder self-test 29/29; H28 surec_zamani, H29 pid_oku; yeni aday icin bagimsiz review kaydi bekleniyor -> dogruluk 3"
 }
