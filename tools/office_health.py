@@ -3,9 +3,8 @@
 # PID-canliligi veya acik-port tek basina SAGLIK KANITI DEGILDIR: gercek kanit sema-dogrulamali /health yanitidir.
 # Mukerrer health sistemi YOK: pid/primitive dogrulama ofis_servis'ten yeniden kullanilir (import-safe, __main__ guard).
 # Durumlar: PROCESS_RUNNING STARTING READY DEGRADED UNHEALTHY STOPPED UNKNOWN — hicbiri kesinlik uydurmaz; belirsizlik UNKNOWN.
-import json, os, sys, time
-from urllib import request as urlreq
-from urllib.error import URLError, HTTPError
+import http.client
+import json, os, socket, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
@@ -24,28 +23,95 @@ PROFILLER = {
 BASLANGIC_PENCERE = 30.0  # bu sure icinde port acilmadiysa STARTING degil PROCESS_RUNNING (takili)
 
 
-class _NoRedirect(urlreq.HTTPRedirectHandler):
-    def redirect_request(self, *a): return None  # redirect TAKIP EDILMEZ: localhost-only sozlesmesi (dis sizma yok)
+GOVDE_LIMITI = 8192
 
-_OPENER = urlreq.build_opener(_NoRedirect, urlreq.ProxyHandler({}))  # bos proxy: sistem proxy'si ASLA kullanilmaz
+
+class _ButceliSoket(socket.socket):
+    def __init__(self, son):
+        super().__init__(socket.AF_INET, socket.SOCK_STREAM)
+        self.son = son
+
+    def sureyi_ayarla(self):
+        sure = self.son - time.monotonic()
+        if sure <= 0:
+            raise TimeoutError("HTTP sure asimi")
+        self.settimeout(sure)
+
+    def recv_into(self, *args, **kwargs):
+        # socket.makefile: readline/read tek cagrida birden cok recv yapabilir.
+        self.sureyi_ayarla()
+        return super().recv_into(*args, **kwargs)
+
+
+def _govde(r):
+    uzunluk = r.getheader("Content-Length")
+    aktarim = r.getheader("Transfer-Encoding")
+    if r.headers.defects:
+        raise http.client.HTTPException("bozuk baslik")
+    if aktarim is None:
+        if uzunluk is not None:
+            if not uzunluk.strip().isdigit() or r.length is None or r.length > GOVDE_LIMITI:
+                raise http.client.HTTPException("gecersiz Content-Length")
+            return r.read()  # sinirli uzunluk; erken EOF -> IncompleteRead
+        veri = r.read(GOVDE_LIMITI)
+        if len(veri) == GOVDE_LIMITI and r.read(1):
+            raise http.client.HTTPException("govde limiti")
+        return veri
+    if uzunluk is not None or aktarim.lower() != "chunked":
+        raise http.client.HTTPException("belirsiz aktarim")
+
+    return _chunk_govde(r.fp)
+
+
+def _chunk_govde(fp):
+    # http.client standart okuyucusu veri sonundaki iki baytin CRLF oldugunu denetlemez.
+    veri = bytearray()
+    while True:
+        satir = fp.readline(8193)
+        boyut = satir[:-2].partition(b";")[0]
+        if not satir.endswith(b"\r\n") or not boyut or boyut.strip(b"0123456789abcdefABCDEF"):
+            raise http.client.HTTPException("bozuk chunk boyutu")
+        n = int(boyut, 16)
+        if n == 0:
+            while True:
+                satir = fp.readline(8193)
+                if satir == b"\r\n":
+                    return bytes(veri)
+                if not satir.endswith(b"\r\n") or b":" not in satir:
+                    raise http.client.HTTPException("bozuk chunk sonu")
+        if n > GOVDE_LIMITI - len(veri):
+            raise http.client.HTTPException("govde limiti")
+        parca = fp.read(n)
+        if len(parca) != n or fp.read(2) != b"\r\n":
+            raise http.client.IncompleteRead(parca)
+        veri.extend(parca)
+
 
 def _http(port, yol, timeout=TIMEOUT):
-    """(kod, obj|None, ham) — timeout/baglanti hatasi (None,None,''); JSON bozuksa obj None ama ham dolu.
-    B8: toplam sure sinirli (yavas/trickle sunucusu sonsuza kadar bekletemez); B6: redirect/proxy yok."""
+    """Tek IPv4 loopback baglantisi; proxy/redirect yok. Eksik HTTP kanit degildir."""
+    son = time.monotonic() + timeout
+    hata = (None, None, "")
+    if not yol.startswith("/") or any(not 33 <= ord(c) <= 126 for c in yol):
+        return hata
+    istek = "GET %s HTTP/1.1\r\nHost: %s:%d\r\nConnection: close\r\n\r\n" % (yol, HOST, port)
     try:
-        r = _OPENER.open("http://%s:%d%s" % (HOST, port, yol), timeout=timeout)
-        parca, ham, son = 0, [], time.time() + timeout  # toplam deadline — recv basina degil butun okuma icin
-        while time.time() < son:
-            try: parca = r.read(2048)
-            except OSError: break
-            if not parca: break
-            ham.append(parca)
-            if sum(len(x) for x in ham) >= 8192: break
-        metin = b"".join(ham).decode("utf-8", "replace")
-        try: return r.status, json.loads(metin), metin
-        except ValueError: return r.status, None, metin
-    except HTTPError as e: return e.code, None, ""
-    except (URLError, OSError): return None, None, ""
+        with _ButceliSoket(son) as s:
+            s.sureyi_ayarla()
+            s.connect((HOST, port))
+            s.sureyi_ayarla()
+            s.sendall(istek.encode("ascii"))
+            with http.client.HTTPResponse(s) as r:
+                r.begin()
+                if r.status != 200:
+                    return (r.status, None, "") if time.monotonic() < son else hata
+                metin = _govde(r).decode("utf-8", "replace")
+    except (http.client.HTTPException, OSError):
+        return hata
+    try:
+        obj = json.loads(metin)
+    except (ValueError, RecursionError):
+        obj = None
+    return (200, obj, metin) if time.monotonic() < son else hata
 
 
 def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None):
@@ -214,6 +280,108 @@ def _servis_testleri(tmp, t):
     bekle("H52 dolu dosyada viewer kaydi yok", sonuc("viewer"), ("READY", "kayitsiz"))
 
 
+def _http_testleri(t):
+    import http.client, socketserver, threading
+    from unittest.mock import patch
+
+    bas = b"HTTP/1.1 200 OK\r\nContent-Length: "
+    chunk = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"
+    saglik = b'{"ok":true,"events":1,"journal":"j"}'
+    def tam(b):
+        return bas + str(len(b)).encode() + b"\r\n\r\n" + b
+
+    yanit = {
+        "/bozuk": b"not http\r\n\r\n",
+        "/yarim": bas + b"99\r\n\r\n" + saglik,
+        "/chunk": chunk + b"1\r\nx\r\nzzz\r\n",
+        "/kesik": b"",
+        "/saglik": tam(saglik),
+        "/viewer": chunk + b"2\r\nok\r\n0\r\n\r\n",
+        "/ayrac": chunk + b"2\r\nokXX0\r\n\r\n",
+        "/buyuk": tam(b"x" * 8193),
+        "/sinir": tam(b"x" * 8192),
+    }
+    kapandi = threading.Event()
+    istekler = []
+    class Sunucu(socketserver.StreamRequestHandler):
+        def handle(self):
+            self.connection.settimeout(2)
+            satir = self.rfile.readline()
+            if not satir: return  # port_acik
+            yol = satir.split()[1].decode()
+            while self.rfile.readline() not in (b"\r\n", b""): pass
+            istekler.append(yol)
+            try:
+                if yol in ("/govde", "/baslik"):
+                    self.wfile.write(bas + (b"16\r\n\r\n" if yol == "/govde" else b"16\r\nX-Test: "))
+                    for _ in range(16):
+                        self.wfile.write(b"x")
+                        time.sleep(0.05)
+                    if yol == "/baslik": self.wfile.write(b"\r\n\r\n" + b"x" * 16)
+                elif yol == "/kapat":
+                    self.wfile.write(bas + b"4096\r\n\r\n" + b"x" * 2048)
+                    if not self.rfile.read(1): kapandi.set()
+                elif yol == "/ortak":
+                    time.sleep(0.13)
+                    self.wfile.write(bas + b"2\r\n\r\n")
+                    time.sleep(0.13)
+                    self.wfile.write(b"ok")
+                else:
+                    self.wfile.write(yanit[yol])
+            except ConnectionError:
+                if yol == "/kapat": kapandi.set()
+
+    with socketserver.TCPServer((HOST, 0), Sunucu) as srv:
+        port = srv.server_address[1]
+        yanit["/control"] = tam(json.dumps({"ok": True, "port": port, "kinds": 1}).encode())
+        def profil(ad, yol):
+            return dict(PROFILLER[ad], port=port, yol=yol)
+
+        def dene(ad, yol, beklenen, servis="viewer"):
+            try:
+                durum = probe(servis, profil=profil(servis, yol))["durum"]
+            except http.client.HTTPException as e:
+                durum = type(e).__name__
+            t(ad + " -> " + durum, yol in istekler and durum == beklenen)
+
+        def sure_testi(ad, yol):
+            ilk = time.monotonic()
+            sonuc = _http(port, yol, timeout=0.2)
+            sure = time.monotonic() - ilk
+            t("%s %s 200ms -> %.1fms kod=%s" % (ad, yol, sure * 1000, sonuc[0]),
+              yol in istekler and sonuc == (None, None, "") and 0.14 <= sure < 0.45)
+
+        sunucu = threading.Thread(target=srv.serve_forever, args=(0.01,))
+        sunucu.start()
+        try:
+            dene("H53 gecersiz HTTP status", "/bozuk", "UNHEALTHY")
+            dene("H54 eksik Content-Length, gecerli JSON", "/yarim", "UNHEALTHY", "bridge")
+            dene("H55 bozuk chunk boyutu", "/chunk", "UNHEALTHY")
+            sure_testi("H56", "/govde")
+            sure_testi("H57", "/baslik")
+            yollar = {"bridge": "/bozuk", "control": "/control", "viewer": "/viewer"}
+            with patch.dict(PROFILLER, {k: profil(k, v) for k, v in yollar.items()}):
+                try:
+                    durumlar = {k: v["durum"] for k, v in probe_all().items()}
+                except http.client.HTTPException as e:
+                    durumlar = type(e).__name__
+            t("H58 probe_all hata izolasyonu " + str(durumlar),
+              durumlar == {"bridge": "UNHEALTHY", "control": "READY", "viewer": "READY"})
+            once = set(threading.enumerate())
+            sonuc = _http(port, "/kapat", timeout=0.2)
+            t("H59 timeout: kismi govde yok, sunucu EOF/reset, yeni thread yok",
+              kapandi.wait(1) and sonuc == (None, None, "") and set(threading.enumerate()) <= once)
+            dene("H60 gecerli HTTP 200", "/saglik", "READY", "bridge")
+            dene("H61 yanitsiz baglanti kesildi", "/kesik", "UNHEALTHY")
+            dene("H62 chunk veri sonu CRLF degil", "/ayrac", "UNHEALTHY")
+            dene("H63 8192 bayt ustu eksik kanit", "/buyuk", "UNHEALTHY")
+            sure_testi("H64 ortak baslik+govde butcesi", "/ortak")
+            t("H65 tam 8192 bayt kabul", _http(port, "/sinir") == (200, None, "x" * 8192))
+        finally:
+            srv.shutdown()
+            sunucu.join()
+
+
 def self_test():
     import shutil, tempfile, threading
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -342,6 +510,7 @@ def self_test():
             t("H29 pid_oku istisnasi: kayit yok sayilmaz", kapali29["durum"] == "UNKNOWN"
               and acik29["durum"] == "DEGRADED" and all(r["sahiplik"].startswith("kayit_bozuk:") for r in (kapali29, acik29)))
         if svc: _servis_testleri(tmp, t)
+        _http_testleri(t)
         tum = probe_all()
         t("H13 probe_all hicbir servis yokken cokmez", set(tum) == set(PROFILLER) and all(v["durum"] in ("STOPPED", "UNKNOWN", "UNHEALTHY", "READY") for v in tum.values()))
     finally:

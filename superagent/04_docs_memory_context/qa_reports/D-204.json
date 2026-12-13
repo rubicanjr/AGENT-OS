@@ -11,5 +11,5 @@
   "belgeleme": 5
  },
  "total": 38,
- "note": "delta-7 builder self-test 52/52, H30-H52 D-203 entegrasyonu ve CLI. Yeni aday icin bagimsiz review kaydi bekleniyor -> dogruluk 3"
+ "note": "delta-8 Linux Builder: H1-H52 korundu, H53-H65 gercek TCP, 65/65 exit=0. R1 protokol hatasi ve R2 ortak sure butcesi. Bagimsiz review kaydi bekleniyor -> dogruluk 3"
 }

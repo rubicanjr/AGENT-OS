@@ -1,4 +1,4 @@
-# D-204 RAPOR — delta-1..6 tarihsel, guncel sonuc delta-7
+# D-204 RAPOR — delta-1..7 tarihsel, guncel sonuc delta-8
 - tools/office_health.py YENI (159 satir): probe/probe_all + 7-durum sozlesmesi; ofis_servis import-safe yeniden kullanim.
 - Self-test 13/13 PASS exit=0 (H1-H13: tum durumlar, seam+gercek-mini-sunucu uctan uca, bayat-kanit uretilmez H12).
 - Gercek bug yakalandi: surec-olmayan pid icin pid_canli hic set edilmiyordu -> H9 kirmizi yesil duzeltmesiyle kanitlandi.
@@ -51,3 +51,18 @@
 - D-203 portsuz kayit READY/canli, PID ayni olusturma farkli DEGRADED/olu/yok, dolu dosyada kayitsiz viewer READY/kayitsiz. Ayni H1-H52 ile d581ebb RED 37/52 exit=1, aday GREEN 52/52 exit=0. Regression 49->52.
 - Izole VM, gercek ofis_servis.baslat ve varsayilan portlar (8765/8899/8767), gecici journal ve durum dizini. Uc serviste CLI READY/canli, probe_all(None) READY/kayitsiz, sonlanmis cocuk PID kaydiyla DEGRADED/olu/yok. kapat sonrasi uc port kapali.
 - tools/office_health.py 358/365 SHA256 fab519a1a9f35d6af5783ccead908baa8c0e17ba16ed35988d75c721747cb878. T1/T6/T9 korundu. Bagimsiz inceleme bekleniyor.
+
+## delta-8 — Gercek Durum (Linux Builder, Python 3.10.12)
+- 083b564 orijinal H1-H52 52/52. Ayni koda yalniz H53-H65 eklenince RED 55/65 exit=1. Duzeltme sonrasi `python3 -X dev tools/office_health.py --self-test` 65/65 exit=0. H1-H52 testleri degismedi.
+- R1: HTTPException ailesi yakalanmiyordu (H53/H58 BadStatusLine; H55 IncompleteRead); boyutlu read erken EOF'ta tam JSON gorunumlu eksik govdeyi kabul etti (H54 READY). Artik HTTPException/OSError kanit uretmez. Acik port UNHEALTHY; H58 control ve viewer READY.
+- R2: eski sayac basliklardan sonra basliyor, read(2048) icindeki recv'leri sinirlamiyordu. Tek monotonik bitis, connect/sendall ve socket.makefile altindaki her recv_into icin kalan sure, donuste son kontrol. Baslik+govde dahil; timeout'ta kismi 200 yok.
+- 200 ms butce, RED -> GREEN: H56 16 bayt/50 ms aralik 756.6 -> 201.0 ms; H57 baslik 857.5 -> 200.8 ms; H64 iki asama 262.1 -> 200.8 ms. RED kod=200, GREEN kod=None. Tolerans [140,450) ms ve bos sonuc birlikte zorunlu; H18 tek basina yeterli degildi.
+- Gercek TCP: H53-H65 (H58 yalniz profil port/yollari gecici, HTTP ve port olcumu gercek). H59 sunucuda EOF/reset + yeni thread yok; H60 gecerli 200, H61 kopma, H62 bozuk chunk ayraci, H63/H65 8193 ret/8192 kabul. H11/H12/H17/H18 de gercek ag.
+- Kontrollu girdiler: H1-H10, H14-H16, H19-H46, H49-H52 HTTP/port seam veya PID hata enjeksiyonu; H47/H48 CLI alt sureci, H13 ortam probe'u. Bunlar yeni TCP protokol kaniti olarak sayilmadi.
+- Ek Linux dongusu: 18 senaryo x 10, 180/180 karsi uc EOF/reset; FD 4->4, yeni thread 0. 30 duraklama (status/govde/trailer, 100 ms): 100.9-101.7 ms. Uretim thread/process baslatmaz. Socket ve HTTPResponse `with` icinde kapanir.
+- `python3 tools/office_control.py --self-test` 33/33, `python3 scripts/ofis_servis.py --self-test` 40/40 exit=0. Gercek uc HTTP servisi gecici portlarla eslesen PID READY, sonlanmis PID DEGRADED.
+- Yalniz IPv4 loopback, proxy/redirect yok. Content-Length, chunk sinirlari ve EOF denetlenir; 8192 bayt ustu kesilip READY sayilmaz. Butce her HTTP icindir; PID/port olcumu ve diger servisler dahil degil. Zamanlayici gecikmesi mumkun.
+- T1/T6/T9/T13: donmus yol, bagimlilik, gate ve eski test degisikligi yok. Builder bagimsiz inceleme/verify kaydi uretmedi. Yeni SHA icin CI ve bagimsiz inceleme ayridir.
+- SHA256 tools/office_health.py 527/565 3cf9e1a1f04dce083856b7475d7b849500a93e939d721872c16d069ecf251ad1; scripts/ci_regression.txt 21/40 195bf596fa82b6510fcaba88cd36e322faace5b4696ec72e8d98886e6e19b932 (52->65).
+- superagent/03_briefs/D-204_BRIEF.md 26/30 541bc3625a9477f6324e78b78ae511b3bcf76b81a540cd91ca8a0429b452fc05; D-204_allowlist.json 37/50 ac66ab7fa122be338f09fc268c8b0f2c3a18ce5dc7d690583b3afd739f012bd2 (kod 365->565, rapor 55->75).
+- superagent/04_docs_memory_context/qa_reports/D-204.json 15/20 d56a9e325b7abde32527f0f54e6467672956f21fbdc34689ebd4c5fda434e6c1; superagent/00_charter/DECISION_LOG.md 280/320 86835c4a25723d0afbf8ccf8b499c9a9c5d9487b4f30e9dfcfd1b986f81c89e4 (sona ek).

@@ -18,5 +18,9 @@ Kayitli PID + kapali port: `surec_zamani` normal None donerse STOPPED/olu/yok; E
 ## Test
 H1-H29 korunur. H30-H46 gercek `pid_yaz`/`pid_oku`, servis/profil, sahiplik ve hata matrisi. H47-H48 izole CLI, H49 hatali baslangic. Regression 29->49.
 H50-H52 D-203 asgari kayit semasini (pid + olusturma), PID yeniden kullanimini ve dolu dosyada kayitsiz servisi ayri olcer. Regression 49->52.
+## HTTP olcumu (delta-8)
+- Yalniz 127.0.0.1; proxy ve yonlendirme yok. Baglanti, gonderim, basliklar ve govde tek `time.monotonic()` butcesini paylasir. Her ham okumada yalniz kalan sure kullanilir.
+- Acik portta protokol hatasi, eksik aktarim, 8192 baytin asilmasi veya timeout: HTTP kaniti yok, UNHEALTHY. Diger servisler olculur. Tam 200 yanitinda mevcut sema ve sahiplik kurallari gecerlidir.
+- H1-H52 korunur. H53-H65 gercek TCP: hata izolasyonu, yavas baslik/govde, kaynak kapanisi, gecerli 200, chunk ve boyut sinirlari. H56/H57/H64: 200 ms, 140-450 ms araligi ve sonuc bos olmali. Regression 52->65.
 ## Bagimsiz review
 Yeni aday icin bagimsiz inceleme kaydi bekleniyor.
