@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # office_control.py - D-125/D-134 OFFICE_CONTROL_PLANE: niyet konsolu. NIYET -> SABIT komut sablonu.
 # KEYFI SHELL YOK. stdlib-only; bind YALNIZ 127.0.0.1; port 8767. Token: startup stdout + --show-token (maske).
-import http.client, io, json, os, re, secrets, shutil, subprocess, sys, tempfile, threading
+import base64, http.client, io, json, os, re, secrets, shutil, stat, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib import request as urlreq
@@ -9,16 +9,11 @@ HERE, ROOT = Path(__file__).resolve().parent, Path(__file__).resolve().parent.pa
 sys.path.insert(0, str(HERE))
 import office_stream as stream, office_dispatch as dispatch
 import office_chat as chatmod
-PY, TOKEN = sys.executable, ""
-HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
-HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192
-DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,24}$")
-ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HOLD|DONE)|[A-Za-z0-9_.\-:]{1,40})$")
-SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
-ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), ("OK", "RED", "BLOCKED")
-DEFMOD, TDIR_ENV = "tools/office_control.py", "AGENT_OS_TOKEN_DIR"   # token dosyasi REPO DISINDA
-AUDIT = {"tools/office_control.py": 310, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210,
-         "tools/independent_audit.py": 150, "tools/incident_log.py": 170, "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
+PY, TOKEN = sys.executable, ""; HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
+HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192; DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,24}$")
+ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HOLD|DONE)|[A-Za-z0-9_.\-:]{1,40})$"); SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
+ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), ("OK", "RED", "BLOCKED"); DEFMOD, TDIR_ENV = "tools/office_control.py", "AGENT_OS_TOKEN_DIR"   # token dosyasi REPO DISINDA
+AUDIT = {"tools/office_control.py": 310, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210, "tools/independent_audit.py": 150, "tools/incident_log.py": 170, "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
 INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat")
 SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
         "health": ("Bridge saglik", ["decision_id"], "GET bridge /health"),
@@ -29,6 +24,25 @@ SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
         "commit": ("Commit (gate sonrasi)", ["decision_id", "message"], "gate -> git add -- <allowlist yollari> -> git commit -m <did>: <msg> -> git log -1"),
         "audit": ("Bagimsiz denetim", ["decision_id", "module?"], "independent_audit.py --decision <did> --module <m> --limit <m>=<n>"),
         "chat": ("Ofis sohbeti (D-126)", ["decision_id", "text"], "office_chat.parse -> tier -> WRITE icin confirm sart -> ic niyet")}
+def _is_nt(): return os.name == "nt"  # test seam: monkeypatch ile posix simule edilir (os.name patch'i pathlib'i kirar - olculdu)
+def _ps():
+    import shutil as _s; return _s.which("powershell") or _s.which("pwsh") or "powershell"  # PS cross-platform; yoksa OSError graceful
+def _win_acl_verify(yol):
+    ps = ("$ErrorActionPreference='Stop';$p=$env:AGENT_OS_ACL_PATH;$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;"
+          "$a=Get-Acl -LiteralPath $p;$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));if($a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited){exit 0};exit 1")
+    env, enc = dict(os.environ, AGENT_OS_ACL_PATH=yol), base64.b64encode(ps.encode("utf-16le")).decode("ascii")
+    return subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc], capture_output=True, env=env, timeout=15).returncode == 0
+def _win_acl_write(yol, tok):
+    # Token stdin'den gelir (komut satirina/script'e yazilmaz). DACL, yazilan baytlar ONCESI ayni acik $fs handle'i uzerinden dogrulanir.
+    ps = ("$ErrorActionPreference='Stop';$p=$env:AGENT_OS_ACL_PATH;$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;"
+          "$acl=New-Object System.Security.AccessControl.FileSecurity;$acl.SetAccessRuleProtection($true,$false);"
+          "$rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.Security.AccessControl.AccessControlType]::Allow);$acl.SetAccessRule($rule);$fs=$null;try{"
+          "$fs=[System.IO.FileStream]::new($p,[System.IO.FileMode]::CreateNew,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.IO.FileShare]::None,4096,[System.IO.FileOptions]::None,$acl);"
+          "$a=$fs.GetAccessControl();$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));"
+          "if(-not($a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited)){exit 3};"
+          "$tok=[Console]::In.ReadToEnd();$b=[System.Text.Encoding]::UTF8.GetBytes($tok);$fs.Write($b,0,$b.Length);$fs.Flush($true);exit 0}finally{if($fs){$fs.Close()}}")
+    env, enc = dict(os.environ, AGENT_OS_ACL_PATH=yol), base64.b64encode(ps.encode("utf-16le")).decode("ascii")
+    return subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc], input=tok, text=True, capture_output=True, env=env, timeout=15).returncode == 0
 def token_dir(): return Path(os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os"))
 def token_path(): return token_dir() / "control.token"
 def mask(t): return (t[:4] + "…") if len(t) > 4 else "***"
@@ -62,7 +76,7 @@ def _argv(kind, b, did):
     if kind == "verify":
         p = (ROOT / "scripts" / ("office_verifier_%s.ps1" % did.replace("-", "").lower())).resolve()
         if p.parent != (ROOT / "scripts").resolve(): raise ValueError("verify_outside_scripts")
-        return ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(p)]
+        return [_ps(), "-ExecutionPolicy", "Bypass", "-File", str(p)]
     if kind == "dispatch": return [PY, s("office_dispatch.py"), "--decision", did]
     if kind == "gate": return [PY, s("role_gate.py"), "--check", did, "commit", "COMMITTER", "rubi-committer"]
     if kind == "audit":
@@ -118,13 +132,27 @@ def _execute(kind, b, did, run, cwd, files=None, log=None):
     if r["timeout"]: return 504, {"error": "timeout", "kind": kind}
     return 200, {"kind": kind, "exit": r["code"], "tail": _tail(r["out"])}
 def _persist(tok):
+    """True=token atomik+0600/ACL ile yazildi; False=guvenlik kontrolu basarisiz (cagiran servisi BASLATMAMALI — fail-closed)."""
     try:
         token_dir().mkdir(parents=True, exist_ok=True)
-        p = token_path(); p.write_text(tok, encoding="utf-8")
-        try: os.chmod(p, 0o600)
-        except OSError: pass
-        if subprocess.run(["icacls", str(p), "/inheritance:r", "/grant:r", (os.environ.get("USERNAME") or "USER") + ":F"], capture_output=True, timeout=15).returncode: print("[WARN] token ACL uygulanamadi", file=sys.stderr)
-    except (OSError, subprocess.SubprocessError) as e: print("[WARN] token dosyasi yazilamadi: %s" % e, file=sys.stderr)
+        p = token_path()
+        if p.is_symlink(): raise OSError("token yolu symlink — yazilmaz")
+        gecici = str(p) + ".tmp." + secrets.token_hex(4)  # tahmin-edilemez + O_EXCL: temp uzerinde yarisa girilmez
+        try:
+            if _is_nt():
+                if not _win_acl_write(gecici, tok): raise OSError("token ACL ayni acik handle uzerinde yazimdan once dogrulanamadi/yazim basarisiz — guvensiz birakilmaz")
+                if not _win_acl_verify(gecici): raise OSError("token ACL yazim sonrasi dogrulanamadi — guvensiz birakilmaz")
+            else:
+                fd = os.open(gecici, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)  # icerik ONCE gecici dosyada: token yolunda yarim icerik hic gorunmez
+                with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(tok); f.flush(); os.fsync(f.fileno())
+                if stat.S_IMODE(os.stat(gecici).st_mode) != 0o600: raise OSError("token izni 0600 dogrulanamadi — bit yoksayan fs")
+            os.replace(gecici, str(p))  # atomik degisim: kesintide ya eski ya yeni TAM icerik; rename symlink'in KENDISINI degistirir, hedefe dokunmaz
+        except (OSError, subprocess.SubprocessError):
+            try: os.unlink(gecici)
+            except OSError: pass
+            raise
+        return True
+    except (OSError, subprocess.SubprocessError) as e: print("[WARN] token dosyasi guvenli yazilamadi: %s" % e, file=sys.stderr); return False
 def run_intent(kind, body, deps=None):
     d = deps or {}
     if kind not in INTENTS: return 400, {"error": "kind_not_allowed", "kind": str(kind)[:40]}
@@ -205,12 +233,12 @@ def _req(port, method, path, token=None, body=None, origin=None):
     except ValueError: return r.status, None
 def self_test():
     global TOKEN
-    base, ok, seen = Path(tempfile.mkdtemp(prefix="d125_")), [], []
-    sbase = Path(tempfile.mkdtemp(prefix=".d125s_", dir=str(ROOT)))
-    old, oldtd = os.environ.get(stream.ENV), os.environ.get(TDIR_ENV)
-    TOKEN = secrets.token_urlsafe(24)
+    base, ok, seen = Path(tempfile.mkdtemp(prefix="d125_")), [], []; sbase = Path(tempfile.mkdtemp(prefix=".d125s_", dir=str(ROOT)))
+    old, oldtd = os.environ.get(stream.ENV), os.environ.get(TDIR_ENV); TOKEN = secrets.token_urlsafe(24)
     os.environ[stream.ENV], os.environ[TDIR_ENV] = str(sbase / "ev.jsonl"), str(base / "tokdir")
-    chk = lambda n, c: ok.append((n, bool(c)))
+    def chk(n, c):
+        ok.append((n, bool(c)))
+        if not c: print("[FAIL-ERKEN] " + n, file=sys.stderr)  # CI stderr'i yakalanir; FAIL adi kaybolmaz
     gitlog = lambda repo: len([l for l in _sh(["git", "log", "--oneline"], 30, str(repo))["out"].splitlines() if l.strip()])
     def gate(allow):
         def run(argv, timeout=TIMEOUT, cwd=None):
@@ -227,10 +255,8 @@ def self_test():
     port = srv.server_address[1]; post = lambda b, t=TOKEN: _req(port, "POST", "/intent", t, b)
     try:
         for name, args, want, why in (
-                ("C1 tokensuz POST -> 401", ({"kind": "status", "decision_id": "D-125"}, None), 401, "unauthorized"),
-                ("C2 yanlis token -> 401", ({"kind": "status", "decision_id": "D-125"}, "yanlis"), 401, "unauthorized"),
-                ("C3 allowlist disi kind -> 400", ({"kind": "shell", "decision_id": "D-125"},), 400, "kind_not_allowed"),
-                ("C4 decision_id regex disi -> 400", ({"kind": "status", "decision_id": "D-12"},), 400, "bad_decision_id"),
+                ("C1 tokensuz POST -> 401", ({"kind": "status", "decision_id": "D-125"}, None), 401, "unauthorized"), ("C2 yanlis token -> 401", ({"kind": "status", "decision_id": "D-125"}, "yanlis"), 401, "unauthorized"),
+                ("C3 allowlist disi kind -> 400", ({"kind": "shell", "decision_id": "D-125"},), 400, "kind_not_allowed"), ("C4 decision_id regex disi -> 400", ({"kind": "status", "decision_id": "D-12"},), 400, "bad_decision_id"),
                 ("C22 ascii-disi token -> 401 (handler cokmez)", ({"kind": "status", "decision_id": "D-125"}, "tokenç"), 401, "unauthorized")):
             s, b = post(*args); seen.append(b); chk(name, s == want and b["error"] == why)
         s, b = _req(port, "GET", "/health", None, None, "http://evil.example"); seen.append(b)
@@ -256,26 +282,85 @@ def self_test():
         chk("C13 token response/journal'da YOK", TOKEN not in json.dumps(seen, ensure_ascii=False) and TOKEN not in (jp.read_text(encoding="utf-8") if jp.exists() else ""))
         cnt = {"n": 0}
         def count_run(argv, timeout=TIMEOUT, cwd=None):
-            cnt["n"] += 1
-            if "--check" in argv: return {"code": 0, "timeout": False, "out": json.dumps({"allowed": True, "reason": "ok"})}
-            return {"code": 0, "timeout": False, "out": "mock-ok"}
+            cnt["n"] += 1; ck = "--check" in argv
+            return {"code": 0, "timeout": False, "out": json.dumps({"allowed": True, "reason": "ok"}) if ck else "mock-ok"}
         for name, txt, cfm, want, cond in (
-                ("C17 chat bilinmeyen -> clarify, ic niyet KOSULMADI", "zigo zaga anlasilmaz", None, 0, lambda b: "clarify" in b),
-                ("C18 chat WRITE confirm'suz -> needs_confirm, ic niyet KOSULMADI", "D-125 gate", None, 0, lambda b: b.get("needs_confirm") is True),
-                ("C19 chat WRITE confirm=true -> ic niyet kosuldu", "D-125 gate", True, 1, lambda b: b.get("chat") is True),
-                ("C20 chat READ confirm'suz -> aninda kosuldu, needs_confirm YOK", "durum", None, 1, lambda b: b.get("chat") is True and not b.get("needs_confirm"))):
+                ("C17 chat bilinmeyen -> clarify, ic niyet KOSULMADI", "zigo zaga anlasilmaz", None, 0, lambda b: "clarify" in b), ("C18 chat WRITE confirm'suz -> needs_confirm, ic niyet KOSULMADI", "D-125 gate", None, 0, lambda b: b.get("needs_confirm") is True),
+                ("C19 chat WRITE confirm=true -> ic niyet kosuldu", "D-125 gate", True, 1, lambda b: b.get("chat") is True), ("C20 chat READ confirm'suz -> aninda kosuldu, needs_confirm YOK", "durum", None, 1, lambda b: b.get("chat") is True and not b.get("needs_confirm"))):
             cnt["n"] = 0; body = {"decision_id": "D-125", "text": txt}
             if cfm is not None: body["confirm"] = cfm
             s, b = run_intent("chat", body, {"run": count_run, "cwd": str(repo)}); seen.append(b)
             chk(name, s == 200 and cond(b) and (cnt["n"] == 0 if want == 0 else cnt["n"] > 0))
         s, b = post({"kind": "chat", "decision_id": "D-125", "text": "x" * 500}); seen.append(b)
         chk("C21 chat uzun metin -> 400 bad_text", s == 400 and b["error"] == "bad_text")
-        tp, st, got = token_path(), io.StringIO(), []       # C15: show-token maske + dosya yok -> exit 2
-        s1 = show_token(st, got.append); a1 = s1 == 2 and got == [] and not tp.exists()
+        tp, st, got = token_path(), io.StringIO(), []; s1 = show_token(st, got.append); a1 = s1 == 2 and got == [] and not tp.exists()  # C15: show-token maske + dosya yok -> exit 2
         token_dir().mkdir(parents=True, exist_ok=True); tp.write_text(TOKEN, encoding="utf-8")
-        st, got = io.StringIO(), []; s2 = show_token(st, got.append); txt = st.getvalue()
-        a2 = s2 == 0 and TOKEN not in txt and mask(TOKEN) in txt and got == [TOKEN]
+        st, got = io.StringIO(), []; s2 = show_token(st, got.append); txt = st.getvalue(); a2 = s2 == 0 and TOKEN not in txt and mask(TOKEN) in txt and got == [TOKEN]
         chk("C15 show-token: yok->exit2, var->maske+exit0", a1 and a2)
+        import unittest.mock as _um
+        g = globals(); orig_nt = g["_is_nt"]; g["_is_nt"] = lambda: False  # posix simulasyonu (seam)
+        try:
+            with _um.patch("subprocess.run") as mr:
+                _persist("T" * 10)
+            chk("C22 posix simulasyonu: Windows ACL yardimcisi hic cagrilmaz (chmod 600 POSIX'te yeterli; bit yoksayan fs fail-closed)", mr.call_count == 0)
+        finally:
+            g["_is_nt"] = orig_nt
+        chk("C23 _ps() her zaman string doner (pwsh fallback dahil)", isinstance(_ps(), str) and len(_ps()) > 0)
+        os.umask(0o022); tp2 = token_path()
+        if tp2.exists(): tp2.unlink()
+        r24 = _persist("S" * 10); m1 = stat.S_IMODE(os.stat(tp2).st_mode) if tp2.exists() else -1
+        if tp2.exists(): os.chmod(tp2, 0o644)
+        r25 = _persist("S" * 10); m2 = stat.S_IMODE(os.stat(tp2).st_mode) if tp2.exists() else -1; m_ok = (tp2.exists() and tp2.read_text() == "S" * 10) if os.name == "nt" else (m1 == m2 == 0o600)
+        chk("C24/C25 persist=True + control.token mevcut; yeni dosya 0600 atomik + 0644->0600 daraltilir (nt: yazim tamamlanir)", r24 and r25 and m_ok)
+        hedef = os.path.join(base, "hedef.txt"); open(hedef, "w").write("dokunma"); (tp2.exists() or tp2.is_symlink()) and tp2.unlink()
+        os.symlink(hedef, tp2); _persist("Z" * 10)
+        chk("C26 symlink token yolu yazilmaz; hedef dosya degismez", open(hedef).read() == "dokunma" and tp2.is_symlink())
+        tp2.unlink(); tp2.write_text("eski", encoding="utf-8")
+        if os.name == "nt":
+            def yazim_hata(yol, veri):
+                with open(yol, "w", encoding="utf-8") as f: f.write(veri[:2])
+                return False
+            ow2 = globals()["_win_acl_write"]; globals()["_win_acl_write"] = yazim_hata
+            try: r27 = _persist("YENI" * 3)
+            finally: globals()["_win_acl_write"] = ow2
+        else:
+            with _um.patch.object(os, "fsync", side_effect=OSError("simule yazim hatasi")): r27 = _persist("YENI" * 3)
+        chk("C27 yazim hatasi fail-closed: False doner, eski icerik KORUNUR, gecici kalinti yok (atomik temp+rename)",
+            r27 is False and tp2.read_text() == "eski" and not [x for x in os.listdir(os.path.dirname(str(tp2))) if ".tmp." in x])
+        chk("C28 basarili yazim True doner (basari/basarisizlik cagirana AKTARILIR)", _persist("K" * 8) is True)
+        g3 = globals(); on3 = g3["_is_nt"]; g3["_is_nt"] = lambda: True  # nt sim: ACL reddi -> False + token yolu yazilmaz
+        try:
+            with _um.patch("subprocess.run") as mrun:
+                mrun.return_value = type("R", (), {"returncode": 1})()
+                tp2.unlink(); r30 = _persist("I" * 8)
+        finally: g3["_is_nt"] = on3
+        chk("C30 ACL reddi fail-closed: False doner, guvensiz token birakilmaz", r30 is False and not tp2.exists())
+        blok = Path(base) / "degil-dizin"; blok.write_text("x", encoding="utf-8")
+        import socket; sk = socket.socket(); sk.bind((HOST, 0)); acik = sk.getsockname()[1]; sk.close()
+        cp = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--serve", "--port", str(acik)], capture_output=True, text=True, timeout=10, env=dict(os.environ, **{TDIR_ENV: str(blok)}))
+        try: socket.create_connection((HOST, acik), 0.2).close(); dinliyor = True
+        except OSError: dinliyor = False
+        chk("C29 persist-False davranissal: exit1 + port dinlenmiyor + servis BASLATILMADI", cp.returncode == 1 and not dinliyor and "BASLATILMADI" in cp.stderr and "control: http" not in cp.stdout)
+        kayit = []
+        def yaz_izle(yol, veri):
+            kayit.append(("write", len(veri), veri == "Q" * 12)); open(yol, "w", encoding="utf-8").write(veri); return True
+        def dog_red(yol):
+            kayit.append(("verify", os.path.getsize(yol))); return False
+        ow, ov, on4 = globals()["_win_acl_write"], globals()["_win_acl_verify"], globals()["_is_nt"]
+        globals()["_win_acl_write"], globals()["_win_acl_verify"], globals()["_is_nt"] = yaz_izle, dog_red, lambda: True
+        try: r31 = _persist("Q" * 12)
+        finally: globals()["_win_acl_write"], globals()["_win_acl_verify"], globals()["_is_nt"] = ow, ov, on4
+        chk("C31 Windows yazim tek akista token alir; yazim-sonrasi ACL reddi fail-closed",
+            r31 is False and kayit == [("write", 12, True), ("verify", 12)] and not tp2.exists() and not [x for x in os.listdir(os.path.dirname(str(tp2))) if ".tmp." in x])
+        with _um.patch("subprocess.run") as m32:
+            m32.return_value = type("R", (), {"returncode": 0})(); ok32 = _win_acl_write(str(tp2) + ".statik", "STATIC")
+        argv32, kw32 = m32.call_args[0][0], m32.call_args[1]; ps32 = base64.b64decode(argv32[-1]).decode("utf-16le")
+        ia, iw = ps32.find("$fs.GetAccessControl()"), ps32.find("$fs.Write(")
+        chk("C32 ayni-handle sozlesmesi: GetAccessControl Write'dan once, token stdin'de, script'te yok",
+            ok32 and kw32.get("input") == "STATIC" and "STATIC" not in ps32 and ia >= 0 and iw > ia and "$fs.Flush($true)" in ps32)
+        r33 = _persist("F" * 8)
+        chk("C33 nihai token izinleri: Windows DACL protected-owner FullControl (posix: NOT_RUN; 0600 C24'te)",
+            r33 is True and (os.name != "nt" or _win_acl_verify(str(tp2))))
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:
         srv.shutdown(); srv.server_close(); th.join(5)
@@ -291,19 +376,16 @@ def main(argv):
     global TOKEN
     if "--self-test" in argv: return self_test()
     if "--show-token" in argv: return show_token()
-    if "--serve" not in argv:
-        print("kullanim: python tools/office_control.py --serve [--port 8767] | --show-token | --self-test"); return 2
+    if "--serve" not in argv: print("kullanim: python tools/office_control.py --serve [--port 8767] | --show-token | --self-test"); return 2
     TOKEN = secrets.token_urlsafe(24); port = int(argv[argv.index("--port") + 1]) if "--port" in argv else PORT
+    if not _persist(TOKEN):  # token guvenli yazilamadiysa servis BASLATILMAZ — dogrulanmamis guvenlikle calismak yasak
+        print("HATA: token dosyasi guvenli yazilamadi — servis BASLATILMADI (fail-closed)", file=sys.stderr); return 1
     srv = make_server(port)
-    _persist(TOKEN)
     print("control: http://%s:%d  X-Office-Token: %s" % (HOST, srv.server_address[1], mask(TOKEN)))
     print("token dosyasi: %s  (repo disi)" % token_path())
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     finally: srv.server_close()
     return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
-# [CAPABILITY_GAP: single_machine_trust] tek makine; coklu kullanici/rol yok; token terminalde MASKELI (tam token yalniz --show-token panoda)
-# [CAPABILITY_GAP: poll_not_push] SSE/WebSocket yok; UI polling yapar; subprocess tail 40 satir sinirli
-# [CAPABILITY_GAP: chat_yok] chat D-126 bekliyor; konsol yalniz niyet calistirir; ofis_view.py DONMUS (konsol yalniz 3D viewer) | [CAPABILITY_GAP: no_rollback] commit geri alma yok; gate DENY onleyici; keyfi shell/path/exec intenti YOK (T15)
+if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
+# [CAPABILITY_GAP: single_machine_trust] tek makine; coklu kullanici/rol yok; token terminalde MASKELI | [CAPABILITY_GAP: poll_not_push] SSE/WebSocket yok; UI polling | [CAPABILITY_GAP: chat_yok] chat D-126; ofis_view DONMUS | [CAPABILITY_GAP: no_rollback] commit geri alma yok; keyfi shell/path/exec intenti YOK (T15)
