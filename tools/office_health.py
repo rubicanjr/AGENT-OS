@@ -146,15 +146,20 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
             return {"durum": "DEGRADED", "neden": "http200 ama govde BOS — kanit zayif", "sahiplik": sahiplik, "detay": {"port": port}}
         if obj is not None and not isinstance(obj, dict):  # B1: JSON objesi olmayan gecerli yanit — cokme yok
             return {"durum": "DEGRADED", "neden": "http200 ama JSON obje degil (%s)" % type(obj).__name__, "sahiplik": sahiplik, "detay": {"port": port}}
-        if obj and obj.get("ok") is True and all(type(obj.get(k)) is tip for k, tip in profil["shema"].items()):  # tip-dogrulama: anahtar VARLIGI yetmez, null/yanlis-tip READY olamaz
-            if "port" in profil["shema"] and obj["port"] != port:
+        sema = {**profil["shema"], **PROFILLER.get(ad, {}).get("shema", {})}
+        if obj and obj.get("ok") is True and all(type(obj.get(k)) is tip for k, tip in sema.items()):  # tip-dogrulama: anahtar VARLIGI yetmez, null/yanlis-tip READY olamaz
+            if "port" in sema and obj["port"] != port:
                 return {"durum": "DEGRADED", "neden": "health portu profille uyusmuyor", "sahiplik": sahiplik, "detay": {"port": port}}
+            if ad == "bridge" and (not obj["journal"].strip() or obj["events"] < 0):
+                return {"durum": "DEGRADED", "neden": "gecersiz journal/events", "sahiplik": sahiplik, "detay": {"port": port}}
+            if ad == "control" and (not 1 <= obj["port"] <= 65535 or obj["kinds"] <= 0):
+                return {"durum": "DEGRADED", "neden": "gecersiz port/kinds", "sahiplik": sahiplik, "detay": {"port": port}}
             if pid_kayit and pid_canli is False:  # servis yanit veriyor ama kayitli pid OLMUS: yanlis surec sahiplenme suphesi
                 return {"durum": "DEGRADED", "neden": "saglikli_yanit+OLMUS_kayitli_pid (port baska surecte olabilir)", "sahiplik": sahiplik, "detay": {"port": port}}
             if pid_kayit and (pid_erisim or pid_canli is not True):  # sahiplik dogrulanamadi/erisim reddi: readiness sahiplikle KARISTIRILMAZ
                 return {"durum": "DEGRADED", "neden": "saglikli_yanit+sahiplik_dogrulanamadi (%s)" % sahiplik, "sahiplik": sahiplik, "detay": {"port": port}}
             return {"durum": "READY", "neden": "http200+sema+ok", "sahiplik": sahiplik, "detay": {"port": port, "anahtar": sorted(obj)[:8]}}
-        return {"durum": "DEGRADED", "neden": "http200+sema_eksik/ok_false", "sahiplik": sahiplik, "detay": {"port": port, "govde": (ham or "")[:80]}}
+        return {"durum": "DEGRADED", "neden": "http200+sema_eksik/ok_false", "sahiplik": sahiplik, "detay": {"port": port}}
     if acik:
         # port acik ama health yok/bozuk: bir sey servis veriyor, saglikli oldugu KANITLANAMADI
         return {"durum": "UNHEALTHY", "neden": "port_acik+health_%s" % (kod or "timeout/yok"), "sahiplik": sahiplik, "detay": {"port": port, "kod": kod}}
@@ -382,6 +387,28 @@ def _http_testleri(t):
             sunucu.join()
 
 
+def _alan_testleri(t):
+    def yanit(ad, obj, profil=None):
+        return probe(ad, profil=profil, http=lambda p, y: (200, obj, "HAM_TEST_VERISI"),
+                     port_test=lambda p: True)
+
+    bridge = {"ok": True, "journal": "j", "events": 0}
+    control = {"ok": True, "port": 8767, "kinds": 1}
+    t("H66 bos gunluk gecerli", yanit("bridge", bridge)["durum"] == "READY")
+    t("H67 bos journal adi", yanit("bridge", dict(bridge, journal="  "))["durum"] == "DEGRADED")
+    t("H68 negatif events", yanit("bridge", dict(bridge, events=-1))["durum"] == "DEGRADED")
+    t("H69 tek komut turu gecerli", yanit("control", control)["durum"] == "READY")
+    for no, kinds in enumerate((0, -1, True), 70):
+        t("H%d gecersiz kinds %r" % (no, kinds),
+          yanit("control", dict(control, kinds=kinds))["durum"] == "DEGRADED")
+    profil = dict(PROFILLER["control"], port=65536)
+    t("H73 profil ile eslesen gecersiz port",
+      yanit("control", dict(control, port=65536), profil)["durum"] == "DEGRADED")
+    bozuk = yanit("bridge", {})
+    t("H74 teshiste ham govde yok", bozuk["durum"] == "DEGRADED" and
+      "HAM_TEST_VERISI" not in json.dumps(bozuk) and "govde" not in bozuk["detay"])
+
+
 def self_test():
     import shutil, tempfile, threading
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -511,6 +538,7 @@ def self_test():
               and acik29["durum"] == "DEGRADED" and all(r["sahiplik"].startswith("kayit_bozuk:") for r in (kapali29, acik29)))
         if svc: _servis_testleri(tmp, t)
         _http_testleri(t)
+        _alan_testleri(t)
         tum = probe_all()
         t("H13 probe_all hicbir servis yokken cokmez", set(tum) == set(PROFILLER) and all(v["durum"] in ("STOPPED", "UNKNOWN", "UNHEALTHY", "READY") for v in tum.values()))
     finally:
