@@ -18,7 +18,7 @@ HOST, TIMEOUT = "127.0.0.1", 3.0
 # Servis profilleri: port + /health icin zorunlu anahtarlar (sema sozlesmesi). viewer'in JSON health'i YOK: HTTP 200 + govde yeterli.
 PROFILLER = {
  "bridge":  {"port": 8765, "shema": {"ok": bool, "journal": str, "events": int}, "yol": "/health"},
- "control": {"port": 8767, "shema": {"ok": bool, "port": int, "kinds": int}, "yol": "/health"},
+ "control": {"port": 8767, "shema": {"ok": bool, "port": int, "kinds": int}, "yol": "/health", "pid_adi": "kontrol"},
  "viewer":  {"port": 8899, "shema": {}, "yol": "/"},  # statik sunucu: 200+govde yeterli, JSON beklenmez
 }
 BASLANGIC_PENCERE = 30.0  # bu sure icinde port acilmadiysa STARTING degil PROCESS_RUNNING (takili)
@@ -65,7 +65,7 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
             pid_canli = None  # iki olcumde de istisna, surecin yokluguna kanit degil
         if pid_kayit.get("baslangic") and pid_canli:  # kac saniyedir calisiyor (STARTING penceresi icin)
             try: kayitli_yas = simdi - time.mktime(time.strptime(pid_kayit["baslangic"], "%Y-%m-%dT%H:%M:%S"))
-            except (ValueError, OverflowError): kayitli_yas = None
+            except (TypeError, ValueError, OverflowError, OSError): kayitli_yas = None
     port_hata = False
     try: acik = bool(port_test(port)) if port else False
     except Exception: acik, port_hata = False, True  # olcum hatasi kapali KANITI degildir
@@ -74,13 +74,15 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
     sahiplik = ("erisim_reddi" if pid_erisim else "canli" if pid_canli is True else "olu/yok" if pid_kayit and pid_canli is False else "dogrulanamadi" if pid_kayit else "kayitsiz") if svc else "dogrulanamadi"
     if kod == 200:
         if not profil.get("shema"):  # viewer profili: 200 + BOS OLMAYAN govde (B2)
-            if ham.strip() and pid_kayit and pid_canli is None:
-                return {"durum": "DEGRADED", "neden": "http200+govde ama pid olculemedi", "sahiplik": sahiplik, "detay": {"port": port}}
+            if ham.strip() and pid_kayit and pid_canli is not True:
+                return {"durum": "DEGRADED", "neden": "http200+govde ama sahiplik dogrulanamadi", "sahiplik": sahiplik, "detay": {"port": port}}
             if ham.strip(): return {"durum": "READY", "neden": "http200+govde", "sahiplik": sahiplik, "detay": {"port": port}}
             return {"durum": "DEGRADED", "neden": "http200 ama govde BOS — kanit zayif", "sahiplik": sahiplik, "detay": {"port": port}}
         if obj is not None and not isinstance(obj, dict):  # B1: JSON objesi olmayan gecerli yanit — cokme yok
             return {"durum": "DEGRADED", "neden": "http200 ama JSON obje degil (%s)" % type(obj).__name__, "sahiplik": sahiplik, "detay": {"port": port}}
         if obj and obj.get("ok") is True and all(type(obj.get(k)) is tip for k, tip in profil["shema"].items()):  # tip-dogrulama: anahtar VARLIGI yetmez, null/yanlis-tip READY olamaz
+            if "port" in profil["shema"] and obj["port"] != port:
+                return {"durum": "DEGRADED", "neden": "health portu profille uyusmuyor", "sahiplik": sahiplik, "detay": {"port": port}}
             if pid_kayit and pid_canli is False:  # servis yanit veriyor ama kayitli pid OLMUS: yanlis surec sahiplenme suphesi
                 return {"durum": "DEGRADED", "neden": "saglikli_yanit+OLMUS_kayitli_pid (port baska surecte olabilir)", "sahiplik": sahiplik, "detay": {"port": port}}
             if pid_kayit and (pid_erisim or pid_canli is not True):  # sahiplik dogrulanamadi/erisim reddi: readiness sahiplikle KARISTIRILMAZ
@@ -100,12 +102,24 @@ def probe(ad, profil=None, pid_kayit=None, simdi=None, http=None, port_test=None
     if pid_canli:
         if kayitli_yas is not None and kayitli_yas < BASLANGIC_PENCERE:
             return {"durum": "STARTING", "neden": "pid canli, port henuz kapali, baslangic penceresi icinde", "sahiplik": sahiplik, "detay": {"yas": round(kayitli_yas, 1)}}
-        return {"durum": "PROCESS_RUNNING", "neden": "pid canli ama port kapali (pencere asimi; servis vermiyor, takili olabilir)", "sahiplik": sahiplik, "detay": {"port": port}}
+        neden = "baslangic bilinmiyor" if kayitli_yas is None else "pencere asimi; servis vermiyor, takili olabilir"
+        return {"durum": "PROCESS_RUNNING", "neden": "pid canli ama port kapali (%s)" % neden, "sahiplik": sahiplik, "detay": {"port": port}}
     if pid_kayit and not svc:
         return {"durum": "UNKNOWN", "neden": "svc import yok — kayitli pid HIC olculmedi, kesin STOPPED uydurulmaz", "sahiplik": sahiplik, "detay": {"port": port}}
     if pid_kayit:
         return {"durum": "STOPPED", "neden": "kayitli pid olu/yok, port kapali", "sahiplik": sahiplik, "detay": {"port": port}}
     return {"durum": "STOPPED", "neden": "kayit yok, port kapali", "sahiplik": sahiplik, "detay": {"port": port}}
+
+
+def _pid_kaydi(ad, profil, kayitlar):
+    """D-203 anahtari ve eski API adi ayni servisi belirtir; celiskide kayit secme."""
+    anahtar = profil.get("pid_adi", ad)
+    kayit = kayitlar.get(anahtar, kayitlar.get(ad))
+    if ad in kayitlar and kayitlar[ad] != kayit:
+        return None, "celiskili pid kayitlari: %s/%s" % (anahtar, ad)
+    if kayit and kayit.get("port", profil["port"]) != profil["port"]:
+        return None, "pid kaydi portu profille uyusmuyor"
+    return kayit, None
 
 
 def probe_all(dizin=None, http=None, port_test=None):
@@ -115,13 +129,83 @@ def probe_all(dizin=None, http=None, port_test=None):
         try:
             kayitlar, kayit_hata = svc.pid_oku(dizin)  # B5: bozuk kayit sessizce 'yok' SAYILMAZ
         except Exception: kayitlar, kayit_hata = {}, "okunamadi"
-    out = {ad: probe(ad, pid_kayit=kayitlar.get(ad), http=http, port_test=port_test) for ad in PROFILLER}
-    if kayit_hata:
-        for v in out.values():
-            v["sahiplik"] = "kayit_bozuk: %s" % str(kayit_hata)[:60]
-            if v["durum"] == "STOPPED": v.update(durum="UNKNOWN", neden="pid kaydi okunamadi, port kapali")
-            elif v["durum"] == "READY": v.update(durum="DEGRADED", neden="saglikli yanit ama pid kaydi okunamadi")
+    out = {}
+    for ad, profil in PROFILLER.items():
+        kayit, celiski = _pid_kaydi(ad, profil, kayitlar)
+        v = probe(ad, pid_kayit=kayit, http=http, port_test=port_test)
+        if kayit_hata or celiski:
+            v["sahiplik"] = "kayit_bozuk: %s" % str(kayit_hata)[:60] if kayit_hata else "dogrulanamadi"
+            neden = celiski or "pid kaydi okunamadi"
+            if v["durum"] == "STOPPED": v.update(durum="UNKNOWN", neden=neden + ", port kapali")
+            elif v["durum"] == "READY": v.update(durum="DEGRADED", neden="saglikli yanit ama " + neden)
+        out[ad] = v
     return out
+
+
+def _servis_testleri(tmp, t):
+    import subprocess
+    from unittest.mock import patch
+
+    def http(port, yol):
+        if (port, yol) == (8767, "/health"): return 200, {"ok": True, "port": 8767, "kinds": 9}, "{}"
+        if (port, yol) == (8765, "/health"): return 200, {"ok": True, "journal": "j", "events": 0}, "{}"
+        if (port, yol) == (8899, "/"): return 200, None, "<html>viewer</html>"
+        return 404, None, ""
+
+    def sonuc(ad="control", acik=True, dizin=tmp, yanit=http):
+        r = probe_all(dizin, yanit, lambda p: acik)[ad]
+        return r["durum"], r["sahiplik"].split(":")[0]
+
+    def bekle(ad, gercek, beklenen):
+        t("%s -> %s / %s" % (ad, *gercek), gercek == beklenen)
+
+    canli = {"pid": os.getpid(), "olusturma": svc.surec_zamani(os.getpid()), "port": 8767,
+             "baslangic": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    olu = dict(canli, pid=99999999, olusturma="x")
+    svc.pid_yaz(tmp, {"kontrol": olu})
+    bekle("H30 D-203 kontrol olu + 200", sonuc(), ("DEGRADED", "olu/yok"))
+    svc.pid_yaz(tmp, {"kontrol": canli})
+    bekle("H31 kontrol canli + 200", sonuc(), ("READY", "canli"))
+    with patch.object(svc, "surec_zamani", return_value=svc.ERISIM):
+        bekle("H32 kontrol erisim reddi + 200", sonuc(), ("DEGRADED", "erisim_reddi"))
+    with patch.object(svc, "surec_zamani", side_effect=RuntimeError("olcum")):
+        bekle("H33 kontrol olcum hatasi + 200", sonuc(), ("DEGRADED", "dogrulanamadi"))
+        bekle("H34 kontrol olcum hatasi + kapali", sonuc(acik=False), ("UNKNOWN", "dogrulanamadi"))
+    bekle("H35 PID dosyasi yok", sonuc(dizin=os.path.join(tmp, "yok")), ("READY", "kayitsiz"))
+    with open(os.path.join(tmp, "ofis_pids.json"), "w", encoding="utf-8") as f: f.write("{bozuk")
+    bekle("H36 bozuk PID dosyasi", sonuc(), ("DEGRADED", "kayit_bozuk"))
+    svc.pid_yaz(tmp, {"kontrol": olu, "control": canli, "bridge": dict(canli, port=8765)})
+    bekle("H37 celiskili anahtarlar + 200", sonuc(), ("DEGRADED", "dogrulanamadi"))
+    bekle("H38 celiskili anahtarlar + kapali", sonuc(acik=False), ("UNKNOWN", "dogrulanamadi"))
+    bekle("H39 celiski bridge'i etkilemez", sonuc("bridge"), ("READY", "canli"))
+    svc.pid_yaz(tmp, {"viewer": dict(olu, port=8899), "control": olu})
+    bekle("H40 viewer olu + 200", sonuc("viewer"), ("DEGRADED", "olu/yok"))
+    bekle("H41 eski control anahtari", sonuc(), ("DEGRADED", "olu/yok"))
+    svc.pid_yaz(tmp, {"kontrol": canli, "control": canli})
+    bekle("H42 ayni kayit iki isimle", sonuc(), ("READY", "canli"))
+    bekle("H43 probe_all(None) bilerek kayitsiz", sonuc(dizin=None), ("READY", "kayitsiz"))
+    svc.pid_yaz(tmp, {"kontrol": dict(canli, port=8765)})
+    bekle("H44 kayit portu uyusmuyor", sonuc(), ("DEGRADED", "dogrulanamadi"))
+    svc.pid_yaz(tmp, {"kontrol": canli})
+    yanlis = lambda p, y: (200, {"ok": True, "port": 8765, "kinds": 9}, "{}")
+    bekle("H45 kontrol health portu uyusmuyor", sonuc(yanit=yanlis), ("DEGRADED", "canli"))
+    t("H46 D-203 servis portlari ve dis API", {ad: port for ad, port, *_ in svc.SERVISLER} ==
+      {"bridge": 8765, "viewer": 8899, "kontrol": 8767} and set(probe_all(tmp, http, lambda p: True)) == {"bridge", "viewer", "control"})
+
+    env = dict(os.environ, LOCALAPPDATA=tmp, PYTHONIOENCODING="utf-8")
+    env.pop("AGENT_OS_STATE_DIR", None)
+    with patch.dict(os.environ, env, clear=True):
+        svc.pid_yaz(svc.durum_dizini(), {"kontrol": olu, "bridge": dict(olu, port=8765)})
+
+    def cli():
+        return json.loads(subprocess.check_output([sys.executable, __file__], env=env, timeout=45))
+
+    varsayilan = cli()
+    t("H47 CLI varsayilan D-203 dizini", all(varsayilan[k]["sahiplik"] == "olu/yok" for k in ("control", "bridge")))
+    env["AGENT_OS_STATE_DIR"] = tmp
+    t("H48 CLI acik dizin onceligi", cli()["control"]["sahiplik"] == "canli")
+    svc.pid_yaz(tmp, {"kontrol": dict(canli, baslangic=123)})
+    bekle("H49 gecersiz baslangic yas kaniti degil", sonuc(acik=False), ("PROCESS_RUNNING", "canli"))
 
 
 def self_test():
@@ -251,6 +335,7 @@ def self_test():
                 acik29 = probe_all(tmp, saglikli, acik)["bridge"]
             t("H29 pid_oku istisnasi: kayit yok sayilmaz", kapali29["durum"] == "UNKNOWN"
               and acik29["durum"] == "DEGRADED" and all(r["sahiplik"].startswith("kayit_bozuk:") for r in (kapali29, acik29)))
+        if svc: _servis_testleri(tmp, t)
         tum = probe_all()
         t("H13 probe_all hicbir servis yokken cokmez", set(tum) == set(PROFILLER) and all(v["durum"] in ("STOPPED", "UNKNOWN", "UNHEALTHY", "READY") for v in tum.values()))
     finally:
@@ -262,5 +347,6 @@ def self_test():
 
 if __name__ == "__main__":
     if "--self-test" in sys.argv: sys.exit(self_test())
-    out = probe_all(dizin=os.environ.get("AGENT_OS_STATE_DIR"))
+    dizin = os.environ.get("AGENT_OS_STATE_DIR") or (svc.durum_dizini() if svc else None)
+    out = probe_all(dizin=dizin)
     print(json.dumps(out, ensure_ascii=False, indent=1))

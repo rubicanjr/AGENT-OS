@@ -1,4 +1,4 @@
-# D-204 RAPOR — delta-1..5 tarihsel, guncel sonuc delta-6
+# D-204 RAPOR — delta-1..6 tarihsel, guncel sonuc delta-7
 - tools/office_health.py YENI (159 satir): probe/probe_all + 7-durum sozlesmesi; ofis_servis import-safe yeniden kullanim.
 - Self-test 13/13 PASS exit=0 (H1-H13: tum durumlar, seam+gercek-mini-sunucu uctan uca, bayat-kanit uretilmez H12).
 - Gercek bug yakalandi: surec-olmayan pid icin pid_canli hic set edilmiyordu -> H9 kirmizi yesil duzeltmesiyle kanitlandi.
@@ -37,3 +37,13 @@
 - H28 RED 27/28 exit=1: `surec_zamani` RuntimeError -> z=None -> pid_canli=False -> kapali port STOPPED/olu/yok; viewer 200 READY. Artik iki PID olcumunde de istisna UNKNOWN/dogrulanamadi, saglikli yanit DEGRADED. Normal None H8 STOPPED/olu/yok; H26/H27 korundu. Ara GREEN 28/28 exit=0.
 - H29 RED 28/29 exit=1: `pid_oku` hatasinda bos liste STOPPED/READY uretiyordu; `kayit_bozuk` korunarak UNKNOWN/DEGRADED. Son GREEN 29/29 exit=0; regression 27->29. Bagimsiz inceleme kaydi bekleniyor.
 - tools/office_health.py 266/270 SHA256 5a4b07da6d6f9912418f63e71d11a5e8fb02f0a179f516a68023f1b9ac274e3b. Sinir: D-203 icinde None/False'a donusturulen hatalar cagiran taraftan ayirt edilemez.
+
+## delta-7 — D-203 entegrasyonu (Linux Builder olcumu)
+- D-203 SERVISLER: bridge:8765, viewer:8899, kontrol:8767. D-204 dis anahtarlari bridge/viewer/control korunur. Repo taramasinda baska calistirilabilir probe_all tuketicisi bulunmadi.
+- RED d581ebb + yalniz H30-H48: 36/48 exit=1. Kayitlar dis adla araniyordu: olu `kontrol` READY/kayitsiz, `control` DEGRADED/olu/yok. Viewer yalniz None'i engelliyor, False ile READY oluyordu. CLI env yoksa dosyayi atliyordu.
+- D-203 `kontrol` ve eski `control` desteklenir. Iki farkli kayit veya yanlis kayit portu: sahiplik dogrulanamadi; 200 saglikli ise DEGRADED, kapali port UNKNOWN. Yanlis kontrol health portu DEGRADED. Gercek kayitsiz durum degismedi.
+- H47-H48: CLI izole LOCALAPPDATA ile D-203 varsayilanini, sonra AGENT_OS_STATE_DIR onceligini okudu. `probe_all(None)` kayitsiz. H49 RED: sayisal baslangic TypeError exit=1; artik canli PID, yas bilinmiyor -> PROCESS_RUNNING.
+- GREEN `python3 tools/office_health.py --self-test` 49/49, `python3 tools/office_control.py --self-test` 33/33, `python3 scripts/ofis_servis.py --self-test` 40/40; her biri exit=0. H1-H29 korunur. H30-H46 gercek gecici PID dosyasi + kontrollu HTTP.
+- Ek izole test: gercek bridge/control handler ve viewer CLI, gecici loopback portlari, profil portlari teste yonlendirildi. Uc serviste HTTP 200: eslesen PID READY/canli, sonlanmis alt surec PID'si DEGRADED/olu/yok. Sabit portlu operator kurulumu denenmedi.
+- tools/office_health.py 352/365 SHA256 9ce1e80e8b3c1cdcf1696739eacf82e8319ec6969d91dc324eabf0caaa8bdaff. Entegrasyon testleri/kaniti icin limit supersession 270->365, rapor 40->55; regression 29->49. Donmus yollar, D-202/203 ve gate degismedi.
+- Sinir: PID ve yanit ayni ana ait atomik kanit degil. D-202 /health sabit 8767 bildirir; ozel --port kesfi ve watchdog kapsam disi. Yeni aday bagimsiz inceleme bekler.
