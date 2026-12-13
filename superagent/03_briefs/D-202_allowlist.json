@@ -1,0 +1,35 @@
+{
+ "decision": "D-202",
+ "unfrozen": [
+  "superagent/03_briefs/D-202_BRIEF.md",
+  "superagent/03_briefs/D-202_allowlist.json",
+  "scripts/office_verifier_d202.ps1",
+  "tools/office_control.py",
+  "superagent/03_briefs/D-202_REPORT.md",
+  "superagent/04_docs_memory_context/qa_reports/D-202.json",
+  "superagent/00_charter/DECISION_LOG.md",
+  "scripts/ci_regression.txt",
+  "superagent/03_briefs/D-202_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-202-review.json"
+ ],
+ "unfreeze_scope": {
+  "tools/office_control.py": "posix adaptasyon + Windows token yaziminda ayni-handle DACL dogrulamasi ve C22-C33 testleri",
+  "superagent/03_briefs/D-202_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
+  "superagent/04_docs_memory_context/qa_reports/D-202-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ."
+ },
+ "limits_note": "Review dosyalari (D-202_INDEPENDENT_REVIEW.md<=200, D-202-review.json<=40) insan review'unda yazilir; verifier:33 nedeniyle limits'e eklenmedi (D-184/D-186 deseni).",
+ "limits": {
+  "superagent/03_briefs/D-202_BRIEF.md": 40,
+  "superagent/03_briefs/D-202_allowlist.json": 50,
+  "scripts/office_verifier_d202.ps1": 120,
+  "tools/office_control.py": 400,
+  "superagent/03_briefs/D-202_REPORT.md": 60,
+  "superagent/04_docs_memory_context/qa_reports/D-202.json": 20,
+  "superagent/00_charter/DECISION_LOG.md": 300,
+  "scripts/ci_regression.txt": 40
+ },
+ "frozen": [],
+ "tests": [
+  "office_control"
+ ]
+}
