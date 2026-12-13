@@ -11,5 +11,5 @@
   "belgeleme": 5
  },
  "total": 38,
- "note": "delta-7 builder self-test 49/49; H30-H49 D-203 entegrasyonu ve CLI; yeni aday icin bagimsiz review kaydi bekleniyor -> dogruluk 3"
+ "note": "delta-7 builder self-test 52/52, H30-H52 D-203 entegrasyonu ve CLI. Yeni aday icin bagimsiz review kaydi bekleniyor -> dogruluk 3"
 }

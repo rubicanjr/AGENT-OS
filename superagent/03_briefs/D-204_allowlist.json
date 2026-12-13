@@ -13,7 +13,9 @@
   "superagent/04_docs_memory_context/qa_reports/D-204-review.json"
  ],
  "unfreeze_scope": {
-  "tools/office_health.py": "Readiness/liveness, D-203 PID anahtarlari ve CLI dizini, port ve sahiplik tutarliligi, entegrasyon self-testleri",
+  "tools/office_health.py": "Readiness/liveness, D-203 PID anahtarlari ve CLI dizini, port ve sahiplik tutarliligi, eski kayit ve PID yeniden kullanim testleri",
+  "scripts/ci_regression.txt": "Yalniz office_health asgari OK sayisini artir",
+  "superagent/00_charter/DECISION_LOG.md": "D-204 OPEN, yalniz sona ekle",
   "superagent/03_briefs/D-204_INDEPENDENT_REVIEW.md": "Bagimsiz REVIEWER yazar. BUILDER YAZAMAZ (TRAP-T6).",
   "superagent/04_docs_memory_context/qa_reports/D-204-review.json": "REVIEWER uretir, kullanici commit eder. BUILDER YAZMAZ."
  },

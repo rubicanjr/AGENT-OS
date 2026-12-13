@@ -206,6 +206,12 @@ def _servis_testleri(tmp, t):
     t("H48 CLI acik dizin onceligi", cli()["control"]["sahiplik"] == "canli")
     svc.pid_yaz(tmp, {"kontrol": dict(canli, baslangic=123)})
     bekle("H49 gecersiz baslangic yas kaniti degil", sonuc(acik=False), ("PROCESS_RUNNING", "canli"))
+    eski = {"pid": canli["pid"], "olusturma": canli["olusturma"]}
+    svc.pid_yaz(tmp, {"kontrol": eski})
+    bekle("H50 D-203 portsuz eski kayit", sonuc(), ("READY", "canli"))
+    svc.pid_yaz(tmp, {"kontrol": dict(eski, olusturma="farkli")})
+    bekle("H51 PID canli ama olusturma zamani farkli", sonuc(), ("DEGRADED", "olu/yok"))
+    bekle("H52 dolu dosyada viewer kaydi yok", sonuc("viewer"), ("READY", "kayitsiz"))
 
 
 def self_test():

@@ -17,5 +17,6 @@ Kayitli PID + kapali port: `surec_zamani` normal None donerse STOPPED/olu/yok; E
 - CLI: dolu `AGENT_OS_STATE_DIR` oncelikli; aksi halde `ofis_servis.durum_dizini()`. Python `probe_all(None)` bilerek kayitsiz kalir. PID dosyasina uretimde yazilmaz.
 ## Test
 H1-H29 korunur. H30-H46 gercek `pid_yaz`/`pid_oku`, servis/profil, sahiplik ve hata matrisi. H47-H48 izole CLI, H49 hatali baslangic. Regression 29->49.
+H50-H52 D-203 asgari kayit semasini (pid + olusturma), PID yeniden kullanimini ve dolu dosyada kayitsiz servisi ayri olcer. Regression 49->52.
 ## Bagimsiz review
 Yeni aday icin bagimsiz inceleme kaydi bekleniyor.
