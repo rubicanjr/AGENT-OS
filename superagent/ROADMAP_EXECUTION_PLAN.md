@@ -1,10 +1,32 @@
 ﻿# Super Agent Yol Haritası Uygulama Planı
 
-**Versiyon:** 5.4.5 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-12-02 · **Track:** STANDARD (plan; uygulama onayı değildir) · **QA min:** 32/40
-**Ofiste bugün:** Önce D-191 Faz 3a bağımsız ön incelemesi; D-190 parkta, Faz 3b kapalı. İnsan merge eder. Güncel sıra ve tamamlanma ölçüsü: [Ofisten geliştirme](#ofisten-gelistirme). 26 Kasım'daki DSH-only tahmini güncel görev ataması değildir.
+**Versiyon:** 5.4.5 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-12-14 · **Track:** STANDARD (plan; uygulama onayı değildir) · **QA min:** 32/40
+**Güncel öncelikler:** [14 Aralık yürütme sırası](#güncel-yürütme-sırası--14-aralık-2026). Alttaki D-191 ve faz kayıtları tarihsel dayanak olarak korunur.
 **Canonical:** İlk planın satır atıfları o günkü metne aittir (`e3fc9645787f`, 4.777 satır); [sabit repo tabanındaki metin](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt) 5.720 satır, SHA256 `f2a3298e6b474f12b0031c65d49d677e26a0afa7400dd410966b50e0d5ed6311`. Eski satır numarası tek başına yeni metin için kanıt değildir.
 **Devre durumu:** İlk plandaki FS-4 LOCKDOWN, [5 Kasım kaydında](03_security_governance/CIRCUIT_STATE_current.yaml#L72-L89) ilgili ortam için kaldırılmıştır. Bu geçmiş kayıt bugünkü ofisin sağlığını veya harici olgusal teslim yetkisini göstermez; soğuk başlangıçtaki güven puanı ayrı koşuldur.
 **Etiket:** MODEL_SELF_ASSESSMENT (G7, satır 368) · Merge yetkisi kullanıcıda (RG-17, satır 2700–2703).
+
+---
+
+## Güncel yürütme sırası — 14 Aralık 2026
+
+Hedef, masaüstünden tek tıkla açılan canlı ofisten kapsamı belli gerçek bir görev vermek ve sonucu kanıtlarıyla aynı görev kartında operatör kararına getirmek. Her iş için durum, incelenen commit veya PR ve kabul kanıtı kaydedilir.
+
+| Sıra | İş ve durum | Kabul ölçütü |
+|---|---|---|
+| 0 | Windows ana çalışma klasörü — yerel teslim | Günlük kullanım `AGENT-OS-MAIN` üzerinden. Kısayol ve Bridge açılışı Devin raporunda doğrulandı. Arşiv raporunda eski kopyadaki üç okunamayan test dosyası istisna olarak kaldı. |
+| 1 | D-204 sağlık kontrolleri — [PR #55](https://github.com/rubicanjr/AGENT-OS/pull/55) birleşti. `cc2fba0` yerel ek düzeltmesinin PR ve CI durumu doğrulanmadı. | Ek düzeltmeyi bağımsız incele. Yerelde bildirilen 74/74 sonucunu uzak CI kanıtından ayrı kaydet. |
+| 2 | D-205 özel modeller — canlı sahnede görsel kanıt var. Birleştirme ve tam kabul doğrulanmadı. | `8899` canlı ofiste modeller yüklenir. Bridge’den bir test görevinin durum değişikliği doğru karaktere, karta ve panoya yansır. Windows tarayıcı sonucu ve commit kaydedilir. |
+| 3 | Referans ofis düzeni — planlandı. | Cam toplantı odaları, açık çalışma adaları, orta oturma alanı, mutfak ve resepsiyon, izometrik açılış görünümünde seçilir. Mevcut özel modeller, görev panosu ve etkileşim korunur. |
+| 4 | Tek tıkla konsol bağlantısı — açık. | Windows kısayolundan soğuk açılış ve servis yeniden başlatma sonrası Bridge ve konsol otomatik bağlanır. Ham token URL, sayfa kaynağı, tarayıcı depolaması veya loglarda görünmez. Geçersiz oturum reddedilir. |
+| 5 | Doğal karakter hareketi — planlandı. | Önce bir karakterde rahat bekleme, yürüme, oturma, klavye kullanma ve kalkma görev durumuna bağlanır. Ayak teması, sandalye ve klavye hizası video ile doğrulanır. Ardından diğer rollere genişletilir. |
+| 6 | Gerçek görev pilotu — uçtan uca kabul doğrulanmadı. | Ofis talebi, doğrulanmış Builder oturumu ve izole çalışma alanı, aynı denemenin çıktısı ve SHA’sı, Ubuntu/Windows/gate CI sonucu ve bağımsız Verifier kararı aynı kartta izlenir. Merge kararı insanda kalır. |
+| 7 | Bilgisayardan bağımsız çalışma — operasyonel kabul açık. | Mevcut uygun bir uzak worker ile kalıcı kuyruk, kesinti sonrası devam, tekrar sınırı, acil durdurma ve geri alma gerçek bir pilotta sınanır. Bilgisayar kapalıyken çalışma ayrıca kanıtlanır. Ek harcama 0 USD. |
+| 8 | Günlük kullanım ve iyileştirme — kapsamı pilot sonuçları belirler. | Model yönlendirme ve kota aşımında davranış, gözlem ve denetim kayıtları, sürüm geri alma ve kalite regresyonu ölçülür. İyileştirme önerileri bağımsız kabulden geçer. |
+
+Ofis arayüzü ile ilk görev pilotunun hazırlığı ayrı ilerleyebilir. Öncelik, tek bir gerçek görevin uçtan uca kanıtıdır. T3 Code görev kartı için tasarım referansıdır. Playwright görsel ve işlevsel tarayıcı kabulü için adaydır. Superpowers’ın sistematik hata ayıklama ve son doğrulama pratiği ile Spec Kit’in kabul ölçütleri mevcut brief akışına uyarlanır. Serena kod navigasyonu, Context7 sürüm odaklı doküman ihtiyacı için adaydır. Paylaşılan diğer Claude Code araçları, MCP örnekleri, router ve çoklu ajan sistemleri belirli bir eksik için lisans, erişim, maliyet ve test faydası doğrulanırsa değerlendirilir.
+
+**İlerleme ölçüsü.** Tarihsel 6/10 faz kapanışı belge ve plan durumunu gösterir. Ürün için yerel doğrulama, uzak CI, bağımsız kabul ve canlı kullanım ayrı kaydedilir. Önceki %45–50 tahmini yeni ölçüm yapılana kadar tarihsel kalır.
 
 ---
 
