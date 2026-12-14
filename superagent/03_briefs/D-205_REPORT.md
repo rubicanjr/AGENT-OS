@@ -75,7 +75,8 @@ Raporun kendi özeti hariç, Git satır sonu normalizasyonu sonrasında ölçül
 | Dosya | Satır / sınır | SHA256 |
 | --- | --- | --- |
 | superagent/03_briefs/D-205_BRIEF.md | 50 / 65 | 140317da17e1210c2987763e4cd68b8c536c94ad6d890ff07af51cd58d9db943 |
-| superagent/03_briefs/D-205_allowlist.json | 49 / 85 | 60037806a92f799bc4202d2f5dbf0cbfa9cf003bb199e682892c4dae90a809ab |
+| superagent/03_briefs/D-205_allowlist.json | 52 / 85 | dd6f6e271a4f6b96773c567f5cefd2c2535001b72a75084a0278bb7d28989285 |
+| superagent/00_charter/DECISION_LOG.md | 283 / 320 | 88514616f4f5e43b404c69952da2f387e5a5362a3d628ff976687a34bb773c8c |
 | scripts/office_verifier_d205.ps1 | 113 / 135 | c3757b22682cd249a5bea9686c8f6c384efbae043485806eb58f3f1b07252603 |
 | office3d/serve.py | 125 / 160 | 336ca7e472ea34095eb79db3d61a2ec1e36b121bae5c6efb2ea916d6dfc1db92 |
 | office3d/office3d.js | 279 / 320 | 30f26007703de2dae1a66315ed6488d9dc2ff4f3b5d0e32eff8b317e017a185b |

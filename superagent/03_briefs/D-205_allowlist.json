@@ -2,6 +2,7 @@
   "decision": "D-205",
   "phase": "B_builder",
   "unfrozen": [
+    "superagent/00_charter/DECISION_LOG.md",
     "superagent/03_briefs/D-205_BRIEF.md",
     "superagent/03_briefs/D-205_allowlist.json",
     "scripts/office_verifier_d205.ps1",
@@ -15,6 +16,7 @@
     "superagent/04_docs_memory_context/qa_reports/D-205-review.json"
   ],
   "unfreeze_scope": {
+    "superagent/00_charter/DECISION_LOG.md": "Yalnız sona bir D-205 kapanış satırı ekle.",
     "superagent/03_briefs/D-205_BRIEF.md": "Karar, tehditler ve kabul ölçümleri",
     "superagent/03_briefs/D-205_allowlist.json": "İzinler ve sınırlar",
     "scripts/office_verifier_d205.ps1": "D-139 doğrulayıcı şablonu",
@@ -28,6 +30,7 @@
     "superagent/04_docs_memory_context/qa_reports/D-205-review.json": "Yalnız bağımsız inceleme ve kullanıcı kaydı"
   },
   "limits": {
+    "superagent/00_charter/DECISION_LOG.md": 320,
     "superagent/03_briefs/D-205_BRIEF.md": 65,
     "superagent/03_briefs/D-205_allowlist.json": 85,
     "scripts/office_verifier_d205.ps1": 135,
