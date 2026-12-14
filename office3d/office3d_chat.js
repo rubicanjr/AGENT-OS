@@ -116,7 +116,7 @@ function sendCurrent() {
   if (!text) return;
   ui.input.value = "";
   push("chat-user", text);
-  postChat({ kind: "chat", text, task_id: consoleUI.eTask.value.trim(),
+  postChat({ kind: "chat", text, task_id: consoleUI.task.value,
              decision_id: consoleUI.did.value.trim() }, invalidate());
 }
 ui.send.addEventListener("click", sendCurrent);

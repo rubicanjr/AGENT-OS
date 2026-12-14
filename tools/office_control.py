@@ -181,6 +181,13 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
     write = kind not in ("health", "status") and (kind != "chat" or parsed.get("tier") == "WRITE")
     if write and not did:
         return reject("bad_decision_id")
+    if session and write and kind == "chat" and body.get("task_id"):
+        task = body["task_id"]
+        if not isinstance(task, str):
+            return reject("bad_task_id")
+        events, error = stream.read_events_safe()
+        if error or stream.states(events).get(task, {}).get("decision_id") != did:
+            return reject("decision_mismatch")
     if session:
         prompt = pairing.authorize(session, body, write)
         if prompt:
@@ -402,6 +409,11 @@ def self_test():
             chat = dict(intent, kind="chat", text="D-208 gate")
             chk("C46 chat requires approval", paired(chat)[1].get("needs_confirm") is True)
             chk("C47 chat mismatch", paired(dict(chat, decision_id="D-205"))[0] == 400)
+            wrong = dict(chat, text="gate", decision_id="D-205")
+            chk("C48 chat edited decision", paired(wrong)[0] == 400)
+            proof = paired(chat)[1]["approval"]
+            stream.emit("D-205", "A", "BUILDER", "updated")
+            chk("C49 chat task reassigned", paired(dict(chat, confirm=True, approval=proof))[0] == 400)
         import unittest.mock as _um
         g = globals(); orig_nt = g["_is_nt"]; g["_is_nt"] = lambda: False  # posix simulasyonu (seam)
         try:
