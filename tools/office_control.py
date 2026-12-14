@@ -174,17 +174,17 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
     if not isinstance(did, str) or (did and not DID_RE.fullmatch(did)):
         return reject("bad_decision_id")
     parsed = chatmod.parse(body.get("text"), did) if kind == "chat" else {}
+    task = body.get("task_id", "") if session and kind == "chat" else ""
+    if not isinstance(task, str):
+        return reject("bad_task_id")
     if parsed.get("ok"):
-        if session and did and did != parsed["decision_id"]:
+        if task and did and did != parsed["decision_id"]:
             return reject("decision_mismatch")
         did = parsed["decision_id"] or ""
     write = kind not in ("health", "status") and (kind != "chat" or parsed.get("tier") == "WRITE")
     if write and not did:
         return reject("bad_decision_id")
-    if session and write and kind == "chat" and body.get("task_id"):
-        task = body["task_id"]
-        if not isinstance(task, str):
-            return reject("bad_task_id")
+    if task and write:
         events, error = stream.read_events_safe()
         if error or stream.states(events).get(task, {}).get("decision_id") != did:
             return reject("decision_mismatch")
@@ -414,6 +414,8 @@ def self_test():
             proof = paired(chat)[1]["approval"]
             stream.emit("D-205", "A", "BUILDER", "updated")
             chk("C49 chat task reassigned", paired(dict(chat, confirm=True, approval=proof))[0] == 400)
+            explicit = paired(dict(chat, task_id="", decision_id="D-205"))[1]
+            chk("C50 chat explicit decision", explicit.get("needs_confirm") and explicit.get("decision_id") == "D-208")
         import unittest.mock as _um
         g = globals(); orig_nt = g["_is_nt"]; g["_is_nt"] = lambda: False  # posix simulasyonu (seam)
         try:
