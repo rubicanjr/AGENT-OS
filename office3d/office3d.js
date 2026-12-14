@@ -247,9 +247,12 @@ function hover(e) {
 
 function renderCard(role) {
   const ev = lastByRole[role];
+  // An audit event can reference a different task than the role's last transition.
+  const rows = Array.isArray(boardData.rows) ? boardData.rows : [];
+  const task = ev && rows.find((row) => row[1] === ev.task_id);
   elCard.innerHTML = ev
     ? `<b>${esc(role)}</b><br>task: ${esc(ev.task_id)}<br>karar: ${esc(ev.decision_id)}` +
-      `<br>durum: ${esc(chars[role].state)}<br>kayıt: ${esc(ev.status)}<br>olay: ${esc(ev.action)}<br>ts: ${esc(ev.ts)}`
+      `<br>durum: ${esc(task?.[0] ?? stateOf(ev) ?? "—")}<br>kayıt: ${esc(ev.status)}<br>olay: ${esc(ev.action)}<br>ts: ${esc(ev.ts)}`
     : `<b>${esc(role)}</b><br>olay yok · SCHEDULED`;
 }
 

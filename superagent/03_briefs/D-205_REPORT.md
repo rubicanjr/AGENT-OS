@@ -1,6 +1,6 @@
 # D-205 · Canlı 3D ofis aday raporu
 
-PR tabanı D-206 #57 (`0fb67d21d94d5adf26ce2a5e2981071d551c383e`). D-204 ek düzeltmesi `cc2fba04dca29fd7e159784ad71a3d00b1cceebd` bu tabanda. İlk yerel D-205 adayı `7036d77` ile aynı ürün ve test dosyaları kullanıldı.
+PR tabanı D-206 #57 (`0fb67d21d94d5adf26ce2a5e2981071d551c383e`). D-204 ek düzeltmesi `cc2fba04dca29fd7e159784ad71a3d00b1cceebd` bu tabanda. İlk yerel D-205 adayı `7036d77` üzerine görev kartı düzeltmesi uygulandı.
 
 ## Uygulama
 
@@ -28,6 +28,11 @@ Ayrı günlükte D205-GLB-01 için BUILDER konumu (x, z) sırasıyla SCHEDULED (
 
 Normal kısayol yeniden açıldı. MAIN günlüğünde 10 olay, önce ve sonra SHA256 `16e5e94f5598e0ddfdab24c47e37ce90bd39f7d3ebdbdda944e2e869b73a30c0`.
 Windows kanıtları tarihli arşivde `rapor/D-205/kabul2` altında. Sonuç kaydı SHA256 `6338aa6f46c54c6ea6f3c328b55959009f7085bd424f68dcabd5773ce90a5754`.
+
+## Görev kartı regresyonu
+
+`fd30b46` üzerinde COMMITTER önceki işte ON_HOLD iken `chat_vazgec` olayı CHAT kartında da ON_HOLD gösterdi. Kart artık görev kimliğini pano satırıyla eşliyor. Satır henüz gelmediyse yalnız o olayın geçerli geçişi kullanılıyor.
+Windows kabul koşusunda dört BUILDER durumundan sonra aynı ayrı günlüğe COMMITTER için HOLD-01 / TRANSITION:ON_HOLD ve CHAT / chat_vazgec eklendi. Kart ve pano CHAT için SCHEDULED, HOLD-01 için pano ve karakter ON_HOLD gösterdi. Çıkış 0, normal günlük özeti korundu. Sonuç kaydı SHA256 `aa7b0ff88a264f3456f75616b2b4ecd34b1d1d6aeed29478eb50dcf899a9e42f`.
 
 ## Temiz Windows kurulumu
 
@@ -71,7 +76,7 @@ Raporun kendi özeti hariç, Git satır sonu normalizasyonu sonrasında ölçül
 | superagent/03_briefs/D-205_allowlist.json | 49 / 85 | 60037806a92f799bc4202d2f5dbf0cbfa9cf003bb199e682892c4dae90a809ab |
 | scripts/office_verifier_d205.ps1 | 113 / 135 | c3757b22682cd249a5bea9686c8f6c384efbae043485806eb58f3f1b07252603 |
 | office3d/serve.py | 125 / 160 | 336ca7e472ea34095eb79db3d61a2ec1e36b121bae5c6efb2ea916d6dfc1db92 |
-| office3d/office3d.js | 276 / 320 | afe938cbcac6e3545ae517028ec36a37197a8ccd8bfff12951bb29a4f3088c52 |
+| office3d/office3d.js | 279 / 320 | 30f26007703de2dae1a66315ed6488d9dc2ff4f3b5d0e32eff8b317e017a185b |
 | office3d/office3d_layout.js | 77 / 180 | 764d1723ef52ae4df8f15b1647f1bfa94c1e5167a9462798b0a751bfa2a8b98e |
 | scripts/office3d_d205_test.py | 135 / 200 | d510672b91129403c783a440d6105d5106250f1d2d3e4916e970368790086d52 |
 | superagent/04_docs_memory_context/qa_reports/D-205.json | 16 / 32 | 6c9432b30faa4fda19a4e31d4541f328738aee27c589d473bc052e7ab004ef86 |
