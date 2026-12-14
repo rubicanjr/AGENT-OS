@@ -1,0 +1,49 @@
+{
+  "decision": "D-205",
+  "phase": "B_builder",
+  "unfrozen": [
+    "superagent/03_briefs/D-205_BRIEF.md",
+    "superagent/03_briefs/D-205_allowlist.json",
+    "scripts/office_verifier_d205.ps1",
+    "office3d/serve.py",
+    "office3d/office3d.js",
+    "office3d/office3d_layout.js",
+    "scripts/office3d_d205_test.py",
+    "superagent/03_briefs/D-205_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-205.json",
+    "superagent/03_briefs/D-205_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-205-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-205_BRIEF.md": "Karar, tehditler ve kabul ölçümleri",
+    "superagent/03_briefs/D-205_allowlist.json": "İzinler ve sınırlar",
+    "scripts/office_verifier_d205.ps1": "D-139 doğrulayıcı şablonu",
+    "office3d/serve.py": "Sabit viewer kaynakları ve doğrulanmış yerel yerleşim bağımlılıkları",
+    "office3d/office3d.js": "Mevcut olay, hareket, kart ve durum akışına GLB bağlama",
+    "office3d/office3d_layout.js": "Önizleme yükleme, role göre model ve durum gösterimi",
+    "scripts/office3d_d205_test.py": "HTTP kaynak ve canlı karakter regresyonu",
+    "superagent/03_briefs/D-205_REPORT.md": "Aday kanıtları ve sınırlar",
+    "superagent/04_docs_memory_context/qa_reports/D-205.json": "Sekiz ölçütlü öz değerlendirme",
+    "superagent/03_briefs/D-205_INDEPENDENT_REVIEW.md": "Bağımsız inceleyen için ayrıldı",
+    "superagent/04_docs_memory_context/qa_reports/D-205-review.json": "Yalnız bağımsız inceleme ve kullanıcı kaydı"
+  },
+  "limits": {
+    "superagent/03_briefs/D-205_BRIEF.md": 65,
+    "superagent/03_briefs/D-205_allowlist.json": 85,
+    "scripts/office_verifier_d205.ps1": 135,
+    "office3d/serve.py": 160,
+    "office3d/office3d.js": 320,
+    "office3d/office3d_layout.js": 180,
+    "scripts/office3d_d205_test.py": 200,
+    "superagent/03_briefs/D-205_REPORT.md": 95,
+    "superagent/04_docs_memory_context/qa_reports/D-205.json": 32
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "office_bridge",
+    "office_stream",
+    "journal_sha_unchanged"
+  ]
+}
