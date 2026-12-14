@@ -26,6 +26,8 @@ Hedef, masaüstünden tek tıkla açılan canlı ofisten kapsamı belli gerçek 
 
 Ofis arayüzü ile ilk görev pilotunun hazırlığı ayrı ilerleyebilir. Öncelik, tek bir gerçek görevin uçtan uca kanıtıdır. T3 Code görev kartı için tasarım referansıdır. Playwright görsel ve işlevsel tarayıcı kabulü için adaydır. Superpowers’ın sistematik hata ayıklama ve son doğrulama pratiği ile Spec Kit’in kabul ölçütleri mevcut brief akışına uyarlanır. Serena kod navigasyonu, Context7 sürüm odaklı doküman ihtiyacı için adaydır. Paylaşılan diğer Claude Code araçları, MCP örnekleri, router ve çoklu ajan sistemleri belirli bir eksik için lisans, erişim, maliyet ve test faydası doğrulanırsa değerlendirilir.
 
+İlk gerçek görev pilotunda son aday SHA, yerel test çıktısı, GitHub CI ve bağımsız inceleme durumunu aynı görev kartında toplamak için [Claude Academy uygulama rehberindeki kabul vakalarını](04_docs_memory_context/CLAUDE_ACADEMY_VERIFICATION.md) kullan.
+
 **İlerleme ölçüsü.** Tarihsel 6/10 faz kapanışı belge ve plan durumunu gösterir. Ürün için yerel doğrulama, uzak CI, bağımsız kabul ve canlı kullanım ayrı kaydedilir. Önceki %45–50 tahmini yeni ölçüm yapılana kadar tarihsel kalır.
 
 ---
