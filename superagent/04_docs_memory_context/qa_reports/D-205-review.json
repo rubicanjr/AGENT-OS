@@ -1,0 +1,31 @@
+{
+  "decision_id": "D-205",
+  "reviewed_sha": "e76b3901d51f3dc8486cd11dd21d809e0cb69dd5",
+  "yuksek": 0,
+  "orta": 1,
+  "dusuk": 1,
+  "reviewer": "human",
+  "builder": "devin",
+  "session_url": "",
+  "report_sha256": "305afb775e28cd943a839a134d6eb0223a8ae198430d17c55998d5c55c4f1eaf",
+  "builder_model": "UNVERIFIED",
+  "reviewer_model": "human",
+  "kanit": [
+    {
+      "komut": "git diff --stat ba1082f9fc2b1068edf96b30114783ec38e7ec1a e76b3901d51f3dc8486cd11dd21d809e0cb69dd5",
+      "exit": 0
+    },
+    {
+      "komut": "git diff --stat 801c54454e23e1382d53274754e337ac0c9896f0 e76b3901d51f3dc8486cd11dd21d809e0cb69dd5",
+      "exit": 0
+    },
+    {
+      "komut": "git merge-base --is-ancestor ba1082f9fc2b1068edf96b30114783ec38e7ec1a e76b3901d51f3dc8486cd11dd21d809e0cb69dd5",
+      "exit": 0
+    },
+    {
+      "komut": "python scripts/ci_gate.py --event local --base ba1082f9fc2b1068edf96b30114783ec38e7ec1a --head e76b3901d51f3dc8486cd11dd21d809e0cb69dd5 --branch d-205-canli-ofis-pr",
+      "exit": 1
+    }
+  ]
+}
