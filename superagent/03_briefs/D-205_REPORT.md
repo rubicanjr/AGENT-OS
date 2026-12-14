@@ -29,6 +29,8 @@ Ayrı günlükte D205-GLB-01 için BUILDER konumu (x, z) sırasıyla SCHEDULED (
 Normal kısayol yeniden açıldı. MAIN günlüğünde 10 olay, önce ve sonra SHA256 `16e5e94f5598e0ddfdab24c47e37ce90bd39f7d3ebdbdda944e2e869b73a30c0`.
 Windows kanıtları tarihli arşivde `rapor/D-205/kabul2` altında. Sonuç kaydı SHA256 `6338aa6f46c54c6ea6f3c328b55959009f7085bd424f68dcabd5773ce90a5754`.
 
+Güncel ürün adayı `bc4d2d32aee5b6410ea2cf4637f2afe3f3c54938` için tekrar ölçümü (Windows, `rapor/D-205/pr-bc4d2d3`): belgelenen temiz kurulumda 14/14 SHA256 eşleşti, HTTP 3/3. Kısayol ve dört durum geçti, normal günlük özeti korundu. Sonuç SHA256 `e16fbedb7f5dee10e02d281f99c50b0ed284fb1237b24401f2c3e8507a800d05`.
+
 ## Görev kartı regresyonu
 
 `fd30b46` üzerinde COMMITTER önceki işte ON_HOLD iken `chat_vazgec` olayı CHAT kartında da ON_HOLD gösterdi. Kart artık görev kimliğini pano satırıyla eşliyor. Satır henüz gelmediyse yalnız o olayın geçerli geçişi kullanılıyor.
