@@ -1,7 +1,5 @@
-/* D-126 OFIS_CHAT — ofis sohbet paneli. Deterministik sunucu ayristiricisina POST eder;
-   WRITE kademesi icin sunucu needs_confirm dondurur, ONAYLA olmadan hicbir sey kosulmaz.
-   Token #ctlToken input'undan GONDERIM aninda okunur (konsol ile ayni kaynak; localStorage YOK).
-   Kullanici metni yalniz textContent ile basilir (innerHTML YOK). Kalicilik yok: oturum bellegi. */
+/* D-208: console and chat share a transient viewer session and selection revision. */
+let authHeaders, badge, confirmed, current, invalidate, consoleUI;
 const CTL = "http://127.0.0.1:8767";
 const MAXMSG = 40, TAIL_MAX = 12;
 const mk = (tag, cls, txt) => {
@@ -49,78 +47,78 @@ function push(cls, txt) {
   ui.log.scrollTop = ui.log.scrollHeight;
 }
 const tail = (t) => String(t || "").split("\n").slice(-TAIL_MAX).join("\n");
-const didOf = () => {
-  const d = document.getElementById("ctlDid");
-  const v = d ? d.value.trim() : "";
-  return /^D-[0-9]{3}$/.test(v) ? v : "D-126";
-};
-const tokenOf = () => {
-  const t = document.getElementById("ctlToken");
-  return t ? t.value.trim() : "";
-};
-async function postChat(text, confirm, pinDid) {
-  const tok = tokenOf();
-  if (!tok) { push("chat-sys", "once KONSOL'a baglan (token gerekli)"); return; }
-  const body = { kind: "chat", decision_id: pinDid || didOf(), text };
-  if (confirm) body.confirm = true;
+let pendingCard = null;
+export function bindChat(controller) {
+  ({ authHeaders, badge, confirmed, current, invalidate, consoleUI } = controller);
+  controller.onInvalidate(() => {
+    pendingCard?.remove();
+    pendingCard = null;
+  });
+  ui.input.addEventListener("input", () => invalidate());
+}
+async function postChat(body, version) {
+  if (!badge.online) { push("chat-sys", "Önce OFIS_AC ile bağlanın"); return; }
   let r;
   try {
     const res = await fetch(CTL + "/intent", {
-      method: "POST", cache: "no-store", signal: AbortSignal.timeout(120000),
-      headers: { "Content-Type": "application/json", "X-Office-Token": tok },
+      method: "POST", cache: "no-store", redirect: "error", credentials: "omit",
+      signal: AbortSignal.timeout(120000),
+      headers: { "Content-Type": "application/json", ...authHeaders() },
       body: JSON.stringify(body)
     });
-    r = { code: res.status, body: await res.json().catch(() => null) };
-  } catch { push("chat-sys", "KONSOL OFFLINE — sunucu erisilemez"); return; }
-  if (r.code === 401) { push("chat-sys", "TOKEN GECERSIZ — PowerShell: python tools/office_control.py --show-token"); return; }
-  if (r.code === 403) { push("chat-sys", "ORIGIN REDDEDILDI"); return; }
+    r = { code: res.status, body: await res.json() };
+  } catch { push("chat-sys", "KONSOL OFFLINE"); return; }
+  if (!current(version)) return;
   const b = r.body || {};
-  if (b.clarify) { push("chat-sys", "netlestirme: " + b.clarify); return; }
-  if (b.needs_confirm) { card(text, b); return; }
+  if (b.clarify) { push("chat-sys", "netleştirme: " + b.clarify); return; }
   if (b.error) { push("chat-sys", "hata: " + b.error); return; }
+  if (b.needs_confirm) { card(body, b, version); return; }
   if (b.chat) {
-    const head = (b.summary || "niyet") + "  exit=" + b.exit;
-    push("chat-res", head + "\n" + tail(b.tail));
-    return;
+    push("chat-res", (b.summary || "niyet") + "  exit=" + b.exit + "\n" + tail(b.tail));
   }
-  push("chat-sys", "beklenmeyen yanit (HTTP " + r.code + ")");
 }
-async function decline(c) {
-  // vazgec audit degeri tasir: WRITE onayinin reddi journal'a emit ile duser (T7: yalniz server yazar).
-  c.remove();
-  push("chat-sys", "vazgecildi — niyet kosulmadi");
-  const tok = tokenOf();
-  if (!tok) return;
+async function decline(did) {
+  const version = invalidate();
+  push("chat-sys", "vazgeçildi — niyet çalıştırılmadı");
+  const body = { kind: "emit", decision_id: did, task_id: "CHAT", role: "COMMITTER",
+                 action: "chat_vazgec", status: "OK", detail: "write onayi reddedildi" };
   try {
-    await fetch(CTL + "/intent", {
-      method: "POST", cache: "no-store", signal: AbortSignal.timeout(8000),
-      headers: { "Content-Type": "application/json", "X-Office-Token": tok },
-      body: JSON.stringify({ kind: "emit", decision_id: didOf(), task_id: "CHAT", role: "COMMITTER",
-                             action: "chat_vazgec", status: "OK", detail: "write onayi reddedildi" })
+    const res = await fetch(CTL + "/intent", {
+      method: "POST", cache: "no-store", redirect: "error", credentials: "omit",
+      signal: AbortSignal.timeout(8000),
+      headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body)
     });
-  } catch { /* audit emit opsiyonel; offline ise sessiz */ }
+    const prompt = await res.json();
+    if (current(version) && prompt.needs_confirm) await confirmed(body, prompt.approval);
+  } catch { push("chat-sys", "İptal kaydı gönderilemedi"); }
 }
-function card(text, b) {
+function card(body, b, version) {
   const c = mk("div", "chat-msg chat-card");
-  c.append(mk("div", "sum", "ONAY GEREKIYOR (WRITE): " + (b.summary || b.parsed_kind || "")));
+  pendingCard = c;
+  c.append(mk("div", "sum", ["ONAY GEREKİYOR", body.task_id, b.decision_id, b.summary].filter(Boolean).join(" · ")));
   const row = mk("div", "row"), ok = mk("button", "ok", "ONAYLA"), no = mk("button", "no", "VAZGEÇ");
   ok.type = "button"; no.type = "button";
-  ok.addEventListener("click", () => { c.remove(); postChat(text, true, b.decision_id); });
-  no.addEventListener("click", () => decline(c));
+  ok.addEventListener("click", () => {
+    if (!current(version)) return;
+    postChat({ ...body, confirm: true, approval: b.approval }, invalidate());
+  });
+  no.addEventListener("click", () => {
+    if (current(version)) decline(b.decision_id);
+  });
   row.append(ok, no); c.append(row);
   ui.log.append(c);
   while (ui.log.children.length > MAXMSG) ui.log.firstChild.remove();
   ui.log.scrollTop = ui.log.scrollHeight;
 }
 function sendCurrent() {
-  const t = ui.input.value.trim();
-  if (!t) return;
+  const text = ui.input.value.trim();
+  if (!text) return;
   ui.input.value = "";
-  push("chat-user", t);
-  postChat(t, false);
+  push("chat-user", text);
+  postChat({ kind: "chat", text, task_id: consoleUI.eTask.value.trim(),
+             decision_id: consoleUI.did.value.trim() }, invalidate());
 }
 ui.send.addEventListener("click", sendCurrent);
 ui.input.addEventListener("keydown", (e) => { if (e.key === "Enter") sendCurrent(); });
 push("chat-sys", "ofis chat hazir. ornek: durum · saglik · D-126 verify · D-126 commit mesaj <metin>");
-/* [CAPABILITY_GAP: js_unit_tests_yok] yalniz node --check; DOM/fetch davranisi headless olculmedi
-   [CAPABILITY_GAP: nlu_yok] ayristirma sunucuda deterministik gramer; serbest dogal dil anlama yok */

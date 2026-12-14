@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # office_control.py - D-125/D-134 OFFICE_CONTROL_PLANE: niyet konsolu. NIYET -> SABIT komut sablonu.
-# KEYFI SHELL YOK. stdlib-only; bind YALNIZ 127.0.0.1; port 8767. Token: startup stdout + --show-token (maske).
-import base64, http.client, io, json, os, re, secrets, shutil, stat, subprocess, sys, tempfile, threading
+# KEYFI SHELL YOK. D-208: anahtar yalniz yerel yardimcida, viewer tek kullanimlik bilet alir.
+import base64, http.client, json, os, re, secrets, shutil, stat, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib import request as urlreq
@@ -9,14 +9,15 @@ HERE, ROOT = Path(__file__).resolve().parent, Path(__file__).resolve().parent.pa
 sys.path.insert(0, str(HERE))
 import office_stream as stream, office_dispatch as dispatch
 import office_chat as chatmod
+import office_pairing
 PY, TOKEN = sys.executable, ""; HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
 HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192; DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,24}$")
 ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HOLD|DONE)|[A-Za-z0-9_.\-:]{1,40})$"); SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
 ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), ("OK", "RED", "BLOCKED"); DEFMOD, TDIR_ENV = "tools/office_control.py", "AGENT_OS_TOKEN_DIR"   # token dosyasi REPO DISINDA
 AUDIT = {"tools/office_control.py": 310, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210, "tools/independent_audit.py": 150, "tools/incident_log.py": 170, "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
 INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat")
-SPEC = {"status": ("Durum tablosu", ["decision_id"], "office_stream.py --show"),
-        "health": ("Bridge saglik", ["decision_id"], "GET bridge /health"),
+SPEC = {"status": ("Durum tablosu", ["decision_id?"], "office_stream.py --show"),
+        "health": ("Bridge saglik", ["decision_id?"], "GET bridge /health"),
         "emit": ("Olay yaz", ["decision_id", "task_id", "role", "action", "status", "detail?"], "office_stream.py --emit <did> <task> <role> <action> <status> <detail>"),
         "verify": ("Verifier kos", ["decision_id"], "powershell -File scripts/office_verifier_<did>.ps1"),
         "dispatch": ("Dispatch kos", ["decision_id"], "office_dispatch.py --decision <did>"),
@@ -45,17 +46,24 @@ def _win_acl_write(yol, tok):
     return subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc], input=tok, text=True, capture_output=True, env=env, timeout=15).returncode == 0
 def token_dir(): return Path(os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os"))
 def token_path(): return token_dir() / "control.token"
-def mask(t): return (t[:4] + "…") if len(t) > 4 else "***"
-def _clip(t):
-    try: subprocess.run(["clip.exe"], input=t, text=True, check=True, capture_output=True); return True
-    except Exception: return False
-def show_token(out=None, clip=None):
-    out, p = out or sys.stdout, token_path()
-    if not p.exists(): print("sunucu hic baslamamis: --serve kosun", file=out); return 2
-    try: tok = p.read_text(encoding="utf-8").strip()
-    except OSError: print("token dosyasi okunamadi", file=out); return 2
-    if not tok: print("token dosyasi bos: --serve kosun", file=out); return 2
-    print("token: %s  (tam token panoya kopyalandi)" % mask(tok), file=out); (clip or _clip)(tok); return 0
+def open_office(open_url):
+    path = token_path()
+    try:
+        if path.is_symlink() or not path.is_file():
+            return 2
+        if _is_nt():
+            if not _win_acl_verify(str(path)):
+                return 2
+        elif stat.S_IMODE(path.stat().st_mode) != 0o600:
+            return 2
+        key = path.read_text(encoding="ascii").strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]{32}", key):
+            return 2
+        open_url(ORIGIN + "/#pair=" + office_pairing.issue(key))
+        return 0
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        return 2
+
 def _sh(argv, timeout=TIMEOUT, cwd=None):
     try: p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, cwd=cwd or str(ROOT))
     except subprocess.TimeoutExpired: return {"code": -9, "out": "TIMEOUT", "timeout": True}
@@ -71,8 +79,8 @@ def _allowed(out):                      # gate cikisinin SON json satiri otorite
     return False
 def _argv(kind, b, did):
     s = lambda n: str(HERE / n)
-    if not DID_RE.match(str(did)): raise ValueError("bad_decision_id")
     if kind == "status": return [PY, s("office_stream.py"), "--show"]
+    if not DID_RE.fullmatch(str(did)): raise ValueError("bad_decision_id")
     if kind == "verify":
         p = (ROOT / "scripts" / ("office_verifier_%s.ps1" % did.replace("-", "").lower())).resolve()
         if p.parent != (ROOT / "scripts").resolve(): raise ValueError("verify_outside_scripts")
@@ -153,14 +161,38 @@ def _persist(tok):
             raise
         return True
     except (OSError, subprocess.SubprocessError) as e: print("[WARN] token dosyasi guvenli yazilamadi: %s" % e, file=sys.stderr); return False
-def run_intent(kind, body, deps=None):
+def run_intent(kind, body, deps=None, pairing=None, session=None):
     d = deps or {}
-    if kind not in INTENTS: return 400, {"error": "kind_not_allowed", "kind": str(kind)[:40]}
-    did = str((body or {}).get("decision_id") or "")
-    if not DID_RE.match(did): return 400, {"error": "bad_decision_id"}
+    body = body.copy()
+    def reject(reason):
+        if session:
+            pairing.authorize(session, {}, False)
+        return 400, {"error": reason}
+
+    if kind not in INTENTS: return reject("kind_not_allowed")
+    did = body.get("decision_id", "")
+    if not isinstance(did, str) or (did and not DID_RE.fullmatch(did)):
+        return reject("bad_decision_id")
+    parsed = chatmod.parse(body.get("text"), did) if kind == "chat" else {}
+    if parsed.get("ok"):
+        if session and did and did != parsed["decision_id"]:
+            return reject("decision_mismatch")
+        did = parsed["decision_id"] or ""
+    write = kind not in ("health", "status") and (kind != "chat" or parsed.get("tier") == "WRITE")
+    if write and not did:
+        return reject("bad_decision_id")
+    if session:
+        prompt = pairing.authorize(session, body, write)
+        if prompt:
+            code, result = prompt
+            if result.get("needs_confirm"):
+                result.update(decision_id=did, summary=_tail(parsed.get("summary", kind)), parsed_kind=parsed.get("kind", kind))
+            return code, result
     code, out = _execute(kind, body, did, d.get("run", _sh), d.get("cwd"), d.get("files"), d.get("log"))
     ex = out.get("exit", code)
-    stream.emit(out.get("audit_did") or did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex)); return code, out
+    if did:
+        stream.emit(out.get("audit_did") or did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex))
+    return code, out
 class Handler(BaseHTTPRequestHandler):
     # Windows close RST onarimi (D-122'de olculdu): EOF'a kadar drain -> shutdown(SHUT_WR).
     protocol_version = "HTTP/1.1"
@@ -180,6 +212,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Access-Control-Allow-Origin", ORIGIN)
         self.send_header("Vary", "Origin")
+        self.send_header("Cache-Control", "no-store")
         if obj is not None: self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Connection", "close")
@@ -188,11 +221,27 @@ class Handler(BaseHTTPRequestHandler):
         if raw: self.wfile.write(raw)
         self.wfile.flush()
         self.close_connection = True
+    def _viewer(self):
+        host = "%s:%d" % self.server.server_address
+        return self.headers.get_all("Host") == [host] and self.headers.get_all("Origin") == [ORIGIN]
+
     def _pre(self, need_token):
         o = self.headers.get("Origin")
         if o is not None and o != ORIGIN: self._send(403, {"error": "origin_denied"}); return False
-        tok_in = str(self.headers.get("X-Office-Token") or "")
-        if need_token and (not tok_in.isascii() or not secrets.compare_digest(tok_in, self.token)): self._send(401, {"error": "unauthorized"}); return False
+        self.session = self.headers.get("X-Office-Session")
+        if not need_token:
+            return True
+        if self.session is not None:
+            if not self._viewer() or "X-Office-Token" in self.headers:
+                self._send(403, {"error": "origin_denied"})
+                return False
+            valid = self.pairing.active(self.session)
+        else:
+            tok_in = self.headers.get("X-Office-Token", "")
+            valid = bool(tok_in) and tok_in.isascii() and secrets.compare_digest(tok_in, self.token)
+        if not valid:
+            self._send(401, {"error": "unauthorized"})
+            return False
         return True
     def do_GET(self):
         if not self._pre(False): return
@@ -202,25 +251,42 @@ class Handler(BaseHTTPRequestHandler):
         if self._pre(True):
             self._send(200, {"kinds": [{"kind": k, "label": SPEC[k][0], "needs": SPEC[k][1], "argv": SPEC[k][2]} for k in INTENTS]})
     def do_POST(self):
-        if not self._pre(True): return
-        if self.path.split("?")[0] != "/intent": return self._send(404, {"error": "not_found"})
+        pair = self.path == "/pair"
+        if not self._pre(not pair): return
+        if pair and not self._viewer():
+            return self._send(403, {"error": "origin_denied"})
+        if (pair or self.session) and self.headers.get_content_type() != "application/json":
+            return self._send(415, {"error": "json_required"})
+        if not pair and self.path.split("?")[0] != "/intent": return self._send(404, {"error": "not_found"})
         try: n = int(self.headers.get("Content-Length") or 0)
         except ValueError: n = 0
         if n <= 0 or n > MAXBODY: return self._send(400, {"error": "bad_body"})
         try: body = json.loads(self.rfile.read(n).decode("utf-8"))
-        except (ValueError, UnicodeDecodeError): return self._send(400, {"error": "bad_json"})
-        self._send(*(run_intent(str(body.get("kind") or ""), body, self.deps) if isinstance(body, dict) else (400, {"error": "bad_json"})))
+        except (ValueError, RecursionError): return self._send(400, {"error": "bad_json"})
+        if not isinstance(body, dict):
+            return self._send(400, {"error": "bad_json"})
+        if pair:
+            session = self.pairing.redeem(body.get("ticket"))
+            if not session:
+                return self._send(401, {"error": "pairing_failed"})
+            return self._send(200, {"session": session})
+        try:
+            result = run_intent(str(body.get("kind") or ""), body, self.deps, self.pairing, self.session)
+        except Exception:
+            return self._send(500, {"error": "intent_failed"})
+        self._send(*result)
     def do_OPTIONS(self):
         # D-135 KURAL-1: preflight govdesiz 204; ACAO'yu _send uretir (burada TEKRAR gonderilmez).
         if not self._pre(False):
             return
         self._send(204, None, {"Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-                               "Access-Control-Allow-Headers": "x-office-token, content-type",
+                               "Access-Control-Allow-Headers": "x-office-token, x-office-session, content-type",
                                "Access-Control-Max-Age": "600"})
     def _deny(self): self._send(405, {"error": "method_not_allowed", "method": self.command})
     do_PUT = do_DELETE = do_PATCH = _deny
 def make_server(port=PORT, token=None, deps=None):
     cls = type("Ctl", (Handler,), {"token": TOKEN if token is None else token, "deps": deps or {}})
+    cls.pairing = office_pairing.Pairing(cls.token)
     srv = ThreadingHTTPServer((HOST, port), cls); srv.daemon_threads = True; return srv
 def _req(port, method, path, token=None, body=None, origin=None):
     c, h = http.client.HTTPConnection(HOST, port, timeout=10), {}
@@ -293,10 +359,49 @@ def self_test():
             chk(name, s == 200 and cond(b) and (cnt["n"] == 0 if want == 0 else cnt["n"] > 0))
         s, b = post({"kind": "chat", "decision_id": "D-125", "text": "x" * 500}); seen.append(b)
         chk("C21 chat uzun metin -> 400 bad_text", s == 400 and b["error"] == "bad_text")
-        tp, st, got = token_path(), io.StringIO(), []; s1 = show_token(st, got.append); a1 = s1 == 2 and got == [] and not tp.exists()  # C15: show-token maske + dosya yok -> exit 2
-        token_dir().mkdir(parents=True, exist_ok=True); tp.write_text(TOKEN, encoding="utf-8")
-        st, got = io.StringIO(), []; s2 = show_token(st, got.append); txt = st.getvalue(); a2 = s2 == 0 and TOKEN not in txt and mask(TOKEN) in txt and got == [TOKEN]
-        chk("C15 show-token: yok->exit2, var->maske+exit0", a1 and a2)
+        tp, got = token_path(), []
+        absent = open_office(got.append) == 2 and not got and not tp.exists()
+        opened = _persist(TOKEN) and open_office(got.append) == 0
+        chk("C15 private launch", absent and opened and len(got) == 1 and TOKEN not in got[0])
+        if opened:
+            payload = {"ticket": got[0].split("#pair=")[1]}
+            chk("C34 pairing origin", _req(port, "POST", "/pair", body=payload)[0] == 403)
+            code, result = _req(port, "POST", "/pair", body=payload, origin=ORIGIN)
+            chk("C35 exchange", code == 200 and TOKEN not in str(result))
+            chk("C36 consumed", _req(port, "POST", "/pair", body=payload, origin=ORIGIN)[0] == 401)
+
+            def paired(data, origin=ORIGIN, host=None):
+                conn = http.client.HTTPConnection(HOST, port, timeout=10)
+                headers = {"Origin": origin, "Content-Type": "application/json", "X-Office-Session": result["session"]}
+                if host:
+                    headers["Host"] = host
+                conn.request("POST", "/intent", json.dumps(data), headers)
+                response = conn.getresponse()
+                assert response.getheader("Cache-Control") == "no-store"
+                answer = response.status, json.loads(response.read())
+                conn.close()
+                return answer
+
+            chk("C37 origin", paired({"kind": "status"}, "null")[0] == 403)
+            chk("C38 status no id", paired({"kind": "status"})[1].get("exit") == 0)
+            chk("C39 invalid id", paired({"kind": "health", "decision_id": "abc"})[0] == 400)
+            chk("C40 write no id", paired({"kind": "emit"})[0] == 400)
+            intent = {"kind": "emit", "task_id": "A", "decision_id": "D-208"}
+            prompt = paired(intent)[1]
+            chk("C41 confirmation", prompt.get("needs_confirm") is True)
+            chk("C42 changed task", paired(dict(intent, task_id="B", confirm=True, approval=prompt["approval"]))[0] == 409)
+            chk("C43 session Host", paired({"kind": "status"}, host="localhost")[0] == 403)
+            for change in ({"decision_id": "D-205"}, {"kind": "verify"}, {"kind": "status"}):
+                proof = paired(intent)[1]["approval"]
+                changed = dict(intent, confirm=True, approval=proof, **change)
+                chk("C44 changed " + next(iter(change)), paired(changed)[0] == 409)
+            action = dict(intent, role="BUILDER", action="test", status="OK")
+            proof = paired(action)[1]["approval"]
+            confirmed = dict(action, confirm=True, approval=proof)
+            chk("C45 confirmed once", paired(confirmed)[1].get("exit") == 0 and paired(confirmed)[0] == 409)
+            chat = dict(intent, kind="chat", text="D-208 gate")
+            chk("C46 chat requires approval", paired(chat)[1].get("needs_confirm") is True)
+            chk("C47 chat mismatch", paired(dict(chat, decision_id="D-205"))[0] == 400)
         import unittest.mock as _um
         g = globals(); orig_nt = g["_is_nt"]; g["_is_nt"] = lambda: False  # posix simulasyonu (seam)
         try:
@@ -375,17 +480,16 @@ def self_test():
 def main(argv):
     global TOKEN
     if "--self-test" in argv: return self_test()
-    if "--show-token" in argv: return show_token()
-    if "--serve" not in argv: print("kullanim: python tools/office_control.py --serve [--port 8767] | --show-token | --self-test"); return 2
+    if argv == ["--open-office"] and _is_nt(): return open_office(os.startfile)
+    if "--serve" not in argv: print("kullanim: python tools/office_control.py --serve [--port 8767] | --open-office | --self-test"); return 2
     TOKEN = secrets.token_urlsafe(24); port = int(argv[argv.index("--port") + 1]) if "--port" in argv else PORT
     if not _persist(TOKEN):  # token guvenli yazilamadiysa servis BASLATILMAZ — dogrulanmamis guvenlikle calismak yasak
         print("HATA: token dosyasi guvenli yazilamadi — servis BASLATILMADI (fail-closed)", file=sys.stderr); return 1
     srv = make_server(port)
-    print("control: http://%s:%d  X-Office-Token: %s" % (HOST, srv.server_address[1], mask(TOKEN)))
-    print("token dosyasi: %s  (repo disi)" % token_path())
+    print("control: http://%s:%d" % (HOST, srv.server_address[1]))
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     finally: srv.server_close()
     return 0
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
-# [CAPABILITY_GAP: single_machine_trust] tek makine; coklu kullanici/rol yok; token terminalde MASKELI | [CAPABILITY_GAP: poll_not_push] SSE/WebSocket yok; UI polling | [CAPABILITY_GAP: chat_yok] chat D-126; ofis_view DONMUS | [CAPABILITY_GAP: no_rollback] commit geri alma yok; keyfi shell/path/exec intenti YOK (T15)
+# [CAPABILITY_GAP: single_machine_trust] Tek makine ve tek operator. UI polling.

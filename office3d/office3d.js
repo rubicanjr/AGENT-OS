@@ -168,7 +168,20 @@ function renderKanban() {
   for (const r of rows) if (byState[r[0]]) byState[r[0]].push(r[1]);
   elBottom.innerHTML = STATES.map((s) =>
     `<div class="col"><h2>${s}</h2><div class="n">${byState[s].length}</div>` +
-    `<div class="ids">${byState[s].map(esc).join(", ") || "—"}</div></div>`).join("");
+    `<div class="ids">${byState[s].length ? "" : "—"}</div></div>`).join("");
+  elBottom.querySelectorAll(".ids").forEach((column, i) => {
+    for (const id of byState[STATES[i]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = id;
+      button.addEventListener("click", () => {
+        const row = rows.find((item) => item[1] === id);
+        document.dispatchEvent(new CustomEvent("office-task", { detail: row }));
+        poll();
+      });
+      column.append(button);
+    }
+  });
 }
 
 export async function poll() {

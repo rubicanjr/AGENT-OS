@@ -1,14 +1,20 @@
-/* D-125/D-134 OFFICE_CONTROL_PLANE konsolu — yalniz NIYET gonderir; keyfi shell/path/exec YOK.
-   D-124 rozet onarimi: KONSOL rozeti = SON /intents (8767) fetch sonucu. 200+kinds -> ONLINE,
-   aksi/hata -> OFFLINE. Token varligi, /health veya POST kodu tek basina ONLINE YAPMAZ.
-   D-134 hata ayrimi: 401 -> TOKEN GECERSIZ (--show-token), 403 -> ORIGIN REDDEDILDI,
-   network -> KONSOL OFFLINE, 200 -> rozet ONLINE.
-   Token YALNIZ oturum belleginde (JS degiskeni). localStorage/sessionStorage YOK.
-   Veri: 8767 kontrol duzlemi (POST /intent) + 8765 bridge (salt-okur /waiting,/board). */
+/* D-208: one-time pairing. The session stays in module memory. */
+import { bindChat } from "./office3d_chat.js";
 const CTL = "http://127.0.0.1:8767", BRIDGE = "http://127.0.0.1:8765";
 const DID_RE = /^D-[0-9]{3}$/, TAIL_MAX = 40;
-const ERR = { 0: "KONSOL OFFLINE — sunucu erisilemez", 401: "TOKEN GECERSIZ — PowerShell: python tools/office_control.py --show-token", 403: "ORIGIN REDDEDILDI" };
-let token = "", kinds = [], gateAllowed = false;
+const ERR = { 0: "KONSOL OFFLINE — sunucu erisilemez", 401: "Oturum geçersiz. OFIS_AC ile yeniden açın.", 403: "ORIGIN REDDEDILDI" };
+let session = "", gateAllowed = false, revision = 0;
+let rows = [], selected = null;
+const invalidators = new Set();
+export function onInvalidate(callback) { invalidators.add(callback); }
+export function invalidate() {
+  revision++;
+  gateAllowed = false;
+  syncCommit();
+  for (const clear of invalidators) clear();
+  return revision;
+}
+export const current = (version) => revision === version;
 export const badge = { online: false, lastCode: null };
 const mk = (tag, cls, txt) => {
   const n = document.createElement(tag);
@@ -23,7 +29,7 @@ const CSS = [
   ".ctl-dot{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fef2f2;color:#ef4444}",
   ".ctl-dot.on{background:#ecfdf3;color:#15803d}",
   ".ctl-row{display:flex;align-items:center;gap:5px;margin-bottom:5px}",
-  ".ctl-row input{flex:1;min-width:0;padding:5px 7px;border:1px solid #dbe3ef;border-radius:7px;font:inherit}",
+  ".ctl-row input,.ctl-row select{flex:1;min-width:0;padding:5px 7px;border:1px solid #dbe3ef;border-radius:7px;font:inherit}",
   ".ctl-row button,.ctl-btns button,.ctl-q button{padding:5px 9px;border:1px solid #dbe3ef;border-radius:7px;background:#f8fafc;font:inherit;cursor:pointer}",
   ".ctl-btns{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}",
   ".ctl-btns button.run{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}",
@@ -41,9 +47,10 @@ function install() {
   const p = mk("section"); p.id = "ctlPanel";
   const head = mk("div", "ctl-head"), dot = mk("span", "ctl-dot", "KONSOL OFFLINE");
   dot.id = "ctlState"; head.append(mk("h2", null, "KONSOL"), dot);
-  const row = mk("div", "ctl-row"), tk = mk("input"), btnC = mk("button", null, "BAĞLAN");
-  tk.type = "password"; tk.id = "ctlToken"; tk.placeholder = "X-Office-Token"; btnC.type = "button";
-  row.append(tk, btnC);
+  const row = mk("div", "ctl-row"), task = mk("select"), btnC = mk("button", null, "Bağlantıyı denetle");
+  task.id = "ctlTask"; task.title = "Görev seç";
+  btnC.type = "button";
+  row.append(task, btnC);
   const fDid = mk("div", "ctl-row"), did = mk("input"), warn = mk("span", "ctl-warn");
   did.id = "ctlDid"; did.placeholder = "D-125"; fDid.append(did, warn);
   const fMsg = mk("div", "ctl-row"), msg = mk("input");
@@ -58,10 +65,11 @@ function install() {
            mk("div", "ctl-sec", "ÇIKTI (tail ≤40)"), out,
            mk("div", "ctl-sec", "ONAY KUYRUĞU"), queue);
   document.body.append(p);
-  return { dot, tk, btnC, did, warn, msg, eTask, eRole, eAct, eSt, btns, out, queue };
+  return { dot, task, btnC, did, warn, msg, eTask, eRole, eAct, eSt, btns, out, queue };
 }
 const ui = install();
 function setOnline(on) {
+  if (!on && badge.online) invalidate();
   badge.online = on;
   ui.dot.className = "ctl-dot" + (on ? " on" : "");
   ui.dot.textContent = on ? "KONSOL ONLINE" : "KONSOL OFFLINE";
@@ -82,12 +90,12 @@ function fail(code) {
 }
 function offline() { checkIntents(); fail(0); }   // rozet yalniz /intents sonucundan; POST hatasi rozeti dogrudan DEGISTIRMEZ
 async function call(path, init) {
-  const res = await fetch(CTL + path, Object.assign({ cache: "no-store", signal: AbortSignal.timeout(120000) }, init));
+  const res = await fetch(CTL + path, Object.assign({ cache: "no-store", redirect: "error", credentials: "omit", signal: AbortSignal.timeout(120000) }, init));
   let body = null;
   try { body = await res.json(); } catch { body = null; }
   return { code: res.status, body };
 }
-const authHeaders = () => (token ? { "X-Office-Token": token } : {});
+const authHeaders = () => (session ? { "X-Office-Session": session } : {});
 function gateVerdict(body) {
   // gate ciktisinin SON json satiri otorite; satir yoksa fail-closed DENY (server ile ayni kural)
   for (const l of String((body && body.tail) || "").split("\n").reverse()) {
@@ -113,7 +121,7 @@ function buildButtons(list) {
   syncCommit();
 }
 function intentBody(kind, did) {
-  const b = { kind, decision_id: did };
+  const b = { kind, decision_id: did, task_id: ui.task.value || ui.eTask.value.trim() };
   if (kind === "commit") b.message = ui.msg.value.trim();
   if (kind === "emit") {
     b.task_id = ui.eTask.value.trim(); b.role = ui.eRole.value.trim();
@@ -122,35 +130,79 @@ function intentBody(kind, did) {
   }
   return b;
 }
-async function post(kind, did) {
-  const r = await call("/intent", {
+async function post(kind, did, version) {
+  let r = await call("/intent", {
     method: "POST",
     headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
     body: JSON.stringify(intentBody(kind, did))
   });
+  if (!current(version)) return;
+  if (r.body?.needs_confirm) {
+    const body = intentBody(kind, did);
+    const detail = kind === "emit" ? [body.role, body.action, body.status].join(" ") : body.message;
+    const prompt = [kind, did, body.task_id, detail].filter(Boolean).join(" · ");
+    if (!window.confirm(prompt + " — Onaylıyor musunuz?")) return;
+    if (!current(version)) return;
+    r = await confirmed(body, r.body.approval);
+    if (!current(version)) return;
+  }
   render(r.code, r.body);
   if (r.code === 401 || r.code === 403) { fail(r.code); ui.warn.textContent = ERR[r.code]; }
-  if (kind === "gate") { gateAllowed = gateVerdict(r.body); syncCommit(); }
+  if (kind === "gate") { gateAllowed = r.code === 200 && r.body?.exit === 0 && gateVerdict(r.body); syncCommit(); }
   return r;
 }
-async function run(kind) {
-  const did = ui.did.value.trim();
-  if (!DID_RE.test(did)) { ui.warn.textContent = "gecersiz karar kimligi (D-000)"; return; }
-  ui.warn.textContent = "";
-  try { await post(kind, did); } catch { offline(); }
+export async function confirmed(body, approval) {
+  return call("/intent", {
+    method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ ...body, confirm: true, approval })
+  });
 }
-/* ROZET OTORITESI: son /intents fetch'i. token yok -> fetch yok -> OFFLINE. */
+export async function run(kind) {
+  if (!badge.online || (kind === "commit" && !gateAllowed)) return;
+  const version = invalidate();
+  const did = ui.did.value.trim();
+  if (!DID_RE.test(did) && (did || !["status", "health"].includes(kind))) {
+    ui.warn.textContent = "gecersiz karar kimligi (D-000)";
+    return;
+  }
+  if (selected && did !== selected[2] && !["status", "health"].includes(kind)) {
+    ui.warn.textContent = "Görev ve karar eşleşmiyor";
+    return;
+  }
+  ui.warn.textContent = "";
+  try { await post(kind, did, version); } catch { offline(); }
+}
 export async function checkIntents() {
-  if (!token) { badge.lastCode = null; setOnline(false); return null; }
+  if (!session) { badge.lastCode = null; setOnline(false); return null; }
   try {
     const r = await call("/intents", { headers: authHeaders(), signal: AbortSignal.timeout(1500) });
     const ok = (badge.lastCode = r.code) === 200 && !!r.body && Array.isArray(r.body.kinds);
+    if (r.code === 401 || r.code === 403) {
+      session = "";
+      ui.warn.textContent = ERR[r.code];
+    }
     setOnline(ok); return ok ? r.body : null;
   } catch { badge.lastCode = 0; setOnline(false); return null; }
 }
+export async function pair(ticket) {
+  session = "";
+  invalidate();
+  setOnline(false);
+  try {
+    const result = await call("/pair", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticket }), signal: AbortSignal.timeout(5000)
+    });
+    if (result.code !== 200 || !result.body?.session) {
+      fail(result.code);
+      return;
+    }
+    session = result.body.session;
+    await connect();
+  } catch { fail(0); }
+}
 export async function connect() {
-  token = ui.tk.value.trim();
-  if (!token) { setOnline(false); ui.warn.textContent = "token gerekli"; return; }
+  if (!session) { setOnline(false); ui.warn.textContent = "OFIS_AC ile açın"; return; }
   const body = await checkIntents();
   if (!body) {
     const c = badge.lastCode;
@@ -159,10 +211,41 @@ export async function connect() {
     return;
   }
   ui.warn.textContent = "";
-  kinds = body.kinds; buildButtons(kinds);
+  const kinds = body.kinds; buildButtons(kinds);
   ui.out.textContent = kinds.length + " niyet yuklendi: " + kinds.map((k) => k.kind).join(", ");
 }
+export function selectTask(row) {
+  invalidate();
+  selected = row || null;
+  ui.eTask.value = ui.task.value = row?.[1] || "";
+  ui.did.value = DID_RE.test(row?.[2]) ? row[2] : "";
+  ui.eRole.value = row?.[3] || "";
+  ui.warn.textContent = row && !ui.did.value ? "Geçersiz görev kararı" : "";
+}
+function updateTasks(board) {
+  const same = JSON.stringify(rows) === JSON.stringify(board);
+  if (same && ui.task.children.length && (!selected || rows.includes(selected))) return;
+  rows = board;
+  ui.task.textContent = "";
+  const empty = mk("option", null, "Görev seç");
+  empty.value = "";
+  ui.task.append(empty);
+  for (const row of rows) {
+    const option = mk("option", null, row[1]);
+    option.value = row[1];
+    ui.task.append(option);
+  }
+  if (selected) {
+    const latest = rows.find((row) => row[1] === selected[1]);
+    if (JSON.stringify(latest) !== JSON.stringify(selected)) selectTask(latest);
+    else {
+      selected = latest;
+      ui.task.value = latest[1];
+    }
+  }
+}
 function renderQueue(tasks, rows) {
+  updateTasks(rows);
   ui.queue.textContent = "";
   if (!tasks.length) { ui.queue.append(mk("div", "ctl-empty", "onay bekleyen yok")); return; }
   for (const task of tasks) {
@@ -176,15 +259,20 @@ function renderQueue(tasks, rows) {
 }
 async function approve(task, role, did) {
   if (!DID_RE.test(did)) { ui.warn.textContent = "kuyruk karari gecersiz: " + did; return; }
-  ui.did.value = did;
+  const row = rows.find((item) => item[1] === task && item[0] === "WAITING_DECISION");
+  if (!row || row[2] !== did || row[3] !== role) return;
+  selectTask(row);
+  const version = revision;
   const body = { kind: "emit", decision_id: did, task_id: task, role,
                  action: "TRANSITION:IN_PROGRESS", status: "OK", detail: "insan onayi (D-125 konsol)" };
   try {
     const r = await call("/intent", { method: "POST",
       headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
       body: JSON.stringify(body) });
-    render(r.code, r.body);
-    if (r.code === 200) pollQueue();
+    if (!current(version)) return;
+    const result = r.body?.needs_confirm ? await confirmed(body, r.body.approval) : r;
+    render(result.code, result.body);
+    if (result.code === 200) pollQueue();
   } catch { offline(); }
 }
 async function pollQueue() {
@@ -197,12 +285,32 @@ async function pollQueue() {
   } catch { renderQueue([], []); }   // bridge offline: kuyruk bos, crash YOK (HUD'u office3d.js yonetir)
 }
 ui.btnC.addEventListener("click", connect);
-ui.did.addEventListener("input", () => { ui.warn.textContent = DID_RE.test(ui.did.value.trim()) ? "" : "beklenen bicim: D-000"; });
-ui.tk.addEventListener("keydown", (e) => { if (e.key === "Enter") connect(); });
-checkIntents(); pollQueue();
+ui.task.addEventListener("change", () => {
+  selectTask(rows.find((row) => row[1] === ui.task.value));
+  pollQueue();
+});
+document.addEventListener("office-task", (event) => selectTask(event.detail));
+ui.eTask.addEventListener("input", () => {
+  const task = ui.eTask.value;
+  const row = rows.find((row) => row[1] === task);
+  if (row || selected) {
+    selectTask(row);
+    ui.eTask.value = task;
+  } else invalidate();
+});
+ui.did.addEventListener("input", () => {
+  invalidate();
+  const did = ui.did.value.trim();
+  ui.warn.textContent = !did || DID_RE.test(did) ? "" : "beklenen bicim: D-000";
+});
+for (const field of [ui.msg, ui.eRole, ui.eAct, ui.eSt]) field.addEventListener("input", invalidate);
+bindChat({ authHeaders, badge, confirmed, current, invalidate, onInvalidate, consoleUI: ui });
+function launch() {
+  const fragment = globalThis.location?.hash || "";
+  if (!fragment.startsWith("#pair=")) return connect();
+  history.replaceState(null, "", location.pathname);
+  return pair(fragment.slice(6));
+}
+launch(); pollQueue();
 setInterval(checkIntents, 5000); setInterval(pollQueue, 2000);
 export { ui };
-/* [CAPABILITY_GAP: js_unit_tests_yok] yalniz node --check; DOM/fetch davranisi headless olculmedi
-   [CAPABILITY_GAP: poll_not_push] 5sn /intents rozet + 2sn kuyruk polling; SSE/WebSocket yok
-   [CAPABILITY_GAP: token_in_dom_input] token input alaninda durur; kalici depolama YOK ama DOM'da gorunur
-   D-126: gri chat yer tutucu kaldirildi; gercek panel office3d_chat.js (ayri modul) */

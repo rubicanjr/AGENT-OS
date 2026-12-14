@@ -8,12 +8,15 @@ const chk = (name, ok, detail = "") => { ok ? pass++ : fail++; console.log((ok ?
 const el = (tag) => ({
   tag, style: {}, dataset: {}, className: "", textContent: "", innerHTML: "", id: "", type: "", value: "", size: 0, placeholder: "",
   children: [], disabled: false, title: "",
-  append(...n) { this.children.push(...n); }, addEventListener() {},
-  querySelector() { return { disabled: false, title: "" }; }, classList: { add() {}, remove() {} },
+  listeners: {}, append(...n) { this.children.push(...n); },
+  addEventListener(name, handler) { this.listeners[name] = handler; },
+  remove() { this.removed = true; },
+  querySelector() { return this.children.findLast((b) => b.dataset.kind === "commit"); },
+  classList: { add() {}, remove() {} },
   getContext() { return { fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fill() {}, arc() {}, closePath() {}, fillText() {} }; },
   set width(v) {}, get width() { return 0; }, set height(v) {}, get height() { return 0; }
 });
-globalThis.document = { createElement: el, head: el("head"), body: el("body"), getElementById: () => el("div") };
+globalThis.document = { ...el("doc"), createElement: el, head: el("head"), body: el("body"), getElementById: () => el("div") };
 globalThis.AbortSignal = { timeout: () => ({}) };
 globalThis.setInterval = () => 0;
 globalThis.fetch = async () => { throw new Error("offline"); };
@@ -86,39 +89,130 @@ chk("A10 WAITING_DECISION merkez yaricapi", (() => { const t = A.targetFor("WAIT
 chk("A10b seatOf masanin arkasi", A.seatOf([0, 0]).z === -A.SEAT_BACK);
 
 /* ---------- A11..A12 + H13..H16: konsol ---------- */
-const C = await import("../office3d/office3d_console.js");
 const res = (status, body) => ({ status, json: async () => body });
 const KINDS = ["status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat"].map((k) => ({ kind: k, label: k, needs: [], argv: k }));
 
-C.ui.tk.value = "tok";
+const board = [["IN_PROGRESS", "A", "D-208", "BUILDER"], ["ON_HOLD", "B", "D-205", "SYSTEM"]];
+globalThis.location = { hash: "#pair=fixture", pathname: "/" };
+globalThis.history = { replaceState(_state, _title, path) { if (path === "/") location.hash = ""; } };
+let exchanged = false, authenticated = false;
+globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/pair")) {
+    exchanged = !location.hash && JSON.parse(init.body).ticket === "fixture" && init.cache === "no-store";
+    return res(200, { session: "mock" });
+  }
+  if (url.endsWith("/intents")) {
+    authenticated = init.headers["X-Office-Session"] === "mock" && !init.headers["X-Office-Token"];
+    return res(200, { kinds: KINDS });
+  }
+  return res(200, url.endsWith("/board") ? { rows: board } : []);
+};
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+const C = await import("../office3d/office3d_console.js");
+await tick();
+chk("P1 cleaned before exchange, automatic session", exchanged && authenticated && C.badge.online && !C.ui.tk);
+const online = globalThis.fetch;
 globalThis.fetch = async () => res(401, { error: "unauthorized" });
-await C.connect();                                  // token oturum bellegine girer; 401 -> OFFLINE
+await C.connect();
 chk("A11 /intents 401 -> KONSOL OFFLINE", C.badge.online === false && (await C.checkIntents()) === null, "online=" + C.badge.online);
 
-globalThis.fetch = async () => res(200, { kinds: KINDS });
+globalThis.fetch = online;
+await C.pair("fixture");
 const got = await C.checkIntents();
 chk("A12 /intents 200 -> ONLINE + 9 kind", !!got && C.badge.online === true && got.kinds.length === 9, "n=" + (got ? got.kinds.length : 0));
 
 globalThis.fetch = async () => res(401, { error: "unauthorized" });
 await C.connect();
-chk("H13 401 -> TOKEN GECERSIZ mesaji", /TOKEN GECERSIZ/.test(C.ui.out.textContent) && /--show-token/.test(C.ui.out.textContent), C.ui.out.textContent.slice(0, 60));
+chk("H13 401 -> yeniden aç", /OFIS_AC/.test(C.ui.out.textContent));
 chk("H13b 401 -> rozet OFFLINE", C.badge.online === false);
 
 globalThis.fetch = async () => { throw new Error("net"); };
-await C.connect();
+await C.pair("fixture");
 chk("H14 network fail -> KONSOL OFFLINE", /KONSOL OFFLINE/.test(C.ui.out.textContent) && C.badge.online === false, C.ui.out.textContent.slice(0, 60));
 
-globalThis.fetch = async () => res(200, { kinds: KINDS });
-await C.connect();
+globalThis.fetch = online;
+await C.pair("fixture");
 chk("H15 200 -> rozet ONLINE", C.badge.online === true && /9 niyet/.test(C.ui.out.textContent), C.ui.out.textContent.slice(0, 40));
 
 globalThis.fetch = async () => res(403, { error: "origin_denied" });
 await C.connect();
 chk("H16 403 -> ORIGIN REDDEDILDI", /ORIGIN REDDEDILDI/.test(C.ui.out.textContent) && C.badge.online === false, C.ui.out.textContent.slice(0, 40));
 
-C.ui.tk.value = "";
 await C.connect();
-chk("H17 token bos -> rozet OFFLINE", C.badge.online === false && /token gerekli/.test(C.ui.warn.textContent), C.ui.warn.textContent);
+chk("H17 oturumsuz OFFLINE", !C.badge.online && /OFIS_AC/.test(C.ui.warn.textContent));
+
+globalThis.fetch = online;
+await C.pair("fixture");
+C.ui.task.value = "A";
+C.ui.task.listeners.change();
+await tick();
+chk("P2 task fills decision", C.ui.did.value === "D-208" && C.ui.eTask.value === "A");
+document.listeners["office-task"]({ detail: board[1] });
+chk("P3 board selection", C.ui.did.value === "D-205" && C.ui.eRole.value === "SYSTEM");
+const requests = [];
+globalThis.fetch = async (url, init) => {
+  if (!url.endsWith("/intent")) return online(url, init);
+  const body = JSON.parse(init.body);
+  requests.push(body);
+  if (["emit", "chat", "gate"].includes(body.kind) && !body.confirm) {
+    return res(200, { needs_confirm: true, approval: "fixture", decision_id: body.decision_id });
+  }
+  return res(200, { kind: body.kind, exit: 0, tail: '{"allowed":true}' });
+};
+C.ui.did.value = "";
+await C.run("health");
+await C.run("status");
+await C.run("emit");
+chk("P4 two empty reads only", requests.map((r) => r.kind).join() === "health,status" && requests.every((r) => !r.decision_id));
+C.ui.did.value = "invalid";
+await C.run("status");
+await C.run("emit");
+chk("P5 invalid rejected", requests.length === 2);
+globalThis.window = { confirm: () => false };
+C.selectTask(board[0]);
+await C.run("emit");
+chk("P6 declined", requests.length === 3 && !requests.at(-1).confirm);
+window.confirm = () => true;
+await C.run("emit");
+chk("P7 explicit confirmation", requests.at(-1).confirm && requests.at(-1).approval === "fixture");
+const panel = document.body.children.find((node) => node.id === "chatPanel");
+const [input, send] = panel.children[2].children;
+for (const change of ["task", "decision", "operation"]) {
+  C.selectTask(board[0]);
+  await C.run("gate");
+  const commit = C.ui.btns.querySelector();
+  chk("P8 gate allows " + change, !commit.disabled);
+  input.value = "D-208 gate";
+  send.listeners.click();
+  await tick();
+  const card = panel.children[1].children.at(-1);
+  if (change === "task") C.selectTask(board[1]);
+  if (change === "decision") {
+    C.ui.did.value = "D-209";
+    C.ui.did.listeners.input();
+  }
+  if (change === "operation") input.listeners.input();
+  const before = requests.length;
+  card.children[1].children[0].listeners.click();
+  await C.run("commit");
+  chk("P9 stale approval " + change, card.removed && commit.disabled && requests.length === before);
+}
+
+const fetchIntent = globalThis.fetch;
+let releaseGate;
+globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/intent") && JSON.parse(init.body).confirm) {
+    await new Promise((resolve) => { releaseGate = resolve; });
+  }
+  return fetchIntent(url, init);
+};
+C.selectTask(board[0]);
+const lateGate = C.run("gate");
+await tick();
+C.selectTask(board[1]);
+releaseGate();
+await lateGate;
+chk("P10 late gate cannot unlock new task", C.ui.btns.querySelector().disabled && C.ui.did.value === "D-205");
 
 console.log(`\n[SUMMARY] pass=${pass} fail=${fail} total=${pass + fail}`);
-process.exit(fail === 0 && pass >= 23 ? 0 : 1);
+process.exit(fail === 0 && pass >= 44 ? 0 : 1);
