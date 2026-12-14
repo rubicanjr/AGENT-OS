@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import * as A from "./office3d_anim.js";
 import * as S from "./office3d_assets.js";
+import { loadLayout, liveTarget, updateAppearance } from "./office3d_layout.js";
 
 const BRIDGE = "http://127.0.0.1:8765";
 const POLL_MS = 2000;
@@ -96,6 +97,7 @@ function paint(rig, state) {
   const faded = state === "SCHEDULED";
   rig.body.material.color.setHex(STATUS_COLOR[state] ?? ROLE_COLOR[rig.role]);
   rig.body.material.opacity = rig.head.material.opacity = rig.legMat.opacity = faded ? 0.45 : 1;
+  updateAppearance(rig);
 }
 
 /* durum degisimi -> hedef degisir -> yurume baslar */
@@ -103,7 +105,7 @@ function applyStatus(rig, state) {
   if (rig.state === state) return;
   rig.state = state;
   paint(rig, state);
-  A.setTarget(rig.mover, A.targetFor(state, rig.idx, SLOTS[rig.idx]), ((g) => ({ g, blocked: A.rectBlocked(A.deskRects(SLOTS).concat([{ x: -3.2, z: 3.4, w: 0.06, d: 2.0 }, { x: 3.2, z: 3.4, w: 0.06, d: 2.0 }, { x: 0, z: 4.6, w: 15.6, d: 0.06 }]), g, 0) }))({ cols: 115, rows: 85, cell: 0.4, x0: -23, z0: -17 }));   // D-173 nav: izgara + engel burada uretilir (mover saf)
+  A.setTarget(rig.mover, liveTarget(rig, state, SLOTS[rig.idx]), ((g) => ({ g, blocked: A.rectBlocked(A.deskRects(SLOTS).concat([{ x: -3.2, z: 3.4, w: 0.06, d: 2.0 }, { x: 3.2, z: 3.4, w: 0.06, d: 2.0 }, { x: 0, z: 4.6, w: 15.6, d: 0.06 }]), g, 0) }))({ cols: 115, rows: 85, cell: 0.4, x0: -23, z0: -17 }));   // D-173 nav: izgara + engel burada uretilir (mover saf)
 }
 
 /* tek tick: deterministik pozisyon (dt) + gorunum (clock). Harness bunu dogrudan cagirir. */
@@ -112,6 +114,10 @@ export function tick(dt, clock = 0) {
     const rig = chars[role];
     A.step(rig.mover, dt);
     A.applyPose(rig, rig.mover, rig.state, clock, rig.idx);
+    if (rig.avatar) {
+      rig.avatar.rotation.x = rig.torso.rotation.x;
+      rig.avatar.rotation.z = rig.torso.rotation.z;
+    }
   }
 }
 
@@ -171,6 +177,7 @@ export async function poll() {
     applyEvents(events);
     boardData = board;
     renderKanban();
+    if (elCard.style.display === "block") renderCard(elCard.dataset.role);
     setOnline(true);
   } catch {
     setOnline(false);                            // kopma: HUD kirmizi, sahne korunur, crash YOK
@@ -178,6 +185,12 @@ export async function poll() {
 }
 poll();
 setInterval(poll, POLL_MS);
+
+// Loading local models must never block the live board or the render loop.
+export const layoutReady = loadLayout(scene, furniture, chars, SLOTS).catch((error) => {
+  console.warn("Yerel yerleşim yüklenemedi, standart sahne etkin", error);
+  return null;
+});
 
 /* ---------- orbit kamera (drag + wheel) ---------- */
 let dragging = false, lastX = 0, lastY = 0;
@@ -221,17 +234,25 @@ function hover(e) {
   pointer.x = (e.clientX / innerWidth) * 2 - 1;
   pointer.y = -(e.clientY / innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-  const targets = ROLES.flatMap((r) => [chars[r].body, chars[r].head]);
+  const targets = ROLES.flatMap((r) => chars[r].targets ?? [chars[r].body, chars[r].head]);
   const hit = raycaster.intersectObjects(targets, false)[0];
   if (!hit) { elCard.style.display = "none"; return; }
   const role = hit.object.userData.role;
-  const ev = lastByRole[role];
+  elCard.dataset.role = role;
   elCard.style.display = "block";
   elCard.style.left = Math.min(e.clientX + 16, innerWidth - 240) + "px";
-  elCard.style.top = Math.min(e.clientY + 16, innerHeight - 170) + "px";
+  elCard.style.top = Math.min(e.clientY + 16, innerHeight - 185) + "px";
+  renderCard(role);
+}
+
+function renderCard(role) {
+  const ev = lastByRole[role];
+  // An audit event can reference a different task than the role's last transition.
+  const rows = Array.isArray(boardData.rows) ? boardData.rows : [];
+  const task = ev && rows.find((row) => row[1] === ev.task_id);
   elCard.innerHTML = ev
     ? `<b>${esc(role)}</b><br>task: ${esc(ev.task_id)}<br>karar: ${esc(ev.decision_id)}` +
-      `<br>durum: ${esc(ev.status)}<br>olay: ${esc(ev.action)}<br>ts: ${esc(ev.ts)}`
+      `<br>durum: ${esc(task?.[0] ?? stateOf(ev) ?? "—")}<br>kayıt: ${esc(ev.status)}<br>olay: ${esc(ev.action)}<br>ts: ${esc(ev.ts)}`
     : `<b>${esc(role)}</b><br>olay yok · SCHEDULED`;
 }
 

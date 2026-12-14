@@ -1,0 +1,41 @@
+{
+  "decision": "D-206",
+  "unfrozen": [
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-206_BRIEF.md",
+    "superagent/03_briefs/D-206_allowlist.json",
+    "scripts/office_verifier_d206.ps1",
+    "tools/office_health.py",
+    "superagent/03_briefs/D-206_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-206.json",
+    "superagent/03_briefs/D-206_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-206-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/00_charter/DECISION_LOG.md": "Yalnız sona D-206 kapanış satırını ve ef901ca adayı için operatör kabulü ek kaydını ekle.",
+    "superagent/03_briefs/D-206_BRIEF.md": "Karar ve ölçüm planı",
+    "superagent/03_briefs/D-206_allowlist.json": "Karar kapsamı",
+    "scripts/office_verifier_d206.ps1": "D-139 şablonunda yalnız karar numarası",
+    "tools/office_health.py": "cc2fba0 içindeki alan kontrolleri, teşhis ve H66–H74",
+    "superagent/03_briefs/D-206_REPORT.md": "Yerel ölçüm ve kapsam kanıtı",
+    "superagent/04_docs_memory_context/qa_reports/D-206.json": "BUILDER öz değerlendirmesi",
+    "superagent/03_briefs/D-206_INDEPENDENT_REVIEW.md": "Yalnız bağımsız inceleyen",
+    "superagent/04_docs_memory_context/qa_reports/D-206-review.json": "Bağımsız inceleme kaydı, kullanıcı commit eder"
+  },
+  "limits": {
+    "superagent/00_charter/DECISION_LOG.md": 320,
+    "superagent/03_briefs/D-206_BRIEF.md": 60,
+    "superagent/03_briefs/D-206_allowlist.json": 55,
+    "scripts/office_verifier_d206.ps1": 120,
+    "tools/office_health.py": 565,
+    "superagent/03_briefs/D-206_REPORT.md": 60,
+    "superagent/04_docs_memory_context/qa_reports/D-206.json": 24
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "office_health",
+    "journal_sha_unchanged"
+  ]
+}

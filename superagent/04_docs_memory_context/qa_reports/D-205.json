@@ -1,0 +1,16 @@
+{
+  "decision": "D-205",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 5,
+    "test_kaniti": 5,
+    "guvenlik": 3,
+    "izin_listesi": 5,
+    "armut_degil_elma": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 36,
+  "not": "Yerel öz değerlendirme. Doğruluk ve güvenlik için bağımsız inceleme ve uzak CI bekleniyor. Ekran görüntüleri Windows üzerinde kaydedildi. Görsel inceleme yapılmadı."
+}
