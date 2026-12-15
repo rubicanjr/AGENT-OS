@@ -18,7 +18,8 @@ const el = (tag) => ({
 });
 globalThis.document = { ...el("doc"), createElement: el, head: el("head"), body: el("body"), getElementById: () => el("div") };
 globalThis.AbortSignal = { timeout: () => ({}) };
-globalThis.setInterval = () => 0;
+const intervals = new Map();
+globalThis.setInterval = fn => intervals.set(fn.name, fn);
 globalThis.fetch = async () => { throw new Error("offline"); };
 
 const THREE = await import("three");
@@ -246,5 +247,32 @@ C.selectTask(board[1]);
 await tick();
 chk("D209 stale response rejected", C.ui.pilot.hidden && !C.ui.pilot.textContent);
 
+globalThis.crypto ??= (await import("node:crypto")).webcrypto;
+C.selectTask();
+const confirmedIds = [];
+let pilotState = "IN_PROGRESS";
+globalThis.fetch = async (url, init) => {
+  const body = JSON.parse(init.body);
+  if (url.endsWith("/pilot")) return res(200, { card: { ...pilotCard, task_id: body.task_id, state: pilotState } });
+  if (!body.confirm) return res(200, { needs_confirm: true, approval: body.task_id });
+  confirmedIds.push(body.task_id);
+  return res(200, { card: { ...pilotCard, task_id: body.task_id, state: pilotState } });
+};
+await C.run("pilot");
+await C.run("pilot");
+chk("D209 active retry keeps ID", confirmedIds[0]?.startsWith("D205-") && confirmedIds[1] === confirmedIds[0]);
+pilotState = "WAITING_DECISION";
+await intervals.get("refreshPilot")();
+chk("D209 poll retires automatic ID", !C.ui.eTask.value && C.ui.pilot.textContent.includes(confirmedIds[0]));
+pilotState = "ON_HOLD";
+await C.run("pilot");
+chk("D209 new after verified", confirmedIds[2] !== confirmedIds[1] && C.ui.pilot.textContent.includes(confirmedIds[2]));
+await C.run("pilot");
+chk("D209 new after hold", confirmedIds[3] !== confirmedIds[2] && C.ui.pilot.textContent.includes(confirmedIds[3]));
+C.ui.eTask.value = confirmedIds[0];
+await C.run("pilot");
+await C.run("pilot");
+chk("D209 explicit retry keeps ID", confirmedIds[4] === confirmedIds[0] && confirmedIds[5] === confirmedIds[0]);
+
 console.log(`\n[SUMMARY] pass=${pass} fail=${fail} total=${pass + fail}`);
-process.exit(fail === 0 && pass >= 44 ? 0 : 1);
+process.exit(fail === 0 && pass >= 53 ? 0 : 1);

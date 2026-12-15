@@ -135,7 +135,7 @@ function intentBody(kind, did) {
   }
   return b;
 }
-let pilotTask = "", readVersion = 0;
+let pilotTask = "", autoPilotId = "", readVersion = 0;
 function clearPilot() {
   readVersion++;
   pilotTask = "";
@@ -144,6 +144,12 @@ function clearPilot() {
 }
 function showPilot(card) {
   if (!card || card.task_id !== pilotTask) return;
+  // Keep the retry ID through an uncertain response. Only retire an automatic ID
+  // once the matching card has a result, including results received by polling.
+  if (autoPilotId === card.task_id && ["WAITING_DECISION", "ON_HOLD", "DONE"].includes(card.state)) {
+    if (ui.eTask.value === autoPilotId) ui.eTask.value = "";
+    autoPilotId = "";
+  }
   const lines = [
     "D-205 · " + card.task_id + " · " + card.state,
     "Kaynak SHA  " + card.source_sha,
@@ -176,14 +182,14 @@ async function refreshPilot() {
   }
 }
 async function post(kind, did, version) {
+  const body = intentBody(kind, did);
   let r = await call("/intent", {
     method: "POST",
     headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
-    body: JSON.stringify(intentBody(kind, did))
+    body: JSON.stringify(body)
   });
   if (!current(version)) return;
   if (r.body?.needs_confirm) {
-    const body = intentBody(kind, did);
     const detail = kind === "emit" ? [body.role, body.action, body.status].join(" ") : body.message;
     const label = kind === "pilot" ? "D-205 temiz Windows dosyalarını Builder ile çıkar" : kind;
     const prompt = [label, did, body.task_id, detail].filter(Boolean).join(" · ");
@@ -217,7 +223,10 @@ export async function run(kind) {
       return;
     }
     ui.did.value = "D-209";
-    if (!ui.eTask.value.trim()) ui.eTask.value = "D205-" + crypto.randomUUID().slice(0, 12).toUpperCase();
+    if (!ui.eTask.value.trim()) {
+      autoPilotId = "D205-" + crypto.randomUUID().slice(0, 12).toUpperCase();
+      ui.eTask.value = autoPilotId;
+    }
     if (!/^D205-[A-Z0-9][A-Z0-9_-]{0,17}$/.test(ui.eTask.value.trim())) {
       ui.warn.textContent = "Görev kimliği örneği D205-01";
       return;
@@ -279,6 +288,7 @@ export async function connect() {
 }
 export function selectTask(row) {
   invalidate();
+  autoPilotId = "";
   selected = row || null;
   clearPilot();
   if (row?.[2] === "D-209" && row[1].startsWith("D205-")) {
@@ -363,6 +373,7 @@ ui.task.addEventListener("change", () => {
 });
 document.addEventListener("office-task", (event) => selectTask(event.detail));
 ui.eTask.addEventListener("input", () => {
+  autoPilotId = "";
   clearPilot();
   const task = ui.eTask.value;
   const row = rows.find((row) => row[1] === task);

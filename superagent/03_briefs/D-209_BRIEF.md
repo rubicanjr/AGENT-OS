@@ -59,6 +59,16 @@ Sınır / hedef satır olarak aşağıda. Doğrulayıcı izin JSON'unu okur.
 - R6. Ayrı günlük, ana SHA korunması, kartın tekrar seçilmesi ve mevcut konsol testleri.
 - R7. Gerçek oturum teslimi ancak kota ve erişim doğrulanırsa ölçülür. Test verisi ayrı raporlanır.
 
+## PR #62 · Delta inceleme kapsamı
+Başlangıç 96968774369d4d40f54f81b6c151a2229047d5db. Pilot ON_HOLD. Scope Ladder 3.
+- R8. Bridge olay ve snapshot yanıtlarında D-209 kartının özel alanları görünmez.
+  Eşleştirilmiş Control kartı tam döndürür. Normal olaylar ve durum satırları korunur.
+- R9. Yerel kapsam denetiminde pilot günlük ve rezervasyonları ihlal üretmez.
+  Aynı dizindeki ilgisiz dosya görünür kalır. CI ve doğrulayıcı şablonu korunur.
+- R10. Otomatik kimlik, devam eden isteğin tekrarında korunur. Sonuç alındığında yeni
+  görev yeni kimlik alır. Seçili veya elle girilmiş görev tekrarı aynı kimliği kullanır.
+Değişen kod için yeni bağımsız inceleme ve son adayda CI gerekir.
+
 ## CAPABILITY GAPS
 [CAPABILITY_GAP: office_session_api] VM'de ofise bağlı v3 yetkisi ve sıfır ek harcama kanıtı bulunamadı.
 [CAPABILITY_GAP: independent_review] Uygulama öncesi bağımsız ikinci göz ve kapanış incelemesi bekliyor.
