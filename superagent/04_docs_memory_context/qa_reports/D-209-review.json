@@ -1,0 +1,35 @@
+{
+  "decision_id": "D-209",
+  "reviewed_sha": "6364087b0b00f5efc3608e6198cda4ce66769b06",
+  "yuksek": 0,
+  "orta": 1,
+  "dusuk": 4,
+  "reviewer": "claude",
+  "builder": "devin",
+  "session_url": "https://claude.ai/code/session_7dbbdd2b-afa0-4b62-aa69-b6682ec11c73",
+  "report_sha256": "e98177d69dbb958d6fc68e9ed9f045348a304d6596f0ba75d0f5653df6f9d449",
+  "builder_model": "UNVERIFIED",
+  "reviewer_model": "claude-opus-5",
+  "kanit": [
+    {
+      "komut": "git rev-parse --verify 6364087b0b00f5efc3608e6198cda4ce66769b06^{commit}",
+      "exit": 0
+    },
+    {
+      "komut": "git diff --name-only 2389c5840c2686fba73a8804af489a67bc722ebb...6364087b0b00f5efc3608e6198cda4ce66769b06",
+      "exit": 0
+    },
+    {
+      "komut": "git merge-base --is-ancestor 2389c5840c2686fba73a8804af489a67bc722ebb 6364087b0b00f5efc3608e6198cda4ce66769b06",
+      "exit": 0
+    },
+    {
+      "komut": "python -B scripts/ci_gate.py --self-test",
+      "exit": 0
+    },
+    {
+      "komut": "python -m json.tool superagent/03_briefs/D-209_allowlist.json",
+      "exit": 0
+    }
+  ]
+}
