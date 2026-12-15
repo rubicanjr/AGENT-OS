@@ -1,0 +1,16 @@
+{
+  "decision": "D-209",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 3,
+    "test_kaniti": 3,
+    "guvenlik": 3,
+    "izin_listesi": 5,
+    "kaynak": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 32,
+  "notlar": "Taslak öz değerlendirmesi. Gerçek Builder, CI ve bağımsız review bekliyor."
+}

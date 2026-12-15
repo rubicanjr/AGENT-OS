@@ -214,5 +214,37 @@ releaseGate();
 await lateGate;
 chk("P10 late gate cannot unlock new task", C.ui.btns.querySelector().disabled && C.ui.did.value === "D-205");
 
+C.selectTask();
+const pilotCard = {
+  task_id: "D205-01", source_sha: "a".repeat(40), session_id: null,
+  state: "ON_HOLD", verification: "api_unavailable", files: []
+};
+const sent = [];
+globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/intent")) {
+    const body = JSON.parse(init.body);
+    sent.push(body);
+    if (!body.confirm) return res(200, { needs_confirm: true, approval: "fixture" });
+  }
+  return res(200, { card: pilotCard });
+};
+C.ui.eTask.value = pilotCard.task_id;
+await C.run("pilot");
+chk("D209 one approved request", sent.length === 2 && sent[1].approval === "fixture"
+    && sent[1].task_id === pilotCard.task_id && sent[1].decision_id === "D-209");
+chk("D209 missing session visible", C.ui.pilot.textContent.includes("ON_HOLD")
+    && C.ui.pilot.textContent.includes("api_unavailable") && !C.ui.pilot.textContent.includes("DONE"));
+const pilotRow = ["WAITING_DECISION", pilotCard.task_id, "D-209", "VERIFIER"];
+Object.assign(pilotCard, { state: pilotRow[0], session_id: "test-ui", verification: "verified",
+  files: [{ path: "test.js", source_line: 27, doc_lines: [49, 50, 51, 52] }] });
+C.selectTask(pilotRow);
+await tick();
+chk("D209 task evidence", ["test-ui", "test.js", "verified", "49, 50", "L27", pilotCard.source_sha]
+    .every(x => C.ui.pilot.textContent.includes(x)));
+C.selectTask(pilotRow);
+C.selectTask(board[1]);
+await tick();
+chk("D209 stale response rejected", C.ui.pilot.hidden && !C.ui.pilot.textContent);
+
 console.log(`\n[SUMMARY] pass=${pass} fail=${fail} total=${pass + fail}`);
 process.exit(fail === 0 && pass >= 44 ? 0 : 1);

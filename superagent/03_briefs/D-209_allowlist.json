@@ -1,0 +1,61 @@
+{
+  "decision": "D-209",
+  "unfrozen": [
+    "superagent/03_briefs/D-209_BRIEF.md",
+    "superagent/03_briefs/D-209_allowlist.json",
+    "scripts/office_verifier_d209.ps1",
+    "tools/office_control.py",
+    "tools/office_pilot.py",
+    "tools/d205_evidence.py",
+    "tools/test_office_pilot.py",
+    "office3d/office3d_console.js",
+    "scripts/office3d_harness.mjs",
+    "superagent/03_briefs/D-209_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-209.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-209_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-209-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-209_BRIEF.md": "FULL_SECURE kapsamı, tehditler, kabul vakaları",
+    "superagent/03_briefs/D-209_allowlist.json": "Yol ve test sınırları",
+    "scripts/office_verifier_d209.ps1": "D-139 kopyası, yalnız kimlik ikamesi",
+    "tools/office_control.py": "D-208 oturumu ve onayı üzerinden sabit pilot isteği ve kart okuma",
+    "tools/office_pilot.py": "İzole journal, tekil görev, sabit kaynak ve tek Devin v3 bağlantısı",
+    "tools/d205_evidence.py": "Salt okunur kaynak ve çıktı karşılaştırması",
+    "tools/test_office_pilot.py": "Ağsız bağlantı, kaynak, yarış ve hata testleri",
+    "office3d/office3d_console.js": "D-205 görevi gönderme ve seçili kartın kanıtları",
+    "scripts/office3d_harness.mjs": "Kart, görev seçimi ve onay regresyonları",
+    "superagent/03_briefs/D-209_REPORT.md": "Dosya özetleri, pilot kanıtları ve sınırlamalar",
+    "superagent/04_docs_memory_context/qa_reports/D-209.json": "Builder öz değerlendirmesi",
+    "superagent/00_charter/DECISION_LOG.md": "Yalnız operatör kapanışı, sona ekleme",
+    "superagent/03_briefs/D-209_INDEPENDENT_REVIEW.md": "Bağımsız inceleyen",
+    "superagent/04_docs_memory_context/qa_reports/D-209-review.json": "Operatör inceleme kaydı"
+  },
+  "limits": {
+    "superagent/03_briefs/D-209_BRIEF.md": 90,
+    "superagent/03_briefs/D-209_allowlist.json": 85,
+    "scripts/office_verifier_d209.ps1": 125,
+    "tools/office_control.py": 570,
+    "tools/office_pilot.py": 390,
+    "tools/d205_evidence.py": 160,
+    "tools/test_office_pilot.py": 300,
+    "office3d/office3d_console.js": 430,
+    "scripts/office3d_harness.mjs": 285,
+    "superagent/03_briefs/D-209_REPORT.md": 110,
+    "superagent/04_docs_memory_context/qa_reports/D-209.json": 32,
+    "superagent/00_charter/DECISION_LOG.md": 320
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "test_office_pilot",
+    "office_control",
+    "office_pairing",
+    "office_stream",
+    "office_bridge",
+    "cors_H18_H23",
+    "journal_sha_unchanged"
+  ]
+}
