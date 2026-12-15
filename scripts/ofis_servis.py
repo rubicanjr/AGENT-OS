@@ -681,11 +681,13 @@ def self_test():
         y31 = baslat(d12, gs, out=sus, env=dict(os.environ, AGENT_OS_TOKEN_DIR=tdir, AGENT_OS_OFFICE_STREAM=jr))
         ac31 = all(_bekle(p_, True, 30.0) for p_ in (pb, pv, pk)); tf = os.path.join(tdir, "control.token")
         son = time.time() + 15
-        while time.time() < son and not (os.path.exists(tf) and os.path.getsize(tf) and b"token dosyasi" in _oku(d12, "kontrol")): time.sleep(0.2)
+        while time.time() < son and not (os.path.exists(tf) and os.path.getsize(tf) and b"control: http://" in _oku(d12, "kontrol")): time.sleep(0.2)
         tok = open(tf, "rb").read().strip() if os.path.exists(tf) else b""
-        t("S31 GERCEK uc servis (gecici port, repo ici token dizini) gizli baslar; log'lari yazilir; kontrol.log'da TAM token YOK, maskeli satir var",
+        t("S31 GERCEK uc servis gizli baslar; kontrol logunda anahtar veya maskeli deger yok",
           y31 == ["bridge", "viewer", "kontrol"] and ac31 and len(tok) >= 16 and tok not in _oku(d12, "kontrol")
-          and b"X-Office-Token: " + tok[:4] in _oku(d12, "kontrol") and b"bridge:" in _oku(d12, "bridge") and b"viewer:" in _oku(d12, "viewer"))
+          and b"control: http://" in _oku(d12, "kontrol") and b"X-Office-Token" not in _oku(d12, "kontrol")
+          and tok[:4] + "…".encode() not in _oku(d12, "kontrol")
+          and b"bridge:" in _oku(d12, "bridge") and b"viewer:" in _oku(d12, "viewer"))
         t("S32 gercek servisler kapatilir, portlar kapanir", kapat(d12, out=sus) == 0 and all(_bekle(p_, False) for p_ in (pb, pv, pk)))
         t("S15 surec_zamani: kendi surecimiz canli, gecersiz pid None", surec_zamani(os.getpid()) is not None and surec_zamani(-1) is None)
     except Exception as e:

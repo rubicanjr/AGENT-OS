@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8" />
+<meta name="referrer" content="no-referrer" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AGENT OS — OFFICE 3D</title>
 <style>
@@ -27,6 +28,8 @@
   .col h2 { font-size:10px; margin:0 0 6px; letter-spacing:.1em; color:var(--muted); text-transform:uppercase; }
   .col .n { font-size:20px; font-weight:800; line-height:1; }
   .col .ids { font-size:11px; color:var(--muted); margin-top:4px; word-break:break-all; }
+  .ids button { font:inherit; color:inherit; border:0; background:transparent; cursor:pointer; padding:2px 4px; }
+  .ids button:hover, .ids button:focus-visible { text-decoration:underline; }
   #card { position:fixed; pointer-events:none; z-index:20; display:none; min-width:190px;
     padding:10px 12px; border-radius:10px; background:rgba(15,23,42,.94); color:#f8fafc;
     font-size:12px; line-height:1.55; box-shadow:0 10px 30px rgba(15,23,42,.28); }
@@ -51,8 +54,8 @@
 <div id="card"></div>
 <div id="bottom"></div>
 
-<script type="module" src="./office3d.js"></script>
 <script type="module" src="./office3d_console.js"></script>
+<script type="module" src="./office3d.js"></script>
 <script type="module" src="./office3d_chat.js"></script>
 </body>
 </html>

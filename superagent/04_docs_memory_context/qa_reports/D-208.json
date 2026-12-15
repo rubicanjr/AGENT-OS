@@ -1,0 +1,16 @@
+{
+  "decision": "D-208",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 5,
+    "test_kaniti": 3,
+    "guvenlik": 3,
+    "izin_listesi": 5,
+    "armut_degil_elma": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 34,
+  "not": "BUILDER öz değerlendirmesi. Ayrı Windows kısayolu iki açılışta 15/15. Gerçek OFIS_AC, bağımsız inceleme ve operatör kararı bekleniyor."
+}

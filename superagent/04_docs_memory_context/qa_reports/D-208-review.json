@@ -1,0 +1,27 @@
+{
+  "decision_id": "D-208",
+  "reviewed_sha": "c09550e0a95203ed27a91a9eb94cc42e4440b925",
+  "yuksek": 0,
+  "orta": 0,
+  "dusuk": 0,
+  "reviewer": "human",
+  "builder": "devin",
+  "session_url": "",
+  "report_sha256": "ad6200833a2f236641d4b67e9bbd44da6b08115c8dc5445ce1cd0fa431862327",
+  "builder_model": "UNVERIFIED",
+  "reviewer_model": "human",
+  "kanit": [
+    {
+      "komut": "python3 -B tools/office_pairing.py --self-test",
+      "exit": 0
+    },
+    {
+      "komut": "python3 -B scripts/ci_gate.py --self-test",
+      "exit": 0
+    },
+    {
+      "komut": "python3 -m json.tool superagent/03_briefs/D-208_allowlist.json",
+      "exit": 0
+    }
+  ]
+}

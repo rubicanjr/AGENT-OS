@@ -1,5 +1,4 @@
-﻿# OFIS_AC v3 — bridge 8765 + viewer 8899 + kontrol 8767 + tarayici. Token tazeler.
-# Tek cift-tik: kapali portlar baslar, 8767 zaten aciksa token panoya YENIDEN kopyalanir.
+﻿# OFIS_AC v4 - D-208: yerel, tek kullanimlik eslestirme.
 # Servisler gizli baslar (D-145); gorunen TEK pencere bu betigin penceresidir.
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
@@ -55,24 +54,34 @@ if ($kontrolYeni) {
 } else {
   while (-not (Test-Path -LiteralPath $tf) -and (Get-Date) -lt $son) { Start-Sleep -Milliseconds 250 }
 }
-if (-not (Test-Path -LiteralPath $tf)) {
-  Write-Host 'token dosyasi 10 sn icinde hazir olmadi: %LOCALAPPDATA%\agent_os\logs\kontrol.log dosyasina bak; sonra python tools/office_control.py --show-token calistir.'
-} elseif ($kontrolYeni -and ((Get-Item -LiteralPath $tf).LastWriteTime -lt $t0)) {
-  Write-Host 'yeni token dosyasi 10 sn icinde yazilmadi: %LOCALAPPDATA%\agent_os\logs\kontrol.log dosyasina bak; sonra python tools/office_control.py --show-token calistir.'
-} else {
-  $cikti = & python (Join-Path $root 'tools\office_control.py') --show-token 2>&1
-  $kod = $LASTEXITCODE
-  if ($kod -eq 0) {
-    Write-Host 'token panoya tazelendi.'
-    Write-Host ("  " + ($cikti -join ' '))
-  } else {
-    Write-Host 'token tazelenemedi: scripts\ofis_kapat.ps1 calistirip OFIS_AC''a tekrar tikla veya python tools/office_control.py --show-token kos.'
-    Write-Host ("  " + ($cikti -join ' '))
-  }
+if ($basKod -ne 0 -or $kayitsizSatir -cne 'KAYITSIZ=' -or
+    -not (Test-Path -LiteralPath $tf) -or
+    ($kontrolYeni -and ((Get-Item -LiteralPath $tf).LastWriteTime -lt $t0))) {
+  Write-Host 'Servis sahipligi veya hazirlik dogrulanamadi. OFIS_DOKTOR ile kontrol edin.'
+  exit 1
 }
 
-Start-Sleep -Seconds 4
-Start-Process 'http://127.0.0.1:8899/'
+# PID kaydi ve dinleyen TCP sureci eslesmeden bileti tarayiciya verme.
+try {
+  $kayit = (Get-Content -LiteralPath (Join-Path $lad 'agent_os\ofis_pids.json') -Raw -ErrorAction Stop | ConvertFrom-Json).servisler
+  $ports = @{bridge=8765; viewer=8899; kontrol=8767}
+  $son = (Get-Date).AddSeconds(15)
+  do {
+    $dinleyen = @(Get-NetTCPConnection -LocalAddress '127.0.0.1' -State Listen -ErrorAction SilentlyContinue)
+    $hazir = $true
+    foreach ($ad in $ports.Keys) {
+      $sahip = @($dinleyen | Where-Object { $_.LocalPort -eq $ports[$ad] })
+      if ($sahip.Count -ne 1 -or $sahip[0].OwningProcess -ne $kayit.$ad.pid) { $hazir = $false }
+    }
+    if (-not $hazir) { Start-Sleep -Milliseconds 300 }
+  } until ($hazir -or (Get-Date) -ge $son)
+  if (-not $hazir) { throw 'ports' }
+  & python (Join-Path $root 'tools\office_control.py') --open-office
+  if ($LASTEXITCODE -ne 0) { throw 'pair' }
+} catch {
+  Write-Host 'Yerel eslestirme baslatilamadi. OFIS_DOKTOR ile kontrol edin.'
+  exit 1
+}
 if ($script:Guncellendi) {
   Write-Host 'Ofis hazir. GUNCELLEME alindi: yukaridaki listeyi okuyabilmen icin bu pencere 45 sn acik kalacak.'
   Start-Sleep -Seconds 45

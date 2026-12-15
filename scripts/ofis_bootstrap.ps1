@@ -30,11 +30,11 @@ if (Test-Path -LiteralPath $index) {
 $kalan = Select-String -Path (Join-Path $root 'scripts\*.ps1') -Pattern 'AGENT OS OFFICE 3D' -SimpleMatch -ErrorAction SilentlyContinue
 Olc 'kalan eski yol referansi (scripts)' (@($kalan).Count)
 
-Baslik 'B) OFFICE_CONTROL --show-token'
+Baslik 'B) OFFICE_CONTROL eslestirme'
 python tools\office_control.py --self-test | Out-Null
 Olc 'self-test exit' $LASTEXITCODE
-$st = python tools\office_control.py --show-token 2>&1
-Olc 'show-token exit (token dosyasi yoksa 2 normaldir)' $LASTEXITCODE
+python tools\office_pairing.py --self-test | Out-Null
+Olc 'eslestirme self-test exit' $LASTEXITCODE
 $tokYol = Join-Path ($env:LOCALAPPDATA + '\agent_os') 'control.token'
 Olc 'token dosyasi (repo disi)' $tokYol
 Olc 'token dosyasi repo icinde mi' ([bool]($tokYol -like ($root + '*')))
@@ -47,11 +47,11 @@ Olc 'console satir' (Get-Content (Join-Path $viewer 'office3d_console.js') -Enco
 node --import ./scripts/_three_register.mjs scripts\office3d_harness.mjs | Select-Object -Last 2
 Olc 'harness exit' $LASTEXITCODE
 
-Baslik 'D) OFIS_AC v3'
+Baslik 'D) OFIS_AC v4'
 $ac = Join-Path $root 'scripts\ofis_ac.ps1'
 Olc 'ofis_ac satir' (Get-Content $ac -Encoding UTF8).Count
 $acMetin = Get-Content $ac -Raw -Encoding UTF8
-Olc 'show-token cagrisi var' ($acMetin -match '--show-token')
+Olc 'yerel eslestirme cagrisi var' ($acMetin -match '--open-office')
 Olc 'viewer yolu repo ici' ($acMetin -match "Join-Path \`$root 'office3d'")
 
 Baslik 'E) MASAUSTU KISAYOLU'
