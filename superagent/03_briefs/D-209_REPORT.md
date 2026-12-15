@@ -62,6 +62,7 @@ Test kimliği hiçbir gerçek oturumla ilişkilendirilmedi. Doğrulayıcı kayna
 - R10. WAITING_DECISION ve ON_HOLD sonrasında otomatik kimlik yenilendi. Bekleyen veya elle
   belirtilen kimlik tekrarda korundu. Altı eşzamanlı istek tek test sağlayıcısı çağrısı üretti.
 - Pilot 13/13, konsol 53/53, bağlantılar 15/15. Bridge self-test çıkış 0. Gerçek pilot ON_HOLD.
+- R06 için mevcut POST çağrı biçimi korundu. Bağlantı denetleyicisi self-test 76/76.
 - TRAP T1–T16. Önceki Claude raporu yalnız 6364087 için. Yeni fark için bağımsız review YAPILMADI.
   CI ve operatörün yeni inceleme kaydı bekleniyor. Control yeniden başlatma riski sürüyor.
 
@@ -72,7 +73,7 @@ Raporun kendi özeti hariç UTF-8 LF ölçümü.
 | Yol | Satır / sınır | SHA256 |
 |---|---|---|
 | .gitignore | 49 / 60 | 2412336c2e1dc417d17e58922d0f0f103d9f64ac5126ef4c9c015aa6a6022005 |
-| office3d/office3d_console.js | 402 / 430 | bbe38e30d3a847835525aa70c8263abefb580fbcbd0bb7978201da255ba70e2d |
+| office3d/office3d_console.js | 404 / 430 | aa8410d0ad069b3f468b8759d6852f89ce57e7c3ac846f747707dbcee8c47047 |
 | scripts/office3d_harness.mjs | 278 / 285 | fc6c7503def3b6c045b6f5664d70a9753ff606cf489b80328bd0ceef8c639263 |
 | scripts/office_verifier_d209.ps1 | 113 / 125 | a5a8d4286941943e590acc2dfda6c1a26c9f5e47905eb6ea5c98537cc75b8ee2 |
 | superagent/03_briefs/D-209_BRIEF.md | 82 / 90 | b0205bc7b1fd0dea017e1795a5462e1f725ce5689e4c7a53a0281b3deefc680a |

@@ -182,14 +182,16 @@ async function refreshPilot() {
   }
 }
 async function post(kind, did, version) {
-  const body = intentBody(kind, did);
   let r = await call("/intent", {
     method: "POST",
     headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
-    body: JSON.stringify(body)
+    body: JSON.stringify(intentBody(kind, did))
   });
   if (!current(version)) return;
   if (r.body?.needs_confirm) {
+    const body = intentBody(kind, did);
+    // Polling may have completed the task while its retry awaited confirmation.
+    if (kind === "pilot" && !body.task_id) return;
     const detail = kind === "emit" ? [body.role, body.action, body.status].join(" ") : body.message;
     const label = kind === "pilot" ? "D-205 temiz Windows dosyalarını Builder ile çıkar" : kind;
     const prompt = [label, did, body.task_id, detail].filter(Boolean).join(" · ");
