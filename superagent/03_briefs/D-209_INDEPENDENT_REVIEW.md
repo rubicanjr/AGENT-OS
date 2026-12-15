@@ -109,7 +109,9 @@ Not: Bu komutlar kısa sözleşme kontrolleridir. Pilot testlerinin 11/11 kanıt
 
 
 ## PR #62 · Delta inceleme kapsamı
-Başlangıç 96968774369d4d40f54f81b6c151a2229047d5db. Pilot ON_HOLD. Scope Ladder 3.
+
+Başlangıç e0a7b6b94386e2c2c6de1005c7938ce3e1900542. Pilot ON_HOLD. Scope Ladder 3.
+
 - R8. Bridge olay ve snapshot yanıtlarında D-209 kartının özel alanları görünmez.
   Eşleştirilmiş Control tam kartı döndürür. Normal olaylar ve durum satırları korunur.
 - R9. Yerel kapsam denetiminde pilot günlük ve rezervasyonları ihlal üretmez.
@@ -118,4 +120,24 @@ Başlangıç 96968774369d4d40f54f81b6c151a2229047d5db. Pilot ON_HOLD. Scope Ladd
   harf büyüklüğünde ayrışan dosya adları aynı kurala uyar. Kapsam denetimi bu Git ayarını kullanır.
 - R10. Otomatik kimlik, devam eden veya sonucu belirsiz isteğin tekrarında korunur. Kesin sonuçta yeni
   görev yeni kimlik alır. Seçili veya elle girilmiş görev tekrarı aynı kimliği kullanır.
-+
+
+## Bu oturumda koşulan kanıt komutları
+
+Aşağıdaki komutlar bu bağımsız inceleme oturumunda izole çalışma alanında gerçekten koşulmuştur; çıkış kodları kayıttaki `exit` değerleriyle aynıdır. Komut metinleri raporda aynen geçmektedir.
+
+| Komut | Çıkış | Sonuç |
+|---|---|---|
+| git rev-parse --verify b327efde902c5394aff22830fcd4ab2c78b0dde4^{commit} | 0 | Aday commit repoda çözülür. |
+| git diff --name-only 2389c5840c2686fba73a8804af489a67bc722ebb...b327efde902c5394aff22830fcd4ab2c78b0dde4 | 0 | 11 dosya; allowlist ile uyumlu. |
+| git merge-base --is-ancestor 2389c5840c2686fba73a8804af489a67bc722ebb b327efde902c5394aff22830fcd4ab2c78b0dde4 | 0 | Taban, adayın atasıdır. |
+| python -B scripts/ci_gate.py --self-test | 0 | SELFTEST PASS (88/88). Gate kodu bu koşudan ayrıdır. |
+| python -m json.tool superagent/03_briefs/D-209_allowlist.json | 0 | Allowlist geçerli JSON. |
+
+Not: Bu komutlar kısa sözleşme kontrolleridir. Pilot testlerinin 11/11 kanıtı aday commit'te koşu 49477609828 `windows` job'unun D-209 `-DryRun` sonucundan gelir; bu oturumda yeniden koşulmamıştır.
+
+## Sonuç
+
+- YUKSEK: 0, ORTA: 1, DUSUK: 4.
+- İncelenen tam SHA: b327efde902c5394aff22830fcd4ab2c78b0dde4
+- Merge tavsiyesi: YÜKSEK bulgu olmadığından, gate'in gereken iki kapanış kaydı (bu rapor + review kaydı, DECISION_LOG satırı) tamamlandığında ve kapanış commit'inde `gate`, `ubuntu`, `windows` yeşil olduğunda hazırlık değişikliği olarak birleştirilebilir. Bu, gerçek pilot için GO değildir; gerçek Builder ON_HOLD kalır ve yukarıdaki erişim/kota engeli ile ORTA-1 runbook'u pilot öncesi ayrıca kapatılmalıdır.
+- D-209-verify.jsonl aşaması: PASS verify kaydı yalnız `gate` job'unun başarılı olduğu bir CI koşusundan üretilir (`scripts/ci_gate.py:301-332,472-493`). Bu nedenle kayıt, kapanış dosyaları (rapor, review kaydı, DECISION_LOG satırı) push edildikten sonra yeşil koşuda üretilir ve sonraki kapanış-only commit ile eklenir; kırmızı koşu 49477609828'den kayıt alınmaz.
