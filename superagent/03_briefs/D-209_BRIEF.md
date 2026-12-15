@@ -67,7 +67,7 @@ Başlangıç 96968774369d4d40f54f81b6c151a2229047d5db. Pilot ON_HOLD. Scope Ladd
   Eşleştirilmiş Control kartı tam döndürür. Normal olaylar ve durum satırları korunur.
 - R9. Yerel kapsam denetiminde pilot günlük ve rezervasyonları ihlal üretmez.
   Aynı dizindeki ilgisiz dosya görünür kalır. CI ve doğrulayıcı şablonu korunur.
-- R10. Otomatik kimlik, devam eden isteğin tekrarında korunur. Sonuç alındığında yeni
+- R10. Otomatik kimlik, devam eden veya sonucu belirsiz isteğin tekrarında korunur. Kesin sonuçta yeni
   görev yeni kimlik alır. Seçili veya elle girilmiş görev tekrarı aynı kimliği kullanır.
 Değişen kod için yeni bağımsız inceleme ve son adayda CI gerekir.
 

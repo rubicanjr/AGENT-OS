@@ -161,6 +161,17 @@ class PilotTests(unittest.TestCase):
         for name in unrelated + ["snapshot/" + evidence.SERVER]:
             self.assertIn((self.root / name).relative_to(evidence.ROOT).as_posix(), output)
 
+    def test_invalid_pilot_folder_stays_visible(self):
+        with tempfile.TemporaryDirectory(dir=stream.ROOT, prefix=".d209-invalid.") as folder:
+            files = [Path(folder) / name for name in ("pilot.jsonl", "D205-OK.claim")]
+            for file in files:
+                file.touch()
+            for case in ("true", "false"):
+                paths = subprocess.check_output(
+                    ["git", "-c", "core.ignorecase=" + case, "ls-files", "--others",
+                     "--exclude-standard", "--", folder], cwd=evidence.ROOT, text=True)
+                self.assertCountEqual(paths.splitlines(), [f.relative_to(evidence.ROOT).as_posix() for f in files])
+
     def test_absent_access(self):
         with patch.object(pilot.http.client, "HTTPSConnection", side_effect=AssertionError):
             card = self.send("D205-ACCESS")

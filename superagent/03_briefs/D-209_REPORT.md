@@ -53,15 +53,18 @@ Test kimliği hiçbir gerçek oturumla ilişkilendirilmedi. Doğrulayıcı kayna
 ## PR #62 · Düzeltmeler
 
 96968774369d4d40f54f81b6c151a2229047d5db üzerinden iki yeni izin, tools/office_bridge.py ve .gitignore.
-İlk taslak ölçümleri yukarıda. Aşağıdaki yerel testler düzeltmelerle ve 99f3a51 kaynak verisiyle çalıştı.
+İlk taslak ölçümleri yukarıda. Son yerel testlerde kaynak verisi 4290986 üzerinden okundu.
 
 - R8. HTTP üzerinden Bridge'in beş rotasında eski ve yeni kartların özel verileri gizli.
   Pano, bekleyenler ve normal olay korundu. Control eşleştirmeyle tam kart, oturumsuz 401, yalnız token ile 403.
 - R9. Yerel kapsam ölçümünde kök pilot günlüğü ve geçerli görev rezervasyonları atlandı.
   Aynı dizinde other.py, other.claim, hatalı adlar, alt dizindeki günlük ve kaynak değişiklikleri görüldü.
-- R10. WAITING_DECISION ve ON_HOLD sonrasında otomatik kimlik yenilendi. Bekleyen veya elle
+- Geçersiz klasör adı iki Git harf ayarında da görünür. core.ignorecase=true altında yalnız
+  harf büyüklüğünde ayrışan dosya adları aynı kurala uyar. Kapsam denetimi bu Git ayarını kullanır.
+- R10. WAITING_DECISION ve kesin ret sonrasında otomatik kimlik yenilendi. Bekleyen veya elle
   belirtilen kimlik tekrarda korundu. Altı eşzamanlı istek tek test sağlayıcısı çağrısı üretti.
-- Pilot 13/13, konsol 53/53, bağlantılar 15/15. Bridge self-test çıkış 0. Gerçek pilot ON_HOLD.
+- Beş belirsiz sonuçta otomatik kimlik korundu. Pilot 14/14, konsol 58/58, bağlantılar 15/15.
+  Bridge self-test çıkış 0. Gerçek pilot ON_HOLD.
 - R06 için mevcut POST çağrı biçimi korundu. Bağlantı denetleyicisi self-test 76/76.
 - TRAP T1–T16. Önceki Claude raporu yalnız 6364087 için. Yeni fark için bağımsız review YAPILMADI.
   CI ve operatörün yeni inceleme kaydı bekleniyor. Control yeniden başlatma riski sürüyor.
@@ -72,15 +75,15 @@ Raporun kendi özeti hariç UTF-8 LF ölçümü.
 
 | Yol | Satır / sınır | SHA256 |
 |---|---|---|
-| .gitignore | 49 / 60 | 2412336c2e1dc417d17e58922d0f0f103d9f64ac5126ef4c9c015aa6a6022005 |
-| office3d/office3d_console.js | 404 / 430 | aa8410d0ad069b3f468b8759d6852f89ce57e7c3ac846f747707dbcee8c47047 |
-| scripts/office3d_harness.mjs | 278 / 285 | fc6c7503def3b6c045b6f5664d70a9753ff606cf489b80328bd0ceef8c639263 |
+| .gitignore | 52 / 60 | 27ae05167198ec0cc9bb32b26f3927ceb4d421f0536bc04d2aaf45f069c4b00a |
+| office3d/office3d_console.js | 408 / 430 | 98e010f019fead16634984e3a056f84482268f66439e563f21c5324df8aa2afc |
+| scripts/office3d_harness.mjs | 284 / 285 | c97c87e0563220ae5c9361c4c45fab2315ddbf0ed7f5f758e99e9594857d4d07 |
 | scripts/office_verifier_d209.ps1 | 113 / 125 | a5a8d4286941943e590acc2dfda6c1a26c9f5e47905eb6ea5c98537cc75b8ee2 |
-| superagent/03_briefs/D-209_BRIEF.md | 82 / 90 | b0205bc7b1fd0dea017e1795a5462e1f725ce5689e4c7a53a0281b3deefc680a |
+| superagent/03_briefs/D-209_BRIEF.md | 82 / 90 | 5f32544921660f3d0aaff7396b04c6c76e9c116bc59f5a3c40699f4ee51062e3 |
 | superagent/03_briefs/D-209_allowlist.json | 67 / 85 | 3d241bbe348eecd5c4755a2aca29833f723847938694c4c101bcfde5fb9a3357 |
 | superagent/04_docs_memory_context/qa_reports/D-209.json | 16 / 32 | a78cca73e7b3c3071152ac5532933cdc5fdfdea0988940d8bcf73f6e40718e7f |
 | tools/d205_evidence.py | 99 / 160 | 9b4e19aa47820fb94bac18997d1733a31cd960a1c0a4d4f0bae6f56ccd5104f4 |
 | tools/office_bridge.py | 277 / 300 | 091f62e389ae530efa86182d75be10991d04d17682ba6b47d8b12194582e0a1a |
 | tools/office_control.py | 545 / 570 | e700afcff8c8f0c879a3cfe9dfbba52d6e45ce9f4d318745f225fe606bf35552 |
 | tools/office_pilot.py | 191 / 390 | 71552bd51b0445662e850443dd642a72511001a84406821a6aacfebdfc651a4d |
-| tools/test_office_pilot.py | 271 / 300 | fd89e86699b3436112d4a5beedd8ca1e6a252b864c0782891f83321205a71be6 |
+| tools/test_office_pilot.py | 282 / 300 | 83e70f3bcbffb5c41274c188718dabc2e35f04225194e7caf0c2e29a6d6f89e4 |

@@ -31,6 +31,9 @@ trace.jsonl
 # Match office_pilot.TASK (1-18 characters after D205-), never hide directories.
 !/.d209-?*/D205-*[!A-Z0-9_-]*.claim
 !/.d209-?*/D205-???????????????????*.claim
+# Only office_pilot.journal folder names, subject to Git's filesystem case rules.
+!/.d209-*[!a-z0-9_-]*/pilot.jsonl
+!/.d209-*[!a-z0-9_-]*/D205-*.claim
 !/.d209-?*/pilot.jsonl/
 !/.d209-?*/D205-*.claim/
 microtest_spec_report.json
