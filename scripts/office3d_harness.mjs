@@ -18,7 +18,8 @@ const el = (tag) => ({
 });
 globalThis.document = { ...el("doc"), createElement: el, head: el("head"), body: el("body"), getElementById: () => el("div") };
 globalThis.AbortSignal = { timeout: () => ({}) };
-globalThis.setInterval = () => 0;
+const intervals = new Map();
+globalThis.setInterval = fn => intervals.set(fn.name, fn);
 globalThis.fetch = async () => { throw new Error("offline"); };
 
 const THREE = await import("three");
@@ -214,5 +215,70 @@ releaseGate();
 await lateGate;
 chk("P10 late gate cannot unlock new task", C.ui.btns.querySelector().disabled && C.ui.did.value === "D-205");
 
+C.selectTask();
+const pilotCard = {
+  task_id: "D205-01", source_sha: "a".repeat(40), session_id: null,
+  state: "ON_HOLD", verification: "api_unavailable", files: []
+};
+const sent = [];
+globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/intent")) {
+    const body = JSON.parse(init.body);
+    sent.push(body);
+    if (!body.confirm) return res(200, { needs_confirm: true, approval: "fixture" });
+  }
+  return res(200, { card: pilotCard });
+};
+C.ui.eTask.value = pilotCard.task_id;
+await C.run("pilot");
+chk("D209 one approved request", sent.length === 2 && sent[1].approval === "fixture"
+    && sent[1].task_id === pilotCard.task_id && sent[1].decision_id === "D-209");
+chk("D209 missing session visible", C.ui.pilot.textContent.includes("ON_HOLD")
+    && C.ui.pilot.textContent.includes("api_unavailable") && !C.ui.pilot.textContent.includes("DONE"));
+const pilotRow = ["WAITING_DECISION", pilotCard.task_id, "D-209", "VERIFIER"];
+Object.assign(pilotCard, { state: pilotRow[0], session_id: "test-ui", verification: "verified",
+  files: [{ path: "test.js", source_line: 27, doc_lines: [49, 50, 51, 52] }] });
+C.selectTask(pilotRow);
+await tick();
+chk("D209 task evidence", ["test-ui", "test.js", "verified", "49, 50", "L27", pilotCard.source_sha]
+    .every(x => C.ui.pilot.textContent.includes(x)));
+C.selectTask(pilotRow);
+C.selectTask(board[1]);
+await tick();
+chk("D209 stale response rejected", C.ui.pilot.hidden && !C.ui.pilot.textContent);
+
+globalThis.crypto ??= (await import("node:crypto")).webcrypto;
+C.selectTask();
+const confirmedIds = [];
+let pilotState = "IN_PROGRESS";
+globalThis.fetch = async (url, init) => {
+  const body = JSON.parse(init.body);
+  if (url.endsWith("/intent") && !body.confirm) return res(200, { needs_confirm: true, approval: body.task_id });
+  if (body.confirm) confirmedIds.push(body.task_id);
+  return res(200, { card: { ...pilotCard, task_id: body.task_id, state: pilotState } });
+};
+await C.run("pilot");
+await C.run("pilot");
+chk("D209 active retry keeps ID", confirmedIds[0]?.startsWith("D205-") && confirmedIds[1] === confirmedIds[0]);
+pilotState = "WAITING_DECISION";
+await intervals.get("refreshPilot")();
+chk("D209 poll retires automatic ID", !C.ui.eTask.value && C.ui.pilot.textContent.includes(confirmedIds[0]));
+pilotState = "ON_HOLD";
+Object.assign(pilotCard, { session_id: null, verification: "api_unavailable", files: [] });
+await C.run("pilot");
+chk("D209 new after verified", confirmedIds[2] !== confirmedIds[1] && C.ui.pilot.textContent.includes(confirmedIds[2]));
+await C.run("pilot");
+chk("D209 new after hold", confirmedIds[3] !== confirmedIds[2] && C.ui.pilot.textContent.includes(confirmedIds[3]));
+C.ui.eTask.value = confirmedIds[0];
+await C.run("pilot");
+await C.run("pilot");
+chk("D209 explicit retry keeps ID", confirmedIds[4] === confirmedIds[0] && confirmedIds[5] === confirmedIds[0]);
+for (const reason of ["submission_uncertain", "missing_session", "result_timeout", "result_unavailable", "session_mismatch"]) {
+  C.selectTask();
+  pilotCard.verification = reason;
+  await C.run("pilot");
+  await C.run("pilot");
+  chk("D209 retry " + reason, confirmedIds.at(-1) === confirmedIds.at(-2) && C.ui.eTask.value === confirmedIds.at(-1));
+}
 console.log(`\n[SUMMARY] pass=${pass} fail=${fail} total=${pass + fail}`);
-process.exit(fail === 0 && pass >= 44 ? 0 : 1);
+process.exit(fail === 0 && pass >= 58 ? 0 : 1);

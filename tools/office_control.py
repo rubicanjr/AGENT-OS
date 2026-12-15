@@ -10,13 +10,16 @@ sys.path.insert(0, str(HERE))
 import office_stream as stream, office_dispatch as dispatch
 import office_chat as chatmod
 import office_pairing
+import office_pilot as pilot
 PY, TOKEN = sys.executable, ""; HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
 HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192; DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,24}$")
 ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HOLD|DONE)|[A-Za-z0-9_.\-:]{1,40})$"); SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
 ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), ("OK", "RED", "BLOCKED"); DEFMOD, TDIR_ENV = "tools/office_control.py", "AGENT_OS_TOKEN_DIR"   # token dosyasi REPO DISINDA
 AUDIT = {"tools/office_control.py": 310, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210, "tools/independent_audit.py": 150, "tools/incident_log.py": 170, "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
-INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat")
-SPEC = {"status": ("Durum tablosu", ["decision_id?"], "office_stream.py --show"),
+INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat", "pilot")
+DEFAULT_INTENTS = tuple(k for k in INTENTS if k != "pilot")
+SPEC = {"pilot": ("D-205 dosyalarını çıkar", ["task_id"], pilot.PROMPT),
+        "status": ("Durum tablosu", ["decision_id?"], "office_stream.py --show"),
         "health": ("Bridge saglik", ["decision_id?"], "GET bridge /health"),
         "emit": ("Olay yaz", ["decision_id", "task_id", "role", "action", "status", "detail?"], "office_stream.py --emit <did> <task> <role> <action> <status> <detail>"),
         "verify": ("Verifier kos", ["decision_id"], "powershell -File scripts/office_verifier_<did>.ps1"),
@@ -92,6 +95,8 @@ def _argv(kind, b, did):
         return [PY, s("independent_audit.py"), "--decision", did, "--module", m, "--limit", "%s=%d" % (m, AUDIT[m])]
     return [PY, s("office_stream.py"), "--emit", did, str(b["task_id"]), str(b["role"]), str(b["action"]), str(b["status"]), str(b.get("detail") or "")]
 def _bad_emit(b):
+    if pilot.available() and pilot.TASK.fullmatch(str(b.get("task_id"))):
+        return "reserved_pilot_task"
     for key, bad, test in (("task_id", "bad_task_id", TASK_RE), ("action", "bad_action", ACT_RE)):
         if not test.match(str(b.get(key) or "")): return bad
     if str(b.get("role") or "") not in ROLES: return "bad_role"
@@ -169,6 +174,24 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
             pairing.authorize(session, {}, False)
         return 400, {"error": reason}
 
+    if kind == "pilot":
+        if not session or not pilot.available():
+            return 403, {"error": "isolated_session_required"}
+        task_id = body.get("task_id")
+        if (body.get("decision_id") != pilot.DECISION or not isinstance(task_id, str)
+                or not pilot.TASK.fullmatch(task_id)
+                or set(body) - {"kind", "task_id", "decision_id", "approval", "confirm"}):
+            return reject("bad_pilot")
+        approval = pairing.authorize(session, body, True)
+        if approval:
+            return approval
+        try:
+            card = pilot.submit(task_id)
+        except BlockingIOError:
+            return 409, {"error": "pilot_busy"}
+        except FileExistsError:
+            return 409, {"error": "pilot_already_claimed"}
+        return 200, {"kind": kind, "exit": int(card["state"] == "ON_HOLD"), "card": card}
     if kind not in INTENTS: return reject("kind_not_allowed")
     did = body.get("decision_id", "")
     if not isinstance(did, str) or (did and not DID_RE.fullmatch(did)):
@@ -253,10 +276,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._pre(False): return
         path = self.path.split("?")[0]
-        if path == "/health": return self._send(200, {"ok": True, "port": PORT, "kinds": len(INTENTS)})
+        if path == "/health": return self._send(200, {"ok": True, "port": PORT, "kinds": len(INTENTS if pilot.available() else DEFAULT_INTENTS)})
         if path != "/intents": return self._send(404, {"error": "not_found", "path": path})
         if self._pre(True):
-            self._send(200, {"kinds": [{"kind": k, "label": SPEC[k][0], "needs": SPEC[k][1], "argv": SPEC[k][2]} for k in INTENTS]})
+            allowed = INTENTS if self.session and pilot.available() else DEFAULT_INTENTS
+            kinds = [{"kind": k, "label": SPEC[k][0], "needs": SPEC[k][1], "argv": SPEC[k][2]} for k in allowed]
+            self._send(200, {"kinds": kinds})
     def do_POST(self):
         pair = self.path == "/pair"
         if not self._pre(not pair): return
@@ -264,7 +289,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "origin_denied"})
         if (pair or self.session) and self.headers.get_content_type() != "application/json":
             return self._send(415, {"error": "json_required"})
-        if not pair and self.path.split("?")[0] != "/intent": return self._send(404, {"error": "not_found"})
+        route = self.path.split("?")[0]
+        if not pair and route != "/intent" and route != "/pilot": return self._send(404, {"error": "not_found"})
         try: n = int(self.headers.get("Content-Length") or 0)
         except ValueError: n = 0
         if n <= 0 or n > MAXBODY: return self._send(400, {"error": "bad_body"})
@@ -272,6 +298,16 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, RecursionError): return self._send(400, {"error": "bad_json"})
         if not isinstance(body, dict):
             return self._send(400, {"error": "bad_json"})
+        if self.path.split("?")[0] == "/pilot":
+            task_id = body.get("task_id")
+            if (not self.session or not pilot.available() or not isinstance(task_id, str)
+                    or not pilot.TASK.fullmatch(task_id)):
+                return self._send(403, {"error": "invalid_pilot"})
+            try:
+                card = pilot.card_for(task_id)
+                return self._send(200 if card else 404, {"card": card})
+            except (ValueError, KeyError, OSError, TypeError, RuntimeError):
+                return self._send(503, {"error": "pilot_unavailable"})
         if pair:
             session = self.pairing.redeem(body.get("ticket"))
             if not session:
@@ -336,7 +372,7 @@ def self_test():
         chk("C10 yanlis Origin -> 403", s == 403 and b["error"] == "origin_denied")
         s, b = _req(port, "GET", "/intents", TOKEN, None, ORIGIN); seen.append(b)
         ks = (b or {}).get("kinds", [])
-        chk("C11 /intents semasi sabit 8 kind", s == 200 and tuple(x["kind"] for x in ks) == INTENTS and all(set(x) == {"kind", "label", "needs", "argv"} for x in ks))
+        chk("C11 /intents semasi standart 9 kind", s == 200 and tuple(x["kind"] for x in ks) == DEFAULT_INTENTS and len(ks) == 9 and all(set(x) == {"kind", "label", "needs", "argv"} for x in ks))
         s, b = post({"kind": "commit", "decision_id": "D-125", "message": "; rm -rf /"}); seen.append(b)
         chk("C12 argv injection -> 400", s == 400 and b["error"] == "bad_message")
         repo = mkrepo(); n0 = gitlog(repo); (repo / "x.txt").write_text("x\n", encoding="utf-8")

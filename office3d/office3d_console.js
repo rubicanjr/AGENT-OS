@@ -61,15 +61,20 @@ function install() {
   fEmit.append(mk("span", "ctl-sec", "emit"), eTask, eRole, eAct, eSt);
   const btns = mk("div", "ctl-btns"), out = mk("pre"), queue = mk("div");
   btns.id = "ctlBtns"; out.id = "ctlOut"; out.textContent = "(cikti yok)"; queue.id = "ctlQueue";
-  p.append(head, row, fDid, fMsg, fEmit, mk("div", "ctl-sec", "NİYET"), btns,
+  const pilot = mk("pre");
+  pilot.style.whiteSpace = "pre-wrap";
+  pilot.style.overflowWrap = "anywhere";
+  pilot.hidden = true;
+  p.append(head, row, fDid, pilot, fMsg, fEmit, mk("div", "ctl-sec", "NİYET"), btns,
            mk("div", "ctl-sec", "ÇIKTI (tail ≤40)"), out,
            mk("div", "ctl-sec", "ONAY KUYRUĞU"), queue);
   document.body.append(p);
-  return { dot, task, btnC, did, warn, msg, eTask, eRole, eAct, eSt, btns, out, queue };
+  return { dot, task, btnC, did, warn, msg, eTask, eRole, eAct, eSt, btns, out, queue, pilot };
 }
 const ui = install();
 function setOnline(on) {
   if (!on && badge.online) invalidate();
+  if (!on) clearPilot();
   badge.online = on;
   ui.dot.className = "ctl-dot" + (on ? " on" : "");
   ui.dot.textContent = on ? "KONSOL ONLINE" : "KONSOL OFFLINE";
@@ -113,7 +118,7 @@ function syncCommit() {
 function buildButtons(list) {
   ui.btns.textContent = "";
   for (const k of list) {
-    const b = mk("button", "run", k.kind);
+    const b = mk("button", "run", k.kind === "pilot" ? k.label : k.kind);
     b.type = "button"; b.dataset.kind = k.kind; b.title = k.argv || "";
     b.addEventListener("click", () => run(k.kind));
     ui.btns.append(b);
@@ -130,6 +135,56 @@ function intentBody(kind, did) {
   }
   return b;
 }
+let pilotTask = "", autoPilotId = "", readVersion = 0;
+function clearPilot() {
+  readVersion++;
+  pilotTask = "";
+  ui.pilot.hidden = true;
+  ui.pilot.textContent = "";
+}
+function showPilot(card) {
+  if (!card || card.task_id !== pilotTask) return;
+  // Keep the retry ID through an uncertain response. Only retire an automatic ID
+  // once the matching card has a result, including results received by polling.
+  const uncertain = ["submission_uncertain", "missing_session", "result_timeout",
+    "result_unavailable", "session_mismatch"].includes(card.verification);
+  const finished = card.state === "WAITING_DECISION" || card.state === "DONE" ||
+    (card.state === "ON_HOLD" && !uncertain);
+  if (autoPilotId === card.task_id && finished) {
+    if (ui.eTask.value === autoPilotId) ui.eTask.value = "";
+    autoPilotId = "";
+  }
+  const lines = [
+    "D-205 · " + card.task_id + " · " + card.state,
+    "Kaynak SHA  " + card.source_sha,
+    "Builder  " + (card.session_id || "Oturum doğrulanmadı"),
+    "Doğrulama  " + card.verification,
+    "Doğrulanan dosyalar  " + card.files.length + " / 14",
+    card.report, card.server
+  ];
+  for (const file of card.files) {
+    lines.push("", file.path, "Belge L" + file.doc_lines.join(", ") + " · Kaynak L" + file.source_line);
+  }
+  ui.pilot.textContent = lines.join("\n");
+  ui.pilot.hidden = false;
+}
+async function refreshPilot() {
+  if (!pilotTask || !session || !badge.online) return;
+  const version = ++readVersion;
+  try {
+    const r = await call("/pilot", {
+      method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ task_id: pilotTask }), signal: AbortSignal.timeout(3500)
+    });
+    if (version !== readVersion) return;
+    if (r.code !== 200 || r.body?.card?.task_id !== pilotTask) throw new Error();
+    showPilot(r.body.card);
+  } catch {
+    if (version !== readVersion) return;
+    ui.pilot.textContent = pilotTask + " · Güncel kayıt okunamadı";
+    ui.pilot.hidden = false;
+  }
+}
 async function post(kind, did, version) {
   let r = await call("/intent", {
     method: "POST",
@@ -139,12 +194,20 @@ async function post(kind, did, version) {
   if (!current(version)) return;
   if (r.body?.needs_confirm) {
     const body = intentBody(kind, did);
+    // Polling may have completed the task while its retry awaited confirmation.
+    if (kind === "pilot" && !body.task_id) return;
     const detail = kind === "emit" ? [body.role, body.action, body.status].join(" ") : body.message;
-    const prompt = [kind, did, body.task_id, detail].filter(Boolean).join(" · ");
+    const label = kind === "pilot" ? "D-205 temiz Windows dosyalarını Builder ile çıkar" : kind;
+    const prompt = [label, did, body.task_id, detail].filter(Boolean).join(" · ");
     if (!window.confirm(prompt + " — Onaylıyor musunuz?")) return;
     if (!current(version)) return;
     r = await confirmed(body, r.body.approval);
     if (!current(version)) return;
+  }
+  if (kind === "pilot" && r.body?.card) {
+    clearPilot();
+    pilotTask = r.body.card.task_id;
+    showPilot(r.body.card);
   }
   render(r.code, r.body);
   if (r.code === 401 || r.code === 403) { fail(r.code); ui.warn.textContent = ERR[r.code]; }
@@ -160,6 +223,21 @@ export async function confirmed(body, approval) {
 export async function run(kind) {
   if (!badge.online || (kind === "commit" && !gateAllowed)) return;
   const version = invalidate();
+  if (kind === "pilot") {
+    if (selected && (selected[2] !== "D-209" || !selected[1].startsWith("D205-"))) {
+      ui.warn.textContent = "Yeni pilot için görev seçimini temizleyin";
+      return;
+    }
+    ui.did.value = "D-209";
+    if (!ui.eTask.value.trim()) {
+      autoPilotId = "D205-" + crypto.randomUUID().slice(0, 12).toUpperCase();
+      ui.eTask.value = autoPilotId;
+    }
+    if (!/^D205-[A-Z0-9][A-Z0-9_-]{0,17}$/.test(ui.eTask.value.trim())) {
+      ui.warn.textContent = "Görev kimliği örneği D205-01";
+      return;
+    }
+  }
   const did = ui.did.value.trim();
   if (!DID_RE.test(did) && (did || !["status", "health"].includes(kind))) {
     ui.warn.textContent = "gecersiz karar kimligi (D-000)";
@@ -216,7 +294,13 @@ export async function connect() {
 }
 export function selectTask(row) {
   invalidate();
+  autoPilotId = "";
   selected = row || null;
+  clearPilot();
+  if (row?.[2] === "D-209" && row[1].startsWith("D205-")) {
+    pilotTask = row[1];
+    refreshPilot();
+  }
   ui.eTask.value = ui.task.value = row?.[1] || "";
   ui.did.value = DID_RE.test(row?.[2]) ? row[2] : "";
   ui.eRole.value = row?.[3] || "";
@@ -249,6 +333,10 @@ function renderQueue(tasks, rows) {
   ui.queue.textContent = "";
   if (!tasks.length) { ui.queue.append(mk("div", "ctl-empty", "onay bekleyen yok")); return; }
   for (const task of tasks) {
+    if (task.startsWith("D205-") && rows.some(r => r[1] === task && r[2] === "D-209")) {
+      ui.queue.append(mk("div", "ctl-q", task + " · Kanıtları görev kartından inceleyin"));
+      continue;
+    }
     const row = rows.find((r) => r[1] === task && r[0] === "WAITING_DECISION");
     if (!row) { ui.queue.append(mk("div", "ctl-empty", task + " — board satiri yok")); continue; }
     const line = mk("div", "ctl-q"), b = mk("button", null, "ONAYLA");
@@ -291,6 +379,8 @@ ui.task.addEventListener("change", () => {
 });
 document.addEventListener("office-task", (event) => selectTask(event.detail));
 ui.eTask.addEventListener("input", () => {
+  autoPilotId = "";
+  clearPilot();
   const task = ui.eTask.value;
   const row = rows.find((row) => row[1] === task);
   if (row || selected) {
@@ -300,6 +390,7 @@ ui.eTask.addEventListener("input", () => {
 });
 ui.did.addEventListener("input", () => {
   invalidate();
+  clearPilot();
   const did = ui.did.value.trim();
   ui.warn.textContent = !did || DID_RE.test(did) ? "" : "beklenen bicim: D-000";
 });
@@ -312,5 +403,6 @@ function launch() {
   return pair(fragment.slice(6));
 }
 launch(); pollQueue();
+setInterval(refreshPilot, 5000);
 setInterval(checkIntents, 5000); setInterval(pollQueue, 2000);
 export { ui };
