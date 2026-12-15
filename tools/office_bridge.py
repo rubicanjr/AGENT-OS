@@ -19,12 +19,20 @@ def _lines(p):
         with open(p, encoding="utf-8") as f: return [l for l in f.read().splitlines() if l.strip()]
     except OSError: return []
 
+def _public_event(event):
+    # D-209 stores the full card in detail, including in existing journals.
+    # Only paired Control serves that card. Keep the board metadata public.
+    data = event.to_dict()
+    if event.decision_id == "D-209" and str(event.task_id).startswith("D205-"):
+        return {key: data[key] for key in ("seq", "ts", *stream.REQ)}
+    return data
+
 def payload(kind, journal):
     # journal yoksa bos liste/0 doner: crash YOK. Yazma yolu hic yok (salt-okur).
     if kind == "health":
         return {"ok": True, "journal": os.path.abspath(journal), "events": len(_lines(journal))}
     if kind == "events":
-        return [e.to_dict() for e in stream.read_events(journal)]
+        return [_public_event(e) for e in stream.read_events(journal)]
     if kind == "waiting":
         return stream.waiting(journal)
     if kind == "snapshot":
@@ -35,7 +43,7 @@ def payload(kind, journal):
         sts, ords = stream.states(evs), {x.value: i for i, x in enumerate(stream.State)}
         srows = sorted(([v["state"], k, v["decision_id"], v["role"], v["status"]] for k, v in sts.items()),
                        key=lambda r: (ords.get(r[0], 99), r[1], r[2]))
-        return {"columns": COLS, "rows": srows, "events": [e.to_dict() for e in evs],
+        return {"columns": COLS, "rows": srows, "events": [_public_event(e) for e in evs],
                 "waiting": stream.waiting(evs), "seq": len(evs)}
     st, order = stream.states(journal), {s.value: i for i, s in enumerate(stream.State)}
     rows = sorted(([v["state"], k, v["decision_id"], v["role"], v["status"]] for k, v in st.items()),

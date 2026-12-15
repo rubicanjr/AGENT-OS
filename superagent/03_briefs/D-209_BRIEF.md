@@ -24,7 +24,7 @@ Pilot yalıtılmış günlükte çalışır. Başarısızlık ON_HOLD, doğrulan
 - Yalnız doğrulanan alanları göster. Kimlik bilgileri, ham sağlayıcı hataları ve serbest komut girmez.
 
 ## DONDURULMUS
-İzin listesi dışında tüm yollar, özellikle canlı ofis, ana günlük, dispatcher, runner ve Bridge.
+İzin listesi dışında tüm yollar, özellikle canlı ofis, ana günlük, dispatcher ve runner.
 
 ## TRAP LISTESI
 T1–T6 kapsam, 5/3/0, mutlak yol, ölçüm, pay, bağımsız CI. T7–T10 sunucu tek yazar, UI niyeti,
@@ -39,6 +39,8 @@ Sınır / hedef satır olarak aşağıda. Doğrulayıcı izin JSON'unu okur.
 - superagent/03_briefs/D-209_allowlist.json · Yol ve test sınırları · 85 / 79
 - scripts/office_verifier_d209.ps1 · D-139 kopyası, yalnız kimlik ikamesi · 125 / 117
 - tools/office_control.py · D-208 oturumu ve onayı üzerinden sabit pilot isteği ve kart okuma · 570 / 535
+- tools/office_bridge.py · D-209 pilot olaylarının yalnız ortak alanlarını yayınla · 300 / 285
+- .gitignore · Kök .d209-* klasörlerinde pilot.jsonl ve D205-*.claim dosyaları · 60 / 54
 - tools/office_pilot.py · İzole journal, tekil görev, sabit kaynak ve tek Devin v3 bağlantısı · 390 / 366
 - tools/d205_evidence.py · Salt okunur kaynak ve çıktı karşılaştırması · 160 / 150
 - tools/test_office_pilot.py · Ağsız bağlantı, kaynak, yarış ve hata testleri · 300 / 282

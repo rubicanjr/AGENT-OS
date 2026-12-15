@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import d205_evidence as evidence
+import office_bridge as bridge
 import office_control as control
 import office_pairing
 import office_pilot as pilot
@@ -109,6 +110,57 @@ class PilotTests(unittest.TestCase):
         card = self.run_case("D205-BAD")
         self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", "document_line_mismatch"))
 
+    def test_public_bridge_hides_card(self):
+        stream.emit("D-209", "D205-OLD", "SYSTEM", "TRANSITION:ON_HOLD",
+                    detail=json.dumps({"session_id": "old-session", "verification": "old-result"}),
+                    path=str(self.path))
+        card = self.run_case(self.task)
+        normal = stream.emit("D-208", "T1", "SYSTEM", "TRANSITION:IN_PROGRESS",
+                             detail="public", path=str(self.path))["record"]
+        original = self.path.read_bytes()
+        _, _, replies = bridge._probe(str(self.path), [("GET", path) for path in bridge.ROUTES])
+        for status, body, _ in replies:
+            self.assertEqual(status, 200)
+            for private in ("old-session", "old-result", self.sid, card["verification"], self.sha):
+                self.assertNotIn(private, json.dumps(body))
+        public = dict(zip(bridge.ROUTES, [body for _, body, _ in replies]))
+        events, snapshot = public["/events"], public["/snapshot"]
+        self.assertEqual(events, snapshot["events"])
+        self.assertEqual(len(events), snapshot["seq"])
+        self.assertEqual(events[-1], normal.to_dict())
+        self.assertEqual(public["/board"]["rows"], snapshot["rows"])
+        self.assertIn(["IN_PROGRESS", "T1", "D-208", "SYSTEM", "OK"], snapshot["rows"])
+        self.assertEqual(snapshot["waiting"], [self.task])
+        self.assertIn(["WAITING_DECISION", self.task, "D-209", "VERIFIER", "OK"], snapshot["rows"])
+        self.assertEqual({e["task_id"] for e in events[:-1]}, {"D205-OLD", self.task})
+        for event in events[:-1]:
+            self.assertEqual(set(event), {"seq", "ts", "decision_id", "task_id", "role", "action", "status"})
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertEqual(pilot.card_for(self.task), card)
+
+    def test_local_verifier_ignores_only_pilot_runtime(self):
+        self.send(self.task)
+        claim = self.root / (self.task + ".claim")
+        self.assertTrue(self.path.is_file() and claim.is_file())
+        shortest = self.root / "D205-1.claim"
+        longest = self.root / ("D205-" + "A0_-" * 4 + "AB.claim")
+        shortest.touch()
+        longest.touch()
+        unrelated = ["other.claim", "D205-OK.bak.claim", "D205-" + "A" * 19 + ".claim", "other.py",
+                     "nested/pilot.jsonl", "nested/D205-OK.claim", "nested/.d209-test/pilot.jsonl",
+                     "D205-DIR.claim/source.py"]
+        for name in unrelated:
+            file = self.root / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.touch()
+        output = subprocess.check_output(
+            [sys.executable, "-B", "scripts/ci_gate.py", "--frozen-only", "--allowlist",
+             "superagent/03_briefs/D-209_allowlist.json"], cwd=evidence.ROOT, text=True, encoding="utf8")
+        for file in (self.path, claim, shortest, longest):
+            self.assertNotIn(file.relative_to(evidence.ROOT).as_posix(), output)
+        for name in unrelated + ["snapshot/" + evidence.SERVER]:
+            self.assertIn((self.root / name).relative_to(evidence.ROOT).as_posix(), output)
+
     def test_absent_access(self):
         with patch.object(pilot.http.client, "HTTPSConnection", side_effect=AssertionError):
             card = self.send("D205-ACCESS")
@@ -182,12 +234,12 @@ class PilotTests(unittest.TestCase):
         self.addCleanup(server.shutdown)
         headers = {"Origin": control.ORIGIN, "Content-Type": "application/json"}
 
-        def post(path, payload):
+        def post(path, payload, expected=200):
             conn = control.http.client.HTTPConnection(*server.server_address, timeout=5)
             try:
                 conn.request("POST", path, json.dumps(payload), headers)
                 response = conn.getresponse()
-                self.assertEqual(response.status, 200)
+                self.assertEqual(response.status, expected)
                 return json.loads(response.read())
             finally:
                 conn.close()
@@ -202,6 +254,13 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(card, result["card"])
         self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", "api_unavailable"))
         self.assertNotIn(headers["X-Office-Session"], self.path.read_text(encoding="utf8"))
+        private = self.run_case(self.task)
+        lookup = {"task_id": self.task}
+        self.assertEqual(post("/pilot", lookup)["card"], private)
+        del headers["X-Office-Session"]
+        self.assertNotIn("card", post("/pilot", lookup, 401))
+        headers["X-Office-Token"] = self.key
+        self.assertNotIn("card", post("/pilot", lookup, 403))
 
 
 if __name__ == "__main__":
