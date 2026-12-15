@@ -106,3 +106,16 @@ Not: Bu komutlar kısa sözleşme kontrolleridir. Pilot testlerinin 11/11 kanıt
 - İncelenen tam SHA: 6364087b0b00f5efc3608e6198cda4ce66769b06
 - Merge tavsiyesi: YÜKSEK bulgu olmadığından, gate'in gereken iki kapanış kaydı (bu rapor + review kaydı, DECISION_LOG satırı) tamamlandığında ve kapanış commit'inde `gate`, `ubuntu`, `windows` yeşil olduğunda hazırlık değişikliği olarak birleştirilebilir. Bu, gerçek pilot için GO değildir; gerçek Builder ON_HOLD kalır ve yukarıdaki erişim/kota engeli ile ORTA-1 runbook'u pilot öncesi ayrıca kapatılmalıdır.
 - D-209-verify.jsonl aşaması: PASS verify kaydı yalnız `gate` job'unun başarılı olduğu bir CI koşusundan üretilir (`scripts/ci_gate.py:301-332,472-493`). Bu nedenle kayıt, kapanış dosyaları (rapor, review kaydı, DECISION_LOG satırı) push edildikten sonra yeşil koşuda üretilir ve sonraki kapanış-only commit ile eklenir; kırmızı koşu 49477609828'den kayıt alınmaz.
+
+
+## PR #62 · Delta inceleme kapsamı
+Başlangıç 96968774369d4d40f54f81b6c151a2229047d5db. Pilot ON_HOLD. Scope Ladder 3.
+- R8. Bridge olay ve snapshot yanıtlarında D-209 kartının özel alanları görünmez.
+  Eşleştirilmiş Control tam kartı döndürür. Normal olaylar ve durum satırları korunur.
+- R9. Yerel kapsam denetiminde pilot günlük ve rezervasyonları ihlal üretmez.
+  Aynı dizinde other.py, other.claim, hatalı adlar, alt dizindeki günlük ve kaynak değişiklikleri görüldü.
+- Geçersiz klasör adı iki Git harf ayarında da görünür. core.ignorecase=true altında yalnız
+  harf büyüklüğünde ayrışan dosya adları aynı kurala uyar. Kapsam denetimi bu Git ayarını kullanır.
+- R10. Otomatik kimlik, devam eden veya sonucu belirsiz isteğin tekrarında korunur. Kesin sonuçta yeni
+  görev yeni kimlik alır. Seçili veya elle girilmiş görev tekrarı aynı kimliği kullanır.
++

@@ -1,6 +1,6 @@
 {
   "decision_id": "D-209",
-  "reviewed_sha": "6364087b0b00f5efc3608e6198cda4ce66769b06",
+  "reviewed_sha": "b327efde902c5394aff22830fcd4ab2c78b0dde4",
   "yuksek": 0,
   "orta": 1,
   "dusuk": 4,
@@ -12,15 +12,15 @@
   "reviewer_model": "claude-opus-5",
   "kanit": [
     {
-      "komut": "git rev-parse --verify 6364087b0b00f5efc3608e6198cda4ce66769b06^{commit}",
+      "komut": "git rev-parse --verify b327efde902c5394aff22830fcd4ab2c78b0dde4^{commit}",
       "exit": 0
     },
     {
-      "komut": "git diff --name-only 2389c5840c2686fba73a8804af489a67bc722ebb...6364087b0b00f5efc3608e6198cda4ce66769b06",
+      "komut": "git diff --name-only 2389c5840c2686fba73a8804af489a67bc722ebb...b327efde902c5394aff22830fcd4ab2c78b0dde4",
       "exit": 0
     },
     {
-      "komut": "git merge-base --is-ancestor 2389c5840c2686fba73a8804af489a67bc722ebb 6364087b0b00f5efc3608e6198cda4ce66769b06",
+      "komut": "git merge-base --is-ancestor 2389c5840c2686fba73a8804af489a67bc722ebb b327efde902c5394aff22830fcd4ab2c78b0dde4",
       "exit": 0
     },
     {
