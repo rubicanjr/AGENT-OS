@@ -146,7 +146,11 @@ function showPilot(card) {
   if (!card || card.task_id !== pilotTask) return;
   // Keep the retry ID through an uncertain response. Only retire an automatic ID
   // once the matching card has a result, including results received by polling.
-  if (autoPilotId === card.task_id && ["WAITING_DECISION", "ON_HOLD", "DONE"].includes(card.state)) {
+  const uncertain = ["submission_uncertain", "missing_session", "result_timeout",
+    "result_unavailable", "session_mismatch"].includes(card.verification);
+  const finished = card.state === "WAITING_DECISION" || card.state === "DONE" ||
+    (card.state === "ON_HOLD" && !uncertain);
+  if (autoPilotId === card.task_id && finished) {
     if (ui.eTask.value === autoPilotId) ui.eTask.value = "";
     autoPilotId = "";
   }

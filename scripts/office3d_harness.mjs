@@ -253,9 +253,8 @@ const confirmedIds = [];
 let pilotState = "IN_PROGRESS";
 globalThis.fetch = async (url, init) => {
   const body = JSON.parse(init.body);
-  if (url.endsWith("/pilot")) return res(200, { card: { ...pilotCard, task_id: body.task_id, state: pilotState } });
-  if (!body.confirm) return res(200, { needs_confirm: true, approval: body.task_id });
-  confirmedIds.push(body.task_id);
+  if (url.endsWith("/intent") && !body.confirm) return res(200, { needs_confirm: true, approval: body.task_id });
+  if (body.confirm) confirmedIds.push(body.task_id);
   return res(200, { card: { ...pilotCard, task_id: body.task_id, state: pilotState } });
 };
 await C.run("pilot");
@@ -265,6 +264,7 @@ pilotState = "WAITING_DECISION";
 await intervals.get("refreshPilot")();
 chk("D209 poll retires automatic ID", !C.ui.eTask.value && C.ui.pilot.textContent.includes(confirmedIds[0]));
 pilotState = "ON_HOLD";
+Object.assign(pilotCard, { session_id: null, verification: "api_unavailable", files: [] });
 await C.run("pilot");
 chk("D209 new after verified", confirmedIds[2] !== confirmedIds[1] && C.ui.pilot.textContent.includes(confirmedIds[2]));
 await C.run("pilot");
@@ -273,6 +273,12 @@ C.ui.eTask.value = confirmedIds[0];
 await C.run("pilot");
 await C.run("pilot");
 chk("D209 explicit retry keeps ID", confirmedIds[4] === confirmedIds[0] && confirmedIds[5] === confirmedIds[0]);
-
+for (const reason of ["submission_uncertain", "missing_session", "result_timeout", "result_unavailable", "session_mismatch"]) {
+  C.selectTask();
+  pilotCard.verification = reason;
+  await C.run("pilot");
+  await C.run("pilot");
+  chk("D209 retry " + reason, confirmedIds.at(-1) === confirmedIds.at(-2) && C.ui.eTask.value === confirmedIds.at(-1));
+}
 console.log(`\n[SUMMARY] pass=${pass} fail=${fail} total=${pass + fail}`);
-process.exit(fail === 0 && pass >= 53 ? 0 : 1);
+process.exit(fail === 0 && pass >= 58 ? 0 : 1);
