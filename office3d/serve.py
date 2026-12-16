@@ -15,7 +15,6 @@ from urllib.parse import unquote
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOST, PORT = "127.0.0.1", 8899
 
-
 # D-205: URL yalnızca tablo anahtarıdır. Disk yolları istekten türetilmez.
 ROOT = Path(HERE).resolve().parent
 VIEWER = (
