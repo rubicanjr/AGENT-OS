@@ -1,0 +1,50 @@
+{
+  "decision": "D-212",
+  "phase": "B_builder",
+  "unfrozen": [
+    "superagent/03_briefs/D-212_BRIEF.md",
+    "superagent/03_briefs/D-212_allowlist.json",
+    "scripts/office_verifier_d212.ps1",
+    "superagent/09_visualization/isometric/index.html",
+    "superagent/09_visualization/isometric/build.mjs",
+    "superagent/09_visualization/isometric/interior.js",
+    "superagent/09_visualization/isometric/office.js",
+    "superagent/09_visualization/isometric/sample.js",
+    "superagent/03_briefs/D-212_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-212.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-212_BRIEF.md": "Önizlemenin kapsamı ve kabulü",
+    "superagent/03_briefs/D-212_allowlist.json": "İzinler",
+    "scripts/office_verifier_d212.ps1": "D-139 kopyası",
+    "superagent/09_visualization/isometric/index.html": "Bağımsız önizleme şablonu ve görünüm",
+    "superagent/09_visualization/isometric/build.mjs": "Mevcut yerel modülleri çevrimdışı tek HTML olarak paketle",
+    "superagent/09_visualization/isometric/interior.js": "İç mimari, cam odalar ve mobilyalar",
+    "superagent/09_visualization/isometric/office.js": "İzometrik görünüm, rol, kart ve etkileşim",
+    "superagent/09_visualization/isometric/sample.js": "Yalnız önizleme içi sabit örnek veri ve durumlar",
+    "superagent/03_briefs/D-212_REPORT.md": "Ölçüm ve sınırlar",
+    "superagent/04_docs_memory_context/qa_reports/D-212.json": "Öz değerlendirme",
+    "superagent/00_charter/DECISION_LOG.md": "Yalnız D-212 satırı sona eklenir"
+  },
+  "limits": {
+    "superagent/03_briefs/D-212_BRIEF.md": 85,
+    "superagent/03_briefs/D-212_allowlist.json": 80,
+    "scripts/office_verifier_d212.ps1": 135,
+    "superagent/09_visualization/isometric/index.html": 180,
+    "superagent/09_visualization/isometric/build.mjs": 110,
+    "superagent/09_visualization/isometric/interior.js": 480,
+    "superagent/09_visualization/isometric/office.js": 360,
+    "superagent/09_visualization/isometric/sample.js": 120,
+    "superagent/03_briefs/D-212_REPORT.md": 100,
+    "superagent/04_docs_memory_context/qa_reports/D-212.json": 32,
+    "superagent/00_charter/DECISION_LOG.md": 320
+  },
+  "frozen": [
+    "* (unfrozen dışındaki tüm yollar)"
+  ],
+  "tests": [
+    "office_view",
+    "journal_sha_unchanged"
+  ]
+}

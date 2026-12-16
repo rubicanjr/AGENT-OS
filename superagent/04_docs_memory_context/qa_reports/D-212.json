@@ -1,0 +1,16 @@
+{
+  "decision": "D-212",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 3,
+    "test_kaniti": 5,
+    "guvenlik": 5,
+    "izin_listesi": 5,
+    "armut_degil_elma": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 36,
+  "not": "Builder öz değerlendirmesi. İzole Chrome, örnek görevler ve standart modeller. Windows özel kaynakları eksik. CI ayrı ölçer."
+}

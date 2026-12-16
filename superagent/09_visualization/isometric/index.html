@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AGENT OS · Office 3D</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#ecebe8; color:#232925; font:14px system-ui,sans-serif; overflow:hidden }
+#office { width:100%; height:100%; touch-action:none; cursor:grab; display:block }
+#office:active { cursor:grabbing }
+#stage { position:fixed; inset:50px 0 74px }
+header, nav, #tasks, #orbit, #selection { display:flex; align-items:center; gap:8px }
+header { position:fixed; inset:0 0 auto; padding:12px 20px; justify-content:space-between }
+strong { font-size:14px; letter-spacing:1.4px }
+small { color:#535954; font-size:12px; margin-left:10px }
+button, select { font:inherit; color:inherit; background:white; cursor:pointer; border:1px solid #d4d4ce; border-radius:8px; padding:8px 13px }
+button:hover, button:focus-visible { border-color:#637065; background:#f9fbf8 }
+nav button[aria-expanded=true], nav button:first-child { color:white; background:#25362f; border-color:#25362f }
+#tasks { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); max-width:98%; overflow:auto }
+#tasks button { text-align:left; white-space:nowrap; font-size:11px; color:#525850; min-width:131px; flex:1 }
+#tasks b { display:block; font-size:12px; margin-top:3px; color:#242b27 }
+#tasks button[aria-pressed=true] { border-color:#25362f; box-shadow:inset 0 0 0 1px #25362f }
+#tasks i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px }
+#orbit { position:fixed; bottom:92px; right:18px; gap:3px }
+#orbit button { font-size:16px; min-width:37px; padding:6px }
+#selection { position:fixed; bottom:90px; left:18px; padding:10px 14px; background:white; border:1px solid #deded9; border-radius:12px; font-size:12px }
+#hint { position:fixed; color:white; background:#25362f; padding:8px 12px; pointer-events:none; border-radius:8px; font-size:12px }
+#restore { position:fixed; top:10px; left:10px; opacity:0 }
+#restore:hover, #restore:focus-visible { opacity:1 }
+body:not(.clean) #restore, body.clean > :is(header,#tasks,#orbit,#selection,#chatPanel,#ctlPanel,#hint),
+body:not(.chat) #chatPanel, body:not(.console) #ctlPanel, [hidden] { display:none!important }
+body.clean #stage { inset:0 }
+body #ctlPanel, body #chatPanel { top:60px; width:min(350px,95vw); max-height:calc(100% - 155px); overflow:auto }
+body #ctlPanel { right:16px }
+body #chatPanel { left:16px }
+body #ctlPanel .ctl-row:has(input), body #ctlQueue button { display:none }
+body #ctlPanel #ctlOut { white-space:pre-wrap; min-height:70px }
+body #ctlPanel #ctlBtns button { text-transform:capitalize }
+#notice { position:fixed; top:47%; left:50%; transform:translate(-50%,-50%); background:#fff; border-radius:12px; padding:16px }
+@media(max-width:800px){
+  header { padding:10px }
+  small { display:block; font-size:10px; margin:0 }
+  strong { font-size:12px }
+  nav button { padding:7px; font-size:12px }
+  #tasks { width:98%; gap:3px }
+  #tasks button { padding:7px; min-width:116px }
+  #orbit { right:8px; bottom:143px }
+  #selection { left:8px; max-width:97%; flex-wrap:wrap; padding:6px; gap:4px; bottom:82px }
+  #selection select { max-width:154px; font-size:11px }
+}
+</style>
+<!-- modules -->
+</head>
+<body>
+<main id="stage"><canvas id="office" aria-label="İzometrik ofis. Sürükleyerek döndürün, tekerlekle yakınlaşın."></canvas></main>
+<header>
+  <div><strong>AGENT OS</strong><small>Office 3D · Örnek veriler</small></div>
+  <nav>
+    <button id="chat" aria-controls="chatPanel" aria-expanded="false">Ofis Chat</button>
+    <button id="console" aria-controls="ctlPanel" aria-expanded="false">Konsol</button>
+    <button id="clean" title="Kontrolleri gizle · Esc ile dön">Sahne</button>
+  </nav>
+</header>
+<div id="orbit">
+  <button id="out" aria-label="Uzaklaş">−</button>
+  <button id="in" aria-label="Yakınlaş">+</button>
+  <button id="reset" aria-label="Referans açısına dön" title="Referans açısına dön">↺</button>
+</div>
+<div id="tasks" aria-label="Örnek görevler"></div>
+<div id="selection" hidden>
+  <span id="role"></span><select id="state" aria-label="Örnek görev durumu"></select>
+  <button id="close" aria-label="Seçimi temizle">×</button>
+</div>
+<div id="hint" hidden></div>
+<button id="restore">Kontrolleri göster</button>
+<div id="notice">Ofis hazırlanıyor…</div>
+<script type="module">import "office";</script>
+</body>
+</html>
