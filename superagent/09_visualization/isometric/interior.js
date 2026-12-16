@@ -426,18 +426,25 @@ export function buildInterior(scene) {
   const sofas = lounge(root,-.24,-1.22,0xbfbab1);
   const leather = lounge(root,3.08,-1.22,0xad6846);
   const reception = chair(root,8.28,-9.17,0);
+  // The standing SYSTEM actor needs the aisle in front of the reception partition.
+  const [systemSeat, extraSeat] = models.has("system") ? [places[21],places[23]] : [places[23],places[21]];
   const guests = [seats[4],rear[3],reception,places[0],places[5],places[7],places[9],
-    places[13],places[16],places[19],places[21],places[22],
+    places[13],places[16],places[19],extraSeat,places[22],
     group(sofas,.47,-1.26),group(sofas,-.47,-1.26),group(sofas,0,1.26,halfTurn),
     group(leather,.31,-1.26),group(root,-4.31,2.46),group(root,6.48,.65,halfTurn),
-    group(root,7.3,4.25,-quarter),group(root,.97,-4.82,.42)];
-  const samples = models.has("female") ? guests.splice(16,2) : [];
+    group(root,.97,-4.82,.42)];
+  if (models.has("guest")) {
+    const visitor = group(root,8.3,-5.35,halfTurn*.30);
+    placeModel(visitor,"guest","y",1.76);
+  } else {
+    guests.push(group(root,7.3,4.25,-quarter));
+  }
   guests.forEach((seat,i) => {
     const rig = person(seat,"", [0x576675,0x825c52,0x5e867c,0xc3aa8a,0x56505c][i%5],i);
     applyPose(rig,makeMover({x:0,z:0,face:0,pose:i<16 ? "sit":"stand"}),"",0,i);
   });
   batch(scene,root);
-  return [places[2],places[10],places[15],places[17],places[23],...samples];
+  return [places[2],places[10],places[15],places[17],systemSeat];
 }
 
 export function person(parent, role, color, i) {

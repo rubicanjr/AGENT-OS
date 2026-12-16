@@ -12,5 +12,5 @@
     "rapor": 5
   },
   "total": 36,
-  "not": "Builder öz değerlendirmesi. İlk Chrome ölçümü standart modellerle. Özel sürümde 7 GLB, iki örnek kart. Özgün rol eşleme kabulü #65 kapsamında BLOCKED. CI ayrı ölçer."
+  "not": "Builder öz değerlendirmesi. #65 kapsamında 14/14 özet ve 5/5 rol seçimi ölçüldü. Tarayıcı kanıtı ve CI aynı aday için ayrıca izlenir."
 }

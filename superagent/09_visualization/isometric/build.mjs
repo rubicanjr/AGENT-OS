@@ -39,13 +39,17 @@ if (process.argv.includes("--models")) {
   const loader = verified(layout, "vendor/loaders/GLTFLoader.js").toString("utf8");
   embedModule("gltf", loader.replace("../utils/BufferGeometryUtils.js", "geometryUtils"));
 
-  const files = {
-    chair: "0.glb", desk: "0 (1).glb", monitor: "0 (2).glb",
-    sofa: "0 (3).glb", plant: "05.glb",
-    female: "AGENT_OS_CHARACTER_FEMALE_01.glb",
-    male: "AGENT_OS_CHARACTER_MALE_01.glb"
-  };
-  for (const [kind, name] of Object.entries(files)) {
+  // Read only the literal MODELS table of the pinned D-205 revision. Its room
+  // coordinates belong to the Windows viewer, not the isometric floor plan.
+  const source = verified(layout, "layout.js").toString("utf8");
+  const table = source.match(/export const MODELS = \{([^}]+)\};/)?.[1];
+  const entries = Array.from((table ?? "").matchAll(/(\w+):'([^']+\.glb)'/g));
+  const names = new Set(entries.map(match => match[2]));
+  if (entries.length !== 11 || names.size !== 11 || [...names].some(name => !pins.has(name))) {
+    throw new Error("D-205 model tablosu eksik veya belirsiz");
+  }
+  for (const [, kind, name] of entries) {
+    if (Object.hasOwn(models, kind)) throw new Error("Yinelenen model · " + kind);
     const bytes = verified("superagent/09_visualization", name);
     models[kind] = {name, data:bytes.toString("base64")};
   }

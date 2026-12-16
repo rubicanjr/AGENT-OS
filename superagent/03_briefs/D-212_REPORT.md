@@ -18,29 +18,37 @@ Yenileme başlangıç verilerine döner. Ekrandaki HTTP kodları bellek içi ör
 
 ## Özel model derlemesi · #65
 
-Arşiv kökünde yukarıdaki komutu build.mjs için mutlak yol ve --models seçeneğiyle çalıştırın.
-superagent/09_visualization altında tablodaki yedi GLB ve AGENT_OS_3D_YERLESIM/vendor
-altında loaders/GLTFLoader.js ile utils/BufferGeometryUtils.js gerekir. Git dışı dosyalardır.
-Seçenek verilmezse beş standart kartlı sürüm üretilir.
+D-205 arşiv kökünde yukarıdaki komutu build.mjs için mutlak yol ve --models seçeneğiyle çalıştırın.
+Bu sürümde --models tam envanteri gerektirir. Seçeneksiz derleme standart sahneyi üretir.
+superagent/09_visualization altında 11 GLB, AGENT_OS_3D_YERLESIM altında layout.js,
+vendor/loaders/GLTFLoader.js ve vendor/utils/BufferGeometryUtils.js gerekir. Bu girdiler Git dışındadır.
 
-- R8 · 14 kaynaktan 9'u D-205 SHA-256 ile eşleşti. Arşivdeki yükleyicinin tek göreli
-  import yolu D-205 klasör yapısına uyarlandıktan sonra doğrulandı. Kaynak oturum 11444b7c4f6b4b15972cd333a5c9ce63.
-  Eksik dosya ve bir bayt ilaveli sandalye ayrı ayrı çıkış 1, stdout 0 bayt.
-- R9 · Gömülü 7 GLB'nin özgün SHA-256 değerleri doğrulandı. Node ile gerçek geometri ve
-  taklit resim çözücü kullanılarak referans açısından 7/7 seçim, bölme arkasında 0/8 yanlış seçim.
-  Tarayıcı ve CI sonuçları aday SHA üzerinden ayrıca izlenir.
-- Windows'taki dört özel karaktere ve layout.js sürümüne erişim eksik. T-01–05 standarttır.
-  M-01 ve M-02 statik model denemeleridir. Gerçek rol kabulü BLOCKED · #65.
+- R8 · 14/14 D-205 SHA-256 eşleşti. 455f874 sürümündeki dokuz kaynağa beş özgün dosya eklendi.
+  Önceki arşivde yükleyicinin göreli import yolu D-205 klasörlerine uyarlandıktan sonra doğrulandı.
+  Kaynak oturum 11444b7c4f6b4b15972cd333a5c9ce63. Yeni beş ek olay kimliği event-01a27ebe50f8791ab73e1f4786a97e39.
+  Her kaynak ayrı ayrı bir bayt değişince 14/14 özel derleme durdu, stdout 0 bayt.
+  HTML içindeki 11 GLB özgün dosyalarla birebir aynı. İkinci üretimde aynı HTML SHA-256 alındı.
+  fe4164d20a20ec4c3b8521c6de99c710b65fb6a70f3cf869c121ad4e22372ad8
+- R9 · layout.js MODELS dosyayı role, D-212 sample.js rolü karta bağlar. GUEST kartsızdır.
+  Modeller statik, görev işaretleri halka ve balon. Beş kişi kendi istasyonunun arkasında durur.
+  İlk ölçümde resepsiyon bölmesi SYSTEM seçimini engelledi. Aynı adanın koridora açılan yerine alındı.
+  Node ile gerçek geometri, taklit resim çözücü ve Three.js Raycaster üzerinden 5/5 seçim.
+  Standart görünümde de 5/5 seçim ve bölme arkasında 0/8 yanlış seçim. A* 33/33, sahne ve Konsol
+  58/58, office_view 13/13. Tarayıcı ve CI kanıtları #65 üzerinde aday SHA ile izlenir.
 
-| GLB | Adet | Konum veya örnek görev |
+| GLB | Adet | Konum veya rol ve kart |
 |---|---:|---|
 | 0.glb | 43 | 24 çalışma, 18 cam oda, 1 resepsiyon |
 | 0 (1).glb | 24 | Dört çalışma adasında 8 + 8 + 4 + 4 masa |
 | 0 (2).glb | 24 | Her çalışma masasında sandalyeye dönük ekran |
 | 0 (3).glb | 4 | Ortadaki iki oturma grubunda karşılıklı ikişer kanepe |
 | 05.glb | 25 | 9 zemin, 8 ada, 2 sehpa, 6 dolap veya tezgâh |
-| AGENT_OS_CHARACTER_FEMALE_01.glb | 1 | M-01 · cam odaların yanı · x −4,31 / z 2,46 |
-| AGENT_OS_CHARACTER_MALE_01.glb | 1 | M-02 · asansör yanı · x 6,48 / z 0,65 |
+| AGENTOS_YONETICI.glb | 1 | ARCHITECT · T-01 |
+| AGENT_OS_ERKEK_ANALIST.glb | 1 | BUILDER · T-02 |
+| AGENT_OS_KADIN_TEKNIK_UZMAN.glb | 1 | VERIFIER · T-03 |
+| AGENT_OS_KADIN_YONETICI.glb | 1 | COMMITTER · T-04 |
+| AGENT_OS_CHARACTER_FEMALE_01.glb | 1 | SYSTEM · T-05 |
+| AGENT_OS_CHARACTER_MALE_01.glb | 1 | GUEST · resepsiyon yanı, kart yok |
 
 ## İlk sürümün yerel kanıtı · 2bfc0de
 
@@ -59,7 +67,7 @@ Seçenek verilmezse beş standart kartlı sürüm üretilir.
 
 ## Sınırlar ve TRAP
 
-[CAPABILITY_GAP: D205_local_assets] GLB eşleme tablosu eksik. Standart rollerde renk, oturma pozu ve karar balonu kullanıldı.
+Standart derlemede oturma pozu ve karar balonu kullanılır. Özel derlemede D-205 kaynakları gerekir.
 [CAPABILITY_GAP: offline_only] Bağlantı yerine arayüz modülleri yerel örnek cevapları alır. Canlı uçtan uca test yapılmadı.
 T1–T6 izin listesi, limitler ve QA. T7–T11 günlük yazımı, yerel gate ve bağımsız denetim yok.
 T12–T16 repo içi Three.js, dış çağrı veya kalıcı depolama yok. Gerçek anahtar kullanılmadı.
@@ -73,13 +81,13 @@ Rapor kendi özetini içermez. Satır sayısı ve SHA-256 ham dosyalar üzerinde
 
 | Yol | Satır / sınır | SHA-256 |
 |---|---:|---|
-| superagent/03_briefs/D-212_BRIEF.md | 73/85 | 1334d1946012ae1e90031dc3fdee5d346fffe17a02c785ce66382fe79826e9d5 |
+| superagent/03_briefs/D-212_BRIEF.md | 73/85 | d0bb35febfcd6a730c8c590564bd8868b1af684f9de1cbdd209276075fc7bcec |
 | superagent/03_briefs/D-212_allowlist.json | 50/80 | 004480782ab63f5eada549aa6081daed82619cb2c585af9222fc6c98de5561aa |
 | scripts/office_verifier_d212.ps1 | 113/135 | 3b4ba9d567d3d47096a193da9ad61a1c6b52c42b47fcf33a54488bf903edc0ed |
 | superagent/09_visualization/isometric/index.html | 81/180 | 59cee9c7cdc8f21e7fb7f5f8fd48ca35c458cf3d09d8dc6446e9e24e8134fc00 |
-| superagent/09_visualization/isometric/build.mjs | 68/110 | 2c815fc11bcf99becd5946f48868ac2ce3f9d944b18ab3c8779c71e8fc5a7824 |
-| superagent/09_visualization/isometric/interior.js | 456/480 | 3e3fac68b12fbe1a8351cc794bb21096eef1c5e2254dac11afec6a53508cb724 |
-| superagent/09_visualization/isometric/office.js | 249/360 | ef47ab582fc2cf2bfe7d58176794829e3502d76d70efd0c8df374fcf0c757552 |
+| superagent/09_visualization/isometric/build.mjs | 72/110 | 20a4a591f4ea2ad28739531ece0da54501c727c5d6ae9c3c62b22047624532e1 |
+| superagent/09_visualization/isometric/interior.js | 463/480 | 3e635bb8ffa0ec40a0c21f3caf9b194e4f3d71463e6cd9ec5e3d4d389c52ffd1 |
+| superagent/09_visualization/isometric/office.js | 252/360 | d848e6c72d8be4b5ac561ad45ad4470fc723c618c9391b9ba604e9be6e1ea226 |
 | superagent/09_visualization/isometric/sample.js | 39/120 | 94ab57ce21885130ca6c74f3c0595ced97ec7e1c93eae6dbac3e2c929eca8b6d |
-| superagent/04_docs_memory_context/qa_reports/D-212.json | 16/32 | 7be84f517947e4f8c42c9e0457db63f66a4997f2847f5cab49a198b21c9294b0 |
+| superagent/04_docs_memory_context/qa_reports/D-212.json | 16/32 | 59e5f5cbc6b370ca826d6c70fc6828fd66c023114d23808c6d100b35eb4abd61 |
 | superagent/00_charter/DECISION_LOG.md | 286/320 | 60453c8361f9d383bc8382d776cfe2d47dedbbebfc91519f60b09a953d9c5695 |

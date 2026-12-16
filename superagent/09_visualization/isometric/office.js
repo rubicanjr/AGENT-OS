@@ -15,17 +15,17 @@ const camera = new T.PerspectiveCamera(12,1,1,200);
 const target = new T.Vector3(-.32,.27,.31);
 const files = JSON.parse(byId("models").textContent);
 try {
+  if (Object.keys(files).length) {
+    for (const task of tasks) {
+      const kind = task.role.toLowerCase();
+      if (!files[kind]) throw new Error("Rol modeli eksik · " + task.role);
+      task.model = kind;
+    }
+  }
   await prepareModels(files);
 } catch (error) {
   byId("notice").textContent = "Özel model veya doku açılamadı. " + error.message;
   throw error;
-}
-if (files.female && files.male) {
-  // #65: keep these test cards independent of the five unconfirmed Windows roles.
-  tasks.push(
-    {id:"M-01",role:"Örnek K",model:"female",state:"IN_PROGRESS"},
-    {id:"M-02",role:"Örnek E",model:"male",state:"SCHEDULED"}
-  );
 }
 const seats = buildInterior(scene);
 const ray = new T.Raycaster();
@@ -91,7 +91,9 @@ const actors = tasks.map((task,i) => {
   scene.add(anchor);
   const rig = person(anchor,task.role,colors[STATES.indexOf(task.state)],i);
   if (task.model) {
-    anchor.rotation.y = .77;
+    // The D-205 meshes are static, so stand them behind the chair.
+    anchor.translateZ(-1);
+    anchor.rotation.y = Math.PI*.20;
     rig.group.remove(rig.hips);
     rig.group.add(rig.balloon);
     rig.balloon.position.y = 2.12;
@@ -138,7 +140,8 @@ function choose(task) {
   selected = task;
   byId("selection").hidden = !task;
   if (task) {
-    byId("role").textContent = task.id + " · " + (task.model ? files[task.model].name : task.role);
+    const model = task.model ? " · " + files[task.model].name : "";
+    byId("role").textContent = task.id + " · " + task.role + model;
     byId("state").value = task.state;
   }
   selectTask(task ? row(task) : null);
