@@ -226,7 +226,12 @@ function hit(e) {
   if (iso) return iso.hit(pointer);
   raycaster.setFromCamera(pointer, camera);
   const targets = ROLES.flatMap(r => chars[r].targets ?? [chars[r].body, chars[r].head]);
-  return raycaster.intersectObjects(targets, false)[0]?.object.userData.role;
+  const actor = raycaster.intersectObjects(targets, false)[0];
+  if (!actor) return;
+  const obstacles = scene.children.filter(item => item.visible && item.userData.kind !== "character");
+  const blocked = raycaster.intersectObjects(obstacles, true).some(({ object, distance }) =>
+    distance < actor.distance && object.isMesh && object.visible && object.material.depthWrite);
+  if (!blocked) return actor.object.userData.role;
 }
 
 function renderCard(role) {
