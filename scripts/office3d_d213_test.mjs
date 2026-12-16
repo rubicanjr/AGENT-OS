@@ -170,6 +170,28 @@ check("view drops approval, keeps selection", expired(approval) && ui.task.value
 syncBoard(reconcile(snapshot([])));
 check("healthy empty clears selection", !ui.task.value && !ui.did.value);
 
+// A snapshot may arrive between an uncertain response and the operator retry.
+globalThis.window = { confirm: () => true };
+globalThis.crypto ??= (await import("node:crypto")).webcrypto;
+const intents = [];
+globalThis.fetch = async (url, init) => {
+  const body = JSON.parse(init.body);
+  intents.push(body);
+  if (!body.confirm) return response({ needs_confirm: true, approval: "fixture" });
+  return response({ card: { task_id: body.task_id, state: "ON_HOLD",
+    verification: "submission_uncertain", files: [] } });
+};
+await consoleModule.run("pilot");
+const pilotId = intents[1].task_id;
+const pilotRow = ["ON_HOLD", pilotId, "D-209", "BUILDER", "OK"];
+syncBoard(reconcile(snapshot([pilotRow])));
+await consoleModule.run("pilot");
+check("retry same ID after snapshot", intents.length === 4 && intents[3].task_id === pilotId);
+syncBoard(reconcile(snapshot([pilotRow, pilotRow])));
+await consoleModule.run("pilot");
+check("conflicting pilot stays blocked", intents.length === 4);
+globalThis.fetch = healthyFetch;
+
 let resolveLoad, shown = 0, disposed = 0, message, active = false;
 const scene = { dispose() { disposed++; } };
 let loader = () => new Promise(resolve => { resolveLoad = resolve; });

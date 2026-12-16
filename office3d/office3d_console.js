@@ -232,7 +232,9 @@ export async function confirmed(body, approval) {
 function warnStale() { ui.warn.textContent = "Görev verisi doğrulanamadı"; }
 export async function run(kind) {
   const task = ui.eTask.value.trim();
-  if (badge.stale || conflicts.has(task) || (!selected && rows.some(row => row[1] === task))) return warnStale();
+  const existing = !selected && rows.find(row => row[1] === task);
+  const retry = kind === "pilot" && existing?.[2] === "D-209" && (task === autoPilotId || task === pilotTask);
+  if (badge.stale || conflicts.has(task) || (existing && !retry)) return warnStale();
   if (!badge.online || (kind === "commit" && !gateAllowed)) return;
   const version = invalidate();
   if (kind === "pilot") {
@@ -387,7 +389,6 @@ export function syncBoard(board) {
   conflicts = board.conflicts;
   renderQueue(board.waiting, board.valid);
 }
-// The standalone D-212 data module has its own in-memory board fixture.
 async function previewQueue() {
   const result = await fetch(BRIDGE + "/board");
   const board = await result.json();
