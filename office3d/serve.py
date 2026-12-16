@@ -19,6 +19,7 @@ HOST, PORT = "127.0.0.1", 8899
 # D-205: URL yalnızca tablo anahtarıdır. Disk yolları istekten türetilmez.
 ROOT = Path(HERE).resolve().parent
 VIEWER = (
+    "office3d_interior.js", "office3d_isometric.js", "office3d_tasks.js",
     "index.html", "office3d.js", "office3d_layout.js", "office3d_anim.js",
     "office3d_assets.js", "office3d_console.js", "office3d_chat.js", "vendor/three.module.min.js",
 )

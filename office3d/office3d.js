@@ -1,16 +1,16 @@
-/* D-124 OFFICE_3D_V2 — salt-okur tarayici sahnesi (D-123 v1 uzerine).
-   Veri kaynagi YALNIZ D-122 bridge (http://127.0.0.1:8765). Yalniz GET; journal'a YAZMAZ.
-   v2: ayak-orijinli rig + pose makinesi + walk (office3d_anim.js), mobilya/props (office3d_assets.js). */
+/* D-213 · Klasik ve İzometrik aynı Bridge anlık görüntüsünü ve çizim döngüsünü kullanır. */
 
 import * as THREE from "three";
 import * as A from "./office3d_anim.js";
 import * as S from "./office3d_assets.js";
 import { loadLayout, liveTarget, updateAppearance } from "./office3d_layout.js";
 
-const BRIDGE = "http://127.0.0.1:8765";
-const POLL_MS = 2000;
-const ROLES = ["ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"];
-const STATES = A.STATES;
+import { ROLES, startPolling, renderBoard, roleMenu, roleTask, viewSwitcher,
+         setupControls, viewButtons } from "./office3d_tasks.js";
+
+function emit(name, detail) {
+  document.dispatchEvent(new CustomEvent(name, { detail }));
+}
 const ROLE_COLOR = { ARCHITECT: 0x8b5cf6, BUILDER: 0x3b82f6, VERIFIER: 0x22c55e, COMMITTER: 0xf97316, SYSTEM: 0x94a3b8 };
 const STATUS_COLOR = { SCHEDULED: 0xcbd5e1, WAITING_DECISION: 0xf5c518, ON_HOLD: 0xfb923c, DONE: 0x3b82f6 };
 export const SLOTS = [[-6.4, 3.4], [0, 3.4], [6.4, 3.4], [-3.2, -3.4], [3.2, -3.4]];
@@ -20,13 +20,21 @@ const elConn = document.getElementById("conn");
 const elCard = document.getElementById("card");
 const elBottom = document.getElementById("bottom");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/* ---------- renderer / sahne ---------- */
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+function createRenderer() {
+  try {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    return renderer;
+  } catch {
+    document.getElementById("notice").textContent = "3D için WebGL 2 gerekli";
+    document.getElementById("iso").disabled = true;
+  }
+}
+const renderer = createRenderer();
 
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf4f6fb);
@@ -121,172 +129,184 @@ export function tick(dt, clock = 0) {
   }
 }
 
-/* ---------- veri katmani (yalniz GET) ---------- */
-export const lastByRole = {};
-let boardData = { columns: [], rows: [] };
-
-async function getJSON(path) {
-  const res = await fetch(BRIDGE + path, { cache: "no-store", signal: AbortSignal.timeout(1800) });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  return res.json();
-}
-
-function setOnline(on) {
-  elConn.className = on ? "on" : "off";
-  elConn.textContent = on ? "BRIDGE ONLINE" : "BRIDGE OFFLINE";
-}
-
-/* D-117 semasi: `status` = OK/RED/BLOCKED (kayit durumu), `action` = "TRANSITION:<STATE>".
-   Is akisi durumu YALNIZ action'dan okunur; status alani state DEGILDIR. */
+const STATES = A.STATES;
 const TRANS = "TRANSITION:";
-function stateOf(ev) {
-  if (!ev) return "SCHEDULED";
-  const a = String(ev.action ?? "");
-  if (a.startsWith(TRANS)) {
-    const s = a.slice(TRANS.length);
-    if (STATES.includes(s) && ev.status === "OK") return s;
-  }
-  return null;                                    // gecis degil -> onceki durum korunur
+const choices = document.getElementById("choices");
+let board = { rows: [], valid: [], transitions: new Map(), conflicts: new Set() };
+let selected, menuRole, iso, drag;
+let stale = true;
+
+function choose(row) {
+  menuRole = null;
+  choices.replaceChildren();
+  if (!stale && row && board.valid.includes(row)) emit("office-task", row);
 }
 
-export function applyEvents(events) {
-  if (!Array.isArray(events)) return;
-  for (const e of events) {
-    if (!e || e.action === "PARSE_ERROR" || !ROLES.includes(e.role)) continue;
-    lastByRole[e.role] = e;                      // dizi sirali: son olay kazanir (v1 ile ayni)
-  }
+function refresh() {
   for (const role of ROLES) {
-    const next = stateOf(lastByRole[role]);
-    if (next) applyStatus(chars[role], next);
+    const { row } = roleTask(board, role, selected);
+    const ev = row && board.transitions.get(row[1]);
+    const bound = ev && ev.status === "OK" && STATES.includes(row[0]) && ev.action === TRANS + row[0];
+    const rig = chars[role];
+    applyStatus(rig, bound ? row[0] : "SCHEDULED");
+    if (rig.statusRing) rig.statusRing.visible = !!bound;
   }
-}
-
-/* alt kanban seridi: /board STATE kolonu domaini, sabit sira + sayac */
-function renderKanban() {
-  const rows = Array.isArray(boardData.rows) ? boardData.rows : [];
-  const byState = Object.fromEntries(STATES.map((s) => [s, []]));
-  for (const r of rows) if (byState[r[0]]) byState[r[0]].push(r[1]);
-  elBottom.innerHTML = STATES.map((s) =>
-    `<div class="col"><h2>${s}</h2><div class="n">${byState[s].length}</div>` +
-    `<div class="ids">${byState[s].length ? "" : "—"}</div></div>`).join("");
-  elBottom.querySelectorAll(".ids").forEach((column, i) => {
-    for (const id of byState[STATES[i]]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = id;
-      button.addEventListener("click", () => {
-        const row = rows.find((item) => item[1] === id);
-        document.dispatchEvent(new CustomEvent("office-task", { detail: row }));
-        poll();
-      });
-      column.append(button);
-    }
-  });
-}
-
-export async function poll() {
-  try {
-    const [events, board] = await Promise.all([getJSON("/events"), getJSON("/board")]);
-    applyEvents(events);
-    boardData = board;
-    renderKanban();
-    if (elCard.style.display === "block") renderCard(elCard.dataset.role);
-    setOnline(true);
-  } catch {
-    setOnline(false);                            // kopma: HUD kirmizi, sahne korunur, crash YOK
+  iso?.update(board, selected);
+  renderBoard(elBottom, board, selected, choose, stale);
+  if (menuRole) {
+    const options = board.valid.filter(row => row[3] === menuRole);
+    if (!options.length) menuRole = null;
+    roleMenu(choices, options, choose);
   }
+  if (elCard.style.display === "block") renderCard(elCard.dataset.role);
 }
-poll();
-setInterval(poll, POLL_MS);
+document.addEventListener("office-selection", event => {
+  selected = event.detail;
+  menuRole = null;
+  choices.replaceChildren();
+  refresh();
+});
 
-// Loading local models must never block the live board or the render loop.
-export const layoutReady = loadLayout(scene, furniture, chars, SLOTS).catch((error) => {
+let signature;
+startPolling(next => {
+  const status = next.malformed ? " · bozuk olay " + next.malformed : "";
+  elConn.className = "on";
+  elConn.textContent = "BRIDGE ONLINE" + status;
+  const version = JSON.stringify([next.rows, [...next.conflicts]]);
+  if (!stale && signature === version) return;
+  signature = version;
+  stale = false;
+  const transfer = selected && next.valid.find(row => row[1] === selected[1] && row[3] !== selected[3]);
+  board = next;
+  emit("office-board", next);
+  if (transfer) menuRole = transfer[3];
+  refresh();
+}, () => {
+  elConn.className = "off";
+  elConn.textContent = "BRIDGE OFFLINE · Güncel değil";
+  stale = true;
+  emit("office-board", null);
+  choose(null);
+  refresh();
+});
+
+export const layoutReady = loadLayout(scene, furniture, chars, SLOTS).then(layout => {
+  refresh();
+  return layout;
+}).catch(error => {
   console.warn("Yerel yerleşim yüklenemedi, standart sahne etkin", error);
   return null;
 });
 
-/* ---------- orbit kamera (drag + wheel) ---------- */
-let dragging = false, lastX = 0, lastY = 0;
-canvas.addEventListener("pointerdown", (e) => {
-  dragging = true; lastX = e.clientX; lastY = e.clientY;
-  canvas.setPointerCapture?.(e.pointerId);
-});
-canvas.addEventListener("pointerup", (e) => {
-  dragging = false;
-  canvas.releasePointerCapture?.(e.pointerId);
-});
-canvas.addEventListener("pointermove", (e) => {
-  if (dragging) {
-    orbit.theta -= (e.clientX - lastX) * 0.006;
-    orbit.phi = clamp(orbit.phi - (e.clientY - lastY) * 0.005, 0.18, 1.32);
-    lastX = e.clientX; lastY = e.clientY;
+const switcher = viewSwitcher({
+  load: async () => (await import("./office3d_isometric.js")).createIsometric(),
+  invalidate() {
+    emit("office-view");
+    choose(null);
     elCard.style.display = "none";
-  } else {
-    hover(e);
+    drag = null;
+  },
+  notice(message) { document.getElementById("notice").textContent = message; },
+  reset() {
+    iso = null;
+    viewButtons(false);
+  },
+  show(candidate) {
+    candidate.update(board, selected);
+    candidate.draw(renderer);
+    iso = candidate;
+    viewButtons(true);
   }
 });
-canvas.addEventListener("wheel", (e) => {
-  e.preventDefault();
-  orbit.radius = clamp(orbit.radius + e.deltaY * 0.02, 8, 44);
-}, { passive: false });
+setupControls(switcher, () => iso);
 
-function updateCamera() {
-  const { theta, phi, radius, target } = orbit;
-  camera.position.set(
-    target.x + radius * Math.sin(phi) * Math.sin(theta),
-    target.y + radius * Math.cos(phi),
-    target.z + radius * Math.sin(phi) * Math.cos(theta));
-  camera.lookAt(target);
-}
-
-/* ---------- hover raycast -> bilgi karti ---------- */
 const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-
-function hover(e) {
-  pointer.x = (e.clientX / innerWidth) * 2 - 1;
-  pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+function hit(e) {
+  const pointer = new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+  if (iso) return iso.hit(pointer);
   raycaster.setFromCamera(pointer, camera);
-  const targets = ROLES.flatMap((r) => chars[r].targets ?? [chars[r].body, chars[r].head]);
-  const hit = raycaster.intersectObjects(targets, false)[0];
-  if (!hit) { elCard.style.display = "none"; return; }
-  const role = hit.object.userData.role;
-  elCard.dataset.role = role;
-  elCard.style.display = "block";
-  elCard.style.left = Math.min(e.clientX + 16, innerWidth - 240) + "px";
-  elCard.style.top = Math.min(e.clientY + 16, innerHeight - 185) + "px";
-  renderCard(role);
+  const targets = ROLES.flatMap(r => chars[r].targets ?? [chars[r].body, chars[r].head]);
+  return raycaster.intersectObjects(targets, false)[0]?.object.userData.role;
 }
 
 function renderCard(role) {
-  const ev = lastByRole[role];
-  // An audit event can reference a different task than the role's last transition.
-  const rows = Array.isArray(boardData.rows) ? boardData.rows : [];
-  const task = ev && rows.find((row) => row[1] === ev.task_id);
-  elCard.innerHTML = ev
-    ? `<b>${esc(role)}</b><br>task: ${esc(ev.task_id)}<br>karar: ${esc(ev.decision_id)}` +
-      `<br>durum: ${esc(task?.[0] ?? stateOf(ev) ?? "—")}<br>kayıt: ${esc(ev.status)}<br>olay: ${esc(ev.action)}<br>ts: ${esc(ev.ts)}`
-    : `<b>${esc(role)}</b><br>olay yok · SCHEDULED`;
+  const { row, choices } = roleTask(board, role, selected);
+  const file = iso?.actors.find(actor => actor.role === role)?.file;
+  const ambiguous = board.rows.some(item => item[3] === role && board.conflicts.has(item[1]));
+  const details = row ? row.slice(0, 3).join(" · ") :
+    !choices.length && ambiguous ? "Görev doğrulanamadı" : choices.length + " görev";
+  elCard.textContent = [role, file, details, stale && "Güncel değil"].filter(Boolean).join("\n");
 }
 
-/* ---------- dongu ---------- */
+canvas.addEventListener("pointerdown", e => {
+  drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("lostpointercapture", () => { drag = null; });
+canvas.addEventListener("pointerup", e => {
+  const click = drag && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 4;
+  drag = null;
+  if (!click || stale) return;
+  const role = hit(e);
+  const options = board.valid.filter(row => row[3] === role);
+  if (options.length === 1) return choose(options[0]);
+  emit("office-task", null);
+  if (options.length) {
+    menuRole = role;
+    roleMenu(choices, options, choose);
+  }
+});
+canvas.addEventListener("pointermove", e => {
+  elCard.style.display = "none";
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (iso) iso.move(dx, dy);
+    else {
+      orbit.theta -= dx * .006;
+      orbit.phi = clamp(orbit.phi - dy * .005, .18, 1.32);
+    }
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    return;
+  }
+  const role = hit(e);
+  canvas.style.cursor = role ? "pointer" : "grab";
+  if (!role) return;
+  elCard.dataset.role = role;
+  elCard.style.display = "block";
+  elCard.style.left = Math.min(e.clientX + 16, innerWidth - 310) + "px";
+  elCard.style.top = Math.min(e.clientY + 16, innerHeight - 185) + "px";
+  renderCard(role);
+});
+canvas.addEventListener("pointerleave", () => { elCard.style.display = "none"; });
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  if (iso) iso.move(0, 0, e.deltaY);
+  else orbit.radius = clamp(orbit.radius + e.deltaY * .02, 8, 44);
+}, { passive: false });
+
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.1);     // sekme arka plandan donunce sicrama yok
+  const dt = Math.min(clock.getDelta(), .1);
+  if (iso) {
+    try {
+      iso.draw(renderer);
+      return;
+    } catch {
+      switcher.classic("Çizim hatası · Klasik görünüm etkin");
+    }
+  }
   tick(dt, clock.elapsedTime);
-  updateCamera();
+  camera.position.setFromSphericalCoords(orbit.radius, orbit.phi, orbit.theta).add(orbit.target);
+  camera.lookAt(orbit.target);
   renderer.render(scene, camera);
 }
-animate();
+if (renderer) animate();
 
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer?.setSize(innerWidth, innerHeight);
+  iso?.move(0, 0);
 });
-
-/* [CAPABILITY_GAP: poll_not_push] 2sn polling; SSE/WebSocket yok
-   [CAPABILITY_GAP: gpu_browser_bagimli] WebGL + tarayici gerekir; harness stub THREE ile mantik dogrular
-   [CAPABILITY_GAP: tek_viewer] ayni anda tek sahne; coklu pencere yok
-   [CAPABILITY_GAP: bacak_dongusu_yok] walk = glide + sway (office3d_anim.js); bacakli cycle v3 adayi */

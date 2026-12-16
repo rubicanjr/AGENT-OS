@@ -36,6 +36,20 @@
   #card b { color:#93c5fd; font-weight:700; }
   #hint { position:fixed; left:16px; bottom:calc(100% - 100vh + 92px); font-size:11px;
     color:var(--muted); z-index:10; }
+  #top button, #choices button { padding:6px 10px; border:1px solid var(--line); border-radius:7px; background:white; color:var(--ink); cursor:pointer }
+  #top button[aria-pressed=true], .ids button[aria-pressed=true] { background:#1e3855; color:white; border-radius:6px }
+  #notice, #choices { position:fixed; left:50%; transform:translateX(-50%); z-index:19; padding:9px 14px; border-radius:10px; background:#fff; font-size:13px; box-shadow:0 2px 12px #18243824 }
+  #notice { top:58px; max-width:80vw; overflow-wrap:anywhere }
+  #notice:empty, #choices:empty, .focus #ctlPanel, .focus #chatPanel { display:none }
+  #choices { bottom:122px; max-height:34vh; overflow:auto; max-width:90vw }
+  #choices button { display:block; margin:4px; width:100%; text-align:left }
+  #card { white-space:pre-line }
+  #bottom { max-height:112px }
+  #controlWarning { color:#b91c1c; font-size:12px }
+  #chatPanel .chat-hint:first-of-type, #ctlPanel .ctl-row + .ctl-sec { color:#1e3855; font-weight:700; font-size:12px; overflow-wrap:anywhere }
+  #card { max-width:310px; overflow-wrap:anywhere }
+  #hint { bottom:110px }
+  @media(max-width:850px) { #top h1 {display:none} #top {gap:4px; flex-wrap:wrap} }
 </style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }
@@ -46,11 +60,14 @@
 
 <div id="top">
   <h1>Agent OS · Office 3D</h1>
+  <button id="classic" aria-pressed="true">Klasik</button><button id="iso" aria-pressed="false">İzometrik</button>
+  <button id="resetView" hidden>Kamerayı sıfırla</button><button id="panels">Panelleri gizle</button>
   <div class="spacer"></div>
-  <div id="conn">BRIDGE …</div>
+  <span id="controlWarning"></span><div id="conn">BRIDGE …</div>
 </div>
 
-<div id="hint">sürükle = döndür · tekerlek = yakınlaş · karakterin üstüne gel = detay</div>
+<div id="notice" role="status"></div><div id="choices" aria-live="polite"></div>
+<div id="hint">sürükle = döndür · tekerlek = yakınlaş · karaktere tıkla = görev seç</div>
 <div id="card"></div>
 <div id="bottom"></div>
 

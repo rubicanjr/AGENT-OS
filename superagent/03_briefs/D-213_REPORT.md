@@ -1,0 +1,102 @@
+# D-213 · Günlük Ofis görünüm seçimi · Builder raporu
+
+## Kapsam
+
+Rubi, 16 Aralık 2026 tarihinde v1 tasarımını onayladı. Taban master ve stable
+1f818426c0e1907c988c8595229ada0d32ea8f77. Ayrı dal d-213-office-view-switch.
+D-212 a5e90ba149accbd902901ab3c55cba12ccab8876 iç mekânı ve kamera davranışı
+yerel görüntüleyiciye uyarlandı. OFIS_AC başlangıç sayfası Klasik ile açılır.
+İzometrik görünüm, D-205 özet denetimli 11 model ve üç modülü kullanır.
+Klasik düğmesi ağdan bağımsız çalışır. Model veya çizim hatasında Klasik etkin kalır.
+
+Bridge /snapshot aynı okumadan pano, karakter, kuyruk ve panel seçimini besler.
+Son başarılı geçiş ile pano görevi, karar, rol ve durum karşılaştırılır. Eksik veya
+çelişkili bağ panoda pasif görünür. Çoklu görevde liste açılır. Devirde eski seçim
+temizlenir. Görev, görünüm ve bağlantı değişiklikleri bekleyen onayı geçersiz kılar.
+Görünüm değiştirmek mevcut oturumu ve çizim döngüsünü kullanır.
+
+D-210 e65ef020026dc733d1e36812656133101179aa3d ayrı dalda.
+O sürümün izole harness sonucu 70/70, çıkış 0. İki ortak dosya 467 ve 332 satır.
+D-213 sınırları 430 ve 285. #63 önce tabana girerse sınır ve davranış incelemesi
+yenilenir. D-213 adayı D-210 kapanışını içermez.
+
+## Linux · Builder ölçümleri
+
+Node v24.22.1 ve Python 3. Aşağıdaki komutların her biri çıkış 0 verdi.
+
+| Komut | Ölçüm |
+|---|---|
+| node --check (office3d içindeki her JS için ayrı) | 9/9 |
+| node scripts/office3d_astar_test.mjs | 33/33 |
+| node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs | 58/58 |
+| node scripts/office3d_d213_test.mjs | 48/48 |
+| python3 scripts/office3d_d205_test.py (kaynaklı izole kopya) | 3/3, atlanan 0 |
+| python3 scripts/office_binding_check.py | 21 kontrol, 0 hata |
+| python3 scripts/office_control_cors_test.py | 7 OK |
+| python3 tools/test_office_pilot.py --self-test | 14/14, test sağlayıcısı |
+| python3 tools/office_control.py --self-test | 52 OK |
+| python3 tools/office_chat.py --self-test | 31 OK |
+| python3 tools/office_dispatch.py --self-test | 29 OK |
+| python3 tools/office_pairing.py --self-test | 24/24 |
+| python3 tools/office_stream.py --self-test | 22 OK |
+| python3 tools/office_bridge.py --self-test | 27 OK |
+
+İlk bash scripts/ci_verify.sh çalışması çıkış 1 verdi. R24 ve kirli çalışma ağacı
+başarısızdı. Klasik sahnede geçişi ve durum kümesini tekrar doğrulayan R24 düzeltildi.
+Tam temiz ağaç ve bağımsız CI sonuçları PR üzerinden izlenir. Mevcut harness sahte
+pano verisini ortak alıcıya aktarıyor. HTTP testi üç yeni JS yolunu da okuyor.
+
+İzole kaynak provasında 14/14 SHA-256 doğrulandı. 14 eksiltme, 14 tek bayt bozma,
+iki yarım kök, farklı hedef ve bağlantılı yol reddedildi. Kesintiden sonra eksik
+dosyalar yeniden hazırlandı. Ana günlük SHA-256 önce ve sonra
+6d196e4addbca732bd8f1461f77daec3675d05fece76d5720baefe4e780b4f4c.
+
+## Ek tarayıcı kanıtı · Linux
+
+[İlk Chrome kaydı](https://app.devin.ai/sessions/421ba50bea254216af7d8d8ed84eee35?testRecording=4fe95619-9157-412e-b90d-b57dbd4f6fd7)
+commit öncesi izole kopyada gerçek Bridge, Control ve 14 doğrulanmış girdi ile alındı.
+Klasik açılış, beş aktör, tek oturumda geçiş, iki BUILDER görevi, VERIFIER devri,
+Bridge dururken Klasik dönüşü gözlendi. Olay 6 WIN-B17 / D-232 görevini
+IN_PROGRESS durumundan WAITING_DECISION durumuna taşıdı. Erkek analist sarı halka
+ve soru işareti aldı. Chat durum ve Konsol status çıkışları 0. CTRL denetim satırı
+panoda pasif kaldı. Linux portları test sonunda serbestti.
+Bu kayıttan sonra Klasik durum kontrolü, kimlik doğrulama, zamanlayıcı ve kaynak
+temizliği güncellendi. Son adayın testleri ayrıca PR ile ilişkilendirilir.
+
+## TRAP ve açık ölçümler
+
+- T1–T6 · 17 Builder yolu, QA 5/3/0, ölçülmüş dosya sınırları. Devin kendi dalına
+  aday commit atar. Bağımsız verify kaydı ve operatör kapanışı yazılmadı.
+- T7–T11 · Ayrı test günlüğü, mevcut Control yolu, korunan regresyonlar ve içeriden ölçüm.
+- T12–T15 · Git dışı özel modeller, yerel bağımlılıklar ve bellekteki oturum kullanıldı.
+- T16 · İlk Linux eşleştirme denemesinde erişilebilirlik aracı tek kullanımlık test
+  biletini araç çıktısına yansıttı. Kullanılmadan süresi doldu. Sonraki açılışta
+  kayıt öncesi URL temizliği yalnız mantıksal sonuç ile kontrol edildi.
+- [CAPABILITY_GAP: windows] W01–W15 tamamı NOT_RUN. Windows 11 masaüstü,
+  OFIS_AC_TEST kısayolu ve özel arşivle kabul açık. CI Windows ölçümü ayrı.
+- [CAPABILITY_GAP: review] Korunan aday yolları için insan veya Claude incelemesi
+  ve operatörün üç kapanış kaydı bekleniyor. Tasarım PASS kararı aday kabulü vermez.
+- Canlı kurulum, merge ve gerçek Builder pilotu yapılmadı.
+
+## Dosya ölçümleri
+
+Raporun kendi SHA-256 değeri ve satır sayısı adayın Git içeriğinden ölçülür.
+
+| Yol | Satır | Sınır | SHA-256 |
+|---|---:|---:|---|
+| office3d/index.html | 78 | 80 | c37eeb31ca8d0f2c69806494f44802e15a932c379226909374b22c0adead10f2 |
+| office3d/office3d.js | 312 | 315 | b878690622008c043aba4d5e1db399b4771256fcd15fe7d79b431357801b3b12 |
+| office3d/office3d_console.js | 429 | 430 | a4ccc4c08193112f4d50acf65c246c738e35d3fdb80e2b9ebea64ba9082374b6 |
+| office3d/office3d_chat.js | 140 | 150 | 5f425530e29a46d6612248a189a1d4de348e0dcf0402a310f11f63a42e783a8e |
+| office3d/serve.py | 126 | 160 | 211fcc52405b91c5b3bc5d046dcb894a141ac81d06bf4cb77686b5b31d695c58 |
+| office3d/office3d_interior.js | 386 | 520 | e19634299175c1e0f8b07202b759dde9893c158c57b784dbbc43f6a9119ccf5e |
+| office3d/office3d_isometric.js | 189 | 360 | d08aa08ebc28fbbe912cf64f7f227bd6d2ebb5df5421107d3d7fdf88f87c378a |
+| office3d/office3d_tasks.js | 205 | 260 | 57eaa776305b2f9f85ce5c7ce05852661e7089ef61c7bbefb900751f921191e0 |
+| scripts/office3d_d205_test.py | 136 | 200 | 042ad96564d30092f711c8fbe7fc6a75e96439b079f60b296cd40b1acc935e57 |
+| scripts/office3d_harness.mjs | 284 | 285 | 0b28e58876d10e299f34e8cb1287d244e8f5989df15a7af6ecfe84ec7d5ebfd5 |
+| scripts/office3d_d213_test.mjs | 228 | 320 | 62a8466e9d293d918834309feadc7f0307a672f60d3ad5f8210af70240e0afec |
+| scripts/office3d_d213_assets.py | 154 | 230 | 0e12b8817e11ab06aca8902b2112edbd30e7d6582fd0bf44b22bd16cb2876d43 |
+| superagent/03_briefs/D-213_BRIEF.md | 136 | 200 | 2e60905f9356e75d4b041ef892df8a95ba620e2940f358210a8387d6442565f4 |
+| superagent/03_briefs/D-213_allowlist.json | 86 | 140 | 2175eed4bf88fe5b3340b4413e546c32d7527da907cf0ec0d69c98f1603fc950 |
+| scripts/office_verifier_d213.ps1 | 113 | 135 | 3ac513f770595dc3bbf157ca170768dfdb4942905fd93afce2cb0f77420d696b |
+| superagent/04_docs_memory_context/qa_reports/D-213.json | 16 | 32 | bca0decdb8cf636311a7462769bac7c2a011829b8f5bdc47ce8f5d8162f63970 |

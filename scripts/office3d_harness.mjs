@@ -106,11 +106,11 @@ globalThis.fetch = async (url, init) => {
     authenticated = init.headers["X-Office-Session"] === "mock" && !init.headers["X-Office-Token"];
     return res(200, { kinds: KINDS });
   }
-  return res(200, url.endsWith("/board") ? { rows: board } : []);
+  return res(200, { rows: board, events: [], waiting: [] });
 };
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const C = await import("../office3d/office3d_console.js");
-await tick();
+C.syncBoard({ valid: board, conflicts: new Set(), waiting: [] }); await tick();
 chk("P1 cleaned before exchange, automatic session", exchanged && authenticated && C.badge.online && !C.ui.tk);
 const online = globalThis.fetch;
 globalThis.fetch = async () => res(401, { error: "unauthorized" });
