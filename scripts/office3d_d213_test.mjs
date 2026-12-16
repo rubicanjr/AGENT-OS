@@ -192,6 +192,21 @@ await consoleModule.run("pilot");
 check("conflicting pilot stays blocked", intents.length === 4);
 globalThis.fetch = healthyFetch;
 
+syncBoard(multiple);
+selectTask(task);
+ui.eRole.value = moved[3];
+ui.eSt.value = "OK";
+ui.eAct.value = "CHAT";
+const prior = calls.length;
+await consoleModule.run("emit");
+check("audit cannot change role", calls.length === prior);
+ui.eAct.value = "TRANSITION:IN_PROGRESS";
+await consoleModule.run("emit");
+check("confirmed transfer keeps identity", calls.length === prior + 2 && calls.at(-1).confirm &&
+  calls.at(-1).task_id === task[1] && calls.at(-1).decision_id === task[2] && calls.at(-1).role === moved[3]);
+syncBoard(transfer);
+check("confirmed transfer requires reselection", !ui.task.value && !ui.did.value);
+
 let resolveLoad, shown = 0, disposed = 0, message, active = false;
 const scene = { dispose() { disposed++; } };
 let loader = () => new Promise(resolve => { resolveLoad = resolve; });

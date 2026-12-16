@@ -257,7 +257,9 @@ export async function run(kind) {
     ui.warn.textContent = "gecersiz karar kimligi (D-000)";
     return;
   }
-  if (selected && ((did && did !== selected[2]) || (kind === "emit" && ui.eRole.value.trim() !== selected[3]))) {
+  const transfer = ui.eAct.value.trim().startsWith("TRANSITION:") && ui.eSt.value.trim() === "OK";
+  const roleChanged = kind === "emit" && ui.eRole.value.trim() !== selected?.[3];
+  if (selected && ((did && did !== selected[2]) || (roleChanged && !transfer))) {
     ui.warn.textContent = "Görev ve karar eşleşmiyor";
     return;
   }
@@ -296,12 +298,7 @@ export async function pair(ticket) {
 export async function connect() {
   if (!session) { setOnline(false); ui.warn.textContent = "OFIS_AC ile açın"; return; }
   const body = await checkIntents();
-  if (!body) {
-    const c = badge.lastCode;
-    if (c === 401 || c === 403) { ui.warn.textContent = ERR[c]; fail(c); }
-    else offline();
-    return;
-  }
+  if (!body) return badge.lastCode === 401 || badge.lastCode === 403 ? fail(badge.lastCode) : offline();
   ui.warn.textContent = "";
   const kinds = body.kinds; buildButtons(kinds);
   ui.out.textContent = kinds.length + " niyet yuklendi: " + kinds.map((k) => k.kind).join(", ");
