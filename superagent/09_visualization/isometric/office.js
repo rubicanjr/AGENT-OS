@@ -181,7 +181,13 @@ function hit(event) {
   const x = 2*(event.clientX-rect.left)/rect.width-1;
   const y = 1-2*(event.clientY-rect.top)/rect.height;
   ray.setFromCamera({x,y},camera);
-  return ray.intersectObjects(pickable,false)[0]?.object.userData.task;
+  const actor = ray.intersectObjects(pickable,false)[0];
+  if (!actor) return;
+  // The interior is batched directly under the scene. Glass and shadows let the ray through.
+  const blocked = ray.intersectObjects(scene.children,false).some(({object,distance}) =>
+    distance < actor.distance && object.isMesh && object.material.depthWrite
+  );
+  if (!blocked) return actor.object.userData.task;
 }
 
 canvas.onpointerdown = event => {

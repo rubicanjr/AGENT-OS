@@ -26,6 +26,7 @@ Yenileme başlangıç verilerine döner. Ekrandaki HTTP kodları bellek içi ör
 - Üç cam oda, iki oturma grubu, mutfak ve resepsiyon aynı açıda görüldü. Sabit öğeler InstancedMesh ile gruplanır.
 - R4 · Döndürme, yakınlaşma, başlangıca dönüş ve Sahne/Esc tarayıcıda doğrulandı.
 - R5 · T-02 BUILDER için IN_PROGRESS → WAITING_DECISION. Kart, sarı soru işareti ve kuyruk güncellendi.
+- R5 ek kontrol · Three.js Raycaster ile 10° yükselişte 85°–110° arası altı yatay açıda resepsiyon bölmesi arkasındaki sekiz yanlış seçim düzeltme sonrası 0. Başlangıç açısında beş rol de seçildi.
 - R6 · Chat durum ve Konsol Status aynı değişikliği gösterdi. Seçiciden T-03'e geçildi. Chat yazma isteği durumu değiştirmedi.
 - R7 · Ağ kapalı Chrome'da yalnız file ve data kaynakları, HTTP(S) 0. Yapıdaki sekiz gömülü modül denetlendi.
 - Brief ön kontrolü 0 bulgu, 0 uyarı. Doğrulayıcı D-139 kimlik ikamesiyle bayt eşit.
@@ -52,7 +53,7 @@ Rapor kendi özetini içermez. Satır sayısı ve SHA-256 ham dosyalar üzerinde
 | superagent/09_visualization/isometric/index.html | 81/180 | 8c7d223b226f605a3f774a0b6bc7b95c36b9f17516b4ef7d69cc1753624abc3a |
 | superagent/09_visualization/isometric/build.mjs | 31/110 | aa4e48031dcda742e009f79eaba1526664fb13991df38e0070d635a5f4fd301f |
 | superagent/09_visualization/isometric/interior.js | 395/480 | 70ee153d2825e60b4bfda05787c8a959962d40ca1b6e3c24fb068c7fe3a7eced |
-| superagent/09_visualization/isometric/office.js | 221/360 | 312cd7245d63ada87ab36ef19c1f1a5609e10f257e25cadb690f2a3f1215c1d1 |
+| superagent/09_visualization/isometric/office.js | 227/360 | 21460b77f4de477e3b937e8b804f690a5e84adb4437030d499d0041f5339926e |
 | superagent/09_visualization/isometric/sample.js | 39/120 | 4db02b80f9eaea1baa5941f64331e0cabe6c8d9afc707c0ade7ed4039513b8a4 |
 | superagent/04_docs_memory_context/qa_reports/D-212.json | 16/32 | 7dfc142b506e302cf50f9d84d65091282ed1812e2885c9c0cbb79c9ba6b2735a |
 | superagent/00_charter/DECISION_LOG.md | 286/320 | 60453c8361f9d383bc8382d776cfe2d47dedbbebfc91519f60b09a953d9c5695 |
