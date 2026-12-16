@@ -250,11 +250,8 @@ canvas.addEventListener("pointerup", e => {
   const role = hit(e);
   const options = board.valid.filter(row => row[3] === role);
   if (options.length === 1) return choose(options[0]);
-  emit("office-task", null);
-  if (options.length) {
-    menuRole = role;
-    roleMenu(choices, options, choose);
-  }
+  menuRole = options.length ? role : null;
+  roleMenu(choices, options, choose);
 });
 canvas.addEventListener("pointermove", e => {
   elCard.style.display = "none";
