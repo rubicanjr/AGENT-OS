@@ -1,5 +1,7 @@
 """Offline Control-to-card contract. No provider credentials, no network, no real sessions."""
+import io
 import json
+import multiprocessing as mp
 import os
 import re
 import secrets
@@ -9,6 +11,8 @@ import tempfile
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from email.message import Message
+from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
@@ -19,6 +23,57 @@ import office_pairing
 import office_pilot as pilot
 import office_stream as stream
 
+A, B = "D205-A", "D205-B"
+SID = "devin-" + "2" * 32
+spawn = mp.get_context("spawn")
+
+def paired():
+    store = office_pairing.Pairing(secrets.token_urlsafe())
+    return partial(control.run_intent, "pilot", pairing=store, session=store.redeem(office_pairing.issue(store.key)))
+
+def intent(task, **extra):
+    return dict(kind="pilot", decision_id="D-209", task_id=task, **extra)
+
+def confirm(call, body):
+    return dict(body, confirm=True, approval=call(body)[1]["approval"])
+
+def close_body(task, outcome, sid):
+    card, target, _ = pilot.lookup(task)
+    return intent(task, mode="close", outcome=outcome, provider_session_id=sid, source_sha=card["source_sha"],
+                  provider_verified=True, evidence_ref="case-" + task, **target)
+
+def worker(task, mode, counter, queue, barrier, release, delivery):
+    def fetch(body=None, session=None):
+        if session:
+            return dict(status="running", status_detail="finished", session_id=session, structured_output=delivery)
+        with counter.get_lock():
+            counter.value += 1
+        if mode == "missing_session":
+            return {}
+        if mode == "submission_uncertain":
+            raise TimeoutError
+        if mode == "race":
+            if not release.wait(25):
+                raise AssertionError("deadlock")
+            raise TimeoutError
+        return dict(session_id=SID)
+    with patch("socket.socket", side_effect=AssertionError) as network, patch.object(
+            pilot, "submit", partial(pilot.submit, fetch=fetch)), patch.object(pilot, "threading") as threads:
+        call = paired()
+        request = confirm(call, intent(task))
+        if barrier:
+            barrier.wait(25)
+        if mode == "fast" and task == B:
+            assert release.wait(25)
+        if mode == "stop":
+            pilot.evidence.reference = lambda sha: os._exit(0)
+        code, result = call(request)
+        if threads.Thread.called:
+            pilot.collect(*threads.Thread.call_args.kwargs["args"])
+        card = pilot.card_for(task)
+        if not threads.Thread.called:
+            assert result.get("card") == card
+        queue.put((code, result.get("error"), card, os.getpid(), network.call_count))
 
 def sample(sha, task, workspace):
     # Independently reproduce D-205_REPORT L49-52 from two files in an isolated snapshot.
@@ -37,16 +92,24 @@ def sample(sha, task, workspace):
             result["files"].append(dict(path=folder + "/" + m[1], source_line=index, doc_lines=[49, 50, 51, 52]))
     return result
 
-
 class PilotTests(unittest.TestCase):
     def setUp(self):
+        if self._testMethodName.startswith("test_R"):
+            blocked = patch("socket.socket", side_effect=AssertionError)
+            blocked.start()
+            self.addCleanup(blocked.stop)
+        self.isolate()
+    def isolate(self):
         self.temp = tempfile.TemporaryDirectory(dir=stream.ROOT, prefix=".d209-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.path = self.root / "pilot.jsonl"
+        self.tokens = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tokens.cleanup)
         env = patch.dict(os.environ, {stream.ENV: str(self.path), "DEVIN_API_KEY": "",
                                       "DEVIN_ORG_ID": "", "AGENT_OS_PILOT_QUOTA_ONLY": ""})
         env.start()
+        os.environ[control.TDIR_ENV] = str(Path(self.tokens.name).resolve())
         self.addCleanup(env.stop)
         self.task = "D205-OK"
         self.sha = evidence.source_sha()
@@ -56,11 +119,8 @@ class PilotTests(unittest.TestCase):
         self.key = secrets.token_urlsafe()
         self.pairing = office_pairing.Pairing(self.key)
         self.session = self.pairing.redeem(office_pairing.issue(self.key))
-
     def intent(self, task, **kwargs):
-        body = dict(kind="pilot", task_id=task, decision_id="D-209", **kwargs)
-        return control.run_intent("pilot", body, pairing=self.pairing, session=self.session)
-
+        return control.run_intent("pilot", intent(task, **kwargs), pairing=self.pairing, session=self.session)
     def send(self, task):
         status, challenge = self.intent(task)
         self.assertEqual(status, 200)
@@ -68,25 +128,19 @@ class PilotTests(unittest.TestCase):
         status, result = self.intent(task, approval=challenge["approval"], confirm=True)
         self.assertEqual(status, 200)
         return result["card"]
-
     def provider(self, body=None, session=None):
         if body:
             self.requests.append(body)
             return {"session_id": self.sid}
         return dict(session_id=session, status="running", status_detail="finished", structured_output=self.payload)
-
     def run_case(self, task):
         self.payload["task_id"] = task
-        submit = pilot.submit
         threads = []
-        thread = threading.Thread
-
         def track(*args, **kwargs):
-            worker = thread(*args, **kwargs)
-            threads.append(worker)
-            return worker
-
-        with patch.object(pilot, "submit", lambda t: submit(t, self.provider)), patch.object(threading, "Thread", track):
+            threads.append(threading.Thread(*args, **kwargs))
+            return threads[-1]
+        with patch.object(pilot, "submit", partial(pilot.submit, fetch=self.provider)), patch.object(pilot, "threading") as pool:
+            pool.Thread.side_effect = track
             self.send(task)
             for worker in threads:
                 worker.join(10)
@@ -98,30 +152,34 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(stream.states(pilot.events())[task]["state"], card["state"])
         print("CONTRACT", task, self.sha, card["state"], card["verification"], len(card["files"]))
         return card
-
     def test_valid(self):
         card = self.run_case(self.task)
         self.assertEqual((card["state"], card["verification"]), ("WAITING_DECISION", "verified"))
         self.assertEqual(card["files"], self.payload["files"])
         self.assertEqual(len(card["files"]), 14)
-
     def test_bad_citation(self):
         self.payload["files"][0]["doc_lines"][-1] += 1
         card = self.run_case("D205-BAD")
         self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", "document_line_mismatch"))
-
     def test_public_bridge_hides_card(self):
+        card = self.run_case(self.task)
+        call, private_values = paired(), ["Rubi", SID, "case-D205-", "closed_"]
+        for task, sid in ((A, SID), (B, None)):
+            self.seed("missing_session", task)
+            body = close_body(task, "terminated" if sid else "not_created", sid)
+            private_values.extend([body["event_sha256"], body["journal_id"]])
+            self.assertEqual(call(confirm(call, body))[0], 200)
+        self.assertEqual(pilot.card_for(self.task), card)
         stream.emit("D-209", "D205-OLD", "SYSTEM", "TRANSITION:ON_HOLD",
                     detail=json.dumps({"session_id": "old-session", "verification": "old-result"}),
                     path=str(self.path))
-        card = self.run_case(self.task)
         normal = stream.emit("D-208", "T1", "SYSTEM", "TRANSITION:IN_PROGRESS",
                              detail="public", path=str(self.path))["record"]
         original = self.path.read_bytes()
         _, _, replies = bridge._probe(str(self.path), [("GET", path) for path in bridge.ROUTES])
         for status, body, _ in replies:
             self.assertEqual(status, 200)
-            for private in ("old-session", "old-result", self.sid, card["verification"], self.sha):
+            for private in [*private_values, "old-session", "old-result", self.sid, card["verification"], self.sha]:
                 self.assertNotIn(private, json.dumps(body))
         public = dict(zip(bridge.ROUTES, [body for _, body, _ in replies]))
         events, snapshot = public["/events"], public["/snapshot"]
@@ -132,12 +190,13 @@ class PilotTests(unittest.TestCase):
         self.assertIn(["IN_PROGRESS", "T1", "D-208", "SYSTEM", "OK"], snapshot["rows"])
         self.assertEqual(snapshot["waiting"], [self.task])
         self.assertIn(["WAITING_DECISION", self.task, "D-209", "VERIFIER", "OK"], snapshot["rows"])
-        self.assertEqual({e["task_id"] for e in events[:-1]}, {"D205-OLD", self.task})
+        self.assertEqual({e["task_id"] for e in events[:-1]}, {"D205-OLD", self.task, A, B})
         for event in events[:-1]:
             self.assertEqual(set(event), {"seq", "ts", "decision_id", "task_id", "role", "action", "status"})
         self.assertEqual(self.path.read_bytes(), original)
-        self.assertEqual(pilot.card_for(self.task), card)
-
+        self.assertEqual(call(intent("D205-C"))[0], 503)
+        self.assertEqual(self.path.read_bytes(), original)
+        print("R10 Bridge routes", len(replies), "closures=2 old=503")
     def test_local_verifier_ignores_only_pilot_runtime(self):
         self.send(self.task)
         claim = self.root / (self.task + ".claim")
@@ -160,7 +219,6 @@ class PilotTests(unittest.TestCase):
             self.assertNotIn(file.relative_to(evidence.ROOT).as_posix(), output)
         for name in unrelated + ["snapshot/" + evidence.SERVER]:
             self.assertIn((self.root / name).relative_to(evidence.ROOT).as_posix(), output)
-
     def test_invalid_pilot_folder_stays_visible(self):
         with tempfile.TemporaryDirectory(dir=stream.ROOT, prefix=".d209-invalid.") as folder:
             files = [Path(folder) / name for name in ("pilot.jsonl", "D205-OK.claim")]
@@ -171,19 +229,16 @@ class PilotTests(unittest.TestCase):
                     ["git", "-c", "core.ignorecase=" + case, "ls-files", "--others",
                      "--exclude-standard", "--", folder], cwd=evidence.ROOT, text=True)
                 self.assertCountEqual(paths.splitlines(), [f.relative_to(evidence.ROOT).as_posix() for f in files])
-
     def test_absent_access(self):
         with patch.object(pilot.http.client, "HTTPSConnection", side_effect=AssertionError):
             card = self.send("D205-ACCESS")
         self.assertEqual(card["state"], "ON_HOLD")
         self.assertIsNone(card["session_id"])
         self.assertEqual(card["verification"], "api_unavailable")
-
     def test_no_quota(self):
         with patch.dict(os.environ, DEVIN_ORG_ID="org-" + "1"*32, DEVIN_API_KEY="test-only"):
             with patch.object(pilot.http.client, "HTTPSConnection", side_effect=AssertionError):
                 self.assertEqual(self.send(self.task)["verification"], "quota_unconfirmed")
-
     def test_invalid_rows(self):
         for update in [dict(path="../other"), dict(source_line=28), dict(doc_lines=[49]),
                        dict(path=self.payload["files"][1]["path"])]:
@@ -194,18 +249,15 @@ class PilotTests(unittest.TestCase):
         for update in [dict(task_id="D205-X"), dict(source_sha="a"*40), dict(files=[])]:
             output = dict(self.payload, **update)
             self.assertNotEqual(evidence.verify(self.task, self.sha, output)[0], "verified")
-
     def test_wrong_blobs(self):
         self.payload["report_blob"] = "0"*40
         self.assertEqual(self.run_case("D205-BLOB")["verification"], "source_blob_mismatch")
-
     def test_wrong_session(self):
         provider = self.provider
         def wrong(body=None, session=None):
             return provider(body, "devin-" + "1"*32)
         self.provider = wrong
         self.assertEqual(self.run_case("D205-SESSION")["verification"], "session_mismatch")
-
     def test_duplicate_timeout(self):
         def lost(body):
             self.requests.append(body)
@@ -220,7 +272,6 @@ class PilotTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             pilot.submit(self.task, lost)
         self.assertEqual(len(self.requests), 1)
-
     def test_confirmation(self):
         self.assertEqual(self.intent("BAD")[0], 400)
         self.assertEqual(self.intent(self.task, command="ignored")[0], 400)
@@ -229,13 +280,11 @@ class PilotTests(unittest.TestCase):
         self.assertFalse(self.path.exists())
         self.assertTrue(control._bad_emit(dict(task_id=self.task, action="TRANSITION:DONE",
                                                status="OK", role="BUILDER")))
-
     def test_main_protected(self):
         os.environ.pop(stream.ENV)
         self.assertFalse(pilot.available())
         self.assertEqual(self.intent(self.task)[0], 403)
         self.assertFalse(self.path.exists())
-
     def test_office_http(self):
         server = control.make_server(port=0, token=self.key)
         self.addCleanup(server.server_close)
@@ -273,6 +322,218 @@ class PilotTests(unittest.TestCase):
         headers["X-Office-Token"] = self.key
         self.assertNotIn("card", post("/pilot", lookup, 403))
 
+    def test_R10(self):
+        for prior in sorted(pilot.DELIVERY | {"api_unavailable", "quota_unconfirmed"}):
+            self.isolate()
+            if prior == "verified":
+                self.run_case(A)
+                self.requests.clear()
+            elif prior in pilot.DELIVERY: self.seed(prior)
+            else:
+                with patch.dict(os.environ, DEVIN_ORG_ID="org-"+"1"*32, DEVIN_API_KEY="test" if prior.startswith("quota") else ""):
+                    self.assertEqual(self.send(A)["verification"], prior)
+            self.sid = SID
+            self.assertEqual(self.run_case(B)["verification"], "verified")
+            print("R10", prior, "B=verified +1")
+    def snapshot(self):
+        return {p: (p.read_bytes(), p.stat().st_mtime_ns) for folder in (self.root, control.token_dir())
+                for p in folder.rglob("*") if p.is_file()}
+    def block(self, task=B):
+        call = paired()
+        self.assertEqual(call(confirm(call, intent(task))), (409, {"error": "pilot_busy"}))
+        self.assertIsNone(pilot.card_for(task))
+    def seed(self, reason, task=A):
+        known = reason in pilot.WATCH or reason in pilot.DELIVERY or reason == "progress"
+        card = dict(task_id=task, source_sha=self.sha, session_id=None, files=[], report=evidence.REPORT, server=evidence.SERVER)
+        (self.root / (task + ".claim")).write_bytes((self.sha + "\n").encode())
+        def add(state, verdict, role="SYSTEM"):
+            card.update(state=state, verification=verdict)
+            stream.emit("D-209", task, role, stream.TRANS + state, detail=json.dumps(card), path=str(self.path))
+        add("SCHEDULED", "pending")
+        if known:
+            card["session_id"] = self.sid
+            add("IN_PROGRESS", "pending", "BUILDER")
+        if reason not in ("scheduled", "progress"):
+            add("ON_HOLD", reason, "VERIFIER" if reason in pilot.DELIVERY else "SYSTEM")
+        return card
+    def test_R1_R2_R3(self):
+        for verdict in sorted(pilot.UNCERTAIN | {"scheduled", "progress"}):
+            self.isolate()
+            if verdict in ("submission_uncertain", "missing_session"):
+                self.processes(verdict, [A], 1)
+                card = pilot.card_for(A)
+                self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", verdict))
+                print("R1", verdict, "200 ON_HOLD creates=1")
+            else:
+                card = self.seed(verdict)
+            self.processes("restart", [A], 0, card)
+            self.processes("restart", [B], 0)
+            self.assertEqual(len(list(self.root.glob("*.claim"))), 1)
+            if verdict in ("scheduled", "progress"):
+                self.assertEqual(paired()(close_body(A, "terminated", self.sid))[0], 409)
+            print("R2/R3", verdict, "A=200 same B=409 no card creates=0")
+    def test_R4_R5(self):
+        self.seed("submission_uncertain")
+        call, body = paired(), close_body(A, "not_created", None)
+        before = self.snapshot()
+        handler = control.Handler.__new__(control.Handler)
+        handler.path, handler.token, handler.pairing = "/intent", self.key, self.pairing
+        for headers, code in [({}, 401), ({"X-Office-Token": self.key}, 403),
+                              ({"Origin": "null", "X-Office-Session": self.session}, 403)]:
+            handler.headers = Message()
+            raw = json.dumps(body).encode()
+            handler.rfile = io.BytesIO(raw)
+            for k, v in dict(headers, **{"Content-Length": str(len(raw))}).items():
+                handler.headers[k] = v
+            with patch.object(handler, "_send") as reply:
+                handler.do_POST()
+                self.assertEqual(reply.call_args.args[0], code)
+        self.assertEqual(control.run_intent("emit", dict(task_id=A, decision_id="D-209"))[0], 400)
+        self.assertEqual(call({k:v for k,v in body.items() if k != "provider_verified"})[0], 400)
+        for key, value in dict(extra=1, provider_verified=False, evidence_ref="", event_seq=True, outcome="timeout").items():
+            self.assertEqual(call(dict(body, **{key: value}))[0], 400)
+        for key, value in dict(task_id=B, journal_id="1"*64, source_sha="2"*40, event_sha256="3"*64, event_seq=1,
+                               provider_session_id=SID, outcome="terminated", evidence_ref="case-2").items():
+            changed = dict(confirm(call, body), **{key: value})
+            self.assertEqual(call(changed), (409, {"error": "approval_expired"}))
+            if key != "evidence_ref":
+                self.assertEqual(call(dict(body, **{key: value}))[0], 409)
+        request = confirm(call, body)
+        self.assertEqual(paired()(request)[0], 409)
+        with patch.object(call.keywords["pairing"], "clock", return_value=pilot.time.monotonic()+60):
+            self.assertEqual(call(request)[0], 409)
+        start = confirm(call, intent(B))
+        call.keywords["pairing"].pilot_windows.clear()
+        self.assertEqual(call(start)[0], 409)
+        self.assertEqual(before, self.snapshot())
+        print("R4 ON_HOLD denials creates=0 writes=0")
+        for known in (True, False):
+            for outcome in ("terminated", "not_created"):
+                self.isolate()
+                self.seed("result_timeout" if known else "missing_session")
+                body = close_body(A, outcome, self.sid if outcome == "terminated" else None)
+                before = self.snapshot()
+                self.assertEqual(call(dict(body, evidence_ref=""))[0], 400)
+                self.block()
+                code = call(body)[0]
+                self.assertEqual(code, 409 if known and outcome == "not_created" else 200)
+                self.block()
+                self.assertEqual(before, self.snapshot())
+                print("R5", known, outcome, "absent=400 present=", code, "B=409 creates=0")
+    def test_R6(self):
+        for fault in ("partial", "gap", "duplicate", "digest", "order", "session", "missing", "orphan",
+                      "sha", "fake", "lost", "one-sided", "changed", "permissions", "interrupt"):
+            self.isolate()
+            self.seed("result_timeout")
+            body = close_body(A, "terminated", self.sid)
+            call, claim = paired(), self.root / (A + ".claim")
+            original = self.path.read_bytes()
+            lines = list(map(json.loads, original.splitlines()))
+            last = lines[-1]
+            if fault == "partial": self.path.write_bytes(original + b"{")
+            elif fault == "missing": claim.unlink()
+            elif fault == "orphan": (self.root / (B + ".claim")).write_bytes(claim.read_bytes())
+            elif fault == "sha": claim.write_bytes(b"f"*40 + b"\n")
+            elif fault == "interrupt":
+                with patch.object(stream, "emit", side_effect=OSError):
+                    self.assertEqual(call(confirm(call, body))[0], 503)
+                self.assertEqual(original, self.path.read_bytes())
+            elif fault in ("lost", "one-sided", "changed", "permissions"):
+                self.assertEqual(call(confirm(call, body))[0], 200)
+                proof = next(control.token_dir().rglob("*.json"))
+                if fault == "lost": proof.unlink()
+                if fault == "one-sided": self.path.write_bytes(original)
+                if fault == "changed": proof.write_bytes(proof.read_bytes()+b" ")
+                if fault == "permissions":
+                    if os.name == "nt": os.link(proof, control.token_dir() / "extra")
+                    else: proof.chmod(0o644)
+            else:
+                if fault == "gap": last["seq"] = 4
+                if fault == "duplicate": last["seq"] = 2
+                if fault == "digest": last["evidence_sha256"] = "0"*16
+                if fault == "order": lines[0]["role"] = "BUILDER"
+                if fault == "fake": last["action"] = "TRANSITION:DONE"
+                if fault == "session":
+                    last["detail"] = last["detail"].replace(self.sid, SID)
+                    last["evidence_sha256"] = stream.sha16(last["detail"])
+                self.path.write_bytes(b"".join(pilot.canonical(line)+b"\n" for line in lines))
+            before = self.snapshot()
+            with patch.object(pilot, "submit", side_effect=AssertionError) as submit, patch.object(stream, "emit") as emit:
+                for query in (intent(A), intent(B), body):
+                    self.assertEqual(call(query), (503, {"error": "pilot_unavailable"}))
+                self.assertEqual((submit.call_count, emit.call_count, self.snapshot()), (0, 0, before))
+                print("R6", fault, "A/B/close=503 creates=0 writes=0 bytes+mtime=same")
+    def test_R7_R8(self):
+        for reason, sid in [("result_timeout", self.sid), ("submission_uncertain", self.sid), ("missing_session", None)]:
+            self.isolate()
+            self.seed(reason)
+            call, outcome = paired(), "terminated" if sid else "not_created"
+            body = close_body(A, outcome, sid)
+            prefix, claim = self.path.read_bytes(), self.root / (A + ".claim")
+            reserved = claim.read_bytes()
+            request = confirm(call, body)
+            with patch.object(pilot, "submit", side_effect=AssertionError):
+                code, out = call(request)
+                self.assertEqual((code, out["card"]["verification"]), (200, "closed_"+outcome))
+                self.assertEqual(call(request)[0], 409)
+                self.assertEqual(call(body)[0], 409)
+            self.assertEqual(len(list(control.token_dir().rglob("*.json"))), 1)
+            self.assertEqual(len(self.path.read_bytes().splitlines()), len(prefix.splitlines())+1)
+            self.processes("read", [A], 0, out["card"])
+            self.processes("new", [B], 1)
+            self.assertEqual(reserved, claim.read_bytes())
+            self.assertTrue(self.path.read_bytes().startswith(prefix))
+            print("R7/R8", reason, outcome, "close=200 +0 A=200 +0 B=verified +1 prefix+claim=same")
+    def processes(self, mode, tasks, count, expected=None):
+        queue, counter, release = spawn.Queue(), spawn.Value("i", 0), spawn.Event()
+        barrier = spawn.Barrier(2) if len(tasks) == 2 else None
+        jobs = [spawn.Process(target=worker, args=(t, mode, counter, queue, barrier, release,
+                              dict(self.payload, task_id=t))) for t in tasks]
+        for job in jobs:
+            job.start()
+        try:
+            results = [] if mode == "stop" else [queue.get(timeout=60)]
+            if barrier:
+                self.assertEqual(results[0][0], 409 if mode == "race" else 200)
+                release.set()
+                results.append(queue.get(timeout=60))
+        finally:
+            release.set()
+            for job in jobs:
+                job.join(30)
+                if job.is_alive(): job.terminate()
+                self.assertEqual(job.exitcode, 0)
+        self.assertEqual((len({job.pid for job in jobs}), counter.value), (len(jobs), count))
+        for code, error, card, pid, sockets in results:
+            self.assertEqual(sockets, 0)
+            if code == 409:
+                self.assertIn(mode, ("race", "fast", "restart"))
+                self.assertIsNone(expected)
+                self.assertEqual((error, card), ("pilot_busy", None))
+            elif expected: self.assertEqual((code, card), (200, expected))
+            else:
+                verdict = {"race": "submission_uncertain", "fast": "verified", "new": "verified"}.get(mode, mode)
+                self.assertEqual((code, card["verification"]), (200, verdict))
+            print(mode, pid, code, error or card["verification"], "creates_total", counter.value, "sockets", sockets)
+        if barrier:
+            self.assertEqual(sorted(r[0] for r in results), [200, 409])
+        if mode == "restart" and not expected: self.assertEqual(results[0][0], 409)
+    def test_R9(self):
+        for mode in ("race", "fast", "stop"):
+            self.isolate()
+            self.processes(mode, [A] if mode == "stop" else [A, B], int(mode != "stop"))
+            self.assertEqual(len(list(self.root.glob("*.claim"))), 1)
+            self.assertEqual(len({e.task_id for e in pilot.events()}), 1)
+            if mode == "stop":
+                self.assertEqual(pilot.card_for(A)["state"], "SCHEDULED")
+                self.processes("restart", [B], 0)
+            print("R9", mode, "claims=1 tasks=1")
+        self.isolate()
+        for task in (A, B): self.seed("missing_session", task)
+        call = paired()
+        self.assertEqual(call(confirm(call, close_body(A, "terminated", SID)))[0], 200)
+        self.assertEqual(call(close_body(B, "terminated", SID))[0], 409)
+        self.block("D205-C")
 
 if __name__ == "__main__":
     if sys.argv[1:] != ["--self-test"]:

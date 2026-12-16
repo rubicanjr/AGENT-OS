@@ -6,6 +6,9 @@ import re
 import subprocess
 import threading
 import time
+import stat
+from contextlib import contextmanager, ExitStack
+from hashlib import sha256
 from pathlib import Path
 
 import d205_evidence as evidence
@@ -17,7 +20,6 @@ SESSION = re.compile(r"devin-[a-f0-9]{32}")
 LOCK = threading.RLock()
 PROMPT = "D-205’in temiz Windows kurulumu için gerekli dosyaları, her birinin repo içindeki yolunu ve dayandığı belge satırlarını çıkar."
 
-
 def journal():
     path = Path(stream.stream_path())
     root = Path(stream.ROOT).resolve()
@@ -28,14 +30,12 @@ def journal():
         raise ValueError("isolated_journal_required")
     return path
 
-
 def available():
     try:
         journal()
         return True
     except (OSError, ValueError, RuntimeError):
         return False
-
 
 def schema():
     text = {"type": "string"}
@@ -46,7 +46,6 @@ def schema():
     row = record(path=text, source_line=number, doc_lines={"type": "array", "items": number})
     return record(task_id=text, source_sha=text, report_blob=text, server_blob=text,
                   files={"type": "array", "items": row})
-
 
 def request_body(task, sha):
     prompt = f"""BUILDER, read-only task {task} in rubicanjr/AGENT-OS. {PROMPT}
@@ -60,7 +59,6 @@ from the foreach reading serve.py through the relative path assignment). Use 1-b
 Report only the local files needed for the custom scene. No edits, PR, other sessions or services."""
     return {"prompt": prompt, "repos": ["rubicanjr/AGENT-OS"], "max_acu_limit": 1,
             "memory_enabled": False, "structured_output_schema": schema()}
-
 
 def api(body=None, session=None):
     org = os.environ.get("DEVIN_ORG_ID", "")
@@ -90,38 +88,260 @@ def api(body=None, session=None):
         conn.close()
 
 
-def events():
-    path = journal()
-    if not path.exists():
-        return []
-    items, error = stream.read_events_safe(str(path))
-    if error or any(e.action == stream.SENT for e in items):
-        raise ValueError("unreadable_journal")
-    return items
+WATCH = {"result_timeout", "result_unavailable", "session_mismatch", "builder_stopped"}
+UNCERTAIN = WATCH | {"submission_uncertain", "missing_session", "access_denied"}
+DELIVERY = {"source_blob_mismatch", "task_or_sha_mismatch", "file_count", "invalid_row",
+            "unknown_or_duplicate_path", "source_line_mismatch", "document_line_mismatch", "verified"}
+CLOSE_FIELDS = {"journal_id", "source_sha", "event_seq", "event_sha256", "outcome",
+                "provider_session_id", "evidence_ref", "provider_verified"}
+ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError, AttributeError, SyntaxError, ImportError, subprocess.SubprocessError)
 
+class Busy(BlockingIOError):
+    pass
+
+def journal_id():
+    return sha256(os.path.normcase(str(journal())).encode()).hexdigest()
+
+def require(ok):
+    if not ok:
+        raise ValueError("pilot_unavailable")
+
+def unique(pairs):
+    result = dict(pairs)
+    require(len(result) == len(pairs))
+    return result
+
+def regular(path):
+    info = path.lstat()
+    require(not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
+
+def lock_file(handle):
+    if os.name != "nt":
+        import fcntl
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        return
+    import ctypes, msvcrt
+    # OVERLAPPED: two pointer-sized fields, Offset/OffsetHigh, then hEvent.
+    class Offset(ctypes.Structure):
+        _fields_ = [("internal", ctypes.c_void_p * 2), ("low", ctypes.c_uint32),
+                    ("high", ctypes.c_uint32), ("event", ctypes.c_void_p)]
+    offset = Offset(high=1 << 30)
+    native = ctypes.c_void_p(msvcrt.get_osfhandle(handle.fileno()))
+    if not ctypes.windll.kernel32.LockFileEx(native, 2, 0, 1, 0, ctypes.byref(offset)):
+        raise ctypes.WinError()
+
+def valid_proof(data):
+    return (data["provider_verified"] is True and data["outcome"] in ("terminated", "not_created")
+            and type(data["event_seq"]) is int and data["event_seq"] > 0
+            and all(re.fullmatch("[a-f0-9]{64}", data[k]) for k in ("event_sha256", "journal_id"))
+            and re.fullmatch("[a-f0-9]{40}", data["source_sha"])
+            and re.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]{0,95}", data["evidence_ref"])
+            and (data["provider_session_id"] is None or SESSION.fullmatch(data["provider_session_id"])))
+
+def matches(data, card, target):
+    if not card or card["verification"] not in UNCERTAIN:
+        return False
+    sid = data["provider_session_id"]
+    return (all(data[k] == v for k, v in target.items()) and data["source_sha"] == card["source_sha"]
+            and (card["session_id"] is None or card["session_id"] == sid)
+            and (data["outcome"] == "terminated") == (sid is not None))
+
+def canonical(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
+
+def receipt(data):
+    return f'{data["task_id"]}-{data["event_seq"]}.json'
+
+def receipts(jid, proof=None):
+    import office_control as control
+    root = control.token_dir()
+    require(Path(stream.ROOT).resolve() not in (root.resolve(), *root.resolve().parents))
+    require(root.is_absolute() and root.resolve() == root)
+    folder = root / "pilot-closures" / jid
+    for directory in (root, folder.parent, folder):
+        if proof and not directory.exists():
+            directory.mkdir(mode=0o700, exist_ok=True)
+            if os.name == "nt" and directory != root:
+                control.protect_directory(directory)
+        try:
+            info = directory.lstat()
+        except FileNotFoundError:
+            require(not proof)
+            return {}
+        require(stat.S_ISDIR(info.st_mode) and not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+        if directory != root or os.name != "nt":
+            control.private_path(directory, info, 0o700)
+    if proof:
+        path = folder / receipt(proof)
+        if os.name == "nt":
+            require(control._win_acl_write(str(path), canonical(proof).decode(), owner=True))
+        else:
+            with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as out:
+                out.write(canonical(proof))
+                out.flush()
+                os.fsync(out.fileno())
+    found = {}
+    for path in folder.iterdir():
+        regular(path)
+        control.private_path(path, path.lstat(), 0o600)
+        found[path.name] = path.read_bytes()
+    if proof:
+        require(found[receipt(proof)] == canonical(proof))
+    return found
+
+def validate_close(card, previous, target, receipts):
+    data = card["closure"]
+    require(set(data) == CLOSE_FIELDS | {"v", "operator", "confirmed_at", "decision_id", "task_id"})
+    require(type(data["v"]) is int and data["v"] == 1 and data["operator"] == "Rubi")
+    require(data["decision_id"] == DECISION and data["task_id"] == card["task_id"])
+    time.strptime(data["confirmed_at"], "%Y-%m-%dT%H:%M:%SZ")
+    require(valid_proof(data) and matches(data, previous, target))
+    require(card == dict(previous, closure=data, verification="closed_" + data["outcome"]))
+    require(receipts.pop(receipt(data)) == canonical(data))
+
+def transition(card, previous, role):
+    state, verdict, sid = card["state"], card["verification"], card["session_id"]
+    require(sid is None or SESSION.fullmatch(sid))
+    if not previous:
+        return (state, verdict, role, sid) == ("SCHEDULED", "pending", "SYSTEM", None)
+    before = previous["state"]
+    if before == "SCHEDULED" and state == "IN_PROGRESS":
+        return role == "BUILDER" and verdict == "pending" and sid is not None
+    if before == "IN_PROGRESS":
+        require(sid == previous["session_id"])
+        if role == "VERIFIER" and verdict in DELIVERY:
+            return state == ("WAITING_DECISION" if verdict == "verified" else "ON_HOLD")
+        return state == "ON_HOLD" and role == "SYSTEM" and verdict in WATCH | {"submission_uncertain"}
+    return (before == "SCHEDULED" and state == "ON_HOLD" and role == "SYSTEM" and
+            (verdict == "submission_uncertain" or (sid is None and verdict in
+             {"api_unavailable", "quota_unconfirmed", "missing_session", "access_denied"})))
+
+def scan(handle, path, jid, proofs):
+    """Rebuild every chain under the journal lock. Consume exactly one proof per closure."""
+    cards, targets, sessions = {}, {}, {}
+    if handle:
+        handle.seek(0)
+    for seq, raw in enumerate(handle or (), 1):
+        require(raw.endswith(b"\n"))
+        e = json.loads(raw.decode("utf8"), object_pairs_hook=unique)
+        require(set(e) == set(stream.Event.__annotations__) and all(isinstance(e[k], str) for k in e if k != "seq"))
+        require(e["action"] != stream.SENT and stream.validate(e)[0] and type(e["seq"]) is int and e["seq"] == seq)
+        time.strptime(e["ts"], "%Y-%m-%dT%H:%M:%SZ")
+        task = e["task_id"]
+        if not task.startswith("D205-"):
+            continue
+        require(TASK.fullmatch(task) and e["decision_id"] == DECISION and e["status"] == "OK")
+        require(e["evidence_sha256"] == stream.sha16(e["detail"]))
+        card = json.loads(e["detail"], object_pairs_hook=unique)
+        require(card["task_id"] == task and e["action"] == stream.TRANS + card["state"])
+        require(card["report"] == evidence.REPORT and card["server"] == evidence.SERVER)
+        previous = cards.get(task)
+        sha = card["source_sha"]
+        require(re.fullmatch("[0-9a-f]{40}", sha) and (not previous or previous["source_sha"] == sha))
+        if e["role"] == "COMMITTER":
+            validate_close(card, previous, targets[task], proofs)
+            sid = card["closure"]["provider_session_id"]
+        else:
+            require(set(card) == {"task_id", "source_sha", "session_id", "files", "report", "server", "state", "verification"})
+            require(transition(card, previous, e["role"]))
+            sid = card["session_id"]
+            files = card["files"]
+            require(isinstance(files, list) and (not files or e["role"] == "VERIFIER"))
+            if files or card["verification"] == "verified":
+                reference = evidence.reference(sha)
+                for row in files:
+                    require(canonical(row) == canonical(reference.pop(row["path"])))
+                require(not reference if card["verification"] == "verified" else bool(reference))
+        require(not sid or sessions.setdefault(sid, task) == task)
+        cards[task] = card
+        targets[task] = dict(journal_id=jid, event_seq=seq, event_sha256=sha256(raw[:-1]).hexdigest())
+    require(not proofs)
+    claims = {p.name: p for p in path.parent.iterdir() if p.name.lower().endswith(".claim")}
+    if claims.keys() - {task + ".claim" for task in cards}:
+        raise FileExistsError("orphan_claim")
+    for task, card in cards.items():
+        regular(claims[task + ".claim"])
+        sha = card["source_sha"].encode()
+        require(claims[task + ".claim"].read_bytes() in (sha + b"\n", sha + b"\r\n"))
+    last = max((item["event_seq"] for item in targets.values()), default=0)
+    busy = any(c["verification"] in UNCERTAIN | {"pending"} for c in cards.values())
+    return cards, targets, (jid, last, busy)
+
+@contextmanager
+def locked(create=False):
+    with LOCK, ExitStack() as stack:
+        path = journal()
+        jid = journal_id()
+        if not path.exists():
+            try:
+                empty = scan(None, path, jid, receipts(jid))
+            except FileExistsError:
+                if not path.exists():
+                    raise
+            else:
+                if not create and not path.exists():
+                    yield None, empty
+                    return
+            if create:
+                try:
+                    path.open("xb").close()
+                except FileExistsError:
+                    pass
+        regular(path)
+        handle = stack.enter_context(path.open("r+b"))
+        lock_file(handle)
+        require(os.path.samestat(os.fstat(handle.fileno()), journal().stat()))
+        yield handle, scan(handle, path, jid, receipts(jid))
+
+def lookup(task):
+    with locked() as (_, (cards, targets, window)):
+        return cards.get(task), targets.get(task), window
 
 def card_for(task):
-    with LOCK:
-        for event in reversed(events()):
-            if event.task_id != task:
-                continue
-            if event.decision_id != DECISION or not event.action.startswith(stream.TRANS):
-                raise ValueError("task_conflict")
-            card = json.loads(event.detail)
-            if card["task_id"] != task or event.action != stream.TRANS + card["state"]:
-                raise ValueError("card_conflict")
-            return card
-    return None
+    return lookup(task)[0]
 
+def events():
+    with locked():
+        return stream.read_events(str(journal()))
+
+def append_card(handle, card, role):
+    path = journal()
+    result = stream.emit(DECISION, card["task_id"], role, stream.TRANS + card["state"],
+                         "OK", json.dumps(card, ensure_ascii=False), str(path))
+    require(result["status"] == "WRITTEN")
+    os.fsync(handle.fileno())
+    jid = journal_id()
+    require(scan(handle, path, jid, receipts(jid))[0][card["task_id"]] == card)
 
 def record(card, state, verdict, role="SYSTEM"):
-    with LOCK:
-        card.update(state=state, verification=verdict)
-        result = stream.emit(DECISION, card["task_id"], role, stream.TRANS + state,
-                             "OK", json.dumps(card, ensure_ascii=False), str(journal()))
-        if result["status"] != "WRITTEN":
-            raise OSError("journal_failed")
+    with locked() as (handle, (cards, _, _)):
+        previous = cards[card["task_id"]]
+        require(previous["state"] == card["state"] and previous["source_sha"] == card["source_sha"])
+        updated = dict(card, state=state, verification=verdict)
+        if role == "SYSTEM":
+            updated["files"] = []
+        require(transition(updated, previous, role))
+        append_card(handle, updated, role)
+        card.update(updated)
 
+def close_task(body, confirmed):
+    task = body["task_id"]
+    with locked() as (handle, (cards, targets, window)):
+        if not matches(body, cards.get(task), targets.get(task)):
+            return False
+        sid = body["provider_session_id"]
+        for other, card in cards.items():
+            if sid and other != task and sid in (card["session_id"], card.get("closure", {}).get("provider_session_id")):
+                return False
+        if not confirmed:
+            return True
+        proof = {k: body[k] for k in CLOSE_FIELDS}
+        proof.update(v=1, operator="Rubi", confirmed_at=stream._now(), decision_id=DECISION, task_id=task)
+        receipts(window[0], proof)
+        card = dict(cards[task], closure=proof, verification="closed_" + proof["outcome"])
+        append_card(handle, card, "COMMITTER")
+        return card
 
 def collect(card, fetch, pause=time.sleep):
     try:
@@ -150,18 +370,14 @@ def collect(card, fetch, pause=time.sleep):
             TypeError, KeyError, IndexError, SyntaxError, RecursionError):
         record(card, "ON_HOLD", "result_unavailable")
 
-
-def submit(task, fetch=api):
+def submit(task, fetch=api, *, approved=None):
     if not isinstance(task, str) or not TASK.fullmatch(task):
         raise ValueError("task_id")
-    with LOCK:
-        previous = card_for(task)
-        if previous:
-            return previous
-        for other, state in stream.states(events()).items():
-            if TASK.fullmatch(other) and state["decision_id"] == DECISION:
-                if state["state"] in ("SCHEDULED", "IN_PROGRESS"):
-                    raise BlockingIOError("pilot_busy")
+    with locked(create=True) as (handle, (cards, _, window)):
+        if task in cards:
+            return cards[task]
+        if window[2] or (approved is not None and approved != window):
+            raise Busy("pilot_busy")
         sha = evidence.source_sha()
         card = dict(task_id=task, source_sha=sha, session_id=None, files=[],
                     report=evidence.REPORT, server=evidence.SERVER)
@@ -171,7 +387,8 @@ def submit(task, fetch=api):
             reservation.write(sha + "\n")
             reservation.flush()
             os.fsync(reservation.fileno())
-        record(card, "SCHEDULED", "pending")
+        card.update(state="SCHEDULED", verification="pending")
+        append_card(handle, card, "SYSTEM")
     try:
         evidence.reference(sha)
         response = fetch(body=request_body(task, sha))
