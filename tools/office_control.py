@@ -165,7 +165,7 @@ def _execute(kind, b, did, run, cwd, files=None, log=None):
 def _persist(tok):
     """True=token atomik+0600/ACL ile yazildi; False=guvenlik kontrolu basarisiz (cagiran servisi BASLATMAMALI — fail-closed)."""
     try:
-        token_dir().mkdir(parents=True, exist_ok=True)
+        token_dir().mkdir(mode=0o700, parents=True, exist_ok=True)
         p = token_path()
         if p.is_symlink(): raise OSError("token yolu symlink — yazilmaz")
         gecici = str(p) + ".tmp." + secrets.token_hex(4)  # tahmin-edilemez + O_EXCL: temp uzerinde yarisa girilmez

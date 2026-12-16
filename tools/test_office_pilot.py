@@ -326,6 +326,8 @@ class PilotTests(unittest.TestCase):
         for prior in sorted(pilot.DELIVERY | {"api_unavailable", "quota_unconfirmed"}):
             self.isolate()
             if prior == "verified":
+                os.environ[control.TDIR_ENV] = str(control.token_dir() / "agent_os")
+                self.assertTrue(control._persist(self.key))
                 self.run_case(A)
                 self.requests.clear()
             elif prior in pilot.DELIVERY: self.seed(prior)

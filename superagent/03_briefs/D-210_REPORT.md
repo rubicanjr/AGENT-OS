@@ -40,8 +40,8 @@ Eski durumlar D-209 fixture'larıyla kurulduğunda kurulum çağrısı 0. B enge
 | R6 | Bozuklukta A/B/kapanış 503, +0 | 15/15, çağrı ve yazı 0. Hata sonrası bayt ve mtime aynı |
 | R7 | 3 kabul, kapanış +0 | 200, tek teyit ve tek ON_HOLD/closed_terminated (2) veya closed_not_created (1), tekrar 409 |
 | R8 | Yeni süreçte A +0, B +1 | 3/3 aynı kapalı A, B WAITING_DECISION/verified, önek ve claim aynı. Değişmiş teyit R6'da 503 |
-| R9 | İki PID tek çağrı, tek görev | 20488 409, 20489 200 ON_HOLD/submission_uncertain. Toplam 1, bir claim, soket 0 |
-| R9 hızlı | Önceden alınan ikinci onay engelli | 20500 verified, 20501 409, toplam 1 |
+| R9 | İki PID tek çağrı, tek görev | 21863 409, 21864 200 ON_HOLD/submission_uncertain. Toplam 1, bir claim, soket 0 |
+| R9 hızlı | Önceden alınan ikinci onay engelli | 21875 verified, 21876 409, toplam 1 |
 | R9 kesinti | SCHEDULED kalır, B 409 | Gönderim öncesi süreç çıktı, toplam 0. İki açık karttan biri kapanınca C 409 +0 |
 | R10 | Kesin sonuçlarda B serbest, Bridge özel alanları gizler | A/B +1/+1 verified. Erişim ve kota ON_HOLD +0, 7 teslim hatası fixture, her B +1 verified. 5 rota, eksik kart sonrası 503 +0 |
 
@@ -49,6 +49,8 @@ R6 vakaları yarım JSON, seq boşluğu/tekrarı, özet, rol, oturum, eksik/yeti
 kayıp/tek taraflı/değişmiş teyit, izin ve kesintidir. Kesintide tek taraflı teyit durur, önek korunur.
 İlk test koşusunda sahte Thread sonuç kuyruğunu da etkiledi ve iki görev aynı sahte oturumu kullandı.
 Taklit pilotla sınırlandı ve ayrı kimlikler verildi. R1 oluşturma süreci de okumadan önce sonlanır.
+R10 artık yeni kullanıcı dizinini Control üzerinden oluşturur. Linux'ta ilk onay varsayılan
+0755 ile 503 verirken düzeltme sonrası 0700 ile 200 verdi. Mevcut 0755 ve 0775 dizinlerde 503 korunur.
 
 - Yerel Node v24.22.1, node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs
   sahte DOM, Three ve fetch ile 70/70, çıkış 0. Harness CI dışında. Bağlantı kontrolü 16/16.
@@ -72,9 +74,9 @@ Raporun kendi özeti ve aday SHA teslimde ayrıca ölçülür.
 | superagent/03_briefs/D-210_allowlist.json | 61 / 80 | 39b05e04212e130fa05203dc5952c6b2280f326fbde92ba8b09511fcbdbd6a6a |
 | scripts/office_verifier_d210.ps1 | 113 / 125 | 189733dcd05bfc6798bad4f04381320414bde3bb77398cf4c7d54bf0d6504d02 |
 | tools/office_pilot.py | 408 / 410 | bf7ce797ff0f19ef1c4776be115bf1c05cc824934474910d3332d881c81b7dfa |
-| tools/office_control.py | 601 / 610 | 19ff97040943a19fe54b29a1269f6b424519eab15da17beb0404eafff37ee0d1 |
-| tools/test_office_pilot.py | 543 / 545 | 83eb94171cc3d6629704ab56acf167d9e1294fb7f7e0d86f73a4ce82427b4581 |
+| tools/office_control.py | 601 / 610 | bb8113bf45f70b2e750175a0381d26cd6572d3806bc2282bc2e7df243d207713 |
+| tools/test_office_pilot.py | 545 / 545 | 5ed32db07e4e6b9d401bef109de507482f76694cc798ba9b58304809e960c364 |
 | office3d/office3d_console.js | 467 / 480 | 2b9f2f153ab777949d9c96e6b68a30cdcf1cb278c9ea186d70c86aaef9d2fc61 |
 | scripts/office3d_harness.mjs | 332 / 365 | b5353464cf3c62e247ffbfc3c09528c1ac32f554515a1ed9e2602da2590f0a98 |
-| superagent/10_operations_runbooks/D-210_PILOT.md | 70 / 100 | a83de77c6b3810615d71dc1a06d497a31ad732969b63487dda0aae02b102b684 |
+| superagent/10_operations_runbooks/D-210_PILOT.md | 73 / 100 | 6ea79e4c4dfb9819cb7c3e2153f654f91994263fb1eb0a92a435cdc1cb4129cc |
 | superagent/04_docs_memory_context/qa_reports/D-210.json | 16 / 30 | 7fe978d1546689313d9e890cc8a71c51997114966555723def68f384319dd834 |

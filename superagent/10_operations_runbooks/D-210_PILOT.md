@@ -58,6 +58,9 @@ Kayıt silme ve otomatik onarım uygulanmaz. Tutarsızlık çözümü ayrı ince
   AGENT_OS_TOKEN_DIR varsa onu, yoksa LOCALAPPDATA veya kullanıcı evindeki agent_os dizinini kullanır.
   Aynı mutlak repo dışı yolu koru. POSIX'te dizinler 0700 ve dosya 0600, Windows'ta
   teyit dizinleri ve dosyası yalnız sahip FullControl. Bağlantı ve izin hatalarında dur.
+  Control yeni POSIX kullanıcı dizinini 0700 ile oluşturur. Eski 0755 veya 0775 dizin 503 verir.
+  Operatör aynı yolun sahipliğini ve tek kullanıcıya ayrıldığını doğruladıktan sonra izinleri
+  0700'e getirsin. Mevcut teyitleri koru ve aynı kartı yeniden sorgula.
 - Yalnız eşleşmiş /pilot yanıtındaki journal_id, event_seq ve event_sha256 değerlerini kullan.
   Genel Bridge özel kanıtları göstermez.
 
