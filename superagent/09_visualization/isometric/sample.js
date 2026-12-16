@@ -27,7 +27,7 @@ export async function fixture(url, init = {}) {
   const query = chat ? body.text.trim().toLocaleLowerCase("tr") : body.kind;
   let tail;
   if (["health","sağlık","saglik"].includes(query)) {
-    tail = "Yerel örnek · " + tasks.length + " rol · " + STATES.length + " durum";
+    tail = "Yerel örnek · " + tasks.length + " görev · " + STATES.length + " durum";
   } else if (["status","durum"].includes(query)) {
     tail = summary(body.task_id);
   } else if (chat) {

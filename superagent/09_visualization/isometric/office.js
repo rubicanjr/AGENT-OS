@@ -1,6 +1,6 @@
 import * as T from "three";
 import { STATES, applyPose, makeMover } from "animation";
-import { buildInterior, person } from "interior";
+import { buildInterior, person, placeModel, prepareModels } from "interior";
 import { tasks, row } from "sample";
 import { ui, pair, selectTask } from "consoleUI";
 
@@ -13,6 +13,20 @@ const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(12,1,1,200);
 // Fit the six visible slab and wall corners of the 1296 × 868 reference.
 const target = new T.Vector3(-.32,.27,.31);
+const files = JSON.parse(byId("models").textContent);
+try {
+  await prepareModels(files);
+} catch (error) {
+  byId("notice").textContent = "Özel model veya doku açılamadı. " + error.message;
+  throw error;
+}
+if (files.female && files.male) {
+  // #65: keep these test cards independent of the five unconfirmed Windows roles.
+  tasks.push(
+    {id:"M-01",role:"Örnek K",model:"female",state:"IN_PROGRESS"},
+    {id:"M-02",role:"Örnek E",model:"male",state:"SCHEDULED"}
+  );
+}
 const seats = buildInterior(scene);
 const ray = new T.Raycaster();
 const pickable = [];
@@ -75,7 +89,14 @@ const actors = tasks.map((task,i) => {
   seat.getWorldPosition(anchor.position);
   seat.getWorldQuaternion(anchor.quaternion);
   scene.add(anchor);
-  const rig = person(anchor,task.role,colors[i],i);
+  const rig = person(anchor,task.role,colors[STATES.indexOf(task.state)],i);
+  if (task.model) {
+    anchor.rotation.y = .77;
+    rig.group.remove(rig.hips);
+    rig.group.add(rig.balloon);
+    rig.balloon.position.y = 2.12;
+    placeModel(rig.group,task.model,"y",1.76);
+  }
   const marker = new T.Mesh(new T.RingGeometry(.445,.512,40),new T.MeshBasicMaterial());
   marker.rotation.x = -Math.PI/2;
   marker.position.y = .021;
@@ -98,14 +119,15 @@ function repaint() {
     rig.body.material.color.set(color);
     marker.material.color.set(color);
     marker.scale.setScalar(selected === task ? 1.32 : 1);
-    applyPose(rig, makeMover({x:0,z:0,face:0,pose:"sit"}),task.state,0,i);
+    const pose = task.model ? "stand" : "sit";
+    applyPose(rig, makeMover({x:0,z:0,face:0,pose}),task.state,0,i);
     if (task.state === "ON_HOLD") rig.torso.rotation.z = .19;
     const dot = document.createElement("i");
     dot.style.background = "#" + marker.material.color.getHexString();
     const title = document.createElement("b");
     title.textContent = labels[index];
     button.replaceChildren(dot,task.id+" · "+task.role,title);
-    button.title = task.state;
+    button.title = task.model ? files[task.model].name + " · " + task.state : task.state;
     button.setAttribute("aria-pressed",String(selected === task));
   });
   renderer.shadowMap.needsUpdate = true;
@@ -116,7 +138,7 @@ function choose(task) {
   selected = task;
   byId("selection").hidden = !task;
   if (task) {
-    byId("role").textContent = task.id + " · " + task.role;
+    byId("role").textContent = task.id + " · " + (task.model ? files[task.model].name : task.role);
     byId("state").value = task.state;
   }
   selectTask(task ? row(task) : null);

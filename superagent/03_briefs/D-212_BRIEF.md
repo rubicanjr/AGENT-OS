@@ -54,6 +54,13 @@ Aşağıdaki son sütunlar satır sınırı ve hedeftir.
 - R5 · Görev seçimi karakter, kart ve Konsol'a yansır. Beş durumu ve karar balonunu kontrol et.
 - R6 · Örnek durum sorgusu Chat ve Konsol'da aynı görevi gösterir. Durum değişince yeniden sorgula.
 - R7 · HTML tek başına açılır. Ağ, gerçek intent, canlı günlük ve API erişimi yok.
+- R8 · #65 kısmi teslimi. --models ile arşiv kökünden alınan 7 GLB ve iki modülün
+  D-205 özetlerini doğrula. Eksik veya farklı girdide özel derleme durur.
+  Seçeneksiz derlemede R1–R7 sürer. GLB ve yükleyiciler Git dışında kalır.
+- R9 · Beş mobilyayı aynı yerleşimde göster. İki ayakta duran figürü M-01 ve M-02
+  örnekleriyle değiştir. T-01–05 rol atamalarını yalnız özgün tabloyla kabul et.
+  M-01 durumunu değiştir, yalnız o modelin halkasını ve balonunu, Chat ve Konsol'u ölç.
+  Yerel blob resimleri GLB dokularıdır. connect-src kapalıdır.
 
 ## CAPABILITY GAPS
 [CAPABILITY_GAP: D205_local_assets] Özel eşleme tablosu ve GLB olmadan standart modeller.

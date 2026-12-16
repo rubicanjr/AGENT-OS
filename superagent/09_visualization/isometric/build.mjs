@@ -1,5 +1,6 @@
 // node build.mjs > office.html. The resulting document needs no HTTP server.
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const viewer = "../../../office3d/";
@@ -15,6 +16,41 @@ const sources = {
 };
 
 const imports = {};
+const models = {};
+function embedModule(key, source) {
+  imports[key] = "data:text/javascript;base64," + Buffer.from(source).toString("base64");
+}
+
+// Run with --models from the Windows archive root. Only the D-205 revisions may be embedded.
+if (process.argv.includes("--models")) {
+  const inventory = read(viewer + "serve.py");
+  const pins = new Map(Array.from(inventory.matchAll(/^    "([^"]+)": "([a-f0-9]{64})",$/gm),
+    match => [match[1], match[2]]));
+  function verified(folder, name) {
+    const bytes = readFileSync(folder + "/" + name);
+    if (createHash("sha256").update(bytes).digest("hex") !== pins.get(name)) {
+      throw new Error("D-205 SHA-256 uyuşmazlığı · " + name);
+    }
+    return bytes;
+  }
+  const layout = "AGENT_OS_3D_YERLESIM";
+  const utils = "vendor/utils/BufferGeometryUtils.js";
+  embedModule("geometryUtils", verified(layout, utils));
+  const loader = verified(layout, "vendor/loaders/GLTFLoader.js").toString("utf8");
+  embedModule("gltf", loader.replace("../utils/BufferGeometryUtils.js", "geometryUtils"));
+
+  const files = {
+    chair: "0.glb", desk: "0 (1).glb", monitor: "0 (2).glb",
+    sofa: "0 (3).glb", plant: "05.glb",
+    female: "AGENT_OS_CHARACTER_FEMALE_01.glb",
+    male: "AGENT_OS_CHARACTER_MALE_01.glb"
+  };
+  for (const [kind, name] of Object.entries(files)) {
+    const bytes = verified("superagent/09_visualization", name);
+    models[kind] = {name, data:bytes.toString("base64")};
+  }
+}
+
 for (const [key, path] of Object.entries(sources)) {
   let source = read(path);
   // Data modules have no relative base. Resolve the viewer's two sibling imports.
@@ -24,8 +60,9 @@ for (const [key, path] of Object.entries(sources)) {
     // Lexical test double scoped to these two UI modules, never the browser global.
     source = 'import { fixture as fetch } from "sample";\n' + source;
   }
-  imports[key] = "data:text/javascript;base64," + Buffer.from(source).toString("base64");
+  embedModule(key, source);
 }
 const template = read("index.html");
 process.stdout.write(template.replace("<!-- modules -->",
-  '<script type="importmap">' + JSON.stringify({imports}) + '</script>'));
+  '<script type="importmap">' + JSON.stringify({imports}) + '</script>' +
+  '<script type="application/json" id="models">' + JSON.stringify(models) + '</script>'));

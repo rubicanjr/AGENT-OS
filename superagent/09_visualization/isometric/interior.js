@@ -8,6 +8,41 @@ const halfTurn = Math.PI, quarter = halfTurn / 2;
 const cube = new T.BoxGeometry(), ball = new T.SphereGeometry(1, 12, 8);
 const drum = new T.CylinderGeometry(1, 1, 1, 18);
 const materials = new Map();
+const models = new Map();
+
+export async function prepareModels(files) {
+  if (!Object.keys(files).length) return;
+  const { GLTFLoader } = await import("gltf");
+  const loader = new GLTFLoader();
+  // Decode embedded WebP images via <img>. ImageBitmapLoader would fetch blob URLs.
+  loader.register(parser => {
+    parser.textureLoader = new T.TextureLoader();
+    return {name:"previewImages"};
+  });
+  await Promise.all(Object.entries(files).map(async ([kind, file]) => {
+    const bytes = Uint8Array.from(atob(file.data), ch => ch.charCodeAt(0));
+    const {scene} = await loader.parseAsync(bytes.buffer, "");
+    const bounds = new T.Box3().setFromObject(scene);
+    const size = bounds.getSize(new T.Vector3());
+    const center = bounds.getCenter(new T.Vector3());
+    scene.position.set(-center.x,-bounds.min.y,-center.z);
+    scene.traverse(part => {
+      if (!part.isMesh) return;
+      if (!part.material.map) throw new Error(file.name + " · doku eksik");
+      part.castShadow = part.receiveShadow = true;
+    });
+    models.set(kind,{scene,size});
+  }));
+}
+
+export function placeModel(parent, kind, axis, length) {
+  const {scene,size} = models.get(kind);
+  const holder = group(parent,0,0);
+  holder.name = kind;
+  holder.add(scene.clone());
+  holder.scale.setScalar(length/size[axis]);
+  return holder;
+}
 
 function mesh(parent, geometry, color, x, y, z, w, h, d) {
   if (!materials.has(color)) {
@@ -124,6 +159,11 @@ function plant(parent, x, z, scale = 1, height = 0) {
   const pot = group(parent,x,z);
   pot.position.y = height;
   pot.scale.setScalar(scale);
+  if (models.has("plant")) {
+    placeModel(pot,"plant","y",1.25);
+    shadow(pot,0,0,1.6,1.6);
+    return;
+  }
   cylinder(pot,0,.275,0,.29,.55,0xe4ddd2);
   cylinder(pot,0,.55,0,.265,.035,0x47362b);
   shadow(pot,0,0,1.6,1.6);
@@ -138,6 +178,11 @@ function plant(parent, x, z, scale = 1, height = 0) {
 
 function chair(parent, x, z, angle) {
   const g = group(parent,x,z,angle);
+  if (models.has("chair")) {
+    placeModel(g,"chair","y",1.05);
+    shadow(g,0,0,1.5,1.4);
+    return g;
+  }
   const seat = makeChair(g,[0,.6]);
   for (const part of seat.children) part.material.color.set(iron);
   for (const dx of [-.28,.28]) {
@@ -165,6 +210,16 @@ const screens = [0x536396,0x29767e,0x956398,0x293741].map(color =>
 
 function station(parent, x, side, index) {
   const g = group(parent,x,0,side>0 ? halfTurn : 0);
+  if (models.has("desk")) {
+    const desk = placeModel(g,"desk","x",1.56);
+    desk.position.z = -.41;
+    desk.scale.y = .75/models.get("desk").size.y;
+    const monitor = placeModel(g,"monitor","x",.65);
+    monitor.position.set(0,.75,-.26);
+    monitor.rotation.y = halfTurn;
+    box(g,0,.762,-.557,.415,.023,.14,iron);
+    return chair(g,0,-1.11,0);
+  }
   const desk = makeDesk(g,[0,-.41]);
   const [top,...parts] = desk.children;
   top.material.color.set(birch);
@@ -246,6 +301,10 @@ function lounge(parent,x,z,fabric) {
   for (const side of [-1,1]) {
     const sofa = group(g,0,side*1.38,side>0 ? halfTurn : 0);
     shadow(sofa,0,0,3.25,1.88,.044);
+    if (models.has("sofa")) {
+      placeModel(sofa,"sofa","x",2.24).position.y = .04;
+      continue;
+    }
     box(sofa,0,.244,0,2.24,.31,.88,fabric);
     box(sofa,0,.59,-.395,2.24,.61,.175,fabric);
     for (const i of [-1,1]) {
@@ -335,7 +394,8 @@ function batch(scene, root) {
   root.traverse(item => {
     if (!item.isMesh || !item.visible) return;
     const shape = item.geometry, mat = item.material;
-    const key = JSON.stringify([shape.type,shape.parameters,mat.type,mat.map?.uuid,mat.transparent,mat.opacity]);
+    const key = shape.type === "BufferGeometry" ? shape.uuid + mat.uuid :
+      JSON.stringify([shape.type,shape.parameters,mat.type,mat.map?.uuid,mat.transparent,mat.opacity]);
     if (!batches.has(key)) batches.set(key,[]);
     batches.get(key).push(item);
   });
@@ -371,12 +431,13 @@ export function buildInterior(scene) {
     group(sofas,.47,-1.26),group(sofas,-.47,-1.26),group(sofas,0,1.26,halfTurn),
     group(leather,.31,-1.26),group(root,-4.31,2.46),group(root,6.48,.65,halfTurn),
     group(root,7.3,4.25,-quarter),group(root,.97,-4.82,.42)];
+  const samples = models.has("female") ? guests.splice(16,2) : [];
   guests.forEach((seat,i) => {
     const rig = person(seat,"", [0x576675,0x825c52,0x5e867c,0xc3aa8a,0x56505c][i%5],i);
     applyPose(rig,makeMover({x:0,z:0,face:0,pose:i<16 ? "sit":"stand"}),"",0,i);
   });
   batch(scene,root);
-  return [places[2],places[10],places[15],places[17],places[23]];
+  return [places[2],places[10],places[15],places[17],places[23],...samples];
 }
 
 export function person(parent, role, color, i) {
