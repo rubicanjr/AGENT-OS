@@ -29,7 +29,7 @@ Node v24.22.1 ve Python 3. Aşağıdaki komutların her biri çıkış 0 verdi.
 | node --check (office3d içindeki her JS için ayrı) | 9/9 |
 | node scripts/office3d_astar_test.mjs | 33/33 |
 | node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs | 58/58 |
-| node scripts/office3d_d213_test.mjs | 48/48 |
+| node scripts/office3d_d213_test.mjs | 53/53 |
 | python3 scripts/office3d_d205_test.py (kaynaklı izole kopya) | 3/3, atlanan 0 |
 | python3 scripts/office_binding_check.py | 21 kontrol, 0 hata |
 | python3 scripts/office_control_cors_test.py | 7 OK |
@@ -78,6 +78,17 @@ temizliği güncellendi. Son adayın testleri ayrıca PR ile ilişkilendirilir.
   ve operatörün üç kapanış kaydı bekleniyor. Tasarım PASS kararı aday kabulü vermez.
 - Canlı kurulum, merge ve gerçek Builder pilotu yapılmadı.
 
+## Aday düzeltmeleri
+
+İlk aday ab5852b için Windows CI pilot testi başarısızdı. Commit öncesi pilot testi
+tabanı okumuştu. Git kanıtı, 47 ve 49. satırdaki eşlemelere bağlıdır. Yeni modül
+satırı bu iki satırı kaydırdı. 561a521 sürümünde eşlemeler tekrar 47 ve 49. satırda.
+Git içeriğinden 14 kaynak ve 14/14 pilot deneyi doğrulandı.
+Aynı kimlikle tekrar deneme, onaylı geçişte alıcı role devir, menüden vazgeçince
+seçimi koruma ve Klasik sahnede engel kontrolü eklendi. Three.js ışın testi üç
+durumda doğru karakteri veya boş sonucu verdi. Bridge B23 sözleşmesine göre
+eksik günlük işlem engelidir. İlk işlem için sağlıklı boş günlük kullanılabilir.
+
 ## Dosya ölçümleri
 
 Raporun kendi SHA-256 değeri ve satır sayısı adayın Git içeriğinden ölçülür.
@@ -85,16 +96,16 @@ Raporun kendi SHA-256 değeri ve satır sayısı adayın Git içeriğinden ölç
 | Yol | Satır | Sınır | SHA-256 |
 |---|---:|---:|---|
 | office3d/index.html | 78 | 80 | c37eeb31ca8d0f2c69806494f44802e15a932c379226909374b22c0adead10f2 |
-| office3d/office3d.js | 312 | 315 | b878690622008c043aba4d5e1db399b4771256fcd15fe7d79b431357801b3b12 |
-| office3d/office3d_console.js | 429 | 430 | a4ccc4c08193112f4d50acf65c246c738e35d3fdb80e2b9ebea64ba9082374b6 |
+| office3d/office3d.js | 314 | 315 | f0f036675b5c876cb62eb37bccd6ec270d4fb9a9c9c223b5fd1d59670158ea2d |
+| office3d/office3d_console.js | 427 | 430 | 6a9b391f5e7a772a1fc597b647e01c81a7ec4c50b2daf5e04178fe015f7dca58 |
 | office3d/office3d_chat.js | 140 | 150 | 5f425530e29a46d6612248a189a1d4de348e0dcf0402a310f11f63a42e783a8e |
-| office3d/serve.py | 126 | 160 | 211fcc52405b91c5b3bc5d046dcb894a141ac81d06bf4cb77686b5b31d695c58 |
+| office3d/serve.py | 125 | 160 | 1b2a76cb083576e05fa4ef402a6a18b5174f7b77545f182595ef8d432d236cec |
 | office3d/office3d_interior.js | 386 | 520 | e19634299175c1e0f8b07202b759dde9893c158c57b784dbbc43f6a9119ccf5e |
 | office3d/office3d_isometric.js | 189 | 360 | d08aa08ebc28fbbe912cf64f7f227bd6d2ebb5df5421107d3d7fdf88f87c378a |
 | office3d/office3d_tasks.js | 205 | 260 | 57eaa776305b2f9f85ce5c7ce05852661e7089ef61c7bbefb900751f921191e0 |
 | scripts/office3d_d205_test.py | 136 | 200 | 042ad96564d30092f711c8fbe7fc6a75e96439b079f60b296cd40b1acc935e57 |
 | scripts/office3d_harness.mjs | 284 | 285 | 0b28e58876d10e299f34e8cb1287d244e8f5989df15a7af6ecfe84ec7d5ebfd5 |
-| scripts/office3d_d213_test.mjs | 228 | 320 | 62a8466e9d293d918834309feadc7f0307a672f60d3ad5f8210af70240e0afec |
+| scripts/office3d_d213_test.mjs | 265 | 320 | 0c1645a9208731c8aac669e7644bb9e324c2c9edaf763b64ef586e7f6e576300 |
 | scripts/office3d_d213_assets.py | 154 | 230 | 0e12b8817e11ab06aca8902b2112edbd30e7d6582fd0bf44b22bd16cb2876d43 |
 | superagent/03_briefs/D-213_BRIEF.md | 136 | 200 | 2e60905f9356e75d4b041ef892df8a95ba620e2940f358210a8387d6442565f4 |
 | superagent/03_briefs/D-213_allowlist.json | 86 | 140 | 2175eed4bf88fe5b3340b4413e546c32d7527da907cf0ec0d69c98f1603fc950 |
