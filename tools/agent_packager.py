@@ -83,7 +83,8 @@ def guardrails_of(body, md):
     if not m:
         denied = "Denied intents: " + str(md.get("crossmind_denied", "credential_read network_exfil"))
         sections = skill_lint.sects(body)
-        rules = [sections[k].strip() for k in ("5 mekanizma", "never-cut") if k in sections]
+        rules = [sections[k].strip() for k in ("5 mekanizma", "never-cut", "never-cut listesi")
+                 if k in sections]
         return "\n\n".join([denied] + rules)
     tail, end = body[m.start():], STOP.search(body[m.start():])
     return (tail[:end.start()] if end else tail).strip()[:4000]
@@ -223,6 +224,8 @@ def package_checks(tmp):
     ok.append(("failed pack preserves prior file", previous == out.read_bytes()))
     legacy.write_text(current.replace("\nlicense:", "\nmissing:", 1), encoding="utf-8")
     ok.append(("current requires license", not validate(legacy)))
+    rules = guardrails_of("## Never-Cut Listesi\nretain this rule\n## Next\nexample", {})
+    ok.append(("Never-Cut Listesi", "retain this rule" in rules and "example" not in rules))
     for n, passed in ok:
         print(("[OK]  " if passed else "[FAIL] ") + n)
     return 0 if all(x for _, x in ok) else 1
