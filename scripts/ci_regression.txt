@@ -9,7 +9,7 @@ compaction_policy 18
 memory_recall 16
 memory 15
 skill_lint 12
-agent_packager 20
+agent_packager 21
 incident_log 15
 independent_audit 10
 fleet 16

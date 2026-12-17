@@ -127,7 +127,8 @@ class Packager:
         meta, md, body, digest = skill
         prov, priv = md.get("provenance_env") or {}, md.get("provider_privacy") or {}
         stem, totals = os.path.splitext(os.path.basename(skill_path))[0], TOTAL.findall(body)
-        pkg = {"agent_id": "AGT-" + identify(body, skill_path), "version": "1.0.0",
+        version = meta["version"] if "skill_type" in meta else "1.0.0"
+        pkg = {"agent_id": "AGT-" + identify(body, skill_path), "version": version,
                "schema_version": SCHEMA, "system_prompt": body.strip(),
                "guardrails": guardrails_of(body, md),
                "tools": meta["allowed-tools"].split(),
@@ -195,6 +196,7 @@ def package_checks(tmp):
            and "retry" in disk["guardrails"].lower()),
           ("Test 4c bozuk skill reddedilir", not validate(here / "agent_loop.py")),
           ("source body", disk["system_prompt"] == usf(skill)[2].strip()),
+          ("source version", disk["version"] == usf(skill)[0]["version"]),
           ("source SHA256", disk["metadata"]["source_sha256"] == hashlib.sha256(current.encode("utf-8")).hexdigest()),
           ("no implicit tools", disk["tools"] == []),
           ("published package matches source", matches_release(release, disk)),
