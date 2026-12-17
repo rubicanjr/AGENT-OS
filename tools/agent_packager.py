@@ -2,7 +2,7 @@
 # agent_packager.py - D-100 Agent Packaging Layer. Yalniz stdlib.
 # USF skill -> agent_package.json (self-contained; runtime yuklemesi gerekmez).
 # G-10: sadece ekleme. Kaynak skill dosyasi degistirilmez, yalniz okunur.
-import hashlib, json, os, re, sys, tempfile, time
+import hashlib, json, os, re, sys, tempfile, textwrap, time
 from pathlib import Path
 
 if __package__:
@@ -31,7 +31,8 @@ def parse_source(skill_path):
     match = skill_lint.FM.match(text)
     if not match:
         return None
-    frontmatter = match.group(1)
+    frontmatter = textwrap.dedent("\n".join(
+        line for line in match.group(1).splitlines() if not line.lstrip().startswith("#")))
     meta = parse_fm(frontmatter)
     # The minimal parser maps both "" and unsupported block lists to {}.
     if "allowed-tools" in meta:
@@ -210,6 +211,10 @@ def package_checks(tmp):
     old = packager.pack(legacy, out)
     ok.append(("legacy tools", old and old["tools"] == ["web_search", "web_extractor"]))
     ok.append(("legacy guardrails", old and old["guardrails"] == "### K1 — YASAK\nretry"))
+    indented = textwrap.indent(sample.split("---")[1], "  ")
+    legacy.write_text("---" + indented + "---\nexample", encoding="utf-8")
+    aligned = packager.pack(legacy, out)
+    ok.append(("indented tools", aligned and aligned["tools"] == ["web_search", "web_extractor"]))
     legacy.write_text(sample.replace("web_search web_extractor", ""), encoding="utf-8")
     empty = packager.pack(legacy, out)
     ok.append(("legacy empty tools", empty and empty["tools"] == []))
