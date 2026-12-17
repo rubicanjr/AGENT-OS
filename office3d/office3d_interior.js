@@ -1,7 +1,5 @@
 // D-212 a5e90ba · verified GLBs only, no sample tasks.
 import * as T from "three";
-import { makeCharacter } from "./office3d_assets.js";
-import { applyPose, makeMover } from "./office3d_anim.js";
 
 const ink = 0x27272a, iron = 0x474647, white = 0xedeae2, wall = 0xe4dfd5;
 const oak = 0xcaa478, birch = 0xe2c296;
@@ -202,12 +200,10 @@ function meeting(parent, z, width, first) {
     mesh(room,ball,0xba8e69,0,2.14,dz,.285,.23,.285);
     cylinder(room,0,2.055,dz,.265,.042,0xffe7ae);
   }
-  const seats = [];
   for (const side of [1,-1]) {
-    for (let i=-1; i<=1; i++) seats.push(chair(room,side*.91,i*(edge-.92),-side*quarter));
+    for (let i=-1; i<=1; i++) chair(room,side*.91,i*(edge-.92),-side*quarter);
   }
   box(room,0,.81,.15,.32,.035,.43,white).rotation.y = -.18;
-  return seats;
 }
 
 function cabinet(parent, x, z, angle, length, height = 1.05) {
@@ -236,7 +232,6 @@ function lounge(parent,x,z) {
   cylinder(g,0,.22,0,.16,.43,iron);
   plant(g,.25,0,.225,.477);
   box(g,-.21,.49,.07,.24,.038,.29,white).rotation.y = -.31;
-  return g;
 }
 
 function amenities(g) {
@@ -342,45 +337,19 @@ export function buildInterior(scene, loaded) {
 function furnish(scene) {
   const root = new T.Group(), places = [];
   shell(root);
-  const seats = meeting(root,8,5.6,true);
+  meeting(root,8,5.6,true);
   meeting(root,2.61,5.18,false);
-  const rear = meeting(root,-2.6,5.24,false);
+  meeting(root,-2.6,5.24,false);
   amenities(root);
   island(root,-1.25,6.18,4,quarter,places);
   island(root,4.62,6.18,4,quarter,places);
   island(root,-.88,-7.59,2,quarter,places);
   island(root,3.82,-7.59,2,quarter,places);
-  const sofas = lounge(root,-.24,-1.22);
-  const leather = lounge(root,3.08,-1.22);
-  const reception = chair(root,8.28,-9.17,0);
-  // The standing SYSTEM actor needs the aisle in front of the reception partition.
-  const [systemSeat, extraSeat] = [places[21],places[23]];
-  const guests = [seats[4],rear[3],reception,places[0],places[5],places[7],places[9],
-    places[13],places[16],places[19],extraSeat,places[22],
-    group(sofas,.47,-1.26),group(sofas,-.47,-1.26),group(sofas,0,1.26,halfTurn),
-    group(leather,.31,-1.26),group(root,-4.31,2.46),group(root,6.48,.65,halfTurn),
-    group(root,.97,-4.82,.42)];
+  lounge(root,-.24,-1.22);
+  lounge(root,3.08,-1.22);
+  chair(root,8.28,-9.17,0);
   const visitor = group(root,8.3,-5.35,halfTurn*.30);
   placeModel(visitor,"guest","y",1.76);
-  guests.forEach((seat,i) => {
-    const rig = person(seat,"", [0x576675,0x825c52,0x5e867c,0xc3aa8a,0x56505c][i%5],i);
-    applyPose(rig,makeMover({x:0,z:0,face:0,pose:i<16 ? "sit":"stand"}),"",0,i);
-  });
   batch(scene,root);
-  return [places[2],places[10],places[15],places[17],systemSeat];
-}
-
-function person(parent, role, color, i) {
-  const rig = makeCharacter(parent,role,color);
-  const skin = [0xc48968,0xe0ad87,0xa56b4f,0xe6b799][i%4];
-  rig.head.material.color.set(skin);
-  rig.head.scale.setScalar(1.13);
-  mesh(rig.torso,ball,i%3===0 ? 0x73442d : 0x352a26,0,.813,-.021,.181,.129,.181);
-  if (i%3===0) mesh(rig.torso,ball,0x73442d,0,.666,-.136,.155,.212,.091);
-  for (const side of [-1,1]) {
-    cylinder(rig.torso,side*.219,.376,.025,.073,.35,color).rotation.x = -.18;
-    cylinder(rig.torso,side*.245,.241,.203,.054,.31,skin).rotation.x = quarter;
-    box(rig.torso,side*.06,.753,.153,.027,.029,.023,ink);
-  }
-  return rig;
+  return [places[2],places[10],places[15],places[17],places[21]];
 }

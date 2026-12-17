@@ -80,6 +80,13 @@ temizliği güncellendi. Son adayın testleri ayrıca PR ile ilişkilendirilir.
 
 ## Aday düzeltmeleri
 
+17 Aralık · Rubi'nin isteğiyle İzometrik görünümde yalnız özgün karakter modelleri
+kullanılıyor. 1a6eae7 ile yeni sahneyi Node 24 ve Three.js ile karşılaştırdım.
+Yerel 11 GLB'nin geometrisi gerçek, tuval ve doku çözümü testte taklit edildi.
+Kodla oluşturulan figür sayısı 19'dan 0'a indi. Beş rol ve bir misafir yine birer
+kez yerleşti. D-213 53/53, harness 58/58 ve A* 33/33. Önceki tarayıcı ve Windows
+kanıtları önceki adaya ait. Yeni adayın masaüstü ve bağımsız incelemesi açık.
+
 İlk aday ab5852b için Windows CI pilot testi başarısızdı. Commit öncesi pilot testi
 tabanı okumuştu. Git kanıtı, 47 ve 49. satırdaki eşlemelere bağlıdır. Yeni modül
 satırı bu iki satırı kaydırdı. 561a521 sürümünde eşlemeler tekrar 47 ve 49. satırda.
@@ -100,7 +107,7 @@ Raporun kendi SHA-256 değeri ve satır sayısı adayın Git içeriğinden ölç
 | office3d/office3d_console.js | 427 | 430 | 6a9b391f5e7a772a1fc597b647e01c81a7ec4c50b2daf5e04178fe015f7dca58 |
 | office3d/office3d_chat.js | 140 | 150 | 5f425530e29a46d6612248a189a1d4de348e0dcf0402a310f11f63a42e783a8e |
 | office3d/serve.py | 125 | 160 | 1b2a76cb083576e05fa4ef402a6a18b5174f7b77545f182595ef8d432d236cec |
-| office3d/office3d_interior.js | 386 | 520 | e19634299175c1e0f8b07202b759dde9893c158c57b784dbbc43f6a9119ccf5e |
+| office3d/office3d_interior.js | 355 | 520 | 5768722018475053f490783cc3c840fb57213f7c126a0e4eaabafce2bce1e01e |
 | office3d/office3d_isometric.js | 189 | 360 | d08aa08ebc28fbbe912cf64f7f227bd6d2ebb5df5421107d3d7fdf88f87c378a |
 | office3d/office3d_tasks.js | 205 | 260 | 57eaa776305b2f9f85ce5c7ce05852661e7089ef61c7bbefb900751f921191e0 |
 | scripts/office3d_d205_test.py | 136 | 200 | 042ad96564d30092f711c8fbe7fc6a75e96439b079f60b296cd40b1acc935e57 |
