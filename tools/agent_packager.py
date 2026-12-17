@@ -34,6 +34,15 @@ def parse_source(skill_path):
     frontmatter = textwrap.dedent("\n".join(
         line for line in match.group(1).splitlines() if not line.lstrip().startswith("#")))
     meta = parse_fm(frontmatter)
+    if "skill_type" in meta and "version" in meta:
+        versions = re.findall(r"^version:[ \t]*(.*)$", frontmatter, re.M)
+        if len(versions) != 1:
+            return None
+        # Version is a single scalar. Strip only comments outside quotes.
+        version = re.fullmatch(r"""(['"]?)([^\s#'"]+)\1(?:[ \t]+#.*)?""", versions[0].strip())
+        if not version:
+            return None
+        meta["version"] = version.group(2)
     # The minimal parser maps both "" and unsupported block lists to {}.
     if "allowed-tools" in meta:
         declarations = re.findall(r"^allowed-tools:[ \t]*(.*)$", frontmatter, re.M)
@@ -229,6 +238,10 @@ def package_checks(tmp):
     ok.append(("failed pack preserves prior file", previous == out.read_bytes()))
     legacy.write_text(current.replace("\nlicense:", "\nmissing:", 1), encoding="utf-8")
     ok.append(("current requires license", not validate(legacy)))
+    annotated = re.sub(r"^version:.*$", 'version: "3.1.0-rc.1" # semver', current, count=1, flags=re.M)
+    legacy.write_text(annotated, encoding="utf-8")
+    versioned = packager.pack(legacy, out)
+    ok.append(("version without comment", versioned and versioned["version"] == "3.1.0-rc.1"))
     rules = guardrails_of("## Never-Cut Listesi\nretain this rule\n## Next\nexample", {})
     ok.append(("Never-Cut Listesi", "retain this rule" in rules and "example" not in rules))
     for n, passed in ok:
