@@ -1,0 +1,16 @@
+{
+  "decision": "D-216",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 5,
+    "test_kaniti": 3,
+    "guvenlik": 3,
+    "izin_listesi": 5,
+    "kaynak": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 34,
+  "notlar": "BUILDER öz değerlendirmesi. Bağımsız inceleme ve CI bekleniyor."
+}
