@@ -31,7 +31,15 @@ def parse_source(skill_path):
     match = skill_lint.FM.match(text)
     if not match:
         return None
-    meta = parse_fm(match.group(1))
+    frontmatter = match.group(1)
+    meta = parse_fm(frontmatter)
+    # The minimal parser maps both "" and unsupported block lists to {}.
+    if "allowed-tools" in meta:
+        declarations = re.findall(r"^allowed-tools:[ \t]*(.*)$", frontmatter, re.M)
+        if len(declarations) != 1 or not declarations[0].strip():
+            return None
+        if declarations[0].strip() in ('""', "''", "[]"):
+            meta["allowed-tools"] = ""
     md = meta.get("metadata", {})
     body = text[match.end():]
     return meta, md, body, hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -60,10 +68,7 @@ def read_skill(skill_path):
         required = ("name", "description")
     if any(not isinstance(meta.get(k), str) or not meta[k].strip() for k in required):
         return None
-    # The minimal parser maps an empty quoted value to {}.
     tools = meta.get("allowed-tools", "")
-    if tools == {} or tools == "[]":
-        tools = ""
     if not isinstance(tools, str) or any(not re.fullmatch(r"[\w.-]+", t) for t in tools.split()):
         return None
     meta["allowed-tools"] = tools
@@ -205,6 +210,8 @@ def package_checks(tmp):
     legacy.write_text(sample.replace("web_search web_extractor", ""), encoding="utf-8")
     empty = packager.pack(legacy, out)
     ok.append(("legacy empty tools", empty and empty["tools"] == []))
+    legacy.write_text(sample.replace('"web_search web_extractor"', '\n  - web_search'), encoding="utf-8")
+    ok.append(("unsupported block tools rejected", packager.pack(legacy, out) is None))
     previous = out.read_bytes()
     for field in ("allowed-tools", "crossmind_skill_type"):
         legacy.write_text(sample.replace(field, "missing"), encoding="utf-8")
