@@ -169,7 +169,7 @@
 **Kanit:**
 - `scripts/ofis_ac.ps1:1` — OFIS_AC bridge, viewer ve kontrol servislerini tek çift-tık akışında başlatır.
 - `scripts/ofis_doktor.ps1:1` — OFIS_DOKTOR ölçüm, teşhis ve çözümü tek komutta toplar.
-- `scripts/ofis_doktor.ps1:35` — ölçümlerden sonra ayrı bir TESHIS bölümü başlatılır.
+- `scripts/ofis_doktor.ps1:24` — ölçümlerden sonra ayrı bir TESHIS bölümü başlatılır.
 - `scripts/on_kontrol.ps1:2` — on_kontrol commit sonrası ve push öncesi koşulan salt-okur sarmalayıcıdır.
 - `tools/teslim_plan.py:2` — teslim_plan teslim edilecek yolları salt-okur hesaplar ve doğrular.
 - `tools/yerel_kapi.py:2` — yerel_kapi yerel ajan commit'ini pre-commit hook'undan denetler.
