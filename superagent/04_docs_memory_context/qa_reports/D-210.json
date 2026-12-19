@@ -1,0 +1,16 @@
+{
+  "decision": "D-210",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 5,
+    "test_kaniti": 5,
+    "guvenlik": 3,
+    "izin_listesi": 5,
+    "kaynak": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 36,
+  "notlar": "Builder öz değerlendirmesi. Windows ölçümü ve aday SHA bağımsız incelemesi Faz C kapsamındadır."
+}

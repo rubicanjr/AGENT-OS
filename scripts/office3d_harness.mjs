@@ -273,12 +273,60 @@ C.ui.eTask.value = confirmedIds[0];
 await C.run("pilot");
 await C.run("pilot");
 chk("D209 explicit retry keeps ID", confirmedIds[4] === confirmedIds[0] && confirmedIds[5] === confirmedIds[0]);
-for (const reason of ["submission_uncertain", "missing_session", "result_timeout", "result_unavailable", "session_mismatch"]) {
+for (const reason of ["submission_uncertain", "missing_session", "result_timeout", "result_unavailable",
+                      "session_mismatch", "access_denied", "builder_stopped"]) {
   C.selectTask();
   pilotCard.verification = reason;
   await C.run("pilot");
   await C.run("pilot");
   chk("D209 retry " + reason, confirmedIds.at(-1) === confirmedIds.at(-2) && C.ui.eTask.value === confirmedIds.at(-1));
+}
+const target = { event_seq: 2, journal_id: "d".repeat(64), event_sha256: "e".repeat(64) };
+for (const outcome of ["terminated", "not_created"]) {
+  const posts = [], entry = C.ui.eTask.value;
+  const sid = outcome === "terminated" ? "devin-" + "3".repeat(32) : null;
+  const card = { ...pilotCard, state: "ON_HOLD", task_id: entry, session_id: sid,
+    verification: sid ? "result_timeout" : "submission_uncertain" };
+  let cancel = false, bad = false;
+  globalThis.fetch = async (url, init) => {
+    if (url.endsWith("/pilot")) return bad ? res(503, {}) : res(200, { card, ...target });
+    const body = JSON.parse(init.body);
+    if (body.mode !== "close") {
+      if (!body.confirm) return res(200, { needs_confirm: true, approval: "fixture" });
+      return res(200, { card: { ...card, task_id: body.task_id } });
+    }
+    posts.push(body);
+    if (cancel) C.selectTask(board[1]);
+    return body.confirm ? res(200, { card: { ...card, verification: "closed_" + outcome } })
+      : res(200, { needs_confirm: true, approval: "fixture" });
+  };
+  const prompts = [];
+  window.prompt = label => label.includes("kesin") ? outcome : "case-7";
+  window.confirm = summary => { prompts.push(summary); return true; };
+  await intervals.get("refreshPilot")();
+  chk("D210 open " + outcome, !C.ui.closePilot.hidden);
+  bad = true;
+  await intervals.get("refreshPilot")();
+  chk("D210 503 " + outcome, C.ui.closePilot.hidden && C.ui.eTask.value === entry);
+  bad = false;
+  await intervals.get("refreshPilot")();
+  await C.ui.closePilot.listeners.click();
+  const [first, second] = posts;
+  chk("D210 bound proof " + outcome, posts.length === 2 && first.task_id === entry && first.decision_id === "D-209"
+    && first.source_sha === card.source_sha && first.outcome === outcome && first.provider_session_id === sid
+    && first.provider_verified && first.evidence_ref === "case-7" && first.kind === "pilot"
+    && Object.entries(target).every(([k, v]) => first[k] === v)
+    && JSON.stringify(second) === JSON.stringify({ ...first, confirm: true, approval: "fixture" })
+    && prompts.every(p => [entry, card.source_sha, target.event_sha256, outcome, "case-7"].every(x => p.includes(x))));
+  chk("D210 released " + outcome, !C.ui.eTask.value && C.ui.closePilot.hidden);
+  await C.run("pilot");
+  card.task_id = C.ui.eTask.value;
+  await intervals.get("refreshPilot")();
+  cancel = true;
+  await C.ui.closePilot.listeners.click();
+  chk("D210 selection changed " + outcome, posts.length === 3 && C.ui.closePilot.hidden);
+  C.selectTask();
+  await C.run("pilot");
 }
 console.log(`\n[SUMMARY] pass=${pass} fail=${fail} total=${pass + fail}`);
 process.exit(fail === 0 && pass >= 58 ? 0 : 1);

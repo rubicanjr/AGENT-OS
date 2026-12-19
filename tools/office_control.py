@@ -11,6 +11,7 @@ import office_stream as stream, office_dispatch as dispatch
 import office_chat as chatmod
 import office_pairing
 import office_pilot as pilot
+from contextlib import nullcontext
 PY, TOKEN = sys.executable, ""; HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
 HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192; DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,24}$")
 ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HOLD|DONE)|[A-Za-z0-9_.\-:]{1,40})$"); SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
@@ -31,15 +32,18 @@ SPEC = {"pilot": ("D-205 dosyalarını çıkar", ["task_id"], pilot.PROMPT),
 def _is_nt(): return os.name == "nt"  # test seam: monkeypatch ile posix simule edilir (os.name patch'i pathlib'i kirar - olculdu)
 def _ps():
     import shutil as _s; return _s.which("powershell") or _s.which("pwsh") or "powershell"  # PS cross-platform; yoksa OSError graceful
-def _win_acl_verify(yol):
+def _win_acl_verify(yol, owner=False):
+    check = "$a.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -eq $sid.Value -and " if owner else ""
     ps = ("$ErrorActionPreference='Stop';$p=$env:AGENT_OS_ACL_PATH;$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;"
-          "$a=Get-Acl -LiteralPath $p;$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));if($a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited){exit 0};exit 1")
+          "$a=Get-Acl -LiteralPath $p;$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));"
+          "if(" + check + "$a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited){exit 0};exit 1")
     env, enc = dict(os.environ, AGENT_OS_ACL_PATH=yol), base64.b64encode(ps.encode("utf-16le")).decode("ascii")
     return subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc], capture_output=True, env=env, timeout=15).returncode == 0
-def _win_acl_write(yol, tok):
+def _win_acl_write(yol, tok, owner=False):
+    assign = "$acl.SetOwner($sid);" if owner else ""
     # Token stdin'den gelir (komut satirina/script'e yazilmaz). DACL, yazilan baytlar ONCESI ayni acik $fs handle'i uzerinden dogrulanir.
     ps = ("$ErrorActionPreference='Stop';$p=$env:AGENT_OS_ACL_PATH;$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;"
-          "$acl=New-Object System.Security.AccessControl.FileSecurity;$acl.SetAccessRuleProtection($true,$false);"
+          "$acl=New-Object System.Security.AccessControl.FileSecurity;$acl.SetAccessRuleProtection($true,$false);" + assign +
           "$rule=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.Security.AccessControl.AccessControlType]::Allow);$acl.SetAccessRule($rule);$fs=$null;try{"
           "$fs=[System.IO.FileStream]::new($p,[System.IO.FileMode]::CreateNew,[System.Security.AccessControl.FileSystemRights]::FullControl,[System.IO.FileShare]::None,4096,[System.IO.FileOptions]::None,$acl);"
           "$a=$fs.GetAccessControl();$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));"
@@ -49,6 +53,20 @@ def _win_acl_write(yol, tok):
     return subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc], input=tok, text=True, capture_output=True, env=env, timeout=15).returncode == 0
 def token_dir(): return Path(os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os"))
 def token_path(): return token_dir() / "control.token"
+def protect_directory(path):
+    script = ("$ErrorActionPreference='Stop';$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;"
+              "$acl=New-Object System.Security.AccessControl.DirectorySecurity;$acl.SetAccessRuleProtection($true,$false);"
+              "$acl.SetOwner($sid);$acl.SetAccessRule([System.Security.AccessControl.FileSystemAccessRule]::new("
+              "$sid,'FullControl','Allow'));Set-Acl -LiteralPath $env:AGENT_OS_ACL_PATH -AclObject $acl")
+    subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-Command", script], timeout=15, check=True,
+                   env=dict(os.environ, AGENT_OS_ACL_PATH=str(path)), capture_output=True)
+
+def private_path(path, info, mode):
+    if _is_nt():
+        pilot.require(_win_acl_verify(str(path), owner=True))
+    else:
+        pilot.require(info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == mode)
+
 def open_office(open_url):
     path = token_path()
     try:
@@ -95,7 +113,7 @@ def _argv(kind, b, did):
         return [PY, s("independent_audit.py"), "--decision", did, "--module", m, "--limit", "%s=%d" % (m, AUDIT[m])]
     return [PY, s("office_stream.py"), "--emit", did, str(b["task_id"]), str(b["role"]), str(b["action"]), str(b["status"]), str(b.get("detail") or "")]
 def _bad_emit(b):
-    if pilot.available() and pilot.TASK.fullmatch(str(b.get("task_id"))):
+    if pilot.available() and str(b.get("task_id")).startswith("D205-"):
         return "reserved_pilot_task"
     for key, bad, test in (("task_id", "bad_task_id", TASK_RE), ("action", "bad_action", ACT_RE)):
         if not test.match(str(b.get(key) or "")): return bad
@@ -147,7 +165,7 @@ def _execute(kind, b, did, run, cwd, files=None, log=None):
 def _persist(tok):
     """True=token atomik+0600/ACL ile yazildi; False=guvenlik kontrolu basarisiz (cagiran servisi BASLATMAMALI — fail-closed)."""
     try:
-        token_dir().mkdir(parents=True, exist_ok=True)
+        token_dir().mkdir(mode=0o700, parents=True, exist_ok=True)
         p = token_path()
         if p.is_symlink(): raise OSError("token yolu symlink — yazilmaz")
         gecici = str(p) + ".tmp." + secrets.token_hex(4)  # tahmin-edilemez + O_EXCL: temp uzerinde yarisa girilmez
@@ -178,19 +196,50 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
         if not session or not pilot.available():
             return 403, {"error": "isolated_session_required"}
         task_id = body.get("task_id")
-        if (body.get("decision_id") != pilot.DECISION or not isinstance(task_id, str)
-                or not pilot.TASK.fullmatch(task_id)
-                or set(body) - {"kind", "task_id", "decision_id", "approval", "confirm"}):
+        closing = body.get("mode") == "close"
+        fields = {"kind", "task_id", "decision_id"}
+        if closing:
+            fields.update(pilot.CLOSE_FIELDS, {"mode"})
+        if (body.get("kind") != kind or body.get("decision_id") != pilot.DECISION or not isinstance(task_id, str)
+                or not pilot.TASK.fullmatch(task_id) or set(body) - {"approval", "confirm"} != fields):
             return reject("bad_pilot")
-        approval = pairing.authorize(session, body, True)
-        if approval:
-            return approval
         try:
-            card = pilot.submit(task_id)
-        except BlockingIOError:
+            if closing and not pilot.valid_proof(body):
+                return reject("bad_pilot")
+        except TypeError:
+            return reject("bad_pilot")
+        try:
+            with pilot.LOCK:
+                proof = body.get("approval")
+                approval = pairing.authorize(session, body, True)
+                if approval and approval[0] != 200:
+                    return approval
+                if closing:
+                    card = pilot.close_task(body, approval is None)
+                    if not card:
+                        pairing.authorize(session, {}, False)
+                        return 409, {"error": "closure_conflict"}
+                else:
+                    # Keep at most one observation per live D-208 session.
+                    with pairing.lock:
+                        prior = getattr(pairing, "pilot_windows", {})
+                        windows = {key: value for key, value in prior.items() if key in pairing.sessions}
+                        pairing.pilot_windows = windows
+                    if approval:
+                        window = pilot.lookup(task_id)[2]
+                        windows[session] = (approval[1]["approval"], window)
+                    else:
+                        expected, window = windows.pop(session, (None, None))
+                        if proof != expected or window is None or window[0] != pilot.journal_id():
+                            return 409, {"error": "approval_expired"}
+                if approval:
+                    return approval
+            if not closing:
+                card = pilot.submit(task_id, approved=window)
+        except pilot.Busy:
             return 409, {"error": "pilot_busy"}
-        except FileExistsError:
-            return 409, {"error": "pilot_already_claimed"}
+        except pilot.ERRORS:
+            return 503, {"error": "pilot_unavailable"}
         return 200, {"kind": kind, "exit": int(card["state"] == "ON_HOLD"), "card": card}
     if kind not in INTENTS: return reject("kind_not_allowed")
     did = body.get("decision_id", "")
@@ -207,6 +256,8 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
     write = kind not in ("health", "status") and (kind != "chat" or parsed.get("tier") == "WRITE")
     if write and not did:
         return reject("bad_decision_id")
+    if kind == "emit" and _bad_emit(body) == "reserved_pilot_task":
+        return reject("reserved_pilot_task")
     if task and write:
         events, error = stream.read_events_safe()
         if error or stream.states(events).get(task, {}).get("decision_id") != did:
@@ -218,10 +269,11 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
             if result.get("needs_confirm"):
                 result.update(decision_id=did, summary=_tail(parsed.get("summary", kind)), parsed_kind=parsed.get("kind", kind))
             return code, result
-    code, out = _execute(kind, body, did, d.get("run", _sh), d.get("cwd"), d.get("files"), d.get("log"))
-    ex = out.get("exit", code)
-    if did:
-        stream.emit(out.get("audit_did") or did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex))
+    with pilot.locked(create=True) if did and pilot.available() else nullcontext():
+        code, out = _execute(kind, body, did, d.get("run", _sh), d.get("cwd"), d.get("files"), d.get("log"))
+        ex = out.get("exit", code)
+        if did:
+            stream.emit(out.get("audit_did") or did, "CTRL", "SYSTEM", "intent_" + kind, "OK" if ex == 0 else "RED", str(ex))
     return code, out
 class Handler(BaseHTTPRequestHandler):
     # Windows close RST onarimi (D-122'de olculdu): EOF'a kadar drain -> shutdown(SHUT_WR).
@@ -294,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
         try: n = int(self.headers.get("Content-Length") or 0)
         except ValueError: n = 0
         if n <= 0 or n > MAXBODY: return self._send(400, {"error": "bad_body"})
-        try: body = json.loads(self.rfile.read(n).decode("utf-8"))
+        try: body = json.loads(self.rfile.read(n).decode("utf-8"), object_pairs_hook=pilot.unique)
         except (ValueError, RecursionError): return self._send(400, {"error": "bad_json"})
         if not isinstance(body, dict):
             return self._send(400, {"error": "bad_json"})
@@ -304,9 +356,9 @@ class Handler(BaseHTTPRequestHandler):
                     or not pilot.TASK.fullmatch(task_id)):
                 return self._send(403, {"error": "invalid_pilot"})
             try:
-                card = pilot.card_for(task_id)
-                return self._send(200 if card else 404, {"card": card})
-            except (ValueError, KeyError, OSError, TypeError, RuntimeError):
+                card, target, _ = pilot.lookup(task_id)
+                return self._send(200 if card else 404, {"card": card, **(target or {})})
+            except pilot.ERRORS:
                 return self._send(503, {"error": "pilot_unavailable"})
         if pair:
             session = self.pairing.redeem(body.get("ticket"))
@@ -315,6 +367,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"session": session})
         try:
             result = run_intent(str(body.get("kind") or ""), body, self.deps, self.pairing, self.session)
+        except pilot.ERRORS:
+            if pilot.available():
+                return self._send(503, {"error": "pilot_unavailable"})
+            return self._send(500, {"error": "intent_failed"})
         except Exception:
             return self._send(500, {"error": "intent_failed"})
         self._send(*result)
