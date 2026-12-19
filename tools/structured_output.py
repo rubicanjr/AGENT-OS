@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # structured_output.py - D-217 katmanli model cikti dogrulamasi. Yalniz stdlib.
-import json, sys
+import json, math, sys
 
 ALLOWED = {"type", "required", "properties", "additionalProperties", "items", "enum"}
 TRUNCATED = {"length", "max_tokens"}
@@ -11,14 +11,26 @@ def issue(loc, typ, msg):
     return {"loc": str(loc), "type": str(typ), "msg": str(msg)}
 
 
+def _dup_free(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError("JSON_DUPLICATE")
+        out[k] = v
+    return out
+
+def _nonfinite(x): raise ValueError("JSON_NONFINITE")
+
 def parse_json_content(text):
     """(deger, issue|None); bos/bozuk icerik ayrilir, ham icerik saklanmaz."""
     if not isinstance(text, str) or not text.strip():
         return None, issue("$", "empty_content", "model yaniti bos")
     try:
-        return json.loads(text), None
+        return json.loads(text, object_pairs_hook=_dup_free, parse_constant=_nonfinite), None
     except (ValueError, TypeError) as e:
-        return None, issue("$", "json_syntax", "JSON parse edilemedi: " + str(e).splitlines()[0])
+        msg = str(e).splitlines()[0]
+        typ = {"JSON_DUPLICATE": "json_duplicate", "JSON_NONFINITE": "json_nonfinite"}.get(msg, "json_syntax")
+        return None, issue("$", typ, "JSON parse edilemedi" + (": " + msg if typ == "json_syntax" else ""))
 
 
 def _type_ok(value, typ):
@@ -31,7 +43,7 @@ def _type_ok(value, typ):
     if typ == "integer":
         return isinstance(value, int) and not isinstance(value, bool)
     if typ == "number":
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and (isinstance(value, int) or math.isfinite(value))
     if typ == "boolean":
         return isinstance(value, bool)
     if typ == "null":
@@ -76,7 +88,7 @@ def validate_schema(value, schema, path="$"):
         if not any(_type_ok(value, t) for t in types):
             return out + [issue(path, "type", "beklenen tip " + "/".join(map(str, types)))]
     if "enum" in schema and value not in schema["enum"]:
-        out.append(issue(path, "enum", "deger izinli enum disinda: " + repr(value)))
+        out.append(issue(path, "enum", "deger izinli enum disinda"))
     if isinstance(value, dict):
         props = schema.get("properties") or {}
         for key in schema.get("required") or []:
@@ -86,7 +98,7 @@ def validate_schema(value, schema, path="$"):
             if key in props:
                 out += validate_schema(val, props[key], path + "." + str(key))
             elif schema.get("additionalProperties") is False:
-                out.append(issue(path + "." + str(key), "additional", "tanimlanmamis alan"))
+                out.append(issue(path, "additional", "tanimlanmamis alan"))
     if isinstance(value, list) and isinstance(schema.get("items"), dict):
         for i, item in enumerate(value):
             out += validate_schema(item, schema["items"], path + "[" + str(i) + "]")
@@ -186,8 +198,19 @@ def self_test():
     ok.append(("R5 unsupported schema fail-closed", not r["ok"] and r["issues"][0]["type"]=="schema_unsupported"))
     r=validate_response('{"status":"ok","total":1}', {"type":"object","properties":[]})
     ok.append(("R5b malformed schema cokmeden reject", not r["ok"] and r["action"]=="reject"))
+    r=validate_response('{"status":"ok","total":NaN}', schema)
+    ok.append(("R6a NaN JSON reddedilir", not r["ok"] and any(i["type"]=="json_nonfinite" for i in r["issues"])))
+    r=validate_response('{"status":"ok","total":Infinity}', schema)
+    ok.append(("R6b Infinity JSON reddedilir", not r["ok"] and any(i["type"]=="json_nonfinite" for i in r["issues"])))
+    r=validate_response('{"status":"ok","total":1,"total":2}', schema)
+    ok.append(("R6c yinelenen alan reddedilir", not r["ok"] and any(i["type"]=="json_duplicate" for i in r["issues"])))
+    r=validate_response('{"status":"SENTINEL_ENUM","total":1}', schema)
+    ok.append(("R6d enum ham degeri sizmaz", any(i["type"]=="enum" for i in r["issues"]) and "SENTINEL_ENUM" not in error_message(r["issues"])))
+    ok.append(("R6e programatik nonfinite reddedilir", any(i["type"]=="type" for i in validate_schema(float("nan"), {"type":"number"}))))
+    r1=validate_response('{"status":"ok","total":1,"SENTINEL_KEY":0}', schema); r2=validate_response('{"status":"ok","total":1,"SENTINEL_DUP":1,"SENTINEL_DUP":2}', schema)
+    ok.append(("R6f model anahtar adi hata metnine sizmaz", r1["issues"][0]["type"]=="additional" and "SENTINEL" not in error_message(r1["issues"]+r2["issues"])))
     for n,p in ok: print(("[OK]  " if p else "[FAIL] ")+n)
-    return 0 if all(p for _,p in ok) and len(ok)==18 else 1
+    return 0 if all(p for _,p in ok) and len(ok)==24 else 1
 
 def main(argv):
     if "--self-test" in argv: return self_test()

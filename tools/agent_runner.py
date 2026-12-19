@@ -4,10 +4,10 @@
 import json, os, re, sys, time, urllib.error, urllib.request
 try:
     from memory import MemoryLayer
-    from structured_output import error_message, repair_decision, validate_response
+    from structured_output import error_message, issue, repair_decision, validate_response
 except ImportError:  # paket olarak ice aktarimda
     from tools.memory import MemoryLayer
-    from tools.structured_output import error_message, repair_decision, validate_response
+    from tools.structured_output import error_message, issue, repair_decision, validate_response
 BANNED = ["İşte sonuç", "Iste sonuc", "Umarım yardımcı", "Umarim yardimci", "Bir yapay zeka modeli olarak",
           "Adım adım düşünelim", "Adim adim dusunelim", "Umarım bu yardımcı olur"]
 CRED = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
@@ -129,12 +129,17 @@ class Runner:
     def output_contract(self):
         # Ek alan geriye uyumlu; yalniz schema objesi tasiyan acik sozlesme uygulanir.
         c = ((self.package or {}).get("output_contract"))
-        return c if isinstance(c, dict) and isinstance(c.get("schema"), dict) else None
+        if c is None:
+            return None
+        return c if isinstance(c, dict) else {"schema": None}
 
     def validate_output(self, res):
         c = self.output_contract()
         if c is None:
             return None
+        if not isinstance(c.get("schema"), dict):
+            return {"ok": False, "layer": 2, "action": "reject", "value": None,
+                    "issues": [issue("$.output_contract", "schema_type", "output_contract.schema obje olmali")]}
         return validate_response(res.get("text"), c["schema"], finish_reason=res.get("finish_reason"))
 
     def _max_attempts(self):
@@ -178,7 +183,7 @@ class Runner:
                 out["validation"] = res["validation"]
             return out
         if res["ok"]:
-            v = res.get("validation") or {}
+            v = dict(res.get("validation") or {}); v["value"] = None; res["validation"] = v
             return {"ok": True, "fallback": True, "invalid_output": True, "validation": v,
                     "text": "[FALLBACK:invalid_output] %s ciktisi sozlesmeyi saglamadi (%s). Kanit yok; iddia uretilmedi."
                             % (r["backend"], error_message(v.get("issues") or []))}

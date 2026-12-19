@@ -118,6 +118,24 @@ def self_test():
         ok.append(("R10 guardrail blokunda validation value sizmaz",
                    s10["violations"] and row10.get("validation", {}).get("value") is None
                    and "kisi@example.com" not in json.dumps(row10, ensure_ascii=False)))
+        p11 = dict(pkg, output_contract={"schema": "bozuk"})
+        urllib.request.urlopen = lambda *a, **k: _resp({"choices": [{"finish_reason": "stop",
+            "message": {"content": json.dumps({"status": "ok", "answer": "x"})}}]})
+        r11, s11 = probe("respan", p11)
+        ok.append(("R11 malformed output_contract fail-closed",
+                   s11.get("invalid_output") is True and s11.get("validation", {}).get("action") == "reject"))
+        marker = "SENTINEL_ENUM_7f3a"
+        badenum = {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"status": marker, "answer": "x"})}}]}
+        reqs = []
+        def seqbad(req, *a, **k):
+            reqs.append(json.loads(req.data.decode("utf-8")))
+            return _resp(badenum)
+        urllib.request.urlopen = seqbad
+        r12, s12 = probe("respan", p7)
+        repair_prompt = reqs[1]["messages"][-1]["content"] if len(reqs) > 1 else ""
+        surfaces = repair_prompt + json.dumps([r12.history[-1], s12], ensure_ascii=False)
+        ok.append(("R12 invalid enum ham degeri yuzeylere sizmaz",
+                   len(reqs) == 2 and s12.get("invalid_output") is True and marker not in surfaces))
     finally:
         urllib.request.urlopen = orig
         for k, v in saved.items():
