@@ -128,3 +128,23 @@ Taban `7be5c7997937bdf0a951de165100ff7200484a91`. Konsol çakışması iki davra
 - `node scripts/office3d_astar_test.mjs`: 33/33. `python3 -B scripts/office3d_d205_test.py`: 2 başarılı, özel 8901 arşiv testi atlandı.
 - D-212 standart derlemesi bu Konsol ile iki kez aynı baytları verdi. Sekiz gömülü modül sözdizimi kontrolünü geçti. Tarayıcı ve varsayılan portlar ile W01–W15 bu uyarlamada çalıştırılmadı.
 - Konsol 487/490, test düzeneği 332/335, D-213 test dosyası 290/320. Operatörün satır sınırı kararı karar günlüğünde. Aday bağımsız incelemesi bekleniyor.
+
+## 19 Aralık 2026 · Windows Sandbox kabulü (aday bc91db4)
+
+Ortam: Windows Sandbox (Windows NT 10.0.26100, izole ağ ve masaüstü), Python 3.11.9 ve Git eşlenmiş klasörden salt okunur.
+Test klonu `bc91db4` (GitHub, tam checkout) sandbox içine kopyalandı; model arşivi salt okunur eşlendi.
+Sandbox içinde varsayılan 8765/8767/8899 portları boştu. Test kısayolu `OFIS_AC_TEST.lnk` sandbox masaüstünde,
+hedef `scripts\ofis_ac.ps1`; ana makinedeki `OFIS_AC.lnk` ve kullanıcı servisleri değişmedi (PID ve son yazma ölçüldü).
+Güncelleme adımı (`ofis_guncelle`) private repo kimliği olmadığından fetch'te başarısız oldu; ofis tasarım gereği devam etti.
+
+| W | Sonuç | Gözlenen |
+|---|---|---|
+| W01 | KISMİ | Başlatıcı exit 0 (32 sn); 3/3 servis dinliyor; health 200/200/200; index Klasik varsayılan; token dosyası var. Tarayıcı içi eşleştirme ve URL temizliği görsel ölçülmedi. |
+| W02 | KISMİ | İkinci açılış exit 0; üç PID aynı. İkinci sayfa ve İzometrik seçimi ölçülmedi. |
+| W03 | KISMİ | Tam arşivden `--prepare` exit 0, hedefte doğrulama. Arşiv kökü ve tarihli yedek varyantları NOT_RUN. |
+| W04 | KISMİ | Tek bayt bozulmada `complete=False`, geri alınınca `True`. 28 denemenin tamamı ve tarayıcı etkisi ölçülmedi. |
+| W12 | KISMİ | Bridge kesikken viewer 200, control 200, bridge yok. Arayüzdeki "Güncel değil" ve kurtarma ölçülmedi. |
+| W15 | KISMİ | Kapanış sonrası üç port boş; aday SHA sabit. |
+| W05–W11, W13, W14 | NOT_RUN | Tıklama, görsel kare ve iki panel karşılaştırması gerekiyor; tarayıcı otomasyon aracı yok (kurulum yasak). |
+
+Koşucu `accept.ps1` ve ham kayıt `accept.jsonl` repo dışı geçici alanda; bu tablo onların özetidir. Bu kabul operatör gözlemi yerine geçmez.
