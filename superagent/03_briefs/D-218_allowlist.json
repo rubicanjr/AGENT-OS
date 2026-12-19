@@ -1,0 +1,46 @@
+{
+  "decision": "D-218",
+  "unfrozen": [
+    "superagent/03_briefs/D-218_BRIEF.md",
+    "superagent/03_briefs/D-218_allowlist.json",
+    "scripts/office_verifier_d218.ps1",
+    "superagent/00_charter/REVIEWER_REGISTRY.json",
+    "AGENTS.md",
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md",
+    "superagent/03_briefs/D-218_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-218.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-218_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-218-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-218_BRIEF.md": "D-218 kapsamı, riskler ve supersession",
+    "superagent/03_briefs/D-218_allowlist.json": "Yol, limit ve test tanımı",
+    "scripts/office_verifier_d218.ps1": "D-139 şablonunda yalnız karar numarası",
+    "superagent/00_charter/REVIEWER_REGISTRY.json": "Yalnız deepseek kaydı eklenir; mevcut kayıtlar değişmez",
+    "AGENTS.md": "Yalnız §1b inceleyici listesi metni",
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md": "Yalnız inceleyici listesi metni",
+    "superagent/03_briefs/D-218_REPORT.md": "Ölçümler ve açık adımlar",
+    "superagent/04_docs_memory_context/qa_reports/D-218.json": "BUILDER öz değerlendirmesi",
+    "superagent/00_charter/DECISION_LOG.md": "Yalnız operatör karar satırı",
+    "superagent/03_briefs/D-218_INDEPENDENT_REVIEW.md": "Yalnız bağımsız inceleyici raporu",
+    "superagent/04_docs_memory_context/qa_reports/D-218-review.json": "Yalnız bağımsız inceleme kaydı"
+  },
+  "limits": {
+    "superagent/03_briefs/D-218_BRIEF.md": 90,
+    "superagent/03_briefs/D-218_allowlist.json": 75,
+    "scripts/office_verifier_d218.ps1": 125,
+    "superagent/00_charter/REVIEWER_REGISTRY.json": 14,
+    "AGENTS.md": 140,
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md": 50,
+    "superagent/03_briefs/D-218_REPORT.md": 70,
+    "superagent/04_docs_memory_context/qa_reports/D-218.json": 28
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "review_prep",
+    "journal_sha_unchanged"
+  ]
+}
