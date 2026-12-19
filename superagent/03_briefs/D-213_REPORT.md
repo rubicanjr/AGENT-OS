@@ -136,15 +136,19 @@ Test klonu `bc91db4` (GitHub, tam checkout) sandbox içine kopyalandı; model ar
 Sandbox içinde varsayılan 8765/8767/8899 portları boştu. Test kısayolu `OFIS_AC_TEST.lnk` sandbox masaüstünde,
 hedef `scripts\ofis_ac.ps1`; ana makinedeki `OFIS_AC.lnk` ve kullanıcı servisleri değişmedi (PID ve son yazma ölçüldü).
 Güncelleme adımı (`ofis_guncelle`) private repo kimliği olmadığından fetch'te başarısız oldu; ofis tasarım gereği devam etti.
+Tarayıcı vakaları ana makinedeki Chrome 158 klasörü salt okunur eşlenerek headless + DevTools protokolüyle (yalnız stdlib) koşuldu; bilet ve token yazdırılmadı.
 
 | W | Sonuç | Gözlenen |
 |---|---|---|
-| W01 | KISMİ | Başlatıcı exit 0 (32 sn); 3/3 servis dinliyor; health 200/200/200; index Klasik varsayılan; token dosyası var. Tarayıcı içi eşleştirme ve URL temizliği görsel ölçülmedi. |
+| W01 | PASS | Başlatıcı exit 0 (32 sn); 3/3 servis; health 200/200/200. Headless Chrome (CDP) ile bilet URL'si açıldı: hash temizlendi, Klasik seçili, rozet `BRIDGE ONLINE`, tek canvas, konsol hatası 0. |
 | W02 | KISMİ | İkinci açılış exit 0; üç PID aynı. İkinci sayfa ve İzometrik seçimi ölçülmedi. |
 | W03 | KISMİ | Tam arşivden `--prepare` exit 0, hedefte doğrulama. Arşiv kökü ve tarihli yedek varyantları NOT_RUN. |
 | W04 | KISMİ | Tek bayt bozulmada `complete=False`, geri alınınca `True`. 28 denemenin tamamı ve tarayıcı etkisi ölçülmedi. |
 | W12 | KISMİ | Bridge kesikken viewer 200, control 200, bridge yok. Arayüzdeki "Güncel değil" ve kurtarma ölçülmedi. |
 | W15 | KISMİ | Kapanış sonrası üç port boş; aday SHA sabit. |
-| W05–W11, W13, W14 | NOT_RUN | Tıklama, görsel kare ve iki panel karşılaştırması gerekiyor; tarayıcı otomasyon aracı yok (kurulum yasak). |
+| W05 | PASS | İzometrik tıklanıp hemen Klasik seçildi; 10 sn sonra Klasik etkin, İzometrik pasif (geç sonuç ezmedi). |
+| W06 | KISMİ | İzometrik etkin, "Kamerayı sıfırla" görünür, ipucu metni doğru, konsol hatası 0. 11 GLB, kadraj ve referans görüntü ölçülmedi. |
+| W14 | KISMİ | 10/10 döngüde tek tıkla Klasik geri geldi; canvas sayısı sabit 1; konsol hatası 0. Çizim döngüsü ve sorgu sayısı ölçülmedi. |
+| W07–W11, W13 | NOT_RUN | Sentetik görev günlüğü, 3B karakter tıklaması ve onay akışı gerektiriyor; bu koşuda kurulmadı. |
 
 Koşucu `accept.ps1` ve ham kayıt `accept.jsonl` repo dışı geçici alanda; bu tablo onların özetidir. Bu kabul operatör gözlemi yerine geçmez.
