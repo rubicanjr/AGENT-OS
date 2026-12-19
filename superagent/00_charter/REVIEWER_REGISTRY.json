@@ -3,6 +3,8 @@
    "kritik": true, "yeterlilik": {"karar": "D-183", "tarih": "2026-11-26", "skor": "tarihsel", "not": "D-139..D-182 arasi 18 review"}},
   {"kimlik": "human", "model": "human", "url_tipi": "bos_ya_da_https",
    "kritik": true, "yeterlilik": {"karar": "D-183", "tarih": "2026-11-26", "skor": "muaf", "not": "insan onayi"}},
+  {"kimlik": "deepseek", "model": "deepseek/deepseek-v4.1-flash:free", "url_tipi": "bos_ya_da_https",
+   "kritik": true, "yeterlilik": {"karar": "D-218", "tarih": "2026-12-19", "skor": "yok", "not": "operator karari; sinavsiz, D-194 golge/kor yeterlilik yolu supersede"}},
   {"kimlik": "devin-separate-session", "model": "devin/swe-2.1", "url_tipi": "devin_session",
    "kritik": false, "yeterlilik": {"karar": "D-175", "tarih": "2026-11-20", "skor": "-", "not": "kritik degil"}}
 ]}

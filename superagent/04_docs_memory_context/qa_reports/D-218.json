@@ -1,0 +1,16 @@
+{
+  "decision": "D-218",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 5,
+    "test_kaniti": 3,
+    "guvenlik": 3,
+    "izin_listesi": 5,
+    "armut_degil_elma": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 34,
+  "not": "Builder öz değerlendirmesi. Yalnız defter verisi ve iki metin satırı değişti; ci_gate 88/88 ve review_prep 66/66 yerel çıkış 0. DeepSeek yeterliliği ölçülmedi (operatör kabulü); bağımsız review ve CI kanıtı yok."
+}
