@@ -12,7 +12,7 @@ Runner yalnız açık `output_contract.schema` varsa uygular; sözleşmesiz eski
 ## Yerel self-test kanıtı (BUILDER ölçümü; PASS ilanı değil)
 
 - `python tools/structured_output.py --self-test` -> exit 0, `[OK]` 24/24.
-- `python tools/test_agent_runner.py --self-test` -> exit 0, `[OK]` 19/19.
+- `python tools/test_agent_runner.py --self-test` -> exit 0, `[OK]` 22/22.
 - `python -m py_compile tools/structured_output.py tools/agent_runner.py tools/test_agent_runner.py` -> exit 0.
 - `python scripts/verifier_copy_check.py` -> exit 0, `COPY_CHECK PASS`, `esit_kopya=41`.
 - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office_verifier_d217.ps1 -DryRun -BaseRef origin/master` -> exit 0, `DRYRUN PASS`, checks 13. Bu yalnız yerel BUILDER ölçümüdür; verify kaydı yazılmadı.
@@ -34,8 +34,10 @@ Runner yalnız açık `output_contract.schema` varsa uygular; sözleşmesiz eski
 - Yinelenen alan: `object_pairs_hook` ile `json_duplicate`; son değer sessizce kabul edilmez (R6c).
 - Ham değer sızıntısı: enum mesajı değeri, `additional` konumu ve duplicate mesajı model anahtar adını taşımaz (R6d/R6f, runner R12 işaretçiyle onarım isteği/fallback/history/result).
 - Bozuk `output_contract` (schema obje değil) artık doğrulamayı sessizce kapatmaz; layer2 `schema_type` reject + fallback (R11).
-- Fallback'te validation `value` None yapılır. Onarım deneme üst sınırı değişmedi (varsayılan 2, tavan 3).
-- Ret/kesilme/hak tükenmesi: structured_output R1b/R1c/R4c ve runner R9 ayrı ölçülür; runner düzeyinde ret ve kesilme ayrı testlenmedi (test dosyası limiti 165).
+- Fallback'te validation `value` None yapılır.
+- Brief/kod farkı: brief R6 tek onarım der; kod paket `max_attempts=3` ile iki onarıma izin veriyordu. Tavan 2 toplam çağrıya indirildi (R9 artık 3 isteyen pakette 2 çağrı ölçer).
+- Brief satır 18 hata mesajında iki karşılaştırılan değeri ister; operatörün 19 Aralık talimatı ham model değerini yasaklar. Enum/şema mesajı değeri taşımaz; çağıranın verdiği iş kuralı metni (R4a) korunur. Operatör onayı gerekir.
+- Runner düzeyinde ayrı testler: sağlayıcı reddi ve kesik yanıt onarımsız tek çağrı (R13), hak tükenmesi (R9), onarım sırasında taşıma hatası infra_fail ve ham değer yok (R14).
 - Kapsam dışı bulgu: `semantic`/`validators` callable istisna metni hata mesajına girer; çağıranın kodudur, bu kararda değiştirilmedi.
 
 ## Sınırlar ve TRAP
@@ -62,10 +64,10 @@ Rapor kendi özetini içermez. Satır ve SHA-256 ham dosyalar üzerinden ölçü
 | superagent/03_briefs/D-217_allowlist.json | 50/90 | 9b3956dfda29da9cfc09d4f9e0cd5098e38e37c8b17eaa993682b422e2df3be7 |
 | scripts/office_verifier_d217.ps1 | 113/125 | 74accf57c96d622ee6df9b33a57aa49d0a434b9497eac9b44f2d7d1402c351de |
 | tools/structured_output.py | 221/230 | 94eabe8d6d38bbefbbdc8237c730857a273034ff1fa4ddff55c3ee51bd9fd38f |
-| tools/agent_runner.py | 282/285 | ae163b3e93ae7a2a2f80b1eeade5a4871b18136d7d8da5dd0837575c3dfc3c10 |
-| tools/test_agent_runner.py | 159/165 | cad79753f03ce0a27ceea80f54f1a747b5c7d96c8c1b7fb3f398781b832333b0 |
+| tools/agent_runner.py | 282/285 | fbf1e67b1473bf564f531584ce5330caea31981b2de549fe46980473c37f85d0 |
+| tools/test_agent_runner.py | 164/165 | c69c1fad4abb39e4b842877e1dfbdf034ad8cc8992421ef07137f3d18753cdcf |
 | scripts/ci_regression.txt | 22/30 | 00967536d65e80973ce961af3cc0a69e623227bbab6d522ea9d8b8dccc96d487 |
-| superagent/04_docs_memory_context/qa_reports/D-217.json | 16/30 | f0da41f153770b068f94581655e106c3f5fcb77e9f3962b2f4dc509adaea7bbe |
+| superagent/04_docs_memory_context/qa_reports/D-217.json | 16/30 | a749ac43b3ba3faad665c9f74d88612cf4693732ccbc4e8dd1a01d538e4e265c |
 
 ## Kapanış durumu
 

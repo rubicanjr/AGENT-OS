@@ -147,10 +147,10 @@ class Runner:
             n = int((self.output_contract() or {}).get("max_attempts", 2))
         except (TypeError, ValueError):
             n = 2
-        return max(1, min(3, n))
+        return max(1, min(2, n))
 
     def _validated_call(self, backend, user_message):
-        # output_contract yoksa eski tek cagri; varsa en cok 2 ek onarim, ham invalid cikti dondurulmez.
+        # output_contract yoksa eski tek cagri; varsa en cok 1 onarim (brief R6), ham invalid cikti dondurulmez.
         res, validation, attempt = self._call(backend, user_message), None, 1
         if not res["ok"]:
             return res
