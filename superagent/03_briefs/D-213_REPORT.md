@@ -136,7 +136,7 @@ Test klonu `bc91db4` (GitHub, tam checkout) sandbox içine kopyalandı; model ar
 Sandbox içinde varsayılan 8765/8767/8899 portları boştu. Test kısayolu `OFIS_AC_TEST.lnk` sandbox masaüstünde,
 hedef `scripts\ofis_ac.ps1`; ana makinedeki `OFIS_AC.lnk` ve kullanıcı servisleri değişmedi (PID ve son yazma ölçüldü).
 Güncelleme adımı (`ofis_guncelle`) private repo kimliği olmadığından fetch'te başarısız oldu; ofis tasarım gereği devam etti.
-Tarayıcı vakaları ana makinedeki Chrome 158 klasörü salt okunur eşlenerek headless + DevTools protokolüyle (yalnız stdlib) koşuldu; bilet ve token yazdırılmadı.
+Tarayıcı vakaları ana makinedeki Chrome 158 klasörü salt okunur eşlenerek headless + DevTools protokolüyle (yalnız stdlib) koşuldu; bilet ve token yazdırılmadı. W08–W10 için test klonu içinde ayrı bir günlük (`_kabul_journal.jsonl`) kullanıldı; gerçek günlüğe yazılmadı. Konsol hatası tüm tarayıcı koşularında 0.
 
 | W | Sonuç | Gözlenen |
 |---|---|---|
@@ -149,6 +149,9 @@ Tarayıcı vakaları ana makinedeki Chrome 158 klasörü salt okunur eşlenerek 
 | W05 | PASS | İzometrik tıklanıp hemen Klasik seçildi; 10 sn sonra Klasik etkin, İzometrik pasif (geç sonuç ezmedi). |
 | W06 | KISMİ | İzometrik etkin, "Kamerayı sıfırla" görünür, ipucu metni doğru, konsol hatası 0. 11 GLB, kadraj ve referans görüntü ölçülmedi. |
 | W14 | KISMİ | 10/10 döngüde tek tıkla Klasik geri geldi; canvas sayısı sabit 1; konsol hatası 0. Çizim döngüsü ve sorgu sayısı ölçülmedi. |
-| W07–W11, W13 | NOT_RUN | Sentetik görev günlüğü, 3B karakter tıklaması ve onay akışı gerektiriyor; bu koşuda kurulmadı. |
+| W08 | KISMİ | Sentetik test günlüğünde WIN-B17 `IN_PROGRESS → WAITING_DECISION`: pano sütunu değişti, onay kuyruğunda göründü; WIN-V41 sabit. Halka rengi, karar balonu ve Chat/Konsol yanıtı ölçülmedi. |
+| W09 | KISMİ | WIN-B30 beş durumda: pano sütunu her adımda doğru; onay kuyruğu yalnız WAITING_DECISION'da. Karakter halkası ölçülmedi. |
+| W10 | KISMİ | Panodan WIN-B17 seçildi; yeni görev (WIN-B29) eklenince seçim korundu; Konsol görev seçicisi WIN-B17. Karakterden seçim ve görev devri ölçülmedi. |
+| W07, W11, W13 | NOT_RUN | 3B karakter tıklaması, çelişki/bozuk olay senaryoları ve onay akışı bu koşuda kurulmadı. |
 
 Koşucu `accept.ps1` ve ham kayıt `accept.jsonl` repo dışı geçici alanda; bu tablo onların özetidir. Bu kabul operatör gözlemi yerine geçmez.
