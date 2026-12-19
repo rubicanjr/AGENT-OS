@@ -44,10 +44,23 @@ def _unsupported(schema, path="$"):
         return [issue(path, "schema_type", "schema obje degil")]
     bad = sorted(k for k in schema if k not in ALLOWED)
     out = [issue(path, "schema_unsupported", "desteklenmeyen schema anahtari: " + k) for k in bad]
-    for name, sub in (schema.get("properties") or {}).items():
-        out += _unsupported(sub, path + "." + str(name))
-    if isinstance(schema.get("items"), dict):
+    props = schema.get("properties")
+    if props is not None and not isinstance(props, dict):
+        out.append(issue(path + ".properties", "schema_type", "properties obje olmali"))
+    elif isinstance(props, dict):
+        for name, sub in props.items():
+            out += _unsupported(sub, path + "." + str(name))
+    req = schema.get("required")
+    if req is not None and (not isinstance(req, list) or any(not isinstance(x, str) for x in req)):
+        out.append(issue(path + ".required", "schema_type", "required string listesi olmali"))
+    if "items" in schema and not isinstance(schema.get("items"), dict):
+        out.append(issue(path + ".items", "schema_type", "items obje olmali"))
+    elif isinstance(schema.get("items"), dict):
         out += _unsupported(schema["items"], path + "[]")
+    if "enum" in schema and not isinstance(schema.get("enum"), list):
+        out.append(issue(path + ".enum", "schema_type", "enum liste olmali"))
+    if "additionalProperties" in schema and not isinstance(schema.get("additionalProperties"), bool):
+        out.append(issue(path + ".additionalProperties", "schema_type", "additionalProperties bool olmali"))
     return out
 
 
@@ -102,7 +115,7 @@ def validate_response(content, schema, finish_reason=None, semantic=None, valida
         return result(0 if err["type"] == "empty_content" else 1, "reject" if err["type"] == "empty_content" else "repair", issues=[err])
     problems = validate_schema(value, schema or {})
     if problems:
-        action = "reject" if any(i["type"] == "schema_unsupported" for i in problems) else "repair"
+        action = "reject" if any(i["type"].startswith("schema_") for i in problems) else "repair"
         return result(2, action, value, problems)
     if semantic is not None:
         try:
@@ -171,8 +184,10 @@ def self_test():
     # R5 sema desteklenmeyen anahtar fail-closed
     r=validate_response('{"status":"ok","total":1}', dict(schema, patternProperties={}))
     ok.append(("R5 unsupported schema fail-closed", not r["ok"] and r["issues"][0]["type"]=="schema_unsupported"))
+    r=validate_response('{"status":"ok","total":1}', {"type":"object","properties":[]})
+    ok.append(("R5b malformed schema cokmeden reject", not r["ok"] and r["action"]=="reject"))
     for n,p in ok: print(("[OK]  " if p else "[FAIL] ")+n)
-    return 0 if all(p for _,p in ok) and len(ok)==17 else 1
+    return 0 if all(p for _,p in ok) and len(ok)==18 else 1
 
 def main(argv):
     if "--self-test" in argv: return self_test()

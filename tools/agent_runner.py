@@ -189,6 +189,10 @@ class Runner:
         # tek tur: model yaniti -> guardrail -> (gerekirse) red -> gecmis + route row
         r = self.model_call(user_message)
         hits = guardrail_check(r["text"], self.package)
+        if hits and r.get("validation"):
+            v = dict(r["validation"])
+            v["value"] = None
+            r["validation"] = v
         out = r["text"] if not hits else "[GUARDRAIL_BLOCKED: %s] yanit gosterilmedi." % ",".join(hits)
         row = {"user": user_message, "assistant": out, "violations": hits,
                "route": self.route_info, "fallback": bool(r.get("fallback"))}

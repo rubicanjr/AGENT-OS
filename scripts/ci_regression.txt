@@ -19,4 +19,4 @@ eval_task_runner 15
 kanit_dogrula 28
 review_prep 66
 office_health 65
-structured_output 17
+structured_output 18

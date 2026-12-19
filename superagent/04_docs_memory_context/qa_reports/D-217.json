@@ -12,5 +12,5 @@
     "rapor": 5
   },
   "total": 36,
-  "not": "Builder öz değerlendirmesi. structured_output 17/17 ve test_agent_runner 16/16 yerel çıkış 0. Bağımsız review ve CI kanıtı yok; canlı sağlayıcı doğrulanmadı."
+  "not": "Builder öz değerlendirmesi. structured_output 18/18 ve test_agent_runner 17/17 yerel çıkış 0. Bağımsız review ve CI kanıtı yok; canlı sağlayıcı doğrulanmadı."
 }

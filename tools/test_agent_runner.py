@@ -109,6 +109,15 @@ def self_test():
         r9, s9 = probe("respan", p7)
         ok.append(("R9 ikinci invalid -> fallback + ham cikti sizdirilmaz",
                    s9["fallback"] is True and s9.get("invalid_output") is True and "status" not in s9["text"]))
+        leak_schema = {"type": "object", "required": ["status", "answer"], "properties": {"status": {"type": "string"}, "answer": {"type": "string"}}}
+        p10 = dict(pkg, output_contract={"schema": leak_schema})
+        urllib.request.urlopen = lambda *a, **k: _resp({"choices": [{"finish_reason": "stop",
+            "message": {"content": json.dumps({"status": "ok", "answer": "kisi@example.com"})}}]})
+        r10, s10 = probe("respan", p10)
+        row10 = r10.history[-1]
+        ok.append(("R10 guardrail blokunda validation value sizmaz",
+                   s10["violations"] and row10.get("validation", {}).get("value") is None
+                   and "kisi@example.com" not in json.dumps(row10, ensure_ascii=False)))
     finally:
         urllib.request.urlopen = orig
         for k, v in saved.items():
