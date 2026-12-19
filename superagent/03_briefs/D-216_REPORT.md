@@ -3,6 +3,18 @@
 Taban 1f818426c0e1907c988c8595229ada0d32ea8f77. BUILDER ölçümü, Ubuntu.
 Aday, raporu içeren PR commit'idir. Bağımsız inceleme YAPILMADI.
 
+## 19 Aralık 2026 · master birleştirmesi
+
+PR base'i 7be5c7997937bdf0a951de165100ff7200484a91 ile güncellendi.
+Birleştirme commit'i 8901dac59b84a89144e56cc87c03c562d3a51e44; D-216 farkı 8 yol kaldı.
+Birleştirme sonrası yerel BUILDER ölçümü (Windows 11 + Git Bash; PASS ilanı değil):
+`python -B tools/agent_packager.py --self-test` çıkış 0, 24/24.
+`python -B tools/test_agent_runner.py --self-test` çıkış 0, 13/13.
+`python -B tools/skill_lint.py --self-test` çıkış 0, 12/12.
+`python -B scripts/premium_eval_check.py` çıkış 0, 34 kontrol, 0 hata.
+`office_verifier_d216.ps1 -DryRun -BaseRef origin/master` çıkış 0, PASS, 13 kontrol.
+`python scripts/ci_gate.py --event local` çıkış 1; yalnız operatör karar satırı ve bağımsız review kaydı eksik.
+
 ## Kök neden ve değişiklik
 
 Tabanda eski biçim zorunluydu. Güncel kaynak reddedilince self-test üretilmeyen dosyayı açıyordu.
