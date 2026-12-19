@@ -4,8 +4,10 @@
 import json, os, re, sys, time, urllib.error, urllib.request
 try:
     from memory import MemoryLayer
+    from structured_output import error_message, repair_decision, validate_response
 except ImportError:  # paket olarak ice aktarimda
     from tools.memory import MemoryLayer
+    from tools.structured_output import error_message, repair_decision, validate_response
 BANNED = ["İşte sonuç", "Iste sonuc", "Umarım yardımcı", "Umarim yardimci", "Bir yapay zeka modeli olarak",
           "Adım adım düşünelim", "Adim adim dusunelim", "Umarım bu yardımcı olur"]
 CRED = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
@@ -113,7 +115,9 @@ class Runner:
             try:
                 with urllib.request.urlopen(req, timeout=60) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
-                return {"ok": True, "text": scrub(data["choices"][0]["message"]["content"])}
+                choice = data["choices"][0]
+                return {"ok": True, "text": scrub(choice["message"]["content"]),
+                        "finish_reason": choice.get("finish_reason")}
             except urllib.error.HTTPError as e:
                 if e.code not in RETRY_CODES or attempt:  # bootcamp: yalniz 429/504, tek retry
                     return {"ok": False, "error": "HTTP_%d" % e.code}
@@ -122,15 +126,62 @@ class Runner:
                 return {"ok": False, "error": type(e).__name__}
         return {"ok": False, "error": "RETRY_EXHAUSTED"}
 
+    def output_contract(self):
+        # Ek alan geriye uyumlu; yalniz schema objesi tasiyan acik sozlesme uygulanir.
+        c = ((self.package or {}).get("output_contract"))
+        return c if isinstance(c, dict) and isinstance(c.get("schema"), dict) else None
+
+    def validate_output(self, res):
+        c = self.output_contract()
+        if c is None:
+            return None
+        return validate_response(res.get("text"), c["schema"], finish_reason=res.get("finish_reason"))
+
+    def _max_attempts(self):
+        try:
+            n = int((self.output_contract() or {}).get("max_attempts", 2))
+        except (TypeError, ValueError):
+            n = 2
+        return max(1, min(3, n))
+
+    def _validated_call(self, backend, user_message):
+        # output_contract yoksa eski tek cagri; varsa en cok 2 ek onarim, ham invalid cikti dondurulmez.
+        res, validation, attempt = self._call(backend, user_message), None, 1
+        if not res["ok"]:
+            return res
+        validation = res["validation"] = self.validate_output(res)
+        if validation is None or validation["ok"]:
+            return res
+        while repair_decision(validation, attempt, self._max_attempts()) == "repair":
+            prompt = (str(user_message) + "\n\nOnceki model ciktisi gecersiz. Yalniz sozlesmeye uyan JSON uret. Hatalar: "
+                      + error_message(validation["issues"]))
+            attempt += 1
+            res = self._call(backend, prompt)
+            if not res["ok"]:
+                return res
+            validation = res["validation"] = self.validate_output(res)
+            if validation["ok"]:
+                return res
+        res["invalid_output"] = True
+        return res
+
     def model_call(self, user_message):
         # mock deterministik; canli hata -> infra_fail + mock fallback (exit degismez)
         self.route_info = r = self.route()
         if r["backend"] == "mock":
             tools = ", ".join(self.package.get("tools") or []) or "yok"
             return {"ok": True, "fallback": False, "text": "[MOCK:%s] soru alindi. tools=[%s]. Kanit yok; iddia uretilmedi." % (r["selected"], tools)}
-        res = self._call(r["backend"], user_message)
+        res = self._validated_call(r["backend"], user_message)
+        if res["ok"] and not res.get("invalid_output"):
+            out = {"ok": True, "fallback": False, "text": res["text"]}
+            if res.get("validation"):
+                out["validation"] = res["validation"]
+            return out
         if res["ok"]:
-            return {"ok": True, "fallback": False, "text": res["text"]}
+            v = res.get("validation") or {}
+            return {"ok": True, "fallback": True, "invalid_output": True, "validation": v,
+                    "text": "[FALLBACK:invalid_output] %s ciktisi sozlesmeyi saglamadi (%s). Kanit yok; iddia uretilmedi."
+                            % (r["backend"], error_message(v.get("issues") or []))}
         return {"ok": True, "fallback": True, "infra_fail": res["error"],
                 "text": "[FALLBACK:mock] %s infra_fail (%s). Kanit yok; iddia uretilmedi." % (r["backend"], res["error"])}
 
@@ -141,12 +192,17 @@ class Runner:
         out = r["text"] if not hits else "[GUARDRAIL_BLOCKED: %s] yanit gosterilmedi." % ",".join(hits)
         row = {"user": user_message, "assistant": out, "violations": hits,
                "route": self.route_info, "fallback": bool(r.get("fallback"))}
-        if r.get("infra_fail"):
-            row["infra_fail"] = r["infra_fail"]
+        for key in ("infra_fail", "validation", "invalid_output"):
+            if key in r:
+                row[key] = r[key]
         self.history.append(row)
         self.last_status = "BLOCKED" if hits else "ANSWERED"
-        return {"ok": True, "error": None, "text": out, "violations": hits,
-                "route": self.route_info, "fallback": bool(r.get("fallback"))}
+        result = {"ok": True, "error": None, "text": out, "violations": hits,
+                  "route": self.route_info, "fallback": bool(r.get("fallback"))}
+        for key in ("infra_fail", "validation", "invalid_output"):
+            if key in r:
+                result[key] = r[key]
+        return result
 
     def _msgs(self, initial, inputs):
         # sira: initial + inputs, tukenince stdin; exit/EOF'ta sessizce biter

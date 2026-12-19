@@ -1,0 +1,16 @@
+{
+  "decision": "D-217",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 3,
+    "test_kaniti": 5,
+    "guvenlik": 5,
+    "izin_listesi": 5,
+    "armut_degil_elma": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 36,
+  "not": "Builder öz değerlendirmesi. structured_output 17/17 ve test_agent_runner 16/16 yerel çıkış 0. Bağımsız review ve CI kanıtı yok; canlı sağlayıcı doğrulanmadı."
+}

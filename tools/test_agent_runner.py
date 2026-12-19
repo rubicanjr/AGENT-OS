@@ -55,9 +55,9 @@ def self_test():
     saved = {k: os.environ.pop(k, None) for k in ("AGENT_OS_BACKEND", LIVE) + ENV_KEYS}
     orig, calls = urllib.request.urlopen, []
 
-    def probe(backend):
+    def probe(backend, package=None):
         runner = Runner(provider=backend)
-        runner.package = pkg
+        runner.package = package or pkg
         return runner, runner.say("merhaba")
 
     try:
@@ -84,6 +84,31 @@ def self_test():
         r6, s6 = probe("deep")
         ok.append(("R6 HTTPError -> infra_fail + fallback, exit degismez",
                    s6["ok"] is True and s6["fallback"] is True and r6.history[-1].get("infra_fail") == "HTTP_503"))
+        schema = {"type": "object", "required": ["status", "answer"], "additionalProperties": False,
+                  "properties": {"status": {"enum": ["ok"]}, "answer": {"type": "string"}}}
+        p7 = dict(pkg, output_contract={"schema": schema, "max_attempts": 2})
+        urllib.request.urlopen = lambda *a, **k: _resp({"choices": [{"finish_reason": "stop",
+            "message": {"content": json.dumps({"status": "ok", "answer": "kanitli cevap"})}}]})
+        r7, s7 = probe("respan", p7)
+        ok.append(("R7 gecerli structured output kabul + validation row",
+                   s7.get("validation", {}).get("ok") is True and s7["validation"]["value"]["answer"] == "kanitli cevap"))
+        payloads = [
+            {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"status": "ok"})}}]},
+            {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"status": "ok", "answer": "onardi"})}}]}]
+        reqs = []
+        def seq(req, *a, **k):
+            reqs.append(json.loads(req.data.decode("utf-8")))
+            return _resp(payloads.pop(0))
+        urllib.request.urlopen = seq
+        r8, s8 = probe("respan", p7)
+        second = reqs[1]["messages"][-1]["content"] if len(reqs) > 1 else ""
+        ok.append(("R8 ilk invalid -> tek onarim cagrisi + hata ayrintisi",
+                   len(reqs) == 2 and "$.answer" in second and s8.get("validation", {}).get("ok") is True))
+        bad = {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"status": "ok"})}}]}
+        urllib.request.urlopen = lambda *a, **k: _resp(bad)
+        r9, s9 = probe("respan", p7)
+        ok.append(("R9 ikinci invalid -> fallback + ham cikti sizdirilmaz",
+                   s9["fallback"] is True and s9.get("invalid_output") is True and "status" not in s9["text"]))
     finally:
         urllib.request.urlopen = orig
         for k, v in saved.items():

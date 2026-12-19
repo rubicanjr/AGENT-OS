@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+# structured_output.py - D-217 katmanli model cikti dogrulamasi. Yalniz stdlib.
+import json, sys
+
+ALLOWED = {"type", "required", "properties", "additionalProperties", "items", "enum"}
+TRUNCATED = {"length", "max_tokens"}
+REFUSED = {"refusal", "content_filter"}
+
+
+def issue(loc, typ, msg):
+    return {"loc": str(loc), "type": str(typ), "msg": str(msg)}
+
+
+def parse_json_content(text):
+    """(deger, issue|None); bos/bozuk icerik ayrilir, ham icerik saklanmaz."""
+    if not isinstance(text, str) or not text.strip():
+        return None, issue("$", "empty_content", "model yaniti bos")
+    try:
+        return json.loads(text), None
+    except (ValueError, TypeError) as e:
+        return None, issue("$", "json_syntax", "JSON parse edilemedi: " + str(e).splitlines()[0])
+
+
+def _type_ok(value, typ):
+    if typ == "object":
+        return isinstance(value, dict)
+    if typ == "array":
+        return isinstance(value, list)
+    if typ == "string":
+        return isinstance(value, str)
+    if typ == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if typ == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if typ == "boolean":
+        return isinstance(value, bool)
+    if typ == "null":
+        return value is None
+    return False
+
+
+def _unsupported(schema, path="$"):
+    if not isinstance(schema, dict):
+        return [issue(path, "schema_type", "schema obje degil")]
+    bad = sorted(k for k in schema if k not in ALLOWED)
+    out = [issue(path, "schema_unsupported", "desteklenmeyen schema anahtari: " + k) for k in bad]
+    for name, sub in (schema.get("properties") or {}).items():
+        out += _unsupported(sub, path + "." + str(name))
+    if isinstance(schema.get("items"), dict):
+        out += _unsupported(schema["items"], path + "[]")
+    return out
+
+
+def validate_schema(value, schema, path="$"):
+    """Desteklenen JSON Schema alt kumesi; desteklenmeyen anahtar fail-closed."""
+    bad = _unsupported(schema, path)
+    if bad:
+        return bad
+    out = []
+    typ = schema.get("type")
+    if typ is not None:
+        types = typ if isinstance(typ, list) else [typ]
+        if not any(_type_ok(value, t) for t in types):
+            return out + [issue(path, "type", "beklenen tip " + "/".join(map(str, types)))]
+    if "enum" in schema and value not in schema["enum"]:
+        out.append(issue(path, "enum", "deger izinli enum disinda: " + repr(value)))
+    if isinstance(value, dict):
+        props = schema.get("properties") or {}
+        for key in schema.get("required") or []:
+            if key not in value:
+                out.append(issue(path + "." + str(key), "required", "zorunlu alan yok"))
+        for key, val in value.items():
+            if key in props:
+                out += validate_schema(val, props[key], path + "." + str(key))
+            elif schema.get("additionalProperties") is False:
+                out.append(issue(path + "." + str(key), "additional", "tanimlanmamis alan"))
+    if isinstance(value, list) and isinstance(schema.get("items"), dict):
+        for i, item in enumerate(value):
+            out += validate_schema(item, schema["items"], path + "[" + str(i) + "]")
+    return out
+
+
+def _issues(raw, loc="$", typ="business"):
+    out = []
+    for x in raw or []:
+        out.append(x if isinstance(x, dict) and {"loc", "type", "msg"} <= set(x) else issue(loc, typ, x))
+    return out
+
+
+def validate_response(content, schema, finish_reason=None, semantic=None, validators=()):
+    """layer0 zarf -> layer1 JSON -> layer2 sema -> layer3 is -> layer4 istek."""
+    def result(layer, action, value=None, issues=()):
+        return {"ok": action == "proceed", "layer": layer, "action": action,
+                "value": value, "issues": list(issues)}
+    fr = str(finish_reason or "").strip().lower()
+    if fr in TRUNCATED:
+        return result(0, "fallback", issues=[issue("$", "output_truncated", "finish_reason=" + fr)])
+    if fr in REFUSED:
+        return result(0, "reject", issues=[issue("$", "output_refused", "finish_reason=" + fr)])
+    value, err = parse_json_content(content)
+    if err:
+        return result(0 if err["type"] == "empty_content" else 1, "reject" if err["type"] == "empty_content" else "repair", issues=[err])
+    problems = validate_schema(value, schema or {})
+    if problems:
+        action = "reject" if any(i["type"] == "schema_unsupported" for i in problems) else "repair"
+        return result(2, action, value, problems)
+    if semantic is not None:
+        try:
+            problems = _issues(semantic(value))
+        except Exception as e:
+            problems = [issue("$", "semantic_error", type(e).__name__ + ": " + str(e))]
+        if problems:
+            return result(3, "repair", value, problems)
+    for fn in validators or []:
+        try:
+            problems = _issues(fn(value), typ="request")
+        except Exception as e:
+            problems = [issue("$", "request_error", type(e).__name__ + ": " + str(e))]
+        if problems:
+            return result(4, "repair", value, problems)
+    return result(4, "proceed", value)
+
+
+def error_message(issues):
+    parts = []
+    for i in issues or []:
+        parts.append("[%s] %s: %s" % (i.get("loc", "$"), i.get("type", "unknown"), i.get("msg", "")))
+    msg = "; ".join(parts) or "dogrulama hatasi yok"
+    return msg[:500]
+
+
+def repair_decision(result, attempt=1, max_attempts=2):
+    if result.get("ok"):
+        return "proceed"
+    if result.get("action") in ("reject", "fallback"):
+        return result.get("action")
+    return "repair" if int(attempt) < int(max_attempts) else "fallback"
+
+
+def self_test():
+    schema = {"type":"object","required":["status","total"],"additionalProperties":False,
+              "properties":{"status":{"enum":["ok","unreadable"]},"total":{"type":"number"},
+                            "items":{"type":"array","items":{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}}}}
+    ok=[]
+    # R1 zarf kontrolleri
+    r=validate_response("", schema); ok.append(("R1a bos icerik layer0", r["layer"]==0 and r["action"]=="reject" and not r["ok"]))
+    r=validate_response("{}", schema, finish_reason="length"); ok.append(("R1b length layer0 fallback", r["layer"]==0 and r["action"]=="fallback"))
+    r=validate_response("{}", schema, finish_reason="content_filter"); ok.append(("R1c ret layer0 reject", r["layer"]==0 and r["action"]=="reject"))
+    # R2 sozdizimi ve sema
+    r=validate_response("{", schema); ok.append(("R2a bozuk JSON layer1", r["layer"]==1 and r["issues"][0]["type"]=="json_syntax"))
+    r=validate_response('{"status":"ok"}', schema); ok.append(("R2b eksik alan loc", r["layer"]==2 and any(i["loc"]=="$.total" and i["type"]=="required" for i in r["issues"])))
+    r=validate_response('{"status":"bad","total":1}', schema); ok.append(("R2c enum hatasi", any(i["type"]=="enum" for i in r["issues"])))
+    r=validate_response('{"status":"ok","total":"1"}', schema); ok.append(("R2d tip hatasi", any(i["loc"]=="$.total" and i["type"]=="type" for i in r["issues"])))
+    r=validate_response('{"status":"ok","total":1,"x":0}', schema); ok.append(("R2e fazla alan", any(i["type"]=="additional" for i in r["issues"])))
+    r=validate_response('{"status":"ok","total":1,"items":[{"name":"a"}]}', schema); ok.append(("R2f gecerli kayit", r["ok"] and r["layer"]==4))
+    r=validate_response('{"status":"ok","total":1,"items":[{}]}', schema); ok.append(("R2g ic ice required loc", any(i["loc"]=="$.items[0].name" for i in r["issues"])))
+    # R3 anlam ve istek kontrolu
+    sem=lambda v: [] if v.get("total")==1 else [issue("$.total","business","total kalemlerle uyusmuyor")]
+    r=validate_response('{"status":"ok","total":2}', schema, semantic=sem)
+    ok.append(("R3a is kurali layer3", r["layer"]==3 and r["issues"][0]["loc"]=="$.total"))
+    req=lambda v: [] if v.get("status")=="ok" else ["durum ok degil"]
+    r=validate_response('{"status":"ok","total":1}', schema, validators=[req])
+    ok.append(("R3b istek kontrolu layer4 pass", r["ok"] and r["layer"]==4))
+    # R4 mesaj ve karar
+    msg=error_message(r["issues"] or [issue("$.total","business","2 != 1")])
+    ok.append(("R4a hata mesaji alan/tur/deger", "$.total" in msg and "business" in msg and "2 != 1" in msg and "http" not in msg))
+    bad={"ok":False,"layer":2,"action":"repair","issues":[issue("$","type","x")]}
+    ok.append(("R4b hak varken repair", repair_decision(bad,1,2)=="repair"))
+    ok.append(("R4c hak dolunca fallback", repair_decision(bad,2,2)=="fallback"))
+    ok.append(("R4d layer0 ret reject", repair_decision({"ok":False,"layer":0,"action":"reject"},1,2)=="reject"))
+    # R5 sema desteklenmeyen anahtar fail-closed
+    r=validate_response('{"status":"ok","total":1}', dict(schema, patternProperties={}))
+    ok.append(("R5 unsupported schema fail-closed", not r["ok"] and r["issues"][0]["type"]=="schema_unsupported"))
+    for n,p in ok: print(("[OK]  " if p else "[FAIL] ")+n)
+    return 0 if all(p for _,p in ok) and len(ok)==17 else 1
+
+def main(argv):
+    if "--self-test" in argv: return self_test()
+    print("kullanim: python tools/structured_output.py --self-test")
+    return 2
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
