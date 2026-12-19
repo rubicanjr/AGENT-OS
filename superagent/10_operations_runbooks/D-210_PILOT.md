@@ -1,0 +1,73 @@
+# D-210 · D-209 pilotunda belirsiz oluşturma sonrası kurtarma
+
+**Canlı pilot beklemede.** Bu prosedür tek makinede, yerel diskte ve aynı OS kullanıcısıyla
+çalışan yalıtılmış Control içindir. Sağlayıcının kesin kanıt sağlayabildiği canlı ortamda doğrulanmadı.
+Bu çalışma sırasında gerçek API çağrısı yapılmadı.
+
+## Önce mevcut durumu koru
+
+1. Yalnız mevcut D-209 pilot günlüğü ve aynı teyit deposuyla çalış. Eski sürüm yazarını
+   aynı anda çalıştırma. Günlüğü, claim dosyalarını ve teyitleri olduğu yerde koru.
+   Günlüğü boşaltmak, claim silmek, yeni dizine geçmek veya süreye göre kilit kaldırmak yasak.
+2. Aynı işletim sistemi kullanıcısıyla D-208 üzerinden eşleş. D-209 kartını seç.
+   Görev, kaynak SHA, oturum ve son durumu oku. Aynı kimlikte yeniden başlatma mevcut kartı getirir.
+   Farklı kimlikte 409 pilot_busy alırsan açık görevlerin tümünü gözden geçir.
+3. SCHEDULED veya IN_PROGRESS bekleme noktasıdır. Kesintide otomatik yeniden gönderim ve
+   operatör kapanışı yoktur. İşleyen yazarı ve sağlayıcı kaydını incele. İlerlemiyorsa dur ve
+   operatöre bildir. Bir işlemin sonlanması sağlayıcı oturumunun sonlandığını kanıtlamaz.
+
+## Hangi kart kapanabilir?
+
+Yalnız ON_HOLD ile submission_uncertain, missing_session, access_denied, result_timeout,
+result_unavailable, session_mismatch veya builder_stopped. Zaman aşımı, listede görünmeme,
+eksik erişim veya çalışan bir oturumda **bekle**. Sağlayıcı kayıtlarında aynı kuruluş,
+görev, kaynak SHA ve tekil oluşturma denemesini doğrula. İki olası sonuç vardır.
+
+| Sağlayıcı kanıtı | Seçim | Gereken oturum |
+|---|---|---|
+| Bu denemenin oturumu kesin olarak sonlanmış | terminated | Karttaki kimlik veya kart boşsa kanıtın tekil olarak eşlediği devin- kimliği |
+| Sağlayıcı bu denemenin oturum oluşturmadığını açıkça teyit etmiş | not_created | Kart ve kanıtta oturum yok |
+
+Çelişkide dur. Dış kaydın gerçekliğini Rubi doğrular. Control gövdeyi ve yerel bağı denetler.
+Başka denemeye ait bir kaydı kullanma. Ham belgeyi, URL'yi, anahtarı veya oturum sırrını yapıştırma.
+
+## Kapanışı kaydet ve denetle
+
+1. Eşleşmiş konsolda seçili kart yenilendiğinde **Sağlayıcı kaydıyla kapat** düğmesini kullan.
+   Sonucu ve gerekirse oturum kimliğini gir. Kalıcı vaka kimliği 1–96 karakterdir.
+   İlk karakter ASCII harf veya rakam, kalanı bunlara ek olarak nokta, alt çizgi ve tire olabilir.
+2. Görev, SHA, olay sıra numarası ve özeti, sonuç, oturum ve referansı karşılaştır.
+   Doğrulama beyanından sonra aynı seçimde 60 saniye içinde tek kullanımlık ikinci onayı ver.
+   409 approval_expired veya closure_conflict durumunda güncel kartı ve kanıtı yeniden incele.
+   401'de yeniden eşleş. 403'te yalıtımı, oturumu ve kökeni kontrol et. 400'de alanları düzelt.
+3. Aynı görevi tekrar oku. 200 ve ON_HOLD/closed_terminated veya ON_HOLD/closed_not_created
+   bekle. Bu sonuç önceki görevi başarılı saymaz. Kapanış için oluşturma çağrısı gerekmez.
+   Yanıt kaybolursa önce aynı kartı oku. Diğer açık görevler varsa her birini ayrıca değerlendir.
+4. Tüm engeller kalktığında yeni görev için seçimi temizle ve yeni onay al. Eski hazır onay
+   pilot sırası değişmişse 409 verir. Normal doğrulanmış teslim WAITING_DECISION/verified olur.
+   Kesin istek öncesi retler ve sonlanmış teslimin doğrulama hataları yeni görevi engellemez.
+
+## 503 pilot_unavailable
+
+Okuma veya teyit tutarsızsa **başlatmayı ve kapanışı durdur**. Günlük, rezervasyon ve teyitleri
+değiştirmeden operatöre aktar. Yarım yazı veya tek taraflı teyit için elle olay ekleme.
+Kayıt silme ve otomatik onarım uygulanmaz. Tutarsızlık çözümü ayrı inceleme gerektirir.
+
+- Pilot günlüğü repo kökü altında .d209-* dizinindeki pilot.jsonl, rezervasyon aynı dizinde görev.claim.
+- Teyit yolu token_dir()/pilot-closures/{journal_id}/{task_id}-{event_seq}.json.
+  AGENT_OS_TOKEN_DIR varsa onu, yoksa LOCALAPPDATA veya kullanıcı evindeki agent_os dizinini kullanır.
+  Aynı mutlak repo dışı yolu koru. POSIX'te dizinler 0700 ve dosya 0600, Windows'ta
+  teyit dizinleri ve dosyası yalnız sahip FullControl. Bağlantı ve izin hatalarında dur.
+  Control yeni POSIX kullanıcı dizinini 0700 ile oluşturur. Eski 0755 veya 0775 dizin 503 verir.
+  Operatör aynı yolun sahipliğini ve tek kullanıcıya ayrıldığını doğruladıktan sonra izinleri
+  0700'e getirsin. Mevcut teyitleri koru ve aynı kartı yeniden sorgula.
+- Yalnız eşleşmiş /pilot yanıtındaki journal_id, event_seq ve event_sha256 değerlerini kullan.
+  Genel Bridge özel kanıtları göstermez.
+
+## İzole ölçüm
+
+Linux'ta python3 -B tools/test_office_pilot.py --self-test ile 20/20 kontrol tamamlandı.
+R6'da 15 hata türü A, B ve kapanış için 503 verdi. Yeni çağrı ve yazı 0, baytlar ve mtime aynı.
+R7–R8'de üç kabulde kapanış ve yeniden okuma +0, sonraki B +1 verified, önceki önek ve claim aynı.
+R9'da iki PID toplam bir oluşturma ve bir claim üretti. Kesintiden sonra SCHEDULED korundu.
+Kesin sonuç yarışında ikinci hazır onay da 409 verdi. Ayrıntılı matris D-210_REPORT.md içindedir.

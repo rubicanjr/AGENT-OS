@@ -72,6 +72,56 @@ function install() {
   return { dot, task, btnC, did, warn, msg, eTask, eRole, eAct, eSt, btns, out, queue, pilot };
 }
 const ui = install();
+const closeButton = mk("button", "run", "Sağlayıcı kaydıyla kapat");
+closeButton.type = "button";
+closeButton.hidden = true;
+ui.closePilot = closeButton;
+let closureTarget;
+function hideClose() {
+  closureTarget = null;
+  closeButton.hidden = true;
+}
+async function closePilot() {
+  const target = closureTarget;
+  if (!target || !session || !badge.online) return;
+  const version = invalidate();
+  const card = target.card;
+  const outcome = window.prompt("Sağlayıcı kaydındaki kesin sonuç: terminated veya not_created");
+  if (!["terminated", "not_created"].includes(outcome)) return;
+  const sid = outcome === "terminated" ? card.session_id || window.prompt("Kanıttaki oturum kimliği") : null;
+  if (outcome === "terminated" ? !sid : card.session_id) {
+    ui.warn.textContent = "Oturum ve sonuç uyuşmuyor";
+    return;
+  }
+  const reference = window.prompt("Sağlayıcı kanıtının vaka numarası (sır veya URL girmeyin)");
+  if (!reference || !current(version)) return;
+  const { journal_id, event_seq, event_sha256 } = target;
+  const body = { kind: "pilot", mode: "close", decision_id: "D-209", task_id: card.task_id,
+    source_sha: card.source_sha, journal_id, event_seq, event_sha256, outcome,
+    provider_session_id: sid, evidence_ref: reference, provider_verified: true };
+  const summary = [card.task_id, card.source_sha, "Olay " + event_seq, event_sha256, outcome,
+    sid || "Oturum oluşmadı", reference].join("\n");
+  if (!window.confirm(summary + "\nBu denemeye ait kesin sağlayıcı kaydını doğruladınız mı?")) return;
+  const valid = () => current(version) && closureTarget?.event_sha256 === event_sha256 && pilotTask === card.task_id;
+  if (!valid()) return;
+  try {
+    let r = await call("/intent", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body) });
+    if (!valid()) return;
+    if (r.body?.needs_confirm) {
+      if (!window.confirm(summary + "\nKapanış kaydedilsin mi?") || !valid()) return;
+      r = await confirmed(body, r.body.approval);
+    }
+    if (!current(version)) return;
+    hideClose();
+    readVersion++;
+    if (r.code === 200) showPilot(r.body.card);
+    render(r.code, r.body);
+  } catch {
+    if (current(version)) { hideClose(); offline(); }
+  }
+}
+closeButton.addEventListener("click", closePilot);
 function setOnline(on) {
   if (!on && badge.online) invalidate();
   if (!on) clearPilot();
@@ -137,17 +187,23 @@ function intentBody(kind, did) {
 }
 let pilotTask = "", autoPilotId = "", readVersion = 0;
 function clearPilot() {
+  hideClose();
   readVersion++;
   pilotTask = "";
   ui.pilot.hidden = true;
   ui.pilot.textContent = "";
 }
-function showPilot(card) {
+function showPilot(card, target) {
   if (!card || card.task_id !== pilotTask) return;
   // Keep the retry ID through an uncertain response. Only retire an automatic ID
   // once the matching card has a result, including results received by polling.
   const uncertain = ["submission_uncertain", "missing_session", "result_timeout",
-    "result_unavailable", "session_mismatch"].includes(card.verification);
+    "result_unavailable", "session_mismatch", "builder_stopped", "access_denied"].includes(card.verification);
+  hideClose();
+  if (uncertain && card.state === "ON_HOLD" && target?.event_sha256) {
+    closureTarget = target;
+    closeButton.hidden = false;
+  }
   const finished = card.state === "WAITING_DECISION" || card.state === "DONE" ||
     (card.state === "ON_HOLD" && !uncertain);
   if (autoPilotId === card.task_id && finished) {
@@ -166,6 +222,7 @@ function showPilot(card) {
     lines.push("", file.path, "Belge L" + file.doc_lines.join(", ") + " · Kaynak L" + file.source_line);
   }
   ui.pilot.textContent = lines.join("\n");
+  ui.pilot.append(closeButton);
   ui.pilot.hidden = false;
 }
 async function refreshPilot() {
@@ -178,9 +235,10 @@ async function refreshPilot() {
     });
     if (version !== readVersion) return;
     if (r.code !== 200 || r.body?.card?.task_id !== pilotTask) throw new Error();
-    showPilot(r.body.card);
+    showPilot(r.body.card, r.body);
   } catch {
     if (version !== readVersion) return;
+    hideClose();
     ui.pilot.textContent = pilotTask + " · Güncel kayıt okunamadı";
     ui.pilot.hidden = false;
   }
@@ -204,6 +262,7 @@ async function post(kind, did, version) {
     r = await confirmed(body, r.body.approval);
     if (!current(version)) return;
   }
+  if (kind === "pilot" && r.code === 503) hideClose();
   if (kind === "pilot" && r.body?.card) {
     clearPilot();
     pilotTask = r.body.card.task_id;
