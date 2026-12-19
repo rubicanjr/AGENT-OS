@@ -118,3 +118,13 @@ Raporun kendi SHA-256 değeri ve satır sayısı adayın Git içeriğinden ölç
 | superagent/03_briefs/D-213_allowlist.json | 86 | 140 | 2175eed4bf88fe5b3340b4413e546c32d7527da907cf0ec0d69c98f1603fc950 |
 | scripts/office_verifier_d213.ps1 | 113 | 135 | 3ac513f770595dc3bbf157ca170768dfdb4942905fd93afce2cb0f77420d696b |
 | superagent/04_docs_memory_context/qa_reports/D-213.json | 16 | 32 | bca0decdb8cf636311a7462769bac7c2a011829b8f5bdc47ce8f5d8162f63970 |
+
+## 19 Aralık 2026 · Güncel master ile uyarlama (Codex)
+
+Taban `7be5c7997937bdf0a951de165100ff7200484a91`. Konsol çakışması iki davranış korunarak giderildi. Güncel olmayan veya çelişkili panoda pilot kapanış düğmesi gizlenir ve kapanış isteği gönderilmez. Önceki tablolar eski adayın ölçümleridir.
+
+- `node scripts/office3d_d213_test.mjs`: 57/57 (dört yeni kontrol). Birleşim tek başına eski pano kontrolünde başarısızdı. Düzeltme sonrası dört kontrol de geçti.
+- `node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs`: 70/70. D-209 ve D-210 kontrolleri dahil.
+- `node scripts/office3d_astar_test.mjs`: 33/33. `python3 -B scripts/office3d_d205_test.py`: 2 başarılı, özel 8901 arşiv testi atlandı.
+- D-212 standart derlemesi bu Konsol ile iki kez aynı baytları verdi. Sekiz gömülü modül sözdizimi kontrolünü geçti. Tarayıcı ve varsayılan portlar ile W01–W15 bu uyarlamada çalıştırılmadı.
+- Konsol 487/490, test düzeneği 332/335, D-213 test dosyası 290/320. Operatörün satır sınırı kararı karar günlüğünde. Aday bağımsız incelemesi bekleniyor.

@@ -134,3 +134,7 @@ Canlı hazırlık, gerçek pilot, operatör kapanışı ve merge kapsam dışı.
 ## CIKTI
 Rapor, öz değerlendirme, CI sonuçları, test kanıtları, aday SHA ve PR. Adayda bağımsız
 insan veya Claude incelemesi ve operatör kaydı gerekir. Yerel testler Builder ölçümüdür.
+
+## 19 Aralık 2026 · Satır sınırı güncellemesi
+
+Operatör, D-210 ve D-212 birleşmiş tabanında Konsol sınırını 430 → 490, regresyon test düzeneği sınırını 285 → 335 olarak güncellemeyi onayladı. Eski tabandaki hedefler yukarıda tarihsel kayıt olarak durur. D-210'un pilot kapanışına ait testleri koru ve güncel olmayan veya çelişkili panoda kapanış eylemini engelle. Aday incelemesi ve W01–W15 kabulü açıktır.

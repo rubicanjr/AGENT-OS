@@ -1,0 +1,31 @@
+{
+  "decision_id": "D-210",
+  "reviewed_sha": "e65ef020026dc733d1e36812656133101179aa3d",
+  "yuksek": 0,
+  "orta": 1,
+  "dusuk": 0,
+  "reviewer": "human",
+  "builder": "devin",
+  "session_url": "",
+  "report_sha256": "a8bf7b6c477dfef58db50440f9f8e001264139ed25fbce22e0ed78caeab9ba0f",
+  "builder_model": "UNVERIFIED",
+  "reviewer_model": "human",
+  "kanit": [
+    {
+      "komut": "python3 -B tools/test_office_pilot.py --self-test",
+      "exit": 0
+    },
+    {
+      "komut": "PYTHONPATH=tools python3 -B d210_process_crash_probe.py",
+      "exit": 0
+    },
+    {
+      "komut": "node --import ./scripts/_three_register.mjs scripts/office3d_harness.mjs",
+      "exit": 0
+    },
+    {
+      "komut": "python3 -B scripts/ci_gate.py --self-test",
+      "exit": 0
+    }
+  ]
+}

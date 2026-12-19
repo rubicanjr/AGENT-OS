@@ -1,0 +1,61 @@
+{
+  "decision": "D-210",
+  "unfrozen": [
+    "superagent/03_briefs/D-210_BRIEF.md",
+    "superagent/03_briefs/D-210_allowlist.json",
+    "scripts/office_verifier_d210.ps1",
+    "tools/office_pilot.py",
+    "tools/office_control.py",
+    "tools/test_office_pilot.py",
+    "office3d/office3d_console.js",
+    "scripts/office3d_harness.mjs",
+    "superagent/10_operations_runbooks/D-210_PILOT.md",
+    "superagent/03_briefs/D-210_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-210.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-210_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-210-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-210_BRIEF.md": "Tehditler, sınırlar ve kabul testleri",
+    "superagent/03_briefs/D-210_allowlist.json": "Kapsam ve ölçüm listesi",
+    "scripts/office_verifier_d210.ps1": "D-139 şablonu, yalnız karar kimliği ikamesi",
+    "tools/office_pilot.py": "Kalıcı belirsizlik kontrolü, geçmiş ve rezervasyon tutarlılığı, kapanış kaydı",
+    "tools/office_control.py": "İzole pilotta eşleşmiş operatörün göreve bağlı tek kullanımlık kapanış onayı",
+    "tools/test_office_pilot.py": "Ağsız sahte sağlayıcı, yeniden başlatma, yetki, kayıt ve kesin akış regresyonları",
+    "office3d/office3d_console.js": "Yalnız seçilen belirsiz kart için açık sağlayıcı sonucu ve operatör onayı",
+    "scripts/office3d_harness.mjs": "Seçim ve kapanış onayının görevle eşleşmesi",
+    "superagent/10_operations_runbooks/D-210_PILOT.md": "D-209 kurtarma adımları ve senaryo ölçümleri",
+    "superagent/03_briefs/D-210_REPORT.md": "Ön inceleme referansı, fark, ölçümler, özetler ve açıklar",
+    "superagent/04_docs_memory_context/qa_reports/D-210.json": "Builder öz değerlendirmesi",
+    "superagent/00_charter/DECISION_LOG.md": "Yalnız operatörün sona eklediği D-210 kapanışı",
+    "superagent/03_briefs/D-210_INDEPENDENT_REVIEW.md": "Yalnız bağımsız inceleyenin aday raporu",
+    "superagent/04_docs_memory_context/qa_reports/D-210-review.json": "Yalnız operatörün aday inceleme kaydı"
+  },
+  "limits": {
+    "superagent/03_briefs/D-210_BRIEF.md": 290,
+    "superagent/03_briefs/D-210_allowlist.json": 80,
+    "scripts/office_verifier_d210.ps1": 125,
+    "tools/office_pilot.py": 410,
+    "tools/office_control.py": 610,
+    "tools/test_office_pilot.py": 545,
+    "office3d/office3d_console.js": 480,
+    "scripts/office3d_harness.mjs": 365,
+    "superagent/10_operations_runbooks/D-210_PILOT.md": 100,
+    "superagent/03_briefs/D-210_REPORT.md": 100,
+    "superagent/04_docs_memory_context/qa_reports/D-210.json": 30,
+    "superagent/00_charter/DECISION_LOG.md": 310
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "test_office_pilot",
+    "office_pairing",
+    "office_control",
+    "office_stream",
+    "office_bridge",
+    "cors_H18_H23",
+    "journal_sha_unchanged"
+  ]
+}

@@ -190,6 +190,31 @@ check("retry same ID after snapshot", intents.length === 4 && intents[3].task_id
 syncBoard(reconcile(snapshot([pilotRow, pilotRow])));
 await consoleModule.run("pilot");
 check("conflicting pilot stays blocked", intents.length === 4);
+
+const closeRequests = [];
+const closureCard = { task_id: pilotId, state: "ON_HOLD", source_sha: "a".repeat(40),
+  session_id: null, verification: "submission_uncertain", files: [] };
+globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/pilot")) return response({ card: closureCard, event_seq: 2,
+    journal_id: "b".repeat(64), event_sha256: "c".repeat(64) });
+  closeRequests.push(JSON.parse(init.body));
+  return response({ needs_confirm: true, approval: "fixture" });
+};
+window.prompt = label => label.includes("kesin") ? "not_created" : "case-7";
+syncBoard(reconcile(snapshot([pilotRow])));
+selectTask(pilotRow);
+await new Promise(resolve => setImmediate(resolve));
+check("fresh board enables pilot closure", !ui.closePilot.hidden);
+syncBoard(null);
+await ui.closePilot.listeners.click();
+check("stale board blocks pilot closure", ui.closePilot.hidden && closeRequests.length === 0);
+syncBoard(reconcile(snapshot([pilotRow])));
+selectTask(pilotRow);
+await new Promise(resolve => setImmediate(resolve));
+check("fresh board restores pilot closure", !ui.closePilot.hidden);
+syncBoard(reconcile(snapshot([pilotRow, pilotRow])));
+await ui.closePilot.listeners.click();
+check("conflicting board blocks pilot closure", ui.closePilot.hidden && closeRequests.length === 0);
 globalThis.fetch = healthyFetch;
 
 syncBoard(multiple);
