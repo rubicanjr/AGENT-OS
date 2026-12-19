@@ -21,12 +21,16 @@ def _dup_free(pairs):
 
 def _nonfinite(x): raise ValueError("JSON_NONFINITE")
 
+def _finite_float(x):
+    f = float(x)
+    return f if math.isfinite(f) else _nonfinite(x)
+
 def parse_json_content(text):
     """(deger, issue|None); bos/bozuk icerik ayrilir, ham icerik saklanmaz."""
     if not isinstance(text, str) or not text.strip():
         return None, issue("$", "empty_content", "model yaniti bos")
     try:
-        return json.loads(text, object_pairs_hook=_dup_free, parse_constant=_nonfinite), None
+        return json.loads(text, object_pairs_hook=_dup_free, parse_constant=_nonfinite, parse_float=_finite_float), None
     except (ValueError, TypeError) as e:
         msg = str(e).splitlines()[0]
         typ = {"JSON_DUPLICATE": "json_duplicate", "JSON_NONFINITE": "json_nonfinite"}.get(msg, "json_syntax")
@@ -209,8 +213,10 @@ def self_test():
     ok.append(("R6e programatik nonfinite reddedilir", any(i["type"]=="type" for i in validate_schema(float("nan"), {"type":"number"}))))
     r1=validate_response('{"status":"ok","total":1,"SENTINEL_KEY":0}', schema); r2=validate_response('{"status":"ok","total":1,"SENTINEL_DUP":1,"SENTINEL_DUP":2}', schema)
     ok.append(("R6f model anahtar adi hata metnine sizmaz", r1["issues"][0]["type"]=="additional" and "SENTINEL" not in error_message(r1["issues"]+r2["issues"])))
+    big=[validate_response(t, {}) for t in ('{"x":1e400}', '[-1e400]', '{"x":{"y":1E+999}}')]
+    ok.append(("R6g tipsiz alanda tasan sayi reddedilir", all(r["issues"] and r["issues"][0]["type"]=="json_nonfinite" for r in big) and validate_response('{"x":1.5e300,"y":-0.0}', {})["ok"]))
     for n,p in ok: print(("[OK]  " if p else "[FAIL] ")+n)
-    return 0 if all(p for _,p in ok) and len(ok)==24 else 1
+    return 0 if all(p for _,p in ok) and len(ok)==25 else 1
 
 def main(argv):
     if "--self-test" in argv: return self_test()

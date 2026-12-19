@@ -12,5 +12,5 @@
     "rapor": 5
   },
   "total": 36,
-  "not": "Builder öz değerlendirmesi. structured_output 24/24 ve test_agent_runner 22/22 (tek onarim tavani, ret/kesik/onarimda tasima hatasi, NaN, duplicate, ham deger sizintisi, bozuk output_contract regresyonlari dahil) yerel çıkış 0. Bağımsız review ve CI kanıtı yok; canlı sağlayıcı doğrulanmadı."
+  "not": "Builder öz değerlendirmesi. structured_output 25/25 ve test_agent_runner 22/22 (tek onarim tavani, ret/kesik/onarimda tasima hatasi, NaN, duplicate, ham deger sizintisi, bozuk output_contract regresyonlari dahil) yerel çıkış 0. Bağımsız review ve CI kanıtı yok; canlı sağlayıcı doğrulanmadı."
 }
