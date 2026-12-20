@@ -2,6 +2,7 @@
 # structured_output.py - D-217 katmanli model cikti dogrulamasi. Yalniz stdlib.
 import json, math, sys
 
+MAX_DEPTH = 100  # ic ice siniri: platformdan bagimsiz, yigin derinligine degil acik olcuye bagli
 ALLOWED = {"type", "required", "properties", "additionalProperties", "items", "enum"}
 TRUNCATED = {"length", "max_tokens"}
 REFUSED = {"refusal", "content_filter"}
@@ -24,10 +25,27 @@ def _finite_float(x):
     f = float(x)
     return f if math.isfinite(f) else _nonfinite(x)
 
+def _json_depth(text):
+    """string/escape duyarli en derin kume ic ice sayisi; RecursionError'a degil acik olcuye dayanir."""
+    d, mx, ins, esc = 0, 0, False, False
+    for ch in text:
+        if esc: esc = False; continue
+        if ins:
+            if ch == "\\": esc = True
+            elif ch == '"': ins = False
+        elif ch == '"': ins = True
+        elif ch in "[{":
+            d += 1; mx = max(mx, d)
+            if mx > MAX_DEPTH: return mx
+        elif ch in "]}": d -= 1
+    return mx
+
 def parse_json_content(text):
     """(deger, issue|None); bos/bozuk icerik ayrilir, ham icerik saklanmaz."""
     if not isinstance(text, str) or not text.strip():
         return None, issue("$", "empty_content", "model yaniti bos")
+    if _json_depth(text) > MAX_DEPTH:
+        return None, issue("$", "json_depth", "ic ice derinlik siniri")
     try:
         return json.loads(text, object_pairs_hook=_dup_free, parse_constant=_nonfinite, parse_float=_finite_float), None
     except (ValueError, TypeError, RecursionError) as e:
@@ -52,7 +70,9 @@ def _type_ok(value, typ):
         return value is None
     return False
 
-def _unsupported(schema, path="$"):
+def _unsupported(schema, path="$", depth=0):
+    if depth > MAX_DEPTH:
+        return [issue(path, "schema_depth", "sema ic ice derinlik siniri")]  # derin/dongulu sema: fail-closed, deterministik
     if not isinstance(schema, dict):
         return [issue(path, "schema_type", "schema obje degil")]
     bad = sorted(k for k in schema if k not in ALLOWED)
@@ -62,14 +82,14 @@ def _unsupported(schema, path="$"):
         out.append(issue(path + ".properties", "schema_type", "properties obje olmali"))
     elif isinstance(props, dict):
         for name, sub in props.items():
-            out += _unsupported(sub, path + "." + str(name))
+            out += _unsupported(sub, path + "." + str(name), depth + 1)
     req = schema.get("required")
     if req is not None and (not isinstance(req, list) or any(not isinstance(x, str) for x in req)):
         out.append(issue(path + ".required", "schema_type", "required string listesi olmali"))
     if "items" in schema and not isinstance(schema.get("items"), dict):
         out.append(issue(path + ".items", "schema_type", "items obje olmali"))
     elif isinstance(schema.get("items"), dict):
-        out += _unsupported(schema["items"], path + "[]")
+        out += _unsupported(schema["items"], path + "[]", depth + 1)
     if "enum" in schema and not isinstance(schema.get("enum"), list):
         out.append(issue(path + ".enum", "schema_type", "enum liste olmali"))
     if "additionalProperties" in schema and not isinstance(schema.get("additionalProperties"), bool):
@@ -215,8 +235,10 @@ def self_test():
     for _ in range(3000): deep={"type":"object","properties":{"a":deep}}
     ok.append(("R7d derin sema cokmeden reject", validate_response('{"a":1}', deep)["issues"][0]["type"]=="schema_depth"))
     ok.append(("R7e enum bool/int ayrimi", not validate_response("true", {"enum":[1]})["ok"] and validate_response("1", {"enum":[1]})["ok"]))
+    cyc={"type":"object","properties":{}}; cyc["properties"]["loop"]=cyc
+    ok.append(("R7f dongulu sema cokmeden reject", validate_response('{"a":1}', cyc)["action"]=="reject" and any(i["type"]=="schema_depth" for i in validate_response('{"a":1}', cyc)["issues"])))
     for n,p in ok: print(("[OK]  " if p else "[FAIL] ")+n)
-    return 0 if all(p for _,p in ok) and len(ok)==30 else 1
+    return 0 if all(p for _,p in ok) and len(ok)==31 else 1
 
 def main(argv):
     if "--self-test" in argv: return self_test()

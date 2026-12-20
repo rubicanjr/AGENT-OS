@@ -11,7 +11,7 @@ Runner yalnız açık `output_contract.schema` varsa uygular; sözleşmesiz eski
 
 ## Yerel self-test kanıtı (BUILDER ölçümü; PASS ilanı değil)
 
-- `python tools/structured_output.py --self-test` -> exit 0, `[OK]` 30/30 (20 Aralık ikinci delta sonrası).
+- `python tools/structured_output.py --self-test` -> exit 0, `[OK]` 31/31 (20 Aralık derinlik duzeltmesi sonrası).
 - `python tools/test_agent_runner.py --self-test` -> exit 0, `[OK]` 22/22.
 - `python -m py_compile tools/structured_output.py tools/agent_runner.py tools/test_agent_runner.py` -> exit 0.
 - `python scripts/verifier_copy_check.py` -> exit 0, `COPY_CHECK PASS`, `esit_kopya=41`.
@@ -59,6 +59,12 @@ DeepSeek incelemesi (YÜKSEK 1, ORTA 3, DÜŞÜK 3) allowlist içindeki bulgular
 - D-7: rapor kendi SHA'sını içermez (repo kuralı, bkz. Dosyalar); delta kapsamına rapor da dahildir.
 - Yerel: `structured_output` 30/30 exit 0, `test_agent_runner` 22 OK exit 0, `py_compile` 0. Regresyon tabanı 28 → 30.
 
+## 20 Aralık 2026 · CI/ubuntu düzeltmesi (derinlik platform bağımlılığı)
+- İlk gerçek ubuntu koşusunda `structured_output` 29/30 düştü (windows 30/30): derinlik testleri yığın davranışına, yani platforma bağlıydı.
+- Düzeltme: derinlik artık RecursionError'a değil açık ölçüye bağlı — `MAX_DEPTH=100`; JSON içeriği parse ÖNCESİ string/escape duyarlı taramayla, schema `_unsupported` içinde derinlik parametresiyle reddediliyor (döngülü şema da kesiliyor). RecursionError yakalaması derinlemesine savunma olarak duruyor. Yeni test R7f (döngülü şema).
+- Supersession beyanı: `tools/structured_output.py` limiti 230 → 255. Gerekçe: deterministik derinlik denetimi biçim sıkıştırmayla 230'a sığmıyor (249); güvenlik denetimi kısılmadı, eklendi.
+- Regresyon tabanı `structured_output` 30 → 31.
+
 ## Sınırlar ve TRAP
 
 Yeni paket, CDN, localStorage, token çıktısı, keyfi subprocess/path/egress yok. Journal'a yazılmadı.
@@ -80,12 +86,12 @@ Rapor kendi özetini içermez. Satır ve SHA-256 ham dosyalar üzerinden ölçü
 | Yol | Satır / sınır | SHA-256 |
 |---|---:|---|
 | superagent/03_briefs/D-217_BRIEF.md | 67/120 | 6adbfca7bc6be9db4b1bf84e908d0ff8fbf7d44e8784a3137c81f5d9c1d35591 |
-| superagent/03_briefs/D-217_allowlist.json | 50/90 | 9b3956dfda29da9cfc09d4f9e0cd5098e38e37c8b17eaa993682b422e2df3be7 |
+| superagent/03_briefs/D-217_allowlist.json | 50/90 | de30696c20cb41e7a98bd1f62015b4ea4e31083ccf5867c06dd20abc0140f1d2 |
 | scripts/office_verifier_d217.ps1 | 113/125 | 74accf57c96d622ee6df9b33a57aa49d0a434b9497eac9b44f2d7d1402c351de |
-| tools/structured_output.py | 227/230 | 72297dbffc5326d05698c6fd81adb2e3081d2440bd0ae74977621af2f3f0650e |
+| tools/structured_output.py | 249/255 | 580ea9535745865b3b59937187f4e922365d583cf99db99d05cf58717acdd70f |
 | tools/agent_runner.py | 282/285 | 7cbcc3f2b24ec7acd19028377cb7a5c9e85335a8835d8fa5420bd618877f75fe |
 | tools/test_agent_runner.py | 164/165 | 0fa9fc4973a9b84b20dd8bc70205955c64aaf7bb73677dcb10b33fb64f18f614 |
-| scripts/ci_regression.txt | 22/30 | 5a6305d08ec9f4ec26cff47562a5b060972e9bac63001c1e9e2518b1d8ccad81 |
+| scripts/ci_regression.txt | 22/30 | 28e16e8d0a49be4751b3368d33e4c95e39e505ad1b9ec63bfbc8e94885d207ca |
 | superagent/04_docs_memory_context/qa_reports/D-217.json | 16/30 | 7e12a7010580cc73d5f74e6f4c659b6c03b7a0188b9609a96da479686adb902a |
 
 ## Kapanış durumu
