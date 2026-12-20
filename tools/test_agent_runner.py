@@ -123,7 +123,7 @@ def self_test():
             "message": {"content": json.dumps({"status": "ok", "answer": "x"})}}]})
         r11, s11 = probe("respan", p11)
         ok.append(("R11 malformed output_contract fail-closed",
-                   s11.get("invalid_output") is True and s11.get("validation", {}).get("action") == "reject"))
+                   s11.get("invalid_output") is True and s11.get("validation", {}).get("action") == "reject" and probe("respan", dict(pkg, output_contract=None))[1].get("invalid_output") is True))
         marker = "SENTINEL_ENUM_7f3a"
         badenum = {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"status": marker, "answer": "x"})}}]}
         reqs = []

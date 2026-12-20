@@ -87,7 +87,7 @@ def validate_schema(value, schema, path="$"):
         types = typ if isinstance(typ, list) else [typ]
         if not any(_type_ok(value, t) for t in types):
             return out + [issue(path, "type", "beklenen tip " + "/".join(map(str, types)))]
-    if "enum" in schema and value not in schema["enum"]:
+    if "enum" in schema and not any(v == value and isinstance(v, bool) == isinstance(value, bool) for v in schema["enum"]):
         out.append(issue(path, "enum", "deger izinli enum disinda"))
     if isinstance(value, dict):
         props = schema.get("properties") or {}
@@ -119,12 +119,13 @@ def validate_response(content, schema, finish_reason="stop", semantic=None, vali
     if fr in REFUSED:
         return result(0, "reject", issues=[issue("$", "output_refused", "finish_reason=" + fr)])
     if fr not in COMPLETE:  # bilinmeyen/eksik zarf tamam sayilmaz (fail-closed)
-        return result(0, "fallback", issues=[issue("$", "output_truncated" if fr in TRUNCATED else "output_incomplete", "finish_reason=" + fr[:40])])
+        return result(0, "fallback", issues=[issue("$", "output_truncated", "finish_reason=" + fr) if fr in TRUNCATED else issue("$", "output_incomplete", "finish_reason bilinmiyor")])
     value, err = parse_json_content(content)
     if err:
         act = {"empty_content": "reject", "json_depth": "fallback"}.get(err["type"], "repair")
         return result(0 if err["type"] == "empty_content" else 1, act, issues=[err])
-    problems = validate_schema(value, schema or {})
+    try: problems = validate_schema(value, schema or {})
+    except RecursionError: return result(2, "reject", issues=[issue("$", "schema_depth", "sema ic ice derinlik siniri")])  # derin sema: fail-closed
     if problems:
         action = "reject" if any(i["type"].startswith("schema_") for i in problems) else "repair"
         return result(2, action, value, problems)
@@ -210,8 +211,12 @@ def self_test():
     r=validate_response("["*3000+"]"*3000, {}); ok.append(("R7a derin ic ice JSON cokmeden fallback", r["action"]=="fallback" and r["issues"][0]["type"]=="json_depth"))
     ok.append(("R7b eksik/bilinmeyen finish_reason fallback", all(validate_response('{"x":1}', {}, finish_reason=f)["action"]=="fallback" for f in (None, "", "error")) and validate_response('{"x":1}', {}, finish_reason="end_turn")["ok"]))
     ok.append(("R7c istisna metni ham deger tasimaz", "SENTINEL_EXC" not in error_message(validate_response('{"x":1}', {}, semantic=lambda v: (_ for _ in ()).throw(ValueError("SENTINEL_EXC")))["issues"])))
+    deep={}
+    for _ in range(3000): deep={"type":"object","properties":{"a":deep}}
+    ok.append(("R7d derin sema cokmeden reject", validate_response('{"a":1}', deep)["issues"][0]["type"]=="schema_depth"))
+    ok.append(("R7e enum bool/int ayrimi", not validate_response("true", {"enum":[1]})["ok"] and validate_response("1", {"enum":[1]})["ok"]))
     for n,p in ok: print(("[OK]  " if p else "[FAIL] ")+n)
-    return 0 if all(p for _,p in ok) and len(ok)==28 else 1
+    return 0 if all(p for _,p in ok) and len(ok)==30 else 1
 
 def main(argv):
     if "--self-test" in argv: return self_test()

@@ -127,11 +127,11 @@ class Runner:
         return {"ok": False, "error": "RETRY_EXHAUSTED"}
 
     def output_contract(self):
-        # Ek alan geriye uyumlu; yalniz schema objesi tasiyan acik sozlesme uygulanir.
-        c = ((self.package or {}).get("output_contract"))
-        if c is None:
+        # Anahtar yoksa eski davranis (geriye uyumlu); varsa yalniz schema objesi kabul, null dahil fail-closed.
+        pkg = self.package or {}
+        if "output_contract" not in pkg:
             return None
-        return c if isinstance(c, dict) else {"schema": None}
+        return pkg["output_contract"] if isinstance(pkg["output_contract"], dict) else {"schema": None}
 
     def validate_output(self, res):
         c = self.output_contract()
