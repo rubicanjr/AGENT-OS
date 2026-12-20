@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # D-139 CI_VERIFIER (ubuntu): regresyon self-test + CORS + JS sozdizimi + journal SHA + kapi self-test'leri.
-# Paket kurulumu YOK, secret YOK; bu script aga CIKMAZ. Yerelde de kosar: bash scripts/ci_verify.sh
+# Paket kurulumu YOK, secret YOK; bu script aga CIKMAZ. Yerelde de kosar: bash scripts/ci_verify.sh (Windows Git Bash: PYTHON=python)
 # PR karar kapisi (frozen, korunan yol, review, verify kaydi) CI'da AYRI `gate` job'udur (BASE'deki ci_gate.py, PR kodu kosmaz).
 set -u
 cd "$(dirname "$0")/.." || exit 2
@@ -24,7 +24,7 @@ before="$(sha)"
 # scripts/ci_regression.txt: "modul asgari_OK". Son satir newline'siz olsa da okunur.
 nm=0
 while read -r m min _ || [ -n "${m:-}" ]; do
-  [ -n "${m:-}" ] || continue
+  min="${min%$'\r'}"; [ -n "${m:-}" ] || continue  # D-221: CRLF checkout (Windows) satir sonu
   case "$m" in \#*) continue ;; *[!a-z0-9_]*) chk "selftest:$m gecersiz modul adi" 1; continue ;; esac
   case "${min:-x}" in *[!0-9]*) chk "selftest:$m asgari OK sayisi yok/gecersiz" 1; continue ;; esac
   out="$("$PY" "tools/$m.py" --self-test 2>&1)"; rc=$?
@@ -48,6 +48,7 @@ sub "review_precheck --self-test" "$PY" scripts/review_precheck.py --self-test #
 sub "limit_scan --self-test" "$PY" scripts/limit_scan.py --self-test
 sub "verifier_copy_check --self-test" "$PY" scripts/verifier_copy_check.py --self-test
 sub "verifier_copy_check (repo)" "$PY" scripts/verifier_copy_check.py
+sub "test_office_pilot --self-test (D-221: D-209/D-210 pilot unittest)" "$PY" tools/test_office_pilot.py --self-test
 
 # node --check yalniz ILK dosyayi denetler; her dosya AYRI kosulur.
 n=0
