@@ -1,0 +1,28 @@
+{
+ "decision_id": "D-221",
+ "reviewed_sha": "2f958e03129194880c9d6deaabb8c663cb1baf84",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 5,
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "session_url": "",
+ "report_sha256": "36f6937445b5e0dda0e604f7803da477ed7a4e63db44b8673cd2fbbf15156249",
+ "builder_model": "devin (Claude Opus 5.5)",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, dsh headless read-only)",
+ "dsh_session": "session-8f1cff61-8a6d-41ef-af08-9fe2a52ee65b",
+ "kanit": [
+  {
+   "komut": "git diff --check origin/master...HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --stat origin/master...HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -5",
+   "exit": 0
+  }
+ ]
+}

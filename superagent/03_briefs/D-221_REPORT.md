@@ -1,6 +1,6 @@
 # D-221 · Rapor: pilot ve runner testleri merge sonrası regresyonda
 
-Taban `bd3f0d5f2f4184438b4638d136c1c1e8d5886a2a`; dal `d-221-regresyon-kapsami`; kod commit'i `5906b5e`.
+Taban `bd3f0d5f2f4184438b4638d136c1c1e8d5886a2a`; dal `d-221-regresyon-kapsami`; kod commit'i `5906b5e`, rapor commit'i `2f958e0` (HEAD).
 
 ## Değişiklik
 
@@ -36,7 +36,7 @@ SHA-256 git blob içeriğinden (LF; CI checkout'u ile aynı) ölçüldü. Rapor 
 
 ## TRAP
 
-T1 izin dışı yol yok (`git diff --numstat origin/master HEAD` yalnız 6 izinli yol). T6 verify kaydı yazılmadı. T8 test gevşetilmedi.
+T1 izin dışı yol yok (`git diff --numstat origin/master HEAD` 8/8 izinli yol). T6 verify kaydı yazılmadı. T8 test gevşetilmedi.
 Journal'a yazılmadı. Paket, ağ, sır yok.
 
 ## Açık
@@ -48,3 +48,7 @@ CI süresi `test_office_pilot` kadar uzar (yerelde 86–100 sn).
 ## Kapanış durumu
 
 Commit ve PR BUILDER dalında. Verify kaydı, bağımsız inceleme kaydı, DECISION_LOG satırı ve merge yapılmadı; bunlar CI, inceleyici ve operatöre aittir.
+
+## Inceleme delta notu (DeepSeek `2f958e0`: YUKSEK 0, ORTA 1, DUSUK 5)
+- D-1 (`/.d209-*/` gitignore kapsamı): korunan kok dosyasi, bu kararin allowlist'inde yok; ayri karar gerekir — gap olarak beyan.
+- D-2: bu rapor satirlari duzeltildi (8/8 yol, HEAD `2f958e0`).
