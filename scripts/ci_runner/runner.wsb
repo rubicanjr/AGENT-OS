@@ -1,7 +1,7 @@
 <Configuration>
   <Networking>Enable</Networking>
   <MappedFolders>
-    <MappedFolder><HostFolder>C:\actions-sbx\io</HostFolder><SandboxFolder>C:\io</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>C:\actions-sbx\io</HostFolder><SandboxFolder>C:\io</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
     <MappedFolder><HostFolder>C:\actions-sbx\pkg</HostFolder><SandboxFolder>C:\runnerpkg</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
     <MappedFolder><HostFolder>C:\actions-sbx\scripts</HostFolder><SandboxFolder>C:\sbxscripts</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
     <MappedFolder><HostFolder>C:\Users\rubic\AppData\Local\Programs\Python\Python311</HostFolder><SandboxFolder>C:\py</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
