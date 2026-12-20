@@ -1,0 +1,38 @@
+{
+  "decision": "D-219",
+  "unfrozen": [
+    ".github/workflows/verify.yml",
+    "AGENTS.md",
+    "superagent/03_briefs/D-219_BRIEF.md",
+    "superagent/03_briefs/D-219_allowlist.json",
+    "scripts/office_verifier_d219.ps1",
+    "superagent/03_briefs/D-219_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-219.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-219_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-219-review.json"
+  ],
+  "unfreeze_scope": {
+    ".github/workflows/verify.yml": "Yalniz runs-on, bash varsayilani, python3 kisayolu ve autocrlf ortami; job adlari ve gate adimi degismez",
+    "AGENTS.md": "Yalniz §5 CI satiri",
+    "superagent/03_briefs/D-219_BRIEF.md": "Kapsam ve riskler",
+    "superagent/03_briefs/D-219_allowlist.json": "Yol, limit ve test tanimi",
+    "scripts/office_verifier_d219.ps1": "D-139 sablonunda yalniz karar numarasi",
+    "superagent/03_briefs/D-219_REPORT.md": "Olcumler",
+    "superagent/04_docs_memory_context/qa_reports/D-219.json": "BUILDER oz degerlendirmesi",
+    "superagent/00_charter/DECISION_LOG.md": "Yalniz operator karar satiri",
+    "superagent/03_briefs/D-219_INDEPENDENT_REVIEW.md": "Yalniz bagimsiz inceleyici raporu",
+    "superagent/04_docs_memory_context/qa_reports/D-219-review.json": "Yalniz bagimsiz inceleme kaydi"
+  },
+  "limits": {
+    ".github/workflows/verify.yml": 150,
+    "AGENTS.md": 140,
+    "superagent/03_briefs/D-219_BRIEF.md": 80,
+    "superagent/03_briefs/D-219_allowlist.json": 75,
+    "scripts/office_verifier_d219.ps1": 125,
+    "superagent/03_briefs/D-219_REPORT.md": 70,
+    "superagent/04_docs_memory_context/qa_reports/D-219.json": 28
+  },
+  "frozen": ["* (unfrozen disindaki tum yollar)"],
+  "tests": ["review_prep", "journal_sha_unchanged"]
+}

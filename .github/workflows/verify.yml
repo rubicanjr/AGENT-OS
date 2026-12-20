@@ -4,6 +4,8 @@
 # BOOTSTRAP). GH_TOKEN yalniz `gate` (salt okunur) ve `promote` job'larinda; PR kodu kosan `ubuntu` / `windows` job'larinda token YOK.
 # Yazma izni YALNIZ `promote` job'unda: repo kodu kosmaz, checkout yok; master'a merge edilmis VE uc check'i (gate, ubuntu, windows)
 # success olan PR'dan gelen commit'i `stable`a ileri sarar.
+# D-219: Actions dakikasi/butce engeli nedeniyle tum job'lar operatorun self-hosted runner'inda (etiket `agentos`, Windows) kosar.
+# `ubuntu` ve `gate` job'lari Git Bash ile kosar (gercek Linux DEGIL); satir sonu farki icin git autocrlf yalniz bu job'larda env ile kapatilir.
 name: verify
 on:
   pull_request:
@@ -23,9 +25,24 @@ env:
   CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 jobs:
   ubuntu:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, agentos]
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: "false"
     steps:
+      - name: python3 kisayolu (Windows runner)
+        run: |
+          T="$(cygpath -u "$RUNNER_TEMP")/py3"
+          mkdir -p "$T"
+          echo '#!/bin/sh' > "$T/python3"
+          echo 'exec python "$@"' >> "$T/python3"
+          chmod +x "$T/python3"
+          cygpath -w "$T" >> "$GITHUB_PATH"
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           persist-credentials: false
@@ -35,7 +52,7 @@ jobs:
       - name: ci_verify.sh (olcum)
         run: bash scripts/ci_verify.sh
   windows:
-    runs-on: windows-2025
+    runs-on: [self-hosted, agentos]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -50,9 +67,24 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\ci_verify.ps1; exit $LASTEXITCODE
   gate:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, agentos]
     timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    env:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: "false"
     steps:
+      - name: python3 kisayolu (Windows runner)
+        run: |
+          T="$(cygpath -u "$RUNNER_TEMP")/py3"
+          mkdir -p "$T"
+          echo '#!/bin/sh' > "$T/python3"
+          echo 'exec python "$@"' >> "$T/python3"
+          chmod +x "$T/python3"
+          cygpath -w "$T" >> "$GITHUB_PATH"
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           persist-credentials: false
@@ -75,8 +107,11 @@ jobs:
   promote:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: [ubuntu, windows]
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, agentos]
     timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
     permissions:
       contents: write
       pull-requests: read
