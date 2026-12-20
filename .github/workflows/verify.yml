@@ -5,7 +5,7 @@
 # Yazma izni YALNIZ `promote` job'unda: repo kodu kosmaz, checkout yok; master'a merge edilmis VE uc check'i (gate, ubuntu, windows)
 # success olan PR'dan gelen commit'i `stable`a ileri sarar.
 # D-219: Actions dakikasi/butce engeli nedeniyle tum job'lar operatorun self-hosted runner'inda (etiket `agentos`, Windows) kosar.
-# `ubuntu` ve `gate` job'lari Git Bash ile kosar (gercek Linux DEGIL); satir sonu farki icin git autocrlf yalniz bu job'larda env ile kapatilir.
+# `ubuntu` ve `gate` job'lari Git Bash ile kosar (gercek Linux DEGIL); satir sonu farki icin git autocrlf yalniz bu job'larda env ile kapatilir ve ayri `lin` klasorune checkout edilir.
 name: verify
 on:
   pull_request:
@@ -47,9 +47,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          path: lin
       - name: surumler
         run: python3 --version && node --version && git --version
       - name: ci_verify.sh (olcum)
+        working-directory: lin
         run: bash scripts/ci_verify.sh
   windows:
     runs-on: [self-hosted, agentos]
@@ -89,7 +91,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          path: lin
       - name: karar kapisi (origin/master'daki ci_gate.py; PR kodu kosmaz)
+        working-directory: lin
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -103,7 +107,7 @@ jobs:
             git show "$CI_HEAD_SHA:scripts/ci_gate.py" > "$G"
             echo "[BOOTSTRAP] master'da ve base dalda scripts/ci_gate.py yok; head'deki kullanildi (yalniz kapiyi ilk getiren PR)"
           fi
-          python3 "$G" --root "$GITHUB_WORKSPACE" --from-env
+          python3 "$G" --root "$GITHUB_WORKSPACE/lin" --from-env
   promote:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: [ubuntu, windows]

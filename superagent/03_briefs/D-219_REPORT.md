@@ -4,7 +4,7 @@ Taban `bd3f0d5f2f4184438b4638d136c1c1e8d5886a2a`; dal `d-219-self-hosted-ci`. BU
 
 ## Ne değişti
 - verify.yml: ubuntu, windows, gate ve promote job'larının `runs-on` alanı `[self-hosted, agentos]`.
-- ubuntu ve gate: bash varsayılanı, `python3` kısayolu (RUNNER_TEMP), `GIT_CONFIG_*` ile yalnız bu job'larda autocrlf=false.
+- ubuntu ve gate: bash varsayılanı, `python3` kısayolu (RUNNER_TEMP), `GIT_CONFIG_*` ile yalnız bu job'larda autocrlf=false; ubuntu/gate ayri `lin` klasorune checkout edilir (windows job'unun CRLF calisma agacini paylasmamak icin).
 - Job adları, adımlar, izinler, token dağılımı ve gate kodu değişmedi. AGENTS.md §5 CI satırı güncellendi.
 
 ## Runner
@@ -24,7 +24,7 @@ Taban `bd3f0d5f2f4184438b4638d136c1c1e8d5886a2a`; dal `d-219-self-hosted-ci`. BU
 
 | Yol | Satır / sınır | SHA-256 |
 |---|---:|---|
-| .github/workflows/verify.yml | 140/150 | bc7a793cb8b3b957dd0009e7f46846ae4685c5928ef475f52c16bd52d2a6e49e |
+| .github/workflows/verify.yml | 144/150 | 4d150be40b462ac94d1159ff78f0ae6a1c1b1f2edc0362768cd6ac441bc7ca06 |
 | AGENTS.md | 138/140 | 8134c3f7d506d63b80e6c3fdb769332b898218dcb4de5511a9bb7637b384f492 |
 | superagent/03_briefs/D-219_BRIEF.md | 64/80 | da31eaaf5d921a01c4da5a900b89fe849e034afe1d9900fbd726990013f0ad80 |
 | superagent/03_briefs/D-219_allowlist.json | 38/75 | 285653a002561c0495b5713126e3102bcd4e081cd0f9bd1e145ad8089f5cd827 |
