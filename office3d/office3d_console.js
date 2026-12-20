@@ -1,5 +1,5 @@
 /* D-208: one-time pairing. The session stays in module memory. */
-import { bindChat } from "./office3d_chat.js";
+import { bindChat, showTask } from "./office3d_chat.js";
 const CTL = "http://127.0.0.1:8767", BRIDGE = "http://127.0.0.1:8765";
 const DID_RE = /^D-[0-9]{3}$/, TAIL_MAX = 40;
 const ERR = { 0: "KONSOL OFFLINE — sunucu erisilemez", 401: "Oturum geçersiz. OFIS_AC ile yeniden açın.", 403: "ORIGIN REDDEDILDI" };
@@ -83,7 +83,7 @@ function hideClose() {
 }
 async function closePilot() {
   const target = closureTarget;
-  if (!target || !session || !badge.online) return;
+  if (!target || !session || !badge.online || badge.stale || conflicts.has(target.card.task_id)) return;
   const version = invalidate();
   const card = target.card;
   const outcome = window.prompt("Sağlayıcı kaydındaki kesin sonuç: terminated veya not_created");
@@ -122,12 +122,21 @@ async function closePilot() {
   }
 }
 closeButton.addEventListener("click", closePilot);
+const selection = mk("div", "ctl-sec");
+ui.task.parentElement?.after(selection);
+let conflicts = new Set();
+const preview = import.meta.url.startsWith("data:");
+badge.stale = !preview;
+document.addEventListener("office-board", event => syncBoard(event.detail));
+document.addEventListener("office-view", invalidate);
 function setOnline(on) {
   if (!on && badge.online) invalidate();
   if (!on) clearPilot();
   badge.online = on;
+  const warning = document.getElementById("controlWarning");
+  if (warning) warning.textContent = on ? "" : "Konsol çevrimdışı · Güncel değil";
   ui.dot.className = "ctl-dot" + (on ? " on" : "");
-  ui.dot.textContent = on ? "KONSOL ONLINE" : "KONSOL OFFLINE";
+  ui.dot.textContent = on ? "KONSOL ONLINE" : "KONSOL OFFLINE · Güncel değil";
 }
 const tail = (t) => String(t || "").split("\n").slice(-TAIL_MAX).join("\n") || "(bos)";
 function render(code, body) {
@@ -200,7 +209,7 @@ function showPilot(card, target) {
   const uncertain = ["submission_uncertain", "missing_session", "result_timeout",
     "result_unavailable", "session_mismatch", "builder_stopped", "access_denied"].includes(card.verification);
   hideClose();
-  if (uncertain && card.state === "ON_HOLD" && target?.event_sha256) {
+  if (!badge.stale && !conflicts.has(card.task_id) && uncertain && card.state === "ON_HOLD" && target?.event_sha256) {
     closureTarget = target;
     closeButton.hidden = false;
   }
@@ -279,7 +288,12 @@ export async function confirmed(body, approval) {
     body: JSON.stringify({ ...body, confirm: true, approval })
   });
 }
+function warnStale() { ui.warn.textContent = "Görev verisi doğrulanamadı"; }
 export async function run(kind) {
+  const task = ui.eTask.value.trim();
+  const existing = !selected && rows.find(row => row[1] === task);
+  const retry = kind === "pilot" && existing?.[2] === "D-209" && (task === autoPilotId || task === pilotTask);
+  if (badge.stale || conflicts.has(task) || (existing && !retry)) return warnStale();
   if (!badge.online || (kind === "commit" && !gateAllowed)) return;
   const version = invalidate();
   if (kind === "pilot") {
@@ -302,12 +316,14 @@ export async function run(kind) {
     ui.warn.textContent = "gecersiz karar kimligi (D-000)";
     return;
   }
-  if (selected && did !== selected[2] && !["status", "health"].includes(kind)) {
+  const transfer = ui.eAct.value.trim().startsWith("TRANSITION:") && ui.eSt.value.trim() === "OK";
+  const roleChanged = kind === "emit" && ui.eRole.value.trim() !== selected?.[3];
+  if (selected && ((did && did !== selected[2]) || (roleChanged && !transfer))) {
     ui.warn.textContent = "Görev ve karar eşleşmiyor";
     return;
   }
   ui.warn.textContent = "";
-  try { await post(kind, did, version); } catch { offline(); }
+  try { await post(kind, did, version); } catch { if (current(version)) offline(); }
 }
 export async function checkIntents() {
   if (!session) { badge.lastCode = null; setOnline(false); return null; }
@@ -341,12 +357,7 @@ export async function pair(ticket) {
 export async function connect() {
   if (!session) { setOnline(false); ui.warn.textContent = "OFIS_AC ile açın"; return; }
   const body = await checkIntents();
-  if (!body) {
-    const c = badge.lastCode;
-    if (c === 401 || c === 403) { ui.warn.textContent = ERR[c]; fail(c); }
-    else offline();
-    return;
-  }
+  if (!body) return badge.lastCode === 401 || badge.lastCode === 403 ? fail(badge.lastCode) : offline();
   ui.warn.textContent = "";
   const kinds = body.kinds; buildButtons(kinds);
   ui.out.textContent = kinds.length + " niyet yuklendi: " + kinds.map((k) => k.kind).join(", ");
@@ -355,6 +366,9 @@ export function selectTask(row) {
   invalidate();
   autoPilotId = "";
   selected = row || null;
+  selection.textContent = row ? row.slice(0, 4).join(" · ") : "";
+  showTask(selection.textContent);
+  document.dispatchEvent?.(new CustomEvent("office-selection", { detail: selected }));
   clearPilot();
   if (row?.[2] === "D-209" && row[1].startsWith("D205-")) {
     pilotTask = row[1];
@@ -375,11 +389,12 @@ function updateTasks(board) {
   ui.task.append(empty);
   for (const row of rows) {
     const option = mk("option", null, row[1]);
-    option.value = row[1];
+    option.value = row[1]; option.dataset.decision = row[2];
     ui.task.append(option);
   }
   if (selected) {
-    const latest = rows.find((row) => row[1] === selected[1]);
+    const latest = rows.find(row => row[1] === selected[1] &&
+      row[2] === selected[2] && row[3] === selected[3]);
     if (JSON.stringify(latest) !== JSON.stringify(selected)) selectTask(latest);
     else {
       selected = latest;
@@ -407,7 +422,7 @@ function renderQueue(tasks, rows) {
 async function approve(task, role, did) {
   if (!DID_RE.test(did)) { ui.warn.textContent = "kuyruk karari gecersiz: " + did; return; }
   const row = rows.find((item) => item[1] === task && item[0] === "WAITING_DECISION");
-  if (!row || row[2] !== did || row[3] !== role) return;
+  if (badge.stale || !badge.online || !row || row[2] !== did || row[3] !== role) return;
   selectTask(row);
   const version = revision;
   const body = { kind: "emit", decision_id: did, task_id: task, role,
@@ -418,25 +433,29 @@ async function approve(task, role, did) {
       body: JSON.stringify(body) });
     if (!current(version)) return;
     const result = r.body?.needs_confirm ? await confirmed(body, r.body.approval) : r;
-    render(result.code, result.body);
-    if (result.code === 200) pollQueue();
-  } catch { offline(); }
+    if (current(version)) render(result.code, result.body);
+  } catch { if (current(version)) offline(); }
 }
-async function pollQueue() {
-  try {
-    const [w, b] = await Promise.all([
-      fetch(BRIDGE + "/waiting", { cache: "no-store", signal: AbortSignal.timeout(1800) }).then((r) => r.json()),
-      fetch(BRIDGE + "/board", { cache: "no-store", signal: AbortSignal.timeout(1800) }).then((r) => r.json())
-    ]);
-    renderQueue(Array.isArray(w) ? w : [], Array.isArray(b && b.rows) ? b.rows : []);
-  } catch { renderQueue([], []); }   // bridge offline: kuyruk bos, crash YOK (HUD'u office3d.js yonetir)
+export function syncBoard(board) {
+  if (!board && !badge.stale) invalidate();
+  badge.stale = !board;
+  ui.task.disabled = badge.stale;
+  if (!board) { hideClose(); ui.queue.textContent = "Güncel değil"; return; }
+  if (!selected && board.conflicts.has(ui.eTask.value.trim())) invalidate();
+  conflicts = board.conflicts;
+  if (closureTarget && conflicts.has(closureTarget.card.task_id)) hideClose();
+  renderQueue(board.waiting, board.valid);
+}
+async function previewQueue() {
+  const result = await fetch(BRIDGE + "/board");
+  const board = await result.json();
+  renderQueue(board.rows.filter(r => r[0] === "WAITING_DECISION").map(r => r[1]), board.rows);
 }
 ui.btnC.addEventListener("click", connect);
-ui.task.addEventListener("change", () => {
-  selectTask(rows.find((row) => row[1] === ui.task.value));
-  pollQueue();
+ui.task.addEventListener("change", () => selectTask(rows.find(row => row[1] === ui.task.value)));
+document.addEventListener("office-task", event => {
+  if (!badge.stale) selectTask(rows.find(row => row[1] === event.detail?.[1]));
 });
-document.addEventListener("office-task", (event) => selectTask(event.detail));
 ui.eTask.addEventListener("input", () => {
   autoPilotId = "";
   clearPilot();
@@ -461,7 +480,8 @@ function launch() {
   history.replaceState(null, "", location.pathname);
   return pair(fragment.slice(6));
 }
-launch(); pollQueue();
+launch();
+if (preview) { previewQueue(); setInterval(previewQueue, 2000); }
 setInterval(refreshPilot, 5000);
-setInterval(checkIntents, 5000); setInterval(pollQueue, 2000);
+setInterval(checkIntents, 5000);
 export { ui };
