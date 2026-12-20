@@ -5,6 +5,6 @@ $env:PATH = 'C:\py;C:\py\Scripts;C:\git\cmd;C:\git\bin;C:\git\usr\bin;C:\node;C:
 robocopy C:\runnerpkg C:\ar /E /NFL /NDL /NJH /NJS /NP | Out-Null
 $jit = (Get-Content C:\io\jit.txt -Raw).Trim()
 Set-Location C:\ar
-Start-Process -FilePath C:\ar\run.cmd -ArgumentList '--jitconfig', $jit -NoNewWindow -Wait -RedirectStandardOutput C:\ar_run.txt
+& C:\ar\bin\Runner.Listener.exe run --jitconfig $jit *> C:\ar_run.txt
 $jit = $null
 Stop-Computer -Force
