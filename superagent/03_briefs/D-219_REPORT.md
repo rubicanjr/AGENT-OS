@@ -11,6 +11,8 @@ Taban `bd3f0d5f2f4184438b4638d136c1c1e8d5886a2a`; dal `d-219-self-hosted-ci`. BU
 - 2026-12-20: DeepSeek incelemesi Y-1 (host sırları) ve Y-2 (kalıcı runner) verdi; kullanıcı oturumundaki runner durduruldu ve silindi.
   Yerine her job için yeni Windows Sandbox + ephemeral kayıt (host_loop.ps1); sandbox'a yalnız Python, Git, Node, gh salt okunur ve tek kullanımlık anahtar dosyası eşlenir.
   Sandbox yavaş olduğu için timeout'lar 40/60/15 dk. Runner betikleri repoda: scripts/ci_runner/ (host_loop.ps1, runner_in_sandbox.ps1, runner.wsb).
+  Kayıt anahtarı yerine JIT yapılandırma (generate-jitconfig): yalnız o tek runner için geçerli, sandbox'a salt okunur verilir ve host 90 sn içinde siler (DeepSeek delta Y-2).
+  Y-1 (ölçüm adımları PR'ın değiştirebildiği workflow'da): workflow korunan yol; onu değiştiren her PR bağımsız incelemeye ve operatör merge'üne tabi.
   Her job ilk adımda `USERNAME=WDAGUtilityAccount` ve `C:\io` varlığını doğrular; değilse FAIL (DeepSeek Y-1/Y-2/Y-3 delta yanıtı).
 - `C:ctions-runner`, actions/runner v2.339.1 win-x64; SHA256 `f9db00513c1fd98332b2a58c3a4ddc9598074e90f729f465c71a3057048ec54d` sürüm notlarıyla eşleşti.
 - Kayıt anahtarı `gh api` ile alındı, yazdırılmadı. Runner `agentos-local` online; servis değil, kullanıcı oturumunda arka plan süreci.

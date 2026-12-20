@@ -1,14 +1,10 @@
-# Sandbox ici: tek job'luk (ephemeral) GitHub runner. Host dosyalarina erisim yok; yalniz salt okunur araclar ve io klasoru.
+# Sandbox ici: JIT yapilandirmali tek job'luk runner. Host dosyalarina erisim yok; io salt okunur ve host tarafindan 90 sn icinde silinir.
 $ErrorActionPreference = 'Continue'
 $env:PATH = 'C:\py;C:\py\Scripts;C:\git\cmd;C:\git\bin;C:\git\usr\bin;C:\node;C:\ghcli;' + $env:PATH
 [Environment]::SetEnvironmentVariable('PATH', $env:PATH, 'Machine')
-$log = 'C:r_log.txt'
 robocopy C:\runnerpkg C:\ar /E /NFL /NDL /NJH /NJS /NP | Out-Null
-$tok = (Get-Content C:\io\token.txt -Raw).Trim()
-$name = 'agentos-sbx-' + (Get-Date -Format 'MMddHHmmss')
+$jit = (Get-Content C:\io\jit.txt -Raw).Trim()
 Set-Location C:\ar
-& .\config.cmd --unattended --ephemeral --url https://github.com/rubicanjr/AGENT-OS --token $tok --name $name --labels agentos --work C:\w --replace *> $null
-Add-Content $log "$(Get-Date -Format o) config=$LASTEXITCODE name=$name"
-& .\run.cmd *> C:\ar_run.txt
-Add-Content $log "$(Get-Date -Format o) run_exit=$LASTEXITCODE"
+Start-Process -FilePath C:\ar\run.cmd -ArgumentList '--jitconfig', $jit -NoNewWindow -Wait -RedirectStandardOutput C:\ar_run.txt
+$jit = $null
 Stop-Computer -Force
