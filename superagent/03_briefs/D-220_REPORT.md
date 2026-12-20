@@ -19,6 +19,10 @@ BUILDER operatör yetkisiyle commit edebilir ve beyan eder; güven çapası oper
 - D-1: dış ön inceleme sayıları UNVERIFIED işaretlendi. D-2: CI'da ölçülecek. D-3: tablo tamamlandı.
 - Yerel: `brief_precheck` BULGU=0, `verifier_copy_check` PASS, `review_prep --self-test` exit 0.
 
+## 20 Aralik ucuncu delta (DeepSeek `6290668` incelemesi: YUKSEK 1, ORTA 3, DUSUK 3)
+- O-1 tamamlandi: satir 73 uc job (ubuntu/windows/gate), satir 76/80/93 kimlik listesi yerine `REVIEWER_REGISTRY.json` `kritik: true` defter atfina cevrildi.
+- Y-1 politikaya dair (operator hükmü): kayit kokeninin mekanik kanitlanamadigi `review_provenance` gap'i olarak beyanli; kalici cozum D-222 (#75).
+
 ## Dosyalar
 
 SHA-256 git blob içeriğinden (LF). Rapor kendi özetini içermez.
@@ -26,7 +30,7 @@ SHA-256 git blob içeriğinden (LF). Rapor kendi özetini içermez.
 | Yol | Satır / sınır | SHA-256 |
 |---|---:|---|
 | AGENTS.md | 138/140 | 5aa816958021c9ee33512814251852388eba70d020a4d4e5149bd911e643eaee |
-| superagent/00_charter/ROLE_SEPARATION.md | 96/100 | 02c93ca2d1f192e84a93404687edb62e52d53b4eda4856a05ec61fc0a6bd1be1 |
+| superagent/00_charter/ROLE_SEPARATION.md | 96/100 | 3ed4a78f41793eae31bf91c270ad008fbaeef3580843bd51c97b1ad9ce91b7d5 |
 | superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md | 45/50 | b0f44fc9a35524ce259e56df77cca0d11c8ca9ece6d8bd11692b2bc5f47ab795 |
 | superagent/03_briefs/D-220_BRIEF.md | 53/70 | e3e25820bf1c822c8c4bc8b4a4e53eec481bcfbcbd5eedb5a3cf6396f651a6b8 |
 | superagent/03_briefs/D-220_allowlist.json | 48/60 | 022cebcab13ab40720aaa234967026931c8eaaaf9f925e16f6f7b9a729289b71 |
