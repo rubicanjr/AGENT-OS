@@ -144,7 +144,9 @@ def validate_response(content, schema, finish_reason="stop", semantic=None, vali
     if err:
         act = {"empty_content": "reject", "json_depth": "fallback"}.get(err["type"], "repair")
         return result(0 if err["type"] == "empty_content" else 1, act, issues=[err])
-    try: problems = validate_schema(value, schema or {})
+    if schema is None:
+        return result(2, "reject", issues=[issue("$", "schema_missing", "schema verilmedi; dogrulama atlama yok")])
+    try: problems = validate_schema(value, schema)
     except RecursionError: return result(2, "reject", issues=[issue("$", "schema_depth", "sema ic ice derinlik siniri")])  # derin sema: fail-closed
     if problems:
         action = "reject" if any(i["type"].startswith("schema_") for i in problems) else "repair"
@@ -237,8 +239,9 @@ def self_test():
     ok.append(("R7e enum bool/int ayrimi", not validate_response("true", {"enum":[1]})["ok"] and validate_response("1", {"enum":[1]})["ok"]))
     cyc={"type":"object","properties":{}}; cyc["properties"]["loop"]=cyc
     ok.append(("R7f dongulu sema cokmeden reject", validate_response('{"a":1}', cyc)["action"]=="reject" and any(i["type"]=="schema_depth" for i in validate_response('{"a":1}', cyc)["issues"])))
+    ok.append(("R7g schema None reject", validate_response('{"a":1}', None)["action"]=="reject" and validate_response('{"a":1}', None)["issues"][0]["type"]=="schema_missing"))
     for n,p in ok: print(("[OK]  " if p else "[FAIL] ")+n)
-    return 0 if all(p for _,p in ok) and len(ok)==31 else 1
+    return 0 if all(p for _,p in ok) and len(ok)==32 else 1
 
 def main(argv):
     if "--self-test" in argv: return self_test()

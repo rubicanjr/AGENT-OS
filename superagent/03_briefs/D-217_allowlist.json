@@ -12,7 +12,8 @@
   "superagent/04_docs_memory_context/qa_reports/D-217.json",
   "superagent/00_charter/DECISION_LOG.md",
   "superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md",
-  "superagent/04_docs_memory_context/qa_reports/D-217-review.json"
+  "superagent/04_docs_memory_context/qa_reports/D-217-review.json",
+  "scripts/ci_protected_paths.txt"
  ],
  "unfreeze_scope": {
   "superagent/03_briefs/D-217_BRIEF.md": "D-217 kapsamı ve kabul ölçütleri",
@@ -37,7 +38,8 @@
   "tools/test_agent_runner.py": 165,
   "scripts/ci_regression.txt": 30,
   "superagent/03_briefs/D-217_REPORT.md": 100,
-  "superagent/04_docs_memory_context/qa_reports/D-217.json": 30
+  "superagent/04_docs_memory_context/qa_reports/D-217.json": 30,
+  "scripts/ci_protected_paths.txt": 35
  },
  "frozen": [
   "* (unfrozen disindaki tum yollar)"
