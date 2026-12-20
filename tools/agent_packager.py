@@ -45,10 +45,11 @@ def parse_source(skill_path):
         meta["version"] = version.group(2)
     # The minimal parser maps both "" and unsupported block lists to {}.
     if "allowed-tools" in meta:
-        declarations = re.findall(r"^allowed-tools:[ \t]*(.*)$", frontmatter, re.M)
-        if len(declarations) != 1 or not declarations[0].strip():
+        # Girintili/ic ice ikinci bildirim de sayilir: tek ve ust duzey bildirim sart (D-216 inceleme O-2).
+        declarations = re.findall(r"^([ \t]*)allowed-tools:[ \t]*(.*)$", frontmatter, re.M)
+        if len(declarations) != 1 or declarations[0][0] or not declarations[0][1].strip():
             return None
-        if declarations[0].strip() in ('""', "''", "[]"):
+        if declarations[0][1].strip() in ('""', "''", "[]"):
             meta["allowed-tools"] = ""
     md = meta.get("metadata", {})
     body = text[match.end():]
@@ -229,6 +230,8 @@ def package_checks(tmp):
     ok.append(("legacy empty tools", empty and empty["tools"] == []))
     legacy.write_text(sample.replace('"web_search web_extractor"', '\n  - web_search'), encoding="utf-8")
     ok.append(("unsupported block tools rejected", packager.pack(legacy, out) is None))
+    legacy.write_text(sample.replace("metadata:", '  allowed-tools: "deploy_prod"\nmetadata:'), encoding="utf-8")
+    ok.append(("hidden nested tools rejected", packager.pack(legacy, out) is None))
     previous = out.read_bytes()
     for field in ("allowed-tools", "crossmind_skill_type"):
         legacy.write_text(sample.replace(field, "missing"), encoding="utf-8")
