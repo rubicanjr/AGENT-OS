@@ -1,7 +1,7 @@
 /* D-124 office3d_assets.js — prosedurel geometri + CanvasTexture ONLY. Resim/CDN/harici model YOK.
    Olcek: insan ~1.75, masa ust yuzeyi 0.75, sandalye oturma 0.45. Karakter Group orijini AYAKLARDA. */
 import * as THREE from "three";
-import { DESK_H, SEAT_Y, THIGH, SHIN, HIP_STAND, DESK_W, DESK_D, seatOf } from "./office3d_anim.js";
+import { DESK_H, SEAT_Y, THIGH, SHIN, HIP_STAND, DESK_W, DESK_D, seatOf, UARM, FARM } from "./office3d_anim.js";
 
 const std = (color, rough = 0.6, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.04, ...extra });
 const WHITE = () => std(0xf8fafc), GREY = () => std(0xdfe6f0, 0.7), DARK = () => std(0x64748b, 0.5);
@@ -153,6 +153,18 @@ export function makeCharacter(scene, role, color) {
   const torsoBaseY = 0;
   const body = mesh(new THREE.CapsuleGeometry(0.2, 0.32, 6, 16), bodyMat, 0, 0.32, 0, torso);
   const head = mesh(new THREE.SphereGeometry(0.15, 20, 16), headMat, 0, 0.73, 0, torso);   // tepe 0.87+0.73+0.15=1.75
+  /* D-223: omuz+dirsek menteseli kollar; torso cocugu (egimle birlikte tasınır). Uzuv orjinleri MENTESEDE. */
+  const arm = (sx) => {
+    const shoulder = new THREE.Group(), elbow = new THREE.Group();
+    shoulder.position.set(sx, 0.55, 0);
+    mesh(new THREE.CapsuleGeometry(0.055, UARM - 0.11, 4, 8), bodyMat, 0, -UARM / 2, 0, shoulder);
+    elbow.position.y = -UARM;
+    mesh(new THREE.CapsuleGeometry(0.05, FARM - 0.10, 4, 8), bodyMat, 0, -FARM / 2, 0, elbow);
+    mesh(new THREE.SphereGeometry(0.05, 8, 8), bodyMat, 0, -FARM - 0.02, 0, elbow);        // el
+    shoulder.add(elbow); torso.add(shoulder);
+    return [shoulder, elbow];
+  };
+  const [shoulderL, elbowL] = arm(-0.24), [shoulderR, elbowR] = arm(0.24);
   const balloon = makeBalloon();
   balloon.position.y = 1.15;
   balloon.visible = false;
@@ -160,7 +172,8 @@ export function makeCharacter(scene, role, color) {
   body.userData.role = head.userData.role = role;
   group.userData = { role, kind: "character" };
   scene.add(group);
-  return { group, hips, torso, torsoBaseY, thighL, thighR, kneeL, kneeR, body, head, balloon, legMat, role };
+  return { group, hips, torso, torsoBaseY, thighL, thighR, kneeL, kneeR, body, head, balloon, legMat, role,
+           shoulderL, shoulderR, elbowL, elbowR };
 }
 
 /* [CAPABILITY_GAP: low_poly_only] prosedurel primitifler; detayli model/doku yok (bilincli; T12 lisans) */
