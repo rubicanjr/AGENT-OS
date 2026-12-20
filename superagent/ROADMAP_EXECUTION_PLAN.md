@@ -1,12 +1,31 @@
 ﻿# Super Agent Yol Haritası Uygulama Planı
 
-**Versiyon:** 5.4.5 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-12-14 · **Track:** STANDARD (plan; uygulama onayı değildir) · **QA min:** 32/40
-**Güncel öncelikler:** [14 Aralık yürütme sırası](#güncel-yürütme-sırası--14-aralık-2026). Alttaki D-191 ve faz kayıtları tarihsel dayanak olarak korunur.
+**Versiyon:** 5.4.5 · **Üretim:** 2026-11-04 · **Son güncelleme:** 2026-12-20 · **Track:** STANDARD (plan; uygulama onayı değildir) · **QA min:** 32/40
+**Güncel öncelikler:** [20 Aralık durum ölçümü](#durum-ölçümü--20-aralık-2026) ve [14 Aralık yürütme sırası](#güncel-yürütme-sırası--14-aralık-2026). Alttaki D-191 ve faz kayıtları tarihsel dayanak olarak korunur.
 **Canonical:** İlk planın satır atıfları o günkü metne aittir (`e3fc9645787f`, 4.777 satır); [sabit repo tabanındaki metin](https://github.com/rubicanjr/AGENT-OS/blob/3d8b332154f945a06f84d9b72ac9a4330dabc5c3/superagent/00_charter/CANONICAL_SOURCES/MASTER_FABRIKA.MD.txt) 5.720 satır, SHA256 `f2a3298e6b474f12b0031c65d49d677e26a0afa7400dd410966b50e0d5ed6311`. Eski satır numarası tek başına yeni metin için kanıt değildir.
 **Devre durumu:** İlk plandaki FS-4 LOCKDOWN, [5 Kasım kaydında](03_security_governance/CIRCUIT_STATE_current.yaml#L72-L89) ilgili ortam için kaldırılmıştır. Bu geçmiş kayıt bugünkü ofisin sağlığını veya harici olgusal teslim yetkisini göstermez; soğuk başlangıçtaki güven puanı ayrı koşuldur.
 **Etiket:** MODEL_SELF_ASSESSMENT (G7, satır 368) · Merge yetkisi kullanıcıda (RG-17, satır 2700–2703).
 
 ---
+
+## Durum ölçümü — 20 Aralık 2026
+
+Ölçüm Devin oturumunda `gh` ve `git` ile yapıldı. Merge ve karar satırları operatöre aittir; bu tablo karar değildir.
+
+| Kalem | Ölçülen durum | Kanıt |
+|---|---|---|
+| master ve stable | `bd3f0d5`, master push CI başarılı | [PR #70](https://github.com/rubicanjr/AGENT-OS/pull/70) |
+| CI çalıştırma | GitHub'ın barındırdığı runner'lar 19 Aralık 19:24'ten beri "job was not started" (faturalama). Self-hosted `agentos` runner yalnız #71'de koştu. | [run 50627627439](https://github.com/rubicanjr/AGENT-OS/actions/runs/50627627439) |
+| Branch protection | Özel repo ve ücretsiz planda açılamıyor (HTTP 403). | `gh api .../branches/master/protection` |
+| #66 D-213 | İnceleme (yüksek 0) ve karar satırı dalda; head `6f86c7a` CI'da koşmadı. W07, W11, W13 koşulmadı. | [PR #66](https://github.com/rubicanjr/AGENT-OS/pull/66) |
+| #67 D-216 | `ef526fc`'de ubuntu ve windows yeşil; bağımsız inceleme yok. | [PR #67](https://github.com/rubicanjr/AGENT-OS/pull/67) |
+| #68 D-217 | `62c23f0` inceleme bulguları O-2, O-3, D-2 düzeltmesi; CI koşmadı. `1e3c2a5` incelemesi YÜKSEK 1. | [PR #68](https://github.com/rubicanjr/AGENT-OS/pull/68) |
+| #71 D-219 | Self-hosted'da ubuntu ve windows yeşil; inceleme YÜKSEK 4 (raporu dalda yok). | [PR #71](https://github.com/rubicanjr/AGENT-OS/pull/71) |
+| #72 D-220 | İnceleme kaydı politikası operatör kararı bekliyor; CI koşmadı. | [PR #72](https://github.com/rubicanjr/AGENT-OS/pull/72) |
+| #73 D-221 | Pilot ve runner testleri merge sonrası regresyona alınıyor; CI koşmadı. | [PR #73](https://github.com/rubicanjr/AGENT-OS/pull/73) |
+| Belge farkı | D-212 ([#64](https://github.com/rubicanjr/AGENT-OS/pull/64)) 19 Aralık'ta yeşil merge edildi; DECISION_LOG satırı "bekleniyor" diyor. Aşağıdaki sıra 1'deki `cc2fba0` master'da. `manifests/roadmap_state.json` 2026-11-06'da kaldı (tarihsel). | `git branch -r --contains cc2fba0` |
+
+Sıra: (1) CI çalıştırma yolu için operatör kararı (dönem sıfırlanması, public repo ya da D-219 düzeltmesi). (2) D-220 politika kararı. (3) #66, #68, #67, #73 incelemeleri ve kapanışları. Gerçek görev pilotu (sıra 6) bunlardan sonra.
 
 ## Güncel yürütme sırası — 14 Aralık 2026
 
