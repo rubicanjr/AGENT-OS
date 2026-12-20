@@ -1,0 +1,16 @@
+{
+  "decision": "D-213",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 3,
+    "test_kaniti": 3,
+    "guvenlik": 3,
+    "izin_listesi": 5,
+    "kaynak": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 32,
+  "notlar": "Builder öz değerlendirmesi. Rubi tasarımı onayladı. Windows 11 W01–W15 ve bağımsız aday incelemesi açık."
+}

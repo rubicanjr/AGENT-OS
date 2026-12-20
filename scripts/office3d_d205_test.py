@@ -50,7 +50,8 @@ class ViewerTest(unittest.TestCase):
         cls.server.wait(timeout=10)
 
     def test_viewer(self):
-        for name in ('index.html', 'office3d.js', 'office3d_layout.js', 'office3d_console.js',
+        for name in ('office3d_interior.js', 'office3d_isometric.js', 'office3d_tasks.js',
+                     'index.html', 'office3d.js', 'office3d_layout.js', 'office3d_console.js',
                      'office3d_assets.js', 'office3d_anim.js', 'office3d_chat.js', 'vendor/three.module.min.js'):
             with self.subTest(name=name):
                 data = (ROOT / 'office3d' / name).read_bytes()
