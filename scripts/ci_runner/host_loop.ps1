@@ -3,7 +3,7 @@ $D = 'C:\actions-sbx'
 while (-not (Test-Path "$D\DUR")) {
   while (Get-Process vmmemWindowsSandbox, WindowsSandboxRemoteSession, WindowsSandboxServer -ErrorAction SilentlyContinue) { Start-Sleep 10 }
   $name = 'agentos-sbx-' + (Get-Date -Format 'MMddHHmmss')
-  $jit = & gh api -X POST repos/rubicanjr/AGENT-OS/actions/runners/generate-jitconfig -f name=$name -F runner_group_id=1 -f 'labels[]=agentos' -f work_folder=C:\w --jq .encoded_jit_config 2>$null
+  $jit = & gh api -X POST repos/rubicanjr/AGENT-OS/actions/runners/generate-jitconfig -f name=$name -F runner_group_id=1 -f 'labels[]=self-hosted' -f 'labels[]=agentos' -f work_folder=C:\w --jq .encoded_jit_config 2>$null
   if (-not $jit) { Start-Sleep 60; continue }
   [System.IO.File]::WriteAllText("$D\io\jit.txt", $jit, [System.Text.UTF8Encoding]::new($false)); $jit = $null
   Start-Process 'C:\Windows\System32\WindowsSandbox.exe' -ArgumentList "$D\runner.wsb" | Out-Null
