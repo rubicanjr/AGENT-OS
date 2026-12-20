@@ -35,7 +35,7 @@ degisikligi incele; onceki her bulgunun KAPANDI / KISMEN / ACIK durumunu dosya:s
 Ayni cikti bicimi; rapor adi `D-NNN_INDEPENDENT_REVIEW.md` (tam rapor, delta bolumu sonda).
 ```
 
-## Raporun repoya girisi (kullanici commit eder; BUILDER review kaydi YAZMAZ)
+## Raporun repoya girisi (kayit inceleyicinin bayt degismemis ciktisidir; kullanici ya da D-220 geregi operator yetkisiyle BUILDER commit eder)
 
 1. Rapor eki BAYT DEGISMEDEN `superagent/03_briefs/D-NNN_INDEPENDENT_REVIEW.md` olarak eklenir (ozetleme/filtreleme YOK).
 2. `superagent/04_docs_memory_context/qa_reports/D-NNN-review.json`:
