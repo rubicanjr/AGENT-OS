@@ -15,8 +15,7 @@ Runner yalnız açık `output_contract.schema` varsa uygular; sözleşmesiz eski
 - `python tools/test_agent_runner.py --self-test` -> exit 0, `[OK]` 22/22.
 - `python -m py_compile tools/structured_output.py tools/agent_runner.py tools/test_agent_runner.py` -> exit 0.
 - `python scripts/verifier_copy_check.py` -> exit 0, `COPY_CHECK PASS`, `esit_kopya=41`.
-- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office_verifier_d217.ps1 -DryRun -BaseRef origin/master` -> exit 0, `DRYRUN PASS`, checks 13. Bu yalnız yerel BUILDER ölçümüdür; verify kaydı yazılmadı.
-- `review_precheck` yerel zincirde zaman aşımına takıldı; bu kararla ilgisi ölçülmedi, CI windows işi ayrıca çalıştırır.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office_verifier_d217.ps1 -DryRun -BaseRef origin/master` -> exit 0, `DRYRUN PASS`, checks 13. Bu yalnız yerel BUILDER ölçümüdür; verify kaydı yazılmadı. `review_precheck` yerel zincirde zaman aşımına takıldı; bu kararla ilgisi ölçülmedi, CI windows işi ayrıca çalıştırır.
 
 ## Davranış kanıtı
 
@@ -30,12 +29,9 @@ Runner yalnız açık `output_contract.schema` varsa uygular; sözleşmesiz eski
 ## 19 Aralık 2026 · güvenlik düzeltmesi (TDD)
 
 3008ec4 üzerinde yerel testte dört açık bulundu; önce regresyon testleri yazıldı ve FAIL gözlendi (5 + 2), sonra düzeltildi.
-- NaN/Infinity: `parse_constant` ile `json_nonfinite`; programatik float için `number` tipi sonlu olmayanı reddeder (R6a/R6b/R6e).
-- Taşan sayı: `1e400` tipsiz alanda `inf` oluyordu; `parse_float` ile şemadan bağımsız `json_nonfinite` (R6g, d98e975 sonrası).
-- Yinelenen alan: `object_pairs_hook` ile `json_duplicate`; son değer sessizce kabul edilmez (R6c).
-- Ham değer sızıntısı: enum mesajı değeri, `additional` konumu ve duplicate mesajı model anahtar adını taşımaz (R6d/R6f, runner R12 işaretçiyle onarım isteği/fallback/history/result).
-- Bozuk `output_contract` (schema obje değil) artık doğrulamayı sessizce kapatmaz; layer2 `schema_type` reject + fallback (R11).
-- Fallback'te validation `value` None yapılır.
+- NaN/Infinity: `parse_constant` ile `json_nonfinite`; programatik float için `number` tipi sonlu olmayanı reddeder (R6a/R6b/R6e). Taşan sayı: `1e400` tipsiz alanda `inf` oluyordu; `parse_float` ile şemadan bağımsız `json_nonfinite` (R6g, d98e975 sonrası).
+- Yinelenen alan: `object_pairs_hook` ile `json_duplicate`; son değer sessizce kabul edilmez (R6c). Ham değer sızıntısı: enum mesajı değeri, `additional` konumu ve duplicate mesajı model anahtar adını taşımaz (R6d/R6f, runner R12 işaretçiyle onarım isteği/fallback/history/result).
+- Bozuk `output_contract` (schema obje değil) artık doğrulamayı sessizce kapatmaz; layer2 `schema_type` reject + fallback (R11). Fallback'te validation `value` None yapılır.
 - Brief/kod farkı: brief R6 tek onarım der; kod paket `max_attempts=3` ile iki onarıma izin veriyordu. Tavan 2 toplam çağrıya indirildi (R9 artık 3 isteyen pakette 2 çağrı ölçer).
 - Brief satır 18 hata mesajında iki karşılaştırılan değeri ister; operatörün 19 Aralık talimatı ham model değerini yasaklar. Enum/şema mesajı değeri taşımaz; çağıranın verdiği iş kuralı metni (R4a) korunur. Operatör onayı gerekir.
 - Runner düzeyinde ayrı testler: sağlayıcı reddi ve kesik yanıt onarımsız tek çağrı (R13), hak tükenmesi (R9), onarım sırasında taşıma hatası infra_fail ve ham değer yok (R14).
@@ -44,8 +40,7 @@ Runner yalnız açık `output_contract.schema` varsa uygular; sözleşmesiz eski
 ## 20 Aralık 2026 · bağımsız inceleme deltası (`1e3c2a5` → bu commit)
 
 DeepSeek incelemesi (YÜKSEK 1, ORTA 3, DÜŞÜK 3) allowlist içindeki bulgular için uygulandı; yalnız `tools/structured_output.py` ve `scripts/ci_regression.txt` değişti.
-- O-2: derin iç içe JSON `RecursionError` artık yakalanır → layer1 `json_depth`, onarımsız fallback (R7a; 3000 seviye ölçüldü).
-- O-3: zarf allowlist'e çevrildi: yalnız `stop/eos/end_turn/stop_sequence` tamam; eksik/bilinmeyen `finish_reason` layer0 fallback (R7b). Doğrudan API varsayılanı `"stop"`; runner sağlayıcı değerini taşır.
+- O-2: derin iç içe JSON `RecursionError` artık yakalanır → layer1 `json_depth`, onarımsız fallback (R7a; 3000 seviye ölçüldü). O-3: zarf allowlist'e çevrildi: yalnız `stop/eos/end_turn/stop_sequence` tamam; eksik/bilinmeyen `finish_reason` layer0 fallback (R7b). Doğrudan API varsayılanı `"stop"`; runner sağlayıcı değerini taşır.
 - D-2: `semantic_error`/`request_error` mesajı yalnız istisna tipini taşır (R7c işaretçiyle).
 - Satır payı için yalnız biçimsel sıkıştırma: fonksiyonlar arası çift boş satır teke indirildi. Regresyon tabanı 25 → 28.
 - Açık (allowlist dışı, ayrı karar): Y-1 review kaydı provenance'ı ve O-1 korunan yol listesi (`scripts/ci_gate.py`, `scripts/ci_protected_paths.txt`), D-3 workflow (`verify.yml`). Y-1 D-217 diff'inden doğmaz; D-218 `reviewer_provenance` açığıyla aynıdır. D-1 operatör onayı bekler.
@@ -73,10 +68,8 @@ DeepSeek incelemesi (YÜKSEK 1, ORTA 3, DÜŞÜK 3) allowlist içindeki bulgular
 
 ## Sınırlar ve TRAP
 
-Yeni paket, CDN, localStorage, token çıktısı, keyfi subprocess/path/egress yok. Journal'a yazılmadı.
-`structured_output.py` JSON Schema'nın yalnız type/required/properties/items/enum/additionalProperties alt kümesini destekler.
-Desteklenmeyen şema anahtarı fail-closed reject üretir. İş kuralları JSON pakette taşınamaz; embedding uygulama callable verir.
-Builder commit yalnız karar dalına yapılır; verify kaydı CI'ya, bağımsız review kaydı kullanıcıya, merge operatöre aittir.
+Yeni paket, CDN, localStorage, token çıktısı, keyfi subprocess/path/egress yok. Journal'a yazılmadı. `structured_output.py` JSON Schema'nın yalnız type/required/properties/items/enum/additionalProperties alt kümesini destekler.
+Desteklenmeyen şema anahtarı fail-closed reject üretir. İş kuralları JSON pakette taşınamaz; embedding uygulama callable verir. Builder commit yalnız karar dalına yapılır; verify kaydı CI'ya, bağımsız review kaydı kullanıcıya, merge operatöre aittir.
 
 ## CAPABILITY GAP
 
