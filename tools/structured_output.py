@@ -5,11 +5,10 @@ import json, math, sys
 ALLOWED = {"type", "required", "properties", "additionalProperties", "items", "enum"}
 TRUNCATED = {"length", "max_tokens"}
 REFUSED = {"refusal", "content_filter"}
-
+COMPLETE = {"stop", "eos", "end_turn", "stop_sequence"}
 
 def issue(loc, typ, msg):
     return {"loc": str(loc), "type": str(typ), "msg": str(msg)}
-
 
 def _dup_free(pairs):
     out = {}
@@ -31,11 +30,10 @@ def parse_json_content(text):
         return None, issue("$", "empty_content", "model yaniti bos")
     try:
         return json.loads(text, object_pairs_hook=_dup_free, parse_constant=_nonfinite, parse_float=_finite_float), None
-    except (ValueError, TypeError) as e:
-        msg = str(e).splitlines()[0]
-        typ = {"JSON_DUPLICATE": "json_duplicate", "JSON_NONFINITE": "json_nonfinite"}.get(msg, "json_syntax")
-        return None, issue("$", typ, "JSON parse edilemedi" + (": " + msg if typ == "json_syntax" else ""))
-
+    except (ValueError, TypeError, RecursionError) as e:
+        msg = "ic ice derinlik siniri" if isinstance(e, RecursionError) else (str(e).splitlines() or [""])[0]
+        typ = "json_depth" if isinstance(e, RecursionError) else {"JSON_DUPLICATE": "json_duplicate", "JSON_NONFINITE": "json_nonfinite"}.get(msg, "json_syntax")
+        return None, issue("$", typ, "JSON parse edilemedi" + (": " + msg if typ in ("json_syntax", "json_depth") else ""))
 
 def _type_ok(value, typ):
     if typ == "object":
@@ -53,7 +51,6 @@ def _type_ok(value, typ):
     if typ == "null":
         return value is None
     return False
-
 
 def _unsupported(schema, path="$"):
     if not isinstance(schema, dict):
@@ -78,7 +75,6 @@ def _unsupported(schema, path="$"):
     if "additionalProperties" in schema and not isinstance(schema.get("additionalProperties"), bool):
         out.append(issue(path + ".additionalProperties", "schema_type", "additionalProperties bool olmali"))
     return out
-
 
 def validate_schema(value, schema, path="$"):
     """Desteklenen JSON Schema alt kumesi; desteklenmeyen anahtar fail-closed."""
@@ -108,27 +104,26 @@ def validate_schema(value, schema, path="$"):
             out += validate_schema(item, schema["items"], path + "[" + str(i) + "]")
     return out
 
-
 def _issues(raw, loc="$", typ="business"):
     out = []
     for x in raw or []:
         out.append(x if isinstance(x, dict) and {"loc", "type", "msg"} <= set(x) else issue(loc, typ, x))
     return out
 
-
-def validate_response(content, schema, finish_reason=None, semantic=None, validators=()):
+def validate_response(content, schema, finish_reason="stop", semantic=None, validators=()):
     """layer0 zarf -> layer1 JSON -> layer2 sema -> layer3 is -> layer4 istek."""
     def result(layer, action, value=None, issues=()):
         return {"ok": action == "proceed", "layer": layer, "action": action,
                 "value": value, "issues": list(issues)}
     fr = str(finish_reason or "").strip().lower()
-    if fr in TRUNCATED:
-        return result(0, "fallback", issues=[issue("$", "output_truncated", "finish_reason=" + fr)])
     if fr in REFUSED:
         return result(0, "reject", issues=[issue("$", "output_refused", "finish_reason=" + fr)])
+    if fr not in COMPLETE:  # bilinmeyen/eksik zarf tamam sayilmaz (fail-closed)
+        return result(0, "fallback", issues=[issue("$", "output_truncated" if fr in TRUNCATED else "output_incomplete", "finish_reason=" + fr[:40])])
     value, err = parse_json_content(content)
     if err:
-        return result(0 if err["type"] == "empty_content" else 1, "reject" if err["type"] == "empty_content" else "repair", issues=[err])
+        act = {"empty_content": "reject", "json_depth": "fallback"}.get(err["type"], "repair")
+        return result(0 if err["type"] == "empty_content" else 1, act, issues=[err])
     problems = validate_schema(value, schema or {})
     if problems:
         action = "reject" if any(i["type"].startswith("schema_") for i in problems) else "repair"
@@ -137,18 +132,17 @@ def validate_response(content, schema, finish_reason=None, semantic=None, valida
         try:
             problems = _issues(semantic(value))
         except Exception as e:
-            problems = [issue("$", "semantic_error", type(e).__name__ + ": " + str(e))]
+            problems = [issue("$", "semantic_error", type(e).__name__)]
         if problems:
             return result(3, "repair", value, problems)
     for fn in validators or []:
         try:
             problems = _issues(fn(value), typ="request")
         except Exception as e:
-            problems = [issue("$", "request_error", type(e).__name__ + ": " + str(e))]
+            problems = [issue("$", "request_error", type(e).__name__)]
         if problems:
             return result(4, "repair", value, problems)
     return result(4, "proceed", value)
-
 
 def error_message(issues):
     parts = []
@@ -157,14 +151,12 @@ def error_message(issues):
     msg = "; ".join(parts) or "dogrulama hatasi yok"
     return msg[:500]
 
-
 def repair_decision(result, attempt=1, max_attempts=2):
     if result.get("ok"):
         return "proceed"
     if result.get("action") in ("reject", "fallback"):
         return result.get("action")
     return "repair" if int(attempt) < int(max_attempts) else "fallback"
-
 
 def self_test():
     schema = {"type":"object","required":["status","total"],"additionalProperties":False,
@@ -215,8 +207,11 @@ def self_test():
     ok.append(("R6f model anahtar adi hata metnine sizmaz", r1["issues"][0]["type"]=="additional" and "SENTINEL" not in error_message(r1["issues"]+r2["issues"])))
     big=[validate_response(t, {}) for t in ('{"x":1e400}', '[-1e400]', '{"x":{"y":1E+999}}')]
     ok.append(("R6g tipsiz alanda tasan sayi reddedilir", all(r["issues"] and r["issues"][0]["type"]=="json_nonfinite" for r in big) and validate_response('{"x":1.5e300,"y":-0.0}', {})["ok"]))
+    r=validate_response("["*3000+"]"*3000, {}); ok.append(("R7a derin ic ice JSON cokmeden fallback", r["action"]=="fallback" and r["issues"][0]["type"]=="json_depth"))
+    ok.append(("R7b eksik/bilinmeyen finish_reason fallback", all(validate_response('{"x":1}', {}, finish_reason=f)["action"]=="fallback" for f in (None, "", "error")) and validate_response('{"x":1}', {}, finish_reason="end_turn")["ok"]))
+    ok.append(("R7c istisna metni ham deger tasimaz", "SENTINEL_EXC" not in error_message(validate_response('{"x":1}', {}, semantic=lambda v: (_ for _ in ()).throw(ValueError("SENTINEL_EXC")))["issues"])))
     for n,p in ok: print(("[OK]  " if p else "[FAIL] ")+n)
-    return 0 if all(p for _,p in ok) and len(ok)==25 else 1
+    return 0 if all(p for _,p in ok) and len(ok)==28 else 1
 
 def main(argv):
     if "--self-test" in argv: return self_test()
