@@ -11,7 +11,7 @@ Runner yalnız açık `output_contract.schema` varsa uygular; sözleşmesiz eski
 
 ## Yerel self-test kanıtı (BUILDER ölçümü; PASS ilanı değil)
 
-- `python tools/structured_output.py --self-test` -> exit 0, `[OK]` 28/28 (20 Aralık delta sonrası).
+- `python tools/structured_output.py --self-test` -> exit 0, `[OK]` 30/30 (20 Aralık ikinci delta sonrası).
 - `python tools/test_agent_runner.py --self-test` -> exit 0, `[OK]` 22/22.
 - `python -m py_compile tools/structured_output.py tools/agent_runner.py tools/test_agent_runner.py` -> exit 0.
 - `python scripts/verifier_copy_check.py` -> exit 0, `COPY_CHECK PASS`, `esit_kopya=41`.
@@ -50,6 +50,15 @@ DeepSeek incelemesi (YÜKSEK 1, ORTA 3, DÜŞÜK 3) allowlist içindeki bulgular
 - Satır payı için yalnız biçimsel sıkıştırma: fonksiyonlar arası çift boş satır teke indirildi. Regresyon tabanı 25 → 28.
 - Açık (allowlist dışı, ayrı karar): Y-1 review kaydı provenance'ı ve O-1 korunan yol listesi (`scripts/ci_gate.py`, `scripts/ci_protected_paths.txt`), D-3 workflow (`verify.yml`). Y-1 D-217 diff'inden doğmaz; D-218 `reviewer_provenance` açığıyla aynıdır. D-1 operatör onayı bekler.
 
+## 20 Aralık 2026 · ikinci delta (`62c23f0` incelemesi: YÜKSEK 0, ORTA 2, DÜŞÜK 3 → `807f294`)
+
+- D-4: `output_contract: null` doğrulamayı kapatıyordu; anahtar varsa yalnız schema objesi kabul (null dahil reject + fallback; runner R11'e eklendi). Çağıranın derin şeması `RecursionError` ile kaçıyordu; layer2 `schema_depth` reject (R7d).
+- D-5: bilinmeyen `finish_reason` metni artık kullanıcıya taşınmaz (`finish_reason bilinmiyor`); yalnız bilinen `length/max_tokens` adı yazılır.
+- D-6a: `true` artık `enum: [1]` ile eşleşmez (R7e). D-6b (`additionalProperties` zorunluluğu) mevcut şemaları bozacağı için kapsam dışı: [CAPABILITY_GAP: schema_additional_default].
+- D-1 (korunan yol listesine `agent_runner.py`/`structured_output.py`): `scripts/ci_protected_paths.txt` bu kararın izin listesinde yok; ayrı karar gerekir: [CAPABILITY_GAP: llm_backend_korunan_yol].
+- D-7: rapor kendi SHA'sını içermez (repo kuralı, bkz. Dosyalar); delta kapsamına rapor da dahildir.
+- Yerel: `structured_output` 30/30 exit 0, `test_agent_runner` 22 OK exit 0, `py_compile` 0. Regresyon tabanı 28 → 30.
+
 ## Sınırlar ve TRAP
 
 Yeni paket, CDN, localStorage, token çıktısı, keyfi subprocess/path/egress yok. Journal'a yazılmadı.
@@ -73,10 +82,10 @@ Rapor kendi özetini içermez. Satır ve SHA-256 ham dosyalar üzerinden ölçü
 | superagent/03_briefs/D-217_BRIEF.md | 67/120 | 6adbfca7bc6be9db4b1bf84e908d0ff8fbf7d44e8784a3137c81f5d9c1d35591 |
 | superagent/03_briefs/D-217_allowlist.json | 50/90 | 9b3956dfda29da9cfc09d4f9e0cd5098e38e37c8b17eaa993682b422e2df3be7 |
 | scripts/office_verifier_d217.ps1 | 113/125 | 74accf57c96d622ee6df9b33a57aa49d0a434b9497eac9b44f2d7d1402c351de |
-| tools/structured_output.py | 222/230 | add598e0e69207258f7b16fbf418dd7578bb53029a7e958c397ae317c34e3a43 |
-| tools/agent_runner.py | 282/285 | fbf1e67b1473bf564f531584ce5330caea31981b2de549fe46980473c37f85d0 |
-| tools/test_agent_runner.py | 164/165 | c69c1fad4abb39e4b842877e1dfbdf034ad8cc8992421ef07137f3d18753cdcf |
-| scripts/ci_regression.txt | 22/30 | e344e75aae48c9ff2ecf69d177542b7522408e1d81f22234d5158327f837a47a |
+| tools/structured_output.py | 227/230 | 72297dbffc5326d05698c6fd81adb2e3081d2440bd0ae74977621af2f3f0650e |
+| tools/agent_runner.py | 282/285 | 7cbcc3f2b24ec7acd19028377cb7a5c9e85335a8835d8fa5420bd618877f75fe |
+| tools/test_agent_runner.py | 164/165 | 0fa9fc4973a9b84b20dd8bc70205955c64aaf7bb73677dcb10b33fb64f18f614 |
+| scripts/ci_regression.txt | 22/30 | 5a6305d08ec9f4ec26cff47562a5b060972e9bac63001c1e9e2518b1d8ccad81 |
 | superagent/04_docs_memory_context/qa_reports/D-217.json | 16/30 | 7e12a7010580cc73d5f74e6f4c659b6c03b7a0188b9609a96da479686adb902a |
 
 ## Kapanış durumu
