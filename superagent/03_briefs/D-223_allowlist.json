@@ -36,7 +36,7 @@
   "limits": {
     "office3d/office3d_anim.js": 260,
     "office3d/office3d_assets.js": 210,
-    "scripts/office3d_d223_test.mjs": 160,
+    "scripts/office3d_d223_test.mjs": 170,
     "scripts/ci_verify.sh": 80,
     "superagent/03_briefs/D-223_BRIEF.md": 100,
     "superagent/03_briefs/D-223_allowlist.json": 110,

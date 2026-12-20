@@ -60,10 +60,11 @@ export function losClear(g, blk, x0, z0, x1, z1) {
    gridPath null -> duz hatta dus + m.fallback++ (sayac HIC sifirlanmaz). */
 export function setTarget(m, tgt, nav) {
   const samePos = Math.abs(m.tx - tgt.x) < 1e-6 && Math.abs(m.tz - tgt.z) < 1e-6;
-  const poseChanged = m.pose !== tgt.pose;
+  const poseChanged = m.pose !== tgt.pose, wasSit = m.pose === "sit" && m.t >= 1;
   if (poseChanged) m.posePrev = m.pose;
   m.pose = tgt.pose; m.face = tgt.face;
   if (poseChanged && samePos) m.posing = 0;               // yerinde poz gecisi hemen baslar
+  if (poseChanged && !samePos && wasSit) { m.posing = 0; m.waitStand = true; }   // kalk, sonra yuru
   if (samePos) return false;
   m.fx = m.x; m.fz = m.z; m.tx = tgt.x; m.tz = tgt.z; m.t = 0;
   m.path = null; m.leg = 0; m.dur = WALK_S;
@@ -91,6 +92,10 @@ export const walking = (m) => m.t < 1;
 export function step(m, dt) {
   if (m.posing < 1) m.posing = Math.min(1, m.posing + Math.max(0, dt) / SIT_T);   // poz gecisi (idle'da da ilerler)
   if (m.t >= 1) return false;
+  if (m.waitStand) {
+    if (m.posing < 1) return true;                        // once ayaga kalk
+    m.waitStand = false;
+  }
   m.t = Math.min(1, m.t + Math.max(0, dt) / (m.dur || WALK_S));
   if (m.t > 1 - 1e-9) m.t = 1;                            // float birikimi: 24 x 0.05 tam 1.2s'de bitsin
   const e = ease(m.t);
@@ -118,7 +123,7 @@ export function step(m, dt) {
 /* rig'e poz uygula. rig = {group, hips, torso, thighL, thighR, kneeL, kneeR, balloon}
    clock = wall-clock (yalniz gorunum: idle sway / bob rotasyon+torso ofseti), seed = rol indeksi */
 export function applyPose(rig, m, state, clock, seed = 0) {
-  const g = rig.group, moving = walking(m);
+  const g = rig.group, moving = walking(m) && !m.waitStand;
   g.position.x = m.x; g.position.z = m.z;
   g.position.y = 0;                                       // origin AYAKLARDA; her pozda y=0
   g.rotation.y = moving ? m.heading : m.face;

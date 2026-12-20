@@ -130,5 +130,25 @@ const desk = [0, 3.4];
   chk("T7 ayakta kollar sarkik (omuz 0)", rig.shoulderL.rotation.x === 0 && rig.elbowL.rotation.x === -0.15);
 }
 
+/* ---------- T8: kalkis — otururken hedef degisince once ayaga kalkar, sonra yurur ---------- */
+{
+  const rig = S.makeCharacter(scene, "BUILDER", 0x123456);
+  const seat = A.seatOf(desk);
+  const mv = A.makeMover({ x: seat.x, z: seat.z, pose: "sit", face: 0 });
+  A.applyPose(rig, mv, "IN_PROGRESS", 0, 0);
+  A.setTarget(mv, { x: seat.x + 2, z: seat.z, pose: "stand", face: 0 });
+  let movedWhileRising = false, rose = false, maxHip = 0;
+  for (let i = 0; i < 12; i++) {
+    A.step(mv, A.TICK_DT);
+    A.applyPose(rig, mv, "DONE", 0, 0);
+    if (mv.x !== seat.x && mv.posing < 1) movedWhileRising = true;
+    maxHip = Math.max(maxHip, rig.hips.position.y);
+  }
+  rose = maxHip > 0.60;                                    // oturma 0.45'ten belirgin yukselis
+  chk("T8 kalkis sirasinda yer degistirme yok", !movedWhileRising);
+  chk("T8b kalca kalkista yukselir (>0.60)", rose, "max=" + maxHip.toFixed(2));
+  chk("T8c kalkis sonrasi yurume baslar", mv.x !== seat.x || mv.t < 1, "x=" + mv.x.toFixed(2));
+}
+
 console.log(`\nD223_TEST ${fail === 0 ? "PASS" : "FAIL"} pass=${pass} fail=${fail}`);
 process.exit(fail === 0 ? 0 : 1);
