@@ -155,3 +155,13 @@ Tarayıcı vakaları ana makinedeki Chrome 158 klasörü salt okunur eşlenerek 
 | W07, W11, W13 | NOT_RUN | 3B karakter tıklaması, çelişki/bozuk olay senaryoları ve onay akışı bu koşuda kurulmadı. |
 
 Koşucu `accept.ps1` ve ham kayıt `accept.jsonl` repo dışı geçici alanda; bu tablo onların özetidir. Bu kabul operatör gözlemi yerine geçmez.
+
+## 20 Aralık 2026 · DeepSeek inceleme bulgularına yanıt (982303d incelemesi, Y0/O5/D4)
+
+| Bulgu | Karar | Kanıt |
+|---|---|---|
+| O-1 yeni testler CI'da koşmuyor | AÇIK, ayrı karar | Düzeltme `scripts/ci_verify.sh` (D-213 allowlist dışı, donmuş) gerektirir. Kapsam genişletilmedi. [CAPABILITY_GAP: d213_tests_ci_disi] |
+| O-2 kapanış satırı biçimi | Değişiklik yok | Gate `| **D-213** |` dışını kabul etmiyor (fail-closed, doğru). Kapanış satırı operatör tarafından tam biçimde eklenir. Satır şeması denetimi `ci_gate.py` (donmuş) için ayrı karar. |
+| O-3 `provider_verified: true` sabit | Reddedildi | Gövde yalnız `office3d/office3d_console.js:104` onayından ("kesin sağlayıcı kaydını doğruladınız mı?") sonra gönderilir; değer açık operatör onayına bağlı. |
+| O-4 `--source` serbest yol | Reddedildi (risk yok) | `scripts/office3d_d213_assets.py:106` yalnız envanterdeki SHA256 ile eşleşen dosyayı kopyalar; kaynak seçimi hedef içeriği değiştiremez. Yazma yalnız test klonu. |
+| O-5 kısmi kabul | Kabul edildi | [CAPABILITY_GAP: d213_w07_w11_w13] W07, W11, W13 NOT_RUN; KISMİ satırlar operatör kabulüne bağlı. |
