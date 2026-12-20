@@ -30,14 +30,19 @@ böylece kapanış için PR'a commit gerekmez.
    `devin-ai-integration[bot]` kimliğiyle çalışır.
 2. Kapı: `ci_gate.py`'ye `check_approval()` eklenir: `gh api repos/{repo}/pulls/{n}/reviews` → en az bir review
    `state=APPROVED`, `user.login` TRUST'taki operatör listesinde (`superagent/00_charter/OPERATORS.json`, yeni), `commit_id == head SHA`,
-   PR yazarı ≠ onaylayan. Sonraki `CHANGES_REQUESTED` ya da `DISMISSED` onayı düşürür. API hatası → FAIL (fail-closed).
-3. Kapanış kaydı: bağımsız inceleme raporu ve JSON repoda kalır (DeepSeek çıktısı, bayt değişmemiş). DECISION_LOG satırı şartı,
-   operatör onayı geçerliyse merge sonrası ayrı docs PR'ına taşınır. Bu madde incelemede ayrıca tartışılır.
+   PR yazarı ≠ onaylayan. Kural onay SAYISI değil, onaylayan bazında EN SON review durumudur: aynı operatörün sonraki
+   `CHANGES_REQUESTED` ya da `DISMISSED` review'u onayı düşürür; `DISMISSED` her zaman geçersizdir. API hatası → FAIL (fail-closed).
+3. Kapanış kaydı: bağımsız inceleme raporu ve JSON repoda kalır (bayt değişmemiş). DECISION_LOG satırı zorunluluğu bu kararda
+   KALDIRILMAZ (O-6: mekanik zorunluluk iyi niyete bırakılmaz); gevşetme ancak onay kontrolü ölçüldükten sonra ayrı kararla.
 4. Workflow: `on: pull_request_review: types: [submitted, dismissed]`; gate job'una `pull-requests: read`. Başka izin artmaz.
+   (O-2) `pull_request_review` olayında `github.base_ref` boştur; gate base/head'i `github.event.pull_request` yükünden okur ve
+   `head.sha == event.review.commit_id` eşitliğini ölçer. Kabul testi: bu olayda gate'in gerçekten yeniden koştuğu CI log'unda ölçülür.
 
 ## RISKLER (incelemede doğrulanacak)
 1. `pull_request` ve `pull_request_review` olaylarında workflow tanımı PR'dan gelir; bir PR gate adımını silebilir. Bunu yalnız branch
    protection kapatır; bu karar bu açığı KAPATMAZ, yalnız kimlik ve kayıt sorununu çözer. [CAPABILITY_GAP: branch_protection_yok]
+   Ayrıca (O-1): branch protection yokken makine hesabına `write` yetkisi, o hesapla `master`'a doğrudan push demektir; hesap token'ı
+   yalnız ajan oturumunda kalır, repo/sohbet/rapora yazılmaz, sızdığında operatör yetkiyi anında geri alır. Bu kombinasyon kabul edilen risktir.
 2. Operatör hesabı ele geçirilirse onay sahtelenir. Telafi: operatör hesabında 2FA (operatör beyanı).
 3. Ajan ortamında operatör token'ı kalırsa (ör. `gh auth` önbelleği) ajan operatör adına onay verebilir. Kabul testi bunu ölçmeli.
 4. Onaydan sonra PR'a yeni commit gelirse `commit_id` değişir ve onay geçersiz olur; bu istenen davranıştır.
@@ -45,7 +50,9 @@ böylece kapanış için PR'a commit gerekmez.
 ## KABUL TESTLERİ (uygulama turunda)
 - G-a · onay yok → FAIL; G-b · onay eski SHA'ya ait → FAIL; G-c · onaylayan PR yazarı → FAIL; G-d · onay sonrası CHANGES_REQUESTED → FAIL.
 - G-e · `gh api` hata/zaman aşımı/bozuk JSON → FAIL; G-f · operatör listesi TRUST'ta yok ya da bozuk → FAIL.
-- G-g · geçerli operatör onayı head SHA'da → OK. Fikstürler `gh` çağrısını taklit eder; ağ yok.
+- G-g · geçerli operatör onayı head SHA'da → OK; G-h · aynı operatör önce APPROVED sonra DISMISSED → FAIL; G-i · onay `pull_request_review` yüküyle → OK.
+- (O-5) `OPERATORS.json` TRUST'tan (base) okunur. Bootstrap: dosya base'de ilk kez yokken `check_approval` bu turda uygulanmaz (PR eski kuralla, operatör
+  hükmüyle merge edilir); dosya base'e girdikten sonra kontrol zorunlu olarak etkindir — ara durumda NE devre dışı sessizlik NE fail-closed kilitlenme. Her iki durum da fikstürle ölçülür. Fikstürler `gh` çağrısını taklit eder; ağ yok.
 - Operatör kabulü: ajan oturumunda `gh auth status` yalnız Builder hesabını gösterir (operatörün elle ölçümü).
 
 ## DONDURULMUS
