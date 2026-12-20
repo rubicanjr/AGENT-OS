@@ -8,6 +8,9 @@
     "scripts/office_verifier_d219.ps1",
     "superagent/03_briefs/D-219_REPORT.md",
     "superagent/04_docs_memory_context/qa_reports/D-219.json",
+    "scripts/ci_runner/host_loop.ps1",
+    "scripts/ci_runner/runner_in_sandbox.ps1",
+    "scripts/ci_runner/runner.wsb",
     "superagent/00_charter/DECISION_LOG.md",
     "superagent/03_briefs/D-219_INDEPENDENT_REVIEW.md",
     "superagent/04_docs_memory_context/qa_reports/D-219-review.json"
@@ -22,17 +25,28 @@
     "superagent/04_docs_memory_context/qa_reports/D-219.json": "BUILDER oz degerlendirmesi",
     "superagent/00_charter/DECISION_LOG.md": "Yalniz operator karar satiri",
     "superagent/03_briefs/D-219_INDEPENDENT_REVIEW.md": "Yalniz bagimsiz inceleyici raporu",
-    "superagent/04_docs_memory_context/qa_reports/D-219-review.json": "Yalniz bagimsiz inceleme kaydi"
+    "superagent/04_docs_memory_context/qa_reports/D-219-review.json": "Yalniz bagimsiz inceleme kaydi",
+    "scripts/ci_runner/host_loop.ps1": "Host dongusu: tek kullanimlik kayit anahtari + ephemeral sandbox",
+    "scripts/ci_runner/runner_in_sandbox.ps1": "Sandbox ici tek job'luk runner",
+    "scripts/ci_runner/runner.wsb": "Sandbox yapilandirmasi: yalniz salt okunur araclar ve io"
   },
   "limits": {
-    ".github/workflows/verify.yml": 150,
+    ".github/workflows/verify.yml": 170,
     "AGENTS.md": 140,
     "superagent/03_briefs/D-219_BRIEF.md": 80,
     "superagent/03_briefs/D-219_allowlist.json": 75,
     "scripts/office_verifier_d219.ps1": 125,
     "superagent/03_briefs/D-219_REPORT.md": 70,
-    "superagent/04_docs_memory_context/qa_reports/D-219.json": 28
+    "superagent/04_docs_memory_context/qa_reports/D-219.json": 28,
+    "scripts/ci_runner/host_loop.ps1": 40,
+    "scripts/ci_runner/runner_in_sandbox.ps1": 40,
+    "scripts/ci_runner/runner.wsb": 30
   },
-  "frozen": ["* (unfrozen disindaki tum yollar)"],
-  "tests": ["review_prep", "journal_sha_unchanged"]
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "review_prep",
+    "journal_sha_unchanged"
+  ]
 }

@@ -1,0 +1,13 @@
+<Configuration>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder><HostFolder>C:\actions-sbx\io</HostFolder><SandboxFolder>C:\io</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>C:\actions-sbx\pkg</HostFolder><SandboxFolder>C:\runnerpkg</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>C:\actions-sbx\scripts</HostFolder><SandboxFolder>C:\sbxscripts</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>C:\Users\rubic\AppData\Local\Programs\Python\Python311</HostFolder><SandboxFolder>C:\py</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>C:\Program Files\Git</HostFolder><SandboxFolder>C:\git</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>C:\Program Files\nodejs</HostFolder><SandboxFolder>C:\node</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>C:\Program Files\GitHub CLI</HostFolder><SandboxFolder>C:\ghcli</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\sbxscripts\runner_in_sandbox.ps1</Command></LogonCommand>
+</Configuration>

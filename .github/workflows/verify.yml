@@ -5,7 +5,7 @@
 # Yazma izni YALNIZ `promote` job'unda: repo kodu kosmaz, checkout yok; master'a merge edilmis VE uc check'i (gate, ubuntu, windows)
 # success olan PR'dan gelen commit'i `stable`a ileri sarar.
 # D-219: Actions dakikasi/butce engeli nedeniyle tum job'lar operatorun self-hosted runner'inda (etiket `agentos`) kosar; runner her job icin
-# yeni bir Windows Sandbox'ta ephemeral calisir (host dosyalarina erisim yok). Sandbox yavas oldugu icin timeout'lar yukseltildi.
+# yeni bir Windows Sandbox'ta ephemeral calisir (host dosyalarina erisim yok). Sandbox yavas oldugu icin timeout'lar yukseltildi. Runner betikleri: scripts/ci_runner/. Her job ilk adimda izolasyonu dogrular (fail-closed).
 # `ubuntu` ve `gate` job'lari Git Bash ile kosar (gercek Linux DEGIL); satir sonu farki icin git autocrlf yalniz bu job'larda env ile kapatilir ve ayri `lin` klasorune checkout edilir.
 name: verify
 on:
@@ -36,6 +36,9 @@ jobs:
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: "false"
     steps:
+      - name: izolasyon kapisi (yalniz Windows Sandbox; degilse FAIL)
+        run: |
+          [ "$USERNAME" = "WDAGUtilityAccount" ] && [ -d /c/io ] || { echo "IZOLASYON YOK: job yalniz ephemeral Windows Sandbox runner'inda kosar"; exit 1; }
       - name: python3 kisayolu (Windows runner)
         run: |
           T="$(cygpath -u "$RUNNER_TEMP")/py3"
@@ -58,6 +61,9 @@ jobs:
     runs-on: [self-hosted, agentos]
     timeout-minutes: 60
     steps:
+      - name: izolasyon kapisi (yalniz Windows Sandbox; degilse FAIL)
+        shell: powershell
+        run: if ($env:USERNAME -ne 'WDAGUtilityAccount' -or -not (Test-Path C:\io)) { Write-Host 'IZOLASYON YOK'; exit 1 }
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           persist-credentials: false
@@ -80,6 +86,9 @@ jobs:
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: "false"
     steps:
+      - name: izolasyon kapisi (yalniz Windows Sandbox; degilse FAIL)
+        run: |
+          [ "$USERNAME" = "WDAGUtilityAccount" ] && [ -d /c/io ] || { echo "IZOLASYON YOK: job yalniz ephemeral Windows Sandbox runner'inda kosar"; exit 1; }
       - name: python3 kisayolu (Windows runner)
         run: |
           T="$(cygpath -u "$RUNNER_TEMP")/py3"
@@ -122,6 +131,9 @@ jobs:
       pull-requests: read
       checks: read
     steps:
+      - name: izolasyon kapisi (yalniz Windows Sandbox; degilse FAIL)
+        run: |
+          [ "$USERNAME" = "WDAGUtilityAccount" ] && [ -d /c/io ] || { echo "IZOLASYON YOK: job yalniz ephemeral Windows Sandbox runner'inda kosar"; exit 1; }
       - name: stable dalini CI-yesil commit'e ileri sar (force YOK)
         env:
           GH_TOKEN: ${{ github.token }}
