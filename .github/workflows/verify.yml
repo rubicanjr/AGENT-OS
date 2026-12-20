@@ -4,7 +4,8 @@
 # BOOTSTRAP). GH_TOKEN yalniz `gate` (salt okunur) ve `promote` job'larinda; PR kodu kosan `ubuntu` / `windows` job'larinda token YOK.
 # Yazma izni YALNIZ `promote` job'unda: repo kodu kosmaz, checkout yok; master'a merge edilmis VE uc check'i (gate, ubuntu, windows)
 # success olan PR'dan gelen commit'i `stable`a ileri sarar.
-# D-219: Actions dakikasi/butce engeli nedeniyle tum job'lar operatorun self-hosted runner'inda (etiket `agentos`, Windows) kosar.
+# D-219: Actions dakikasi/butce engeli nedeniyle tum job'lar operatorun self-hosted runner'inda (etiket `agentos`) kosar; runner her job icin
+# yeni bir Windows Sandbox'ta ephemeral calisir (host dosyalarina erisim yok). Sandbox yavas oldugu icin timeout'lar yukseltildi.
 # `ubuntu` ve `gate` job'lari Git Bash ile kosar (gercek Linux DEGIL); satir sonu farki icin git autocrlf yalniz bu job'larda env ile kapatilir ve ayri `lin` klasorune checkout edilir.
 name: verify
 on:
@@ -26,7 +27,7 @@ env:
 jobs:
   ubuntu:
     runs-on: [self-hosted, agentos]
-    timeout-minutes: 10
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash
@@ -55,7 +56,7 @@ jobs:
         run: bash scripts/ci_verify.sh
   windows:
     runs-on: [self-hosted, agentos]
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
@@ -70,7 +71,7 @@ jobs:
   gate:
     if: github.event_name == 'pull_request'
     runs-on: [self-hosted, agentos]
-    timeout-minutes: 5
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash

@@ -21,7 +21,8 @@ Job adları, adımlar, izinler ve gate kuralları değişmez.
 
 ## RISKLER
 1. Linux kapsamı kaybı: harf duyarlı yol, POSIX izin ve Linux'a özgü davranışlar artık ölçülmez. WSL kurulursa ayrı kararla geri gelir.
-2. PR kodu operatör makinesinde çalışır. Repo private, yazma yetkisi yalnız operatör ve Devin; token PR kodu koşan job'lara verilmez (değişmedi).
+2. DeepSeek Y-1/Y-2 (2026-12-20) üzerine runner, her job için yeni bir Windows Sandbox içinde `--ephemeral` çalışır (C:ctions-sbx\host_loop.ps1):
+   host dosyaları (`.env`, control.token, git kimliği) sandbox'a eşlenmez; her job temiz VM, iş bitince VM kapanır.
 3. Makine kapalıysa CI kuyrukta bekler; tek runner olduğu için job'lar sırayla koşar.
 4. Satır sonu: `ubuntu` ve `gate` job'larında git autocrlf yalnız ortam değişkeniyle (GIT_CONFIG_*) kapatılır; kullanıcı git yapılandırması değişmez.
 
