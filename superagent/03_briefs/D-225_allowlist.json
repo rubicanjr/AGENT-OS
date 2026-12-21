@@ -8,6 +8,7 @@
   "unfrozen": [
     "tools/office_pilot.py",
     "tools/test_office_pilot.py",
+    "scripts/ci_protected_paths.txt",
     "superagent/03_briefs/D-225_BRIEF.md",
     "superagent/03_briefs/D-225_allowlist.json",
     "scripts/office_verifier_d225.ps1",
@@ -27,7 +28,8 @@
     "superagent/04_docs_memory_context/qa_reports/D-225.json": "Builder oz degerlendirmesi.",
     "superagent/03_briefs/D-225_INDEPENDENT_REVIEW.md": "Operator, bagimsiz aday raporunun ozgun baytlarini ekler.",
     "superagent/04_docs_memory_context/qa_reports/D-225-review.json": "Operator, gercek inceleyici, aday SHA ve rapor ozetiyle doldurur.",
-    "superagent/00_charter/DECISION_LOG.md": "Operator yalniz sona D-225 satiri ekler."
+    "superagent/00_charter/DECISION_LOG.md": "Operator yalniz sona D-225 satiri ekler.",
+    "scripts/ci_protected_paths.txt": "Tek satir ekleme: tools/office_pilot.py korunan yol listesine (Y-1 kapanisi)."
   },
   "limits": {
     "tools/office_pilot.py": 420,
@@ -37,7 +39,8 @@
     "scripts/office_verifier_d225.ps1": 135,
     "superagent/03_briefs/D-225_REPORT.md": 120,
     "superagent/04_docs_memory_context/qa_reports/D-225.json": 32,
-    "superagent/00_charter/DECISION_LOG.md": 330
+    "superagent/00_charter/DECISION_LOG.md": 330,
+    "scripts/ci_protected_paths.txt": 40
   },
   "frozen": [
     "* (unfrozen disindaki tum yollar)"
