@@ -1,0 +1,59 @@
+{
+ "decision_id": "D-223",
+ "reviewed_sha": "81669fb1c8d5153f0f383445b78fa404e31d04b1",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 3,
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "session_url": "",
+ "report_sha256": "04325947e75473b769dec73aeb28d4679dbeb4ff13a18440559aec41d52a2d21",
+ "builder_model": "devin/swe-2.1",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "kanit": [
+  {
+   "komut": "git -C /home/ubuntu/repos/agent-os-vm log --oneline -3 81669fb1c8d5153f0f383445b78fa404e31d04b1 && git -C /home/ubuntu/repos/agent-os-vm diff --name-status --no-renames 7c0cf054cc20379698484a3ea57bcf10bc0dafc8...81669fb1c8d5153f0f383445b78fa404e31d04b1",
+   "exit": 0
+  },
+  {
+   "komut": "git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:scripts/ci_verify.sh | cat -n | sed -n '1,95p'; ls -l /home/ubuntu/repos/agent-os-vm/scripts/_three_register.mjs",
+   "exit": 0
+  },
+  {
+   "komut": "git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:scripts/ci_gate.py | grep -n \"allowlist\\|--base\\|frozen\\|head\\|origin/\" | head -70",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_anim.js | grep -n \"HIP_STAND\\|export function seatOf\\|export function targetFor\" ; echo \"--- register:\"; cat scripts/_three_register.mjs; echo \"--- ps1 node:\"; grep -n \"node\\|d223\\|d213\" scripts/",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && git grep -n \"avatar\" 81669fb1c8d5153f0f383445b78fa404e31d04b1 -- office3d | head -20; echo \"=== cagri yerleri:\"; git grep -n \"applyPose\\|\\.step(\" 81669fb1c8d5153f0f383445b78fa404e31d04b1 -- office3d | head -20; echo \"=== copy_check:\"; git show 81669fb1c8d5153f0f3",
+   "exit": 0
+  },
+  {
+   "komut": "bash -c 'cd /home/ubuntu/repos/agent-os-vm && diff <(git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:scripts/office_verifier_d139.ps1 | sed \"s/D-139/D-NNN/g\") <(git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:scripts/office_verifier_d223.ps1 | sed \"s/D-223/D-NNN/g\") && echo VERIFIER_EQUAL_AFTER_",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && grep -n \"operator_only\" scripts/ci_gate.py scripts/office_verifier_d223.ps1; echo \"--- D-223 dosyalari (head):\"; git ls-tree -r --name-only 81669fb1c8d5153f0f383445b78fa404e31d04b1 | grep \"D-223\"; echo \"--- satir sayilari:\"; for f in office3d/office3d_anim.js off",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && grep -n \"node-version\\|setup-node\\|runs-on\\|node \" .github/workflows/verify.yml | head -20; echo \"=== layout avatar:\"; git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_layout.js | sed -n '10,40p'; echo \"=== protected list:\"; cat scripts/ci_prot",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_anim.js | sed -n '1,30p'; echo \"=== seatOf:\"; git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_anim.js | grep -n \"seatOf\" -A4 | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d.js | sed -n '90,135p'; echo \"=== klavye prop:\"; git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_assets.js | grep -n \"klavye\\|keyboard\\|0.08\\|DESK_D\" | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && for f in office3d/office3d_anim.js office3d/office3d_assets.js scripts/office3d_d223_test.mjs scripts/ci_verify.sh superagent/03_briefs/D-223_BRIEF.md superagent/03_briefs/D-223_allowlist.json scripts/office_verifier_d223.ps1; do echo \"$(git show 81669fb1c8d5153f",
+   "exit": 0
+  }
+ ]
+}
