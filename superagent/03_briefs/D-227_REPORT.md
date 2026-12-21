@@ -50,6 +50,20 @@ Bagimsiz review tur-2 bulgulari ve kapanisi:
   Crash-ortasi kesik son satir scan'de fail-closed yakalanir (bilincli odun, rapor beyani).
 - D-2 brief/kod bayrak uyumsuzlugu: brief tek bayrak AGENT_OS_PILOT_SYNC ile hizalandi.
 - D-3 sessiz yesil: cloud yapilandirma hatasinda (org/key/quota) exit=2 ile acik FAIL.
+Delta review (tur-3) bulgulari ve kapanisi:
+- Y-1 YUKSEK test dosyasi korunansiz: tools/test_office_pilot.py korunan listeye eklendi
+  (test_agent_runner.py precedenti ile ayni desen).
+- O-2 cloud kalici-hata sessiz yesil: tum kartlar hataliysa exit=3 (acik FAIL); kismi hata stderr raporu.
+- D-1 brief rebase ifadesi: "commit yeniden kur; rebase YOK" ile hizalandi.
+- D-2 verifier limitsiz: allowlist'e scripts/office_verifier_d227.ps1 limiti eklendi.
+- D-3 rollback testi zayif: bayt-esitlik assert'i eklendi (test guclu, gevsetme YOK).
+- D-4 diverged kalici kilitlenme: bilincli fail-closed; kurtarma = operator dosya tasima (rapor beyani yeterli).
+- D-5 regression.txt girdisi: KAPATILMADI gerekceli — harness [OK] formati unittest ciktisiyla uyumsuz;
+  test zaten ci_verify.sh'de sub olarak hardwired ve scripts/** korunanda (kaldirma review'suz mumkun degil).
+- D-6 SYNC_REPO cwd: test-only env, saldiri yuzeyi degil (env kontrolu zaten yerel varsayim); not edildi.
+- O-1 DECISION_LOG satiri: kapanis commit'inde yazilacak (limit supersession beyaniyla).
+- O-3 orphan oturum: acik gap olarak kaliyor (asagi) — merge kararinda bilinmeli.
+
 - D-1 orphan oturum (push hatasinda ACU harcanmis oturum): KAPATILMADI — acik gap.
   Gerekce: iptal icin v3 cancel endpoint'i ve yetki kapsami olculmedi; nadir yol (yalniz push
   basarisizligi penceresi), maliyet ust sinirli (tek oturum). Ayri karar konusu.

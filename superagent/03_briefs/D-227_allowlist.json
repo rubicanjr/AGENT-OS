@@ -30,7 +30,8 @@
     ".github/workflows/pilot_collect.yml": 60,
     "superagent/03_briefs/D-227_BRIEF.md": 100,
     "superagent/03_briefs/D-227_REPORT.md": 120,
-    "superagent/00_charter/DECISION_LOG.md": 340
+    "superagent/00_charter/DECISION_LOG.md": 340,
+    "scripts/office_verifier_d227.ps1": 130
   },
   "frozen": [],
   "tests": [

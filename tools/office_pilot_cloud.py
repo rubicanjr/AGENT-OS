@@ -32,16 +32,22 @@ def main():
                   if c["state"] == "IN_PROGRESS" and c["verification"] == "pending"]
     if not active:
         return 0
+    errors = 0
     for card in active:
         try:
             data = pilot.api(session=card["session_id"])
         except pilot.ERRORS:
+            errors += 1
             continue  # gecici hata: kart yakma, sonraki cron dener
         try:
             pilot.evaluate(dict(card), data)
         except pilot.ERRORS:
+            errors += 1
             continue  # scan/transition ihlali fail-closed: yazma, sonraki cron yeniden degerlendirir
-    return 0
+    if errors:
+        print(f"pilot-cloud: {errors}/{len(active)} kart degerlendirilemedi", file=sys.stderr)
+    # Tum kartlar hataliysa ilerleme imkansiz: sessiz yesil yerine acik FAIL (cron alarmi).
+    return 3 if errors == len(active) else 0
 
 
 if __name__ == "__main__":

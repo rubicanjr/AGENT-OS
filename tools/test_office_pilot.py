@@ -272,9 +272,11 @@ class PilotTests(unittest.TestCase):
     def test_sync_push_error_rollback(self):
         import office_pilot_sync as sync
         self.sync_repo()
+        before = self.path.read_bytes() if self.path.exists() else b""
         with patch.object(sync, "remote_tip", side_effect=OSError("networkdown")):
             self.assertRaises((ValueError, OSError), pilot.submit, "D205-ROLL", fetch=self.provider)
-        # zincir ya hic yazilmadi ya da geri alindi: scan hatasiz okunabilmeli
+        # rollback gercekten truncate etti: journal push oncesiyle bayt-esit
+        self.assertEqual(self.path.read_bytes(), before)
         self.assertIsInstance(pilot.events(), list)
 
     def test_bad_citation(self):

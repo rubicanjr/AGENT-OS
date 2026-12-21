@@ -14,7 +14,7 @@ analizi C+D hibrit secildi (MADDE7_FIZIBILITE.md). FULL_SECURE — PAT/egress/su
 
 1. **tools/office_pilot_sync.py (yeni, <=230):** git tasima katmani. `git fetch/push` ile
    `pilot-state` dalinda journal yansisi. pull: fetch + show origin/pilot-state:pilot.jsonl.
-   push: commit yalniz pilot.jsonl, retry maks 3 (fetch-rebase dongusu). Subprocess: sabit argv,
+   push: commit yalniz pilot.jsonl, retry maks 3 (remote cek + commit yeniden kur; rebase YOK). Subprocess: sabit argv,
    shell yok, timeout 20sn, cwd=ROOT. Ortam degiskeni yoksa no-op (geriye uyumlu).
 2. **office_pilot.py degisiklik (<=+40):** append_card sonrasi sync_push(), locked() girisinde
    sync_pull() — AGENT_OS_PILOT_SYNC=1 ise. AGENT_OS_PILOT_SYNC=1 iken submit() yerel
