@@ -1,0 +1,48 @@
+{
+  "decision": "D-221",
+  "unfrozen": [
+    "superagent/03_briefs/D-221_BRIEF.md",
+    "superagent/03_briefs/D-221_allowlist.json",
+    "scripts/office_verifier_d221.ps1",
+    "scripts/ci_regression.txt",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "superagent/03_briefs/D-221_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-221.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-221-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-221_BRIEF.md": "D-221 kapsamı",
+    "superagent/03_briefs/D-221_allowlist.json": "Yol, limit ve test tanımı",
+    "scripts/office_verifier_d221.ps1": "D-139 şablonunda yalnız karar numarası",
+    "scripts/ci_regression.txt": "Yalnız office_pairing ve test_agent_runner satırları eklenir",
+    "scripts/ci_verify.sh": "test_office_pilot alt testi, CRLF satır sonu, yerel çalıştırma notu",
+    "scripts/ci_verify.ps1": "test_office_pilot alt testi",
+    "superagent/03_briefs/D-221_REPORT.md": "Ölçümler ve açık adımlar",
+    "superagent/04_docs_memory_context/qa_reports/D-221.json": "BUILDER öz değerlendirmesi",
+    "superagent/00_charter/DECISION_LOG.md": "Yalnız operatör karar satırı",
+    "superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md": "Yalnız bağımsız inceleyici raporu",
+    "superagent/04_docs_memory_context/qa_reports/D-221-review.json": "Yalnız bağımsız inceleme kaydı"
+  },
+  "limits": {
+    "superagent/03_briefs/D-221_BRIEF.md": 70,
+    "superagent/03_briefs/D-221_allowlist.json": 60,
+    "scripts/office_verifier_d221.ps1": 125,
+    "scripts/ci_regression.txt": 30,
+    "scripts/ci_verify.sh": 80,
+    "scripts/ci_verify.ps1": 90,
+    "superagent/03_briefs/D-221_REPORT.md": 70,
+    "superagent/04_docs_memory_context/qa_reports/D-221.json": 30
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "office_pairing",
+    "test_agent_runner",
+    "test_office_pilot",
+    "journal_sha_unchanged"
+  ]
+}
