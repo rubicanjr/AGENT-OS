@@ -1,0 +1,71 @@
+{
+  "decision_id": "D-225",
+  "reviewer": "deepseek",
+  "builder": "devin",
+  "reviewed_sha": "2927bc8691548849daf4556c3d27ee7ee8b03069",
+  "yuksek": 0,
+  "orta": 3,
+  "dusuk": 3,
+  "report_sha256": "050158c1c6ae319e55640524a280393cbe29938cccc4baff1e02ecc450de663c",
+  "session_url": "",
+  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+  "builder_model": "devin/swe-2.1",
+  "kanit": [
+    {
+      "exit": 0,
+      "komut": "git diff --name-status dc452f17d197636b92b50abfb9c3724e293dffff..2927bc8691548849daf4556c3d27ee7ee8b03069"
+    },
+    {
+      "exit": 0,
+      "komut": "git diff dc452f17d197636b92b50abfb9c3724e293dffff..2927bc8691548849daf4556c3d27ee7ee8b03069 -- tools/office_pilot.py tools/test_office_pilot.py"
+    },
+    {
+      "exit": 0,
+      "komut": "grep -n \"allowlist\\|protected_paths\\|unfrozen\" scripts/ci_gate.py"
+    },
+    {
+      "exit": 0,
+      "komut": "grep -n \"SESSION\\|session_id\" tools/office_pilot.py"
+    },
+    {
+      "exit": 0,
+      "komut": "grep -n \"PROTECTED\\|def is_protected\\|pats\" scripts/ci_gate.py"
+    },
+    {
+      "exit": 0,
+      "komut": "cat -n scripts/ci_protected_paths.txt"
+    },
+    {
+      "exit": 0,
+      "komut": "grep -n \"kucul\\|shrink\\|regresyon\\|regression\" scripts/ci_gate.py"
+    },
+    {
+      "exit": 0,
+      "komut": "git ls-tree -r --name-only 2927bc8691548849daf4556c3d27ee7ee8b03069 | grep -i \"D-225\\|DECISION_LOG\""
+    },
+    {
+      "exit": 1,
+      "komut": "git show origin/master:scripts/ci_protected_paths.txt | grep -c office_pilot"
+    },
+    {
+      "exit": 0,
+      "komut": "sed -n '440,470p' scripts/ci_gate.py"
+    },
+    {
+      "exit": 1,
+      "komut": "grep -n \"office_pilot\" scripts/ci_regression.txt"
+    },
+    {
+      "exit": 0,
+      "komut": "git diff dc452f17d197636b92b50abfb9c3724e293dffff..2927bc8691548849daf4556c3d27ee7ee8b03069 -- superagent/00_charter/DECISION_LOG.md | head -20"
+    },
+    {
+      "exit": 2,
+      "komut": "diff <(sed 's/D-225/D-139/g' scripts/office_verifier_d225.ps1) scripts/office_verifier_d139.ps1 | head -20"
+    },
+    {
+      "exit": 0,
+      "komut": "wc -l tools/office_pilot.py tools/test_office_pilot.py scripts/office_verifier_d225.ps1 superagent/00_charter/DECISION_LOG.md scripts/ci_protected_paths.txt"
+    }
+  ]
+}
