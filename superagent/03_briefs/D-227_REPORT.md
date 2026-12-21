@@ -35,5 +35,12 @@ Gaps (beyan):
 - Konsol okuma senkronu yok (D-228 adayi). GHA cron best-effort gecikmesi bilinen sinir.
 - Y3 kalan riski beyanli: scan() koken dogrulayamaz; azalticilar brief'te.
 
+Bagimsiz review tur-1 bulgulari ve kapanisi (bu commit serisine islendi):
+- O-1 YUKSEK pull ezmesi: pull() artik yalniz ileri-uzanti kabul eder (data.startswith(current));
+  sapma/geri-alma sync_pull_diverged ile fail-closed. Crash-orphan toparlanma operator isi: yerel
+  dosyayi tasima -> sonraki pull remote'u benimser (bos dosya her zaman uzanti sayilir). Test: diverged+uzanti.
+- O-2 ORTA rollback atlamasi: push artik sync.ERRORS dahil her hata yolunda truncate-rollback.
+- O-3 ORTA korunan liste: office_pilot_sync/cloud + pilot_collect.yml korunan listeye eklendi.
+
 commit/verify/denetim yapilmadi beyani: bu commit yalniz kendi dalimda; verify CI'da,
 bagimsiz review ve DECISION_LOG kapanisi ayri commit.

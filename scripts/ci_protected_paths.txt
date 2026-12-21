@@ -29,3 +29,6 @@ superagent/05_skills/**
 .*
 tools/approvals.py
 tools/exec_policy.json
+tools/office_pilot_sync.py
+tools/office_pilot_cloud.py
+.github/workflows/pilot_collect.yml

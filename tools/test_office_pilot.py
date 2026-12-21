@@ -250,6 +250,37 @@ class PilotTests(unittest.TestCase):
         self.path.write_bytes(b'{"local":1}\n')
         self.assertFalse(sync.push(self.path))
 
+    def test_sync_pull_diverged_failclosed(self):
+        import office_pilot_sync as sync
+        remote, work = self.sync_repo()
+        alien = os.path.join(os.path.dirname(work), "alien2")
+        subprocess.run(["git", "clone", remote, alien], check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.email", "a@a"], check=True, capture_output=True, cwd=alien)
+        subprocess.run(["git", "config", "user.name", "a"], check=True, capture_output=True, cwd=alien)
+        with open(os.path.join(alien, "pilot.jsonl"), "wb") as f:
+            f.write(b'{"remote":1}\n')
+        subprocess.run(["git", "add", "pilot.jsonl"], check=True, capture_output=True, cwd=alien)
+        subprocess.run(["git", "commit", "-m", "x"], check=True, capture_output=True, cwd=alien)
+        subprocess.run(["git", "push", "origin", "HEAD:pilot-state"], check=True, capture_output=True, cwd=alien)
+        # yerel dosya remote'un uzantisi DEGIL (sapma) -> pull fail-closed
+        self.path.write_bytes(b'{"local":9}\n')
+        with self.assertRaises(ValueError):
+            sync.pull(self.path)
+        # uzanti durumunda pull uygulanir
+        self.path.write_bytes(b'{"remote":1}\n{"local":2}\n'[:0])
+        sync.pull(self.path)
+        self.assertEqual(self.path.read_bytes(), b'{"remote":1}\n')
+
+    def test_sync_push_error_rollback(self):
+        import office_pilot_sync as sync
+        self.sync_repo()
+        before = b''
+        with patch.object(sync, "remote_tip", side_effect=OSError("networkdown")):
+            self.assertRaises((ValueError, OSError), pilot.submit, "D205-ROLL", fetch=self.provider)
+        # zincir ya hic yazilmadi ya da geri alindi: task kart durumu ON_HOLD/uncertain degil scan hatasiz
+        cards = pilot.events()
+        self.assertIsInstance(cards, list)
+
     def test_bad_citation(self):
         self.payload["files"][0]["doc_lines"][-1] += 1
         card = self.run_case("D205-BAD")

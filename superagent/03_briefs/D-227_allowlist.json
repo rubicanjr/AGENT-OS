@@ -13,11 +13,13 @@
     "superagent/04_docs_memory_context/qa_reports/D-227.json",
     "superagent/04_docs_memory_context/qa_reports/D-227-review.json",
     "superagent/00_charter/DECISION_LOG.md",
-    "scripts/office_verifier_d227.ps1"
+    "scripts/office_verifier_d227.ps1",
+    "scripts/ci_protected_paths.txt"
   ],
   "unfreeze_scope": {
     "tools/office_pilot.py": "sync entegrasyonu (append_card/locked hook) + CLOUD_COLLECT bayragi ile collect thread kapama. Baska degisiklik yok.",
-    ".github/workflows/pilot_collect.yml": "yeni workflow: schedule+dispatch tetikleyici, contents:write, concurrency"
+    ".github/workflows/pilot_collect.yml": "yeni workflow: schedule+dispatch tetikleyici, contents:write, concurrency",
+    "scripts/ci_protected_paths.txt": "O-3: yeni pilot modulleri + workflow korunan listeye ekleme (3 satir)."
   },
   "limits": {
     "tools/office_pilot.py": 460,

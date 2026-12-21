@@ -78,9 +78,13 @@ def pull(path):
     data = read_remote(tip)
     if data is None:
         return
-    current = path.read_bytes() if path.exists() else None
-    if current != data:
-        atomic_write(path, data)
+    current = path.read_bytes() if path.exists() else b""
+    if current == data:
+        return
+    if not data.startswith(current):
+        # Geri-almis ya da sapmis remote'u sessizce benimseme: zincir belirsiz — operator karari.
+        raise ValueError("sync_pull_diverged")
+    atomic_write(path, data)
 
 
 def push(path):

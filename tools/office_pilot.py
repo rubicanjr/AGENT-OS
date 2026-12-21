@@ -317,7 +317,11 @@ def append_card(handle, card, role):
     os.fsync(handle.fileno())
     jid = journal_id()
     require(scan(handle, path, jid, receipts(jid))[0][card["task_id"]] == card)
-    if not sync.push(path):
+    try:
+        pushed = sync.push(path)
+    except sync.ERRORS:
+        pushed = False
+    if not pushed:
         handle.seek(size_before)
         handle.truncate()
         os.fsync(handle.fileno())
