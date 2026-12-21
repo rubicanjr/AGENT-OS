@@ -55,9 +55,9 @@ def self_test():
     saved = {k: os.environ.pop(k, None) for k in ("AGENT_OS_BACKEND", LIVE) + ENV_KEYS}
     orig, calls = urllib.request.urlopen, []
 
-    def probe(backend):
+    def probe(backend, package=None):
         runner = Runner(provider=backend)
-        runner.package = pkg
+        runner.package = package or pkg
         return runner, runner.say("merhaba")
 
     try:
@@ -84,6 +84,63 @@ def self_test():
         r6, s6 = probe("deep")
         ok.append(("R6 HTTPError -> infra_fail + fallback, exit degismez",
                    s6["ok"] is True and s6["fallback"] is True and r6.history[-1].get("infra_fail") == "HTTP_503"))
+        schema = {"type": "object", "required": ["status", "answer"], "additionalProperties": False,
+                  "properties": {"status": {"enum": ["ok"]}, "answer": {"type": "string"}}}
+        p7 = dict(pkg, output_contract={"schema": schema, "max_attempts": 2})
+        urllib.request.urlopen = lambda *a, **k: _resp({"choices": [{"finish_reason": "stop",
+            "message": {"content": json.dumps({"status": "ok", "answer": "kanitli cevap"})}}]})
+        r7, s7 = probe("respan", p7)
+        ok.append(("R7 gecerli structured output kabul + validation row",
+                   s7.get("validation", {}).get("ok") is True and s7["validation"]["value"]["answer"] == "kanitli cevap"))
+        payloads = [
+            {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"status": "ok"})}}]},
+            {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"status": "ok", "answer": "onardi"})}}]}]
+        reqs = []
+        def seq(req, *a, **k):
+            reqs.append(json.loads(req.data.decode("utf-8")))
+            return _resp(payloads.pop(0))
+        urllib.request.urlopen = seq
+        r8, s8 = probe("respan", p7)
+        second = reqs[1]["messages"][-1]["content"] if len(reqs) > 1 else ""
+        ok.append(("R8 ilk invalid -> tek onarim cagrisi + hata ayrintisi",
+                   len(reqs) == 2 and "$.answer" in second and s8.get("validation", {}).get("ok") is True))
+        bad = {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"status": "ok"})}}]}
+        n9 = []; urllib.request.urlopen = lambda *a, **k: n9.append(1) or _resp(bad)
+        r9, s9 = probe("respan", dict(p7, output_contract={"schema": schema, "max_attempts": 3}))
+        ok.append(("R9 ikinci invalid -> fallback, max_attempts=3 olsa da tek onarim, ham cikti sizmaz",
+                   len(n9) == 2 and s9["fallback"] is True and s9.get("invalid_output") is True and "status" not in s9["text"]))
+        leak_schema = {"type": "object", "required": ["status", "answer"], "properties": {"status": {"type": "string"}, "answer": {"type": "string"}}}
+        p10 = dict(pkg, output_contract={"schema": leak_schema})
+        urllib.request.urlopen = lambda *a, **k: _resp({"choices": [{"finish_reason": "stop",
+            "message": {"content": json.dumps({"status": "ok", "answer": "kisi@example.com"})}}]})
+        r10, s10 = probe("respan", p10)
+        row10 = r10.history[-1]
+        ok.append(("R10 guardrail blokunda validation value sizmaz",
+                   s10["violations"] and row10.get("validation", {}).get("value") is None
+                   and "kisi@example.com" not in json.dumps(row10, ensure_ascii=False)))
+        p11 = dict(pkg, output_contract={"schema": "bozuk"})
+        urllib.request.urlopen = lambda *a, **k: _resp({"choices": [{"finish_reason": "stop",
+            "message": {"content": json.dumps({"status": "ok", "answer": "x"})}}]})
+        r11, s11 = probe("respan", p11)
+        ok.append(("R11 malformed output_contract fail-closed",
+                   s11.get("invalid_output") is True and s11.get("validation", {}).get("action") == "reject" and probe("respan", dict(pkg, output_contract=None))[1].get("invalid_output") is True))
+        marker = "SENTINEL_ENUM_7f3a"
+        badenum = {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"status": marker, "answer": "x"})}}]}
+        reqs = []
+        def seqbad(req, *a, **k):
+            reqs.append(json.loads(req.data.decode("utf-8")))
+            return _resp(badenum)
+        urllib.request.urlopen = seqbad
+        r12, s12 = probe("respan", p7)
+        repair_prompt = reqs[1]["messages"][-1]["content"] if len(reqs) > 1 else ""
+        surfaces = repair_prompt + json.dumps([r12.history[-1], s12], ensure_ascii=False)
+        ok.append(("R12 invalid enum ham degeri yuzeylere sizmaz",
+                   len(reqs) == 2 and s12.get("invalid_output") is True and marker not in surfaces))
+        for fr, act in (("content_filter", "reject"), ("length", "fallback")):
+            reqs.clear(); payloads[:] = [{"choices": [{"finish_reason": fr, "message": {"content": "{}"}}]}]; urllib.request.urlopen = seq; _, s13 = probe("respan", p7)
+            ok.append(("R13 %s -> onarimsiz %s" % (fr, act), len(reqs) == 1 and s13.get("validation", {}).get("action") == act and s13["fallback"]))
+        steps = [lambda: _resp(badenum), lambda: _boom()]; urllib.request.urlopen = lambda *a, **k: steps.pop(0)(); r14, s14 = probe("respan", p7)
+        ok.append(("R14 onarimda tasima hatasi -> infra_fail, ham deger yok", s14.get("infra_fail") == "HTTP_503" and marker not in json.dumps([r14.history, s14])))
     finally:
         urllib.request.urlopen = orig
         for k, v in saved.items():

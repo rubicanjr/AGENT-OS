@@ -20,5 +20,6 @@ eval_task_runner 15
 kanit_dogrula 28
 review_prep 66
 office_health 65
+structured_output 32
 office_pairing 24
 test_agent_runner 13

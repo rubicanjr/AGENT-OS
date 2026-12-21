@@ -1,0 +1,52 @@
+{
+ "decision": "D-217",
+ "unfrozen": [
+  "superagent/03_briefs/D-217_BRIEF.md",
+  "superagent/03_briefs/D-217_allowlist.json",
+  "scripts/office_verifier_d217.ps1",
+  "tools/structured_output.py",
+  "tools/agent_runner.py",
+  "tools/test_agent_runner.py",
+  "scripts/ci_regression.txt",
+  "superagent/03_briefs/D-217_REPORT.md",
+  "superagent/04_docs_memory_context/qa_reports/D-217.json",
+  "superagent/00_charter/DECISION_LOG.md",
+  "superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-217-review.json",
+  "scripts/ci_protected_paths.txt"
+ ],
+ "unfreeze_scope": {
+  "superagent/03_briefs/D-217_BRIEF.md": "D-217 kapsamı ve kabul ölçütleri",
+  "superagent/03_briefs/D-217_allowlist.json": "Yol, limit ve test tanımı",
+  "scripts/office_verifier_d217.ps1": "D-139 şablonunda yalnız karar numarası",
+  "tools/structured_output.py": "Yanıt zarfı, JSON ve şema/iş kuralı doğrulama",
+  "tools/agent_runner.py": "finish_reason taşıma ve output_contract onarım/fallback",
+  "tools/test_agent_runner.py": "Runner output_contract testleri",
+  "scripts/ci_regression.txt": "structured_output regresyon tabanı",
+  "superagent/03_briefs/D-217_REPORT.md": "Ölçümler ve açık kabul adımları",
+  "superagent/04_docs_memory_context/qa_reports/D-217.json": "BUILDER öz değerlendirmesi",
+  "superagent/00_charter/DECISION_LOG.md": "Yalnız operatör karar satırı",
+  "superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md": "Yalnız bağımsız inceleyici raporu",
+  "superagent/04_docs_memory_context/qa_reports/D-217-review.json": "Yalnız bağımsız inceleme kaydı"
+ },
+ "limits": {
+  "superagent/03_briefs/D-217_BRIEF.md": 120,
+  "superagent/03_briefs/D-217_allowlist.json": 90,
+  "scripts/office_verifier_d217.ps1": 125,
+  "tools/structured_output.py": 255,
+  "tools/agent_runner.py": 285,
+  "tools/test_agent_runner.py": 165,
+  "scripts/ci_regression.txt": 30,
+  "superagent/03_briefs/D-217_REPORT.md": 100,
+  "superagent/04_docs_memory_context/qa_reports/D-217.json": 30,
+  "scripts/ci_protected_paths.txt": 35
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "structured_output",
+  "test_agent_runner",
+  "journal_sha_unchanged"
+ ]
+}

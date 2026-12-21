@@ -1,0 +1,63 @@
+{
+  "decision_id": "D-217",
+  "reviewer": "deepseek",
+  "builder": "devin",
+  "reviewed_sha": "47589202d02f92d46857f294c577bea10ca22888",
+  "yuksek": 0,
+  "orta": 4,
+  "dusuk": 4,
+  "report_sha256": "131f816796a379fbbd794e9b4d6bca0675ee65f5d22a099cee3e7869a4c48b8e",
+  "session_url": "",
+  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+  "builder_model": "devin/swe-2.1",
+  "kanit": [
+    {
+      "komut": "git diff --name-status 14dae21264a24c3be5557c13f6fecfa698abd760..47589202d02f92d46857f294c577bea10ca22888",
+      "exit": 0
+    },
+    {
+      "komut": "git log --oneline -6 47589202d02f92d46857f294c577bea10ca22888",
+      "exit": 0
+    },
+    {
+      "komut": "git rev-parse origin/master",
+      "exit": 0
+    },
+    {
+      "komut": "git diff --stat 14dae21264a24c3be5557c13f6fecfa698abd760..47589202d02f92d46857f294c577bea10ca22888",
+      "exit": 0
+    },
+    {
+      "komut": "git diff --stat origin/master..47589202d02f92d46857f294c577bea10ca22888",
+      "exit": 0
+    },
+    {
+      "komut": "git show 47589202d02f92d46857f294c577bea10ca22888:superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md | sha256sum",
+      "exit": 0
+    },
+    {
+      "komut": "git show 47589202d02f92d46857f294c577bea10ca22888:superagent/04_docs_memory_context/qa_reports/D-217-review.json | head -14",
+      "exit": 0
+    },
+    {
+      "komut": "git show 47589202d02f92d46857f294c577bea10ca22888:superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md | grep -c \"14dae21264a24c3be5557c13f6fecfa698abd760\"",
+      "exit": 0
+    },
+    {
+      "komut": "git show 47589202d02f92d46857f294c577bea10ca22888:scripts/ci_regression.txt",
+      "exit": 0
+    },
+    {
+      "komut": "grep -n \"def closing\" -A 22 scripts/ci_gate.py",
+      "exit": 0
+    },
+    {
+      "komut": "grep -n \"def append_only\" -A 22 scripts/ci_gate.py",
+      "exit": 0
+    },
+    {
+      "komut": "grep -n \"session_url\\|url_tipi\\|report_sha256\\|reviewed_sha\\|yuksek\" scripts/ci_gate.py | head -40",
+      "exit": 0
+    }
+  ]
+}
