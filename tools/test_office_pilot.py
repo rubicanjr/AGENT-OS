@@ -187,6 +187,39 @@ class PilotTests(unittest.TestCase):
         self.provider = waiting
         card = self.run_case("D205-WAITX")
         self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", "builder_stopped"))
+    def test_suspended_valid_output_verified(self):
+        # D-230: bulut cadence'i bitis penceresini kacirir; suspended/inactivity + gecerli cikti -> verified
+        def suspended(body=None, session=None):
+            if body:
+                self.requests.append(body)
+                return {"session_id": self.sid}
+            return dict(session_id=session, status="suspended", status_detail="inactivity",
+                        structured_output=self.payload)
+        self.provider = suspended
+        card = self.run_case("D205-SUSP")
+        self.assertEqual((card["state"], card["verification"]), ("WAITING_DECISION", "verified"))
+        self.assertEqual(len(card["files"]), 14)
+    def test_suspended_no_output_stopped(self):
+        def suspended(body=None, session=None):
+            if body:
+                self.requests.append(body)
+                return {"session_id": self.sid}
+            return dict(session_id=session, status="suspended", status_detail="inactivity")
+        self.provider = suspended
+        card = self.run_case("D205-SUSPX")
+        self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", "builder_stopped"))
+    def test_suspended_forged_output_not_verified(self):
+        # uydurma cikti blobs_match'i gecemez: suspended + bozuk cikti verified OLAMAZ
+        def forged(body=None, session=None):
+            if body:
+                self.requests.append(body)
+                return {"session_id": self.sid}
+            bad = dict(self.payload, report_blob="0" * 40)
+            return dict(session_id=session, status="suspended", status_detail="inactivity",
+                        structured_output=bad)
+        self.provider = forged
+        card = self.run_case("D205-SUSPF")
+        self.assertNotEqual((card["state"], card["verification"]), ("WAITING_DECISION", "verified"))
     def sync_repo(self):
         """Gecici bare remote + bos calisma kopyasi; sync env hazir."""
         base = tempfile.mkdtemp(dir=stream.ROOT, prefix=".d209-sync-")

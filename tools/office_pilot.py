@@ -390,6 +390,14 @@ def evaluate(card, data):
         else:
             record(card, "ON_HOLD", "builder_stopped")
         return True
+    # D-230: bulut cadence'i bitis penceresini kacirir — oturum dakikalar icinde suspended/inactivity'ye
+    # duser. structured_output icerik-adresli dogrulanir (blobs_match): uydurulamaz; gecerli cikti
+    # varsa oturum canlilik durumundan bagimsiz olarak is gercekten bitmistir.
+    if status == "suspended" and isinstance(output, dict) and evidence.blobs_match(sha, output):
+        verdict, card["files"] = evidence.verify(card["task_id"], sha, output)
+        state = "WAITING_DECISION" if verdict == "verified" else "ON_HOLD"
+        record(card, state, verdict, "VERIFIER")
+        return True
     if status not in ("new", "claimed", "running", "resuming") or detail not in (None, "working"):
         record(card, "ON_HOLD", "builder_stopped")
         return True
