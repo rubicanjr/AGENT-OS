@@ -1,80 +1,104 @@
 ## Gerçek Durum (kanıta bağlı)
 
-İncelenen ağaç: `2f958e03129194880c9d6deaabb8c663cb1baf84`, base `origin/master` = `bd3f0d5f2f4184438b4638d136c1c1e8d5886a2a`. Zorunlu üç komut da `exit=0` döndü; `git diff --check` çıktısı boş, `--stat` 8 dosya / 298 ekleme / 2 silme, `log -5` iki PR commit'ini (`5906b5e`, `2f958e0`) gösteriyor.
+İncelenen head: `fb420ca843e87a7139abaa2ac162218165f385ae` — bu bir **merge commit** ("Merge remote-tracking branch 'origin/master' into d-221-regresyon-kapsami"). Base: `7c0cf054cc20379698484a3ea57bcf10bc0dafc8`. Önceki incelenen: `2f958e03129194880c9d6deaabb8c663cb1baf84`.
 
-Kendi ölçümlerim (BUILDER raporundan bağımsız):
+Kapsam ayrımı (kendi ölçümüm, `git diff --name-status`):
+- `7c0cf05..fb420ca` = **11 dosya, hepsi D-221**. Merge'in getirdiği upstream içerik (`AGENTS.md`, `office3d/**`, `tools/agent_packager.py`, `ROLE_SEPARATION.md`, `REVIEW_BRIEF_TEMPLATE.md`, D-213/D-216/D-220/D-222 dosyaları) **base'de zaten var**; PR katkısı değil, bu delta'da incelenmedi.
+- `2f958e0..fb420ca` (asıl delta) = merge içeriği + PR'a ait **yalnız 2 dosya**: `scripts/ci_regression.txt` (`+agent_packager 25`) ve `superagent/03_briefs/D-221_REPORT.md` (kapanış yolu).
+- Delta'da `scripts/ci_verify.sh`, `scripts/ci_verify.ps1`, `scripts/office_verifier_d221.ps1`, `D-221_allowlist.json`, `D-221_BRIEF.md` **değişmedi** (name-status ile ölçüldü).
 
-| Ölçüm | Komut / yöntem | Sonuç |
+Kendi ölçümlerim (builder raporundan bağımsız):
+
+| Ölçüm | Yöntem | Sonuç |
 |---|---|---|
-| Frozen ihlali | `python scripts/ci_gate.py --frozen-only --allowlist ... --base origin/master` | `FROZEN_VIOLATIONS=0`, exit 0 |
-| Şablon kopyası | `python scripts/verifier_copy_check.py` | `COPY_CHECK PASS`, exit 0; d221 = d139 + yalnız `$did` 2 satır |
-| Rapor SHA-256'ları | `git show HEAD:<yol>` + sha256 (6 dosya) | 6/6 raporla birebir eşit |
-| Regresyon listesi | `git diff origin/master...HEAD -- scripts/ci_regression.txt` | yalnız `+2` satır; 21→23; hiçbir mevcut asgari değişmemiş |
-| `office_pairing` | `--self-test` | exit 0, 24 `[OK]` |
-| `test_agent_runner` | `--self-test` | sandbox'ta `PermissionError: tools/_d100_memory.md` (salt-okunur ortam; PR hatası değil) → CI davranışı **UNVERIFIED (koşulmadı)** |
-| `test_office_pilot` + verifier `-DryRun` | `--self-test` / `-DryRun -BaseRef origin/master` | sandbox'ta multiprocessing/named-pipe kısıtıyla 20+ dk asıldı, durduruldu → **UNVERIFIED (koşulmadı)**; durdurma sonrası `git status` 0 satır, journal SHA değişmedi |
-| Gate girdileri | `scripts/ci_gate.py:413-435`, base `ci_regression.txt` | taban = base ∪ `origin/master`; PR yalnız ekliyor, zayıflatmıyor |
-| Kapanış kayıtları | diff + base `DECISION_LOG.md` | D-221 satırı, `D-221-verify.jsonl`, `D-221-review.json` yok → gate mevcut haliyle KIRMIZI (beklenen) |
+| Review raporu bütünlüğü | `git show fb420ca:...INDEPENDENT_REVIEW.md \| sha256sum` | `36f6937445b5e0dda0e604f7803da477ed7a4e63db44b8673cd2fbbf15156249` = kayıttaki `report_sha256` **EŞLEŞTİ** |
+| `reviewed_sha` kapsaması | `grep -c 2f958e0…` + `merge-base --is-ancestor` | raporda 3 kez geçiyor; `ANCESTOR_OK` |
+| Regresyon listesi | `git diff 7c0cf05..fb420ca -- scripts/ci_regression.txt` | yalnız `+2` satır (`office_pairing 24`, `test_agent_runner 13`); hiçbir mevcut asgari düşmemiş |
+| Limitler (ölçülebilen) | `wc -l` | `ci_verify.sh` 73/80, `ci_verify.ps1` 84/90, `ci_regression.txt` 23/30 — sınır içinde |
+| Limitler (ölçülemeyen) | `wc -l` | `D-221_BRIEF.md`, `allowlist.json`, `office_verifier_d221.ps1`, `D-221_REPORT.md`, `D-221.json` çalışma ağacında **yok** (klon bu commit'te checkout değil) → **UNVERIFIED (koşulmadı)** |
+| Reviewer defteri | `git show fb420ca:REVIEWER_REGISTRY.json` | `deepseek` → `kritik: true`, `url_tipi: bos_ya_da_https` (boş `session_url` geçerli) |
+| Korunan yollar | `git show fb420ca:scripts/ci_protected_paths.txt` | `scripts/**`, `office3d/**`, `AGENTS.md`, `superagent/00_charter/**` korunuyor → bu PR review kaydı gerektirir, kayıt var |
+| Gate delta mantığı | `sed -n '240,340p' scripts/ci_gate.py` | review sonrası kapanış-dışı değişiklik → `DELTA REVIEW` FAIL (fail-closed) |
+| `closing()` içeriği | okunmadı (tur bitti) | **UNVERIFIED (koşulmadı)** |
+| `ci_gate.py` fiilen koşumu | koşulmadı | **UNVERIFIED (koşulmadı)** |
+| Verifier şablon türevi (d139→d221) | `diff <(...)` denemesi | `exit 2` (sh sözdizimi) → **UNVERIFIED (koşulmadı)** |
 
 ### A) Tehdit listesi
 
-| Tehdit | Yüzey (dosya:satır) | Mevcut önlem | Kalan risk |
+| Tehdit | Yüzey (dosya:satir) | Mevcut önlem | Kalan risk |
 |---|---|---|---|
-| Kapı atlatma: ölçüm betiğini zayıflatma | `scripts/ci_verify.sh:27,51`, `scripts/ci_verify.ps1:59` | Değişiklikler yalnız ekleme; mevcut `chk`/`Sub` satırları aynen korunmuş; karar kapısı BASE `ci_gate.py` ile koşar | Ölçüm betiği PR'ın kendi sürümü — sistemik `ci_tanimi_pr_icinden` (yeni değil) |
-| Regresyon tabanını düşürme | `scripts/ci_regression.txt:20-23` | `ci_gate.py:413-418` base ∪ trust üst-küme + modül başına asgari kontrolü; ölçüldü: yalnız `+2` | Yok (ölçüldü) |
-| Dondurulmuş verifier şablonunda gizli sapma | `scripts/office_verifier_d221.ps1:8,11` | `verifier_copy_check` bayt-eşitlik + gate şablon karşılaştırması; `frozen-only=0` | Yok (ölçüldü) |
-| Kullanıcı makinesinde istenmeyen kod / ağ / sır | `tools/test_office_pilot.py:60,76,233,109-112`; `tools/test_agent_runner.py:55-90` | Socket/HTTPS transport monkeypatch; `DEVIN_API_KEY` sahte/boş; sunucu `HOST=127.0.0.1:0` (`office_control.py:15,386-389`); testler yalnız CI'da | Testler `make_server` ile yerel port açıyor (loopback, rastgele token) — sır sızması yok |
-| Kayıt sahteciliği / geçmiş yeniden yazma | PR diff'inde `DECISION_LOG`, `*-verify.jsonl`, `*-review.json`, `office_events.jsonl` yok | Gate append-only + journal yasağı + review SHA bağı | Sistemik `review_provenance` (PR bu riski artırmıyor) |
-| Workflow / tedarik zinciri / secret | `.github/**` diff'te yok | `verify.yml`: `permissions: contents: read`, action SHA-pin (`checkout@08c6903...`) | Yok |
-| Test kalıntısı | `tools/test_office_pilot.py:103,117`; `tools/test_agent_runner.py:39-42,91-93`; `.gitignore:19-22` | `TemporaryDirectory` + cleanup; journal SHA kontrolü; kirli ağaç → FAIL (fail-closed) | Kesilen koşuda `tools/_d100_*` veya `.d209-*/snapshot/...` izlenmemiş kalabilir (ağaç kirli → kırmızı, atlatma değil) |
-| CI süresi | `scripts/ci_verify.ps1:59` + allowlist `tests` (dry-run) | Timeout'lar fail-closed; pilot Windows'ta iki kez koşar (Sub + verifier dry-run) | 10/15 dk timeout'a yaklaşma riski **[ESTIMATED]**, **UNVERIFIED (koşulmadı)** |
+| Kapı atlatma: ölçümsüz yeşil | `scripts/ci_verify.sh:51`, `scripts/ci_verify.ps1:59`, `scripts/ci_gate.py:296-330` | Gate, PR içindeki PASS verify kaydını yalnız `verifier_actor=github-actions` + `gh api` run/`gate` job kontrolüyle kabul eder; CI hiç koşmadıysa kayıt üretilemez | CI faturalama engeli sürdükçe ana teslimat hiçbir run'da ölçülmedi (O-1) |
+| Kapı girdisini PR'ın yazması | `superagent/03_briefs/D-221_allowlist.json:1-48`, `scripts/ci_regression.txt:20-23` | Gate regresyon tabanını base ∪ trust üst-küme + modül başına asgari ile okur; allowlist `unfrozen` dışı her yol frozen | Ölçüm betikleri (`ci_verify.*`) PR'ın kendi sürümü — sistemik `ci_tanimi_pr_icinden`, yeni değil |
+| Dondurulmuş dosyanın görünmeden değişmesi | `scripts/office_verifier_d221.ps1` (yeni), `scripts/ci_verify.sh:27` | `verifier_copy_check` bayt-eşitlik + `ci_gate.py --frozen-only` (rename görünür, harf duyarlı) | Şablon türevi bu oturumda ölçülmedi (D-3) |
+| Kullanıcı makinesinde kod / sır / egress | `scripts/ci_verify.sh`, `scripts/ci_verify.ps1` (yalnız CI'da koşar) | Delta'da yeni ağ çağrısı, token, subprocess, path değişikliği yok; CRLF düzeltmesi saf string işlemi | Yok (ölçüldü: delta 2 dosya) |
+| Kayıt bütünlüğü: review/verify/DECISION_LOG | `superagent/04_docs_memory_context/qa_reports/D-221-review.json:1-28`, `DECISION_LOG.md:293` | `report_sha256` bayt-eşleşmesi **doğrulandı**; DECISION_LOG append-only; journal PR'da değişmiyor | Kaydın kokeni mekanik kanıtlanamaz (`review_provenance`, beyan edilmiş) |
+| Review sonrası sessiz değişiklik | `scripts/ci_regression.txt` (delta), `scripts/ci_gate.py:261-273,385-389` | Gate `contributed()` ile review sonrası kapanış-dışı değişikliği yakalar | Yakalanınca **kırmızı** olur (atlatma değil), ama PR bu haliyle yeşile dönemez (O-2) |
+| Beyan edilen gap'lerin doğruluğu | `DECISION_LOG.md:293` | `ci_execution`, `.d209-*` gitignore, "asgari sayılar sıfır paylı" beyanları ölçümle tutarlı | Telafi mekanizması yok; güven çapası operatör merge kararı |
 
 ### B) Bulgular
 
-**O-1 — ORTA — CI'da ana teslimatın ölçümü yok**
-`scripts/ci_verify.sh:51`, `scripts/ci_verify.ps1:59`, `superagent/03_briefs/D-221_REPORT.md:36`, `D-221_BRIEF.md:57`.
-Senaryo: PR'ın tek amacı `test_office_pilot`'u her CI koşusuna sokmak; ancak barındırılan runner'lar faturalama nedeniyle başlamadığı için bu satırlar hiçbir CI run'ında çalışmadı. Yerel iddia (20 test OK, 86–100 sn) benim ortamımda yeniden üretilemedi (sandbox kısıtı) → **UNVERIFIED (koşulmadı)**. `[CAPABILITY_GAP: ci_execution]` doğru beyan edilmiş, ancak telafi mekanizması yok; merge koşulu CI yeşili olduğundan bu haliyle merge edilemez (fail-closed, bu iyi).
-Öneri: Faturalama engeli kalkınca aynı PR'da `ubuntu` + `windows` + `gate` yeşilini gör; `test_office_pilot` satırının log'da gerçekten koştuğunu (`selftest` çıktısı) run URL'siyle kayda bağla. O zamana kadar merge etme.
+**O-1 — ORTA — (önceki bulgu, durum: ACIK) CI'da ana teslimatın ölçümü yok**
+`scripts/ci_verify.sh:51`, `scripts/ci_verify.ps1:59`, `superagent/03_briefs/D-221_REPORT.md`, `DECISION_LOG.md:293`.
+Senaryo: PR'ın tek amacı `test_office_pilot`'u her CI koşusuna sokmak; faturalama nedeniyle hiçbir run başlamadı, bu satırlar hiç çalışmadı. Delta'da bu durumu telafi eden bir mekanizma **eklenmedi**; DECISION_LOG satırı `ci_execution` gap'ini beyan ediyor (dürüst) ama telafi yok. Yerel iddialar (20 test OK) bu oturumda yeniden üretilmedi → **UNVERIFIED (koşulmadı)**.
+Durum gerekçesi: `git diff 2f958e0..fb420ca` yalnız `ci_regression.txt` + `D-221_REPORT.md` içeriyor; CI kanıtı eklenmemiş.
+Öneri: Faturalama açılınca aynı PR'da `ubuntu`+`windows`+`gate` yeşilini al; `test_office_pilot` satırının log'da koştuğunu run URL'siyle kayda bağla. O zamana kadar merge etme.
 
-**D-1 — DÜŞÜK — Kesilen pilot koşusu repo kökünde izlenmemiş kalıntı bırakabilir**
+**O-2 — ORTA — (YENİ) Review sonrası head'de kapanış-dışı değişiklik: kayıt head'i kapsamıyor, gate DELTA REVIEW ister**
+`scripts/ci_regression.txt` (delta `+agent_packager 25`), `superagent/04_docs_memory_context/qa_reports/D-221-review.json:3` (`reviewed_sha=2f958e0`), `scripts/ci_gate.py:261-273` ve `:385-389`.
+Senaryo: `contributed(root, base, reviewed_sha, head, num)` fonksiyonu `since..head` arasındaki değişen yolları gezer; atlama koşulu `blob(since,p)==blob(mb,p) AND blob(head,p)==blob(base,p)`. `ci_regression.txt` için head blob'u (`5e6f8ec`) base blob'undan (`98d823e`) farklı (PR 2 satır ekliyor), dolayısıyla atlama **uygulanmaz** ve yol "review'dan sonra değişen, kapanış yolu değil" listesine girer → `ihlal=1` → `DELTA REVIEW` FAIL. `ci_regression.txt` `closing(num)` içinde değil (kapanış yolu değil). Sonuç: PR bu haliyle `gate` job'unda **kırmızı** olur; DECISION_LOG'daki `reviewed_sha` head'i kapsamıyor.
+Not: Bu bir **atlatma değil, fail-closed blok** — güvenlik açısından doğru yönde, ama PR merge edilemez ve kayıt head ile tutarsız.
+`closing()` içeriğini okumadım ve `ci_gate.py`'yi koşmadım → davranış **UNVERIFIED (koşulmadı)**; kod okumasına dayalı çıkarım.
+Öneri: `fb420ca` (veya merge sonrası son head) üzerinde **delta review** yap ve `D-221-review.json`'ı yeni `reviewed_sha` + yeni `report_sha256` ile güncelle; ya da `ci_regression.txt` değişikliğini PR'dan çıkarıp base'den gelmesini bekle.
+
+**D-1 — DÜŞÜK — (önceki bulgu, durum: KISMEN) Kesilen pilot koşusu repo kökünde izlenmemiş kalıntı bırakabilir**
 `tools/test_office_pilot.py:103,117`; `.gitignore:19-22`.
-Senaryo: `tempfile.TemporaryDirectory(dir=stream.ROOT, prefix=".d209-")` repo kökünde açılır; içine `snapshot/D-205_REPORT.md` ve `office3d/serve.py` kopyaları yazılır (`:117`, `sample()`). `.gitignore` yalnız `/.d209-?*/pilot.jsonl` ve `D205-*.claim` desenlerini kapsıyor; snapshot alt ağacı kapsam dışı. Kesme/sigkill halinde bu dosyalar izlenmemiş kalır; CI'da `calisma agaci temiz` kontrolü kırmızıya döner (atlatma yok), yerel çalıştırmada ise elle temizlik gerekir.
-Öneri: Geçici dizini `%TEMP%`/`runner.temp` altında aç veya `.gitignore`'a `/.d209-*/` ekle; ayrıca `test_local_verifier_ignores_only_pilot_runtime`'ın izin verdiği muafiyet daraltılmalı.
+Delta'da bu yola dokunulmadı; kalıntı temizliği mekanik olarak eklenmedi. Kirli ağaç CI'da kırmızıya yol açtığı için atlatma değil, gürültü riski. Temizlik davranışı **UNVERIFIED (koşulmadı)**.
+Öneri: `TemporaryDirectory` kapsamını repo kökü dışına al veya `.d209-*` desenini `.gitignore`'a ekleyip ayrı kararla belgele.
 
-**D-2 — DÜŞÜK — Rapor sayıları diff ile tutarsız**
-`superagent/03_briefs/D-221_REPORT.md:44` ("yalnız 6 izinli yol") vs `git diff --stat` = 8 dosya; `:4` ("kod commit'i `5906b5e`") HEAD `2f958e0`. Etki güvenlik değil (report/QA kapanış yolu, allowlist'te), ama `/kanit iceriden` ilkesi ve T4 (ölçülmemiş sayı) açısından düzeltilmeli.
-Öneri: "8/8 izinli yol; `5906b5e` kod + `2f958e0` kapanış" olarak düzelt.
+**D-2 — DÜŞÜK — (YENİ) QA öz-değerlendirmesi ile review kaydı çelişiyor**
+`superagent/04_docs_memory_context/qa_reports/D-221.json:15` ("bağımsız review yok") vs `superagent/04_docs_memory_context/qa_reports/D-221-review.json:1-28` (review kaydı mevcut).
+Senaryo: `D-221.json` review'dan önce yazılmış ve sonra güncellenmemiş; okuyucu iki kayıttan farklı sonuç çıkarır. Gate bunu ölçmez (QA json zorunlu alan seti dışında).
+Öneri: Kapanışta `D-221.json` notunu review referansıyla güncelle veya "review öncesi anlık görüntü" olarak açıkça etiketle.
 
-**D-3 — DÜŞÜK — Asgari sayılar sıfır payla sabitlenmiş**
-`scripts/ci_regression.txt:22-23` (`office_pairing 24`, `test_agent_runner 13`), `D-221_BRIEF.md:29` (T8).
-Senaryo: Ölçülen tam sayı tabana yazılmış; platforma bağlı tek bir `[OK]` farkı (ör. Windows'ta atlanan test) CI'yı kalıcı kırmızıya çevirir. Güvenlik etkisi yok (düşüş yakalanır), ama INC-06 "PAY BIRAK" ile çelişir; `13` değerini ben doğrulayamadım → **UNVERIFIED (koşulmadı)**.
-Öneri: Ubuntu+Windows ölçümü sonrası 1–2 pay bırak (`22`/`12`) ya da sayıyı CI'da ölçülen değerle gerekçelendir.
+**D-3 — DÜŞÜK — (YENİ) `agent_packager 25` asgarisi sıfır paylı ve D-221 kapsamı dışı bir modülü tabana sokuyor**
+`scripts/ci_regression.txt:12` (`agent_packager 25`), `superagent/03_briefs/D-221_allowlist.json:1-48` (D-221 `unfrozen` listesinde `tools/agent_packager.py` yok).
+Senaryo: Merge ile gelen bu satır, D-216 modülünü D-221 regresyon tabanına bağlıyor; modülde tek test kaybı D-221'i değil tüm CI'ı kırar. Asgari sayı geçen test sayısına eşit (pay yok) → INC-06 "pay bırak" ilkesiyle gerilim. Ayrıca D-221 allowlist kapsamı dışı bir modülün asgarisi D-221 PR'ında sabitleniyor.
+Öneri: Asgariyi 1–2 pay bırakacak şekilde ayarla veya satırın D-216 kapanışına ait olduğunu `unfreeze_scope`'ta beyan et.
 
-**D-4 — DÜŞÜK — `test_agent_runner` izlenen `tools/` dizinine yazıyor**
-`tools/test_agent_runner.py:39-42,91-93`.
-Senaryo: `_d100_memory.md` ve `_d100_agent_package.json` doğrudan `tools/` altında oluşturulup siliniyor. Kesme halinde izlenmemiş kalıntı; salt-okunur ortamda test hiç koşamıyor (benim ölçümümde tam olarak bu oldu). CI'da `git status` kontrolü yakalar (fail-closed) fakat testi kırılgan yapar.
-Öneri: `tempfile.TemporaryDirectory()` kullan; dosyaları repo ağacına hiç yazma.
+**D-4 — DÜŞÜK — (YENİ) Review oturum bağlantısı mekanik doğrulanamıyor**
+`superagent/04_docs_memory_context/qa_reports/D-221-review.json:9-11` (`session_url: ""`, `dsh_session: "session-8f1cff61-…"`), `superagent/00_charter/REVIEWER_REGISTRY.json` (`deepseek` → `url_tipi: bos_ya_da_https`).
+Senaryo: `deepseek` için boş `session_url` defterce geçerli olduğundan gate oturumun gerçekten bağımsız bir tur olduğunu ölçemez; `dsh_session` alanı gate tarafından okunmaz. Bu, beyan edilmiş `review_provenance` gap'inin somut tezahürü.
+Öneri: `dsh_session`'ı defterde `url_tipi` desenine bağla (ör. `dsh_session` prefix zorunlu) veya D-222 kapsamında mekanik bağ kur.
 
-**D-5 — DÜŞÜK — Windows'ta pilot testi iki kez koşuyor, süre bütçesi ölçülmedi**
-`scripts/ci_verify.ps1:59` (Sub) + `D-221_allowlist.json:42-47` (`test_office_pilot` verifier `tests` içinde → `-DryRun` tekrar koşar); `verify.yml` windows timeout 15 dk, ubuntu 10 dk.
-Senaryo: Yerel 86–100 sn'lik test Windows'ta iki kez + spawn yüküyle timeout'a yaklaşabilir; aşılırsa job kırmızı olur (atlatma değil, merge gecikmesi). **UNVERIFIED (koşulmadı)**, süre **[ESTIMATED]**.
-Öneri: `gate`/`ubuntu`/`windows` yeşil run sürelerini ölç; gerekiyorsa pilot testini verifier `tests` listesinden çıkarıp yalnız regresyonda tut.
-
-### Sistemik (PR dışı)
-
-- `[CAPABILITY_GAP: review_provenance]` (D-220, PR #72 ile kabul; kalıcı çözüm D-222/PR #75): BUILDER'ın `qa_reports/D-NNN-review.json` yazabilmesi ve kayıt kökeninin mekanik doğrulanamaması. **Bu PR riski artırmıyor**: diff'te review/verify/DECISION_LOG kaydı yok, `reviewed_sha` iddiası yok; gate bu PR'da review kaydı olmadığı için zaten kırmızı.
-- `[CAPABILITY_GAP: ci_tanimi_pr_icinden]`: ölçüm betikleri (`ci_verify.*`) PR'ın sürümüdür. Bu PR `ci_verify.sh`/`.ps1`'e dokunuyor ama yalnız ekleme yapıyor; mevcut kontroller silinmemiş/zayıflatılmamış (ölçüldü).
-- Dondurulmuş dosya/rename/harf-farkı atlatması aranmadı mı: `git diff --summary` yalnız 5 yeni dosya; rename/silme yok; `frozen-only=0`.
+**D-5 — DÜŞÜK — (YENİ) Verifier şablon türevliliği bu oturumda ölçülmedi**
+`scripts/office_verifier_d221.ps1` (yeni dosya), `scripts/verifier_copy_check.py`.
+Senaryo: `office_verifier_d221.ps1`'in `office_verifier_d139.ps1`'den yalnız `$did` farkıyla türediği iddiası doğrulanmadı; `diff <(...)` komutum `exit 2` (sh sözdizimi) ile düştü. Şablon sapması olsaydı `verifier_copy_check` CI'da yakalardı, ama bu oturumda **UNVERIFIED (koşulmadı)**.
+Öneri: `python3 scripts/verifier_copy_check.py` çıktısını (exit 0) merge kanıtına ekle.
 
 ### C) Sonuç
 
-YÜKSEK **0**, ORTA **1**, DÜŞÜK **5**. İncelenen tam SHA: `2f958e03129194880c9d6deaabb8c663cb1baf84`.
-**Merge tavsiyesi: ŞİMDİLİK HAYIR.** PR kendi beyanıyla da kapanış kayıtları (DECISION_LOG satırı, bağımsız `D-221-review.json`, CI verify kaydı) olmadan gate'ten geçemez; ayrıca ana teslimatın (pilot testinin CI'da koşması) hiçbir CI kanıtı yok. Faturalama engeli kalkıp `ubuntu`+`windows`+`gate` yeşil olunca, bağımsız review kaydı `yuksek=0` ile eklenince ve D-1/D-2 düzeltilince merge edilebilir. YÜKSEK bulgu yok; mevcut hali kapı atlatması, yetki yükseltmesi, sır sızması veya kayıt sahteciliği içermiyor.
+`YUKSEK: 0 ORTA: 2 DUSUK: 5`
 
-SONUC: YUKSEK=0 ORTA=1 DUSUK=5
-reviewed_sha: 2f958e03129194880c9d6deaabb8c663cb1baf84
-builder_model: devin (Claude Opus 5.5)
-reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, dsh headless read-only)
-KANIT: git diff --check origin/master...HEAD | exit=0
-KANIT: git diff --stat origin/master...HEAD | exit=0
-KANIT: git log --oneline -5 | exit=0
+İncelenen tam SHA: `fb420ca843e87a7139abaa2ac162218165f385ae` (base `7c0cf054cc20379698484a3ea57bcf10bc0dafc8`, delta tabanı `2f958e03129194880c9d6deaabb8c663cb1baf84`).
+
+**Merge tavsiyesi: MERGE YOK.**
+Gerekçe: (1) O-1 — ana teslimatın CI kanıtı hiç yok, `ci_execution` gap'i telafisiz; (2) O-2 — review kaydı head'i kapsamıyor, `ci_regression.txt` review sonrası değişmiş, gate `DELTA REVIEW` ile kırmızı verecek (kod okuması; **UNVERIFIED (koşulmadı)**). YÜKSEK bulgu yok, yani gizli sızma/kapı atlatma kanıtı yok; blok tamamen "ölçüm ve kayıt tazeliği" kaynaklı. Yapılması gereken: faturalama açıldıktan sonra `ubuntu`+`windows`+`gate` yeşili + head üzerinde delta review + `D-221-review.json`'ın yeni `reviewed_sha`/`report_sha256` ile güncellenmesi.
+
+### D) KANIT
+
+komut: git diff --name-status 2f958e03129194880c9d6deaabb8c663cb1baf84..fb420ca843e87a7139abaa2ac162218165f385ae | exit: 0
+komut: git log --oneline -6 fb420ca843e87a7139abaa2ac162218165f385ae | exit: 0
+komut: git diff --name-status 7c0cf054cc20379698484a3ea57bcf10bc0dafc8..fb420ca843e87a7139abaa2ac162218165f385ae | exit: 0
+komut: git diff 7c0cf054cc20379698484a3ea57bcf10bc0dafc8..fb420ca843e87a7139abaa2ac162218165f385ae -- scripts/ci_regression.txt scripts/ci_verify.sh scripts/ci_verify.ps1 superagent/00_charter/DECISION_LOG.md | exit: 0
+komut: git diff 7c0cf054cc20379698484a3ea57bcf10bc0dafc8..fb420ca843e87a7139abaa2ac162218165f385ae -- scripts/ci_regression.txt superagent/03_briefs/D-221_allowlist.json superagent/04_docs_memory_context/qa_reports/D-221-review.json superagent/04_docs_memory_context/qa_reports/D-221.json | exit: 0
+komut: git diff 7c0cf054cc20379698484a3ea57bcf10bc0dafc8..fb420ca843e87a7139abaa2ac162218165f385ae -- scripts/office_verifier_d221.ps1 | exit: 0
+komut: sha256sum superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md; wc -l scripts/ci_verify.ps1 scripts/ci_verify.sh scripts/ci_regression.txt superagent/03_briefs/D-221_BRIEF.md superagent/03_briefs/D-221_allowlist.json scripts/office_verifier_d221.ps1 superagent/03_briefs/D-221_REPORT.md superagent/04_docs_memory_context/qa_reports/D-221.json; ls -l tools/test_office_pilot.py tools/office_pairing.py tools/test_agent_runner.py | exit: 0
+komut: grep -n "session_url\|report_sha256\|reviewed_sha\|CLOSING\|kapanis\|delta" scripts/ci_gate.py | head -60 | exit: 0
+komut: git show fb420ca:superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md | sha256sum; git show fb420ca:superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md | grep -c "2f958e03129194880c9d6deaabb8c663cb1baf84"; git merge-base --is-ancestor 2f958e03129194880c9d6deaabb8c663cb1baf84 fb420ca && echo ANCESTOR_OK; git show fb420ca:superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md | head -40 | exit: 0
+komut: git show fb420ca:superagent/00_charter/REVIEWER_REGISTRY.json; echo ---; git show fb420ca:scripts/ci_protected_paths.txt; echo ---; git show fb420ca:scripts/ci_verify.ps1 | sed -n '1,40p' | exit: 0
+komut: sed -n '240,340p' scripts/ci_gate.py | exit: 0
+komut: diff <(git show fb420ca:scripts/office_verifier_d139.ps1) <(git show fb420ca:scripts/office_verifier_d221.ps1); echo "DIFF_EXIT=$?" | exit: 2
+komut: git diff --name-status 2f958e03129194880c9d6deaabb8c663cb1baf84..fb420ca843e87a7139abaa2ac162218165f385ae -- scripts/ci_verify.sh scripts/ci_verify.ps1 scripts/ci_regression.txt scripts/office_verifier_d221.ps1 superagent/03_briefs/D-221_allowlist.json superagent/03_briefs/D-221_BRIEF.md superagent/03_briefs/D-221_REPORT.md; echo ---; git diff 2f958e03129194880c9d6deaabb8c663cb1baf84..fb420ca843e87a7139abaa2ac162218165f385ae -- scripts/ci_verify.sh scripts/ci_verify.ps1 scripts/ci_regression.txt | head -60 | exit: 0
+komut: grep -n "def is_closing" -A 14 scripts/ci_gate.py; echo ---; grep -n "CLOSING\|closing" scripts/ci_gate.py | head -20 | exit: 0
+reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
+builder_model: devin/swe-2.1
