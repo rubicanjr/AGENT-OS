@@ -157,6 +157,11 @@ class PilotTests(unittest.TestCase):
         self.assertEqual((card["state"], card["verification"]), ("WAITING_DECISION", "verified"))
         self.assertEqual(card["files"], self.payload["files"])
         self.assertEqual(len(card["files"]), 14)
+    def test_bare_session_id(self):
+        self.sid = "3" * 32
+        card = self.run_case("D205-BARE")
+        self.assertEqual((card["state"], card["verification"]), ("WAITING_DECISION", "verified"))
+        self.assertEqual(card["session_id"], "3" * 32)
     def test_bad_citation(self):
         self.payload["files"][0]["doc_lines"][-1] += 1
         card = self.run_case("D205-BAD")
