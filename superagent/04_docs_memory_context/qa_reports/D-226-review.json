@@ -1,0 +1,10 @@
+{
+ "decision": "D-226",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "780024b916f720cd97d61d6f71b07f290b05ad32",
+ "yuksek": 0,
+ "orta": 4,
+ "dusuk": 3,
+ "report_sha256": "445c0aff00d02d04bcda13b6d9660c7028a1bd31edf3447c64aa5b12d41ae76b"
+}
