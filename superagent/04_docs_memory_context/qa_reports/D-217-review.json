@@ -12,19 +12,51 @@
   "builder_model": "devin/swe-2.1",
   "kanit": [
     {
-      "komut": "cd /home/ubuntu/repos/agent-os-vm && git diff --name-status 14dae21264a24c3be5557c13f6fecfa698abd760..47589202d02f92d46857f294c577bea10ca22888 && echo \"=== LOG ===\" && git log --oneline -6 47589202d02f92d46857f294c577bea10ca22888 && echo \"=== BASE ===\" && git rev-parse origin/master && (git merge-base --is-ancestor origin/master 47589202d02f92d46857f294c577bea10ca22888 && echo BASE_ANCESTOR_YES || echo BASE_ANCESTOR_NO)",
+      "komut": "git diff --name-status 14dae21264a24c3be5557c13f6fecfa698abd760..47589202d02f92d46857f294c577bea10ca22888",
       "exit": 0
     },
     {
-      "komut": "cd /home/ubuntu/repos/agent-os-vm && echo \"=== delta stat ===\" && git diff --stat 14dae21264a24c3be5557c13f6fecfa698abd760..47589202d02f92d46857f294c577bea10ca22888 && echo \"=== vs origin/master ===\" && git diff --stat origin/master..47589202d02f92d46857f294c577bea10ca22888 && echo \"=== 14dae21 ancestor of base? ===\" && (git merge-base --is-ancestor 14dae21264a24c3be5557c13f6fecfa698abd760 origin/master && echo YES || echo NO)",
+      "komut": "git log --oneline -6 47589202d02f92d46857f294c577bea10ca22888",
       "exit": 0
     },
     {
-      "komut": "cd /home/ubuntu/repos/agent-os-vm && git show 47589202d02f92d46857f294c577bea10ca22888:superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md | sha256sum && echo \"=== record head ===\" && git show 47589202d02f92d46857f294c577bea10ca22888:superagent/04_docs_memory_context/qa_reports/D-217-review.json | head -14 && echo \"=== reviewed_sha count in report ===\" && git show 47589202d02f92d46857f294c577bea10ca22888:superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md | grep -c \"14dae21264a24c3be5557c13f6fecfa698abd760\" && echo \"=== D-221/ci_verify blobs vs origin/master ===\" && for f in scripts/office_verifier_d221.ps1 superagent/03_briefs/D-221_BRIEF.md superagent/03_briefs/D-221_allowlist.json superagent/03_briefs/D-221_REPORT.md superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md superagent/04_docs_memory_context/qa_reports/D-221-review.json superagent/04_docs_memory_context/qa_reports/D-221.json scripts/ci_verify.sh scripts/ci_verify.ps1; do a=$(git rev-parse 47589202d02f92d46857f294c577bea10ca22888:$f); b=$(git rev-parse origin/master:$f); if [ \"$a\" = \"$b\" ]; then echo \"SAME $f\"; else echo \"DIFF $f\"; fi; done && echo \"=== ci_regression at head ===\" && git show 47589202d02f92d46857f294c577bea10ca22888:scripts/ci_regression.txt",
+      "komut": "git rev-parse origin/master",
       "exit": 0
     },
     {
-      "komut": "cd /home/ubuntu/repos/agent-os-vm && grep -n \"def closing\" -A 22 scripts/ci_gate.py && echo \"=== append_only ===\" && grep -n \"def append_only\" -A 22 scripts/ci_gate.py && echo \"=== review fields ===\" && grep -n \"session_url\\|url_tipi\\|report_sha256\\|reviewed_sha\\|yuksek\" scripts/ci_gate.py | head -40",
+      "komut": "git diff --stat 14dae21264a24c3be5557c13f6fecfa698abd760..47589202d02f92d46857f294c577bea10ca22888",
+      "exit": 0
+    },
+    {
+      "komut": "git diff --stat origin/master..47589202d02f92d46857f294c577bea10ca22888",
+      "exit": 0
+    },
+    {
+      "komut": "git show 47589202d02f92d46857f294c577bea10ca22888:superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md | sha256sum",
+      "exit": 0
+    },
+    {
+      "komut": "git show 47589202d02f92d46857f294c577bea10ca22888:superagent/04_docs_memory_context/qa_reports/D-217-review.json | head -14",
+      "exit": 0
+    },
+    {
+      "komut": "git show 47589202d02f92d46857f294c577bea10ca22888:superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md | grep -c \"14dae21264a24c3be5557c13f6fecfa698abd760\"",
+      "exit": 0
+    },
+    {
+      "komut": "git show 47589202d02f92d46857f294c577bea10ca22888:scripts/ci_regression.txt",
+      "exit": 0
+    },
+    {
+      "komut": "grep -n \"def closing\" -A 22 scripts/ci_gate.py",
+      "exit": 0
+    },
+    {
+      "komut": "grep -n \"def append_only\" -A 22 scripts/ci_gate.py",
+      "exit": 0
+    },
+    {
+      "komut": "grep -n \"session_url\\|url_tipi\\|report_sha256\\|reviewed_sha\\|yuksek\" scripts/ci_gate.py | head -40",
       "exit": 0
     }
   ]
