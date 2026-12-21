@@ -107,3 +107,6 @@ komut: git show d07b10764269a16876730fd80066c62ca6afdc61:scripts/ci_protected_pa
 komut: git show d07b10764269a16876730fd80066c62ca6afdc61:tools/office_pilot.py | grep -n "def evaluate" -A 45 | exit: 0
 komut: git show d07b10764269a16876730fd80066c62ca6afdc61:tools/office_pilot.py | grep -n "sync_push\|sync_pull\|CLOUD_COLLECT\|AGENT_OS_PILOT_SYNC\|ERRORS =" | exit: 0
 komut: git show d07b10764269a16876730fd80066c62ca6afdc61:tools/office_pilot_sync.py | grep -n "pilot-state\|refspec\|argv\|def push\|def pull\|check=" | exit: 0
+
+reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta zinciri)
+builder_model: devin/swe-2.1
