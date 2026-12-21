@@ -17,7 +17,7 @@ jobs:
     environment: pilot
     if: github.ref == 'refs/heads/master'
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v4 (SHA-pin zorunlu: repo actions politikasi)
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0 (SHA-pin zorunlu: repo actions politikasi)
         with:
           ref: master
       - name: tek-gecis toplayici

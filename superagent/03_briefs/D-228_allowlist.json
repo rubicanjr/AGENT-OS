@@ -2,6 +2,8 @@
   "decision": "D-228",
   "unfrozen": [
     ".github/workflows/pilot_collect.yml",
+    "tools/workflow_pin_check.py",
+    "scripts/ci_protected_paths.txt",
     "superagent/03_briefs/D-228_BRIEF.md",
     "superagent/03_briefs/D-228_REPORT.md",
     "superagent/03_briefs/D-228_allowlist.json",
@@ -12,15 +14,20 @@
     "scripts/office_verifier_d228.ps1"
   ],
   "unfreeze_scope": {
-    ".github/workflows/pilot_collect.yml": "checkout pin duzeltmesi: tek satir, davranis degisikligi yok"
+    ".github/workflows/pilot_collect.yml": "checkout pin duzeltmesi: tek satir, davranis degisikligi yok",
+    "tools/workflow_pin_check.py": "yeni statik kontrol: workflow uses SHA-pin denetimi (O-3 telafisi)",
+    "scripts/ci_protected_paths.txt": "yeni kontrol modulu korunan listeye (Y-1 deseni)"
   },
   "limits": {
     ".github/workflows/pilot_collect.yml": 60,
     "superagent/03_briefs/D-228_BRIEF.md": 100,
     "superagent/03_briefs/D-228_REPORT.md": 120,
     "superagent/00_charter/DECISION_LOG.md": 340,
-    "scripts/office_verifier_d228.ps1": 130
+    "scripts/office_verifier_d228.ps1": 130,
+    "tools/workflow_pin_check.py": 120
   },
   "frozen": [],
-  "tests": []
+  "tests": [
+    "workflow_pin_check"
+  ]
 }

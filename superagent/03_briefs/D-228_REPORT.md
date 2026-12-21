@@ -16,5 +16,24 @@
   Merge sonrasi ilk workflow_dispatch/cron gozlemi aktivasyon raporuna islenecek.
 - powershell verifier yalniz CI windows job'unda parse+dry-run dogrulanir; masaustunde kosulmadi.
 
+## Review tur-1 bulgu kapanislari
+- O-3 (olcmeyen kapi): tools/workflow_pin_check.py eklendi — tum dis uses: referanslari icin 40-hex SHA
+  zorunlulugu; fixture negatif-testli, allowlist tests'e islendi, korunan listeye eklendi. Repoda ihlal 0.
+- D-1 (surum yorumu): yorum v5.0.0 ile verify.yml'e hizalandi (SHA ayni, etiket tekbicim).
+- O-1/O-2 (kayit+DECISION_LOG): kapanis commit'inde.
+- D-2 (contents:write+secret yuzeyi): kapsam disi mevcut durum; ayri karar (D-227 N-2 ile ayni koken).
+- D-3 (TestDir journal): bilinen desen limiti, davranis degisikligi yok — not edildi.
+
+## Bisect kanitlari (D-4 — metin olarak)
+Run URL'leri (wf-test dalinda, hepsi public repoda gorulebilir):
+- 50842070019 minimal SUCCESS — https://github.com/rubicanjr/AGENT-OS/actions/runs/50842070019
+- 50842294310 +concurrency+if skipped (compile OK) — https://github.com/rubicanjr/AGENT-OS/actions/runs/50842294310
+- 50842440935 +env secrets skipped (compile OK) — https://github.com/rubicanjr/AGENT-OS/actions/runs/50842440935
+- 50842722179 +checkout@v4 startup_failure — https://github.com/rubicanjr/AGENT-OS/actions/runs/50842722179
+- 50842916732 SHA-pin skipped (compile OK) — https://github.com/rubicanjr/AGENT-OS/actions/runs/50842916732
+Master'daki ilk failure'lar: 50840616606, 50841207350 (startup_failure).
+actionlint ciktisi: `actionlint pilot_collect.yml` exit=0, cikti bos (lint temiz; arac surumu windows-2025'i
+tanimiyor, verify.yml icin false-positive uretiyor — bu yuzden kanit degil, destek).
+
 ## Beyan
 commit/verify/denetim yapilmadi. Bagimsiz review reviewbot (deepseek) ile kosuldu; kayit D-220 deseninde.
