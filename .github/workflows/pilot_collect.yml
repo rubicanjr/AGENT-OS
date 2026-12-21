@@ -1,0 +1,29 @@
+name: pilot-collect
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pilot-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    environment: pilot
+    if: github.ref == 'refs/heads/master'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: tek-gecis toplayici
+        env:
+          DEVIN_API_KEY: ${{ secrets.DEVIN_API_KEY }}
+          DEVIN_ORG_ID: ${{ secrets.DEVIN_ORG_ID }}
+          AGENT_OS_PILOT_QUOTA_ONLY: ${{ secrets.AGENT_OS_PILOT_QUOTA_ONLY }}
+          AGENT_OS_PILOT_SYNC: "1"
+        run: python3 tools/office_pilot_cloud.py

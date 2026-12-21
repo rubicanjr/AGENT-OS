@@ -12,6 +12,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import d205_evidence as evidence
+import office_pilot_sync as sync
 import office_stream as stream
 
 DECISION = "D-209"
@@ -273,6 +274,7 @@ def locked(create=False):
     with LOCK, ExitStack() as stack:
         path = journal()
         jid = journal_id()
+        sync.pull(path)
         if not path.exists():
             try:
                 empty = scan(None, path, jid, receipts(jid))
@@ -307,12 +309,19 @@ def events():
 
 def append_card(handle, card, role):
     path = journal()
+    handle.seek(0, os.SEEK_END)
+    size_before = handle.tell()
     result = stream.emit(DECISION, card["task_id"], role, stream.TRANS + card["state"],
                          "OK", json.dumps(card, ensure_ascii=False), str(path))
     require(result["status"] == "WRITTEN")
     os.fsync(handle.fileno())
     jid = journal_id()
     require(scan(handle, path, jid, receipts(jid))[0][card["task_id"]] == card)
+    if not sync.push(path):
+        handle.seek(size_before)
+        handle.truncate()
+        os.fsync(handle.fileno())
+        raise ValueError("sync_push_failed")
 
 def record(card, state, verdict, role="SYSTEM"):
     with locked() as (handle, (cards, _, _)):
@@ -343,36 +352,33 @@ def close_task(body, confirmed):
         append_card(handle, card, "COMMITTER")
         return card
 
+def evaluate(card, data):
+    """Bir saglayici cevabini degerlendir; terminal karar yazildiysa True."""
+    if data.get("session_id") != card["session_id"]:
+        record(card, "ON_HOLD", "session_mismatch")
+        return True
+    status, detail = data.get("status"), data.get("status_detail")
+    output = data.get("structured_output")
+    sha = card["source_sha"]
+    if status == "running" and detail in ("finished", "waiting_for_user"):
+        if isinstance(output, dict) and evidence.blobs_match(sha, output):
+            verdict, card["files"] = evidence.verify(card["task_id"], sha, output)
+            state = "WAITING_DECISION" if verdict == "verified" else "ON_HOLD"
+            record(card, state, verdict, "VERIFIER")
+        elif detail == "finished":
+            record(card, "ON_HOLD", "source_blob_mismatch", "VERIFIER")
+        else:
+            record(card, "ON_HOLD", "builder_stopped")
+        return True
+    if status not in ("new", "claimed", "running", "resuming") or detail not in (None, "working"):
+        record(card, "ON_HOLD", "builder_stopped")
+        return True
+    return False
+
 def collect(card, fetch, pause=time.sleep):
     try:
         for _ in range(120):
-            data = fetch(session=card["session_id"])
-            if data.get("session_id") != card["session_id"]:
-                record(card, "ON_HOLD", "session_mismatch")
-                return
-            status, detail = data.get("status"), data.get("status_detail")
-            if status == "running" and detail == "finished":
-                output = data.get("structured_output")
-                sha = card["source_sha"]
-                if not isinstance(output, dict) or not evidence.blobs_match(sha, output):
-                    record(card, "ON_HOLD", "source_blob_mismatch", "VERIFIER")
-                    return
-                verdict, card["files"] = evidence.verify(card["task_id"], sha, output)
-                state = "WAITING_DECISION" if verdict == "verified" else "ON_HOLD"
-                record(card, state, verdict, "VERIFIER")
-                return
-            if status == "running" and detail == "waiting_for_user":
-                output = data.get("structured_output")
-                sha = card["source_sha"]
-                if isinstance(output, dict) and evidence.blobs_match(sha, output):
-                    verdict, card["files"] = evidence.verify(card["task_id"], sha, output)
-                    state = "WAITING_DECISION" if verdict == "verified" else "ON_HOLD"
-                    record(card, state, verdict, "VERIFIER")
-                else:
-                    record(card, "ON_HOLD", "builder_stopped")
-                return
-            if status not in ("new", "claimed", "running", "resuming") or detail not in (None, "working"):
-                record(card, "ON_HOLD", "builder_stopped")
+            if evaluate(card, fetch(session=card["session_id"])):
                 return
             pause(5)
         record(card, "ON_HOLD", "result_timeout")
@@ -408,7 +414,8 @@ def submit(task, fetch=api, *, approved=None):
         else:
             card["session_id"] = sid
             record(card, "IN_PROGRESS", "pending", "BUILDER")
-            threading.Thread(target=collect, args=(card.copy(), fetch), daemon=True).start()
+            if not sync.enabled():
+                threading.Thread(target=collect, args=(card.copy(), fetch), daemon=True).start()
     except PermissionError as exc:
         reason = str(exc) if str(exc) in ("api_unavailable", "quota_unconfirmed") else "access_denied"
         record(card, "ON_HOLD", reason)

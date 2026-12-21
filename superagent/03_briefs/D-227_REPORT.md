@@ -1,0 +1,39 @@
+# D-227 RAPOR · bulut toplayici: pilot journal git tasimasi + GHA cron collect
+
+## Gercek Durum (kanita bagli)
+
+Degisen/yeni dosyalar:
+- tools/office_pilot_sync.py (yeni, 122): git plumbing tasima — hash-object/mktree/commit-tree/push,
+  calisma agaci+index hic kullanilmaz; merge YOK, push reddinde yakinsama=recompute (cagiran truncate+fail-closed)
+- tools/office_pilot_cloud.py (yeni, 42): tek-gecis toplayici; aktif kart yoksa ~0 maliyetle cikar;
+  gecici api hatasinda kart yakmaz (sessiz, sonraki cron dener)
+- tools/office_pilot.py (418->458, limit 460): evaluate() extract (finished+waiting birlesti, verdict
+  eslesmesi birebir korundu), locked() pull hook, append_card push+truncate-on-fail, sync aktifken
+  yerel collect thread'i kapali (tek ilerleme yazari bulut)
+- tools/test_office_pilot.py (571->638, limit 650): test_sync_roundtrip_cloud (submit->remote push
+  bayt-esit + bulut tek gecis verified+remote WAITING_DECISION), test_sync_conflict_failclosed
+  (alien remote -> push False), mevcut 23 test degismeden
+- .github/workflows/pilot_collect.yml (yeni, 29): tetikleyici YALNIZ schedule+dispatch; permissions
+  contents:write; concurrency; environment: pilot; if master
+- scripts/office_verifier_d227.ps1: sablon bayt-esit (diff olculu)
+- brief/allowlist: on-inceleme bulgulari Y1-Y5 brief'e islendi
+
+Self-test sayimi (VM): 25 test Ran OK — sync testleri dahil, regresyon birebir.
+
+FULL_SECURE on-inceleme: deepseek tek-tur, implementasyon ONCESI kosuldu — 5 YUKSEK bulgu,
+hepsi tasarima islendi (brief'in guncellenmis bolumu). En kritik tasarim degisikligi: git merge
+yasaklandi; push reddi = local commit atilir + remote cekilir + scan+olay yeniden-hesaplanir.
+append+push tek kilitli kritik bolgede — unpushed yerel olay hic var olmaz.
+
+TRAP: T1-T16 gozden gecti — test gevsetme yok, paket yok, hubris yok.
+
+Gaps (beyan):
+- Workflow ilk kez GHA'da hic kosulmadi — merge sonrasi dogrulama gerekir (ilk cron/gozlem).
+- environment 'pilot' + secret'lar + branch kisiti henuz kurulmadi — operator/deployment adimi,
+  bu PR mekanizmayi kurar, aktivasyon ayri.
+- master 'require PR' korumasi olcumu yapilmadi — aktivasyon oncesi olculecek.
+- Konsol okuma senkronu yok (D-228 adayi). GHA cron best-effort gecikmesi bilinen sinir.
+- Y3 kalan riski beyanli: scan() koken dogrulayamaz; azalticilar brief'te.
+
+commit/verify/denetim yapilmadi beyani: bu commit yalniz kendi dalimda; verify CI'da,
+bagimsiz review ve DECISION_LOG kapanisi ayri commit.

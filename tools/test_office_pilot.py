@@ -133,6 +133,12 @@ class PilotTests(unittest.TestCase):
             self.requests.append(body)
             return {"session_id": self.sid}
         return dict(session_id=session, status="running", status_detail="finished", structured_output=self.payload)
+    def run_case_submit_only(self, task):
+        self.payload["task_id"] = task
+        card = pilot.submit(task, fetch=self.provider)
+        self.assertEqual(card["state"], "IN_PROGRESS")
+        return card
+
     def run_case(self, task):
         self.payload["task_id"] = task
         threads = []
@@ -181,6 +187,64 @@ class PilotTests(unittest.TestCase):
         self.provider = waiting
         card = self.run_case("D205-WAITX")
         self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", "builder_stopped"))
+    def sync_repo(self):
+        """Gecici bare remote + bos calisma kopyasi; sync env hazir."""
+        base = tempfile.mkdtemp(dir=stream.ROOT, prefix=".d209-sync-")
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", base], check=False))
+        remote = os.path.join(base, "remote.git")
+        work = os.path.join(base, "work")
+        for path, argv in ((remote, ["git", "init", "--bare", remote]),
+                           (work, ["git", "init", work])):
+            subprocess.run(argv, check=True, capture_output=True)
+        subprocess.run(["git", "remote", "add", "origin", remote], check=True, capture_output=True, cwd=work)
+        env = patch.dict(os.environ, {"AGENT_OS_PILOT_SYNC": "1", "AGENT_OS_PILOT_SYNC_REPO": work})
+        env.start()
+        self.addCleanup(env.stop)
+        return remote, work
+
+    def remote_journal(self, remote):
+        result = subprocess.run(["git", "show", "refs/heads/pilot-state:pilot.jsonl"],
+                                capture_output=True, cwd=remote)
+        return result.stdout if result.returncode == 0 else b""
+
+    def test_sync_roundtrip_cloud(self):
+        import office_pilot_sync as sync
+        import office_pilot_cloud as cloud
+        remote, work = self.sync_repo()
+        self.run_case_submit_only("D205-SYNC")
+        data = self.path.read_bytes()
+        pushed = self.remote_journal(remote)
+        self.assertEqual(pushed, data)
+        self.assertIn(b"SCHEDULED", pushed)
+        # bulut tek-gecis: waiting_for_user + gecerli cikti -> verified, remote guncellendi
+        def fake_api(body=None, session=None):
+            return dict(session_id=session, status="running", status_detail="waiting_for_user",
+                        structured_output=self.payload)
+        with patch.object(pilot, "api", fake_api):
+            self.assertEqual(cloud.main(), 0)
+        pushed2 = self.remote_journal(remote)
+        self.assertIn(b"WAITING_DECISION", pushed2)
+        self.assertIn(b"verified", pushed2)
+        sync_enabled = sync.enabled()
+        self.assertTrue(sync_enabled)
+
+    def test_sync_conflict_failclosed(self):
+        import office_pilot_sync as sync
+        remote, work = self.sync_repo()
+        # uzaktan yabanci bir satir: pilot-state dalini baska icerikle baslat
+        alien = os.path.join(os.path.dirname(work), "alien")
+        subprocess.run(["git", "clone", remote, alien], check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.email", "a@a"], check=True, capture_output=True, cwd=alien)
+        subprocess.run(["git", "config", "user.name", "a"], check=True, capture_output=True, cwd=alien)
+        with open(os.path.join(alien, "pilot.jsonl"), "wb") as f:
+            f.write(b'{"alien":1}\n')
+        subprocess.run(["git", "add", "pilot.jsonl"], check=True, capture_output=True, cwd=alien)
+        subprocess.run(["git", "commit", "-m", "x"], check=True, capture_output=True, cwd=alien)
+        subprocess.run(["git", "push", "origin", "HEAD:pilot-state"], check=True, capture_output=True, cwd=alien)
+        # yerel journal remote devami degil -> push reddedilmeli (fail-closed)
+        self.path.write_bytes(b'{"local":1}\n')
+        self.assertFalse(sync.push(self.path))
+
     def test_bad_citation(self):
         self.payload["files"][0]["doc_lines"][-1] += 1
         card = self.run_case("D205-BAD")

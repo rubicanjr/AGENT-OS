@@ -1,0 +1,34 @@
+{
+  "decision": "D-227",
+  "unfrozen": [
+    "tools/office_pilot.py",
+    "tools/office_pilot_sync.py",
+    "tools/office_pilot_cloud.py",
+    "tools/test_office_pilot.py",
+    ".github/workflows/pilot_collect.yml",
+    "superagent/03_briefs/D-227_BRIEF.md",
+    "superagent/03_briefs/D-227_REPORT.md",
+    "superagent/03_briefs/D-227_allowlist.json",
+    "superagent/03_briefs/D-227_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-227.json",
+    "superagent/04_docs_memory_context/qa_reports/D-227-review.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "scripts/office_verifier_d227.ps1"
+  ],
+  "unfreeze_scope": {
+    "tools/office_pilot.py": "sync entegrasyonu (append_card/locked hook) + CLOUD_COLLECT bayragi ile collect thread kapama. Baska degisiklik yok.",
+    ".github/workflows/pilot_collect.yml": "yeni workflow: schedule+dispatch tetikleyici, contents:write, concurrency"
+  },
+  "limits": {
+    "tools/office_pilot.py": 460,
+    "tools/office_pilot_sync.py": 230,
+    "tools/office_pilot_cloud.py": 150,
+    "tools/test_office_pilot.py": 650,
+    ".github/workflows/pilot_collect.yml": 60,
+    "superagent/03_briefs/D-227_BRIEF.md": 100,
+    "superagent/03_briefs/D-227_REPORT.md": 120,
+    "superagent/00_charter/DECISION_LOG.md": 340
+  },
+  "frozen": [],
+  "tests": ["tools/test_office_pilot.py"]
+}
