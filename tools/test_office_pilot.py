@@ -227,7 +227,7 @@ class PilotTests(unittest.TestCase):
         def fake_api(body=None, session=None):
             return dict(session_id=session, status="running", status_detail="waiting_for_user",
                         structured_output=self.payload)
-        with patch.object(pilot, "api", fake_api):
+        with patch.object(pilot, "api", fake_api), patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
             self.assertEqual(cloud.main(), 0)
         pushed2 = self.remote_journal(remote)
         self.assertIn(b"WAITING_DECISION", pushed2)
@@ -268,6 +268,65 @@ class PilotTests(unittest.TestCase):
         self.path.write_bytes(b'{"remote":1}\n{"local":2}\n'[:0])
         sync.pull(self.path)
         self.assertEqual(self.path.read_bytes(), b'{"remote":1}\n')
+
+    def close_card(self):
+        self.seed("missing_session")
+        call = paired()
+        body = close_body(A, "not_created", None)
+        self.assertEqual(call(confirm(call, body))[0], 200)
+        proofs = list(control.token_dir().rglob("*.json"))
+        self.assertEqual(len(proofs), 1)
+        return proofs[0]
+
+    def lenient(self):
+        env = patch.dict(os.environ, {"GITHUB_ACTIONS": "true"})
+        env.start()
+        self.addCleanup(env.stop)
+        pilot.allow_lenient_close()
+        self.addCleanup(setattr, pilot, "_LENIENT_CLOSE", False)
+
+    def test_lenient_close_scan(self):
+        # D-229 kabul 1/4: receipt yokken strict duser lenient gecer; bozuk receipt lenient'ta da reddedilir
+        proof = self.close_card()
+        pilot.lookup(A)
+        proof.write_bytes(proof.read_bytes() + b" ")
+        self.lenient()
+        with self.assertRaises(ValueError):
+            pilot.lookup(A)
+        proof.unlink()
+        self.assertEqual(pilot.lookup(A)[0]["verification"], "closed_not_created")
+        pilot._LENIENT_CLOSE = False
+        with self.assertRaises(ValueError):
+            pilot.lookup(A)
+        print("D229 lenient: bozuk-receipt=fail receipt-yok=pass strict=fail-closed")
+
+    def test_lenient_forged_closure(self):
+        # D-229 kabul 2: yapisal bozuk closure lenient'ta da reddedilir
+        proof = self.close_card()
+        proof.unlink()
+        lines = [json.loads(raw) for raw in self.path.read_text().splitlines()]
+        detail = json.loads(lines[-1]["detail"])
+        detail["closure"]["operator"] = "NotRubi"
+        lines[-1]["detail"] = json.dumps(detail, ensure_ascii=False)
+        lines[-1]["evidence_sha256"] = stream.sha16(lines[-1]["detail"])
+        self.path.write_bytes(b"".join(pilot.canonical(line) + b"\n" for line in lines))
+        self.lenient()
+        with self.assertRaises(ValueError):
+            pilot.lookup(A)
+        print("D229 lenient: forged-closure=fail")
+
+    def test_lenient_guard(self):
+        # D-229 kabul 3: GITHUB_ACTIONS=true olmadan aktivasyon reddedilir
+        self.assertFalse(pilot._LENIENT_CLOSE)
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": ""}):
+            with self.assertRaises(ValueError):
+                pilot.allow_lenient_close()
+        self.assertFalse(pilot._LENIENT_CLOSE)
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            pilot.allow_lenient_close()
+        self.assertTrue(pilot._LENIENT_CLOSE)
+        pilot._LENIENT_CLOSE = False
+        print("D229 guard: envsiz=fail gha=pass")
 
     def test_sync_push_error_rollback(self):
         import office_pilot_sync as sync
