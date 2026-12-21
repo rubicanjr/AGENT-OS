@@ -62,6 +62,13 @@ Delta review (tur-3) bulgulari ve kapanisi:
   test zaten ci_verify.sh'de sub olarak hardwired ve scripts/** korunanda (kaldirma review'suz mumkun degil).
 - D-6 SYNC_REPO cwd: test-only env, saldiri yuzeyi degil (env kontrolu zaten yerel varsayim); not edildi.
 - O-1 DECISION_LOG satiri: kapanis commit'inde yazilacak (limit supersession beyaniyla).
+
+Delta review tur-4 kapanisi:
+- N-1 kismi kalici hata sessizligi: herhangi kart hatasi exit=3 (gecici hata sonraki cron'da yesil;
+  kalici hata artik sessiz yesil uretemez).
+- N-2 token kapsami: kod konusu degil — operasyon karari; master require-PR korumasi aktivasyon
+  planinda kullaniciya sunulacak (D-227 sonrasi adim), DECISION_LOG satirinda beyan.
+- N-3 review kaydi: kapanis commit'inde (yapi geregi son adim).
 - O-3 orphan oturum: acik gap olarak kaliyor (asagi) — merge kararinda bilinmeli.
 
 - D-1 orphan oturum (push hatasinda ACU harcanmis oturum): KAPATILMADI — acik gap.

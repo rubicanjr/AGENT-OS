@@ -46,8 +46,9 @@ def main():
             continue  # scan/transition ihlali fail-closed: yazma, sonraki cron yeniden degerlendirir
     if errors:
         print(f"pilot-cloud: {errors}/{len(active)} kart degerlendirilemedi", file=sys.stderr)
-    # Tum kartlar hataliysa ilerleme imkansiz: sessiz yesil yerine acik FAIL (cron alarmi).
-    return 3 if errors == len(active) else 0
+    # Hic hata yoksa sessiz yesil. Hata varsa acik FAIL: kalici kismi hata (bozuk kart)
+    # sonsuza dek sessiz KALAMAZ; gecici hata sonraki cron'da yesile doner (N-1).
+    return 3 if errors else 0
 
 
 if __name__ == "__main__":
