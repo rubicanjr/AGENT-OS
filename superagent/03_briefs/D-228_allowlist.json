@@ -1,0 +1,26 @@
+{
+  "decision": "D-228",
+  "unfrozen": [
+    ".github/workflows/pilot_collect.yml",
+    "superagent/03_briefs/D-228_BRIEF.md",
+    "superagent/03_briefs/D-228_REPORT.md",
+    "superagent/03_briefs/D-228_allowlist.json",
+    "superagent/03_briefs/D-228_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-228.json",
+    "superagent/04_docs_memory_context/qa_reports/D-228-review.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "scripts/office_verifier_d228.ps1"
+  ],
+  "unfreeze_scope": {
+    ".github/workflows/pilot_collect.yml": "checkout pin duzeltmesi: tek satir, davranis degisikligi yok"
+  },
+  "limits": {
+    ".github/workflows/pilot_collect.yml": 60,
+    "superagent/03_briefs/D-228_BRIEF.md": 100,
+    "superagent/03_briefs/D-228_REPORT.md": 120,
+    "superagent/00_charter/DECISION_LOG.md": 340,
+    "scripts/office_verifier_d228.ps1": 130
+  },
+  "frozen": [],
+  "tests": []
+}
