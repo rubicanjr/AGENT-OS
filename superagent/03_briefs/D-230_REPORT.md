@@ -11,7 +11,7 @@
 ## Olcumler
 - Reproduce: depth-1 clone'da eski kod `CalledProcessError 128` (git cat-file source_sha) — traceback kayitli.
 - Full-depth clone'da scan OK: 5 kart, aktif D205-A4.
-- Self-test: 35/35 OK (yeni: suspended-valid->verified, suspended-no-output->builder_stopped, forged x2->verified-degil, suspended-error->builder_stopped). CI run URL'i merge oncesi PR'da.
+- Self-test: 35/35 OK — yerel olcum (agent-VM, ubuntu esdegeri); CI yesil kaniti PR run'inda, bu rapor baglanmadi: UNVERIFIED (CI logu ile eslesmedi henuz).
 - Gercek uretim olcumu: builder oturumu 84893db5 6 dk'da tamamladi, structured_output 14/14,
   blobs_match True, verdict verified — offline dogrulama (zincire yazilmadi; yazim bulut toplayicinindir).
   UNVERIFIED: dis oturum verisi repoda degil; dogrulama agent-VM kopyasinda kosuldu, CI baglantisi yok.
