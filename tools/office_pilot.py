@@ -107,6 +107,16 @@ def require(ok):
     if not ok:
         raise ValueError("pilot_unavailable")
 
+# D-229: closure receipt varolus-kaniti yalniz kapatmanin yapildigi makinede anlamlidir.
+# Bulut toplayici (GHA) closure satirlarini yapisal dogrular ama receipt varolusunu atlayabilir;
+# aktivasyon acik cagri + GITHUB_ACTIONS kilidi ister (env tek basina yetmez, 2.4 bypass yasagi).
+_LENIENT_CLOSE = False
+
+def allow_lenient_close():
+    require(os.environ.get("GITHUB_ACTIONS") == "true")
+    global _LENIENT_CLOSE
+    _LENIENT_CLOSE = True
+
 def unique(pairs):
     result = dict(pairs)
     require(len(result) == len(pairs))
@@ -140,11 +150,12 @@ def valid_proof(data):
             and re.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]{0,95}", data["evidence_ref"])
             and (data["provider_session_id"] is None or SESSION.fullmatch(data["provider_session_id"])))
 
-def matches(data, card, target):
+def matches(data, card, target, lenient=False):
     if not card or card["verification"] not in UNCERTAIN:
         return False
     sid = data["provider_session_id"]
-    return (all(data[k] == v for k, v in target.items()) and data["source_sha"] == card["source_sha"]
+    keys = set(target) - {"journal_id"} if lenient else set(target)  # journal_id yola-bagli: yalniz kapatma makinesinde
+    return (all(data[k] == target[k] for k in keys) and data["source_sha"] == card["source_sha"]
             and (card["session_id"] is None or card["session_id"] == sid)
             and (data["outcome"] == "terminated") == (sid is not None))
 
@@ -197,9 +208,13 @@ def validate_close(card, previous, target, receipts):
     require(type(data["v"]) is int and data["v"] == 1 and data["operator"] == "Rubi")
     require(data["decision_id"] == DECISION and data["task_id"] == card["task_id"])
     time.strptime(data["confirmed_at"], "%Y-%m-%dT%H:%M:%SZ")
-    require(valid_proof(data) and matches(data, previous, target))
+    require(valid_proof(data) and matches(data, previous, target, _LENIENT_CLOSE))
     require(card == dict(previous, closure=data, verification="closed_" + data["outcome"]))
-    require(receipts.pop(receipt(data)) == canonical(data))
+    if _LENIENT_CLOSE:
+        found = receipts.pop(receipt(data), None)
+        require(found is None or found == canonical(data))  # varsa icerik yine dogrulanir
+    else:
+        require(receipts.pop(receipt(data), None) == canonical(data))  # eksik receipt: uniform ValueError
 
 def transition(card, previous, role):
     state, verdict, sid = card["state"], card["verification"], card["session_id"]
@@ -261,10 +276,11 @@ def scan(handle, path, jid, proofs):
     claims = {p.name: p for p in path.parent.iterdir() if p.name.lower().endswith(".claim")}
     if claims.keys() - {task + ".claim" for task in cards}:
         raise FileExistsError("orphan_claim")
-    for task, card in cards.items():
-        regular(claims[task + ".claim"])
-        sha = card["source_sha"].encode()
-        require(claims[task + ".claim"].read_bytes() in (sha + b"\n", sha + b"\r\n"))
+    if not _LENIENT_CLOSE:
+        for task, card in cards.items():
+            regular(claims[task + ".claim"])  # claim dosyalari makine-yerel: bulutta yok
+            sha = card["source_sha"].encode()
+            require(claims[task + ".claim"].read_bytes() in (sha + b"\n", sha + b"\r\n"))
     last = max((item["event_seq"] for item in targets.values()), default=0)
     busy = any(c["verification"] in UNCERTAIN | {"pending"} for c in cards.values())
     return cards, targets, (jid, last, busy)

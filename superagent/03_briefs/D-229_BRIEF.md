@@ -15,20 +15,35 @@ yoldan (token_dir erisimi olan kontrol servisi) gectiginin yerel kaniti. Bu kani
 yapildigi makinede anlamli; baska makinede (GHA) dogrulanmasi mimari olarak imkansiz ve gereksiz —
 cunku repo-write yetkisi olan zaten tum journal'i uydurabilir (Y3 provenance gap'i beyanli).
 
-## Tasarim karari (aday)
-`AGENT_OS_PILOT_CLOUD=1` env'i varken scan lenient-mode: validate_close receipt dosyasi kontrolunu
-atlar ama closure satirinin diger TUM yapisal dogrulamalari aynen kalir (alanlar, operator, zaman,
-zincir eslesmesi). Lenient mod yalniz GHA workflow'unda set edilir; Windows'ta hic set edilmez —
-Windows strict kalmaya devam eder (receipt silinirse/forged satir varsa fail-closed). Bulutun yazdigi
-satirlar Windows'a donduginde Windows strict-scan ile yeniden dogrulanir — zincir butunlugu korunur.
+## Tasarim karari (revize — FULL_SECURE Y-1 duzeltmesi)
+Env anahtariyla dogrulama gevsetme YASAK (AGENTS.md 2.4). Onun yerine:
+`office_pilot.allow_lenient_close()` — modul seviyesi ozel bayrak, YALNIZ cagri ile set edilir;
+icinde `require(os.environ.get("GITHUB_ACTIONS") == "true")` ikinci kilidi. scan() bayragi okur.
+Lenient aktivasyonu YALNIZ tools/office_pilot_cloud.py icinden yapilir; Windows kod yollari hic cagirmaz.
+Yanlislikla/devrederek aktivasyon imkansiz: ortam degiskeni tek basina yetmez, Python icinde acik cagri gerekir.
 
-Alternatifler ve red gerekceleri:
-- receipt'leri gite senkronlama: icerik redundant ama token_dir disariya acilir, cok dosyali mktree
-  karmasasi; lenient kadar kucuk degil.
-- receipt'leri bulutta yeniden uretme: locked() icinde uretim Windows'ta privilege-proof'u oldurur
-  (sahte satira otomatik receipt mintlenir) — env-gate'siz guvenli degil, env-gate'liyse lenient ile ayni
-  yuzey ama daha cok kod.
-- closure satirlarini pilot-state'ten dislama: zincir butunlugunu bozar.
+Lenient modda validate_close: receipt dosyasi VARSA icerigi yine dogrulanir (bedava siddet), YOKSA
+varolus kaniti atlanir ama closure satirinin diger TUM yapisal dogrulamalari aynen kalir (alanlar,
+operator, zaman, zincir eslesmesi, proofs tuketimi). scan sonundaki `require(not proofs)` IKI modda da
+kosar: tuketilmemis receipt her modda tutarsizlik sayilir (lenient'ta GHA'da dizin zaten bos).
+
+Guvenlik sinirini netlestirme: bulut hic closure YAZMAZ (office_pilot_cloud.py:46). Lenient yalniz
+OKUMA dogrulamasini etkiler. Bulutun yazdigi VERIFIER/SYSTEM satirlari Windows'a dondugunde Windows
+strict-scan ile yeniden dogrulanir; sahte closure satiri Windows'ta ilk strict-scan'de fail-closed
+yakalanir (savunma derinligi korunur).
+
+Reddedilen alternatifler: env-gate (Y-1), receipt'leri gite senkronlama (karmasik + token_dir disari acilir),
+bulutta yeniden uretme (Windows'ta privilege-proof'u oldurur), closure satirlarini dislama (zincir bozulur).
+
+Uygulama sirasinda kesfedilen genisleme (on-inceleme sonrasi olcumle): makine-yerel bag UC katmanli cikti —
+(1) receipt varolusu, (2) closure'daki journal_id (yola-bagli anti-kopya, sha256(normcase(yol))), (3) .claim dosya zorunlulugu.
+Lenient mod ucunu de muaf tutar; TASINABILIR zincir dogrulamasi aynen kalir: satir yapisi, gecis kurallari,
+event_seq+event_sha256 zincir bagi (kriptografik), kanit-blob eslesmesi. Claim muafiyeti yalniz zorunlulugu kaldirir;
+orphan-claim kontrolu iki modda da kosar.
+
+[CAPABILITY_GAP: closure_provenance_bulutta_yapisal] — bulutta closure satirlari yalniz yapisal dogrulanir;
+operator-ayricalik kaniti (receipt varolusu) yalniz kapatma makinesinde anlamlidir. Telafi: Windows strict
+re-scan + bulut hic closure yazmaz + repo-write yetkisi zaten tum journal'i uydurabilir (beyanli Y3).
 
 ## Kapsam (ongoru)
 - tools/office_pilot.py: validate_close + scan lenient parametresi (env okuma tek noktada, ~10 satir)
@@ -37,10 +52,12 @@ Alternatifler ve red gerekceleri:
 - Degismez: Windows davranisi, receipt yazimi, kapatma akisi.
 
 ## Kabul testleri
-1. closure'li journal receipt'siz ortamda: env=1 scan OK, env yok ValueError.
-2. forged closure (yapisal bozuk) env=1'de bile reddedilir.
-3. 27+ mevcut test aynen gecer (Windows strict davranisi degismedi).
-4. Gercek pilot journal kopyasi uzerinde scan env=1 ile OK (pre-flight tekrari).
+1. closure'li journal receipt'siz ortamda: lenient scan OK, strict scan ValueError.
+2. forged closure (yapisal bozuk) lenient'ta bile reddedilir.
+3. allow_lenient_close() GITHUB_ACTIONS=true olmadan ValueError verir.
+4. lenient modda mevcut receipt icerigi yine dogrulanir; bozuk receipt reddedilir.
+5. 27+ mevcut test aynen gecer (Windows strict davranisi degismedi).
+6. Gercek pilot journal kopyasi uzerinde lenient scan OK (pre-flight tekrari).
 
 ## Durma kosulu
-FULL_SECURE on-incelemede lenient modun forge yuzeyini genislettigine dair YUKSEK bulgu -> kullaniciya don.
+On-inceleme Y-1/O-1/O-2 duzeltmeleri bu revizyona islendi. Yeni YUKSEK bulgu -> kullaniciya don.

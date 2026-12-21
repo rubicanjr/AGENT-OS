@@ -27,6 +27,7 @@ def main():
     sys.path.insert(0, str(ROOT / "tools"))
     import office_pilot as pilot
 
+    pilot.allow_lenient_close()  # D-229: GHA'da closure receipt'leri yok; yapisal dogrulama yeterli
     with pilot.locked(create=True) as (handle, (cards, _, _)):
         active = [c for c in cards.values()
                   if c["state"] == "IN_PROGRESS" and c["verification"] == "pending"]
