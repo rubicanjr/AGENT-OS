@@ -1,0 +1,13 @@
+{
+  "decision": "D-226",
+  "kapsam": 5,
+  "kanit": 5,
+  "dogruluk": 3,
+  "test": 5,
+  "guvenlik": 5,
+  "regresyon": 5,
+  "rapor": 5,
+  "temizlik": 5,
+  "total": 38,
+  "not": "dogruluk 3: bagimsiz verify henuz yok"
+}

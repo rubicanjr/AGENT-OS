@@ -1,0 +1,87 @@
+{
+ "decision_id": "D-226",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "780024b916f720cd97d61d6f71b07f290b05ad32",
+ "yuksek": 0,
+ "orta": 4,
+ "dusuk": 3,
+ "report_sha256": "445c0aff00d02d04bcda13b6d9660c7028a1bd31edf3447c64aa5b12d41ae76b",
+ "session_url": "",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "exit": 0,
+   "komut": "git diff --name-status --no-renames origin/master...780024b916f720cd97d61d6f71b07f290b05ad32"
+  },
+  {
+   "exit": 0,
+   "komut": "git diff origin/master:scripts/office_verifier_d139.ps1 780024b916f720cd97d61d6f71b07f290b05ad32:scripts/office_verifier_d226.ps1"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:tools/office_pilot.py | sed -n '300,400p'"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:tools/office_pilot.py | wc -l"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:tools/test_office_pilot.py | wc -l"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:scripts/ci_gate.py | grep -n \"operator_only\\|unfrozen\\|journal\\|verify.jsonl\""
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:scripts/ci_regression.txt | grep -n \"pilot\\|office\""
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:scripts/ci_verify.sh | grep -n \"pilot\\|test_\\|regression\""
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:tools/office_pilot.py | grep -n \"def transition\" -A 40"
+  },
+  {
+   "exit": 1,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:tools/office_evidence.py | grep -n \"def verify\" -A 45"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:tools/office_pilot.py | grep -n \"^WATCH\\|^DELIVERY\\|^CLOSE_FIELDS\\|^DECISION\\|^TASK\\|^SESSION\" -A 3"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:tools/test_office_pilot.py | grep -n \"def run_case\" -A 30"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:scripts/ci_gate.py | grep -n \"review\\|reviewer\\|report_sha256\" | head -40"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:scripts/verifier_copy_check.py | sed -n '1,60p'"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:scripts/ci_verify.ps1 | grep -n \"verifier\\|DryRun\\|allowlist\" | head -30"
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:scripts/ci_protected_paths.txt | grep -n \"tools\\|pilot\""
+  },
+  {
+   "exit": 0,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:superagent/00_charter/DECISION_LOG.md | wc -l"
+  },
+  {
+   "exit": 1,
+   "komut": "git show 780024b916f720cd97d61d6f71b07f290b05ad32:scripts/ci_gate.py | grep -n \"operator_only\\|al.get(\\\"tests\\\")\\|al\\[.tests.\\]\""
+  }
+ ]
+}

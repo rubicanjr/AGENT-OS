@@ -361,6 +361,16 @@ def collect(card, fetch, pause=time.sleep):
                 state = "WAITING_DECISION" if verdict == "verified" else "ON_HOLD"
                 record(card, state, verdict, "VERIFIER")
                 return
+            if status == "running" and detail == "waiting_for_user":
+                output = data.get("structured_output")
+                sha = card["source_sha"]
+                if isinstance(output, dict) and evidence.blobs_match(sha, output):
+                    verdict, card["files"] = evidence.verify(card["task_id"], sha, output)
+                    state = "WAITING_DECISION" if verdict == "verified" else "ON_HOLD"
+                    record(card, state, verdict, "VERIFIER")
+                else:
+                    record(card, "ON_HOLD", "builder_stopped")
+                return
             if status not in ("new", "claimed", "running", "resuming") or detail not in (None, "working"):
                 record(card, "ON_HOLD", "builder_stopped")
                 return

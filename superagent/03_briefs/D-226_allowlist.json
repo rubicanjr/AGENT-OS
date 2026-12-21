@@ -1,0 +1,48 @@
+{
+  "decision": "D-226",
+  "operator_only": [
+    "superagent/03_briefs/D-226_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-226-review.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfrozen": [
+    "tools/office_pilot.py",
+    "tools/test_office_pilot.py",
+    "superagent/03_briefs/D-226_BRIEF.md",
+    "superagent/03_briefs/D-226_allowlist.json",
+    "scripts/office_verifier_d226.ps1",
+    "superagent/03_briefs/D-226_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-226.json",
+    "superagent/03_briefs/D-226_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-226-review.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfreeze_scope": {
+    "tools/office_pilot.py": "collect() icine waiting_for_user dali: tur sonu cikti dogrulamasi. Baska degisiklik yok.",
+    "tools/test_office_pilot.py": "Iki yeni vaka: waiting_for_user+gecerli cikti verified; ciktisiz builder_stopped.",
+    "superagent/03_briefs/D-226_BRIEF.md": "Karar, kanit, tehditler ve test tanimi.",
+    "superagent/03_briefs/D-226_allowlist.json": "Yazma kapsami, sinirlar, dondurulmus yollar ve testler.",
+    "scripts/office_verifier_d226.ps1": "D-139 sablonu, yalniz karar kimligi degisir.",
+    "superagent/03_briefs/D-226_REPORT.md": "Fark, komutlar, cikis kodlari, ozetler, test ve bosluk kaydi.",
+    "superagent/04_docs_memory_context/qa_reports/D-226.json": "Builder oz degerlendirmesi.",
+    "superagent/03_briefs/D-226_INDEPENDENT_REVIEW.md": "Operator, bagimsiz aday raporunun ozgun baytlarini ekler.",
+    "superagent/04_docs_memory_context/qa_reports/D-226-review.json": "Operator, gercek inceleyici, aday SHA ve rapor ozetiyle doldurur.",
+    "superagent/00_charter/DECISION_LOG.md": "Operator yalniz sona D-226 satiri ekler."
+  },
+  "limits": {
+    "tools/office_pilot.py": 425,
+    "tools/test_office_pilot.py": 590,
+    "superagent/03_briefs/D-226_BRIEF.md": 100,
+    "superagent/03_briefs/D-226_allowlist.json": 110,
+    "scripts/office_verifier_d226.ps1": 135,
+    "superagent/03_briefs/D-226_REPORT.md": 120,
+    "superagent/04_docs_memory_context/qa_reports/D-226.json": 32,
+    "superagent/00_charter/DECISION_LOG.md": 335
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "journal_sha_unchanged"
+  ]
+}
