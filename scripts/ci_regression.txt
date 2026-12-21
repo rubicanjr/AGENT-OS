@@ -23,3 +23,4 @@ office_health 65
 structured_output 32
 office_pairing 24
 test_agent_runner 13
+workflow_pin_check 2

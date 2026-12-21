@@ -4,6 +4,7 @@
     ".github/workflows/pilot_collect.yml",
     "tools/workflow_pin_check.py",
     "scripts/ci_protected_paths.txt",
+    "scripts/ci_regression.txt",
     "superagent/03_briefs/D-228_BRIEF.md",
     "superagent/03_briefs/D-228_REPORT.md",
     "superagent/03_briefs/D-228_allowlist.json",
@@ -16,7 +17,8 @@
   "unfreeze_scope": {
     ".github/workflows/pilot_collect.yml": "checkout pin duzeltmesi: tek satir, davranis degisikligi yok",
     "tools/workflow_pin_check.py": "yeni statik kontrol: workflow uses SHA-pin denetimi (O-3 telafisi)",
-    "scripts/ci_protected_paths.txt": "yeni kontrol modulu korunan listeye (Y-1 deseni)"
+    "scripts/ci_protected_paths.txt": "yeni kontrol modulu korunan listeye (Y-1 deseni)",
+    "scripts/ci_regression.txt": "O-1: workflow_pin_check kalici regresyon baglantisi (kuculme korumali)"
   },
   "limits": {
     ".github/workflows/pilot_collect.yml": 60,

@@ -24,6 +24,17 @@
 - D-2 (contents:write+secret yuzeyi): kapsam disi mevcut durum; ayri karar (D-227 N-2 ile ayni koken).
 - D-3 (TestDir journal): bilinen desen limiti, davranis degisikligi yok — not edildi.
 
+## Review tur-2 (delta) bulgu kapanislari
+- O-1 (kontrol CI'a bagli degil): workflow_pin_check ci_regression.txt'e `workflow_pin_check 2` olarak islendi —
+  regresyon dongusu her CI kosusunda calistirir; liste kuculme-korumali (gate base superset olcer), kaldirma
+  review'suz mumkun degil. Modul [OK] satirlari uretir (fixture+repo = 2).
+- O-2 (tests listesi PR kontrollu): bu karar icin telafi = regresyon baglantisi (kontrol artik allowlist'ten
+  bagimsiz kosuyor). Genel yapisal gap (allowlist tests bosaltilabilir) [CAPABILITY_GAP: allowlist_tests_pr_controlled]
+  olarak not edildi; mekanik telafi ayri karar konusu.
+- O-3 (korunan liste kucultme mekanik kontrolsuz): gate listeyi BASE'den okur — PR'in liste degisikligi mevcut
+  kapida etkisiz; kucultme ancak merge SONRASI etkili olur ve her degisiklik korunan yoldadir (review zorunlu).
+  Ek mekanik superset-kontrolu icin ci_gate.py degisikligi gerekir — korunan, ayri karar: [CAPABILITY_GAP: protected_list_superset].
+
 ## Bisect kanitlari (D-4 — metin olarak)
 Run URL'leri (wf-test dalinda, hepsi public repoda gorulebilir):
 - 50842070019 minimal SUCCESS — https://github.com/rubicanjr/AGENT-OS/actions/runs/50842070019
