@@ -133,6 +133,12 @@ class PilotTests(unittest.TestCase):
             self.requests.append(body)
             return {"session_id": self.sid}
         return dict(session_id=session, status="running", status_detail="finished", structured_output=self.payload)
+    def run_case_submit_only(self, task):
+        self.payload["task_id"] = task
+        card = pilot.submit(task, fetch=self.provider)
+        self.assertEqual(card["state"], "IN_PROGRESS")
+        return card
+
     def run_case(self, task):
         self.payload["task_id"] = task
         threads = []
@@ -181,6 +187,98 @@ class PilotTests(unittest.TestCase):
         self.provider = waiting
         card = self.run_case("D205-WAITX")
         self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", "builder_stopped"))
+    def sync_repo(self):
+        """Gecici bare remote + bos calisma kopyasi; sync env hazir."""
+        base = tempfile.mkdtemp(dir=stream.ROOT, prefix=".d209-sync-")
+        import shutil, stat
+        def _force(func, target, _exc):
+            os.chmod(target, stat.S_IWRITE)
+            func(target)
+        self.addCleanup(lambda: shutil.rmtree(base, ignore_errors=False, onerror=_force)
+                        if os.path.exists(base) else None)
+        remote = os.path.join(base, "remote.git")
+        work = os.path.join(base, "work")
+        for path, argv in ((remote, ["git", "init", "--bare", remote]),
+                           (work, ["git", "init", work])):
+            subprocess.run(argv, check=True, capture_output=True)
+        subprocess.run(["git", "remote", "add", "origin", remote], check=True, capture_output=True, cwd=work)
+        env = patch.dict(os.environ, {"AGENT_OS_PILOT_SYNC": "1", "AGENT_OS_PILOT_SYNC_REPO": work,
+                                      "DEVIN_ORG_ID": "org-" + "0" * 32, "DEVIN_API_KEY": "test",
+                                      "AGENT_OS_PILOT_QUOTA_ONLY": "confirmed"})
+        env.start()
+        self.addCleanup(env.stop)
+        return remote, work
+
+    def remote_journal(self, remote):
+        result = subprocess.run(["git", "show", "refs/heads/pilot-state:pilot.jsonl"],
+                                capture_output=True, cwd=remote)
+        return result.stdout if result.returncode == 0 else b""
+
+    def test_sync_roundtrip_cloud(self):
+        import office_pilot_sync as sync
+        import office_pilot_cloud as cloud
+        remote, work = self.sync_repo()
+        self.run_case_submit_only("D205-SYNC")
+        data = self.path.read_bytes()
+        pushed = self.remote_journal(remote)
+        self.assertEqual(pushed, data)
+        self.assertIn(b"SCHEDULED", pushed)
+        # bulut tek-gecis: waiting_for_user + gecerli cikti -> verified, remote guncellendi
+        def fake_api(body=None, session=None):
+            return dict(session_id=session, status="running", status_detail="waiting_for_user",
+                        structured_output=self.payload)
+        with patch.object(pilot, "api", fake_api):
+            self.assertEqual(cloud.main(), 0)
+        pushed2 = self.remote_journal(remote)
+        self.assertIn(b"WAITING_DECISION", pushed2)
+        self.assertIn(b"verified", pushed2)
+        sync_enabled = sync.enabled()
+        self.assertTrue(sync_enabled)
+
+    def alien_push(self, remote, work, content, name="alien"):
+        alien = os.path.join(os.path.dirname(work), name)
+        for cmd in (["git", "clone", remote, alien],
+                    ["git", "config", "user.email", "a@a"],
+                    ["git", "config", "user.name", "a"]):
+            subprocess.run(cmd, check=True, capture_output=True, cwd=alien if os.path.isdir(alien) else None)
+        with open(os.path.join(alien, "pilot.jsonl"), "wb") as f:
+            f.write(content)
+        for cmd in (["git", "add", "pilot.jsonl"], ["git", "commit", "-m", "x"],
+                    ["git", "push", "origin", "HEAD:pilot-state"]):
+            subprocess.run(cmd, check=True, capture_output=True, cwd=alien)
+
+    def test_sync_conflict_failclosed(self):
+        import office_pilot_sync as sync
+        remote, work = self.sync_repo()
+        # uzaktan yabanci bir satir: pilot-state dalini baska icerikle baslat
+        self.alien_push(remote, work, b'{"alien":1}\n')
+        # yerel journal remote devami degil -> push reddedilmeli (fail-closed)
+        self.path.write_bytes(b'{"local":1}\n')
+        self.assertFalse(sync.push(self.path))
+
+    def test_sync_pull_diverged_failclosed(self):
+        import office_pilot_sync as sync
+        remote, work = self.sync_repo()
+        self.alien_push(remote, work, b'{"remote":1}\n', "alien2")
+        # yerel dosya remote'un uzantisi DEGIL (sapma) -> pull fail-closed
+        self.path.write_bytes(b'{"local":9}\n')
+        with self.assertRaises(ValueError):
+            sync.pull(self.path)
+        # uzanti durumunda pull uygulanir
+        self.path.write_bytes(b'{"remote":1}\n{"local":2}\n'[:0])
+        sync.pull(self.path)
+        self.assertEqual(self.path.read_bytes(), b'{"remote":1}\n')
+
+    def test_sync_push_error_rollback(self):
+        import office_pilot_sync as sync
+        self.sync_repo()
+        before = self.path.read_bytes() if self.path.exists() else b""
+        with patch.object(sync, "remote_tip", side_effect=OSError("networkdown")):
+            self.assertRaises((ValueError, OSError), pilot.submit, "D205-ROLL", fetch=self.provider)
+        # rollback gercekten truncate etti: journal push oncesiyle bayt-esit
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertIsInstance(pilot.events(), list)
+
     def test_bad_citation(self):
         self.payload["files"][0]["doc_lines"][-1] += 1
         card = self.run_case("D205-BAD")

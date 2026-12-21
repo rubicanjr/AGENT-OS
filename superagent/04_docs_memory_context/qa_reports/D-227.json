@@ -1,0 +1,13 @@
+{
+  "decision": "D-227",
+  "kapsam": 5,
+  "kanit": 5,
+  "dogruluk": 3,
+  "test": 5,
+  "guvenlik": 5,
+  "regresyon": 5,
+  "rapor": 5,
+  "temizlik": 3,
+  "total": 36,
+  "not": "dogruluk 3: bagimsiz verify CI'da kosacak. temizlik 3: orphan-oturum acik gap (beyanli), D-4 diverged kurtarma operator isi."
+}

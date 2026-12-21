@@ -1,0 +1,35 @@
+{
+ "decision_id": "D-227",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "d07b10764269a16876730fd80066c62ca6afdc61",
+ "yuksek": 0,
+ "orta": 3,
+ "dusuk": 2,
+ "report_sha256": "072373483da2a68aec89c3139c4cd7d1334bded87ba674fe496d636a6cb900d5",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "exit": 0,
+   "komut": "git diff --name-status 98ae9efbd8f04a27fa2777815922c7dc8722bd5a..d07b10764269a16876730fd80066c62ca6afdc61"
+  },
+  {
+   "exit": 0,
+   "komut": "git show d07b10764269a16876730fd80066c62ca6afdc61:tools/office_pilot_cloud.py"
+  },
+  {
+   "exit": 0,
+   "komut": "git show d07b10764269a16876730fd80066c62ca6afdc61:scripts/ci_protected_paths.txt"
+  },
+  {
+   "exit": 0,
+   "komut": "git ls-tree -r --name-only d07b10764269a16876730fd80066c62ca6afdc61 -- superagent/04_docs_memory_context/qa_reports superagent/03_briefs scripts/ci_protected_paths.txt"
+  },
+  {
+   "exit": 0,
+   "komut": "git show d07b10764269a16876730fd80066c62ca6afdc61:tools/office_pilot.py | grep -n \"def evaluate\" -A 45"
+  }
+ ]
+}

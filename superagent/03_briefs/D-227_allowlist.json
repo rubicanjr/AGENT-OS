@@ -1,0 +1,40 @@
+{
+  "decision": "D-227",
+  "unfrozen": [
+    "tools/office_pilot.py",
+    "tools/office_pilot_sync.py",
+    "tools/office_pilot_cloud.py",
+    "tools/test_office_pilot.py",
+    ".github/workflows/pilot_collect.yml",
+    "superagent/03_briefs/D-227_BRIEF.md",
+    "superagent/03_briefs/D-227_REPORT.md",
+    "superagent/03_briefs/D-227_allowlist.json",
+    "superagent/03_briefs/D-227_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-227.json",
+    "superagent/04_docs_memory_context/qa_reports/D-227-review.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "scripts/office_verifier_d227.ps1",
+    "scripts/ci_protected_paths.txt"
+  ],
+  "unfreeze_scope": {
+    "tools/office_pilot.py": "sync entegrasyonu (append_card/locked hook) + CLOUD_COLLECT bayragi ile collect thread kapama. Baska degisiklik yok.",
+    ".github/workflows/pilot_collect.yml": "yeni workflow: schedule+dispatch tetikleyici, contents:write, concurrency",
+    "scripts/ci_protected_paths.txt": "O-3: yeni pilot modulleri + workflow korunan listeye ekleme (3 satir).",
+    "tools/test_office_pilot.py": "sync/cloud testleri (roundtrip, diverged, rollback). limit supersession: 650->700 — review bulgulari icin eklenen zorunlu testler; DECISION_LOG'da beyan."
+  },
+  "limits": {
+    "tools/office_pilot.py": 460,
+    "tools/office_pilot_sync.py": 230,
+    "tools/office_pilot_cloud.py": 150,
+    "tools/test_office_pilot.py": 700,
+    ".github/workflows/pilot_collect.yml": 60,
+    "superagent/03_briefs/D-227_BRIEF.md": 100,
+    "superagent/03_briefs/D-227_REPORT.md": 120,
+    "superagent/00_charter/DECISION_LOG.md": 340,
+    "scripts/office_verifier_d227.ps1": 130
+  },
+  "frozen": [],
+  "tests": [
+    "test_office_pilot"
+  ]
+}
