@@ -2,7 +2,7 @@
  "decision": "D-229",
  "kriterler": {
   "kapsam": 5,
-  "dogruluk": 5,
+  "dogruluk": 3,
   "test": 5,
   "guvenlik": 5,
   "performans": 5,
@@ -10,5 +10,5 @@
   "bagimsizlik": 3,
   "dokumantasyon": 5
  },
- "total": 38
+ "total": 36
 }

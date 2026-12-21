@@ -1,0 +1,123 @@
+{
+ "decision_id": "D-229",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "88e121ccf828166c43152370f6165f6eff7afae2",
+ "yuksek": 0,
+ "orta": 3,
+ "dusuk": 6,
+ "report_sha256": "f1f389cc1ff0e4e7809da3c63d5fd160acd073b5f42b5cbbd341a6587925c529",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n \"lenient\\|proofs\\|def \\|require(not\\|claim\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show origin/master:scripts/ci_protected_paths.txt | grep -n \"pilot\\|tools\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '160,220p'",
+   "exit": 0
+  },
+  {
+   "komut": "git show origin/master:superagent/00_charter/DECISION_LOG.md | grep -n \"D-229\\|D-228\\|D-227\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot_cloud.py | cat -n",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '236,290p'",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n \"matches(\\|_LENIENT_CLOSE\\|allow_lenient\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot_sync.py | grep -n \"def \\|scan\\|pull\\|push\\|journal\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n \"ERRORS\\|^import\\|^from\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:.github/workflows/pilot_collect.yml | cat -n",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '315,400p'",
+   "exit": 0
+  },
+  {
+   "komut": "git grep -n \"sync.pull\\|pilot.lookup\\|office_pilot.lookup\\|allow_lenient\" 88e121ccf828166c43152370f6165f6eff7afae2 -- tools scripts .github",
+   "exit": 0
+  },
+  {
+   "komut": "git show origin/master:scripts/ci_gate.py | grep -n \"review\\|unfrozen\\|allowlist\\|qa_reports\\|protected\\|limits\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | wc -l",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | grep -n \"def test_\\|def tearDown\\|def setUp\\|_LENIENT_CLOSE\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | wc -l",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sha256sum",
+   "exit": 0
+  },
+  {
+   "komut": "git show origin/master:scripts/ci_gate.py | grep -n \"verifier\\|unfrozen\\|allowlist\\|review.json\\|_review\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n \"CLOSE_FIELDS\\|token_dir\\|^DECISION\\|^TASK\\|^SESSION\"",
+   "exit": 0
+  },
+  {
+   "komut": "git ls-tree 88e121ccf828166c43152370f6165f6eff7afae2 scripts/ | grep -n \"verifier_d229\\|verifier_d227\\|verifier_d139\"",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | sed -n '96,120p'",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_control.py | grep -n \"def token_dir\" -A 10",
+   "exit": 0
+  },
+  {
+   "komut": "git show origin/master:scripts/ci_gate.py | sed -n '240,262p'",
+   "exit": 0
+  },
+  {
+   "komut": "git show origin/master:superagent/03_briefs/D-227_allowlist.json | head -12",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '219,236p'",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '96,120p'",
+   "exit": 0
+  },
+  {
+   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | sha256sum",
+   "exit": 0
+  }
+ ]
+}
