@@ -1,0 +1,35 @@
+{
+ "decision_id": "D-228",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "45050a2f128f033dee498d0ed94ce64dbf5e1417",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 3,
+ "report_sha256": "c83bc1d374e0569c1ce71ab5a5284c7e195b35fd714f0be34cbbe58179e3d5f9",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "exit": 0,
+   "komut": "git diff --name-status 8ef25d2b7655dfdde9745672da8cc9c52a8261f2..45050a2f128f033dee498d0ed94ce64dbf5e1417"
+  },
+  {
+   "exit": 0,
+   "komut": "git log --oneline -3 45050a2f128f033dee498d0ed94ce64dbf5e1417"
+  },
+  {
+   "exit": 0,
+   "komut": "cat -n tools/workflow_pin_check.py"
+  },
+  {
+   "exit": 0,
+   "komut": "grep -n \"regression\\|workflow_pin\\|tools/\" scripts/ci_verify.sh | head -40"
+  },
+  {
+   "exit": 0,
+   "komut": "grep -n \"tools/\\|workflow_pin\\|ci_regression\" scripts/ci_protected_paths.txt"
+  }
+ ]
+}
