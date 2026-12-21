@@ -162,6 +162,25 @@ class PilotTests(unittest.TestCase):
         card = self.run_case("D205-BARE")
         self.assertEqual((card["state"], card["verification"]), ("WAITING_DECISION", "verified"))
         self.assertEqual(card["session_id"], "3" * 32)
+    def test_waiting_user_verified(self):
+        def waiting(body=None, session=None):
+            if body:
+                self.requests.append(body)
+                return {"session_id": self.sid}
+            return dict(session_id=session, status="running", status_detail="waiting_for_user",
+                        structured_output=self.payload)
+        self.provider = waiting
+        card = self.run_case("D205-WAIT")
+        self.assertEqual((card["state"], card["verification"]), ("WAITING_DECISION", "verified"))
+    def test_waiting_user_no_output(self):
+        def waiting(body=None, session=None):
+            if body:
+                self.requests.append(body)
+                return {"session_id": self.sid}
+            return dict(session_id=session, status="running", status_detail="waiting_for_user")
+        self.provider = waiting
+        card = self.run_case("D205-WAITX")
+        self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", "builder_stopped"))
     def test_bad_citation(self):
         self.payload["files"][0]["doc_lines"][-1] += 1
         card = self.run_case("D205-BAD")
