@@ -220,6 +220,30 @@ class PilotTests(unittest.TestCase):
         self.provider = forged
         card = self.run_case("D205-SUSPF")
         self.assertNotEqual((card["state"], card["verification"]), ("WAITING_DECISION", "verified"))
+    def test_suspended_forged_lines_not_verified(self):
+        # O-3: gercek sahtecilik vektoru — dogru blob id'leri + uydurma files satiri (yanlis source_line)
+        def forged(body=None, session=None):
+            if body:
+                self.requests.append(body)
+                return {"session_id": self.sid}
+            fake_files = [dict(f, source_line=f["source_line"] + 1) for f in self.payload["files"]]
+            bad = dict(self.payload, files=fake_files)
+            return dict(session_id=session, status="suspended", status_detail="inactivity",
+                        structured_output=bad)
+        self.provider = forged
+        card = self.run_case("D205-SUSPFL")
+        self.assertNotEqual((card["state"], card["verification"]), ("WAITING_DECISION", "verified"))
+    def test_suspended_error_detail_not_verified(self):
+        # O-1: inactivity disi suspend (hata/kota/kullanici) verify akisina GIREMEZ
+        def suspended(body=None, session=None):
+            if body:
+                self.requests.append(body)
+                return {"session_id": self.sid}
+            return dict(session_id=session, status="suspended", status_detail="error",
+                        structured_output=self.payload)
+        self.provider = suspended
+        card = self.run_case("D205-SUSPE")
+        self.assertEqual((card["state"], card["verification"]), ("ON_HOLD", "builder_stopped"))
     def sync_repo(self):
         """Gecici bare remote + bos calisma kopyasi; sync env hazir."""
         base = tempfile.mkdtemp(dir=stream.ROOT, prefix=".d209-sync-")

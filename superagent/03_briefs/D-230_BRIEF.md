@@ -15,10 +15,12 @@ T1 bilgisayar-kapali kabul testi ilk gece kosusunda iki uretim bulgusu cikti (ik
 ## Tasarim
 1. Workflow: `fetch-depth: 0` (repo kucuk; maliyet ihmal edilebilir). Kod degisikligi alternatifi
    (istege bagli sha fetch) reddedildi: daha fazla kod, daha fazla risk.
-2. evaluate(): `status == "suspended"` VE structured_output `blobs_match`'i geciyorsa verify akisi
-   calisir. Gerekce: structured_output icerik-adresli dogrulanir — uydurulamaz; gecerli cikti varsa
-   is gercekten bitmistir, oturum canliligi irrelevant. Cikti yoksa/bozuksa eski fail-closed
-   `builder_stopped` davranisi aynen kalir.
+2. evaluate(): `status == "suspended"` VE `detail == "inactivity"` VE structured_output
+   `blobs_match`'i geciyorsa verify akisi calisir. Gerekce (review O-2 duzeltmesi): blobs_match
+   yalniz delivery'yi source_sha'ya baglar (blob id'leri herkesce turetilebilir, kimlik kaniti degil);
+   asil dogrulama verify()'in kaynaktan turettigi satirlardir — uydurma files satiri verified olamaz.
+   detail sinirlamasi fail-closed: kota/hata/kullanici suspend'i verify akisina girmez.
+   Cikti yoksa/bozuksa eski fail-closed `builder_stopped` davranisi aynen kalir.
 
 ## Kabul testleri
 - depth-1 clone'da eski kod coker (reproduce edildi), full-depth'te scan OK (olculdu).
@@ -39,6 +41,11 @@ Bagimsiz on-inceleme: iki bulgu da yuzeyi daraltan nitelikte; evaluate genisleme
 yuzeyi "suspended + gecerli cikti"nin verify edilmesi — ancak cikti zaten ayni dogrulamadan
 geciyor, ek guvenlik genislemesi yok. (On-inceleme notu: bu analiz architect tarafindan;
 delta review'da bagimsiz dogrulanir.)
+
+## Gap beyanlari
+- [CAPABILITY_GAP: review_provenance] review kaydinin yazim yuzeyi builder'da; mekanik kontrol
+  yalniz reviewer!=builder metni. Kayit operator commit'iyle kapanir (D-220 yetkisi).
+- [CAPABILITY_GAP: gha_collect_canli_dogrulama_merge_sonrasi]
 
 ## ACU
 ~0 (builder zaten tamamladi; bu karar yalniz toplayici duzeltmesi).
