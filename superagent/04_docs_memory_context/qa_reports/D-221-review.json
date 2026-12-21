@@ -1,0 +1,71 @@
+{
+ "decision_id": "D-221",
+ "reviewed_sha": "fb420ca843e87a7139abaa2ac162218165f385ae",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 5,
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "session_url": "",
+ "report_sha256": "b248ccb567cd8d76dbd45fb7da209b4cb1c359c0f6527893a19272323828af43",
+ "builder_model": "devin/swe-2.1",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "kanit": [
+  {
+   "komut": "git diff --name-status 2f958e03129194880c9d6deaabb8c663cb1baf84..fb420ca843e87a7139abaa2ac162218165f385ae",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -6 fb420ca843e87a7139abaa2ac162218165f385ae",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --name-status 7c0cf054cc20379698484a3ea57bcf10bc0dafc8..fb420ca843e87a7139abaa2ac162218165f385ae",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 7c0cf054cc20379698484a3ea57bcf10bc0dafc8..fb420ca843e87a7139abaa2ac162218165f385ae -- scripts/ci_regression.txt scripts/ci_verify.sh scripts/ci_verify.ps1 superagent/00_charter/DECISION_LOG.md",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 7c0cf054cc20379698484a3ea57bcf10bc0dafc8..fb420ca843e87a7139abaa2ac162218165f385ae -- scripts/ci_regression.txt superagent/03_briefs/D-221_allowlist.json superagent/04_docs_memory_context/qa_reports/D-221-review.json superagent/04_docs_memory_context/qa_reports/D-221.json",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 7c0cf054cc20379698484a3ea57bcf10bc0dafc8..fb420ca843e87a7139abaa2ac162218165f385ae -- scripts/office_verifier_d221.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md; wc -l scripts/ci_verify.ps1 scripts/ci_verify.sh scripts/ci_regression.txt superagent/03_briefs/D-221_BRIEF.md superagent/03_briefs/D-221_allowlist.json scripts/office_verifier_d221.ps1 superagent/03_briefs/D-221_REPORT.md superagent/04_doc",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"session_url\\|report_sha256\\|reviewed_sha\\|CLOSING\\|kapanis\\|delta\" scripts/ci_gate.py | head -60",
+   "exit": 0
+  },
+  {
+   "komut": "git show fb420ca:superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md | sha256sum; git show fb420ca:superagent/03_briefs/D-221_INDEPENDENT_REVIEW.md | grep -c \"2f958e03129194880c9d6deaabb8c663cb1baf84\"; git merge-base --is-ancestor 2f958e03129194880c9d6deaabb8c663cb1baf84 fb420ca && echo ANCESTOR_OK; gi",
+   "exit": 0
+  },
+  {
+   "komut": "git show fb420ca:superagent/00_charter/REVIEWER_REGISTRY.json; echo ---; git show fb420ca:scripts/ci_protected_paths.txt; echo ---; git show fb420ca:scripts/ci_verify.ps1 | sed -n '1,40p'",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '240,340p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "diff <(git show fb420ca:scripts/office_verifier_d139.ps1) <(git show fb420ca:scripts/office_verifier_d221.ps1); echo \"DIFF_EXIT=$?\"",
+   "exit": 2
+  },
+  {
+   "komut": "git diff --name-status 2f958e03129194880c9d6deaabb8c663cb1baf84..fb420ca843e87a7139abaa2ac162218165f385ae -- scripts/ci_verify.sh scripts/ci_verify.ps1 scripts/ci_regression.txt scripts/office_verifier_d221.ps1 superagent/03_briefs/D-221_allowlist.json superagent/03_briefs/D-221_BRIEF.md superagent/",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def is_closing\" -A 14 scripts/ci_gate.py; echo ---; grep -n \"CLOSING\\|closing\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  }
+ ]
+}
