@@ -16,7 +16,7 @@ import office_stream as stream
 
 DECISION = "D-209"
 TASK = re.compile(r"D205-[A-Z0-9][A-Z0-9_-]{0,17}")
-SESSION = re.compile(r"devin-[a-f0-9]{32}")
+SESSION = re.compile(r"(?:devin-)?[a-f0-9]{32}")
 LOCK = threading.RLock()
 PROMPT = "D-205’in temiz Windows kurulumu için gerekli dosyaları, her birinin repo içindeki yolunu ve dayandığı belge satırlarını çıkar."
 
