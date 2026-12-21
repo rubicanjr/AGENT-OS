@@ -2,121 +2,85 @@
  "decision_id": "D-229",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "88e121ccf828166c43152370f6165f6eff7afae2",
+ "reviewed_sha": "3a42c4308c948fb6f925fe55b720fe67d886229b",
  "yuksek": 0,
  "orta": 3,
- "dusuk": 6,
- "report_sha256": "f1f389cc1ff0e4e7809da3c63d5fd160acd073b5f42b5cbbd341a6587925c529",
+ "dusuk": 3,
+ "report_sha256": "255d5233cda84d395f10515bb86a611d8afcbbe335372349a58fabbef9d7ed28",
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta zinciri)",
  "builder_model": "devin/swe-2.1",
  "kanit": [
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n \"lenient\\|proofs\\|def \\|require(not\\|claim\"",
+   "komut": "git diff --name-status e8441dd9a5ac53d85d330110ef98a9934023708e..3a42c4308c948fb6f925fe55b720fe67d886229b",
    "exit": 0
   },
   {
-   "komut": "git show origin/master:scripts/ci_protected_paths.txt | grep -n \"pilot\\|tools\"",
+   "komut": "git log --oneline --graph -8 3a42c4308c948fb6f925fe55b720fe67d886229b",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '160,220p'",
+   "komut": "grep -n \"tests\\|BAD_NAME\\|selftest\\|test_office_pilot\\|cors_H18\" scripts/office_verifier_d229.ps1",
    "exit": 0
   },
   {
-   "komut": "git show origin/master:superagent/00_charter/DECISION_LOG.md | grep -n \"D-229\\|D-228\\|D-227\"",
+   "komut": "cat -n superagent/03_briefs/D-229_allowlist.json",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot_cloud.py | cat -n",
+   "komut": "git diff --name-status fb71af4 75c80e0",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '236,290p'",
+   "komut": "grep -n \"self-test\\|__main__\\|sys.argv\\|def main\" tools/test_office_pilot.py | head -20",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n \"matches(\\|_LENIENT_CLOSE\\|allow_lenient\"",
+   "komut": "git show --stat --oneline 3a42c43",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot_sync.py | grep -n \"def \\|scan\\|pull\\|push\\|journal\"",
+   "komut": "sed -n '55,95p' scripts/office_verifier_d229.ps1",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n \"ERRORS\\|^import\\|^from\"",
+   "komut": "grep -n \"frozen\\|closure\\|KAPANIS\\|reviewed_sha\\|tests\\|min_\" scripts/ci_gate.py | head -50",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:.github/workflows/pilot_collect.yml | cat -n",
+   "komut": "grep -n \"test_office_pilot\\|office_pilot\" scripts/ci_regression.txt scripts/ci_verify.sh",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '315,400p'",
+   "komut": "grep -n \"kapanis\\|closure\\|CLOSURE\\|review_sonrasi\\|sonra\" scripts/ci_gate.py | head -30",
    "exit": 0
   },
   {
-   "komut": "git grep -n \"sync.pull\\|pilot.lookup\\|office_pilot.lookup\\|allow_lenient\" 88e121ccf828166c43152370f6165f6eff7afae2 -- tools scripts .github",
+   "komut": "grep -n \"reviewed_sha\\|yuksek\\|orta\\|dusuk\\|reviewer\\|builder\" superagent/04_docs_memory_context/qa_reports/D-229-review.json",
    "exit": 0
   },
   {
-   "komut": "git show origin/master:scripts/ci_gate.py | grep -n \"review\\|unfrozen\\|allowlist\\|qa_reports\\|protected\\|limits\"",
+   "komut": "grep -n \"KAPANIS\\|CLOSURE\\|closure_paths\\|def closure\\|_CLOSE\" scripts/ci_gate.py | head -20",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | wc -l",
+   "komut": "grep -n \"self-test\\|__main__\" tools/office_pilot_cloud.py tools/office_pilot.py | head -20",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | grep -n \"def test_\\|def tearDown\\|def setUp\\|_LENIENT_CLOSE\"",
+   "komut": "sed -n '255,300p' scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | wc -l",
+   "komut": "grep -n \"limits\\|\\\"tests\\\"\\|'tests'\" scripts/ci_gate.py | head -20",
    "exit": 0
   },
   {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sha256sum",
+   "komut": "python3 tools/office_pilot.py --self-test",
    "exit": 0
   },
   {
-   "komut": "git show origin/master:scripts/ci_gate.py | grep -n \"verifier\\|unfrozen\\|allowlist\\|review.json\\|_review\"",
-   "exit": 0
-  },
-  {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n \"CLOSE_FIELDS\\|token_dir\\|^DECISION\\|^TASK\\|^SESSION\"",
-   "exit": 0
-  },
-  {
-   "komut": "git ls-tree 88e121ccf828166c43152370f6165f6eff7afae2 scripts/ | grep -n \"verifier_d229\\|verifier_d227\\|verifier_d139\"",
-   "exit": 0
-  },
-  {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | sed -n '96,120p'",
-   "exit": 0
-  },
-  {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_control.py | grep -n \"def token_dir\" -A 10",
-   "exit": 0
-  },
-  {
-   "komut": "git show origin/master:scripts/ci_gate.py | sed -n '240,262p'",
-   "exit": 0
-  },
-  {
-   "komut": "git show origin/master:superagent/03_briefs/D-227_allowlist.json | head -12",
-   "exit": 0
-  },
-  {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '219,236p'",
-   "exit": 0
-  },
-  {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '96,120p'",
-   "exit": 0
-  },
-  {
-   "komut": "git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | sha256sum",
+   "komut": "grep -n \"tests\\|allowlist_tests\\|CAPABILITY_GAP\" superagent/03_briefs/D-229_BRIEF.md superagent/03_briefs/D-229_REPORT.md",
    "exit": 0
   }
  ]

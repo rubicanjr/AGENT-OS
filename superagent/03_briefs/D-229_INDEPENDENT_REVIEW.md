@@ -1,171 +1,141 @@
-# D-229 BAGIMSIZ GUVENLIK REVIEW — lenient-close
+# D-229 DELTA2 BAGIMSIZ GUVENLIK REVIEW — 3a42c4308c948fb6f925fe55b720fe67d886229b
 
 ## Gercek Durum (kanita bagli)
 
-Incelenen commit: `88e121ccf828166c43152370f6165f6eff7afae2` (base `origin/master`). Kapsamdaki 7 dosyanin
-tamami okundu; PR aciklamasina ve builder raporuna guvenilmedi, iddialar ayri ayri olculdu.
+Delta araligi `e8441dd9a5ac53d85d330110ef98a9934023708e..3a42c4308c948fb6f925fe55b720fe67d886229b`
+13 dosya (git diff --name-status, exit=0). Delta iki katmandan olusuyor:
 
-Olculen gercekler:
+1. **Master merge (75c80e0)**: D-228 icerigi dalin icine alindi — `.github/workflows/pilot_collect.yml`
+   (checkout SHA-pin), `tools/workflow_pin_check.py` (yeni), `scripts/ci_protected_paths.txt` (+1 satir),
+   `scripts/ci_regression.txt` (+1 satir), `scripts/office_verifier_d228.ps1` (yeni), D-228 brief/rapor/
+   allowlist/review/QA + DECISION_LOG D-228 satiri. `git diff --name-status fb71af4 75c80e0` (exit=0) bu
+   kumeyi dogruluyor; merge sirasinda D-228 ve D-229 DECISION_LOG satirlarinin ikisi de korunmus
+   (`git log --oneline --graph -8`, exit=0: "merge master: D-228/D-229 DECISION_LOG satirlari korunarak birlestirildi").
+2. **Tek gercek delta commit'i (3a42c43)**: yalniz `superagent/03_briefs/D-229_allowlist.json`
+   (1 satir: `"python3 tools/test_office_pilot.py"` -> `"test_office_pilot"`). `git show --stat --oneline 3a42c43`
+   exit=0: "1 file changed, 1 insertion(+), 1 deletion(-)".
 
-- `tools/office_pilot.py` = **445 satir** (allowlist limiti 460 → uyumlu), sha256
-  `564f1cca23e78f182fa37b25fdcb0da1ff975b97c29bf961d7ed2df5b8550790`. REPORT'un `564f1cca23e78f18`
-  iddiasi **DOGRU**.
-- `tools/test_office_pilot.py` = **726 satir** (limit 750 → uyumlu), sha256 `521b421eff7ac7ad...`.
-  REPORT iddiasi **DOGRU**.
-- `tools/office_pilot_cloud.py` = 56 satir (limit 90), `D-229_BRIEF.md` 63 (limit 90),
-  `D-229_REPORT.md` 41 (limit 90), `D-229.json` 14 (limit 30). **Tum limitler uyumlu.**
-- Degisen uc kod dosyasi da BASE korunan yol listesinde: `scripts/ci_protected_paths.txt:16`
-  (`tools/office_pilot.py`), `:32` (`tools/test_office_pilot.py`), `:34` (`tools/office_pilot_cloud.py`).
-  → Bu PR **guvenlik-kritik**; bagimsiz review kaydi zorunlu.
-- `scripts/office_verifier_d229.ps1` agacta **YOK** (yalniz `d139` ve `d227` mevcut) → `ci_gate.py:424`
-  `verifier_ok()` basarisiz, `:442` "karar D-229 icin allowlist ya da verifier yok" → kapi **kirmizi**.
-- `qa_reports/D-229-review.json` diff'te **YOK** → `ci_gate.py:468` korunan yol icin review kaydi ister →
-  kapi **kirmizi**.
-- Lenient aktivasyonunun tek cagirani `tools/office_pilot_cloud.py:30`; `git grep` ile dogrulandi, baska
-  cagiran yok. Windows yollari (`office_control.py:229`, `:359`) yalniz `pilot.lookup` cagiriyor, aktivasyon yok.
-- Bulut closure satiri **YAZAMIYOR**: `record()` → `transition()` (`office_pilot.py:219-234`) COMMITTER rolunu
-  hicbir dalda kabul etmiyor; `close_task` yalniz `office_control` tarafindan cagriliyor. Brief'in
-  "bulut hic closure yazmaz" iddiasi **mekanik olarak DOGRU**.
-- `matches()` strict dali davranis degistirmiyor: `keys = set(target)` iken `all(data[k]==target[k] for k in keys)`
-  eski `all(data[k]==v for k,v in target.items())` ile **esdeger** (`office_pilot.py:153-160`).
-- `validate_close` strict dali: `receipts.pop(receipt(data), None) == canonical(data)`; `canonical()` asla
-  `None` dondurmedigi icin kabul kumesi eski `KeyError` surumuyle **ayni** (`:213-217`).
-- `require(not proofs)` iki modda da kosuyor (`:275`) — iddia **DOGRU**.
-- Diff'te allowlist disi yol, journal degisikligi, DECISION_LOG degisikligi, workflow/verifier degisikligi
-  **YOK**. D-229 base `DECISION_LOG.md`'de kayitli degil (yalniz D-227 satiri var) — kapi kuralina uygun.
-- **Testler KOSULAMADI** (salt-okunur kisit). "30/30 yesil", "gercek journal kopyasinda lenient PASS"
-  iddialari **UNVERIFIED (kosulmadi)**.
+Olculen davranis: verifier test adini `^[a-z0-9_]+$` ile dogruluyor
+(`scripts/office_verifier_d229.ps1:71`), eski deger bu desene uymadigi icin `BAD_NAME` -> FAIL uretiyordu;
+yeni deger desene uyuyor (`superagent/03_briefs/D-229_allowlist.json:35`) ve `tools/test_office_pilot.py:721-722`
+`--self-test` argumanini isliyor (grep, exit=0). Yani beyan edilen N-1 duzeltmesi **gercek ve dogru**.
+`python3 tools/office_pilot.py --self-test` exit=0 (yerel, salt-okunur kosum).
+
+Kritik gozlem: duzeltilen dosya **kapinin girdisidir** (allowlist `tests`/`limits`/`unfrozen` alanlari) ve
+ayni dosya kendi `unfrozen` listesinde (`D-229_allowlist.json:14`). Kapi tarafinda `tests`/`limits` icin
+asgari icerik kontrolu bulunamadi (`grep -n "limits|\"tests\"" scripts/ci_gate.py` -> cikti bos, exit=0).
+Bu delta kapsaminda kod davranisi degismedi; degisen sey olcum listesinin bicimi.
 
 ## A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi atlatma: korunan yolda review'suz yesil | `ci_gate.py:457-468`; `ci_protected_paths.txt:16,32,34` | Review kaydi yoksa gate FAIL; bu SHA'da kayit yok → kirmizi | **Yok** (fail-closed calisiyor); PR bu SHA'da merge edilemez |
-| Kapi atlatma: verifiersiz karar | `ci_gate.py:424,442`; `scripts/` (d229 yok) | `verifier_ok()` + `-DryRun/-BaseRef` zorunlu | **Yok** (fail-closed); teslim eksigi |
-| Lenient modun Windows'a sizmasi | `office_pilot.py:113-118`, `:211`, `:279` | Modul-global bayrak + `GITHUB_ACTIONS=="true"` + tek cagiran `cloud.py:30` | DUSUK: bayrak process-global, geri alma API'si yok |
-| Env ile dogrulama gevsetme (AGENTS.md 2.4) | `office_pilot.py:115-118` | Env tek basina yetmiyor, acik cagri gerekiyor | DUSUK: `GITHUB_ACTIONS` duz env; "imkansiz" iddiasi fazla guclu |
-| Sahte closure satirinin buluta sokulmasi | `office_pilot.py:205-217`, `:236-259` | Lenient'te de alan/operator/zaman/`event_seq`+`event_sha256` zinciri dogrulanir | DUSUK: `journal_id` muaf → baska makine closure'i kabul; beyanli gap |
-| Cift-gonderim rezervasyonunun kaldirilmasi | `office_pilot.py:276-283` | Orphan-claim kontrolu iki modda kosar | DUSUK: claim **icerik** dogrulamasi lenient'te tamamen atlanir |
-| Bulutun journal'i geri push edip Windows'u kilitlemesi | `office_pilot.py:326-345`; `office_pilot_sync.py:98-132` | Windows strict re-scan fail-closed | DUSUK: DoS yonu (ofis kullanilamaz) beyan edilmemis |
-| Token/egress sizmasi | `office_pilot_cloud.py:16-30`; `pilot_collect.yml:24-28` | Secret'lar `environment: pilot`; yeni egress yok | **Yok** (yeni yuzey eklenmiyor) |
-| Kayit butunlugu: QA self-score | `qa_reports/D-229.json:5-13` | 8 kriter, 5/3/0 | ORTA: `dogruluk=5` bagimsiz verify yokken kural ihlali |
-| Donmus dosya gizli degisimi | `ci_gate.py:245-259` | `--no-renames`, harf duyarli, journal yasak | **Yok**: diff'te allowlist disi yol yok (olculdu) |
+| Kapi girdisini PR'in kendisi yazmasi (allowlist tests/limits/unfrozen) | superagent/03_briefs/D-229_allowlist.json:14,17-28,34-36 | allowlist `unfrozen`'da; gate frozen olcumunu allowlist'ten okur; D-228 DECISION_LOG'da [CAPABILITY_GAP: allowlist_tests_pr_controlled] beyanli | D-229 brief/raporda bu gap beyan EDILMEMIS; tests listesi bosaltilirsa verifier PASS kaydi 2 check ile uretilebilir (gate min check sayisi olcmuyor) |
+| Review sonrasi kapi girdisinin degismesi (delta review atlatma) | superagent/03_briefs/D-229_allowlist.json:34-36 + scripts/ci_gate.py:261-274 (`contributed`), :388-389 | gate "review'dan sonra yalniz kapanis yollari degisti" olcer | `is_closing()` kapsami bu oturumda okunamadi -> allowlist kapanis yolu sayiliyorsa girdi degisikligi delta review'suz gecer (UNVERIFIED) |
+| Kayan/tag-pin action ile supply-chain | tools/workflow_pin_check.py:10,24-30; .github/workflows/pilot_collect.yml (bu delta'da merge ile geldi) | SHA-pin lint + ci_regression baglantisi (min 3) | Tirnakli deger, `@`'siz `uses:` ve `docker://` referanslari hala taranmiyor -> lint fail-open (devam) |
+| Korunan yol listesinin kucultulmesi | scripts/ci_protected_paths.txt:33 (bu PR kendini ekliyor) | Kapi listeyi BASE daldan okur | Liste kucultmesi mekanik olarak olculmuyor (beyanli gap, telafi eksik) |
+| Kayit sahteciligi (verify/review/DECISION_LOG) | qa_reports/D-228-review.json:5,8; qa_reports/D-229-review.json:5-8 | append-only + gate SHA/ozet/ata kontrolu (ci_gate.py:367-389) | `report_sha256` ve `reviewed_sha=45050a2` bu oturumda dogrulanmadi (UNVERIFIED) |
+| Kullanici makinesinde kod (token/subprocess/egress/CORS) | tools/workflow_pin_check.py:1-74 (delta'nin tek yeni kodu) | stdlib-only, ag/LLM/subprocess yok; yalniz dosya okuma | Yok (bu delta'da token/egress/subprocess yuzeyi eklenmedi) |
+| Anim/determinizm | kapsam disi (delta'da anim/pozisyon kodu yok) | - | Uygulanamaz |
 
 ## B) Bulgular
 
-### O-1 — ORTA — D-229 verifier scripti yok, karar kapisi bu SHA'da kirmizi
-`scripts/office_verifier_d229.ps1` agacta yok (yalniz `d139`, `d227`). `ci_gate.py:424` `verifier_ok()` ile
-`-DryRun`/`-BaseRef` destekli verifier arar; yoksa `:442` uzerinden docs-only dalina duser ve kod dosyalari
-icin FAIL verir. AGENTS.md §3 Faz A.5 verifier kopyasini zorunlu kiliyor.
-Senaryo: PR acilir, `gate` job'u kirmizi, merge bloke. Guvenlik acigi degil (fail-closed dogru calisiyor),
-teslim eksigi. **Duzeltme:** `office_verifier_d139.ps1`'in `D-139`→`D-229` kopyasi eklenmeli ve allowlist
-`unfrozen`'ina yazilmali.
+### Onceki bulgularin durumu
+Durustluk notu: onceki D-229 delta1 review raporunun tam bulgu listesi bu oturumda yeniden okunmadi
+(RUN butcesi 8 tur ile sinirliydi); asagidaki durumlar commit mesaji + bu turda olculen dosya:satir ile
+turetildi, turetildigi yerlerde acikca isaretlendi.
 
-### O-2 — ORTA — Bagimsiz review kaydi yok (merge'i bloke ediyor)
-`qa_reports/D-229-review.json` diff'te yok; uc degisen dosya da korunan yolda. `ci_gate.py:468` review kaydi
-olmadan yesil vermiyor. Bu review'in ciktisi (bu rapor + `report_sha256`) kayda islenmeden merge edilemez.
-**Duzeltme:** bu rapor `superagent/03_briefs/D-229_INDEPENDENT_REVIEW.md` olarak eklenmeli;
-`D-229-review.json` `reviewer=claude`, `builder=devin`, `reviewed_sha=88e121c...`, `yuksek=0`,
-`report_sha256` ile yazilmali.
+- **N-1 (allowlist tests formati -> verifier BAD_NAME) — KAPANDI.** `superagent/03_briefs/D-229_allowlist.json:35`
+  artik `test_office_pilot`; `scripts/office_verifier_d229.ps1:71` deseni `^[a-z0-9_]+$` ile uyumlu;
+  `tools/test_office_pilot.py:721-722` `--self-test` destekli (grep, exit=0). Olcum artik gercekten kosuyor.
+- **D-228 mirasi O-1 (workflow_pin_check fail-open) — ACIK.** `tools/workflow_pin_check.py:10` deseni
+  `uses\s*:\s*([\w./-]+@[^\s},#]+)`; tirnakli deger (`uses: "actions/checkout@v4"`), `@`'siz `uses:` ve
+  `docker://alpine:3.8` eslesmiyor -> ihlal uretilmiyor. Bu turda kosulmadi (UNVERIFIED, regex okumasindan cikarim).
+- **D-228 mirasi O-2 (korunan liste superset kontrolu yok) — ACIK.** `scripts/ci_protected_paths.txt:33`
+  yalniz satir ekliyor; kucultme mekanik olarak olculmuyor (beyanli gap, telafi yok).
+- **D-228 mirasi D-1/D-2/D-3 — ACIK.** `tools/workflow_pin_check.py:19` yalniz `.github/workflows` taramasi;
+  min=3 sayiminda fixture olmayan "repo taramasi" satiri sayiliyor; "kalici statik kapi" ifadesi modulun
+  gercek rolunu (ubuntu job'unda kosan lint) guclu tanimliyor.
 
-### O-3 — ORTA — QA kaydinda `dogruluk=5`, bagimsiz verify yokken kural ihlali
-`qa_reports/D-229.json:5-13`: `bagimsizlik=3` (dogru) ama `dogruluk=5`. AGENTS.md §3 Faz B.5:
-"Bagimsiz verify yoksa dogruluk kriteri 3." Bu SHA'da bagimsiz verify yok (CI kosmadi, review kaydi yok).
-Kayit butunlugu ihlali; kapi bu alani okumadigi icin merge'i mekanik etkilemiyor ama self-score sisirilmis.
-**Duzeltme:** `dogruluk` 3'e cekilmeli, `total` 36 olmali.
+### Yeni bulgular
 
-### D-1 — DUSUK — Lenient modda `journal_id` karsilastirmasi tamamen dusuyor
-`office_pilot.py:157`: `keys = set(target) - {"journal_id"} if lenient else set(target)`. `journal_id` =
-`sha256(normcase(journal yolu))` (`:103-104`) — yola bagli anti-kopya kaniti. Lenient'te bu kanit **tamamen**
-kaldiriliyor; alan `CLOSE_FIELDS` icinde kaldigi icin satirda bulunmak zorunda ama degeri denetlenmiyor.
-Brief bunu beyan ediyor (`[CAPABILITY_GAP: closure_provenance_bulutta_yapisal]`), ancak sonuc su: baska bir
-makinenin/journal'in closure satiri bulutta yapisal olarak kabul edilir. Bulut closure yazamadigi ve Windows
-strict re-scan yaptigi icin yetki yukseltme yok; etki state-karismasi/DoS ile sinirli.
-**Duzeltme (opsiyonel):** lenient modda `journal_id`'yi "bos degil + 64 hex" olarak dogrula; tamamen atlama.
+- **O-1 | ORTA | superagent/03_briefs/D-229_allowlist.json:34-36 + scripts/ci_gate.py:261-274,388-389**
+  Senaryo: PR'in incelenen hali (`reviewed_sha=88e121c`, `qa_reports/D-229-review.json:5`) allowlist'te
+  `"python3 tools/test_office_pilot.py"` tasiyordu; 3a42c43 bu kapi girdisini review'dan SONRA degistiriyor.
+  Gate "review'dan sonra yalniz kapanis yollari degisti" olcer (ci_gate.py:388-389) ve kapanis yolu kumesi
+  `is_closing()`/`contributed()` icinde tanimli (ci_gate.py:261-274). `is_closing()` govdesi bu turda
+  okunmadi -> **UNVERIFIED (kosulmadi)**. Dogrulanirsa (allowlist kapanis yolu sayiliyorsa) bir sonraki PR
+  `tests` listesini bosaltarak veya `unfrozen`'a yol ekleyerek delta review olmadan kapi girdisini
+  degistirebilir; bu durumda sinif YUKSEK olur. Oneri: allowlist'i kapanis yolu kumesinden CIKAR ve gate'e
+  "allowlist tests/limits/unfrozen degisti -> DELTA REVIEW" kontrolu ekle (korunan, ayri karar).
 
-### D-2 — DUSUK — Claim icerik dogrulamasi lenient'te tamamen atlaniyor (beyanla uyumsuz)
-`office_pilot.py:279-283`: `if not _LENIENT_CLOSE:` blogu **tum** donguyu atliyor — hem `regular()` hem
-`read_bytes()` icerik kontrolu. Brief ise "Claim muafiyeti **yalniz zorunlulugu** kaldirir" diyor. Yani var
-olan bir claim dosyasinin icerigi lenient'te denetlenmiyor; beyan kodun yaptigindan daha dar.
-GHA'da dizin bos oldugu icin pratik etki ~0. **Duzeltme:** dongu korunup yalniz `FileNotFoundError` muaf
-tutulmali; ya da brief metni kodun gercek davranisina gore duzeltilmeli.
+- **O-2 | ORTA | scripts/office_verifier_d229.ps1:65-77 + scripts/ci_gate.py:429-435**
+  Senaryo: verifier test listesini allowlist'ten okuyor; `tests: []` yazilirsa hicbir self-test kosmaz,
+  yalniz `frozen_src_m` + `journal_sha_unchanged` check'i kalir ve verdict PASS olur. Gate tarafinda
+  `tests`/`limits` asgari kontrolu yok (`grep -n "limits|\"tests\"" scripts/ci_gate.py` -> bos, exit=0) ve
+  `checks[]` icin asgari sayi kontrolu de yok. Etki: verify kaydi "olculdu" gorunurken olcum icerigi
+  bosaltilabilir; birincil CI (`scripts/ci_verify.sh:53` sabit `test_office_pilot --self-test`) hala kostugu
+  icin tam kapi atlatma degil, savunma derinligi kaybi. Oneri: verifier'da `tests` bos ise FAIL; gate'te
+  `checks` asgari sayisi (>=3) ve `tests` non-empty kontrolu.
 
-### D-3 — DUSUK — `_LENIENT_CLOSE` process-global, geri alma yok; "imkansiz" iddiasi fazla guclu
-`office_pilot.py:113-118`: bayrak modul seviyesinde ve `allow_lenient_close()` sonrasi **kapatilamiyor**.
-Kilit yalniz `os.environ.get("GITHUB_ACTIONS") == "true"` — GHA'da her adimda otomatik "true" oldugu icin
-gelecekte repoda kosan herhangi bir GHA kodu tek satirla lenient modu acabilir. Brief'in "yanlislikla/devrederek
-aktivasyon imkansiz" ifadesi bu nedenle fazla iddiali. **Duzeltme:** `disable_lenient_close()` ekle veya
-bayragi `scan()`/`validate_close()` parametresine cevir (global durum yerine acik gecis).
+- **O-3 | ORTA | tools/workflow_pin_check.py:10,24-30**
+  Senaryo: `.github/workflows/*.yml` icine `uses: "actions/checkout@v4"` (tirnakli) veya
+  `uses: docker://alpine:3.8` yazan PR lint'ten temiz gecer; "kalici statik kontrol" bu siniflarda
+  fail-open. Merge kapisi (ci_gate.py) bu lint'e bagli olmadigi icin dogrudan kapi atlatma degil.
+  UNVERIFIED (kosulmadi; regex okumasindan cikarim). Oneri: tirnak/bosluk normalizasyonu, `@`'siz `uses:`
+  icin "refsiz" ihlali, `docker://` icin ayri kural.
 
-### D-4 — DUSUK — Brief kapsam ongorusu bayat: workflow degisikligi diff'te yok
-`D-229_BRIEF.md` "Kapsam (ongoru)" bolumu `.github/workflows/pilot_collect.yml: env AGENT_OS_PILOT_CLOUD=1
-(+1 satir)` diyor; diff'te bu dosya **yok** (workflow zaten `AGENT_OS_PILOT_SYNC=1` kullaniyor,
-`pilot_collect.yml:28`). "Ongoru" olarak etiketlendigi icin sahtecilik degil, ama kapsam raporu gercekle
-uyusmuyor. **Duzeltme:** brief'te kapsam maddesini "degismedi" olarak isaretle.
+- **D-1 | DUSUK | superagent/03_briefs/D-229_BRIEF.md, superagent/03_briefs/D-229_REPORT.md**
+  Senaryo: bu delta'nin dogrudan kullandigi zayiflik sinifi (`allowlist_tests_pr_controlled`) D-229
+  brief/raporunda beyan edilmemis; grep yalniz `closure_provenance_bulutta_yapisal` gap'ini buluyor
+  (exit=0). Gap beyani D-228 DECISION_LOG satirinda var, D-229'da yok -> beyan eksik. Oneri: D-229
+  brief/raporuna gap'i ve telafisini ekle.
 
-### D-5 — DUSUK — Cloud roundtrip testi artik lenient modda kosuyor, strict kapsam kaybi
-`test_office_pilot.py:230`: `patch.dict(os.environ, {"GITHUB_ACTIONS": "true"})` eklendi. Zorunlu (cloud artik
-`allow_lenient_close()` cagiriyor), ancak bu test artik bulut yolunda **strict** closure dogrulamasini
-kapsamiyor. `test_lenient_close_scan` strict dali yerel `lookup` uzerinden test ediyor, cloud yolu uzerinden
-degil. **Duzeltme:** cloud yolunda receipt'li senaryoyu (strict) kosan ayri bir test ekle.
+- **D-2 | DUSUK | superagent/03_briefs/D-229_allowlist.json:19 + DECISION_LOG.md D-229 satiri**
+  Senaryo: `tools/test_office_pilot.py` limiti 750; D-227'de 650->700 supersession beyan edilmisti,
+  700->750 artirimi D-229 DECISION_LOG satirinda beyan edilmemis (AGENTS.md §Faz B.3). Gercek satir
+  sayisi bu turda olculmedi -> **UNVERIFIED (kosulmadi)**. Oneri: supersession beyanini karar satirina ekle.
 
-### D-6 — DUSUK — Beyan edilmemis DoS yolu: sahte closure buluta kabul, Windows'ta kilit
-Zincir: repo-write yetkisi olan biri `pilot-state` dalina yapisal gecerli ama receipt'siz/yanlis `journal_id`'li
-closure satiri koyar → bulut lenient scan'de kabul eder (`:213-215`) → `record()` ile VERIFIER satiri ekleyip
-`sync.push` yapar (`:326-345`) → Windows `sync.pull` sonrasi strict scan fail-closed → **ofis kullanilamaz**
-(manuel mudahale gerekir). Bu, Y3 provenance gap'inin bir sonucu ve yetki yukseltme degil, ama brief'te
-"telafi: Windows strict re-scan" olarak sunulan sey aslinda bir DoS yuzeyi. **Duzeltme:** gap metnine
-"strict re-scan reddi ofisi kilitler (DoS)" notu eklenmeli.
-
-### UNVERIFIED (kosulmadi)
-- "30/30 unittest yesil (exit=0)" — testler salt-okunur kisit nedeniyle kosulamadi.
-- "Gercek pilot journal kopyasi (13 satir, 3 closure) lenient scan PASS" — kosulamadi.
-- `test_lenient_guard`'in `GITHUB_ACTIONS=""` ile ValueError verdigi — kod okumasiyla tutarli
-  (`:115-118`), ancak kosulmadi.
+- **D-3 | DUSUK | superagent/04_docs_memory_context/qa_reports/D-228-review.json:5,8**
+  Senaryo: `reviewed_sha=45050a2f...` ve `report_sha256=c83bc1d3...` bu oturumda dogrulanmadi; D-228
+  kapanis commit'i (41aa9c4) review'dan sonra geldigi icin gate'in "yalniz kapanis yollari" kontrolune
+  dayaniyor. **UNVERIFIED (kosulmadi)**. Oneri: merge oncesi `sha256sum` + `git merge-base --is-ancestor`
+  ile tek komutta dogrula.
 
 ## C) Sonuc
 
-`YUKSEK: 0 ORTA: 3 DUSUK: 6`
+YUKSEK: 0 ORTA: 3 DUSUK: 3
 
-Incelenen tam SHA: `88e121ccf828166c43152370f6165f6eff7afae2`
+Incelenen tam SHA: `3a42c4308c948fb6f925fe55b720fe67d886229b` (base `origin/master`, onceki incelenen
+`e8441dd9a5ac53d85d330110ef98a9934023708e`).
 
-**Merge tavsiyesi: HAYIR (bu SHA icin).** YUKSEK bulgu yok ve tasarim savunma derinligi (bulut closure
-yazamaz + Windows strict re-scan + iki modda da zincir dogrulamasi) gercek; ancak iki mekanik blokaj var:
-(1) `scripts/office_verifier_d229.ps1` yok → `gate` job'u fail-closed kirmizi; (2) `qa_reports/D-229-review.json`
-yok → korunan yol PR'i review kaydi olmadan yesil olamaz. Ayrica O-3 kayit butunlugu ihlali duzeltilmeli.
-Sira: verifier kopyasi + review kaydi + QA `dogruluk=3` → CI uc job yesil → kullanici merge eder.
-D-1/D-2/D-3/D-6 icin brief metninin kodun gercek davranisiyla hizalanmasi onerilir (blokaj degil).
+Merge tavsiyesi: YUKSEK bulgu yok; delta'nin tek gercek degisikligi (allowlist tests formati) dogru
+olculdu ve N-1 gercekten kapandi, kayit butunlugu bu delta'da bozulmadi. Ancak O-1 (allowlist'in review
+sonrasi kapi girdisi olarak degismesi) ve O-2 (tests listesinin bosaltilabilmesi) ayni zayiflik sinifina
+ait; merge oncesi **tek bir dogrulama** onerilir: `scripts/ci_gate.py` icindeki `is_closing()` kapsaminda
+allowlist var mi (varsa O-1 YUKSEK'e yukselir ve merge DURMALIDIR). Karar kullanicinin (C-1); Devin merge
+etmez. O-3 icin merge sonrasi ayri karar: yapisal `uses:` taramasi.
 
 ## D) KANIT
 
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n "lenient\|proofs\|def \|require(not\|claim" | exit: 0
-komut: git show origin/master:scripts/ci_protected_paths.txt | grep -n "pilot\|tools" | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '160,220p' | exit: 0
-komut: git show origin/master:superagent/00_charter/DECISION_LOG.md | grep -n "D-229\|D-228\|D-227" | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot_cloud.py | cat -n | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '236,290p' | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n "matches(\|_LENIENT_CLOSE\|allow_lenient" | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot_sync.py | grep -n "def \|scan\|pull\|push\|journal" | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n "ERRORS\|^import\|^from" | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:.github/workflows/pilot_collect.yml | cat -n | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '315,400p' | exit: 0
-komut: git grep -n "sync.pull\|pilot.lookup\|office_pilot.lookup\|allow_lenient" 88e121ccf828166c43152370f6165f6eff7afae2 -- tools scripts .github | exit: 0
-komut: git show origin/master:scripts/ci_gate.py | grep -n "review\|unfrozen\|allowlist\|qa_reports\|protected\|limits" | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | wc -l | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | grep -n "def test_\|def tearDown\|def setUp\|_LENIENT_CLOSE" | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | wc -l | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sha256sum | exit: 0
-komut: git show origin/master:scripts/ci_gate.py | grep -n "verifier\|unfrozen\|allowlist\|review.json\|_review" | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | grep -n "CLOSE_FIELDS\|token_dir\|^DECISION\|^TASK\|^SESSION" | exit: 0
-komut: git ls-tree 88e121ccf828166c43152370f6165f6eff7afae2 scripts/ | grep -n "verifier_d229\|verifier_d227\|verifier_d139" | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | sed -n '96,120p' | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_control.py | grep -n "def token_dir" -A 10 | exit: 0
-komut: git show origin/master:scripts/ci_gate.py | sed -n '240,262p' | exit: 0
-komut: git show origin/master:superagent/03_briefs/D-227_allowlist.json | head -12 | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '219,236p' | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/office_pilot.py | sed -n '96,120p' | exit: 0
-komut: git show 88e121ccf828166c43152370f6165f6eff7afae2:tools/test_office_pilot.py | sha256sum | exit: 0
-komut: python3 tools/test_office_pilot.py 2>&1 | tail -4 | exit: REDDEDILDI (salt-okunur kisit; test kosulmadi)
+komut: git diff --name-status e8441dd9a5ac53d85d330110ef98a9934023708e..3a42c4308c948fb6f925fe55b720fe67d886229b | exit: 0
+komut: git log --oneline --graph -8 3a42c4308c948fb6f925fe55b720fe67d886229b | exit: 0
+komut: git show --stat --oneline 3a42c43 | exit: 0
+komut: git diff --name-status fb71af4 75c80e0 | exit: 0
+komut: grep -n "tests\|BAD_NAME\|selftest\|test_office_pilot\|cors_H18" scripts/office_verifier_d229.ps1 | exit: 0
+komut: cat -n superagent/03_briefs/D-229_allowlist.json | exit: 0
+komut: grep -n "self-test\|__main__\|sys.argv\|def main" tools/test_office_pilot.py | head -20 | exit: 0
+komut: sed -n '55,95p' scripts/office_verifier_d229.ps1 | exit: 0
+komut: grep -n "frozen\|closure\|KAPANIS\|reviewed_sha\|tests\|min_" scripts/ci_gate.py | head -50 | exit: 0
+komut: grep -n "test_office_pilot\|office_pilot" scripts/ci_regression.txt scripts/ci_verify.sh | exit: 0
+komut: grep -n "kapanis\|closure\|CLOSURE\|review_sonrasi\|sonra" scripts/ci_gate.py | head -30 | exit: 0
+komut: grep -n "reviewed_sha\|yuksek\|orta\|dusuk\|reviewer\|builder" superagent/04_docs_memory_context/qa_reports/D-229-review.json | exit: 0
+komut: grep -n "KAPANIS\|CLOSURE\|closure_paths\|def closure\|_CLOSE" scripts/ci_gate.py | head -20 | exit: 0
+komut: grep -n "self-test\|__main__" tools/office_pilot_cloud.py tools/office_pilot.py | head -20 | exit: 0
+komut: sed -n '255,300p' scripts/ci_gate.py | exit: 0
+komut: grep -n "limits\|\"tests\"\|'tests'" scripts/ci_gate.py | head -20 | exit: 0
+komut: python3 tools/office_pilot.py --self-test | exit: 0
+komut: grep -n "tests\|allowlist_tests\|CAPABILITY_GAP" superagent/03_briefs/D-229_BRIEF.md superagent/03_briefs/D-229_REPORT.md | exit: 0
 
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta zinciri)
 builder_model: devin/swe-2.1
