@@ -30,5 +30,7 @@
     "superagent/00_charter/DECISION_LOG.md": 340
   },
   "frozen": [],
-  "tests": ["tools/test_office_pilot.py"]
+  "tests": [
+    "test_office_pilot"
+  ]
 }

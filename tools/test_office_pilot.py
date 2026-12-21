@@ -190,7 +190,8 @@ class PilotTests(unittest.TestCase):
     def sync_repo(self):
         """Gecici bare remote + bos calisma kopyasi; sync env hazir."""
         base = tempfile.mkdtemp(dir=stream.ROOT, prefix=".d209-sync-")
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", base], check=False))
+        import shutil
+        self.addCleanup(lambda: shutil.rmtree(base, ignore_errors=True))
         remote = os.path.join(base, "remote.git")
         work = os.path.join(base, "work")
         for path, argv in ((remote, ["git", "init", "--bare", remote]),
