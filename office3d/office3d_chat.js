@@ -41,6 +41,9 @@ function install() {
   return { log, form, input, send };
 }
 const ui = install();
+const context = mk("div", "chat-hint");
+ui.log.parentElement?.insertBefore(context, ui.log);
+export function showTask(text) { context.textContent = text; }
 function push(cls, txt) {
   ui.log.append(mk("div", "chat-msg " + cls, txt));
   while (ui.log.children.length > MAXMSG) ui.log.firstChild.remove();
@@ -57,6 +60,15 @@ export function bindChat(controller) {
   ui.input.addEventListener("input", () => invalidate());
 }
 async function postChat(body, version) {
+  if (badge.stale) { push("chat-sys", "Güncel değil · görev verisi bekleniyor"); return; }
+  // Control lets an explicit decision in the text override the form default.
+  const option = consoleUI.task.selectedOptions?.[0];
+  const mentions = [...body.text.matchAll(/\bd-?(\d{3})\b/gi)];
+  if (body.task_id && ((option && body.decision_id !== option.dataset.decision) ||
+      mentions.some(match => "D-" + match[1] !== body.decision_id))) {
+    push("chat-sys", "Görev ve karar eşleşmiyor");
+    return;
+  }
   if (!badge.online) { push("chat-sys", "Önce OFIS_AC ile bağlanın"); return; }
   let r;
   try {
@@ -67,11 +79,15 @@ async function postChat(body, version) {
       body: JSON.stringify(body)
     });
     r = { code: res.status, body: await res.json() };
-  } catch { push("chat-sys", "KONSOL OFFLINE"); return; }
+  } catch { if (current(version)) push("chat-sys", "KONSOL OFFLINE"); return; }
   if (!current(version)) return;
   const b = r.body || {};
   if (b.clarify) { push("chat-sys", "netleştirme: " + b.clarify); return; }
   if (b.error) { push("chat-sys", "hata: " + b.error); return; }
+  if (body.task_id && b.needs_confirm && b.decision_id !== body.decision_id) {
+    push("chat-sys", "Görev ve onay kararı eşleşmiyor");
+    return;
+  }
   if (b.needs_confirm) { card(body, b, version); return; }
   if (b.chat) {
     push("chat-res", (b.summary || "niyet") + "  exit=" + b.exit + "\n" + tail(b.tail));

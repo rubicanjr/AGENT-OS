@@ -1,0 +1,48 @@
+{
+  "decision": "D-220",
+  "unfrozen": [
+    "AGENTS.md",
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md",
+    "superagent/00_charter/ROLE_SEPARATION.md",
+    "superagent/03_briefs/D-220_BRIEF.md",
+    "superagent/03_briefs/D-220_allowlist.json",
+    "scripts/office_verifier_d220.ps1",
+    "superagent/03_briefs/D-220_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-220.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-220_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-220-review.json"
+  ],
+  "unfreeze_scope": {
+    "AGENTS.md": "Yalniz §1b review kaydi commit kurali",
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md": "Yalniz satir 38 basligi: D-220 kayit commit kurali (inceleme O-1)",
+    "superagent/00_charter/ROLE_SEPARATION.md": "Yalniz satir 68 ve 93: D-220 kayit commit kurali (inceleme O-1)",
+    "superagent/03_briefs/D-220_BRIEF.md": "Karar ve gerekce",
+    "superagent/03_briefs/D-220_allowlist.json": "Yol, limit ve test tanimi",
+    "scripts/office_verifier_d220.ps1": "D-139 sablonunda yalniz karar numarasi",
+    "superagent/03_briefs/D-220_REPORT.md": "Olcumler",
+    "superagent/04_docs_memory_context/qa_reports/D-220.json": "BUILDER oz degerlendirmesi",
+    "superagent/00_charter/DECISION_LOG.md": "Yalniz karar satiri",
+    "superagent/03_briefs/D-220_INDEPENDENT_REVIEW.md": "Yalniz bagimsiz inceleyici raporu",
+    "superagent/04_docs_memory_context/qa_reports/D-220-review.json": "Yalniz bagimsiz inceleme kaydi"
+  },
+  "limits": {
+    "AGENTS.md": 140,
+    "superagent/03_briefs/D-220_BRIEF.md": 70,
+    "superagent/03_briefs/D-220_allowlist.json": 60,
+    "scripts/office_verifier_d220.ps1": 125,
+    "superagent/03_briefs/D-220_REPORT.md": 50,
+    "superagent/04_docs_memory_context/qa_reports/D-220.json": 28,
+    "superagent/00_charter/ROLE_SEPARATION.md": 100,
+    "superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md": 50,
+    "superagent/03_briefs/D-220_INDEPENDENT_REVIEW.md": 150,
+    "superagent/04_docs_memory_context/qa_reports/D-220-review.json": 40
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "review_prep",
+    "journal_sha_unchanged"
+  ]
+}

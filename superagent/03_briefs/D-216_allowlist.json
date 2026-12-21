@@ -1,0 +1,48 @@
+{
+  "decision": "D-216",
+  "unfrozen": [
+    "superagent/03_briefs/D-216_BRIEF.md",
+    "superagent/03_briefs/D-216_allowlist.json",
+    "scripts/office_verifier_d216.ps1",
+    "tools/agent_packager.py",
+    "superagent/05_skills/agent_packages/skill_premium_elevation.agent_package.json",
+    "scripts/ci_regression.txt",
+    "superagent/03_briefs/D-216_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-216.json",
+    "superagent/00_charter/DECISION_LOG.md",
+    "superagent/03_briefs/D-216_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-216-review.json"
+  ],
+  "unfreeze_scope": {
+    "superagent/03_briefs/D-216_BRIEF.md": "D-216 kapsamı ve kabul ölçütleri",
+    "superagent/03_briefs/D-216_allowlist.json": "Yol, limit ve test tanımı",
+    "scripts/office_verifier_d216.ps1": "D-139 şablonunda yalnız karar numarası",
+    "tools/agent_packager.py": "Güncel ve eski biçim, kaynak eşliği, araç listesi ve paket testleri",
+    "superagent/05_skills/agent_packages/skill_premium_elevation.agent_package.json": "Yalnız güncel kaynaktan üretilen paket",
+    "scripts/ci_regression.txt": "Paketleyici test tabanını ekle",
+    "superagent/03_briefs/D-216_REPORT.md": "Ölçümler ve açık kabul adımları",
+    "superagent/04_docs_memory_context/qa_reports/D-216.json": "BUILDER öz değerlendirmesi",
+    "superagent/00_charter/DECISION_LOG.md": "Yalnız operatör karar satırı",
+    "superagent/03_briefs/D-216_INDEPENDENT_REVIEW.md": "Yalnız bağımsız inceleyici raporu",
+    "superagent/04_docs_memory_context/qa_reports/D-216-review.json": "Yalnız bağımsız inceleme kaydı"
+  },
+  "limits": {
+    "superagent/03_briefs/D-216_BRIEF.md": 80,
+    "superagent/03_briefs/D-216_allowlist.json": 75,
+    "scripts/office_verifier_d216.ps1": 125,
+    "tools/agent_packager.py": 285,
+    "superagent/05_skills/agent_packages/skill_premium_elevation.agent_package.json": 55,
+    "scripts/ci_regression.txt": 26,
+    "superagent/03_briefs/D-216_REPORT.md": 70,
+    "superagent/04_docs_memory_context/qa_reports/D-216.json": 28
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "agent_packager",
+    "test_agent_runner",
+    "skill_lint",
+    "journal_sha_unchanged"
+  ]
+}
