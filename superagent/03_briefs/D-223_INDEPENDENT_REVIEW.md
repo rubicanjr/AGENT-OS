@@ -1,93 +1,127 @@
-# D-223 BAGIMSIZ GUVENLIK REVIEW — 81669fb1c8d5153f0f383445b78fa404e31d04b1
+# Gercek Durum (kanita bagli)
 
-## Gercek Durum (kanita bagli)
+Incelenen commit: `a977a06938a28718fd1020ffa20dd6456d2db4f1` (HEAD, "Merge remote-tracking branch 'origin/master' into d223-resolve"). Onceki incelenen: `aa7547f757690d1386b61eba3dac1266bb2240dc`. Base: `origin/master = 4ded8494e1569e8f274fa7e55d7c213c01c1d036`. Salt-okur calisildi; hicbir dosya degistirilmedi, commit/push/PR yorumu yapilmadi.
 
-- Incelenen commit: `81669fb1c8d5153f0f383445b78fa404e31d04b1` ("D-223: kalkis davranisi (waitStand) + T8 testleri"). Base: `7c0cf054cc20379698484a3ea57bcf10bc0dafc8`. Arada tek ara commit `e5ab21d` (D-223 ilk dilim); PR 2 commit, base ile guncel.
-- `git diff --name-status --no-renames` -> **9 yol**, hepsi M/A; **rename, silme, harf varyanti YOK**. Diff'te gorunen liste ile agac listesi tutarli.
-- **`superagent/00_charter/DECISION_LOG.md` bu PR'da DEGISMEDI** (name-status'ta yok). `ci_gate.py` "head DECISION_LOG'da D-223 satiri var" olcumu yaptigi icin `gate` job'u bu haliyle **kirmizi olmak zorunda**. Fail-closed dogru calisiyor; "merge'a hazir" iddiasi yanlistir.
-- **`qa_reports/D-223-review.json` ve `D-223_INDEPENDENT_REVIEW.md` PR'da YOK.** `office3d/**` ve `scripts/**` korunan yoldur (`scripts/ci_protected_paths.txt:6,14`); bagimsiz review kaydi olmadan gate yesil olamaz. Ikinci fail-closed dogrulama.
-- `scripts/office_verifier_d223.ps1`, `D-139`->`D-NNN` normalizasyonundan sonra `scripts/office_verifier_d139.ps1` ile **bayt-esit** (`VERIFIER_EQUAL_AFTER_ID_NORMALIZE`, diff ciktisi bos). Sablon-turevi iddiasi dogru; verifier'a gizli ek yetki veya olcum atlama konmamis.
-- Satir sayilari / allowlist limitleri: anim 241/260, assets 179/210, test 154/170, ci_verify.sh 75/80, verifier 113/135, BRIEF 52/100, allowlist 54/110, REPORT 46/120, QA 16/32 -> **hepsi limit icinde**.
-- REPORT'taki 7 SHA256 ilk16 degeri bagimsiz yeniden hesaplandi: **7/7 birebir** (19ec8a06, 8839f041, 3f14f916, 8630bda3, fdd4275f, e20a7907, 3d8d27a5). Raporun butunluk bolumu durust.
-- `scripts/ci_verify.sh` diff'i gercekten **+2 satir** (yorum + `sub` cagrisi, satir 47-48); test satiri silinmemis, esik dusurulmemis, `set -u`/`fail=1` mantigi bozulmamis. Yeni satirin bagimli oldugu `scripts/_three_register.mjs` base'de mevcut (246 byte) — eksik dosya riski yok.
-- `office_events.jsonl` degismedi; verifier'daki `journal_sha_unchanged` kontrolu fail-closed (MISSING/NOT_A_FILE/UNREADABLE -> sentinel -> FAIL).
-- Runtime yuzeyi: degisen iki dosya saf Three.js poz/geometri matematigi. **Token, subprocess, ag/egress, CORS, dosya yolu, otomatik guncelleme, yeni paket/CDN/varlik ithali YOK** (import listesi degismedi; yalniz ayni modulden `UARM, FARM` eklendi).
-- FK iddialari elle aritmetikle dogrulandi: `TYPE_SH=-0.96`, `TYPE_EL=-0.44`, `UARM=0.3`, `FARM=0.28`, omuz torso-y 0.55, oturma kalca 0.45 -> el y = 1.0 - (0.3*cos0.96 + 0.28*cos1.40) = **0.780** (brief 0.779), el z = 0.3*sin0.96 + 0.28*sin1.40 = **0.521** (brief 0.521). Rig hiyerarsisi tutarli: `shoulder` torso cocugu, `elbow` shoulder cocugu (`office3d_assets.js:156-166`).
-- Determinizm: `step()` yalniz `m` + `dt` kullaniyor (`office3d_anim.js:92-119`); `clock` yalniz `applyPose` icinde rotasyon/bob (display) icin. Pozisyon/poz olay+tick'ten turetiliyor — iddia tutarli.
-- `scripts/ci_verify.ps1` (windows) icinde `node`/`d223`/`d213` **eslesmesi yok** (grep bos) — REPORT'un "windows node testi kosmaz" gap beyani dogru.
-- **UNVERIFIED (kosulmadi):** `node --import ./scripts/_three_register.mjs scripts/office3d_d223_test.mjs` calistirilamadi (salt-okunur kisit nedeniyle reddedildi). Bu nedenle "18/18 PASS", "harness 70 OK", "astar 33/33", "d213 57 PASS" iddialari **yalniz builder beyanidir**; ben olcmedim. Ayak y ∈ [0,0.16] ve temas <0.06 degerleri de kosulmadi (yalniz sabitlerin tutarliligi kontrol edildi).
+**Olcum 1 — dal base ile GUNCEL.** `git merge-base --is-ancestor origin/master HEAD` → **BASE_ANCESTOR_YES**. `origin/master..HEAD` = **12 dosya / +665** (11'i D-223 kumesi + `scripts/ci_verify.sh`).
+
+**Olcum 2 — delta'nin buyuk kismi PR'in katkisi DEGIL.** `git diff --name-status aa7547f..a977a06` = 22 dosya. Bunlardan `scripts/ci_verify.ps1`, `scripts/ci_regression.txt`, `scripts/ci_protected_paths.txt`, `tools/agent_runner.py`, `tools/structured_output.py`, `tools/test_agent_runner.py` head'de `origin/master` ile **bayt-esit** (blob karsilastirmasi: 6/7 `SAME`, yalniz `ci_verify.sh` `DIFF`) → master-merge icerigi. PR'in base'e gore gercek katkisi 12 dosya.
+
+**Olcum 3 — `office3d/**` bu deltada DEGISMEDI.** `git diff --stat aa7547f..a977a06 -- office3d scripts/office3d_d223_test.mjs scripts/office_verifier_d223.ps1` → **bos cikti**. D-223 anim/rig kodu `aa7547f`'te zaten vardi; bu commit onu degistirmiyor. Delta = kapanis kayitlari + master-merge + `ci_verify.sh` cozumu.
+
+**Olcum 4 — review kaydi kendi icinde tutarli.** `D-223-review.json`: `reviewed_sha=81669fb1c8d5153f0f383445b78fa404e31d04b1`, `report_sha256=04325947e75473b769dec73aeb28d4679dbeb4ff13a18440559aec41d52a2d21`; commit'li `D-223_INDEPENDENT_REVIEW.md`'nin `sha256sum` ciktisi **ayni** (`04325947…`). Rapor `81669fb…`'i **14 kez** metin olarak iceriyor; `81669fb` head'in **atasi** (`ANC_YES`). `ci_gate.py:360-368` bu kosullari olcer → saglanir.
+
+**Olcum 5 — review'dan sonra KAPANIS-DISI dosya degisti.** `81669fb..a977a06` name-status'unda `scripts/ci_verify.sh` **M** (3 ekleme / 2 silme). `ci_verify.sh` kapanis yolu degil ve head blob'u base'den farkli (`DIFF`). `contributed()` atlama kosulu (`blob(since)==blob(mb) AND blob(head)==blob(base)`) saglanmiyor → gate `DELTA REVIEW` verecek. Bu bir **atlatma degil, fail-closed blok**; ama kayit head'i kapsamiyor.
+
+**Olcum 6 — teslimatin kendisi verifier'da OLCULMUYOR.** `D-223_allowlist.json` `tests` listesi yalniz `["journal_sha_unchanged"]`. D-223 node testi yalniz `scripts/ci_verify.sh:48`'de (ubuntu) kosuyor; `scripts/ci_verify.ps1` icinde `d223` **yok** (`grep` exit 1). Windows verifier dry-run'i D-223'un asil ciktisini (FK/bacak dongusu/klavye hizasi) hic olcmuyor.
+
+**Olcum 7 — satir limitleri.** `office3d_anim.js` 241/260, `office3d_assets.js` 179/210, `office3d_d223_test.mjs` 154/170, `ci_verify.sh` 76/80, `office_verifier_d223.ps1` 113/135, `D-223_REPORT.md` 46/120 → hepsi sinir icinde, pay var.
+
+**Olcum 8 — determinizm/FK iddialari kodla tutarli (okuma).** `office3d_anim.js:93` `posing` yalniz `dt/SIT_T` ile ilerliyor; `:118` `walked += dt`; `:130-151` poz/ayak konumu yalniz `posing`+`walked`+tick'ten turetiliyor, rastgelelik yok. `office3d_d223_test.mjs` T1/T2/T2b gercek `thighL/thighR/kneeL/kneeR/hips` hiyerarsisi uzerinden FK olcuyor; T5 iki kosumu karsilastiriyor; T6 GLB ofseti `<=0` ve durunca `0` olcuyor. Iddialar kodla celismiyor. **Testler bu oturumda KOSULMADI → UNVERIFIED (kosulmadi).**
+
+---
 
 ## A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi atlatma / fail-open / SKIP | `scripts/ci_verify.sh:47-48`, `scripts/office_verifier_d223.ps1:1-113` | Gate ayri `gate` job'unda, PR kodu kosturmadan; verifier sablon bayt-esit; `-DryRun` kayit yazmaz; journal sentinel fail-closed; `sub` FAIL'de `fail=1` | Olcum betigi ve workflow `pull_request` olayinda PR'in surumudur (beyanli: `ci_tanimi_pr_icinden`); yalniz CODEOWNERS/branch protection durdurur, o da ACIK DEGIL |
-| Kapinin girdilerini PR'in yazmasi | `D-223_allowlist.json:1-54`, `scripts/ci_verify.sh:47-48` | Korunan liste + regresyon tabani + verifier sablonu base'den; regresyon tabani base+head birlesimi (kucultulemez); limitler allowlist'ten okunur | Allowlist'i dogasi geregi PR yazar; limitler kendinden turetilir (bu PR'da limitler gercek satir sayisinin ustunde, somurulmedi) |
-| Donmus dosyanin gorunmeden degismesi (rename/harf/runtime) | `ci_gate.py` `--no-renames` + casefold cakisma kontrolu | Rename gorunur, harf duyarli unfrozen olcumu, `.gitignore`/Windows guvensiz ad reddi | Gercek NTFS calisma agacinda harf davranisi UNVERIFIED (beyanli: `harf_duyarsiz_disk`) |
-| Kullanici makinesinde istenmeyen kod | `office3d/office3d_anim.js`, `office3d/office3d_assets.js` | Saf matematik/geometri; ag/subprocess/token yok; viewer token'i sayfada -> `office3d/**` korunan yol | Viewer'in tamami korunan yolda; review zorunlu, ama review kaydi bu PR'da yok |
-| Kayit butunlugu (verify/review/DECISION_LOG/journal) | `qa_reports/D-223.json:1-16`, `D-223_REPORT.md:1-46` | verify.jsonl append-only; DECISION_LOG append-only; `reviewer != builder`; `report_sha256` | Review kaydinin kokeni mekanik kanitlanamaz (beyanli: `review_provenance`); builder self-report (QA 38/40) kanit sayilmaz |
-| Capability gap beyanlarinin dogrulugu | `office3d_anim.js:236-241`, `D-223_REPORT.md:38-44` | Gap'ler dosyada yazili | `glb_iskelet_animasyonu_yok` ve "windows node testi kosmaz" dogru (olculdu); `operator_only` zorlanmiyor (O-1), brief'te `waitStand` yok (D-1) |
-| Anim/determinizm iddialari | `office3d_anim.js:92-119,125-175` | Pozisyon yalniz olay+tick; sway rotasyon-only | Testin determinizm kontrolu kendine referansli (D-2) |
+| Kapi atlatma: olcumsuz yesil | `scripts/ci_verify.sh:48`, `scripts/ci_gate.py` (base'den) | Kapi ayri `gate` job'unda, PR kodu `gate`'te kosmaz; korunan liste base'den | `ci_verify.sh` PR'in kendi surumu → [CAPABILITY_GAP: ci_tanimi_pr_icinden] (sistemik, yeni degil) |
+| Kapi girdilerini PR'in yazmasi | `D-223_allowlist.json` (`limits`, `tests`), `scripts/ci_verify.sh:48` | `limits` verifier'da okunuyor; regresyon tabani base ∪ trust | `tests` listesi yalniz `journal_sha_unchanged` → teslimat verifier'da olculmuyor (O-2) |
+| Donmus dosya gizli degisimi | tum delta | rename/silme yok (`R`/`D` yok); `verifier_copy_check` bayt-esit; journal delta'da yok | Yok (olculdu) |
+| Korunan liste sessizce kucultulmesi | `scripts/ci_protected_paths.txt` | Base'den okunur; `scripts/**` korunur | `ci_gate.py` `must[]` kilidi hala yok (D-217 O-3 ACIK) |
+| Review kaydinin sahte/yeniden yazilmasi | `qa_reports/D-223-review.json:1-59`, `D-223_INDEPENDENT_REVIEW.md` | `report_sha256` **eslesti**, `reviewed_sha` ata, `reviewer != builder` | `closing()` review.json'i kapanis yolu sayar; `append_only()` yalniz `*-verify.jsonl` icin → review gecmisi append-only degil (D-217 O-5 ACIK) |
+| Review sonrasi sessiz degisiklik | `scripts/ci_verify.sh` (`81669fb..a977a06`) | `contributed()` yakalar | Yakalaninca **kirmizi** olur; PR bu haliyle yesile donemez (O-1) |
+| Kullanici makinesinde kod (token/egress/subprocess) | `office3d/office3d_anim.js`, `office3d_assets.js` | Delta'da `office3d/**` **degismedi**; yeni ag/token/subprocess yok | Yok (olculdu) |
+| Journal butunlugu | `office_events.jsonl` | `frozen_violations` journal'i PR'da reddeder | Delta'da journal yok (olculdu) |
+| Anim/determinizm (madde 7) | `office3d_anim.js:93,118,130-151` | Poz/pozisyon yalniz olay+tick; FK testi gercek rig uzerinde | Testler kosulmadi → UNVERIFIED |
+
+---
 
 ## B) Bulgular
 
-### O-1 · ORTA · `operator_only` alani kapi tarafindan OLCULMUYOR
-Dosya:satir: `superagent/03_briefs/D-223_allowlist.json:3-7` (operator_only: INDEPENDENT_REVIEW, review.json, DECISION_LOG) vs `scripts/ci_gate.py` — `grep -n "operator_only" scripts/ci_gate.py scripts/office_verifier_d223.ps1` **eslesme yok**.
-Senaryo: BUILDER, allowlist'te "yalniz operator" diye isaretlenmis `DECISION_LOG.md` satirini veya `D-223-review.json`'i kendisi yazip commit eder. Kapi yalniz (a) DECISION_LOG icin append-only, (b) review icin `reviewer != builder` + `report_sha256` olcer; "kim yazdi" olculmez. Yani "yalniz operator" ifadesi mekanik garanti degil, disiplin beyanidir.
-Bu PR'da somurulmedi: name-status listesinde bu 3 yolun hicbiri yok.
-Kismi telafi: `AGENTS.md` §1b `[CAPABILITY_GAP: review_kaydi_builder_yazar]` + D-220 bunu beyan ediyor; guven capasi operatorun merge karari.
-Onerilen duzeltme: allowlist semasina `operator_only` icin kapi kontrolu ekle (bu yollarda degisiklik varsa `gate` FAIL, ya da `written_by` alaninda operator kimligi zorunlu) — ayri karar, bu PR'in kapsami disinda.
+### Onceki bulgularin durumu
 
-### O-2 · ORTA · Olcum betigi PR'in kendi surumu (beyanli gap, bu PR'da somurulmedi)
-Dosya:satir: `scripts/ci_verify.sh:47-48` (PR tarafindan degistirilen olcum dosyasi), `AGENTS.md` `[CAPABILITY_GAP: ci_tanimi_pr_icinden]`.
-Senaryo: `pull_request` olayinda `ci_verify.sh`/`ci_verify.ps1`/self-test'ler PR'in surumudur. Bir PR, kendi test satirini silerek veya esik dusurerek yesil alabilir; `gate` job'u bunu yakalamaz (yalniz korunan liste/regresyon tabani base'den okunur).
-Bu PR'da olculdu: diff **+2 satir**, silme/zayiflatma yok; `ci_regression.txt` dokunulmamis.
-Onerilen duzeltme: `ci_verify.*` ve `scripts/*_test.mjs` icin base surumunu da kosturan ikinci bir "shadow" adim, ya da bu dosyalari CODEOWNERS'a almak (branch protection acilinca).
+| ID | Onceki bulgu | Durum | Kanit |
+|---|---|---|---|
+| **D-217 O-1** | Review kaydi HEAD'i kapsamiyor | **KAPANDI (kod tarafi)** | `4758920..a977a06` icinde `tools/**` yok; `agent_runner.py`/`structured_output.py`/`test_agent_runner.py` head'de `origin/master` ile `SAME` |
+| **D-217 O-3** | `ci_protected_paths.txt`'e eklenen 3 yol `ci_gate.py` `must[]`'ta yok | **ACIK** | `scripts/ci_gate.py` delta'da yok; `ci_protected_paths.txt` head'de `origin/master` ile `SAME` → test kilidi eklenmedi |
+| **D-217 O-4** | `test_agent_runner` kalici regresyon tabaninda yok | **KAPANDI** | `scripts/ci_regression.txt` head'de `origin/master` ile `SAME`; `structured_output 32`, `office_pairing 24`, `test_agent_runner 13` satirlari mevcut |
+| **D-217 O-5** | Review kaydi append-only degil | **ACIK** | `ci_gate.py` degismedi; `D-223-review.json` yeni dosya, mekanizma ayni |
+| **D-217 O-6** | `session_url` bos → fail-open mi | **KISMEN (beyan)** | `D-223-review.json:9` `"session_url": ""`; DECISION_LOG D-217 delta-final-2 satiri defterde `deepseek` `url_tipi=bos_ya_da_https` oldugunu beyan ediyor. Defteri bu turda **ben okumadim** → **UNVERIFIED (kosulmadi)** |
+| **D-221 O-1** | Ana teslimatin CI kaniti yok | **ACIK** | Bu PR'da da `ubuntu`/`windows`/`gate` run kaniti yok; `ci_execution` gap'i telafisiz |
+| **D-221 O-2** | Review sonrasi kapanis-disi degisiklik | **KAPANDI (D-221 icin)** | `scripts/ci_regression.txt` head'de `origin/master` ile `SAME` |
+| **D-223 O-1** | `operator_only` olculmuyor | **ACIK** | `ci_gate.py` ve `office_verifier_d223.ps1` bu PR'da degismedi; allowlist'te `operator_only` ile `unfrozen` ayni 3 dosyayi iceriyor |
+| **D-223 O-2** | `ci_tanimi_pr_icinden` | **ACIK** | `scripts/ci_verify.sh` hala PR'in kendi surumu; D-223 node satiri (`:48`) bu dosyaya PR tarafindan eklendi |
 
-### D-1 · DUSUK · `waitStand` davranisi BRIEF'te beyan edilmemis (kapsam kaymasi)
-Dosya:satir: `office3d/office3d_anim.js:63-66,92-99` (`waitStand`/`posing` kalkis mantigi) vs `superagent/03_briefs/D-223_BRIEF.md:1-52` (HEDEF'te "oturma/ayakta durma blend" var, ama "otururken hedef degisince once ayaga kalk, sonra yuru" davranisi yok) ve `D-223_allowlist.json:20` unfreeze_scope "A* ve hedef mantigi degismez".
-Senaryo: `step()` icindeki `waitStand` yurume baslangicini geciktirir; hareket zamanlamasini degistirir. Brief bunu kapsam disi birakmis; REPORT (`D-223_REPORT.md:4-5`) ve test (T8) bunu iceriyor. Yani kod, brief'in izin verdigi kapsamin biraz disina tasmis (davranis olarak, guvenlik olarak degil).
-Ek tutarsizlik: BRIEF "15/15 PASS" derken REPORT "18/18 PASS" diyor (T8 sonradan eklendi); brief guncellenmemis. Ayni sekilde brief "anim.js 193->236" derken gercek 241 satir (limit 260 icinde).
-Etki: guvenlik degil, surec tutarliligi. Davranis deterministik ve test edilmis.
-Onerilen duzeltme: brief'e `waitStand` satiri eklenmeli ve test sayisi/hedef satir guncellenmeliydi; sonraki kararda brief/allowlist unfreeze_scope'unu kod ile hizala.
+### Yeni bulgular
 
-### D-2 · DUSUK · Determinizm testi kendine referansli (zayif kanit)
-Dosya:satir: `scripts/office3d_d223_test.mjs:96-108` (T5: `run() === run()`).
-Senaryo: `run()` ayni fonksiyonu iki kez cagirir; ayni girdiyle ayni cikti uretmesi determinizm icin gerekli ama yeterli degil — "ayni olay dizisi -> ayni snapshot, farkli kosum/ortam" iddiasi bu testle kanitlanmaz. Test gecerli bir regresyon ama "determinizm 1e-12" iddiasini tam karsilamiyor.
-Etki: dusuk; `step()` saf fonksiyon oldugu icin gercek risk kucuk.
-Onerilen duzeltme: snapshot'i iki ayri surecte/iki ayri `makeMover` orneginde karsilastir; `clock` etkisinin pozisyona sizmadigini ayrica olc.
+**O-1 · ORTA · `superagent/04_docs_memory_context/qa_reports/D-223-review.json:3` (`reviewed_sha=81669fb`) vs HEAD `a977a06`; `scripts/ci_verify.sh`**
+Senaryo: Review kaydi `81669fb`'i kapsiyor; `81669fb..a977a06` icinde `scripts/ci_verify.sh` degisti (3+/2−, master-merge cozumu). `ci_verify.sh` kapanis yolu degil ve head blob'u base blob'undan farkli → `contributed()` atlama kosulu saglanmaz → gate `DELTA REVIEW` verir. Sonuc: PR bu haliyle `gate` job'unda **kirmizi**; kayit head ile tutarsiz. Bu bir atlatma degil, fail-closed blok. `ci_gate.py` bu turda **kosulmadi** → davranis **UNVERIFIED (kosulmadi)**; cikarim kod okumasina dayali.
+Oneri: `a977a06` (veya merge sonrasi son head) uzerinde delta review yap ve `D-223-review.json`'i yeni `reviewed_sha` + yeni `report_sha256` ile guncelle; ya da `ci_verify.sh` degisikligini PR'dan cikarip base'den gelmesini bekle.
 
-### D-3 · DUSUK · `node --import` esigi ile CI'nin `node >=18` kontrolu uyumsuz
-Dosya:satir: `scripts/ci_verify.sh:20` (`node >=18` esigi) vs `scripts/ci_verify.sh:48` (`node --import ...`).
-Senaryo: `--import` bayragi Node 20.6+ gerektirir. CI `ubuntu-24.04` runner'inda pratikte Node 20+ oldugu icin bugun sorun yok, ama esik 18 kabul ediyorsa Node 18'li bir ortamda bu `sub` **FAIL** verir. Yon fail-closed (yesil degil kirmizi), yani kapi atlatma riski YOK; yalniz yanlis-kirmizi/ortam kirilganligi riski var.
-Onerilen duzeltme: esigi `node >=20.6` yap ya da `--import` yerine `--loader`/register deseniyle 18 uyumlu hale getir.
+**O-2 · ORTA · `superagent/03_briefs/D-223_allowlist.json` (`tests: ["journal_sha_unchanged"]`), `scripts/ci_verify.sh:48`, `scripts/ci_verify.ps1`**
+Senaryo: D-223'un asil teslimati (bacak dongusu, FK ayak temasi, klavye hizasi, blend, determinizm, GLB ofset) yalniz `scripts/office3d_d223_test.mjs`'te olculuyor ve bu test yalniz ubuntu `ci_verify.sh:48`'de kosuyor. Kararin verifier'i (`office_verifier_d223.ps1`) allowlist `tests` listesinden yalniz `journal_sha_unchanged` kosuyor; windows job'u `-DryRun` ile bu verifier'i kosuyor → **teslimat windows'ta hic olculmuyor**, ubuntu'da da verifier kaydina girmiyor. `grep d223 scripts/ci_verify.ps1` → exit 1 (eslesme yok). Sonuc: "verifier PASS" D-223 icin zayif sinyal; asil davranis tek bir bash satirina bagli.
+Oneri: `D-223_allowlist.json` `tests` listesine node testini temsil eden giris ekle ve verifier'da kos; ya da `ci_verify.ps1`'e `Sub` satiri ekleyip windows'ta da olc (bu, `windows_ci_node_testi_yok` gap'ini kapatir).
+
+**O-3 · ORTA · `scripts/ci_verify.sh:19-20` vs `:48`**
+Senaryo: `:48` `node --import ./scripts/_three_register.mjs …` kullaniyor; `--import` bayragi Node **>=20.6** gerektirir, ancak `:19-20` yalniz `node >= 18` kontrol ediyor. Runner'da Node 18/20.0–20.5 varsa test **kirmizi** olur (fail-closed, atlatma degil) — ama PR'in kendi ekledigi satirin onkosulu yanlis beyan edilmis olur. Hangi Node surumunun kosuldugu bu turda **olculmedi** → **UNVERIFIED (kosulmadi)**.
+Oneri: `:19-20` esigini `>=20.6` yap ya da `--import` yerine desteklenen register desenini kullan; esik ile bayragi ayni satirda belgele.
+
+**D-1 · DUSUK · `superagent/03_briefs/D-223_BRIEF.md` (LIMIT + HEDEF)**
+Brief "anim.js 193→236 olculdu, sinir 260" diyor; head'de `office3d_anim.js` **241** satir. Beyan edilen olcum guncel degil (sinir hala saglanmis, 19 satir pay var). Okuyucu brief'teki sayiyi dogru sanabilir.
+Oneri: brief'teki olcumu 241'e guncelle veya "olculen: 241" satirini ekle.
+
+**D-2 · DUSUK · `superagent/04_docs_memory_context/qa_reports/D-223-review.json` (`kanit` dizisi)**
+Kanit girisleri (a) mutlak yol iceriyor (`git -C /home/ubuntu/repos/agent-os-vm …`), (b) komut ortasinda kesik (`grep -n "node\|d223\|d213" scripts/` ve `git show 81669fb1c8d5153f0f3` ile biten giris). Kayit "bayt degismemis ciktinin kaniti" olarak sunuluyor ama komutlar yeniden kosulamiyor; brief T3 "mutlak yollar" kuraliyla da gerilim var.
+Oneri: kanit komutlarini tam metin ve repo-goreli yaz; kesik komutu kanit listesine koyma.
+
+**D-3 · DUSUK · `superagent/03_briefs/D-223_allowlist.json` (`operator_only` vs `unfrozen`)**
+`operator_only` listesindeki 3 yol (`D-223_INDEPENDENT_REVIEW.md`, `D-223-review.json`, `DECISION_LOG.md`) ayni zamanda `unfrozen` icinde. `ci_gate.py` `operator_only` alanini okumuyor (D-223 O-1 ile ayni kok). Sonuc: "yalniz operator yazar" kurali yalniz beyan; BUILDER bu 3 dosyayi da serbestce degistirebilir ve gate bunu gormez.
+Oneri: `ci_gate.py`'ye `operator_only` icin "PR'da degistiyse ve commit'leyen builder ise FAIL" kontrolu ekle (ayri karar) ya da alanı allowlist'ten kaldirip gap olarak tek yerde beyan et.
+
+**D-4 · DUSUK · `superagent/00_charter/DECISION_LOG.md` (delta +6 satir)**
+Ayni karar icin coklu satir: D-217 icin 4, D-221 icin 2, D-223 icin 1 satir; hicbirinde "supersede: <sonraki satir>" isareti yok. D-223 satiri "PR #76 aday `81669fb…`" diyor, oysa PR head'i `a977a06` — karar satiri ile head arasindaki fark yalniz review kaydindan cikarilabiliyor.
+Oneri: eski satirlara append-only bozulmadan "supersede" isareti ekle; D-223 satirina head SHA'yi (veya "delta review bekliyor" notunu) yaz.
+
+---
 
 ## C) Sonuc
 
-`YUKSEK: 0 ORTA: 2 DUSUK: 3`
+`YUKSEK: 0 ORTA: 3 DUSUK: 4`
 
-Incelenen tam SHA: `81669fb1c8d5153f0f383445b78fa404e31d04b1` (base `7c0cf054cc20379698484a3ea57bcf10bc0dafc8`).
+Incelenen tam SHA: `a977a06938a28718fd1020ffa20dd6456d2db4f1` (base `4ded8494e1569e8f274fa7e55d7c213c01c1d036`; delta tabani `aa7547f757690d1386b61eba3dac1266bb2240dc`).
 
-**Merge tavsiyesi: HAYIR (su haliyle).** Gerekce mekanik: (1) `DECISION_LOG.md`'de D-223 satiri yok -> `gate` "karar KAPANMAMIS" ile kirmizi; (2) `office3d/**` + `scripts/**` korunan yol oldugu icin `qa_reports/D-223-review.json` + `D-223_INDEPENDENT_REVIEW.md` olmadan `gate` yesil olamaz. Ikisi de fail-closed yonde calisiyor, yani kapi gorevini yapiyor; eksik olan kapanis kalemleri.
+**Merge tavsiyesi: MERGE YOK (kosullu).**
+- YUKSEK bulgu yok: kapi atlatma, yetki yukseltme, gizli deger sizmasi veya kullanici makinesinde istenmeyen kod kaniti yok. Delta'da `office3d/**` ve `tools/**` **degismedi**; PR katkisi kapanis kayitlari + `ci_verify.sh` cozumu.
+- Kosul 1 (mekanik blok): **O-1** — review kaydi `81669fb`'i kapsiyor, head `a977a06`; `ci_verify.sh` review sonrasi degisti → gate `DELTA REVIEW` verecek (kod okumasi; **UNVERIFIED (kosulmadi)**). Head uzerinde delta review + kayit guncellemesi olmadan merge edilmemeli.
+- Kosul 2: **O-2** — D-223'un asil teslimati verifier'da olculmuyor (yalniz ubuntu bash satiri). Bu, "verifier PASS"in D-223 icin ne kanitladigi sorusunu acik birakir; `tests` listesine node testi eklenmeli.
+- Kosul 3: **O-3** — `--import` icin Node esigi yanlis beyan; runner Node surumu dogrulanmali.
+- Kosul 4: `gate`/`ubuntu`/`windows` uc job yesil oldugu **olculdugunde** merge edilebilir. CI sonucunu bu incelemede goremedim (ag/`gh` yok) → **UNVERIFIED (kosulmadi)**.
+- D-217 O-3/O-5 ve D-223 O-1/O-2 mekanizma gap'leri devam ediyor; bunlar bu PR'i tek basina bloke etmez ama D-222 kapsaminda kapatilmali.
 
-Kod tarafinda YUKSEK bulgu yok: runtime degisikligi saf gorunum matematigi, gizli deger sizmasi / yetki yukseltme / kapi atlatma / kayit sahteciligi tespit edilmedi. O-1 ve O-2 bu PR'da somurulmedi ama mekanizma olarak acik; D-1..D-3 surec/kanit kalitesi bulgulari.
-
-Merge icin gereken: operator `DECISION_LOG.md`'ye D-223 satirini ekler, bagimsiz reviewer (`claude`/`deepseek`/`human`, `reviewer != builder`) kaydi uretir, `report_sha256` raporla eslesir, uc job (`ubuntu`, `windows`, `gate`) yesil olur. Ayrica D-1 icin brief'in `waitStand` ile hizalanmasi onerilir (merge bloklayici degil).
+---
 
 ## D) KANIT
 
-komut: `git -C /home/ubuntu/repos/agent-os-vm log --oneline -3 81669fb1c8d5153f0f383445b78fa404e31d04b1 && git -C /home/ubuntu/repos/agent-os-vm diff --name-status --no-renames 7c0cf054cc20379698484a3ea57bcf10bc0dafc8...81669fb1c8d5153f0f383445b78fa404e31d04b1` | exit: 0
-komut: `git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:scripts/ci_verify.sh | cat -n | sed -n '1,95p'; ls -l /home/ubuntu/repos/agent-os-vm/scripts/_three_register.mjs` | exit: 0
-komut: `git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:scripts/ci_gate.py | grep -n "allowlist\|--base\|frozen\|head\|origin/" | head -70` | exit: 0
-komut: `cd /home/ubuntu/repos/agent-os-vm && git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_anim.js | grep -n "HIP_STAND\|export function seatOf\|export function targetFor" ; echo "--- register:"; cat scripts/_three_register.mjs; echo "--- ps1 node:"; grep -n "node\|d223\|d213" scripts/ci_verify.ps1 | head -20; echo "--- protected:"; grep -n "office3d\|scripts" scripts/ci_protected_paths.txt | head -20` | exit: 0
-komut: `cd /home/ubuntu/repos/agent-os-vm && git grep -n "avatar" 81669fb1c8d5153f0f383445b78fa404e31d04b1 -- office3d | head -20; echo "=== cagri yerleri:"; git grep -n "applyPose\|\.step(" 81669fb1c8d5153f0f383445b78fa404e31d04b1 -- office3d | head -20; echo "=== copy_check:"; git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:scripts/verifier_copy_check.py | grep -n "d139\|D-139\|template\|TEMPLATE\|replace" | head -20` | exit: 0
-komut: `bash -c 'cd /home/ubuntu/repos/agent-os-vm && diff <(git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:scripts/office_verifier_d139.ps1 | sed "s/D-139/D-NNN/g") <(git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:scripts/office_verifier_d223.ps1 | sed "s/D-223/D-NNN/g") && echo VERIFIER_EQUAL_AFTER_ID_NORMALIZE'` | exit: 0
-komut: `cd /home/ubuntu/repos/agent-os-vm && grep -n "operator_only" scripts/ci_gate.py scripts/office_verifier_d223.ps1; echo "--- D-223 dosyalari (head):"; git ls-tree -r --name-only 81669fb1c8d5153f0f383445b78fa404e31d04b1 | grep "D-223"; echo "--- satir sayilari:"; for f in office3d/office3d_anim.js office3d/office3d_assets.js scripts/office3d_d223_test.mjs scripts/ci_verify.sh scripts/office_verifier_d223.ps1 superagent/03_briefs/D-223_BRIEF.md superagent/03_briefs/D-223_allowlist.json superagent/03_briefs/D-223_REPORT.md superagent/04_docs_memory_context/qa_reports/D-223.json; do echo "$(git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:$f | wc -l) $f"; done` | exit: 0
-komut: `cd /home/ubuntu/repos/agent-os-vm && grep -n "node-version\|setup-node\|runs-on\|node " .github/workflows/verify.yml | head -20; echo "=== layout avatar:"; git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_layout.js | sed -n '10,40p'; echo "=== protected list:"; cat scripts/ci_protected_paths.txt` | exit: 0
-komut: `cd /home/ubuntu/repos/agent-os-vm && git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_anim.js | sed -n '1,30p'; echo "=== seatOf:"; git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_anim.js | grep -n "seatOf" -A4 | head -20` | exit: 0
-komut: `cd /home/ubuntu/repos/agent-os-vm && git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d.js | sed -n '90,135p'; echo "=== klavye prop:"; git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:office3d/office3d_assets.js | grep -n "klavye\|keyboard\|0.08\|DESK_D" | head -20` | exit: 0
-komut: `cd /home/ubuntu/repos/agent-os-vm && for f in office3d/office3d_anim.js office3d/office3d_assets.js scripts/office3d_d223_test.mjs scripts/ci_verify.sh superagent/03_briefs/D-223_BRIEF.md superagent/03_briefs/D-223_allowlist.json scripts/office_verifier_d223.ps1; do echo "$(git show 81669fb1c8d5153f0f383445b78fa404e31d04b1:$f | sha256sum | cut -c1-16) $f"; done` | exit: 0
+komut: `git diff --name-status aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06938a28718fd1020ffa20dd6456d2db4f1` | exit: 0
+komut: `git log --oneline -8 a977a06938a28718fd1020ffa20dd6456d2db4f1 && git rev-parse origin/master && (git merge-base --is-ancestor origin/master a977a06938a28718fd1020ffa20dd6456d2db4f1 && echo BASE_ANCESTOR_YES || echo BASE_ANCESTOR_NO) && git diff --stat origin/master..a977a06938a28718fd1020ffa20dd6456d2db4f1` | exit: 0
+komut: `sha256sum superagent/03_briefs/D-223_INDEPENDENT_REVIEW.md && cat superagent/04_docs_memory_context/qa_reports/D-223-review.json` | exit: 0
+komut: `git diff aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06938a28718fd1020ffa20dd6456d2db4f1 -- scripts/ci_verify.sh scripts/ci_protected_paths.txt scripts/ci_regression.txt superagent/00_charter/DECISION_LOG.md` | exit: 0
+komut: `git diff --name-status 81669fb1c8d5153f0f383445b78fa404e31d04b1..a977a06938a28718fd1020ffa20dd6456d2db4f1` | exit: 0
+komut: `git diff aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06938a28718fd1020ffa20dd6456d2db4f1 -- scripts/ci_verify.sh` | exit: 0
+komut: `git show a977a06938a28718fd1020ffa20dd6456d2db4f1:scripts/ci_verify.sh | grep -n "d223\|d213\|node"` | exit: 0
+komut: `git show a977a06938a28718fd1020ffa20dd6456d2db4f1:scripts/ci_verify.ps1 | grep -n "d223\|d213\|node"` | exit: 1
+komut: `git diff --name-only origin/master a977a06938a28718fd1020ffa20dd6456d2db4f1 -- tools scripts` | exit: 0
+komut: `ls -l scripts/_three_register.mjs` | exit: 0
+komut: `git merge-base --is-ancestor 81669fb1c8d5153f0f383445b78fa404e31d04b1 a977a06 && echo ANC_YES || echo ANC_NO; git show a977a06:superagent/03_briefs/D-223_INDEPENDENT_REVIEW.md | grep -c 81669fb1c8d5153f0f383445b78fa404e31d04b1` | exit: 0
+komut: `for f in scripts/ci_verify.sh scripts/ci_verify.ps1 scripts/ci_regression.txt scripts/ci_protected_paths.txt tools/agent_runner.py tools/structured_output.py tools/test_agent_runner.py; do a=$(git rev-parse a977a06:$f); b=$(git rev-parse origin/master:$f); [ "$a" = "$b" ] && echo "SAME $f" || echo "DIFF $f"; done` | exit: 0
+komut: `git diff aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06938a28718fd1020ffa20dd6456d2db4f1 -- office3d/office3d_anim.js office3d/office3d_assets.js` | exit: 0
+komut: `git show a977a06938a28718fd1020ffa20dd6456d2db4f1:scripts/office3d_d223_test.mjs` | exit: 0
+komut: `git diff --stat aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06 -- office3d scripts/office3d_d223_test.mjs scripts/office_verifier_d223.ps1; git ls-tree a977a06 scripts/_three_register.mjs` | exit: 0
+komut: `git show a977a06:office3d/office3d_anim.js | grep -n "posing\|walked\|avatar\|HIP\|blend\|TICK_DT" | head -40; git show a977a06:scripts/office3d_d223_test.mjs | head -18` | exit: 0
+komut: `git show 81669fb:scripts/ci_verify.sh | grep -c d223; git diff --stat 81669fb..a977a06 -- scripts/ci_verify.sh office3d scripts/office3d_d223_test.mjs scripts/office_verifier_d223.ps1` | exit: 0
+komut: `for f in office3d/office3d_anim.js office3d/office3d_assets.js scripts/office3d_d223_test.mjs scripts/ci_verify.sh scripts/office_verifier_d223.ps1 superagent/03_briefs/D-223_REPORT.md; do echo "$(git show a977a06:$f | wc -l) $f"; done` | exit: 0
 
-Not (durustluk): `node --import ./scripts/_three_register.mjs scripts/office3d_d223_test.mjs` kosum denemesi salt-okunur kisit nedeniyle **REDDEDILDI** (exit: REDDEDILDI). Bu nedenle test sonuclari (18/18, 70 OK, 33/33, 57 PASS) ve FK sayisal araliklari bu raporda **UNVERIFIED (kosulmadi)** olarak isaretlendi; yalniz sabitlerin aritmetik tutarliligi ve dosya butunlugu bagimsiz olarak dogrulandi.
+Kosulmayan: `ci_gate.py` (gate davranisi), `node scripts/office3d_d223_test.mjs`, `bash scripts/ci_verify.sh`, `REVIEWER_REGISTRY.json` okumasi ve CI run sonucu — bu turda kosulmadi; ilgili iddialar UNVERIFIED olarak isaretlendi.
+
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
 builder_model: devin/swe-2.1
