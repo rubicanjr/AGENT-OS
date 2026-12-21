@@ -1,33 +1,29 @@
 # Gerçek Durum (kanıta bağlı)
 
-Salt-okur inceleme. Çalışma dizini `C:\Users\rubic\Projects\AGENT-OS-MAIN`, `HEAD = 492e31a972ee8bd426b04b2d9985360acb7d0afd`, `origin/master = bd3f0d5f2f4184438b4638d136c1c1e8d5886a2a` (base, head'in atası — `ci_gate` ölçtü). Hiçbir dosya değiştirilmedi, commit/push/PR yorumu yapılmadı.
+**İncelenen commit:** `1709126fc33bcab937f20b7cd09b0215d8d90678` (HEAD, ölçüldü: `git rev-parse HEAD`). Salt-okur çalışıldı; hiçbir dosya değiştirilmedi, commit/push/PR yorumu yapılmadı.
 
-**Zorunlu üç komut (aynen koşuldu):**
+**Ortam notu (ölçüldü, sapma):** Yerelde `origin/master = 7c0cf054cc20379698484a3ea57bcf10bc0dafc8` (sizin verdiğiniz `f814405…` değil), `merge-base = bd3f0d5f…`. `git merge-base --is-ancestor origin/master HEAD` → **exit=1**, `origin/master ^HEAD` = **48 commit**. Dal base ile güncel değil → `ci_gate` "dal guncel" kontrolü FAIL.
 
-| Komut | Çıkış | Sonuç |
-|---|---|---|
-| `git diff --check origin/master...HEAD` | **exit=0** | çıktı yok (boşluk hatası yok) |
-| `git diff --stat origin/master...HEAD` | **exit=0** | 9 dosya, +699/−9 |
-| `git log --oneline -5` | **exit=0** | `492e31a`, `807f294`, `62c23f0`, `1e3c2a5`, `bd3f0d5` |
+**Zorunlu üç komut (aynen koşuldu, iki kez — base kaymasından önce ve sonra; çıktılar aynı):**
 
-**Kapsam (9 yol, `--no-renames`; rename/silme YOK — `git diff --name-status`):** `M scripts/ci_regression.txt`, `A scripts/office_verifier_d217.ps1`, `A` brief/report/allowlist/QA, `M tools/agent_runner.py`, `A tools/structured_output.py`, `M tools/test_agent_runner.py`. `DECISION_LOG.md` ve `.github/**` **değişmedi** (`git diff --stat -- .github/` boş; `DECISION_LOG` içinde `D-217` yok).
+| Komut | Çıkış |
+|---|---|
+| `git diff --check origin/master...HEAD` | **exit=0** (çıktı yok) |
+| `git diff --stat origin/master...HEAD` | **exit=0** · 13 dosya, +909/−9 |
+| `git log --oneline -5` | **exit=0** · `1709126`, `9d64538`, `1062b5c`, `492e31a`, `807f294` |
 
-**Koşulan ölçümler:**
+**Kapsam (`--no-renames`, rename/silme yok):** `M scripts/ci_protected_paths.txt`, `M scripts/ci_regression.txt`, `A scripts/office_verifier_d217.ps1`, `M superagent/00_charter/DECISION_LOG.md`, `A` brief/allowlist/rapor/review/QA, `M tools/agent_runner.py`, `A tools/structured_output.py`, `M tools/test_agent_runner.py`. `.github/**` ve `office_events.jsonl` **değişmedi**.
+
+**Benim koştuğum ek ölçümler:**
 
 | Ölçüm | Çıkış | Sonuç |
 |---|---|---|
-| `python tools/structured_output.py --self-test` (Py 3.11.9) | exit=0 | `[OK]` 30/30 — raporun 30/30 iddiası **DOĞRU** |
-| `python scripts/verifier_copy_check.py` | exit=0 | `COPY_CHECK PASS`, `esit_kopya=42`; `office_verifier_d217.ps1` D-139 şablonuyla bayt-eşit (tasarıma uygun) |
-| `python scripts/ci_gate.py --frozen-only --allowlist …D-217_allowlist.json --base origin/master` | exit=0 | `FROZEN_VIOLATIONS=0` |
-| `python scripts/ci_gate.py --base origin/master --head HEAD --branch d-217-structured-output` | **exit=1** | `CI_GATE FAIL`: (a) `head DECISION_LOG'da D-217 satırı var` FAIL, (b) `bağımsız review kaydı var … D-217-review.json` FAIL; ayrıca `[KRİTİK] korunan yol değişti: scripts/ci_regression.txt` |
-| `ci_gate.contributed(base, 62c23f0, HEAD, 217)` | — | `['scripts/ci_regression.txt','tools/agent_runner.py','tools/structured_output.py','tools/test_agent_runner.py']` → review commit edilse bile **DELTA REVIEW** şart (kontrol FAIL verir) |
-| `ci_gate.is_protected(<değişen yol>)` | — | `tools/agent_runner.py=False`, `tools/structured_output.py=False`, `tools/test_agent_runner.py=False`; `scripts/ci_regression.txt=True` |
-| `validate_response('{"a":1}', {})` (finish_reason verilmeden) | — | `action=proceed` → **varsayılanla yeşil** (O-2) |
-| `validate_response(..., finish_reason=None)` / `'X-SENTINEL-9f'` | — | `fallback` / mesaj `finish_reason bilinmiyor` — D-5 **DOĞRU** |
-| `semantic`/`validators` istisnası `RAW-SENTINEL-7` | — | mesaj yalnız `ValueError` — D-2 **DOĞRU** |
-| `Runner` ile `output_contract=None`, `schema:"bozuk"` | — | `reject` + `invalid_output` → D-4 (null) **DOĞRU** |
-| `Runner._max_attempts()` (`max_attempts=99` / `"x"`) → 2 / 2; `_validated_call` sahte `_call` ile | 2 çağrı | onarım tavanı 1 (toplam 2 çağrı) **DOĞRU** |
-| `python tools/test_agent_runner.py --self-test` | **PERMISSION DENIED** | `tools/_d100_memory.md` yazımı read-only sandbox'ta engellendi → **UNVERIFIED (koşulmadı)** |
+| `python tools/structured_output.py --self-test` | exit=0 | `[OK]` 32/32 |
+| `python tools/test_agent_runner.py --self-test` | exit=1 | `PermissionError … tools/_d100_memory.md` (benim sandbox'ım salt-okur) → **UNVERIFIED (koşulamadı)** |
+| `powershell … office_verifier_d217.ps1 -DryRun -BaseRef origin/master` | exit=1 | `DRYRUN FAIL checks=14`: `line:…D-217_REPORT.md expected=<=100 actual=107` + `selftest:test_agent_runner` (sandbox) |
+| `python scripts/ci_gate.py --base origin/master --head HEAD --branch d-217-structured-output` | **exit=1** | "dal guncel" FAIL + "review'dan sonra yalniz kapanis yollari degisti (ihlal=4)" FAIL |
+| `python scripts/verifier_copy_check.py` | exit=0 | `COPY_CHECK PASS`, d217 bayt-eşit |
+| `is_protected(<3 tool dosyasi>)` HEAD listesi / BASE listesi | — | **True / False** (beklenen zincir) |
 
 ---
 
@@ -35,79 +31,49 @@ Salt-okur inceleme. Çalışma dizini `C:\Users\rubic\Projects\AGENT-OS-MAIN`, `
 
 | Tehdit | Yüzey (dosya:satır) | Mevcut önlem | Kalan risk |
 |---|---|---|---|
-| Karar kapısı atlama (frozen/allowlist) | `scripts/ci_gate.py:420-468` (değişmedi), `D-217_allowlist.json:3-16` | Kapi BASE'den okunur; `--no-renames`, harf duyarlı unfrozen; ölçüldü `FROZEN_VIOLATIONS=0` | Kapi bu HEAD'de KIRMIZI (fail-closed); atlama yok |
-| Kapı girdilerini PR'ın yazması | `D-217_allowlist.json:31-41` (limitler), `:45-49` (test listesi) | Limitler allowlist'ten okunur; regresyon tabanı BASE ile birleşimden; korunan liste BASE'den | Limit/test seti PR'a ait — BUILDER kendi ölçüm tavanını yazar (taban düşürülemez, artırılamaz; ölçüldü zayıflayan yok) |
-| Donmuş dosyanın gizli değişimi | `scripts/office_verifier_d217.ps1` (yeni, bayt-eşit), `scripts/ci_regression.txt:22` (+1 satır, 21→22) | `verifier_copy_check` + gate frozen ölçümü | Yok (ölçüldü); rename/harf varyantı 0 |
-| LLM backend / egress / kimlik bilgisi yolu | `tools/agent_runner.py:104-127` (`urllib`, `ENV_BASE`), `:152-191`; `tools/structured_output.py` (tamamı) | `live_allowed()` opt-in, anahtar yalnız env, `scrub`, url profili sabit varsayılan | **Korunan listede değil** (`is_protected=False`): bu iki dosya için bağımsız review mekanik olarak zorunlu değil (O-1) |
-| Kullanıcı makinesinde istenmeyen kod | Diff'te `subprocess`/`eval`/`exec`/yeni ağ hedefi YOK (grep: yalnız `urllib` ve mevcut `open`) | Değişmeyen `live_allowed` + env anahtarı | `ENV_BASE` ile egress yönü env'den değiştirilebilir (bu PR'da değişmedi) |
-| Ham model değeri sızması | `structured_output.py:118-122` (zarf metni), `:130`, `:148-153`; `agent_runner.py:161-162, 186-189` | `fr` yalnız sabit sözlükten; enum/additional/duplicate mesajları değer taşımaz (R6d/R6f, ölçüldü) | Çağıranın `semantic`/`validators` metni fallback'te kullanıcıya gider (D-2, beyan edilmiş) |
-| Zarf fail-open (bilinmeyen finish_reason) | `structured_output.py:113` (varsayılan `"stop"`), `:121-122` | `COMPLETE` allowlist; `None`/`""`/bilinmeyen → fallback | **Kütüphane API'sinde argüman atlanırsa yeşil** (O-2) |
-| Kayıt bütünlüğü | `D-217_REPORT.md`, `qa_reports/D-217.json`; `DECISION_LOG` değişmedi; journal değişmedi | Gate verify kaydını append-only + CI kanıtı ister; review `report_sha256` + `reviewed_sha` atası ölçülür | Bu PR'da kayıt eklenmedi; sahte PASS yok |
-| Workflow / tedarik zinciri | `.github/workflows/verify.yml` **değişmedi** | action'lar SHA-pin (`checkout@08c6903…`), `permissions` bloklu, secret yok, `gate` PR kodunu koşmaz | Mevcut `ci_tanimi_pr_icinden` gap'i aynen duruyor (PR dışı) |
-| Derinlik / kaynak tüketimi (DoS) | `structured_output.py:33-36` (JSON), `:127-128` (şema) | `RecursionError` → `json_depth` fallback / `schema_depth` reject (R7a/R7d ölçüldü, 3000 seviye) | Yok (ölçüldü) |
+| Karar kapısı atlama | `scripts/ci_gate.py:393-469`; `scripts/ci_protected_paths.txt:13-15` | Kapi BASE'den okunur, `--no-renames`, frozen+delta+review ölçer | Liste **merge sonrası** yürürlüğe giriyor; bu PR süresince 3 tool dosyası korunmasız (O-3) |
+| Kapı girdilerini PR'ın yazması | `D-217_allowlist.json:32-43`; `scripts/ci_gate.py` (limits/unfreeze_scope: **0 atıf**) | Regresyon tabanı BASE ile birleştirilir (`ci_gate.py:414-418`) | Satır limitleri yalnız PR'ın kendi verifier'ında; kapi okumuyor (D-5) |
+| Donmuş dosya gizli değişimi | tüm diff | rename 0, symlink/gitlink 0, harf çakışması 0, `verifier_copy_check` bayt-eşit, journal diff'te yok | Yok (ölçüldü) |
+| Kullanıcı makinesinde kod (token/egress/subprocess) | `tools/agent_runner.py:104-127`, `:152-191` | Anahtar yalnız env (`:106`,`:18`), egress env ya da sabit varsayılan (`:113`), `AGENT_OS_LIVE` opt-in (`:42-60`), diff'te yeni `subprocess/eval/exec` **yok** | Onarım çağrısı istek sayısını 2'den 4'e çıkarabilir (D-8); yeni egress hedefi yok |
+| Ham model değeri sızması | `structured_output.py:110-111,127-131,170-175`; `agent_runner.py:196-201` | enum/additional/duplicate mesajları değer taşımaz (R6d/R6f ölçüldü) | Çağıranın `semantic` metni fallback'e giriyor (D-9, beyanlı) |
+| Zarf/şema fail-open | `structured_output.py:133` (varsayılan `stop`), `:147-148` (None→reject), `:112-121` (additionalProperties varsayılanı) | Runner `finish_reason` zorunlu geçiriyor (`agent_runner.py:143`) | Kütüphane doğrudan çağrısında `finish_reason` ve `{}` şema hâlâ açık (D-1/D-2) |
+| Kayıt bütünlüğü | `qa_reports/D-217-review.json:3` (`reviewed_sha=492e31a`), `DECISION_LOG.md:289` | Kapi SHA/`report_sha256`/delta ölçer | Kayıt bu HEAD'i kapsamıyor; kapi KIRMIZI (O-1) |
+| Workflow / tedarik zinciri | `.github/workflows/verify.yml` (diff'te **yok**) | Action'lar SHA-pin (`@08c6903…`), `permissions` bloklu, PR kodu `ubuntu`/`windows`'ta token'sız, `gate` PR kodu koşmaz | `ci_tanimi_pr_icinden` sistemik gap aynen duruyor (PR dışı) |
 
 ---
 
 ## B) Bulgular
 
-### O-1 · ORTA · Güvenlik-kritik LLM backend dosyaları korunan yolda değil
-**Yer:** `tools/agent_runner.py:104-127,152-191`; `tools/structured_output.py:1-227`; `scripts/ci_protected_paths.txt` (değişmedi).
-**Kanıt (ölçüldü):** `ci_gate.is_protected("tools/agent_runner.py")` = `False`, `is_protected("tools/structured_output.py")` = `False`. Bu PR'da review zorunluluğunu doğuran tek yol `scripts/ci_regression.txt` (`is_protected=True`) — yani regresyon satırı olmadan aynı backend değişikliği **incelemesiz** geçebilirdi.
-**Senaryo:** Bir sonraki PR `structured_output.validate_response`'ı (ör. enum/type kontrolünü) sessizce gevşetir; `scripts/ci_regression.txt`'ye dokunmazsa `gate` job'u "korunan yola dokunulmadı → review zorunlu değil" der ve yeşil verir.
-**Not:** `D-217_BRIEF.md`/`D-217_REPORT.md:58` bu durumu `[CAPABILITY_GAP: llm_backend_korunan_yol]` olarak **doğru** beyan ediyor; ancak "ayrı karar gerekir" ifadesi, AGENTS.md §1b'nin "token, egress, LLM/chat backend'e dokunan her iş güvenlik-kritiktir" kuralının bu dosyalarda **mekanik karşılığı olmadığını** hafifletiyor.
-**Önerilen düzeltme:** `scripts/ci_protected_paths.txt`'ye `tools/agent_runner.py`, `tools/structured_output.py`, `tools/test_agent_runner.py` eklenmesi (ayrı karar + BASE-side değişiklik); ek olarak `ci_gate` self-testine bu üç yol için `G50` benzeri zorunlu-pozitif vaka.
+### DELTA-4 ölçümü (istenen özel odak)
 
-### O-2 · ORTA · `validate_response` varsayılan `finish_reason="stop"` → zarf denetimi çağrıda atlanabilir
-**Yer:** `tools/structured_output.py:113`.
-**Kanıt (koşuldu):** `validate_response('{"a":1}', {})` → `action=proceed` (yani hiç zarf gözlenmeden yeşil); `finish_reason=None` açıkça verilirse `fallback`. `R7b`/`R5` testleri de bu varsayılanı "normal" kabul ediyor.
-**Senaryo:** Yeni bir çağıran (bu PR sonrası `validate_response`'ı doğrudan kullanan herkes) `finish_reason` taşımayı unutur; kesilmiş/yarım model yanıtı "tamam" sayılıp güvenilir kayda yazılır. Bu, O-3/D-4 ile kapatıldığı beyan edilen fail-open sınıfının kütüphane sınırında geri açılmasıdır.
-**Durum:** Runner yolu bunu **tetiklemiyor** (ölçüldü: `Runner.validate_output` `res.get("finish_reason")` geçiriyor, `None` → `fallback`). Bugün erişilebilir exploit yok; API sözleşmesi fail-open.
-**Önerilen düzeltme:** Varsayılanı `finish_reason=None` yap (o da `fallback`); zorunlu argüman haline getir; `R5`/`R7b` testlerini açık `finish_reason="stop"` ile düzelt.
-
-### D-1 · DÜŞÜK · QA öz-raporu güncel değil (25/25 ↔ 30/30)
-**Yer:** `superagent/04_docs_memory_context/qa_reports/D-217.json:15`.
-**Kanıt (koşuldu):** Dosya "structured_output 25/25" diyor; gerçek self-test **30/30** (`[OK]` sayısı ve `len(ok)==30` kapısı). `D-217_REPORT.md:14` doğru sayıyı (30/30) veriyor.
-**Etki:** Kapı bu dosyayı okumaz; ancak bu, COMMITTER'ın okuyacağı resmî öz-değerlendirmede ölçülmemiş sayı beyanıdır (AGENTS.md §2.2 ihlali).
-**Önerilen düzeltme:** QA json notunu 30/30 ile güncelle; sayıyı rapora bağla (tek kaynak).
-
-### D-2 · DÜŞÜK · `semantic`/`validators` metni fallback'te kullanıcıya gidiyor (beyan edilmiş, onay bekliyor)
-**Yer:** `tools/structured_output.py:132-145`; `tools/agent_runner.py:186-189`.
-**Kanıt (koşuldu):** İstisna metni artık taşınmıyor (yalnız `type(e).__name__`) — D-2 fixi **DOĞRU**. Ancak çağıranın döndürdüğü iş kuralı mesajı (`issue(...)`) `error_message()` üzerinden hem onarım isteğine hem `[FALLBACK:invalid_output]` kullanıcı metnine giriyor. Brief satır 18 iki karşılaştırılan değeri ister; rapor satır 40 ham model değerini yasaklıyor.
-**Senaryo:** Çağıran `issue("$.total","business", f"{total} != {beklenen}")` yazarsa modelin ürettiği ham sayı kullanıcıya/history'ye taşınır.
-**Durum:** Raporda **açıkça** beyan edilmiş ve operatör onayı istenmiş (`D-217_REPORT.md:40`) — gizli değil. Fail-closed ilkesi gereği varsayılan "metni taşıma" olmalı.
-**Önerilen düzeltme:** Operatör kararı verilene kadar `model_call` fallback metninde yalnız `loc/type` yaz; çağıran metni `verbose=True` ile opt-in olsun.
-
-### D-3 · DÜŞÜK · Regresyon tabanına yalnız `structured_output` eklendi; runner entegrasyonu taban dışı
-**Yer:** `scripts/ci_regression.txt:22`; `D-217_allowlist.json:45-49`.
-**Kanıt (ölçüldü):** Regresyon tabanı `structured_output 30` içeriyor, `test_agent_runner 22` içermiyor. Ubuntu job'u yalnız `ci_regression.txt`'deki modülleri koşar (`scripts/ci_verify.sh:24-34`); `test_agent_runner` yalnız PR'ın **kendi yazdığı** allowlist `tests` listesi üzerinden windows verifier'da koşuyor.
-**Senaryo:** Sonraki bir PR allowlist'ten `test_agent_runner`'ı çıkarır; onarım/fallback entegrasyonu hiçbir job'da koşmaz, taban düşmediği için kapı yeşil kalır.
-**Önerilen düzeltme:** `test_agent_runner 22` satırını regresyon tabanına ekle (asgari OK sayısı düşürülemez kuralı bunu kalıcı kılar).
-
----
-
-## DELTA-2 ve DELTA iddialarının ölçümü
-
-| İddia | Ölçüm (dosya:satır) | Sonuç |
+| İddia | Ölçüm | Sonuç |
 |---|---|---|
-| **D-4** `output_contract: null` fail-open kapandı | `agent_runner.py:129-134` anahtar varsa obje değilse `{"schema":None}`; `:140-143` `schema_type` **reject**; `test_agent_runner.py:121-126` R11 (null dahil) | **DOĞRU** (Runner'da `reject`+fallback ölçüldü) |
-| **D-4** derin şema `RecursionError` | `structured_output.py:127-128` `try/except RecursionError → layer2 schema_depth reject`; R7d 3000 seviye | **DOĞRU** |
-| **D-5** `finish_reason` metni kullanıcıya taşınmıyor | `structured_output.py:118-122`: bilinmeyen → `"finish_reason bilinmiyor"`; yalnız `length/max_tokens` ve `refusal/content_filter` sabit sözlüğü yazılıyor | **DOĞRU** (ham sağlayıcı değeri taşınmıyor) |
-| **D-6a** bool/int enum | `structured_output.py:90` `isinstance(v,bool)==isinstance(value,bool)`; R7e `true`↛`[1]` | **DOĞRU** |
-| **D-6b** `additionalProperties` zorunluluğu kapsam dışı | Beyan var (`REPORT:57`, `[CAPABILITY_GAP: schema_additional_default]`) | **BEYAN DOĞRU, GEREKÇE ZAYIF**: gerekçe "mevcut şemaları bozar"; repoda `output_contract` kullanan **hiçbir** şema yok (yalnız `test_agent_runner.py:87-126`), bozulacak şema mevcut değil. Risk gerçek ama sınırlı: şema `additionalProperties` belirtmezse modelin fazladan alanları güvenilir `value`'ya girer (`:100`) |
-| **D-1** korunan liste gap'i | `is_protected=False` ölçüldü | **BEYAN DOĞRU**; O-1 olarak ayrıca derecelendirildi |
-| **Önceki DELTA** O-2 / O-3 / D-2 | `62c23f0` diff'i: `RecursionError` yakalama, `COMPLETE` allowlist, `type(e).__name__` | **DOĞRU** (üçü de ölçüldü) |
-| Ham model değeri: NaN/Infinity/1e400/duplicate | `parse_constant`, `parse_float=_finite_float`, `object_pairs_hook=_dup_free` (`:13-25,32`); R6a/R6b/R6c/R6g | **DOĞRU** |
-| Bozuk `output_contract` fail-closed | `agent_runner.py:140-143` + R11 | **DOĞRU** |
-| Onarım tavanı 1 | `:145-150` clamp 1..2; sahte `_call` ile 2 çağrı ölçüldü (max_attempts=99) | **DOĞRU** |
-| Ham değer onarım isteği/fallback/history/result'a taşınmıyor | R12 işaretçisi + `enum/additional/duplicate` mesajları değersiz; **ancak** semantic metni D-2'deki gibi taşınabilir | **KISMEN** (bkz. D-2) |
+| **Y-1** üç LLM backend dosyası korunan listede | `scripts/ci_protected_paths.txt:13-15` (+3/−0); `is_protected` HEAD listesi **True**, BASE/master listesi **False**; master listesi 21, HEAD 24 desen | **DOĞRU** |
+| Y-1 zinciri: liste BASE'den okunur → PR sırasında etkisiz, merge sonrası etkin | `ci_gate.py:448-451` (`trusted(root, base, PROTECTED)`) | **DOĞRU** — bu PR'ın kendi kapısını gevşetmiyor, sonraki PR'ları sıkıyor |
+| Liste değişikliği başka kapıları gevşetiyor mu | `+3/−0`; regresyon tabanı yalnız büyüdü (`ci_regression.txt:22` +1); `ci_gate.py` diff'te **yok** (gate kodu değişmedi) | **Hayır** — saf ekleme |
+| Y-1 yeni test kilidi | `ci_gate.py:872-877` `must=[…]` içinde üç yol **yok** | **EKSİK** → O-3 |
+| **O-2** `schema=None` reject | `structured_output.py:147-148`; ölçüm: `validate_response('{"a":1}', None)` → `reject/schema_missing`; R7g testi `:242` | **DOĞRU, tutarlı** |
+| Derinlik çözümü (R7f/R7g) | `MAX_DEPTH=100` (`:5`), `_json_depth` (`:28-41`), `_unsupported(depth)` (`:73-97`); ölçüm: derinlik 100 → `proceed`, 101 → `fallback/json_depth`; döngülü şema → `reject/schema_depth` | **DOĞRU, platform bağımsız** |
+| **O-1** (eski) `finish_reason` varsayılanı | `:133` `finish_reason="stop"`; ölçüm: parametresiz çağrı → `proceed` | **HÂLÂ AÇIK**, gap olarak beyanlı (`D-217_REPORT.md:71`) |
+| Yeni atlama / tutarsızlık | `{}` şema her şeyi kabul ediyor (D-1); dizi-dışı anahtar `TypeError` (D-3); runner layer0 `reject`'i `fallback+invalid_output`'a çeviriyor (D-9) | **3 yeni düşük tutarsızlık**, YÜKSEK yok |
 
----
+### Bulgular tablosu
 
-## Sistemik (PR dışı)
-
-- **[CAPABILITY_GAP: review_provenance]** — "BUILDER review kaydını yazabilir, kayıt kökeni mekanik doğrulanamaz" riski bu PR'ın **diff'inden doğmuyor**: `D-217-review.json`/`D-217_INDEPENDENT_REVIEW.md` bu HEAD'de **commit edilmemiş** (untracked), allowlist deseni D-210 ile aynı. Gate bu HEAD'de **kırmızı** ölçüldü (`exit=1`), yani kayıt sahteciliğiyle yeşil alınmış bir durum yok. Operator 2026-12-20 kararı (D-220, PR #72) gereği kabul edilmiş açık; kalıcı çözüm D-222 (PR #75).
-- **[CAPABILITY_GAP: ci_tanimi_pr_icinden]** — `.github/workflows/verify.yml` bu PR'da değişmedi (ölçüldü); risk aynen base'de duruyor.
-- **[CAPABILITY_GAP: branch_protection_yok]** — merge zorlaması hâlâ kullanıcı disiplininde.
+| ID | Şiddet | Yer | Senaryo | Önerilen düzeltme |
+|---|---|---|---|---|
+| **O-1** | ORTA | `qa_reports/D-217-review.json:3` (`reviewed_sha=492e31a`), `:4` (`yuksek=0`); HEAD `1709126` | Kayıt 492e31a'yı kapsıyor; sonrasında `tools/structured_output.py`, `tools/agent_runner.py`… (4 kapanış-dışı yol) değişti. Ölçüldü: `ci_gate` exit=1 "DELTA REVIEW gerekli". Y-1/O-2 düzeltmeleri **bağımsız review'dan geçmemiş** koda ait; `yuksek=0` kaydı bu HEAD için geçersiz | Düzeltmeler donduktan sonra **son SHA'ya bağlı yeni bağımsız review** (kayıt + filtresiz rapor); o zamana kadar merge yok |
+| **O-2** | ORTA | `superagent/03_briefs/D-217_REPORT.md` (107 satır) vs `D-217_allowlist.json:40` (limit 100) | Ölçüldü: `office_verifier_d217.ps1 -DryRun` **exit=1**, `FAIL: line:…REPORT.md expected=<=100 actual=107`. Windows CI bu adımı koşuyor (`ci_verify.ps1:66-76`) → PR yeşile dönemez. Rapor ayrıca `:18` "DRYRUN PASS checks 13" diyor; bu HEAD'de artık doğru değil | Raporu ≤100 satıra sıkıştır **veya** limiti brief+allowlist'te gerekçeli supersede et; rapor `:18` ölçümünü güncelle |
+| **O-3** | ORTA | `scripts/ci_protected_paths.txt:13-15` + `scripts/ci_gate.py:872-877` | Üç yol listeye eklendi ama `ci_gate` self-test'inin `must[]` listesine **eklenmedi** (ölçüldü). Sonraki bir PR bu üç satırı silse `ci_gate --self-test` yeşil kalır; koruma sessizce kaybolur (silme PR'ı `scripts/**` olduğu için review ister, ama hiçbir test kırılmaz) | `must[]`'a üç yolu ekle + "silinirse FAIL" negatif vakası (ayrı karar; `ci_gate.py` bu PR'ın allowlist'inde yok) |
+| **O-4** | ORTA | `scripts/ci_regression.txt:1-22` (`test_agent_runner` **yok**; grep: `ci_verify.sh`, `ci_verify.ps1`, `verify.yml`, `ci_regression.txt` içinde 0 eşleşme) | Onarım/fallback entegrasyonunun tek testi 22 vakalık `test_agent_runner`. Kalıcı tabanda olmadığı için merge sonrası bir PR bu modülü değiştirip kendi allowlist'ine testi koymazsa hiçbir iş entegrasyonu ölçmez (önceki incelemenin D-3'ü hâlâ açık) | `test_agent_runner 22` satırını `ci_regression.txt`'ye ekle |
+| **D-1** | DÜŞÜK | `structured_output.py:112-121`, `:147`; `agent_runner.py:129-134` | `{"schema": {}}` "sözleşme var" sayılıyor ve her içeriği kabul ediyor: ölçüldü → `validate_response('{"gizli":"serbest",…}', {})` = `proceed`; Runner'da `output_contract={"schema":{}}` → `fallback=False`, değer aynen döndü. `additionalProperties` varsayılanı da gevşek: ölçüldü `{"a":1,"beklenmeyen":2}` → `proceed` | `{}` şemayı da `schema_type`/`schema_empty` ile reject et; `additionalProperties` varsayılanını `False` yap (beyanlı `schema_additional_default` gap'i kapatılır) |
+| **D-2** | DÜŞÜK | `structured_output.py:133` | Doğrudan kütüphane çağrısı `finish_reason` taşımazsa zarf denetimi atlanıyor (ölçüldü: `proceed`). Runner bunu tetiklemiyor (`:143` açık geçiriyor) → gap beyanlı `[CAPABILITY_GAP: finish_reason_default]` | Varsayılanı `None` yap; self-test'teki 24 çağrıyı açık `finish_reason="stop"` ile güncelle |
+| **D-3** | DÜŞÜK | `structured_output.py:79` (`"…anahtari: " + k`), `:149-150` (yalnız `RecursionError` sarılı) | Dizi-dışı anahtar taşıyan programatik şema fail-closed reject yerine **istisna atıyor**: ölçüldü `validate_response('{"a":1}', {1:"x"})` → `TypeError: can only concatenate str (not "int") to str`. JSON'dan üretilemez (JSON anahtarı string) → saldırı yolu **UNVERIFIED (koşulmadı)** | `:79` içinde `str(k)`; `validate_schema` çağrısını `(TypeError, RecursionError)` ile sarıp `schema_type` reject üret |
+| **D-4** | DÜŞÜK | `DECISION_LOG.md:289` vs `D-217_REPORT.md:71-72` | Beyan edilen gap listesi eksik/tutarsız: `DECISION_LOG` `finish_reason_default`'u **içermiyor**; `llm_backend_korunan_yol`'u ise aynı commit'te kısmen kapandığı hâlde "açık" sayıyor (ölçüldü: satırda 5 gap, raporda 6) | Kapanış satırını gerçek gap kümesiyle eşitle (`llm_backend_korunan_yol` → "kuyruk testi yok" biçiminde daralt) |
+| **D-5** | DÜŞÜK | `D-217_allowlist.json:16` (unfrozen), `:42` (limit 35), `unfreeze_scope` (`:18-31`) içinde **yok**; `ci_gate.py` `limits`/`unfreeze_scope` **0 atıf** | Korumalı listenin kendisini değiştirme izni kapsamı beyan edilmemiş; satır limitleri yalnız PR'ın kendi verifier'ında ölçülüyor → limitler yapısal olarak "beyan" | `unfreeze_scope`'a girişi ekle; "allowlist limiti brief limitini aşamaz" kontrolünü `ci_gate`'e taşı |
+| **D-6** | DÜŞÜK | `qa_reports/D-217.json:15` | Resmî öz-değerlendirme "structured_output 25/25" diyor; ölçülen **32/32**. Rapordaki sayı doğru; QA json'u ölçülmemiş sayı taşıyor (önceki incelemenin D-1'i kapanmamış) | QA json notunu 32/32 yap |
+| **D-7** | DÜŞÜK | `origin/master = 7c0cf05`, `merge-base = bd3f0d5` | Dal base'in 48 commit gerisinde; `ci_gate` "dal guncel" FAIL (ölçüldü). Kapının okuduğu "BASE korunan listesi"/regresyon tabanı sizin verdiğiniz `f814405` değil, `7c0cf05`. Sonuçlar bu PR'da değişmedi ama ortam beyanı ile ölçüm uyuşmuyor | Düzeltmelerden sonra base'e merge/rebase edip **son SHA'da** yeniden ölç |
+| **D-8** | DÜŞÜK | `agent_runner.py:112-127` × `:152-171` | Her `_call` 429/504'te bir kez yeniden dener; `_validated_call` en çok 2 çağrı yapar → tek turda en çok **4 HTTP isteği** (önceki davranış 2). Sınırlı ama ölçülmemiş gecikme/harcama; egress allowlist yok | Onarım turunda retry'ı kapat (tek deneme) ve toplam istek sayısını sabitle |
+| **D-9** | DÜŞÜK | `agent_runner.py:180-191`, `:209-214` | Layer0 `reject` (ör. `content_filter`) runner'da `fallback=True, invalid_output=True` olarak birleşiyor (ölçüldü); kullanıcı metni "sözleşmeyi saglamadi" diyor, gerçek neden sağlayıcı reddi. Ayrıca çağıranın `semantic`/`validators` metni fallback metnine giriyor (beyanlı, operatör onayı bekliyor) | `action` alanını sonuçta koru (`rejected` vs `invalid`), fallback metnini nedene göre ayır; `verbose=False` varsayılanı |
 
 ---
 
@@ -116,21 +82,32 @@ Salt-okur inceleme. Çalışma dizini `C:\Users\rubic\Projects\AGENT-OS-MAIN`, `
 | Şiddet | Sayı | Bulgular |
 |---|---|---|
 | YÜKSEK | **0** | — |
-| ORTA | **2** | O-1 (LLM backend korunan yolda değil), O-2 (`finish_reason` varsayılanı fail-open) |
-| DÜŞÜK | **3** | D-1 (QA sayısı eski), D-2 (semantic metni taşınabilir), D-3 (regresyon tabanı eksik) |
+| ORTA | **4** | O-1 (delta review/kayıt HEAD'i kapsamıyor), O-2 (verifier deterministik kırmızı), O-3 (yeni korunan yollar test kilidi yok), O-4 (`test_agent_runner` kalıcı regresyonda yok) |
+| DÜŞÜK | **9** | D-1 … D-9 |
 
-**İncelenen tam SHA:** `492e31a972ee8bd426b04b2d9985360acb7d0afd` (base `bd3f0d5f2f4184438b4638d136c1c1e8d5886a2a`).
+**İncelenen tam SHA:** `1709126fc33bcab937f20b7cd09b0215d8d90678`
 
-**Merge tavsiyesi: HAYIR (bu hâliyle).** Gerekçeler (hepsi mekanik ölçüldü):
-1. `ci_gate` bu HEAD'de **CI_GATE FAIL, exit=1** — `DECISION_LOG`'da `D-217` satırı yok ve `D-217-review.json`/`-verify.jsonl` PR'da yok. Bu iki kapanış kaydı olmadan merge koşulu sağlanmıyor.
-2. Kapanış kaydı `reviewed_sha=62c23f0` ile eklenirse `contributed()` **4 kapanış-dışı dosya** gösteriyor (`ci_regression.txt`, `agent_runner.py`, `structured_output.py`, `test_agent_runner.py`) → **DELTA REVIEW** zorunlu, mevcut kayıt yeterli değil.
-3. O-2 (zarf varsayılanı fail-open) merge öncesi kapatılmalı; O-1 için korunan liste kararı (ayrı karar) gerekiyor.
-4. `test_agent_runner` 22/22 iddiası **UNVERIFIED (koşulmadı)** — self-test repo içine yazıyor (`tools/_d100_memory.md`), read-only sandbox `PermissionError` verdi; bu, önceki incelemede de aynı nedenle doğrulanamamıştı.
+**Merge tavsiyesi: HAYIR (bu hâliyle).** Gerekçeler (hepsi ölçüldü):
+1. `ci_gate` **exit=1**: "dal guncel" FAIL + "review'dan sonra yalniz kapanis yollari degisti (ihlal=4)" FAIL → Y-1/O-2 düzeltmeleri için **delta review** zorunlu.
+2. `office_verifier_d217.ps1 -DryRun` **exit=1**: `D-217_REPORT.md` 107 > limit 100 → windows işi kırmızı.
+3. Dal base'in 48 commit gerisinde.
+4. DELTA-4'ün sorduğu zincir **doğru çalışıyor**: korunan liste BASE'den okunuyor, ekleme saf (+3/−0), bu PR boyunca etkisiz, merge sonrası etkin; `schema=None` ve derinlik (R7f/R7g) tutarlı. Ancak bu kazanım **hiçbir testle kilitlenmemiş** (O-3) ve onarım entegrasyonu kalıcı regresyonda değil (O-4).
 
-**UNVERIFIED (koşulmadı) listesi:** `ubuntu`/`windows`/`gate` CI sonuçları · `gh api` run doğrulaması · `tools/test_agent_runner.py --self-test` (22/22) · `office_verifier_d217.ps1 -DryRun` (PowerShell, bu ortamda koşulmadı) · canlı sağlayıcı `finish_reason` dağılımı · `review_precheck` zinciri.
+**UNVERIFIED (koşulmadı):** `tools/test_agent_runner.py --self-test` 22/22 (sandbox `PermissionError`) · ubuntu/windows/gate CI sonuçları ve `gh api` run doğrulaması · canlı sağlayıcı `finish_reason` dağılımı · NTFS'te harf varyantı davranışı · D-3 saldırı yolu.
 
-SONUC: YUKSEK=0 ORTA=2 DUSUK=3
-reviewed_sha: 492e31a972ee8bd426b04b2d9985360acb7d0afd
+**Çalışma ağacı uyarısı (ölçüldü, salt okunur gözlem):** `git status --porcelain` → `M superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md`, `M superagent/04_docs_memory_context/qa_reports/D-217-review.json` (`reviewed_sha=9d64538`, `yuksek=1`), `?? …/D-210-verify.jsonl`. Bu kayıtlar commit'li değil; commit edilirse de `reviewed_sha` HEAD'in gerisinde kaldığı için delta review yine FAIL verir. **Bu inceleme yalnız commit'li `1709126` ağacını ölçer.**
+
+---
+
+## Sistemik (PR dışı)
+
+- **[CAPABILITY_GAP: review_provenance]** — "BUILDER review kaydını yazabilir / kökeni mekanik doğrulanamaz". Operatörün 2026-12-20 D-220 kararı `origin/master` `DECISION_LOG.md:291`'de **ölçüldü** (D-220 CLOSED_WITH_GAPS, D-222 kalıcı çözüm). Bu PR'ın diff'i bu riski **artırmıyor**: `1062b5c` kaydı tutarlı (`report_sha256=0e6718…` = commit'li raporun SHA256'sı, ölçüldü; `reviewed_sha` HEAD'in atası), `DECISION_LOG.md:289` satırı kaydı ve `[CAPABILITY_GAP: review_provenance]`'i açıkça beyan ediyor. → PR bulgusu değil; **ORTA/YÜKSEK sayılmadı**.
+- **[CAPABILITY_GAP: ci_tanimi_pr_icinden]** — `.github/workflows/verify.yml` bu PR'da değişmedi (ölçüldü); workflow'u değiştiren PR'ı yalnız CODEOWNERS/branch protection durdurur.
+- **[CAPABILITY_GAP: branch_protection_yok]** — merge zorlaması kullanıcı disiplininde; mekanik değil.
+- **[CAPABILITY_GAP: llm_backend_korunan_yol]** — bu PR ile **kısmen kapandı** (bkz. DELTA-4); kalan: kuyruk testi (O-3) ve aynı kategorideki `tools/agent_loop.py`, `tools/respan_microtest.py`, `tools/eval_runner.py` hâlâ korunan listede değil (ölçüldü: grep).
+
+SONUC: YUKSEK=0 ORTA=4 DUSUK=9
+reviewed_sha: 1709126fc33bcab937f20b7cd09b0215d8d90678
 builder_model: devin (Claude Opus 5.5)
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, dsh headless read-only)
 KANIT: git diff --check origin/master...HEAD | exit=0
