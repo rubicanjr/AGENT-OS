@@ -12,8 +12,12 @@ SHA-pinli). D-227 review zinciri bunu yakalamadi cunku workflow hic compile edil
 yalniz master merge'i sonrasi tetiklenir) — CAPABILITY_GAP: workflow compile ancak merge sonrasi olculebiliyor.
 
 ## Kapsam
-Tek dosya, tek satir: `.github/workflows/pilot_collect.yml` checkout pin'i `@v4` -> SHA-pin (+ satir-ici yorum).
-Baska davranis degisikligi YOK. Limit degisikligi YOK.
+Cekirdek duzeltme tek satir: `.github/workflows/pilot_collect.yml` checkout pin'i `@v4` -> SHA-pin.
+Review bulgulari kapsami genisletti (tam dosya listesi allowlist ile birebir):
+- tools/workflow_pin_check.py (yeni kalici statik kontrol, O-3 telafisi)
+- scripts/ci_regression.txt (+1 satir, kalici CI baglantisi), scripts/ci_protected_paths.txt (+1 satir)
+- scripts/office_verifier_d228.ps1 + brief/rapor/kayit dosyalari
+Davranis degisikligi pilot_collect disinda YOK; kontrol eklemesi var.
 
 ## Riskler
 - SHA-pin eski v4 minor'unda kalir; verify.yml ile ayni pin oldugundan repo-ici tutarli (yeni risk yok).

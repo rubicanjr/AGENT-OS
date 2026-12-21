@@ -35,6 +35,14 @@
   kapida etkisiz; kucultme ancak merge SONRASI etkili olur ve her degisiklik korunan yoldadir (review zorunlu).
   Ek mekanik superset-kontrolu icin ci_gate.py degisikligi gerekir — korunan, ayri karar: [CAPABILITY_GAP: protected_list_superset].
 
+## Review tur-3 (delta) bulgu kapanislari
+- N-1 (regex fail-open): tarayici genisletildi — flow-style `[{uses: ...}]` ve `uses :` bosluk varyantlari
+  yakalaniyor; fixture'a 2 negatif vaka eklendi (3 ihlal olcum); self-test 3 [OK].
+- N-2 (alt dizin/bos dizin): rglob taramasi + bos/silinmis dizin fail-closed (fixture kanitli).
+- N-3 (brief kapsam celiskisi): brief allowlist ile hizalandi.
+- N-4 (limitsiz unfrozen): ci_regression.txt ve ci_protected_paths.txt icin limit eklendi.
+- regression min guncellendi: workflow_pin_check 3.
+
 ## Bisect kanitlari (D-4 — metin olarak)
 Run URL'leri (wf-test dalinda, hepsi public repoda gorulebilir):
 - 50842070019 minimal SUCCESS — https://github.com/rubicanjr/AGENT-OS/actions/runs/50842070019

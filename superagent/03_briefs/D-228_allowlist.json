@@ -26,7 +26,9 @@
     "superagent/03_briefs/D-228_REPORT.md": 120,
     "superagent/00_charter/DECISION_LOG.md": 340,
     "scripts/office_verifier_d228.ps1": 130,
-    "tools/workflow_pin_check.py": 120
+    "tools/workflow_pin_check.py": 120,
+    "scripts/ci_regression.txt": 40,
+    "scripts/ci_protected_paths.txt": 60
   },
   "frozen": [],
   "tests": [
