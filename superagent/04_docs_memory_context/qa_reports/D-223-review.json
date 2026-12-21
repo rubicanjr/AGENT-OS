@@ -1,0 +1,79 @@
+{
+  "decision_id": "D-223",
+  "reviewer": "deepseek",
+  "builder": "devin",
+  "reviewed_sha": "a977a06938a28718fd1020ffa20dd6456d2db4f1",
+  "yuksek": 0,
+  "orta": 3,
+  "dusuk": 4,
+  "report_sha256": "73af56a0f2f87ac12b87a5f45059decc8ea974a96f4f9761602f87a574e2224b",
+  "session_url": "",
+  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+  "builder_model": "devin/swe-2.1",
+  "kanit": [
+    {
+      "exit": 0,
+      "komut": "for f in office3d/office3d_anim.js office3d/office3d_assets.js scripts/office3d_d223_test.mjs scripts/ci_verify.sh scripts/office_verifier_d223.ps1 superagent/03_briefs/D-223_REPORT.md; do echo \"$(git show a977a06:$f | wc -l) $f\"; done"
+    },
+    {
+      "exit": 0,
+      "komut": "ls -l scripts/_three_register.mjs"
+    },
+    {
+      "exit": 0,
+      "komut": "git diff --name-status aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06938a28718fd1020ffa20dd6456d2db4f1"
+    },
+    {
+      "exit": 0,
+      "komut": "git show a977a06938a28718fd1020ffa20dd6456d2db4f1:scripts/ci_verify.sh | grep -n \"d223\\|d213\\|node\""
+    },
+    {
+      "exit": 0,
+      "komut": "git diff aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06938a28718fd1020ffa20dd6456d2db4f1 -- office3d/office3d_anim.js office3d/office3d_assets.js"
+    },
+    {
+      "exit": 0,
+      "komut": "git show 81669fb:scripts/ci_verify.sh | grep -c d223; git diff --stat 81669fb..a977a06 -- scripts/ci_verify.sh office3d scripts/office3d_d223_test.mjs scripts/office_verifier_d223.ps1"
+    },
+    {
+      "exit": 0,
+      "komut": "git diff --stat aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06 -- office3d scripts/office3d_d223_test.mjs scripts/office_verifier_d223.ps1; git ls-tree a977a06 scripts/_three_register.mjs"
+    },
+    {
+      "exit": 0,
+      "komut": "git show a977a06938a28718fd1020ffa20dd6456d2db4f1:scripts/office3d_d223_test.mjs"
+    },
+    {
+      "exit": 0,
+      "komut": "git diff --name-only origin/master a977a06938a28718fd1020ffa20dd6456d2db4f1 -- tools scripts"
+    },
+    {
+      "exit": 0,
+      "komut": "git show a977a06:office3d/office3d_anim.js | grep -n \"posing\\|walked\\|avatar\\|HIP\\|blend\\|TICK_DT\" | head -40; git show a977a06:scripts/office3d_d223_test.mjs | head -18"
+    },
+    {
+      "exit": 0,
+      "komut": "git diff aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06938a28718fd1020ffa20dd6456d2db4f1 -- scripts/ci_verify.sh"
+    },
+    {
+      "exit": 1,
+      "komut": "git show a977a06938a28718fd1020ffa20dd6456d2db4f1:scripts/ci_verify.ps1 | grep -n \"d223\\|d213\\|node\""
+    },
+    {
+      "exit": 0,
+      "komut": "git merge-base --is-ancestor 81669fb1c8d5153f0f383445b78fa404e31d04b1 a977a06 && echo ANC_YES || echo ANC_NO; git show a977a06:superagent/03_briefs/D-223_INDEPENDENT_REVIEW.md | grep -c 81669fb1c8d5153f0f383445b78fa404e31d04b1"
+    },
+    {
+      "exit": 0,
+      "komut": "git diff --name-status 81669fb1c8d5153f0f383445b78fa404e31d04b1..a977a06938a28718fd1020ffa20dd6456d2db4f1"
+    },
+    {
+      "exit": 0,
+      "komut": "git diff aa7547f757690d1386b61eba3dac1266bb2240dc..a977a06938a28718fd1020ffa20dd6456d2db4f1 -- scripts/ci_verify.sh scripts/ci_protected_paths.txt scripts/ci_regression.txt superagent/00_charter/DECISION_LOG.md"
+    },
+    {
+      "exit": 0,
+      "komut": "sha256sum superagent/03_briefs/D-223_INDEPENDENT_REVIEW.md && cat superagent/04_docs_memory_context/qa_reports/D-223-review.json"
+    }
+  ]
+}

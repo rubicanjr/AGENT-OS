@@ -5,6 +5,11 @@ export const DESK_H = 0.75, SEAT_Y = 0.45, THIGH = 0.42, SHIN = 0.45, HIP_STAND 
 export const DESK_W = 1.6, DESK_D = 0.8, SEAT_BACK = 0.6, SIDE_DX = 1.1;
 export const WALK_S = 1.2, TICK_DT = 0.05, ENTRY_Z = -8.6, CENTER_R = 1.0;
 export const STATES = ["SCHEDULED", "IN_PROGRESS", "WAITING_DECISION", "ON_HOLD", "DONE"];
+/* D-223 yuruyus/poz sabitleri — FK ile ayak temasi + klavye hizasi icin sayisal olarak ayarlandi:
+   SWING_A=0.5, KNEE_A=0.7, HIP_BOB=0.03 -> ayak y ∈ [0, 0.17], her yarim dongude temas <0.06.
+   TYPE_SH=-0.96 (55°), TYPE_EL=-0.44 (25°): otururken el z=0.52, y=0.78 -> klavye ustu (0.77) */
+export const UARM = 0.3, FARM = 0.28, SWING_A = 0.5, KNEE_A = 0.7, HIP_BOB = 0.03, ARM_A = 0.35;
+export const TYPE_SH = -0.96, TYPE_EL = -0.44, SIT_T = 0.4;
 
 const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);   // easeInOutQuad
@@ -35,7 +40,7 @@ export function inDesk(x, z, desk, margin = 0) {
 /* mover: pozisyon durumu. t=1 -> varildi */
 export function makeMover(tgt) {
   return { x: tgt.x, z: tgt.z, fx: tgt.x, fz: tgt.z, tx: tgt.x, tz: tgt.z, t: 1, heading: tgt.face,
-           pose: tgt.pose, face: tgt.face, walked: 0, path: null, leg: 0, fallback: 0, dur: WALK_S };
+           pose: tgt.pose, posePrev: tgt.pose, posing: 1, face: tgt.face, walked: 0, path: null, leg: 0, fallback: 0, dur: WALK_S };
 }
 
 /* segment hic mobilya hucresine giriyor mu? (cell/4 ornekleme; deterministik, saf) */
@@ -55,7 +60,11 @@ export function losClear(g, blk, x0, z0, x1, z1) {
    gridPath null -> duz hatta dus + m.fallback++ (sayac HIC sifirlanmaz). */
 export function setTarget(m, tgt, nav) {
   const samePos = Math.abs(m.tx - tgt.x) < 1e-6 && Math.abs(m.tz - tgt.z) < 1e-6;
+  const poseChanged = m.pose !== tgt.pose, wasSit = m.pose === "sit" && m.t >= 1;
+  if (poseChanged) m.posePrev = m.pose;
   m.pose = tgt.pose; m.face = tgt.face;
+  if (poseChanged && samePos) m.posing = 0;               // yerinde poz gecisi hemen baslar
+  if (poseChanged && !samePos && wasSit) { m.posing = 0; m.waitStand = true; }   // kalk, sonra yuru
   if (samePos) return false;
   m.fx = m.x; m.fz = m.z; m.tx = tgt.x; m.tz = tgt.z; m.t = 0;
   m.path = null; m.leg = 0; m.dur = WALK_S;
@@ -81,7 +90,12 @@ export const walking = (m) => m.t < 1;
 
 /* tek tick: dt saniye. deterministik (yalniz m + dt). Yol varsa bacak dizisini izler; hesap setTarget'ta yapildi. */
 export function step(m, dt) {
+  if (m.posing < 1) m.posing = Math.min(1, m.posing + Math.max(0, dt) / SIT_T);   // poz gecisi (idle'da da ilerler)
   if (m.t >= 1) return false;
+  if (m.waitStand) {
+    if (m.posing < 1) return true;                        // once ayaga kalk
+    m.waitStand = false;
+  }
   m.t = Math.min(1, m.t + Math.max(0, dt) / (m.dur || WALK_S));
   if (m.t > 1 - 1e-9) m.t = 1;                            // float birikimi: 24 x 0.05 tam 1.2s'de bitsin
   const e = ease(m.t);
@@ -102,30 +116,63 @@ export function step(m, dt) {
     m.x = lerp(m.fx, m.tx, e); m.z = lerp(m.fz, m.tz, e);
   }
   m.walked += Math.max(0, dt);
-  if (m.t >= 1) { m.x = m.tx; m.z = m.tz; }
+  if (m.t >= 1) { m.x = m.tx; m.z = m.tz; m.posing = 0; }   // varis: poz gecisi simdi baslar
   return m.t < 1;
 }
 
 /* rig'e poz uygula. rig = {group, hips, torso, thighL, thighR, kneeL, kneeR, balloon}
    clock = wall-clock (yalniz gorunum: idle sway / bob rotasyon+torso ofseti), seed = rol indeksi */
 export function applyPose(rig, m, state, clock, seed = 0) {
-  const g = rig.group, moving = walking(m);
+  const g = rig.group, moving = walking(m) && !m.waitStand;
   g.position.x = m.x; g.position.z = m.z;
   g.position.y = 0;                                       // origin AYAKLARDA; her pozda y=0
   g.rotation.y = moving ? m.heading : m.face;
-  const sit = !moving && m.pose === "sit";
-  rig.hips.position.y = sit ? SEAT_Y : HIP_STAND;
-  for (const th of [rig.thighL, rig.thighR]) th.rotation.x = sit ? -Math.PI / 2 : 0;
-  for (const kn of [rig.kneeL, rig.kneeR]) kn.rotation.x = sit ? Math.PI / 2 : 0;
+  /* D-223: poz gecisi blend'i. sitFr: 0=ayakta 1=oturuyor; yururken bacak dongusu override eder. */
+  const pb = ease(m.posing == null ? 1 : m.posing);
+  const sitness = (p) => (p === "sit" ? 1 : 0);
+  const sitFr = moving ? 0 : lerp(sitness(m.posePrev == null ? m.pose : m.posePrev), sitness(m.pose), pb);
+  const sit = !moving && sitFr > 0.5;
   const tor = rig.torso;
   tor.position.y = rig.torsoBaseY;
   tor.rotation.x = 0; tor.rotation.z = 0;
   if (moving) {
-    tor.rotation.z = Math.sin(m.walked * 9) * 0.07;       // yurume sway (tick-tabanli)
-  } else if (m.pose === "lean") {
-    tor.rotation.z = 0.2; tor.rotation.x = 0.08;          // ON_HOLD egik
+    /* bacak dongusu: uyluklar anti-faz salinim, diz savunma fazinda kvrilir, kalca yarim dongude iner */
+    const ph = m.walked * 9, sw = Math.sin(ph);
+    rig.thighL.rotation.x = -SWING_A * sw;
+    rig.thighR.rotation.x = SWING_A * sw;
+    rig.kneeL.rotation.x = KNEE_A * Math.max(0, Math.cos(ph));
+    rig.kneeR.rotation.x = KNEE_A * Math.max(0, -Math.cos(ph));
+    rig.hips.position.y = HIP_STAND - HIP_BOB * (1 - Math.cos(2 * ph)) / 2;
+    if (rig.shoulderL) {                                  // kollar bacaklarin ters fazinda sallanir
+      rig.shoulderL.rotation.x = ARM_A * sw;
+      rig.shoulderR.rotation.x = -ARM_A * sw;
+      rig.elbowL.rotation.x = -0.3; rig.elbowR.rotation.x = -0.3;
+    }
+    if (rig.avatar) rig.avatar.position.y = -HIP_BOB * (1 - Math.cos(2 * ph)) / 2;   // GLB: butun-govde inis
+    tor.rotation.z = Math.sin(ph) * 0.07;                 // yurume sway (tick-tabanli)
   } else {
-    tor.rotation.z = Math.sin(clock * 1.3 + seed * 1.7) * 0.025;   // idle sway (display-only)
+    const bend = Math.PI / 2 * sitFr;
+    rig.thighL.rotation.x = rig.thighR.rotation.x = -bend;
+    rig.kneeL.rotation.x = rig.kneeR.rotation.x = bend;
+    rig.hips.position.y = lerp(HIP_STAND, SEAT_Y, sitFr);
+    const typing = sit && state === "IN_PROGRESS";
+    if (rig.shoulderL) {
+      if (typing) {
+        /* klavye: omuz 55° one, dirsek +25° -> el z=0.52 y=0.78 (klavye ustu); vurus salinimi display-only */
+        rig.shoulderL.rotation.x = rig.shoulderR.rotation.x = TYPE_SH * sitFr;
+        rig.elbowL.rotation.x = TYPE_EL * sitFr + Math.sin(clock * 13) * 0.06 * sitFr;
+        rig.elbowR.rotation.x = TYPE_EL * sitFr + Math.sin(clock * 13 + 1.1) * 0.06 * sitFr;
+      } else {
+        rig.shoulderL.rotation.x = rig.shoulderR.rotation.x = 0;
+        rig.elbowL.rotation.x = rig.elbowR.rotation.x = -0.15;      // dinlenme: hafif kirik
+      }
+    }
+    if (rig.avatar) rig.avatar.position.y = 0;
+    if (m.pose === "lean") {
+      tor.rotation.z = 0.2; tor.rotation.x = 0.08;        // ON_HOLD egik
+    } else {
+      tor.rotation.z = Math.sin(clock * 1.3 + seed * 1.7) * 0.025;  // idle sway (display-only)
+    }
   }
   if (sit && state === "IN_PROGRESS") tor.position.y += Math.abs(Math.sin(clock * 2.4)) * 0.04;   // bob
   rig.balloon.visible = state === "WAITING_DECISION" && !moving;
@@ -186,7 +233,8 @@ export function gridPath(cols, rows, blocked, start, goal) {
   return null;
 }
 
-/* [CAPABILITY_GAP: bacak_dongusu_yok] yurume = glide + govde sway; bacak salinimi YOK (v3 adayi)
+/* D-223: bacak dongusu + kol rigi + klavye kullanimi eklendi. Kalan gap'ler:
+   [CAPABILITY_GAP: glb_iskelet_animasyonu_yok] GLB avatarlar skinsiz statik mesh; butun-govde ofseti uygulanir
    [CAPABILITY_GAP: idle_sway_wall_clock] idle sway/bob gercek saate bagli; pozisyonu ETKILEMEZ
    [CAPABILITY_GAP: sandalye_kismi_engel_degil] sandalyeler engel haritasinda YOK: IN_PROGRESS hedefi sandalyenin
      kendisi oldugu icin engel yapilamaz; rota WAITING_DECISION <-> ON_HOLD/DONE arasinda sandalyeden gecebilir.

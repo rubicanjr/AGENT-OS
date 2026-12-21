@@ -1,0 +1,54 @@
+{
+  "decision": "D-223",
+  "operator_only": [
+    "superagent/03_briefs/D-223_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-223-review.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfrozen": [
+    "office3d/office3d_anim.js",
+    "office3d/office3d_assets.js",
+    "scripts/office3d_d223_test.mjs",
+    "scripts/ci_verify.sh",
+    "superagent/03_briefs/D-223_BRIEF.md",
+    "superagent/03_briefs/D-223_allowlist.json",
+    "scripts/office_verifier_d223.ps1",
+    "superagent/03_briefs/D-223_REPORT.md",
+    "superagent/04_docs_memory_context/qa_reports/D-223.json",
+    "superagent/03_briefs/D-223_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-223-review.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfreeze_scope": {
+    "office3d/office3d_anim.js": "Yürüme bacak döngüsü, poz geçiş blend state'i, kol salınımı, klavye yazma pozu, GLB bütün-gövde ofseti. A* ve hedef mantığı değişmez.",
+    "office3d/office3d_assets.js": "makeCharacter içine omuz+dirsek menteşeli kol rigi. Masa/sandalye/props geometrisi değişmez.",
+    "scripts/office3d_d223_test.mjs": "FK ayak teması, klavye hizası, blend, determinizm ve GLB ofset testleri. Yeni dosya.",
+    "scripts/ci_verify.sh": "Tek sub satırı: office3d_d223_test node koşusu. Başka değişiklik yok.",
+    "superagent/03_briefs/D-223_BRIEF.md": "Karar, tasarım, tehditler ve test tanımı.",
+    "superagent/03_briefs/D-223_allowlist.json": "Yazma kapsamı, sınırlar, dondurulmuş yollar ve testler.",
+    "scripts/office_verifier_d223.ps1": "D-139 şablonu, yalnız karar kimliği değişir.",
+    "superagent/03_briefs/D-223_REPORT.md": "Fark, komutlar, çıkış kodları, özetler, test ve boşluk kaydı.",
+    "superagent/04_docs_memory_context/qa_reports/D-223.json": "Builder öz değerlendirmesi.",
+    "superagent/03_briefs/D-223_INDEPENDENT_REVIEW.md": "Operatör, bağımsız aday raporunun özgün baytlarını ekler.",
+    "superagent/04_docs_memory_context/qa_reports/D-223-review.json": "Operatör, gerçek inceleyici, aday SHA ve rapor özetiyle doldurur.",
+    "superagent/00_charter/DECISION_LOG.md": "Operatör yalnız sona D-223 satırı ekler."
+  },
+  "limits": {
+    "office3d/office3d_anim.js": 260,
+    "office3d/office3d_assets.js": 210,
+    "scripts/office3d_d223_test.mjs": 170,
+    "scripts/ci_verify.sh": 80,
+    "superagent/03_briefs/D-223_BRIEF.md": 100,
+    "superagent/03_briefs/D-223_allowlist.json": 110,
+    "scripts/office_verifier_d223.ps1": 135,
+    "superagent/03_briefs/D-223_REPORT.md": 120,
+    "superagent/04_docs_memory_context/qa_reports/D-223.json": 32,
+    "superagent/00_charter/DECISION_LOG.md": 320
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "journal_sha_unchanged"
+  ]
+}

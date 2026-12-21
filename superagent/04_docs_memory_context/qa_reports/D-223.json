@@ -1,0 +1,16 @@
+{
+  "decision": "D-223",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 5,
+    "test_kaniti": 5,
+    "guvenlik": 5,
+    "izin_listesi": 5,
+    "kaynak": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 38,
+  "notlar": "Builder öz değerlendirmesi. Bağımsız verify/review yok (operatör turu). Doğruluk 3: FK ölçümleri builder koşusu, CI kanıtı bekleniyor."
+}
