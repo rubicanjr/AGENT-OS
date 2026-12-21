@@ -104,3 +104,7 @@ komut: grep -n "review\|yuksek\|report_sha256\|protected" scripts/ci_gate.py | e
 komut: grep -rn "source_line" tools/office_pilot.py tools/office_pilot_cloud.py tools/office_pilot_sync.py | exit: 0
 komut: git diff 521aa9a0700bd1ca7ff78335045104dfa62f33f7..2960510afa7cdd26eaa21a95778277c10f2008bb -- tools/office_pilot.py | exit: 0
 komut: sed -n '30,120p' tools/office_pilot.py | exit: 0
+
+---
+reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta zinciri)
+builder_model: devin/swe-2.1

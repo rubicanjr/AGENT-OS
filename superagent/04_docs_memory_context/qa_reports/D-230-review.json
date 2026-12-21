@@ -6,7 +6,7 @@
  "yuksek": 0,
  "orta": 2,
  "dusuk": 3,
- "report_sha256": "76253ed7300e9737e702935d5063230672bfc9479df89ab19e71da38def47971",
+ "report_sha256": "618524cb688dc0cfcc40c058cc5ae8c46835543543903955bc69db7ad4734f39",
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta zinciri)",
  "builder_model": "devin/swe-2.1",
