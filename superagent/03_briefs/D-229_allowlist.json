@@ -32,6 +32,6 @@
   "sync.push/pull"
  ],
  "tests": [
-  "python3 tools/test_office_pilot.py"
+  "test_office_pilot"
  ]
 }
