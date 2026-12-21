@@ -1,0 +1,16 @@
+{
+  "decision": "D-221",
+  "builder": "devin",
+  "kriterler": {
+    "dogruluk": 3,
+    "kapsam": 5,
+    "test_kaniti": 3,
+    "guvenlik": 5,
+    "izin_listesi": 5,
+    "armut_degil_elma": 5,
+    "durustluk": 5,
+    "rapor": 5
+  },
+  "total": 36,
+  "not": "Builder öz değerlendirmesi. Yalnız CI betiklerine üç test ve CRLF satır sonu eklendi; yerel ci_verify.sh 65 OK (2 FAIL yalnız kapanış kaydı), verifier dry-run pilot testi 20/20. CI faturalama engeliyle koşmadı; bağımsız review yok."
+}
