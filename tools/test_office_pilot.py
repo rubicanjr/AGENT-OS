@@ -202,7 +202,9 @@ class PilotTests(unittest.TestCase):
                            (work, ["git", "init", work])):
             subprocess.run(argv, check=True, capture_output=True)
         subprocess.run(["git", "remote", "add", "origin", remote], check=True, capture_output=True, cwd=work)
-        env = patch.dict(os.environ, {"AGENT_OS_PILOT_SYNC": "1", "AGENT_OS_PILOT_SYNC_REPO": work})
+        env = patch.dict(os.environ, {"AGENT_OS_PILOT_SYNC": "1", "AGENT_OS_PILOT_SYNC_REPO": work,
+                                      "DEVIN_ORG_ID": "org-" + "0" * 32, "DEVIN_API_KEY": "test",
+                                      "AGENT_OS_PILOT_QUOTA_ONLY": "confirmed"})
         env.start()
         self.addCleanup(env.stop)
         return remote, work
@@ -233,19 +235,23 @@ class PilotTests(unittest.TestCase):
         sync_enabled = sync.enabled()
         self.assertTrue(sync_enabled)
 
+    def alien_push(self, remote, work, content, name="alien"):
+        alien = os.path.join(os.path.dirname(work), name)
+        for cmd in (["git", "clone", remote, alien],
+                    ["git", "config", "user.email", "a@a"],
+                    ["git", "config", "user.name", "a"]):
+            subprocess.run(cmd, check=True, capture_output=True, cwd=alien if os.path.isdir(alien) else None)
+        with open(os.path.join(alien, "pilot.jsonl"), "wb") as f:
+            f.write(content)
+        for cmd in (["git", "add", "pilot.jsonl"], ["git", "commit", "-m", "x"],
+                    ["git", "push", "origin", "HEAD:pilot-state"]):
+            subprocess.run(cmd, check=True, capture_output=True, cwd=alien)
+
     def test_sync_conflict_failclosed(self):
         import office_pilot_sync as sync
         remote, work = self.sync_repo()
         # uzaktan yabanci bir satir: pilot-state dalini baska icerikle baslat
-        alien = os.path.join(os.path.dirname(work), "alien")
-        subprocess.run(["git", "clone", remote, alien], check=True, capture_output=True)
-        subprocess.run(["git", "config", "user.email", "a@a"], check=True, capture_output=True, cwd=alien)
-        subprocess.run(["git", "config", "user.name", "a"], check=True, capture_output=True, cwd=alien)
-        with open(os.path.join(alien, "pilot.jsonl"), "wb") as f:
-            f.write(b'{"alien":1}\n')
-        subprocess.run(["git", "add", "pilot.jsonl"], check=True, capture_output=True, cwd=alien)
-        subprocess.run(["git", "commit", "-m", "x"], check=True, capture_output=True, cwd=alien)
-        subprocess.run(["git", "push", "origin", "HEAD:pilot-state"], check=True, capture_output=True, cwd=alien)
+        self.alien_push(remote, work, b'{"alien":1}\n')
         # yerel journal remote devami degil -> push reddedilmeli (fail-closed)
         self.path.write_bytes(b'{"local":1}\n')
         self.assertFalse(sync.push(self.path))
@@ -253,15 +259,7 @@ class PilotTests(unittest.TestCase):
     def test_sync_pull_diverged_failclosed(self):
         import office_pilot_sync as sync
         remote, work = self.sync_repo()
-        alien = os.path.join(os.path.dirname(work), "alien2")
-        subprocess.run(["git", "clone", remote, alien], check=True, capture_output=True)
-        subprocess.run(["git", "config", "user.email", "a@a"], check=True, capture_output=True, cwd=alien)
-        subprocess.run(["git", "config", "user.name", "a"], check=True, capture_output=True, cwd=alien)
-        with open(os.path.join(alien, "pilot.jsonl"), "wb") as f:
-            f.write(b'{"remote":1}\n')
-        subprocess.run(["git", "add", "pilot.jsonl"], check=True, capture_output=True, cwd=alien)
-        subprocess.run(["git", "commit", "-m", "x"], check=True, capture_output=True, cwd=alien)
-        subprocess.run(["git", "push", "origin", "HEAD:pilot-state"], check=True, capture_output=True, cwd=alien)
+        self.alien_push(remote, work, b'{"remote":1}\n', "alien2")
         # yerel dosya remote'un uzantisi DEGIL (sapma) -> pull fail-closed
         self.path.write_bytes(b'{"local":9}\n')
         with self.assertRaises(ValueError):
@@ -274,12 +272,10 @@ class PilotTests(unittest.TestCase):
     def test_sync_push_error_rollback(self):
         import office_pilot_sync as sync
         self.sync_repo()
-        before = b''
         with patch.object(sync, "remote_tip", side_effect=OSError("networkdown")):
             self.assertRaises((ValueError, OSError), pilot.submit, "D205-ROLL", fetch=self.provider)
-        # zincir ya hic yazilmadi ya da geri alindi: task kart durumu ON_HOLD/uncertain degil scan hatasiz
-        cards = pilot.events()
-        self.assertIsInstance(cards, list)
+        # zincir ya hic yazilmadi ya da geri alindi: scan hatasiz okunabilmeli
+        self.assertIsInstance(pilot.events(), list)
 
     def test_bad_citation(self):
         self.payload["files"][0]["doc_lines"][-1] += 1

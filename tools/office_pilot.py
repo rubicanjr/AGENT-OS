@@ -274,7 +274,6 @@ def locked(create=False):
     with LOCK, ExitStack() as stack:
         path = journal()
         jid = journal_id()
-        sync.pull(path)
         if not path.exists():
             try:
                 empty = scan(None, path, jid, receipts(jid))
@@ -293,6 +292,7 @@ def locked(create=False):
         regular(path)
         handle = stack.enter_context(path.open("r+b"))
         lock_file(handle)
+        sync.pull(path)  # kilitli bolgede: yerel yazicilarla seri; yerinde ekleme inode'u korur
         require(os.path.samestat(os.fstat(handle.fileno()), journal().stat()))
         yield handle, scan(handle, path, jid, receipts(jid))
 

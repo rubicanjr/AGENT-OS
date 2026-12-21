@@ -17,8 +17,8 @@ analizi C+D hibrit secildi (MADDE7_FIZIBILITE.md). FULL_SECURE — PAT/egress/su
    push: commit yalniz pilot.jsonl, retry maks 3 (fetch-rebase dongusu). Subprocess: sabit argv,
    shell yok, timeout 20sn, cwd=ROOT. Ortam degiskeni yoksa no-op (geriye uyumlu).
 2. **office_pilot.py degisiklik (<=+40):** append_card sonrasi sync_push(), locked() girisinde
-   sync_pull() — AGENT_OS_PILOT_SYNC=1 ise. AGENT_OS_PILOT_CLOUD_COLLECT=1 ise submit() yerel
-   collect thread'i BASLATMAZ (bulut ilerletir, yazici cakismasi olmaz).
+   sync_pull() — AGENT_OS_PILOT_SYNC=1 ise. AGENT_OS_PILOT_SYNC=1 iken submit() yerel
+   collect thread'i BASLATMAZ (bulut ilerletir, yazici cakismasi olmaz; tek bayrak).
 3. **tools/office_pilot_cloud.py (yeni, <=150):** tek gecis toplayici. pull; scan; her
    IN_PROGRESS kart icin BIR poll (dongu yok — cron tekrarlar); degisim varsa record + push;
    cik. Hic aktif kart yoksa saniyede cik (maliyet ~0). Tum hata yollari mevcut verdict
@@ -40,7 +40,7 @@ analizi C+D hibrit secildi (MADDE7_FIZIBILITE.md). FULL_SECURE — PAT/egress/su
   verify.yml ile ayni pratik). Kendi kodumuz disinda adim yok; pip/npm YOK (stdlib only).
 - T4 journal manipulasyonu: scan() zincir dogrulamasi degismez — bozuk journal fail-closed
   (toplayici cikis yazar, sonraki cron tekrar dener; journal duzelmezse islem durur = dogru).
-- T5 yazici cakismasi: yerel kontrol CLOUD_COLLECT=1 iken collect thread'i yok; submit
+- T5 yazici cakismasi: yerel kontrol SYNC=1 iken collect thread'i yok; submit
   senkron yazarlari (SCHEDULED/IN_PROGRESS) ve bulut ilerleme yazarlari ayni dosyaya git
   uzerinden sirayla yazar; push reddi retry ile cozulur. scan() deterministik — yarismali
   interleaving bile gecerli zincir uretir ya da push reddedilir.

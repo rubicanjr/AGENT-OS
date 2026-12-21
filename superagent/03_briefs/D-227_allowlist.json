@@ -19,13 +19,14 @@
   "unfreeze_scope": {
     "tools/office_pilot.py": "sync entegrasyonu (append_card/locked hook) + CLOUD_COLLECT bayragi ile collect thread kapama. Baska degisiklik yok.",
     ".github/workflows/pilot_collect.yml": "yeni workflow: schedule+dispatch tetikleyici, contents:write, concurrency",
-    "scripts/ci_protected_paths.txt": "O-3: yeni pilot modulleri + workflow korunan listeye ekleme (3 satir)."
+    "scripts/ci_protected_paths.txt": "O-3: yeni pilot modulleri + workflow korunan listeye ekleme (3 satir).",
+    "tools/test_office_pilot.py": "sync/cloud testleri (roundtrip, diverged, rollback). limit supersession: 650->700 — review bulgulari icin eklenen zorunlu testler; DECISION_LOG'da beyan."
   },
   "limits": {
     "tools/office_pilot.py": 460,
     "tools/office_pilot_sync.py": 230,
     "tools/office_pilot_cloud.py": 150,
-    "tools/test_office_pilot.py": 650,
+    "tools/test_office_pilot.py": 700,
     ".github/workflows/pilot_collect.yml": 60,
     "superagent/03_briefs/D-227_BRIEF.md": 100,
     "superagent/03_briefs/D-227_REPORT.md": 120,

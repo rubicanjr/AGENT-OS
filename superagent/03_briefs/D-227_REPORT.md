@@ -42,5 +42,17 @@ Bagimsiz review tur-1 bulgulari ve kapanisi (bu commit serisine islendi):
 - O-2 ORTA rollback atlamasi: push artik sync.ERRORS dahil her hata yolunda truncate-rollback.
 - O-3 ORTA korunan liste: office_pilot_sync/cloud + pilot_collect.yml korunan listeye eklendi.
 
+Bagimsiz review tur-2 bulgulari ve kapanisi:
+- O-1 ORTA limit asimi + rapor olcum hatasi: test dosyasi 665 satir; limit supersession 650->700
+  (allowlist + DECISION_LOG beyani). Onceki raporun satir sayisi yanlisti — duzeltildi.
+- O-2 ORTA pull/flock yaris: sync.pull flock ALINDIKTAN sonra cagriiyor; pull artik ileri-uzantiyi
+  os.replace yerine yerinde append ile yazar (inode korunur, acik handle/flock gecerli kalir).
+  Crash-ortasi kesik son satir scan'de fail-closed yakalanir (bilincli odun, rapor beyani).
+- D-2 brief/kod bayrak uyumsuzlugu: brief tek bayrak AGENT_OS_PILOT_SYNC ile hizalandi.
+- D-3 sessiz yesil: cloud yapilandirma hatasinda (org/key/quota) exit=2 ile acik FAIL.
+- D-1 orphan oturum (push hatasinda ACU harcanmis oturum): KAPATILMADI — acik gap.
+  Gerekce: iptal icin v3 cancel endpoint'i ve yetki kapsami olculmedi; nadir yol (yalniz push
+  basarisizligi penceresi), maliyet ust sinirli (tek oturum). Ayri karar konusu.
+
 commit/verify/denetim yapilmadi beyani: bu commit yalniz kendi dalimda; verify CI'da,
 bagimsiz review ve DECISION_LOG kapanisi ayri commit.

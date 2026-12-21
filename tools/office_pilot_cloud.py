@@ -2,6 +2,7 @@
 Aktif kart yoksa saniyede cikar (maliyet ~0). Gecici saglayici hatalarinda SESSIZ cikar
 (sonraki cron tekrar dener); kart harcamak yalniz gercek terminal durumlarda."""
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -11,6 +12,14 @@ ROOT = Path(__file__).resolve().parent.parent
 def main():
     if os.environ.get("AGENT_OS_PILOT_SYNC") != "1":
         return 0  # kurulu degil — bosta uyanis bedava
+    # Yapilandirma hatasi sessiz YESIL uretmesin: acik FAIL (gonderen cron'a alarm).
+    org = os.environ.get("DEVIN_ORG_ID", "")
+    if not re.fullmatch(r"org-[a-f0-9]{32}", org) or not os.environ.get("DEVIN_API_KEY"):
+        print("pilot-cloud: DEVIN_ORG_ID/DEVIN_API_KEY eksik ya da bozuk", file=sys.stderr)
+        return 2
+    if os.environ.get("AGENT_OS_PILOT_QUOTA_ONLY") != "confirmed":
+        print("pilot-cloud: AGENT_OS_PILOT_QUOTA_ONLY confirmed degil", file=sys.stderr)
+        return 2
     if "AGENT_OS_OFFICE_STREAM" not in os.environ:
         journal = ROOT / ".d209-pilot" / "pilot.jsonl"
         journal.parent.mkdir(exist_ok=True)

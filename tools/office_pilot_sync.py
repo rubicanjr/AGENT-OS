@@ -84,7 +84,15 @@ def pull(path):
     if not data.startswith(current):
         # Geri-almis ya da sapmis remote'u sessizce benimseme: zincir belirsiz — operator karari.
         raise ValueError("sync_pull_diverged")
-    atomic_write(path, data)
+    if not path.exists():
+        atomic_write(path, data)  # dosya yokken acik handle da yok — replace guvenli
+        return
+    # Ileri-uzanti yerinde eklenir: inode korunur, acik handle/flock gecerli kalir.
+    # Crash ortasi kesik son satir scan'de fail-closed yakalanir (bilincli odun).
+    with path.open("ab") as handle:
+        handle.write(data[len(current):])
+        handle.flush()
+        os.fsync(handle.fileno())
 
 
 def push(path):
