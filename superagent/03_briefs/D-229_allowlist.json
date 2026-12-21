@@ -10,7 +10,8 @@
   "scripts/office_verifier_d229.ps1",
   "superagent/03_briefs/D-229_INDEPENDENT_REVIEW.md",
   "superagent/04_docs_memory_context/qa_reports/D-229-review.json",
-  "superagent/00_charter/DECISION_LOG.md"
+  "superagent/00_charter/DECISION_LOG.md",
+  "superagent/03_briefs/D-229_allowlist.json"
  ],
  "unfreeze_scope": "office_pilot: lenient-close bayragi + scan/validate_close dallanmasi; test_office_pilot: yeni lenient testleri; office_pilot_cloud: aktivasyon cagrisi; rapor/qa kayitlari",
  "limits": {
@@ -22,7 +23,8 @@
   "superagent/04_docs_memory_context/qa_reports/D-229.json": 30,
   "scripts/office_verifier_d229.ps1": 120,
   "superagent/03_briefs/D-229_INDEPENDENT_REVIEW.md": 220,
-  "superagent/04_docs_memory_context/qa_reports/D-229-review.json": 200
+  "superagent/04_docs_memory_context/qa_reports/D-229-review.json": 200,
+  "superagent/03_briefs/D-229_allowlist.json": 40
  },
  "frozen": [
   "receipt yazim yolu (receipts/close akisi)",
