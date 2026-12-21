@@ -1,27 +1,82 @@
 {
  "decision_id": "D-217",
- "reviewed_sha": "1709126fc33bcab937f20b7cd09b0215d8d90678",
+ "reviewed_sha": "14dae21264a24c3be5557c13f6fecfa698abd760",
  "yuksek": 0,
  "orta": 4,
- "dusuk": 9,
+ "dusuk": 5,
  "reviewer": "deepseek",
  "builder": "devin",
  "session_url": "",
- "report_sha256": "11434da93cf5204771f4072a493546de9cb6cffc49cfbd033b90eeef8605548a",
- "builder_model": "devin (Claude Opus 5.5)",
- "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, dsh headless read-only)",
- "dsh_session": "session-8e9d5f40-dd45-40e4-b60b-6c4c16db3495",
+ "report_sha256": "d73f7be44dd6d9b227d65aaf6d7d7580c3c5fba819a4399297100d3bae7e2f11",
+ "builder_model": "devin/swe-2.1",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
  "kanit": [
   {
-   "komut": "git diff --check origin/master...HEAD",
+   "komut": "git -C /home/ubuntu/repos/agent-os-vm log --oneline -3 14dae21264a24c3be5557c13f6fecfa698abd760 && git -C /home/ubuntu/repos/agent-os-vm diff --stat 1709126fc33bcab937f20b7cd09b0215d8d90678..14dae21264a24c3be5557c13f6fecfa698abd760",
    "exit": 0
   },
   {
-   "komut": "git diff --stat origin/master...HEAD",
+   "komut": "git -C /home/ubuntu/repos/agent-os-vm diff --name-status 1709126fc33bcab937f20b7cd09b0215d8d90678..14dae21264a24c3be5557c13f6fecfa698abd760",
    "exit": 0
   },
   {
-   "komut": "git log --oneline -5",
+   "komut": "git -C /home/ubuntu/repos/agent-os-vm diff 1709126fc33bcab937f20b7cd09b0215d8d90678..14dae21264a24c3be5557c13f6fecfa698abd760 -- tools/agent_packager.py",
+   "exit": 0
+  },
+  {
+   "komut": "git -C /home/ubuntu/repos/agent-os-vm diff 1709126fc33bcab937f20b7cd09b0215d8d90678..14dae21264a24c3be5557c13f6fecfa698abd760 -- superagent/04_docs_memory_context/qa_reports/D-217-review.json superagent/00_charter/DECISION_LOG.md scripts/ci_regression.txt office3d/serve.py",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && sha256sum superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md && git show 14dae21264a24c3be5557c13f6fecfa698abd760:superagent/04_docs_memory_context/qa_reports/D-217-review.json | head -20 && echo \"--- base review ---\" && git show 1709126fc33bcab937f20b7cd09b0215d8d",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && grep -n \"report_sha256\\|reviewed_sha\\|CLOSURE\\|closure\\|kapanis\\|delta\" scripts/ci_gate.py | head -60",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && sed -n '240,300p' scripts/ci_gate.py && echo \"=== CLOSURE DEF ===\" && grep -n \"def closure\\|CLOSURE_PATHS\\|closure_paths\\|_CLOSURE\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && grep -n \"def is_closing\" -A 20 scripts/ci_gate.py && echo \"=== PROTECTED ===\" && cat scripts/ci_protected_paths.txt",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && echo \"=== D-222 allowlist ===\" && cat superagent/03_briefs/D-222_allowlist.json && echo \"=== sha in review report ===\" && grep -c \"1709126fc33bcab937f20b7cd09b0215d8d90678\" superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md && echo \"=== D-217 review report head ===",
+   "exit": 1
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && grep -n \"def closing\" -A 15 scripts/ci_gate.py && echo \"=== base has D-222? ===\" && git ls-tree -r --name-only 7c0cf054cc20379698484a3ea57bcf10bc0dafc8 -- superagent/03_briefs/ | grep -E \"D-21[367]|D-22[02]\" ; echo \"=== 1709126 ancestor of base? ===\" && git merge",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && cat superagent/03_briefs/D-222_BRIEF.md && echo \"=== D-222 review json? ===\" && ls superagent/04_docs_memory_context/qa_reports/ | grep -E \"D-22[02]\"",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && grep -c \"1709126fc33bcab937f20b7cd09b0215d8d90678\" superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && git diff 1709126fc33bcab937f20b7cd09b0215d8d90678..14dae21264a24c3be5557c13f6fecfa698abd760 -- superagent/00_charter/ROLE_SEPARATION.md superagent/00_charter/REVIEW_BRIEF_TEMPLATE.md",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && git diff --name-only 1709126fc33bcab937f20b7cd09b0215d8d90678..14dae21264a24c3be5557c13f6fecfa698abd760 -- scripts/ci_protected_paths.txt tools/structured_output.py tools/agent_runner.py; echo \"---base DECISION_LOG D-217 satir sayisi---\"; git show 7c0cf054cc20379",
+   "exit": 1
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && grep -nE \"^\\|?\\s*(Y-|O-|D-)[0-9]+|KAPANDI|KISMEN|ACIK|YUKSEK|ORTA|DUSUK\" superagent/03_briefs/D-217_INDEPENDENT_REVIEW.md | head -60",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && wc -l superagent/03_briefs/D-217_REPORT.md && grep -n \"test_agent_runner\" scripts/ci_regression.txt; echo \"regression_exit=$?\"; python3 -c \"import json;d=json.load(open('superagent/03_briefs/D-217_allowlist.json'));print(d['limits'])\"",
+   "exit": 0
+  },
+  {
+   "komut": "cd /home/ubuntu/repos/agent-os-vm && echo \"=== PR'in base'e gore gercek katkisi ===\" && git diff --stat 7c0cf054cc20379698484a3ea57bcf10bc0dafc8..14dae21264a24c3be5557c13f6fecfa698abd760 && echo \"=== base agent_packager matches_release? ===\" && git show 7c0cf054cc20379698484a3ea57bcf10bc0dafc8:tools",
    "exit": 0
   }
  ]
