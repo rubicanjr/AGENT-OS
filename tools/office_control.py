@@ -234,7 +234,8 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                     # Keep at most one observation per live D-208 session.
                     with pairing.lock:
                         prior = getattr(pairing, "pilot_windows", {})
-                        windows = {key: value for key, value in prior.items() if key in pairing.sessions}
+                        windows = {key: value for key, value in prior.items()
+                                   if office_pairing.store_index(pairing.key, key) in pairing.sessions}
                         pairing.pilot_windows = windows
                     if approval:
                         window = pilot.lookup(task_id)[2]
