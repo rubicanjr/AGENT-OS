@@ -13,7 +13,7 @@
   "superagent/04_docs_memory_context/qa_reports/D-234-review.json",
   "superagent/00_charter/DECISION_LOG.md"
  ],
- "unfreeze_scope": "office_pilot yalniz genel_terminal drift olcumu + transition readonly_violation kurali + submit ayirac reddi; D205 seridine dokunulmaz.",
+ "unfreeze_scope": "office_pilot yalniz submit normalize ayirac reddi; drift olcumu r1'de geri alindi (read-only prompt-duzlemi, gap beyanli); D205 seridine dokunulmaz.",
  "limits": {
   "tools/office_pilot.py": 600,
   "tools/test_pilot_genel.py": 280,

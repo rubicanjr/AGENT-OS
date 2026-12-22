@@ -22,13 +22,11 @@ D-233 r3 delta review'in master kodunda buldugu uc orta bulgu (GEN seridi, D-231
 tools/office_control.py, tools/office_pilot_cloud.py, tools/office_pilot_sync.py, office3d/*, scripts/ci_gate.py
 
 ## TASARIM
-1. genel_terminal: evidence.source_sha() yeniden olculur; card["source_sha"]'dan farkliysa
-   ON_HOLD/readonly_violation (VERIFIER) — files_changed beyanina guvenilmez. Olcum hatasi fail-closed drift sayilir.
-   KAPSAM SINIRI: olcum HEAD-commit seviyesinde (rev-parse) — working-tree kirliligi olculmez
-   (journal/sync yazimlari false-positive uretirdi); commit'li degisiklikler yakalanir, beyanli gap.
-2. transition(): GEN + VERIFIER + readonly_violation -> ON_HOLD kurali (DELIVERY set'e dokunulmaz —
-   D205 sozlesme uzayi korunur).
-3. submit_general: metin `---8<---`/`--->8---` iceriyorsa ValueError (prompt sinir bütünlügu).
+1. genel_terminal drift olcumu: r1 review'da GERI ALINDI — olcum yerel HEAD'i olcuyordu, bulut builder
+   oraya hic yazmaz (sifir tespit + operator commit'i false-positive). read-only mekanik kontrolu ACIK gap
+   [CAPABILITY_GAP: cloud_branch_drift_olculmez]; gercek kontrol hipotezi repos-yetkisiz session (UNVERIFIED, ayri olcum).
+2. submit_general: normalize ayirac injection reddi — bosluk/zero-width strip + acilis/kapanis deseni ValueError.
+3. (transition readonly_violation kurali drift ile birlikte geri alindi.)
 4. O-4 (sirkuler kapanis/gate-tasarimi) KAPSAM DISI — ayri karar konusu.
 
 ## LIMIT + HEDEF
@@ -44,8 +42,9 @@ tools/office_control.py, tools/office_pilot_cloud.py, tools/office_pilot_sync.py
 4. brief/rapor/allowlist/verifier/review artefaktlari + DECISION_LOG.
 
 ## SELF-TEST LISTESI
-R1: drift (farkli sha) -> ON_HOLD readonly_violation, operator_review yazilmaz.
-R2: olcum hatasi -> fail-closed readonly_violation.
+R1/R2 KALDIRILDI (r1 O-1): drift olcumu mimari olarak anlamsizdi, geri alindi — yerine gap beyani.
+R1y: drift olcumunun olmadigi durumda terminal operator_review kalir (beyanli davranis sabitlendi).
+R2y: normalize ayirac varyantlari (bosluk/zero-width) submit'te ValueError.
 R3: ayirac injection uc varyant submit'te ValueError.
 R4: mevcut 16 test regression (mutlu yol operator_review degismedi).
 
