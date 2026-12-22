@@ -2,8 +2,8 @@
 
 ## YOLLAR + SATIR + SHA256
 - tools/office_pairing.py — 236 satir (LIMIT SUPERSESSION: 230->245, review duzeltmeleri; DECISION_LOG beyanli), sha16 8d588612d494d4b0 — persist store, sliding+cap
-- tools/test_pairing_store.py — 140 satir (limit 200, yeni), sha16 7ddaba0cff83652c — R1-R11
-- tools/office_control.py — 616 satir (LIMIT SUPERSESSION 610->640: master-merge D-231 GEN seridi +14 satir ekledi; D-233 katkisi yalniz +1), sha16 eabf9245ee137102 — yalniz uyelik testi HMAC uyarlamasi (+1 satir)
+- tools/test_pairing_store.py — 140 satir (limit 200, yeni), sha16 9fe61f08f10068d1 — R1-R11
+- tools/office_control.py — 616 satir (LIMIT SUPERSESSION 610->640: master-merge D-231 GEN seridi +14 satir ekledi; D-233 katkisi yalniz +1), sha16 a6484f30998063dc — yalniz uyelik testi HMAC uyarlamasi (+1 satir)
 - tools/test_office_pilot.py — 883 satir (limit 900), sha16 d1b07ff3ee37b52b — yalniz snapshot() muafiyeti (+4 satir)
 - scripts/ci_regression.txt — 27 satir (limit 40), test_pairing_store 11
 - superagent/03_briefs/D-233_BRIEF.md — 88 satir (limit 90), FULL_SECURE revizyonlari islendi
@@ -61,3 +61,6 @@ O-2 genel gate konusu olarak kapsam disi birakildi (ayri karar). D-1/D-2 verifie
 
 ## BEYAN
 commit/verify/denetim bu rapor aninda yapilmadi; CI yesil kaniti PR uzerinde olculur (ROLE_SEPARATION).
+
+## CI-fix ek (2026-12-22)
+test_pairing_store.py throttle-atlatma deseni uptime-bagimliydi (CI taze-boot monotonic<60, probe olcumu monotonic=58.17): `last_save = 0` -> `last_save -= SAVE_THROTTLE + 1` (R8 deseni). Uretim kodu degismedi; delta review final yuksek 0.

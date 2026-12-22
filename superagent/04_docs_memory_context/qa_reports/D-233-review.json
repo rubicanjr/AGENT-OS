@@ -2,37 +2,37 @@
  "decision_id": "D-233",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "fa8af7a4dcae32fe4f3d2806a4561c400d507439",
+ "reviewed_sha": "5de3d6852af4e71147dc660593e48594dce05a5f",
  "yuksek": 0,
  "orta": 4,
  "dusuk": 4,
- "report_sha256": "1f97ef7dc2c8fc2cc613b85b863435ccc872fe2a1fd88d9f429dcd14459f0645",
+ "report_sha256": "8eb12a082a75e866aaf3f8ee5a9de2e6825c0c90fb1caa97b94eb9e113c1f78c",
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+3-delta zinciri)",
  "builder_model": "devin/swe-2.1",
  "kanit": [
   {
-   "komut": "git diff --name-status 8afe773eed81449cb6a6fc717a5f48600ca92730..fa8af7a4dcae32fe4f3d2806a4561c400d507439",
+   "komut": "git diff --name-status a0f6b9913dc00f8fc9e93abd1e9694d87482c914..5de3d6852af4e71147dc660593e48594dce05a5f",
    "exit": 0
   },
   {
-   "komut": "git log --oneline -6 fa8af7a4dcae32fe4f3d2806a4561c400d507439",
+   "komut": "git log --oneline -6 5de3d6852af4e71147dc660593e48594dce05a5f",
    "exit": 0
   },
   {
-   "komut": "sha256sum superagent/03_briefs/D-233_INDEPENDENT_REVIEW.md",
+   "komut": "grep -n \"last_save\\|SAVE_THROTTLE\\|monotonic\\|time.time\" tools/office_pairing.py",
    "exit": 0
   },
   {
-   "komut": "grep -n \"CLOSURE\\|kapanis\\|allowlist\\|reviewed_sha\\|delta\" scripts/ci_gate.py | head -40",
+   "komut": "grep -n \"last_save\\|SAVE_THROTTLE\\|def test\\|assert\" tools/test_pairing_store.py",
    "exit": 0
   },
   {
-   "komut": "grep -n \"CLOSURE\\|def closing\\|KAPANIS\\|kapanis_yolu\" scripts/ci_gate.py | head -20",
+   "komut": "grep -n \"reviewed_sha\\|delta\\|CLOSING\\|kapanis\\|closing\" scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "sha256sum superagent/03_briefs/D-231_INDEPENDENT_REVIEW.md; wc -l tools/office_control.py tools/office_pairing.py tools/test_pairing_store.py",
+   "komut": "cat superagent/04_docs_memory_context/qa_reports/D-233-review.json",
    "exit": 0
   },
   {
@@ -40,33 +40,41 @@
    "exit": 0
   },
   {
-   "komut": "grep -n \"report_sha256\\|yuksek\\|orta\\|dusuk\" scripts/ci_gate.py | head -20",
+   "komut": "sha256sum superagent/03_briefs/D-233_INDEPENDENT_REVIEW.md",
    "exit": 0
   },
   {
-   "komut": "grep -n \"D-233\" superagent/00_charter/DECISION_LOG.md | tail -3",
+   "komut": "git diff --name-only fa8af7a4dcae32fe4f3d2806a4561c400d507439..5de3d6852af4e71147dc660593e48594dce05a5f",
    "exit": 0
   },
   {
-   "komut": "grep -n \"610\\|640\\|supersession\\|SUPERSESSION\" superagent/00_charter/DECISION_LOG.md | tail -5",
+   "komut": "git show --stat --oneline 5de3d6852af4e71147dc660593e48594dce05a5f",
    "exit": 0
   },
   {
-   "komut": "grep -n \"LOGBOOK_RE\" scripts/ci_gate.py",
+   "komut": "grep -n \"^## \\|^### \\|Y-1\\|O-1\\|O-2\\|O-3\\|O-4\\|D-1\\|D-2\\|D-3\\|D-4\" superagent/03_briefs/D-233_INDEPENDENT_REVIEW.md",
    "exit": 0
   },
   {
-   "komut": "sha256sum tools/office_control.py tools/office_pairing.py",
+   "komut": "wc -l tools/office_pairing.py tools/test_pairing_store.py scripts/ci_verify.sh scripts/ci_verify.ps1 scripts/ci_regression.txt && grep -n \"pairing\" scripts/ci_regression.txt scripts/ci_verify.sh scripts/ci_verify.ps1",
    "exit": 0
   },
   {
-   "komut": "grep -n \"sha16\\|610\\|640\\|SUPERSESSION\" superagent/03_briefs/D-233_REPORT.md",
+   "komut": "sha256sum tools/office_control.py tools/office_pairing.py && grep -n \"sha16\\|eabf9245\\|a6484f30\\|8d588612\" superagent/03_briefs/D-233_REPORT.md",
    "exit": 0
   },
   {
-   "komut": "sed -n '375,395p' scripts/ci_gate.py",
+   "komut": "grep -n \"D-233\" superagent/00_charter/DECISION_LOG.md | tail -4 && sed -n '311,313p' superagent/00_charter/DECISION_LOG.md | cut -c1-160",
    "exit": 0
+  },
+  {
+   "komut": "sha256sum tools/test_pairing_store.py tools/test_office_pilot.py && grep -n \"7ddaba0c\\|d1b07ff3\" superagent/03_briefs/D-233_REPORT.md",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"5de3d68\\|CI fix\\|uptime\\|last_save\" superagent/03_briefs/D-233_REPORT.md superagent/04_docs_memory_context/qa_reports/D-233.json superagent/03_briefs/D-233_INDEPENDENT_REVIEW.md",
+   "exit": 1
   }
  ],
- "zincir": "tam r1 + 3 delta (r2 duzeltmeler, r3 master-merge, r4 limit supersession) — final yuksek 0. Kalan ortalar: O-1..O-3 GEN seridi sertlestirme (D-234 pipeline'i basladi, beyanli gap'ler), O-4/Y-1 gate-tasarim sinifi (sirkuler kapanis/limit-olcumu — ayri karar konusu, D-233 kod kusuru degil)."
+ "zincir": "tam r1 + 3 delta (r2 duzeltmeler, r3 master-merge, r4 limit supersession) — final yuksek 0. Kalan ortalar: O-1..O-3 GEN seridi sertlestirme (D-234 pipeline'i basladi, beyanli gap'ler), O-4/Y-1 gate-tasarim sinifi (sirkuler kapanis/limit-olcumu — ayri karar konusu, D-233 kod kusuru degil). + ci-fix delta (test throttle uptime-bagimliligi duzeltmesi) final yuksek 0"
 }
