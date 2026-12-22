@@ -71,8 +71,12 @@ foreach($t in @($al.tests)){
   if($t -cnotmatch '^[a-z0-9_]+$'){ AddChk ('selftest:' + $t) 'exit0' 'BAD_NAME' $false; continue }
   $mod = 'tools\' + $t + '.py'
   if(Test-Path -LiteralPath $mod){
-    python $mod --self-test | Out-Null
-    AddChk ('selftest:' + $t) 'exit0' "exit=$LASTEXITCODE" ($LASTEXITCODE -eq 0)
+    $stout = python $mod --self-test 2>&1 | Out-String
+    $stexit = $LASTEXITCODE
+    # bos cikti + exit 0 fail-open'du (self-test girisi olmayan modul hic test kosmadan geciyordu) — artik FAIL
+    $stlen = 0; if($stout){ $stlen = $stout.Trim().Length }
+    $stpass = ($stexit -eq 0) -and ($stlen -gt 0)
+    AddChk ('selftest:' + $t) 'exit0+output' "exit=$stexit outlen=$stlen" $stpass
   } else { AddChk ('selftest:' + $t) 'exit0' 'MISSING' $false }
 }
 

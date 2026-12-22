@@ -1,6 +1,9 @@
 # D-236 RAPOR — gate sertlestirme
 
 ## Degisen dosyalar
+- scripts/office_verifier_d*.ps1: 66 mevcut kopyanin filo-genic yeniden uretimi (yeni sablondan,
+  round-trip 66/66 dogrulandi) — verifier_copy_check filo capinda bayt-esitlik zorluyor, sablon
+  degisimi zorunlu olarak filo yenilemesi demek
 - scripts/ci_gate.py (901 -> 914 satir): tests-in-regression kurali + 2 negatif test (G69/G70)
 - scripts/office_verifier_d139.ps1 (113 -> 117 satir): bos-cikti fail-closed
 - superagent/03_briefs/D-236_PRE_REVIEW.md: FULL_SECURE artefakti (kosuldu — Y-1/O-1/O-2/O-3 bulgulari revizyona islendi)
