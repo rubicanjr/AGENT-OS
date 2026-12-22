@@ -14,7 +14,7 @@ $vp = Join-Path $root ('superagent\04_docs_memory_context\qa_reports\' + $did + 
 $alPath = Join-Path $root ('superagent\03_briefs\' + $did + '_allowlist.json')
 if($TestDir -ne ''){
   $td = [System.IO.Path]::GetFullPath($TestDir)
-  $rp = [System.IO.Path]::GetFullPath($root).TrimEnd('\') + '\'
+  $ds = [System.IO.Path]::DirectorySeparatorChar; $rp = [System.IO.Path]::GetFullPath($root).TrimEnd($ds) + $ds
   if(-not $td.StartsWith($rp, [System.StringComparison]::OrdinalIgnoreCase)){ Write-Host 'RED: TestDir repo disinda'; exit 2 }
   $vp = Join-Path $td 'verify.jsonl'; $alPath = Join-Path $td 'allowlist.json'
 }
