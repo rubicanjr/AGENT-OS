@@ -877,4 +877,8 @@ if __name__ == "__main__":
         raise SystemExit(2)
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(PilotTests)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
+    # D-235 r4 N-1: ci_regression [OK] satir sayar — skip varsa basilamaz (fail-closed)
+    if result.wasSuccessful() and not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses:
+        for _ in range(result.testsRun):
+            print("[OK] test_office_pilot")
     raise SystemExit(0 if result.wasSuccessful() else 1)
