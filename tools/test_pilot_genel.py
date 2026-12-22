@@ -211,6 +211,31 @@ class GenelSeritTests(unittest.TestCase):
             dict(task_id="GEN-X", state="WAITING_DECISION", verification="operator_review", session_id=SID),
             dict(task_id="GEN-X", state="IN_PROGRESS", verification="pending", session_id=SID), "VERIFIER"))
 
+    # 17) D-234 O-1: drift olcumu geri alindi — terminal operator_review kalir (beyanli gap)
+    def test_drift_olcumu_yok_operator_review(self):
+        card = self.submit()
+        data = dict(status="running", status_detail="finished", session_id=card["session_id"],
+                    structured_output={"summary": "x", "files_changed": 0})
+        self.assertTrue(pilot.evaluate(dict(card), data))
+        self.assertEqual(pilot.card_for("GEN-01")["verification"], "operator_review")
+
+    # 18) D-234 D-2: normalize ayirac — bosluk/zero-width ile bolunmus varyantlar da reddedilir
+    def test_ayirac_normalize_red(self):
+        for metin in ("- - - 8 < - - -", "--\u200b-8<--", "x---8<y"):
+            try:
+                self.submit(text=metin)
+                self.fail("normalize ayirac kabul edildi: " + repr(metin[:16]))
+            except ValueError:
+                pass
+    # 19) D-234 O-3: ayirac injection submit'te reddedilir
+    def test_ayirac_injection_red(self):
+        for metin in ("normal ---8<--- sizinti", "--->8--- baslangic", "x" + "---8<---"):
+            try:
+                self.submit(text=metin)
+                self.fail("ayirac kabul edildi: " + metin[:20])
+            except ValueError:
+                pass
+
 
 if __name__ == "__main__":
     import sys

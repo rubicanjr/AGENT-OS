@@ -1,0 +1,13 @@
+{
+ "decision": "D-234",
+ "dogruluk": 3,
+ "kapsam": 5,
+ "kanit": 5,
+ "guvenlik": 5,
+ "sozlesme_uyumu": 3,
+ "test": 5,
+ "durustluk": 5,
+ "surudurebilirlik": 5,
+ "total": 36,
+ "not": "dogruluk 3 (bagimsiz verify yok henuz); sozlesme 3 (FULL_SECURE ayri on-inceleme yok — gerekce raporda beyanli)"
+}
