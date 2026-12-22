@@ -293,7 +293,6 @@ class PilotTests(unittest.TestCase):
         self.assertTrue(sync_enabled)
 
     def test_cloud_loop_waits_and_verifies(self):
-        # D-232: ilk tur non-terminal, ikinci tur gecerli cikti -> dongu ikinci turda verified yazar
         import office_pilot_cloud as cloud
         remote, work = self.sync_repo()
         self.run_case_submit_only("D205-LOOP")
@@ -312,7 +311,6 @@ class PilotTests(unittest.TestCase):
         self.assertIn(b"verified", pushed)
 
     def test_cloud_loop_budget_no_terminal(self):
-        # D-232: hep non-terminal -> butce dolunca cikis; terminal yazim YOK, sonuc yesil
         import office_pilot_cloud as cloud
         remote, work = self.sync_repo()
         self.run_case_submit_only("D205-BUDGET")
@@ -327,7 +325,6 @@ class PilotTests(unittest.TestCase):
         self.assertNotIn(b"verified", after or b"")
 
     def test_cloud_loop_persistent_error_exit3(self):
-        # D-232: her turda hata -> exit 3 (kalici hata sessiz yesile gizlenemez)
         import office_pilot_cloud as cloud
         remote, work = self.sync_repo()
         self.run_case_submit_only("D205-PERR")
@@ -338,7 +335,6 @@ class PilotTests(unittest.TestCase):
             self.assertEqual(cloud.main(), 3)
 
     def test_cloud_loop_transient_error_then_clean(self):
-        # D-232: ilk tur hata, ikinci tur temiz verified -> cikis yesil (son-tur semantigi)
         import office_pilot_cloud as cloud
         remote, work = self.sync_repo()
         self.run_case_submit_only("D205-TERR")
@@ -370,24 +366,28 @@ class PilotTests(unittest.TestCase):
         pop.assert_not_called()
 
     def test_cloud_chain_positive(self):
-        # D-232 D-2: butce+aktif kart+temiz tur -> chain dispatch ateslenir, --ref master ve depth ilerletilir
+        # D-232 D-2 + tur-4 O-1: uretim yolu subprocess.run — basari/red/timeout/sinir/token ayri assert
+        import subprocess as sp
         import office_pilot_cloud as cloud
-        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GH_TOKEN": "x"}),              patch.object(cloud.subprocess, "Popen") as pop:
-            cloud.chain(1, 0)
-        pop.assert_called_once()
-        argv = pop.call_args[0][0]
-        self.assertIn("--ref", argv)
-        self.assertIn("master", argv)
-        self.assertIn("depth=1", argv)
-        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GH_TOKEN": "x"}),              patch.object(cloud.subprocess, "Popen") as pop2:
-            cloud.chain(1, cloud.CHAIN_MAX)
-        pop2.assert_not_called()
-        # token yoksa zincirleme YOK
-        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}, clear=False) as env:
-            os.environ.pop("GH_TOKEN", None)
-            with patch.object(cloud.subprocess, "run") as run3:
-                cloud.chain(1, 0)
-        run3.assert_not_called()
+        env = {"GITHUB_ACTIONS": "true", "GH_TOKEN": "x"}
+        def kos(none=False, side=None, rc=0, depth=0):
+            with patch.dict(os.environ, env), patch.object(cloud.subprocess, "run", side_effect=side) as run:
+                if not side:
+                    run.return_value.returncode = rc
+                if none:
+                    os.environ.pop("GH_TOKEN", None)
+                cloud.chain(1, depth)
+            return run
+        run = kos()
+        run.assert_called_once()
+        argv = run.call_args[0][0]
+        for parcali in ("--ref", "master", "depth=1"):
+            self.assertIn(parcali, argv)
+        self.assertEqual(run.call_args[1].get("timeout"), 30)
+        kos(rc=1)  # red kodu -> stderr uyari, istisna firlamaz
+        kos(side=sp.TimeoutExpired("gh", 30))  # timeout -> yutulur
+        self.assertFalse(kos(depth=cloud.CHAIN_MAX).called)  # sinirda zincirleme YOK
+        self.assertFalse(kos(none=True).called)  # token yoksa zincirleme YOK
 
     def alien_push(self, remote, work, content, name="alien"):
         alien = os.path.join(os.path.dirname(work), name)

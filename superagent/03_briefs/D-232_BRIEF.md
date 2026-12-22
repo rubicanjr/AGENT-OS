@@ -46,6 +46,13 @@ tasarimi uygulanacak (builder-push alternatifi reddedildi — builder audit zinc
   oldugundan operator kabuluyle job-seviyede kaldi: [CAPABILITY_GAP: actions_write_token_in_step_env].
 - halef dispatch blokeli+gorunur (run timeout=30, hata stderr) — sessiz zincir kopmasi yok; basarisizlikta
   watchdog cron devralir (tur-3 O-2 kapatildi).
+- actions:write GENISLETILMIS beyan (tur-4 O-2): izin dispatch'in yani sira run iptali/rerun/log-silme de verir;
+  verify/gate kanit butunlugu teorik yuzey. Operator kabulu: token run-ici ephemeral, adim kodu review'lu ve
+  dar kapsamli; ayri job'a bolme maliyeti kazancin uzerinde. [CAPABILITY_GAP: actions_write_token_in_step_env]
+- zincir sonlanim analizi (tur-4 O-3): saatlik cron depth'i sifirlar, cap tek basina mutlak sinir degil —
+  ancak evaluate() her non-active oturum durumunu terminal yazar, builder oturumlari max_acu_limit ile sinirli
+  oldugundan kart IN_PROGRESS'te sinirsiz KALAMAZ; zincir pratikte kart omruyle sinirlidir. Public repo = 0 USD
+  (olculu). Kalan: takili-karta kesintisiz kapsama maliyeti operatorce kabul edildi.
 
 ## Durma kosulu
 Yuksek review bulgusu; evaluate/record akisinda davranis degisikligi gereksinimi (kapsam disi).
