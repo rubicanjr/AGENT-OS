@@ -9,7 +9,8 @@
   "superagent/03_briefs/D-236_PRE_REVIEW.md",
   "superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md",
   "superagent/04_docs_memory_context/qa_reports/D-236-review.json",
-  "superagent/00_charter/DECISION_LOG.md"
+  "superagent/00_charter/DECISION_LOG.md",
+  "scripts/office_verifier_d236.ps1"
  ],
  "unfreeze_scope": "ci_gate tests-in-regression + verifier sablon-pini kontrolleri; d139 sablonu bos-cikti fail-closed; baska davranis degismez.",
  "limits": {

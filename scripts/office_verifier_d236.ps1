@@ -73,7 +73,7 @@ foreach($t in @($al.tests)){
   if(Test-Path -LiteralPath $mod){
     $stout = python $mod --self-test 2>&1 | Out-String
     $stexit = $LASTEXITCODE
-    # D-236: bos cikti + exit 0 fail-open'du (self-test girisi olmayan modul hic test kosmadan geciyordu) — artik FAIL
+    # bos cikti + exit 0 fail-open'du (self-test girisi olmayan modul hic test kosmadan geciyordu) — artik FAIL
     $stlen = 0; if($stout){ $stlen = $stout.Trim().Length }
     $stpass = ($stexit -eq 0) -and ($stlen -gt 0)
     AddChk ('selftest:' + $t) 'exit0+output' "exit=$stexit outlen=$stlen" $stpass
