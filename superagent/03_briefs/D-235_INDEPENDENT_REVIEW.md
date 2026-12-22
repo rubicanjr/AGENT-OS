@@ -1,93 +1,103 @@
-# D-235 DELTA REVIEW — 5a927129a7c6fe2f9451902ae08f7ae89e6c551a..2e229770e782401c36a93b9ba9689cceae7799c8
+Gercek Durum (kanita bagli)
 
-## Gercek Durum (kanita bagli)
+Delta: e44d78ccd5cfe2ab00558d2eb35caa2fb1482b08..8166e45dcff1183a5475ba86cbda2844e7778d6b
+Icerik (numstat ile olculdu): 70 adet scripts/office_verifier_d*.ps1 (+3 satir her biri), 1 satir
+superagent/00_charter/DECISION_LOG.md, 71/1 superagent/03_briefs/D-235_allowlist.json.
+scripts/ci_gate.py bu deltada DEGISMEDI (diff grep -c "^[+-]" = 0); tools/office_pilot.py ve
+scripts/ci_regression.txt de bu deltada degismedi (numstat'ta yok — onceki turda girmisler).
+Degisiklik ozu: PS 5.1'de stderr yazan python cagrisinin EAP=Stop altinda scripti oldurmesi
+(NativeCommandError) tuzagi; sablon d139 + 70 kopyada cagri etrafinda gecici
+$ErrorActionPreference='Continue' + sonra geri yukleme.
+Sablon butunlugu: 70 kopya, D-NNN normalizasyonu sonrasi sablonla BAYT-ESIT (farkli: 0).
+Review kaydi: reviewer=deepseek, builder=devin, reviewed_sha=2e22977 (HEAD'in atasi),
+yuksek=0 orta=0 dusuk=3, report_sha256 rapor dosyasiyla esit (sha_ok True).
+reviewed_sha != HEAD olmasi ve review sonrasi 70 verifier + allowlist degismis olmasi zincirin
+tasarlanmis ara durumudur (bu tur delta review'un konusu); tek basina bulgu sayilmadi.
 
-Delta 4 dosyadan olusuyor (`git diff --name-status`): `scripts/office_verifier_d235.ps1` (M), `superagent/00_charter/DECISION_LOG.md` (M), `superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md` (M), `superagent/04_docs_memory_context/qa_reports/D-235-review.json` (M). `scripts/ci_gate.py`, `scripts/ci_regression.txt`, `tools/*` bu turda DEGISMEDI.
-
-Zincir geometrisi olculdu: `2cd1a3d..HEAD` farki TAM OLARAK uc kapanis yoludur (`DECISION_LOG.md`, `D-235_INDEPENDENT_REVIEW.md`, `D-235-review.json`) ve `closing()` (`scripts/ci_gate.py:209-212`) bu uc yolu iceriyor. `2cd1a3d` HEAD'in atasidir (`ancestor_ok`). Yani review sonrasi yalniz kapanis yollari degismis — kapi `contributed()` semantigi ile tutarli, tasarlanmis kapanis akisi.
-
-Verifier deltasi: `scripts/office_verifier_d235.ps1` icerigi `origin/master:scripts/office_verifier_d139.ps1` sablonunun `D-139`->`D-235` degisimiyle BAYT-ESIT kopyasidir (`tmpl_eq True`). Uc davranis tasinmis: (a) `:17` `DirectorySeparatorChar` tabanli repo-disi TestDir kontrolu, (b) `:73` `tools\` yoksa `scripts\` fallback'i, (c) `:76-80` self-test icin "exit 0 VE cikti bos degil" (`exit0+output`). (c) bir SERTLESTIRMEDIR (bos cikti + exit 0 fail-open'unu kapatir); (b) olcum yuzeyini genisletir ama master sablonunda zaten mevcut.
-
-Sablon-pini muafiyeti (`scripts/ci_gate.py:521-523`) yalniz `blob(root, base, p) is None` kosulunda gecerli. Olculdu: dosya `origin/master`da YOK (`not_in_master`), `5a92712`de VAR (`in_prev`). Yani muafiyet mesru sekilde uygulaniyor; mevcut bir verifier'i degistirmek korunan yol olmaya devam ediyor. Sablon okunamazsa `tmpl = b""` -> yalniz bos dosyada eslesir -> fail-closed (`:516`).
-
-Kayit butunlugu: `D-235-review.json` `report_sha256=5672f8a9f51f4af51f66aff4c97fdf3155d73f3c2452b790474bce9c363e14f6` = rapor dosyasinin `sha256sum` ciktisi (AYNI). `reviewed_sha=2cd1a3d...` HEAD'in atasi. `reviewer=deepseek` != `builder=devin`. Verdict satiri raporda TAM BIR KEZ (`D-235_INDEPENDENT_REVIEW.md:63`), `D-235_REPORT.md` icinde SIFIR. Kayit sayilari (yuksek 0 / orta 0 / dusuk 3) rapor satiriyla tutarli.
-
-Kosulmayan: `python3 scripts/ci_gate.py --self-test` ve `bash scripts/ci_verify.sh` salt-okunur kisit nedeniyle KOSULMADI; brief'teki self-test sayim iddialari bu turda UNVERIFIED (kosulmadi).
-
-## A) Tehdit listesi
+A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Olcum aracini review sonrasi yumusatma | `scripts/office_verifier_d235.ps1:1-118` | `ci_gate.py:209-212` `closing()` + `2cd1a3d..HEAD` yalniz kapanis yolu (olculdu) | Kapanis commit'i disinda degisiklik yapilirsa DELTA REVIEW zorunlu (mekanizma calisiyor) |
-| Sablon-pini muafiyetiyle korunan yoldan kacma | `ci_gate.py:521-523` | Muafiyet yalniz YENI dosya + bayt-esit sablon; sablon `origin/master`dan | Sablonun kendi zayifligi devralinir (pre-existing) |
-| Self-test'in kosmadan gecmesi | `office_verifier_d235.ps1:76-80` | exit 0 + cikti uzunlugu > 0 (bu turda EKLENDI) | Tek karakter cikti yeterli (pre-existing, master sablonunda ayni) |
-| Test adinin `scripts/` altina yonlendirilmesi | `office_verifier_d235.ps1:73` | `^[a-z0-9_]+$` ad filtresi + regresyon tabani | `scripts/*.py` icinde self-test'i olmayan dosya secilebilir (pre-existing) |
-| Kapi girdisini PR'in yazmasi | `ci_gate.py:457` (`hreg` HEAD'den) | regresyon listesi kuculemez | Taban PR elinde (pre-existing, delta disi) |
-| Sahte/tutarli review kaydi | `qa_reports/D-235-review.json` | sha256 + atalik + reviewer!=builder + tek verdict satiri | `[CAPABILITY_GAP: review_provenance]` — beyanli, D-220 operator capasi |
-| Kullanici makinesinde kod / token / egress | Delta'da YOK (yalniz .ps1 olcum betigi + .md/.json) | — | Delta bu yuzeyi degistirmiyor |
-| Donmus dosya gizli degisimi | Delta'da frozen dosya yok | `--no-renames`, harf duyarli | — |
+| Kapi olcmeden yesil (self-test bos cikti) | scripts/office_verifier_d139.ps1:76-79 (ve 70 kopya) | stpass = (exit==0) and (stlen>0); cikti 2>&1 ile birlesik | ORTA: stderr metni artik "cikti" sayiliyor; exit 0 + yalniz stderr yazan modul test kosmadan PASS |
+| Sablon pininin zayiflamasi | scripts/ci_gate.py:522 | D-NNN normalize edilmis bayt karsilastirmasi | DUSUK: sha256 pini YOK (brief "sha256 pini" diyor — beyan/kod uyusmazligi) |
+| Kapi girdilerini PR'in yazmasi (allowlist) | superagent/03_briefs/D-235_allowlist.json:1-102 | gate BASE'den okur; korunan yol listesi BASE'den | Beyanli [CAPABILITY_GAP: ci_tanimi_pr_icinden]; bu delta 70 korunan dosyayi unfrozen'a ekliyor |
+| Donmus dosyanin gorunmeden degismesi | scripts/office_verifier_d*.ps1 (70 dosya) | gate:522 bayt-esitlik muafiyeti; --no-renames, harf duyarli | DUSUK: muafiyet "sablondan sapma yok" kosuluna bagli, sapma korunan yol sayilir |
+| Kayit butunlugu (review/verify) | qa_reports/D-235-review.json | G-1/G-2/G-3/G-6/G-8 + record_sha256 + reviewed_sha atalik | Beyanli [CAPABILITY_GAP: review_provenance] — tutarli sahtecilik mekanik engellenemez (pre-existing) |
+| Kullanici makinesinde kod | tools/office_pilot.py (bu deltada degismedi) | kapsam disi | Bu delta yeni subprocess/token/egress yuzeyi EKLEMIYOR |
+| Anim/determinizm | — | bu deltada ilgili dosya yok | Uygulanamaz (N/A) |
 
-## B) Bulgular
+B) Bulgular
 
-### Onceki tur bulgularinin durumu (drill11, reviewed_sha 1141435; onceki tur sayimlari: yuksek=0 orta=0 dusuk=3)
+O-1 | ORTA | scripts/office_verifier_d139.ps1:76-79 (+70 kopya)
+Senaryo: EAP='Continue' ile native stderr artik terminating error degil; cikti 2>&1 ile birlestirildigi
+icin stlen>0 kosulu yalniz stderr'e yazan bir modulle de saglanir. `--self-test` girisi olmayan,
+ama import/uyari satiri ile stderr'e tek satir yazip exit 0 veren bir modul, verifier'da "self-test
+PASS" olarak olculur. Onceki davranista ayni modul scripti olduruyordu (CI kirmizi = fail-closed).
+Yani bu delta, "bos cikti + exit 0 fail-open" korumasinin (ayni bloktaki yorum) etkisini stderr
+uzerinden geri acıyor. Sinirlayici etken: exit 0 hala zorunlu ve ubuntu job'u self-test'leri ayrica
+kosuyor; bu yuzden YUKSEK degil ORTA. (Davranis PS 5.1'de kosulmadi — UNVERIFIED (kosulmadi);
+PowerShell semantigi okunarak cikarildi.)
+Onerilen duzeltme: stlen'i yalniz stdout'tan hesapla (2>&1 yerine ayri yakalama) ya da self-test
+ciktisinda zorunlu bir marker (or. "SELFTEST") ara; negatif test: yalniz stderr yazan sahte modul -> FAIL.
 
-| Onceki bulgu | Durum | Kanit |
-|---|---|---|
-| D-1 (drill11): self-test cikti kontrolu UNVERIFIED | KAPANDI (kod duzeyinde) | `office_verifier_d235.ps1:76-80` `exit0+output` kosulu bu turda eklendi; davranis master sablonuyla bayt-esit |
-| D-2 (drill11): kayit HEAD'i kapsamiyor | KAPANDI | `reviewed_sha=2cd1a3d`; `2cd1a3d..HEAD` yalniz 3 kapanis yolu (olculdu) |
-| D-3 (drill11): DECISION_LOG ekleme mi | KAPANDI | Delta tek satir ekleme; `append_only` kapsaminda (`ci_gate.py:274`) |
-| r2 Y-1 / O-1: tests tabani PR-kontrollu | ACIK (pre-existing) | `ci_gate.py` bu turda DEGISMEDI; delta bu bulguyu ne kapatir ne agirlastirir |
-| r2 Y-2: verifier sablon-pini | KAPANDI | `ci_gate.py:521-523` muafiyet kodu mevcut; `tmpl_eq True` olculdu |
-| r5/r6: korunan test dosyasi unfrozen | ACIK (tasarim) | allowlist unfrozen listesi; mekanik kapanis yok, brief'te gerekcelendirilmis |
-| drill9 Y-1: review_provenance | ACIK / pre-existing | `AGENTS.md` §1b beyanli gap; bu PR exposure'i AZALTIYOR |
+D-1 | DUSUK | scripts/ci_gate.py:522
+Brief tablosu "ci_gate.py sablon sha256 pini" diyor; kod sha256 degil, D-NNN normalize edilmis bayt
+karsilastirmasi yapiyor. Islevsel olarak esdeger gucte (sablon degisirse kopyalar korunan yol olur)
+ama beyan ile kod uyusmuyor; ileride "pin" sanilarak sha256 kontrolunun var oldugu varsayilabilir.
+Onerilen: ya gercek sha256 pini ekle ya da brief/AGENTS.md ifadesini "bayt-esitlik" olarak duzelt.
 
-### Yeni bulgular (bu delta)
+D-2 | DUSUK | scripts/office_verifier_d139.ps1:76-79
+EAP geri yukleme try/finally icinde degil; python cagrisi terminating hata verirse scriptin kalani
+'Continue' ile kosar ve sonraki hatalar sessizlesebilir. Onerilen: try/finally ile geri yukle.
 
-**D-1 — DUSUK — `scripts/office_verifier_d235.ps1:73`**
-Senaryo: `$mod = 'tools\' + $t + '.py'`; dosya yoksa `scripts\` altina dusuyor. Allowlist `tests` girdisi `scripts/` altindaki bir betige cozulebilir; `scripts/` korunan yol oldugu icin yeni betik eklemek review gerektirir, ancak mevcut bir `scripts/*.py` (self-test'i zayif olan) test adi olarak secilebilir. Bu PR'in allowlist `tests` girdileri (`test_pilot_genel`, `test_office_pilot`) `tools/` altinda oldugundan bu PR icin fiili etkisi YOK; davranis master sablonundan bayt-esit devralindi.
-Durum: UNVERIFIED (kosulmadi) — `scripts/` fallback'inin gercekte devreye girdigi bir senaryo bu turda kosulmadi.
-Oneri: `scripts\` fallback'ini kaldir ya da `scripts/` cozumlemesini yalniz regresyon tabaninda BASE'de kayitli adlara izin verecek sekilde sinirla; negatif test ekle.
+D-3 | DUSUK | superagent/03_briefs/D-235_allowlist.json:15-88
+PR kendi allowlist'ine 70 korunan scripts/office_verifier_*.ps1 dosyasini ekliyor (kapi girdisini PR
+yaziyor). Telafi: gate:522 sablondan sapan kopyayi korunan yol sayiyor ve bu turda 70 kopya sablonla
+bayt-esit olculdu. Kalan risk dusuk; sinif beyanli (ci_tanimi_pr_icinden).
 
-**D-2 — DUSUK — `scripts/office_verifier_d235.ps1:76-80`**
-Senaryo: `exit0+output` kontrolu cikti UZUNLUGUNA bakiyor, test SAYISINA bakmiyor. `--self-test` cagrisinda tek satir basan (ya da stderr'e tek satir yazan, `2>&1` ile yakalanan) bir modul kosulsuz PASS alir. Yon fail-closed oldugu icin kapi atlatma degil, olcum kalitesi siniri.
-Durum: UNVERIFIED (kosulmadi) — modul ciktilarinin gercek uzunlugu bu turda olculmedi; CI windows job'u `-DryRun` gorecektir.
-Oneri: cikti icinde beklenen self-test sayisini (`N/N PASS` deseni) dogrula; negatif test: tek satir basan modul -> FAIL.
+Onceki tur bulgularinin durumu (drill13: yuksek 0, orta 0, dusuk 3 — onceki tur sayimlari:
+yuksek=0 orta=0 dusuk=3):
+- Onceki 3 DUSUK bulgu bu deltada degisen dosyalarda degil (delta yalniz verifier kopyalari +
+  DECISION_LOG satiri + allowlist); KAPANIS durumlari bu turda yeniden olculmedi — ACIK/BILINMIYOR
+  olarak isaretlenir, kod degismedigi icin yeni exposure yok.
+- Onceki turlarin YUKSEK bulgu siniflari (G-1..G-9 mekanik kontrolleri) bu deltada ci_gate.py
+  degismedigi icin ETKILENMEDI; negatif test listesi (G80-G91) yerinde duruyor (grep ile dogrulandi).
 
-**D-3 — DUSUK — `superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md:63` + `qa_reports/D-235-review.json:5`**
-Senaryo: Kayit `reviewed_sha=2cd1a3d` gosteriyor, HEAD `2e22977`. Bu, zincirin TASARLANMIS ara durumudur ve kapanis commit'i tam olarak kapanis yollarini degistirdigi icin kapi bunu kabul eder (olculdu). Ancak kapanis commit'i bu raporun bayt-ayni haliyle yazilmazsa `report_sha256` uyusmaz ve gate kirmizi kalir.
-Durum: Bulgu degil, kapanis kosulu. UNVERIFIED (kosulmadi): kapanis sonrasi gate kosusu.
-Oneri: kapanis commit'inde `report_sha256` bu raporun sha256'si, `reviewed_sha` bu turun commit'i olsun; CI `ubuntu`+`windows`+`gate` uc job yesil gorulmeden merge edilmesin.
+Kapsam-disi mimari gozlemler (D-24x adaylari, ORTA):
+- review_provenance: tutarli sahte review kaydi mekanik engellenemez (AGENTS.md'de beyanli,
+  D-220 operator capasi). Bu PR exposure'i artirmiyor; G-2/G-6 tutarsiz sahteciligi kapatiyor.
+  -> D-241 adayi.
+- ci_tanimi_pr_icinden: workflow/olcum betikleri PR'in surumudur; yalniz CODEOWNERS durdurur
+  (branch protection yok). Pre-existing, beyanli. -> D-242 adayi.
+- Squash-merge sonrasi reviewed_sha'nin master tarihinde bulunmamasi yapisal; bulgu degil.
 
-## Kapsam-disi mimari gozlemler (D-24x karar adaylari, PR verdict'ine SAYILMAZ)
+C) Sonuc
+YUKSEK: 0 ORTA: 1 DUSUK: 3
+Incelenen tam SHA: 8166e45dcff1183a5475ba86cbda2844e7778d6b (base origin/master; delta tabani e44d78c)
+Merge tavsiyesi: YUKSEK bulgu yok; O-1 (stderr'in self-test ciktisi sayilmasi) merge oncesi
+kucuk bir sertlestirme ile kapatilabilir (stdout-only olcum veya marker). O-1 kapatilmadan merge
+edilecekse operator bunu bilerek kabul etmeli; D-1/D-2/D-3 kapanis turunda duzeltilebilir.
+Not: bu rapor zincirin yeni halkasidir; yuksek=0 verildigi icin kapanis kaydi bu raporla yazilabilir,
+ancak O-1'in ORTA olarak acik kalmasi operator kararidir.
 
-1. **ORTA — `scripts/ci_gate.py:240-242`**: `verifier_ok()` yalniz `-DryRun` ve `-BaseRef` alt-dizgilerinin varligina bakiyor; verifier'in bu davranisi gercekten uyguladigini olcmuyor. Master'da mevcut, bu PR exposure'i artirmiyor. D-24x adayi.
-2. **ORTA — `scripts/ci_gate.py:457` + `:478-493`**: regresyon tabani HEAD surumunden (`hreg`) okunuyor; PR tabani genisletebilir. Onceki tur O-1 olarak kayitli, bu delta `ci_gate.py`'ye dokunmadigi icin degismedi. D-24x adayi.
-3. **ORTA — `scripts/office_verifier_d139.ps1:76-80` (sablon)**: "cikti bos degil" kontrolu tek karakterle saglanir; self-test sayisi olculmuyor. Pre-existing; d235 bu turda sablona hizalandigi icin ayni sinir devralindi. D-24x adayi.
-4. **ORTA — `[CAPABILITY_GAP: review_provenance]`**: tutarli sahte review kaydi mekanik olarak engellenemez; `report_sha256`/`reviewed_sha`/`reviewer != builder` yalniz tutarsiz sahteciligi yakalar. `AGENTS.md` §1b'de beyanli, D-220 ile operator merge kararina capali. Bu PR exposure'i AZALTIYOR (G-1/G-2/G-6 tutarsizlik sinifini kapatti). D-241 adayi.
-5. **DUSUK — squash-merge yapisal izi**: `reviewed_sha`'nin master tarihinde bulunmamasi squash'in dogal sonucudur; PR bulgusu degil.
+D) KANIT
+komut: git --no-pager diff --numstat e44d78ccd5cfe2ab00558d2eb35caa2fb1482b08 8166e45dcff1183a5475ba86cbda2844e7778d6b | exit: 0
+komut: git --no-pager diff e44d78ccd5cfe2ab00558d2eb35caa2fb1482b08 8166e45dcff1183a5475ba86cbda2844e7778d6b -- scripts/ci_gate.py | grep -c "^[+-]" | exit: 1
+komut: python3 -c "import glob,re;t=open('scripts/office_verifier_d139.ps1').read();b=[f for f in glob.glob('scripts/office_verifier_d*.ps1') if f!='scripts/office_verifier_d139.ps1' and re.sub(r'D-\d+','D-NNN',open(f).read())!=re.sub(r'D-\d+','D-NNN',t)];print('farkli:',len(b),b[:5])" | exit: 0
+komut: python3 -c "import json,hashlib;r=json.load(open('superagent/04_docs_memory_context/qa_reports/D-235-review.json'));print({k:r.get(k) for k in ('reviewer','builder','reviewed_sha','yuksek','orta','dusuk')});print('sha_ok',hashlib.sha256(open('superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md','rb').read()).hexdigest()==r.get('report_sha256'))" | exit: 0
+komut: grep -n "ErrorActionPreference" scripts/office_verifier_d139.ps1 | head | exit: 0
+komut: grep -n "TEMPLATE\|tmpl" scripts/ci_gate.py | head -20 | exit: 0
+komut: grep -n "G-[0-9]" scripts/ci_gate.py | exit: 0
+komut: git --no-pager log --oneline -3 | exit: 0
 
-## C) Sonuc
-
-YUKSEK: 0 ORTA: 0 DUSUK: 3
-
-Incelenen tam SHA: `2e229770e782401c36a93b9ba9689cceae7799c8` (delta tabani `5a927129a7c6fe2f9451902ae08f7ae89e6c551a`, base `origin/master`).
-
-Merge tavsiyesi: **Kosullu EVET.** Delta yeni yetki/token/egress yuzeyi acmiyor; olcum aracini guvenilen master sablonuyla bayt-esit hizaliyor ve self-test fail-open'unu KAPATIYOR (sertlestirme). Kapi bu degisikligi dogru sekilde DELTA REVIEW'a tabi tuttu ve kapanis yolu disiplini olculdu. Kapanis icin zorunlu: (a) bu raporun bayt-ayni hali `D-235_INDEPENDENT_REVIEW.md` olarak yazilsin, (b) `qa_reports/D-235-review.json` `report_sha256` bu raporla esitlensin ve `reviewed_sha` kapanis oncesi HEAD'e cekilsin, (c) CI `ubuntu`+`windows`+`gate` uc job kapanis commit'inde YESIL olsun, (d) D-2 icin windows log'unda `outlen>0` kaniti gorulsun. Merge operatorundur (C-1).
-
-## D) KANIT
-
-komut: git diff --name-status 5a927129a7c6fe2f9451902ae08f7ae89e6c551a..2e229770e782401c36a93b9ba9689cceae7799c8 | exit: 0
-komut: git log --oneline -6 2e229770e782401c36a93b9ba9689cceae7799c8 | exit: 0
-komut: git diff 5a927129a7c6fe2f9451902ae08f7ae89e6c551a..2e229770e782401c36a93b9ba9689cceae7799c8 -- scripts/office_verifier_d235.ps1 | exit: 0
-komut: sha256sum superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md | exit: 0
-komut: grep -cE "YUKSEK: [0-9]+ ORTA: [0-9]+ DUSUK: [0-9]+" superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md superagent/03_briefs/D-235_REPORT.md; grep -nE "YUKSEK: [0-9]+ ORTA: [0-9]+ DUSUK: [0-9]+" superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md | exit: 0
-komut: python3 -c "a=open('scripts/office_verifier_d139.ps1',encoding='utf-8-sig').read();b=open('scripts/office_verifier_d235.ps1',encoding='utf-8-sig').read();print('tmpl_eq',a.replace('D-139','D-235')==b)"; grep -n "def closing" -A12 scripts/ci_gate.py | exit: 0
-komut: git diff --stat origin/master -- scripts/office_verifier_d139.ps1; sed -n '505,530p' scripts/ci_gate.py | exit: 0
-komut: git merge-base --is-ancestor 2cd1a3d49665df84db6b9708d76488082dedd038 HEAD && echo ancestor_ok; git diff --name-only 2cd1a3d49665df84db6b9708d76488082dedd038..HEAD | exit: 0
-komut: git cat-file -e origin/master:scripts/office_verifier_d235.ps1 && echo in_master || echo not_in_master; git cat-file -e 5a927129a7c6fe2f9451902ae08f7ae89e6c551a:scripts/office_verifier_d235.ps1 && echo in_prev || echo not_in_prev | exit: 0
-komut: grep -n "reviewed_sha\|yuksek\|orta\|dusuk\|report_sha256\|reviewer\|builder" superagent/04_docs_memory_context/qa_reports/D-235-review.json | head -20 | exit: 0
-
-Not: `python3 scripts/ci_gate.py --self-test` ve `bash scripts/ci_verify.sh` salt-okunur kisit nedeniyle KOSULMADI; ilgili iddialar UNVERIFIED (kosulmadi).
+## KANIT-ek (harness tamlik zorlayicisi — reviewer raporunda kisaltilmis/eksik komutlar)
+komut: git diff e44d78ccd5cfe2ab00558d2eb35caa2fb1482b08..8166e45dcff1183a5475ba86cbda2844e7778d6b -- scripts/ci_gate.py | exit: 0
+komut: git diff e44d78ccd5cfe2ab00558d2eb35caa2fb1482b08..8166e45dcff1183a5475ba86cbda2844e7778d6b -- scripts/ci_regression.txt tools/office_pilot.py | exit: 0
+komut: git --no-pager diff e44d78ccd5cfe2ab00558d2eb35caa2fb1482b08 8166e45dcff1183a5475ba86cbda2844e7778d6b -- scripts/ci_gate.py | head -160 | exit: 0
+komut: git --no-pager diff e44d78ccd5cfe2ab00558d2eb35caa2fb1482b08 8166e45dcff1183a5475ba86cbda2844e7778d6b -- scripts/ci_regression.txt tools/office_pilot.py | head -160 | exit: 0
+komut: grep -n "sablon\|sha256\|d139\|D-139" scripts/ci_gate.py | head -40 | exit: 0
+komut: python3 -c "import glob,re;t=open('scripts/office_verifier_d139.ps1').read();b=[f for f in glob.glob('scripts/office_verifier_d*.ps1') if f!='scripts/office_verifier_d139.ps1' and open(f).read().replace(re.search(r'd\d+',f).group(),'D-139')!=t];print(len(b),b[:6])" | exit: 0
+komut: grep -n "kapanis\|CLOSING\|reviewed_sha\|ancestor\|merge-base" scripts/ci_gate.py | head -30 | exit: 0
 
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
 builder_model: devin/swe-2.1
