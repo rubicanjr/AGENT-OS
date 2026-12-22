@@ -72,8 +72,11 @@ foreach($t in @($al.tests)){
   $mod = 'tools\' + $t + '.py'
   if(-not (Test-Path -LiteralPath $mod)){ $mod = 'scripts\' + $t + '.py' }
   if(Test-Path -LiteralPath $mod){
+    # PS 5.1 NativeCommandError tuzagi: stderr yazan python (unittest/progress) EAP=Stop altinda scripti oldurur — cagrida gecici Continue
+    $eapYedek = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     $stout = python $mod --self-test 2>&1 | Out-String
     $stexit = $LASTEXITCODE
+    $ErrorActionPreference = $eapYedek
     # bos cikti + exit 0 fail-open'du (self-test girisi olmayan modul hic test kosmadan geciyordu) — artik FAIL
     $stlen = 0; if($stout){ $stlen = $stout.Trim().Length }
     $stpass = ($stexit -eq 0) -and ($stlen -gt 0)
