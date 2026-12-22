@@ -30,3 +30,23 @@ D-236 yalniz tests-in-regression + bos-cikti maddelerine daraldi.
 
 ## Beyan
 commit/verify/denetim yapilmadi; windows sablon davranisi yalniz CI windows job'unda dogrulanir.
+
+## r1 delta duzeltmeleri / disposisyonlari
+- Y-1 (bos tests + sifir-test kaniti): KISMEN KAPANDI — sablon artik scripts/<ad>.py cozumleyebiliyor
+  (gelecekteki kararlar tests:["ci_gate"] yazabilir). Bu kararin kendi tests'i bos kaliyor cunku
+  ci_regression tabani tools/-only cozumler (ci_verify.sh:30) ve ci_gate oraya yazilamaz — bu
+  sinirlama bootstrap-duzeyi: ci_gate --self-test zaten ci_verify.sh:37'de her PR'da CI tarafindan
+  kosuluyor (G69/G70 dahil, bu PR'da 90/90 olculen). Derin cozum (PR-bagimsiz harness-runner)
+  D-237'de — beyanli gap [GAP: harness_json_runner].
+- O-1 (taban HEAD-olcumu): disposisyon — hreg zaten breg'in ust-kumesi (regresyon kuculemez kurali);
+  PR'in tabana ekleme yapmasi diff'de gorunur + review kapsaminda. Base-only olcum mesru is akisini
+  kirar (yeni test modulu ekleyen karar iki PR'a bolunurdu) — kalan risk kabul, beyanli.
+- O-2 (istisna olcmu): dogru teshis — H18..H23 verifier regex'inden hic gecemiyor (eski allowlist'lerde
+  olu/bozuk girisler, bu kararin konusu degil). Istisna listesi verifier'in gercekten destekledigi
+  ozel adlarla sinirli (cors_H18_H23, journal_sha_unchanged) — G70 ile olculuyor. test_office_pilot
+  regresyon tabanina D-235 ile giriyor (zaten tabanli, istisna gerektirmez).
+- O-3 (pre-review kapsami): dogru — pre-review brief-only sha'yi inceledi; uygulama kodunun bagimsiz
+  review'u bu zincirin kendisi (r1+) — REPORT/PRE_REVIEW celiskisi bu notla duzeltildi.
+
+## ek artefakt
+- sablon scripts/-cozumlemesi: 66 kopya yeniden uretildi (round-trip dogrulandi), copy_check PASS

@@ -70,6 +70,7 @@ foreach($t in @($al.tests)){
   }
   if($t -cnotmatch '^[a-z0-9_]+$'){ AddChk ('selftest:' + $t) 'exit0' 'BAD_NAME' $false; continue }
   $mod = 'tools\' + $t + '.py'
+  if(-not (Test-Path -LiteralPath $mod)){ $mod = 'scripts\' + $t + '.py' }
   if(Test-Path -LiteralPath $mod){
     $stout = python $mod --self-test 2>&1 | Out-String
     $stexit = $LASTEXITCODE
