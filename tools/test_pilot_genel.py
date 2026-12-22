@@ -92,7 +92,7 @@ class GenelSeritTests(unittest.TestCase):
     def test_evaluate_suspended_inactivity(self):
         card = self.submit()
         data = dict(status="suspended", status_detail="inactivity", session_id=card["session_id"],
-                    structured_output={"summary": "x", "files_changed": 0, "head_sha": TEST_SHA})
+                    structured_output={"summary": "x", "files_changed": 0})
         self.assertTrue(pilot.evaluate(dict(card), data))
         self.assertEqual(pilot.card_for("GEN-01")["verification"], "operator_review")
 
@@ -162,7 +162,7 @@ class GenelSeritTests(unittest.TestCase):
     def test_gen_kapanis_reddedilir(self):
         card = self.submit()
         data = dict(status="running", status_detail="finished", session_id=card["session_id"],
-                    structured_output={"summary": "x", "files_changed": 0, "head_sha": TEST_SHA})
+                    structured_output={"summary": "x", "files_changed": 0})
         pilot.evaluate(dict(card), data)
         govde = dict(task_id="GEN-01", provider_session_id=card["session_id"], outcome="terminated",
                      journal_id="0" * 64, source_sha=card["source_sha"], event_seq=1,
@@ -174,7 +174,7 @@ class GenelSeritTests(unittest.TestCase):
     def test_bilinmeyen_durum_fail_closed(self):
         card = self.submit()
         data = dict(status="suspended", status_detail="operator_pause", session_id=card["session_id"],
-                    structured_output={"summary": "x", "files_changed": 0, "head_sha": TEST_SHA})
+                    structured_output={"summary": "x", "files_changed": 0})
         self.assertTrue(pilot.evaluate(dict(card), data))
         self.assertEqual(pilot.card_for("GEN-01")["verification"], "builder_stopped")
         self.assertNotIn(b"operator_review", self.journal_bytes())
@@ -215,7 +215,7 @@ class GenelSeritTests(unittest.TestCase):
     def test_drift_olcumu_yok_operator_review(self):
         card = self.submit()
         data = dict(status="running", status_detail="finished", session_id=card["session_id"],
-                    structured_output={"summary": "x", "files_changed": 0, "head_sha": TEST_SHA})
+                    structured_output={"summary": "x", "files_changed": 0})
         self.assertTrue(pilot.evaluate(dict(card), data))
         self.assertEqual(pilot.card_for("GEN-01")["verification"], "operator_review")
 
