@@ -51,6 +51,7 @@ sub "limit_scan --self-test" "$PY" scripts/limit_scan.py --self-test
 sub "verifier_copy_check --self-test" "$PY" scripts/verifier_copy_check.py --self-test
 sub "verifier_copy_check (repo)" "$PY" scripts/verifier_copy_check.py
 sub "test_office_pilot --self-test (D-221: D-209/D-210 pilot unittest)" "$PY" tools/test_office_pilot.py --self-test
+sub "test_pilot_genel --self-test (D-231: genel serit unittest)" "$PY" tools/test_pilot_genel.py --self-test
 
 # node --check yalniz ILK dosyayi denetler; her dosya AYRI kosulur.
 n=0
