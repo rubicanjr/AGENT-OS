@@ -70,7 +70,7 @@ class StoreTests(unittest.TestCase):
         ilk = store.sessions[idx][1]
         self.wall[0] += 100
         store.authorize(session, {"kind": "health"}, False)
-        store.last_save = 0  # throttle'i atla — sliding kaydi olculecek
+        store.last_save -= pairing.SAVE_THROTTLE + 1  # throttle'i atla — sliding kaydi olculecek (uptime-bagimsiz)
         store.authorize(session, {"kind": "health"}, False)
         self.assertGreater(store.sessions[idx][1], ilk)
         for _ in range(40):
@@ -106,7 +106,7 @@ class StoreTests(unittest.TestCase):
         store = self.yap()
         session = self.redeem(store)
         self.wall[0] += 100
-        store.last_save = 0
+        store.last_save -= pairing.SAVE_THROTTLE + 1  # uptime-bagimsiz throttle atlatma (CI taze-boot olcumu)
         store.authorize(session, {"kind": "health"}, False)
         idx = pairing.store_index(self.key, session)
         self.assertEqual(self.yap().sessions[idx][1], store.sessions[idx][1])
