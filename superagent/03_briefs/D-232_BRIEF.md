@@ -41,8 +41,8 @@ tasarimi uygulanacak (builder-push alternatifi reddedildi — builder audit zinc
 - Beyan: pilot-state dalinin korunan yol listesinde olmamasi ayri gap olarak not edildi (dal icerigi
   makine-uretimi tek dosya; yurutme uzerinde etkisi yok — dispatch modeli bu yuzeyi kapadi).
 - actions:write yetki genislemesi GEREKCE: chain dispatch'i kosan kod DEVIN secret'lariyla ayni adimdadir.
-  Ayri job'a bolme alternatifi olculdu; blast radius sinirli (dispatch'lenebilir tek workflow pilot_collect'in
-  kendisi — verify/promote zinciri dispatch ile tetiklenemez, tur-3 O-3 teyidi) ve token run-ici ephemeral
+  Ayri job'a bolme alternatifi olculdu; blast radius sinirli (verify.yml tetikleyicileri yalniz pull_request+push — dispatch ile
+  tetiklenemez; olculdu: verify.yml:8-10) ve token run-ici ephemeral
   oldugundan operator kabuluyle job-seviyede kaldi: [CAPABILITY_GAP: actions_write_token_in_step_env].
 - halef dispatch blokeli+gorunur (run timeout=30, hata stderr) — sessiz zincir kopmasi yok; basarisizlikta
   watchdog cron devralir (tur-3 O-2 kapatildi).

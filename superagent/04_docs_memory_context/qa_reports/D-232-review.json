@@ -1,0 +1,33 @@
+{
+ "decision_id": "D-232",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "8dc323dea99ce7dd69f265801cf40dd355185fc1",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 3,
+ "report_sha256": "f410565adfcf7ac6a75b0d6642bb7907ece46b32bcb6a18569f866bc9531ed36",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+4 delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status 5e30ead93528cf12f423d00f43e6e82892aa1d89..8dc323dea99ce7dd69f265801cf40dd355185fc1",
+   "exit": 0
+  },
+  {
+   "komut": "PYTHONPATH=tools python3 -m unittest test_office_pilot.PilotTests.test_cloud_chain_positive -v",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n 'def chain' -A 32 tools/office_pilot_cloud.py",
+   "exit": 0
+  },
+  {
+   "komut": "cat .github/workflows/pilot_collect.yml",
+   "exit": 0
+  }
+ ],
+ "zincir": "tam r1 (yuksek 1: push-trigger tasarim hatasi) -> revize -> delta r2 (yuksek 0) -> r3 (yuksek 0) -> r4 (yuksek 0) -> r5 final (yuksek 0, O-1 kanitli kapandi)",
+ "kabul_edilen_ortalar": "O-2 actions:write yetki genisligi (operator kabulu, beyanli) + O-3 zincir maliyeti (sonlanim analizi beyanli)"
+}
