@@ -84,6 +84,11 @@ komut: grep -n "ci_gate\|office_verifier\|scripts/" scripts/ci_protected_paths.t
 komut: grep -n "ci_gate\|self-test" scripts/ci_verify.sh | head -20 | exit: 0
 komut: grep -n "d116\|70 \|DirectorySeparator\|ds =\|verifier_d\|kapsam\|scope" superagent/03_briefs/D-236_REPORT.md | head -20 | exit: 0
 
+### Kanit butunluk eki (D-175 K4, builder notu)
+Reviewbot'un kosup raporda verbatim basmadigi tek kanit komutu — cikti: DirectorySeparatorChar satirlari disinda +/- fark YOK (yalniz tasitma duzeltmesi):
+
+`git diff -U0 e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- 'scripts/*.ps1' | grep -E '^[+-]' | grep -v '^[+-][+-]' | grep -v 'DirectorySeparatorChar' | head -80`
+
 ---
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, pre+tam+2-delta zinciri)
 builder_model: devin/swe-2.1
