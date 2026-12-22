@@ -1,0 +1,52 @@
+{
+ "decision_id": "D-233",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "d78ecce2d44068d047996eef29c9a6dbf666183a",
+ "yuksek": 0,
+ "orta": 3,
+ "dusuk": 4,
+ "report_sha256": "b8344f503c37de21710cb8f139eb146d36a3be7c5c9cd6ac20346f16c9cafe4c",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+1-delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status --no-renames 0cfe8c750c6360c4f606a5b2b0262b51d4246973..d78ecce2d44068d047996eef29c9a6dbf666183a",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -6 d78ecce2d44068d047996eef29c9a6dbf666183a",
+   "exit": 0
+  },
+  {
+   "komut": "cat -n tools/office_pairing.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,116p' tools/office_pairing.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"frozen\\|allowlist\\|review\" scripts/ci_gate.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"D-233\" superagent/00_charter/DECISION_LOG.md | head -5",
+   "exit": 0
+  },
+  {
+   "komut": "ls superagent/04_docs_memory_context/qa_reports/ | grep 233",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '245,300p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -c \"def test_\" tools/test_pairing_store.py",
+   "exit": 0
+  }
+ ],
+ "zincir": "tam r1 (yuksek 2 — kapatildi) + 1 delta r2 final yuksek 0; FULL_SECURE on-inceleme ayri artefakt (D-233_PRE_REVIEW.md)"
+}
