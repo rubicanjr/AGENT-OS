@@ -35,6 +35,9 @@ jobs:
       - name: probe
         run: python3 tools/test_pairing_store.py --self-test; echo probe-exit=$?
         continue-on-error: true
+      - name: deep-probe
+        run: python3 deep_probe.py
+        continue-on-error: true
       - name: ci_verify.sh (olcum)
         run: bash scripts/ci_verify.sh
   windows:
