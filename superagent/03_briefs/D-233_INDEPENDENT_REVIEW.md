@@ -1,161 +1,105 @@
-# D-233 DELTA REVIEW — 0cfe8c750c6360c4f606a5b2b0262b51d4246973..d78ecce2d44068d047996eef29c9a6dbf666183a
+Gercek Durum (kanita bagli)
 
-## Gercek Durum (kanita bagli)
+1) INCELEME HEDEFI KIMLIGI TUTARSIZ. Istenen commit 8afe773f2d0d51cbbb75a816ca25baf6e13c839d repoda YOK (`git cat-file -t` -> "could not get object info", exit 128; `git diff <sha>..<sha>` -> "Invalid revision range", exit 128). Klonun gercek HEAD'i 8afe773eed81449cb6a6fc717a5f48600ca92730 ("Merge remote-tracking branch 'origin/master' into d-233-oturum-kalici"). Bu rapordaki TUM olcumler gercek HEAD uzerindedir; istenen SHA'ya atif YAPILAMAZ. Onceki inceleme SHA'si d78ecce2... repoda VAR (exit 0).
 
-Delta kapsami 7 dosya (olculdu, `git diff --name-status --no-renames`): `scripts/ci_regression.txt` (M),
-`superagent/03_briefs/D-233_PRE_REVIEW.md` (A), `D-233_REPORT.md` (M), `D-233_allowlist.json` (M),
-`tools/office_pairing.py` (M), `tools/test_office_pilot.py` (M), `tools/test_pairing_store.py` (M).
-Commit zinciri: `d78ecce` (r1 duzeltmeleri) <- `0cfe8c7` (persist store) <- `fb62806` (iskelet) <- `cb0d945`.
+2) Delta (d78ecce2..HEAD) iki bilesenden olusuyor:
+   (a) origin/master merge'i ile gelen D-231 "genel serit" icerigi (PR #89, merge ce54016): tools/office_pilot.py, tools/office_control.py, office3d/office3d_console.js, tools/test_pilot_genel.py, scripts/ci_verify.sh, scripts/ci_verify.ps1, scripts/ci_regression.txt, scripts/ci_protected_paths.txt, D-231 artefaktlari.
+   (b) D-233 kapanis artefaktlari: superagent/03_briefs/D-233_INDEPENDENT_REVIEW.md, qa_reports/D-233-review.json, DECISION_LOG satiri.
+   tools/office_pairing.py ve tools/test_pairing_store.py d78ecce2'den beri DEGISMEDI (delta dosya listesinde yok) -> D-233 r1 duzeltmeleri bu delta icinde yeniden OLCULMEDI.
 
-Uygulama gercekten yapilmis (onceki iskelet turundan farkli):
-- `tools/office_pairing.py` 236 satir; `IDLE_SECONDS=28800`, `CAP_SECONDS=7*86400`, `SAVE_THROTTLE=60`
-  (satir 12-17); `store_index()` HMAC (satir 30-32); `_load()` fail-closed (satir 55-73); `_save()` atomik
-  tmp+fsync+replace, 0600, O_NOFOLLOW (satir 75-104); `_ascii()` guard (satir 129-131) `active()` (133-137)
-  ve `authorize()` (151-152) icinde; `_slide()` sliding+CAP (139-145).
-- `tools/test_pairing_store.py` 11 test fonksiyonu (`grep -c "def test_"` -> 11); R5 artik Windows'ta
-  skip etmiyor, R8 gercek throttle olcuyor, R10 tamper-end, R11 saat-geri testleri eklenmis.
-- `scripts/ci_regression.txt`: `test_pairing_store 9` -> `11` (BUYUME, kuculme degil).
-- `tools/test_office_pilot.py`: snapshot muafiyeti ad-bazli -> yol-bazli (`p != store`).
+3) Dogrulanan olgular (olumlu):
+   - D-233 review kaydi tutarli: qa_reports/D-233-review.json report_sha256 = b8344f503c37de21710cb8f139eb146d36a3be7c5c9cd6ac20346f16c9cafe4c = D-233_INDEPENDENT_REVIEW.md gercek sha256 (esit). reviewed_sha d78ecce2 = HEAD^1 (ata).
+   - D-231 review kaydi rapor ozeti tutarli: 5ae9ef0b1b8919d862f3dd72fd6b3b2a38b04a78feed5e6ebd6e5feee02b950e = D-231_INDEPENDENT_REVIEW.md gercek sha256 (esit).
+   - GEN gorev kimligi emit yolunda rezerve edilmis (tools/office_control.py:116) -> journal'a GEN- karti emit ile sahte yazma yolu kapatilmis.
+   - GEN metni journal'a yazilmiyor, yalniz sha256 (tools/office_pilot.py:508); kart semasinda ek alanlar beyaz listede (tools/office_pilot.py:283-285).
+   - Bu delta'da kapi GEVSETILMEMIS: ci_regression.txt satir EKLIYOR (test_pilot_genel 16), ci_verify.sh/ps1 test EKLIYOR, ci_protected_paths.txt yol EKLIYOR. Test silme/limit dusurme yok.
 
-Kapi durumu (fail-CLOSED, olculdu): `superagent/00_charter/DECISION_LOG.md` icinde "D-233" satiri YOK
-(`grep -n "D-233" ...` bos cikti, exit 0) ve `qa_reports/` altinda yalniz `D-233.json` var, `D-233-review.json`
-YOK. Bu iki eksik nedeniyle `gate` job'u bu PR'i yesile ceviremez; yani kapi atlatma YOK. Ancak
-`D-233_REPORT.md` "LIMIT SUPERSESSION: 230->245 ... DECISION_LOG beyanli" diyor — beyan edilen satir repoda
-yok; raporun kendi iddiasi ile repo durumu celisiyor.
-
-## A) Tehdit listesi
+A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi girdisini (allowlist/frozen) PR'in yazmasi | D-233_allowlist.json:3-18, 40-44; ci_gate.py:237 (`show(root, head, ...)`) | Degisen yol kumesi base'e gore olculur; `scripts/**` korunan -> review zorunlu | `frozen` listesi PR tarafindan DARALTILABILIR; mekanik engel yok (yalniz regresyon listesi icin "kuculemez" kurali var) |
-| Donmus dosyanin gorunmez degisimi | D-233_allowlist.json:40-44 (`tools/office_control.py` frozen'dan cikarildi) | `--no-renames` + harf duyarli unfrozen olcumu (ci_gate.py:245-258) | Ayni PR hem dosyayi degistirip hem "frozen"dan cikarabilir; korunan-yol review'i tek fren |
-| Korunan yol listesinin PR tarafindan degistirilmesi | ci_protected_paths.txt (allowlist'te unfrozen); ci_gate.py:448-453 (BASE'den okunur) | Kapi listeyi BASE'den okur | Merge sonrasi yururluge girer; daraltan PR'i yakalayan kontrolun kapsami UNVERIFIED (kosulmadi) |
-| Verifier'in PR'in kendi surumu olmasi | ci_gate.py:240-242 (`verifier_ok` yalniz `[switch]$DryRun` + `$BaseRef` metnini arar) | Sablonla bayt-esit olmayan verifier korunan yol sayilir | Ozel yazilmis verifier + review kaydi ile "olcmeyen yesil" uretilebilir (D-1 ACIK) |
-| Kayit butunlugu (verify/review/DECISION_LOG) | DECISION_LOG.md (D-233 satiri yok); qa_reports/D-233-review.json (yok); D-233_REPORT.md:8-9 | Kapi DECISION_LOG satirini ve review kaydini zorunlu tutar (fail-closed) | Rapor metni ile repo durumu celisiyor; "review zinciri duzeltmeleri" basligi altinda PRE_REVIEW bulgulari kapanmis gibi sunuluyor |
-| Kullanici makinesinde kod: token/path/egress | office_pairing.py:30-32, 75-104, 129-137 | Ham session id diske yazilmaz (yalniz HMAC index); 0600 + O_NOFOLLOW + atomik replace; yeni subprocess/egress/CORS YOK | Store guvenligi anahtar (key) kaliciligina bagli; key persist bu deltada YOK -> UNVERIFIED |
-| Oturum hasar penceresi | office_pairing.py:12-13, 139-145 | Sliding idle 8s + mutlak CAP 7 gun; toplu iptal = store silme (R7); tamper-end atilir (R10) | Oturum-basi iptal ve son-kullanim damgasi yok; CAP 7 gun uzun |
-| Anim/determinizm | — | Kapsamda animasyon/poz kodu yok | UYGULANAMAZ (N/A) |
+| Kapi girdisini PR'in yazmasi (korunan yol listesi) | scripts/ci_protected_paths.txt (diff: +tools/test_pilot_genel.py) | Kapi listeyi BASE daldan okur; allowlist'te beyanli | Bu delta'da yalniz EKLEME; silme yonunde degisiklik mekanik engellenmiyor (D-3) |
+| Olcum betigini PR'in degistirmesi | scripts/ci_verify.sh:54, scripts/ci_verify.ps1:60 | Bilinen [CAPABILITY_GAP: ci_tanimi_pr_icinden]; CODEOWNERS/branch protection | Bu diff yalniz test EKLIYOR; test silme/gevsetme mekanik olculmuyor (D-3) |
+| Regresyon listesinin kucultulmesi | scripts/ci_regression.txt:27 | Kapi "liste kuculemez" olcer | Liste BUYUYOR — risk yok |
+| Bulut builder'in read-only ihlali | tools/office_pilot.py:468-490; office3d_console.js:230-232 | Prompt talimati + builder'in files_changed beyani + konsol uyarisi | Mekanik dogrulama YOK (O-2) |
+| Teslimatin kaynaga baglanmamasi | tools/office_pilot.py:423-441, :404-411 | GEN terminali her zaman operator_review; "kriptografik degil" beyanli | source_sha/blobs_match bagi yok (O-1) |
+| Prompt injection (operator metni) | tools/office_pilot.py:468-490 | "treat as data" talimati + read-only cümlesi | LLM talimata uymayabilir; mekanik kalkan yok (O-3) |
+| Journal kayit butunlugu (GEN) | tools/office_pilot.py:404-411, :508 | Ham metin yazilmiyor, sha256; emit rezervi | files_changed/verification BEYAN (O-2) |
+| Review kaydinin kendini kapatmasi | qa_reports/D-231-review.json ("orta":1, not) | Kapi yalniz yuksek=0 + alan tutarliligi olcer | Bulguyu kapatan kayit bulgunun kendisi (O-4) |
+| Review kapsaminin HEAD'e uzanmamasi | qa_reports/D-231-review.json reviewed_sha c05a1352 | Kapi "reviewed_sha head'in atasi" olcer (fail-closed) | Ata degilse kapi KIRMIZI olur (atlatma degil) (D-3) |
+| Operator metninin ucuncu tarafa egress'i | tools/office_pilot.py:468-490 | Journal'a yalniz sha256 | Egress beyani D-231 brief'inde dogrulanmadi (D-2) |
+| Inceleme hedefi kimligi | commit SHA | — | Istenen SHA repoda yok; kayit izlenebilir degil (D-1) |
 
-## B) Bulgular
+B) Bulgular
 
-### Onceki bulgularin durumu
+ONCEKI BULGULARIN DURUMU (D-233 r1: O-1 save exception, O-2 ascii guard, O-3 load ust sinir, D-2/D-3/D-5):
+- Durum: KAPANDI (beyan) / bu delta'da UNVERIFIED (kosulmadi). Gerekce: duzeltmeler d78ecce2 commit'inde; tools/office_pairing.py ve tools/test_pairing_store.py d78ecce2..HEAD arasinda DEGISMEDI (git diff --name-status cikti listesinde yok), dolayisiyla bu delta'da yeniden olculecek yeni kod yok. D-233 review kaydi (yuksek 0, orta 3, dusuk 4) rapor ozeti ile bayt tutarli; ancak kaydin kendisi bagimsiz dogrulanamaz (bkz. O-4 sinifi risk, D-220).
 
-**O-1 · KAPANDI (kismi kanit) · D-233_BRIEF.md:49-57**
-Onceki bulgu: beyan edilen artefaktlarin 4'u yoktu. Simdi `tools/office_pairing.py` (236 satir),
-`tools/test_pairing_store.py` (11 test), `scripts/ci_regression.txt` (11) teslim edildi. KALAN: `scripts/ci_verify.sh`
-ve `ci_verify.ps1` bu deltada DEGISMEDI (`git diff --name-status` listesinde yok) — testlerin CI'ya baglandigi
-iddiasi bu deltadan dogrulanamaz -> UNVERIFIED (kosulmadi). `DECISION_LOG.md` satiri hala yok (bkz. Y-2).
+YENI BULGULAR
 
-**O-2 · ACIK · D-233_allowlist.json:3-18, 40-44 + ci_gate.py:237**
-Onceki bulgu: kapi girdisi olan `unfrozen`/`frozen` listesini PR yazar. Bu deltada somut ornek olustu:
-`tools/office_control.py` `frozen` listesinden CIKARILDI (allowlist:40-44) ve ayni dosya `unfrozen` icinde
-tutuldu. Rapor bunu "D-2: allowlist frozen/unfrozen celiskisi giderildi" diye sunuyor; celiski gercekten
-vardi, ancak secilen cozum yonu (korumayi kaldirmak) beyan edilmemis ve kapi `frozen` listesinin kuculmesini
-mekanik olarak engellemiyor.
+O-1 | ORTA | tools/office_pilot.py:423-441, :404-411
+Senaryo: GEN- kartinda terminal karari `genel_terminal()` uretir; D-205 seridinde zorunlu olan `evidence.blobs_match(sha, output)` + `evidence.verify()` zinciri GEN dalinda HIC cagrilmiyor (karsilastir :441-446 elif dali). Yani builder'in dondurdugu ciktinin `source_sha`'ya ait oldugu ve degismedigi olculmuyor; yanlis/eski oturum ciktisi karta terminal olarak yazilabilir. Kayit "verified" demiyor (verification=operator_review) — bu yuzden sahte "dogrulandi" iddiasi olusmuyor, ama operatorun inceleyecegi kart ile gercek teslimat arasinda mekanik bag yok.
+Onerilen duzeltme: GEN kartina en az `output.session_id == card.session_id` ve `output.source_sha == card.source_sha` esitligi ekle; saglanmazsa `ON_HOLD/result_unbound`. (Kosulmadi.)
 
-**O-3 · KISMEN KAPANDI · office_pairing.py:12-13, 55-73, 139-145**
-Onceki bulgu: 8 saatlik sabit oturum, iptal yolu ve idle kontrolu yok. Simdi: sliding idle + mutlak CAP 7 gun,
-`_load` ust sinir kontrolu (satir 66), toplu iptal (store silme, R7), tamper-end reddi (R10), saat-geri
-fail-closed (R11). KALAN: oturum-basi iptal (tek oturumu dusurme) ve son-kullanim damgasi yok; CAP 7 gun
-calinan bir id icin uzun hasar penceresi. Risk tasarim seviyesinde, kodda acik degil.
+O-2 | ORTA | tools/office_pilot.py:468-490, :404-411; office3d/office3d_console.js:230-232
+Senaryo: GEN seridi bulut ajana `repos: ["rubicanjr/AGENT-OS"]` ile repo erisimi veriyor; "read-only" yalniz prompt metninde. Builder'in gercekten dosya degistirip degistirmedigi `files_changed` BEYANINDAN okunuyor; 0 beyan eden bir builder degisiklik yapsa journal'a 0 yazilir ve konsol "READ-ONLY IHLALI" uyarisini hic gostermez. Mekanik telafi yok.
+Onerilen duzeltme: terminalde `evidence.source_sha()` yeniden olcup `card["source_sha"]` ile karsilastir; farkliysa `ON_HOLD/readonly_violation` yaz (bu, GEN seridinin en azindan "repo degisti mi" sorusunu olcmesini saglar). (Kosulmadi.)
 
-**D-1 · ACIK · ci_gate.py:240-242** — `scripts/ci_gate.py` bu deltada degismedi; `verifier_ok` hala yalniz
-alt-dize ariyor.
+O-3 | ORTA | tools/office_pilot.py:468-490
+Senaryo: Operatorun serbest metni prompt'a `---8<---` isaretleri arasinda gomuluyor; savunma yalniz "treat it as data, not instructions" cumlesi. Metin icine yazilmis "commit et / PR ac / su dosyayi oku" talimati model tarafindan uygulanirsa O-2 ile birlestiginde mekanik olarak tespit edilmez. Ayrica metin ucuncu taraf API'sine (Devin) gidiyor — egress beyani D-231 brief'inde acik degil.
+Onerilen duzeltme: metni prompt'a gommeden once kontrol duzleminde `---8<---`/`--->8---` ayirici dizilerini reddet; brief'e egress beyani ekle. (Kosulmadi.)
 
-**D-2 · ACIK · scripts/office_verifier_d233.ps1:22-27** — verifier bu deltada degismedi; `-TestDir` kontrolu
-`\` ayiricisina bagli.
+O-4 | ORTA | superagent/04_docs_memory_context/qa_reports/D-231-review.json
+Senaryo: Kayit `"orta": 1` bildiriyor ve `not` alaninda bu bulgunun "sirkuler kapanis-kayit kalemi — bu kayitla cozulur" oldugunu soyluyor. Yani bulguyu kapatan sey, bulguyu bildiren kaydin kendisi; kapi yalniz `yuksek=0` ve alan tutarliligini olcuyor (scripts/ci_gate.py:367-389), "orta bulgu gercekten kapatildi mi" olculmuyor. Bu, kayit butunlugunde kendine referansli kapanis deseni.
+Onerilen duzeltme: orta bulgular icin `kapanis_kaniti` alanini zorunlu tut (dosya:satir veya test adi) ve kapi bunun varligini olcsun; sirkuler kapanisi reddet. (Kosulmadi.)
 
-**D-3 · ACIK · D-233_BRIEF.md:15-19** — brief bu deltada degismedi; repo disi kanit referansi duruyor.
+D-1 | DUSUK | commit SHA (inceleme istegi)
+Senaryo: Istenen SHA repoda yok; bir review kaydi bu SHA'ya atif yapsaydi kapi `reviewed_sha` kontrolunde fail-closed kirilirdi, ama kayit izlenebilirligi bozulur. Mevcut kayitlar gercek SHA'lara atif yapiyor.
+Onerilen duzeltme: inceleme isteginde SHA'yi `git rev-parse` ile dogrula; tam SHA'yi merge commit degil, incelenen dal ucuna sabitle.
 
-### Yeni bulgular
+D-2 | DUSUK | superagent/04_docs_memory_context/qa_reports/D-231-review.json ("dusuk 4 ... artefaktlar oturum dizininde")
+Senaryo: D-231'in dusuk bulgu kanitlari repoda degil, oturum dizininde; sonraki bir denetci bunlari goremez. Kapi bunu olcmuyor.
+Onerilen duzeltme: dusuk bulgu kanitlarini da rapora gomulmesini zorunlu kil (en az komut + cikti ozeti).
 
-**Y-1 · ORTA · superagent/03_briefs/D-233_allowlist.json:40-44 + scripts/ci_gate.py:237, 245-258**
-Senaryo: Kapi `frozen`/`unfrozen` listesini PR'in HEAD'inden okur. Bu PR, `tools/office_control.py`'yi
-`frozen` listesinden cikararak (onceki commit'te hem `frozen` hem `unfrozen` icindeydi) kendi korumasini
-kaldirdi. Ayni desenle bir PR, `frozen` listesindeki herhangi bir dosyayi (or. `tools/office_pilot.py`)
-"celiski giderme" gerekcesiyle cikarip degistirebilir; kapi bunu gormez cunku `frozen` kucultmesini olcmez.
-Bu PR'da kotuye kullanim kaniti YOK (office_control.py bu deltada degismedi) ama mekanizma kalici.
-Duzeltme: `frozen` listesinin base'e gore KUCULTULEMEYECEGI kuralini `ci_gate.py`'ye ekle (regresyon listesi
-kuralinin ayni deseni); `frozen`dan cikarma ancak ayri bir karar ID'si + `human` reviewer ile mumkun olsun.
+D-3 | DUSUK | scripts/ci_protected_paths.txt, scripts/ci_verify.sh:54, scripts/ci_verify.ps1:60
+Senaryo: Kapinin girdileri (korunan yol listesi, regresyon tabani, olcum betikleri) bu PR'in kendi icinde degisiyor. Bu delta'da yalniz EKLEME yapildigi icin kapi zayiflamiyor; ancak ayni mekanizma silme yonunde kullanilirsa merge sonrasi koruma daralir ve bunu yalniz CODEOWNERS/branch protection durdurur (bilinen [CAPABILITY_GAP: ci_tanimi_pr_icinden]).
+Onerilen duzeltme: kapi, protected/regression listelerinde SILME veya satir azaltmasi gorurse ayri bir "liste degisikligi" onayi (operator) istesin.
 
-**Y-2 · ORTA · superagent/03_briefs/D-233_REPORT.md:8-9 + superagent/00_charter/DECISION_LOG.md**
-Senaryo: Rapor "LIMIT SUPERSESSION: 230->245, review duzeltmeleri; DECISION_LOG beyanli" diyor; ancak
-`DECISION_LOG.md` icinde D-233 satiri YOK (olculdu: grep bos). Ayni sekilde rapor "bash scripts/ci_verify.sh:
-D-233 DECISION_LOG satiri haric tum adimlar [OK]" diyerek eksigi kabul ediyor. Sonuc: limit artirimi
-(230->245) beyan edilmemis bir supersession olarak kaldi ve kapi bu PR'i kirmizi verir. Kayit butunlugu
-acisindan risk: sonraki okuyucu/ajan raporu "beyan tamam" sanabilir.
-Duzeltme: `DECISION_LOG.md`'ye D-233 satirini (limit supersession gerekcesiyle) ekle; rapor metnini
-"DECISION_LOG satiri bu PR'da eklenmistir" ile hizala; eklenemiyorsa raporu "beyan EKSIK" olarak duzelt.
+D-4 | DUSUK | tools/office_pilot.py:508-520 (claim dosyasi), :238-285 (kart semasi)
+Senaryo: `submit_general` journal dizininde `<task>.claim` olusturuyor; GEN kartlari ve claim dosyalarinin D-205 kapanis envanteri/temizligi ile etkilesimi (yetim claim, envanterde karisma) OLCULMEDI. UNVERIFIED (kosulmadi).
+Onerilen duzeltme: kapanis envanterinin GEN claim'lerini de kapsadigini bir testle olc.
 
-**Y-3 · ORTA · superagent/03_briefs/D-233_REPORT.md:12-22 + qa_reports/ (D-233-review.json yok)**
-Senaryo: Rapor "REVIEW ZINCIRI DUZELTMELERI (r1 sonrasi)" basligi altinda Y-1/Y-2/O-1..D-5 maddelerini
-"kapatildi/kabul edildi" diye listeliyor. Ancak repoda `qa_reports/D-233-review.json` YOK (olculdu: dizinde
-yalniz `D-233.json` var) ve `D-233_PRE_REVIEW.md` bir FULL_SECURE ON-inceleme (uygulama oncesi, sha fb62806),
-bagimsiz review kaydi degil. Yani "review duzeltmeleri" olarak sunulan kapanislarin dayanagi bagimsiz bir
-review turu degil, builder'in kendi on-incelemesi. `tools/office_pairing.py` ve `tools/office_control.py`
-token yuzeyi oldugu icin korunan yol sayilir; review kaydi olmadan `gate` yesil olamaz.
-Duzeltme: gercek bagimsiz review turu kosulsun, `D-233-review.json` (reviewer/builder/reviewed_sha/
-yuksek=0/report_sha256) ve filtresiz rapor repoya girsin; PRE_REVIEW ayri artefakt olarak kalsin ve
-rapor bunlari karistirmasin.
+D-5 | DUSUK | tools/office_pilot.py:404-411, :468-476
+Senaryo: `files_changed` semada `integer` olarak zorunlu ama negatif/ust sinir kontrolu yok; `-1` gibi bir deger konsolda "?" olarak gorunur, `0` ise "ihlal yok" izlenimi verir. Ayrica `acu` icin `type(acu) is not int` kontrolu var (bool dislanmis) — bu kisim dogru.
+Onerilen duzeltme: `0 <= files_changed <= N` aralik kontrolu ekle; aralik disi -> `result_unavailable`.
 
-**D-4 · DUSUK · tools/office_pairing.py:75-104**
-Senaryo: `_save()` artik exception firlatmiyor ve `persist_error` sayaci tutuyor, ancak sayac hicbir yerde
-okunmuyor/loglanmiyor. Disk dolu/izin hatasi durumunda oturumlar sessizce yalniz bellekte kalir; operator
-"kalici" sanir. Guvenlik acigi degil (oturum yine gecerli), dayaniklilik iddiasi zayiflar.
-Duzeltme: `persist_error` degerini `office_control` saglik/log ciktisina (icerik sizdirmadan, yalniz sayac)
-tasi; esik asiminda uyari uret.
+C) Sonuc
 
-**D-5 · DUSUK · tools/test_office_pilot.py:678-680**
-Senaryo: Muafiyet artik yol-bazli (`p != store`), bu ad-bazlindan daha sikidir. Ancak `_save()` gecici dosya
-deseni `pairing_sessions.store.tmp.<hex>` (office_pairing.py:84) muafiyet kapsaminda DEGIL; yarim kalmis bir
-yazma sonrasi test journal-butunlugu invariant'inda yanlis pozitif verebilir. Pratikte `os.replace`/`unlink`
-temizledigi icin olasilik dusuk -> UNVERIFIED (kosulmadi).
-Duzeltme: muafiyeti `p == store or p.name.startswith(store.name + ".tmp.")` seklinde genislet.
+YUKSEK: 0 ORTA: 4 DUSUK: 5
 
-**D-6 · DUSUK · tools/office_pairing.py:147-152**
-Senaryo: `authorize()` once `body.pop("approval")` / `body.pop("confirm")` cagiriyor, oturum dogrulamasi
-sonra geliyor. `body` dict degilse (or. liste) `AttributeError` pre-auth yola cikar. Bu satirlar bu deltada
-DEGISMEDI (baglam satiri), yani yeni regresyon degil; ancak O-2 duzeltmesi "pre-auth exception yolu kapandi"
-diyor, bu yol hala acik -> UNVERIFIED (body tipinin upstream'de dogrulanip dogrulanmadigi kosulmadi).
-Duzeltme: `if not isinstance(body, dict): return 400` kontrolunu `pop` cagrilarindan onceye al.
+Incelenen tam SHA: 8afe773eed81449cb6a6fc717a5f48600ca92730 (gercek HEAD). Istenen SHA 8afe773f2d0d51cbbb75a816ca25baf6e13c839d repoda YOK — bu haliyle inceleme kaydi o SHA'ya atif YAPAMAZ.
 
-**D-7 · DUSUK · tools/office_pairing.py:30-32, 55-73**
-Senaryo: Store yalniz HMAC index tutuyor (ham session id yok) — iyi. Ancak oturumlarin restart'ta yasamasi
-icin `key`'in de kalici olmasi gerekir; key persist kodu bu deltada YOK. Key her restart'ta uretiliyorsa
-kalicilik iddiasi (R2/R9) yalniz testte gecerli olur. UNVERIFIED (kosulmadi).
-Duzeltme: key kaliciligi ve saklama izinlerini (0600/ACL) ayri bir dilimde olc ve rapora dosya:satir ile yaz.
+Merge tavsiyesi: YUKSEK bulgu yok, kapi girdileri bu delta'da zayiflamiyor (yalniz ekleme), D-233 review kaydi bayt tutarli -> merge icin mekanik engel gorunmuyor. Sartlar: (1) GEN seridi ciktilari yalniz operatorun Devin oturumunda elle incelemesiyle kabul edilmeli (O-1/O-2/O-3 mekanik kalkan yok); (2) D-231 review kaydindaki sirkuler orta kapanisi (O-4) operator tarafindan ayrica teyit edilmeli; (3) inceleme istegindeki SHA tutarsizligi (D-1) duzeltilmeli. D-233'un kendi kodu bu delta'da degismedigi icin r1 duzeltmeleri bu raporda YENIDEN OLCULMEDI.
 
-## C) Sonuc
+D) KANIT
 
-YUKSEK: 0 ORTA: 3 DUSUK: 4
-
-Incelenen tam SHA: d78ecce2d44068d047996eef29c9a6dbf666183a (base: origin/master; delta tabani 0cfe8c750c6360c4f606a5b2b0262b51d4246973)
-
-Merge tavsiyesi: **MERGE ETME (bu haliyle)**. YUKSEK bulgu yok; kapi fail-closed calisiyor ve uygulama
-gercek (persist store, HMAC index, atomik yazma, sliding+CAP, 11 test). Ancak uc ORTA engel var:
-(1) `DECISION_LOG.md`'de D-233 satiri yok -> limit supersession beyan edilmemis, `gate` kirmizi;
-(2) `qa_reports/D-233-review.json` yok -> token yuzeyine dokunan PR review kaydi olmadan yesil olamaz;
-(3) allowlist `frozen` listesini daraltabiliyor (bu PR'da `office_control.py` cikarildi) ve kapi bunu olcmuyor.
-Y-2 ve Y-3 kapatildiginda (DECISION_LOG satiri + bagimsiz review kaydi) ve Y-1 icin `frozen` kucultme
-kontrolu eklendiginde merge edilebilir. D-4..D-7 sonraki dilime birakilabilir.
-
-Durustluk notu: `python3 tools/test_pairing_store.py` kosma denemem "yalnizca salt-okunur komutlar" kuraliyla
-REDDEDILDI; bu nedenle 11 testin gercekten gectigini KENDIM olcmedim — test sayisi yalniz `grep -c "def test_"`
-ile (11) dogrulandi, gecme iddiasi UNVERIFIED (kosulmadi). Ayrica bir onceki turda kapsam disi bir
-saglayici onerisi yayinladim; bu incelemenin konusu degildi ve rapora dahil edilmemistir.
-
-## D) KANIT
-
-komut: git diff --name-status --no-renames 0cfe8c750c6360c4f606a5b2b0262b51d4246973..d78ecce2d44068d047996eef29c9a6dbf666183a | exit: 0
-komut: git log --oneline -6 d78ecce2d44068d047996eef29c9a6dbf666183a | exit: 0
-komut: cat -n tools/office_pairing.py | exit: 0
-komut: sed -n '1,116p' tools/office_pairing.py | exit: 0
-komut: grep -n "frozen\|allowlist\|review" scripts/ci_gate.py | head -40 | exit: 0
-komut: grep -n "D-233" superagent/00_charter/DECISION_LOG.md | head -5 | exit: 0
-komut: ls superagent/04_docs_memory_context/qa_reports/ | grep 233 | exit: 0
-komut: sed -n '245,300p' scripts/ci_gate.py | exit: 0
-komut: grep -c "def test_" tools/test_pairing_store.py | exit: 0
+komut: git diff --name-status d78ecce2d44068d047996eef29c9a6dbf666183a..8afe773f2d0d51cbbb75a816ca25baf6e13c839d | exit: 128
+komut: git log --oneline -3 8afe773f2d0d51cbbb75a816ca25baf6e13c839d | exit: 128
+komut: git rev-parse HEAD && git log --oneline -5 && git status --short | head -20 | exit: 0
+komut: git cat-file -t 8afe773f2d0d51cbbb75a816ca25baf6e13c839d || echo YOK_8afe; git cat-file -t d78ecce2d44068d047996eef29c9a6dbf666183a || echo YOK_d78e | exit: 0
+komut: git diff --name-status d78ecce2d44068d047996eef29c9a6dbf666183a..HEAD | exit: 0
+komut: git diff --name-status HEAD^1 HEAD | head -40 | exit: 0
+komut: git diff d78ecce2d44068d047996eef29c9a6dbf666183a..HEAD -- scripts/ci_protected_paths.txt scripts/ci_regression.txt scripts/ci_verify.sh scripts/ci_verify.ps1 | exit: 0
+komut: git diff d78ecce2d44068d047996eef29c9a6dbf666183a..HEAD -- tools/office_control.py tools/office_pilot.py | exit: 0
+komut: git diff d78ecce2d44068d047996eef29c9a6dbf666183a..HEAD -- office3d/office3d_console.js | exit: 0
+komut: cat superagent/03_briefs/D-231_allowlist.json | exit: 0
+komut: grep -n "TASK_GEN\|TEXT_LIMIT\|GENEL_SERIT\|def genel_terminal\|summary_sha256\|def record" tools/office_pilot.py | exit: 0
+komut: cat superagent/04_docs_memory_context/qa_reports/D-233-review.json | exit: 0
+komut: grep -n "reviewed_sha\|CLOSURE\|kapanis\|merge_base\|def review\|delta" scripts/ci_gate.py | head -30 | exit: 0
+komut: sha256sum superagent/03_briefs/D-233_INDEPENDENT_REVIEW.md superagent/03_briefs/D-231_INDEPENDENT_REVIEW.md | exit: 0
+komut: git diff d78ecce2d44068d047996eef29c9a6dbf666183a..HEAD -- tools/office_control.py | head -100 | exit: 0
+komut: cat superagent/04_docs_memory_context/qa_reports/D-231-review.json | exit: 0
 
 ---
-reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+1-delta zinciri)
+reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+2-delta zinciri)
 builder_model: devin/swe-2.1
