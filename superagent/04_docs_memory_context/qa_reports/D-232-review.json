@@ -8,7 +8,7 @@
  "dusuk": 3,
  "report_sha256": "f410565adfcf7ac6a75b0d6642bb7907ece46b32bcb6a18569f866bc9531ed36",
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
- "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+4 delta zinciri)",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+4-delta zinciri)",
  "builder_model": "devin/swe-2.1",
  "kanit": [
   {
@@ -16,15 +16,19 @@
    "exit": 0
   },
   {
-   "komut": "PYTHONPATH=tools python3 -m unittest test_office_pilot.PilotTests.test_cloud_chain_positive -v",
+   "komut": "git log --oneline -3 8dc323dea99ce7dd69f265801cf40dd355185fc1",
    "exit": 0
   },
   {
-   "komut": "grep -n 'def chain' -A 32 tools/office_pilot_cloud.py",
+   "komut": "git diff 5e30ead93528cf12f423d00f43e6e82892aa1d89..8dc323dea99ce7dd69f265801cf40dd355185fc1 -- tools/test_office_pilot.py",
    "exit": 0
   },
   {
-   "komut": "cat .github/workflows/pilot_collect.yml",
+   "komut": "grep -n \"def chain\" -A 32 tools/office_pilot_cloud.py",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/test_office_pilot.py tools/office_pilot_cloud.py .github/workflows/pilot_collect.yml superagent/03_briefs/D-232_BRIEF.md",
    "exit": 0
   }
  ],

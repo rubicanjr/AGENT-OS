@@ -115,3 +115,7 @@ komut: cat .github/workflows/pilot_collect.yml | exit: 0
 komut: grep -n "CHAIN_MAX\|PILOT_CHAIN_DEPTH\|chain(\|BUDGET\|INTERVAL" tools/office_pilot_cloud.py | exit: 0
 komut: grep -n "def main" -A 55 tools/office_pilot_cloud.py | exit: 0
 komut: git show 5e30ead93528cf12f423d00f43e6e82892aa1d89:tools/office_pilot_cloud.py | grep -n "Popen\|subprocess.run" | exit: 0
+
+---
+reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+4-delta zinciri)
+builder_model: devin/swe-2.1

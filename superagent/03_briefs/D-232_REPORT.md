@@ -18,6 +18,10 @@
 ## Limitler
 Tum dosyalar limit icinde (max_lines 400 asim yok).
 
+## Ek olcum (kapanis)
+- verify.yml tetikleyici olcumu: yalniz pull_request+push (verify.yml:8-10) — "verify/promote zinciri
+  dispatch ile tetiklenemez" beyani VERIFIED (tur-5 O-2 UNVERIFIED notu kapatildi).
+
 ## TRAP
 T1 (olcum once: cron cadence olcumu brief'te kayitli) uyuldu; T6 (kendi PASS'imi ilan etmedim — CI bekleniyor); test gevsetilmedi.
 
