@@ -2,54 +2,26 @@
  "decision_id": "D-235",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "2cd1a3d49665df84db6b9708d76488082dedd038",
+ "reviewed_sha": "2e229770e782401c36a93b9ba9689cceae7799c8",
  "yuksek": 0,
  "orta": 0,
  "dusuk": 3,
- "report_sha256": "5672f8a9f51f4af51f66aff4c97fdf3155d73f3c2452b790474bce9c363e14f6",
+ "report_sha256": "95fec5e325e0d09dd6df9b71ad4939161d7b25f86f1595610f84581d7920a875",
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
- "zincir_notu": "drill12 verifier delta",
+ "zincir_notu": "drill13 tamlik delta",
  "builder_model": "devin/swe-2.1",
  "kanit": [
   {
-   "komut": "git diff --name-status 5a927129a7c6fe2f9451902ae08f7ae89e6c551a..2cd1a3d49665df84db6b9708d76488082dedd038",
+   "komut": "git diff --name-status 5a927129a7c6fe2f9451902ae08f7ae89e6c551a..2e229770e782401c36a93b9ba9689cceae7799c8",
    "exit": 0
   },
   {
-   "komut": "git diff 5a927129a7c6fe2f9451902ae08f7ae89e6c551a..2cd1a3d49665df84db6b9708d76488082dedd038 -- scripts/ci_gate.py scripts/ci_regression.txt",
+   "komut": "git log --oneline -6 2e229770e782401c36a93b9ba9689cceae7799c8",
    "exit": 0
   },
   {
-   "komut": "grep -n \"ci_regression\\|tests\\|template\\|sha256\\|verifier\" scripts/ci_gate.py | head -70",
-   "exit": 0
-  },
-  {
-   "komut": "git log --oneline -3 && cat scripts/ci_regression.txt",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"sablon\\|TEMPLATE\\|VER_SHA\\|def verifier_ok\" scripts/ci_gate.py",
-   "exit": 0
-  },
-  {
-   "komut": "sed -n '236,262p' scripts/ci_gate.py",
-   "exit": 0
-  },
-  {
-   "komut": "sed -n '505,535p' scripts/ci_gate.py",
-   "exit": 0
-  },
-  {
-   "komut": "python3 -c \"a=open('scripts/office_verifier_d139.ps1',encoding='utf-8-sig').read();b=open('scripts/office_verifier_d235.ps1',encoding='utf-8-sig').read();print('tmpl_eq',a.replace('D-139','D-235')==b)\"",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"KAPANIS\\|kapanis\\|CLOSING\\|delta\" scripts/ci_gate.py | head -20",
-   "exit": 0
-  },
-  {
-   "komut": "cat superagent/04_docs_memory_context/qa_reports/D-235-review.json",
+   "komut": "git diff 5a927129a7c6fe2f9451902ae08f7ae89e6c551a..2e229770e782401c36a93b9ba9689cceae7799c8 -- scripts/office_verifier_d235.ps1",
    "exit": 0
   },
   {
@@ -57,27 +29,27 @@
    "exit": 0
   },
   {
-   "komut": "git show origin/master:scripts/office_verifier_d139.ps1 | grep -n \"outlen\\|scripts\\\\\\\\\\|DirectorySeparatorChar\"",
+   "komut": "grep -cE \"YUKSEK: [0-9]+ ORTA: [0-9]+ DUSUK: [0-9]+\" superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md superagent/03_briefs/D-235_REPORT.md; grep -nE \"YUKSEK: [0-9]+ ORTA: [0-9]+ DUSUK: [0-9]+\" superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md",
    "exit": 0
   },
   {
-   "komut": "sed -n '263,300p' scripts/ci_gate.py",
+   "komut": "python3 -c \"a=open('scripts/office_verifier_d139.ps1',encoding='utf-8-sig').read();b=open('scripts/office_verifier_d235.ps1',encoding='utf-8-sig').read();print('tmpl_eq',a.replace('D-139','D-235')==b)\"; grep -n \"def closing\" -A12 scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "grep -n \"CLOSING\\|closing\\|KAPANIS\" scripts/ci_gate.py | head -12",
+   "komut": "git diff --stat origin/master -- scripts/office_verifier_d139.ps1; sed -n '505,530p' scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "sed -n '205,220p' scripts/ci_gate.py",
+   "komut": "git merge-base --is-ancestor 2cd1a3d49665df84db6b9708d76488082dedd038 HEAD && echo ancestor_ok; git diff --name-only 2cd1a3d49665df84db6b9708d76488082dedd038..HEAD",
    "exit": 0
   },
   {
-   "komut": "grep -nE \"YUKSEK: [0-9]+ ORTA: [0-9]+ DUSUK: [0-9]+\" superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md superagent/03_briefs/D-235_REPORT.md",
+   "komut": "git cat-file -e origin/master:scripts/office_verifier_d235.ps1 && echo in_master || echo not_in_master; git cat-file -e 5a927129a7c6fe2f9451902ae08f7ae89e6c551a:scripts/office_verifier_d235.ps1 && echo in_prev || echo not_in_prev",
    "exit": 0
   },
   {
-   "komut": "git merge-base --is-ancestor 11414351c52772d1f08ca0bdf19f154f863b69e4 HEAD && echo ancestor_ok",
+   "komut": "grep -n \"reviewed_sha\\|yuksek\\|orta\\|dusuk\\|report_sha256\\|reviewer\\|builder\" superagent/04_docs_memory_context/qa_reports/D-235-review.json | head -20",
    "exit": 0
   }
  ]
