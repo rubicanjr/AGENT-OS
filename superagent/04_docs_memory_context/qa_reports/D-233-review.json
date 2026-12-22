@@ -8,7 +8,7 @@
  "dusuk": 4,
  "report_sha256": "8eb12a082a75e866aaf3f8ee5a9de2e6825c0c90fb1caa97b94eb9e113c1f78c",
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
- "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+3-delta zinciri)",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta+ci-fix-delta zinciri)",
  "builder_model": "devin/swe-2.1",
  "kanit": [
   {
