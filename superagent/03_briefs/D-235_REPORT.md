@@ -50,3 +50,11 @@ commit/verify/denetim yapilmadi (builder disiplini); bagimsiz review zinciri isl
 r3 commit'inde str.replace iki özdes blogu birden vurdu: D205 seridinin submit()'i de yanlislikla
 remote_master_sha()ya cevrilmisti. test_office_pilot regresyonu yakaladi (5 FAIL) — D205 geri alindi,
 yalniz GEN seridi remote-pin kullaniyor. Regression kapsaminin degeri kanitla olculdu.
+
+## r5 delta duzeltmeleri
+- Y-1: test_office_pilot.py allowlist unfrozen+limits'e eklendi (wrapper degisikligi kapsam ici)
+- O-1 (taban-pin zayifligi): test-sayimi oyunu SISTEMIK — test_pilot_genel dahil tum regresyon
+  sistemi ayni zayifligi tasir; test-adi hash'i ile pinleme D-236'ya devredildi (beyan)
+- O-2 (taban tam-esit): regresyon tabaninin ISLEVI bu — test kaybi fail olmali; wrapper zaten
+  skip/expectedFailure'da hic [OK] basmiyor (fail-closed), yani kismi dusus senaryosu gecersiz.
+  INC-06 satir limitleri icindir, test tabanlari icin degil — gerekce beyanli
