@@ -370,7 +370,9 @@ def check_review(r, root, base, head, num, critical=True):
           rep is not None and hashlib.sha256(rep).hexdigest() == rv.get("report_sha256"))
     # D-236 G-2: verdict capraz dogrulamasi — govde `YUKSEK: n ORTA: n DUSUK: n` son eslesmesi json alanlariyla esit olmali
     # (kayit sahteciligi vakasi D-235/c649a05: govde YUKSEK 1 iken json 0 yazilmisti ve kapi yakalayamadi)
-    vm = re.findall(rb"YUKSEK:\s*(\d+)\s*ORTA:\s*(\d+)\s*DUSUK:\s*(\d+)", rep) if rep is not None else []
+    # Turkce varyant toleransi (YUKSEK/DUSUK buyuk-kucuk harf, iki-nokta/bosluk esnek); uc etiket sirasi yapinin kendisi
+    rmetin = rep.decode("utf-8", "replace") if rep is not None else ""
+    vm = re.findall(r"Y[UÜ]KSEK\s*:?\s*(\d+)\s+ORTA\s*:?\s*(\d+)\s+D[UÜ]S[UÜ]K\s*:?\s*(\d+)", rmetin, re.IGNORECASE) if rep is not None else []
     vok = False
     if vm:
         gy, go, gd = (int(x) for x in vm[-1])
@@ -414,6 +416,11 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
     cp = case_problems(bt, ht, changed)
     for x in cp: r.say("  " + x)
     r.chk("harf varyanti / harf cakismasi olan yol yok (ihlal=%d)" % len(cp), not cp)
+    # D-236 G-3: commit'lenmis merge conflict marker'i taramasi — her PR'da (docs-only dahil), diff3 dahil
+    logb = show(root, head, LOG) or b""
+    mark = [m for m in (b"<<<<<<<", b"=======", b">>>>>>>", b"|||||||")
+            if any(l.startswith(m) for l in logb.split(b"\n"))]
+    r.chk("DECISION_LOG'da commit'lenmis conflict marker yok (D-236 G-3; olculen=%r)" % (mark,), not mark)
     odd = [p for p in changed if p in ht and ht[p] not in ("100644", "100755")]
     for p in odd: r.say("  normal dosya degil (mod %s): %s" % (ht[p], p))
     r.chk("degisen yollar normal dosya (symlink/gitlink yok; ihlal=%d)" % len(odd), not odd)
@@ -436,11 +443,6 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
         r.chk("verifier -DryRun ve -BaseRef destekliyor (office_verifier_d%s.ps1)" % num, verifier_ok(vs_raw))
         r.chk("head DECISION_LOG'da D-%s satiri var (yoksa karar KAPANMAMIS; merge yok)" % num,
               ("| **D-%s** |" % num).encode() in (show(root, head, LOG) or b""))
-        # D-236 G-3: commit'lenmis merge conflict marker'i taramasi (diff3 dahil: <<<<<<< ======= >>>>>>> |||||||)
-        logb = show(root, head, LOG) or b""
-        mark = [m for m in (b"<<<<<<<", b"=======", b">>>>>>>", b"|||||||")
-                if any(l.startswith(m) for l in logb.split(b"\n"))]
-        r.chk("DECISION_LOG'da commit'lenmis conflict marker yok (D-236 G-3; olculen=%r)" % (mark,), not mark)
         try:
             al = json.loads(al_raw.decode("utf-8-sig"))
             al_ok = isinstance(al, dict) and al.get("decision") == "D-" + num and isinstance(al.get("unfrozen"), list)
@@ -453,8 +455,12 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
         # D-236: allowlist tests modulleri regresyon tabaninda olmali (tabansiz test listesi bos-beyan uretebilir);
         # verifier ozel adlari (cors/journal_sha) modul degil — istisna (D-236 on-inceleme O-2: 35 mevcut allowlist kullaniyor)
         OZEL = ("cors_H18_H23", "journal_sha_unchanged")
-        tabansiz = sorted(x for x in al.get("tests", []) if isinstance(x, str) and x not in OZEL and x not in hreg) if al_ok else []
+        tlist = al.get("tests", []) if al_ok else []
+        ttip = isinstance(tlist, list)
+        if not ttip: r.say("  tests alani liste degil: %r" % (tlist,))
+        tabansiz = sorted(x for x in (tlist if ttip else []) if isinstance(x, str) and x not in OZEL and x not in hreg) if al_ok else []
         for x in tabansiz: r.say("  tabansiz tests girisi: " + x)
+        r.chk("allowlist tests alani liste (null/tip hatasi kapali; D-236 G-4)", ttip)
         r.chk("allowlist tests modulleri regresyon tabaninda (tabansiz=%d)" % len(tabansiz), al_ok and not tabansiz)
         vp = QA + "D-%s-verify.jsonl" % num
         if vp in changed and append_only(root, base, head, vp):
@@ -467,6 +473,10 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
         bad = [p for p in changed if not is_doc(p)]
         for p in bad: r.say("  karar/allowlist olmadan degisen kod-veri ya da dokuman dizini disi yol: " + p)
         r.chk("karar ID'li dal + allowlist + verifier yok -> yalniz dokuman dizinlerinde *.md degisebilir (docs-only); ihlal=%d" % len(bad), not bad)
+        # D-236 G-5: docs-only PR review artefakti degistiremez (gecmis kararlarin kanitlari docs kapsami degildir)
+        ra = [p for p in changed if p.endswith("_INDEPENDENT_REVIEW.md") or (p.endswith("-review.json") and QA in p)]
+        for x in ra: r.say("  docs-only PR'da review artefakti: " + x)
+        r.chk("docs-only PR review artefakti degistiremez (D-236 G-5; ihlal=%d)" % len(ra), not ra)
 
     praw = trusted(root, base, PROTECTED)
     if praw is None:
@@ -749,6 +759,16 @@ def self_test():
         t("G82 baska kararin review raporu degisti -> FAIL (D-236 G-1)", failed(qr.run("d-200-baska-rapor"), "frozen_src_m"))
         qm = reviewed("d-200-marker", extra={LOG: "| ID | Karar |\n| **D-100** | eski | ICRA | CLOSED |\n| **D-200** | yeni | ICRA | CLOSED |\n||||||| abc1234\n"})
         t("G83 DECISION_LOG'da conflict marker -> FAIL (D-236 G-3)", failed(qm.run("d-200-marker"), "conflict marker"))
+        # D-236 G-4/G-5 negatif testleri
+        qn = reviewed("d-200-tests-null")
+        # allowlist'i tests:null ile yeniden yaz — decision() ilk commit'te duzgun yazmisti; simdi boz
+        import json as _j
+        alp = BRIEFS + "D-200_allowlist.json"
+        bozuk = _j.dumps({"decision": "D-200", "unfrozen": uf, "tests": None})
+        qn.commit({alp: bozuk})
+        t("G84 tests:null kapiyi cokertmeden FAIL (D-236 G-4)", failed(qn.run("d-200-tests-null"), "tests alani liste"))
+        qd = repo(); qd.branch("devin/9-docs"); qd.commit({"superagent/03_briefs/D-150_INDEPENDENT_REVIEW.md": "sahte temiz review\n"})
+        t("G85 docs-only PR review artefakti degistiremez -> FAIL (D-236 G-5)", failed(qd.run("devin/9-docs"), "review artefakti"))
         p = reviewed("d-200-delta"); p.commit({"tools/office_control.py": "c = 3\n"})
         t("G16 review'dan sonra kod degisti -> FAIL (delta review gerekli)", failed(p.run("d-200-delta"), "DELTA REVIEW"))
         p = reviewed("d-200-kapanis"); p.commit({BRIEFS + "D-200_REPORT.md": "# rapor\n", LOG: p.LOG0 + "| **D-200** | yeni | ICRA | CLOSED |\n| **D-200b** | ek satir | ICRA | - |\n"})
