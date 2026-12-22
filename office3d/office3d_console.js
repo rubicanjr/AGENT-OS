@@ -235,7 +235,7 @@ function showPilot(card, target) {
     "Kaynak SHA  " + card.source_sha,
     "Builder  " + (card.session_id || "Oturum doğrulanmadı"),
     "Doğrulama  " + card.verification + " (kriptografik değil — çıktıyı builder oturumunda inceleyin)",
-    "Builder özeti  builder oturumunda (metin journal'a yazılmaz — yalnız sha256: " + String(card.summary_sha256 || "henüz yok").slice(0, 12) + "…)",
+    "Builder özeti  builder oturumunda (metin journal'a yazılmaz — yalnız sha256: " + (typeof card.summary_sha256 === "string" ? card.summary_sha256 : "henüz yok").slice(0, 12) + "…)",
     "Değişen dosya  " + (fc >= 0 ? String(fc) : "?") + fcUyari,
     "Sonuç: builder oturumunda (Devin arayüzü) — journal'a model metni yazılmaz"
   ] : [

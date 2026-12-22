@@ -402,10 +402,12 @@ def close_task(body, confirmed):
         return card
 
 def genel_terminal(card, output):
-    """D-231: genel serit terminali. Metin degil sha256: builder ozeti gorev metnini yankilayabilir
-    (prompt'a gomulu) — journal public ve append-only; metin yalniz builder oturumunda (review O-1)."""
+    """D-231: metin degil sha256 — ozet gorev metnini yankilayabilir; journal public+append-only (O-1)."""
+    if not isinstance(output.get("summary"), str) or not output["summary"]:  # latent sahte-kanit onlemi
+        record(card, "ON_HOLD", "result_unavailable")
+        return
     fc = output.get("files_changed")
-    card["summary_sha256"] = sha256(str(output.get("summary")).encode("utf8")).hexdigest()
+    card["summary_sha256"] = sha256(output["summary"].encode("utf8")).hexdigest()
     card["files_changed"] = fc if type(fc) is int and 0 <= fc < 10000 else -1
     record(card, "WAITING_DECISION", "operator_review", "VERIFIER")
 
@@ -428,8 +430,7 @@ def evaluate(card, data):
             else:
                 record(card, "ON_HOLD", "builder_stopped")
             return True
-        if (status == "suspended" and detail == "inactivity" and isinstance(output, dict)
-                and isinstance(output.get("summary"), str) and output.get("summary")):
+        if status == "suspended" and detail == "inactivity" and isinstance(output, dict) and output.get("summary"):
             genel_terminal(card, output)  # D-230 dali genel seritte de kosar
             return True
     elif status == "running" and detail in ("finished", "waiting_for_user"):
