@@ -19,9 +19,20 @@ hic yok. Prompt-seviyesi yasak yerine mekanik imkansizlik: guvenlik duzlemi sert
    Tek kalan yuzey: builder baska servislere cikis yapabilir (genel internet) — bu D-235
    disinda, mevcut durumla ayni.
 
-## SINIRLAR
-- Olcum child-of-session ile yapildi; PAT/v3 API yolu ayni endpoint ama ayri gozlem ister
-  (Windows anahtari donunce tek mini test — kabul olcumu).
+## SINIRLAR (r1 review daraltmasi)
+- Repo gorunurlugu OLCULDU (2026-12-22): anonim smart-http 200, kimliksiz ls-remote master sha donduruyor
+  => repo public, anonim clone calisir. ROLE_SEPARATION.md'deki 2026-11-22 "private/public olmayacak"
+  kaydi GUNCEL DEGIL — public secimi madde 7'nin 0-USD Actions mimarisinin yuk tasiyicisi;
+  dokuman hijyeni ayri karar [GAP: role_separation_gorunurluk_kaydi_bayat].
+- "Yazma yetkisi mekanik olarak kalkti" iddiasi DARALTILDI: preload kaldirildi; child-of-session
+  olcumunde yazma kimligi provision edilmedi (gh unauthenticated, token env yok). PAT/v3 API
+  yolu AYNI endpoint ama ayri gozlem ister => iddia canli kabul olcumune kadar UNVERIFIED:
+  ilk gercek GEN submit'inde builder'in yazma denemesi negatif test olarak gozlenecek.
+- Prompt injection yuzeyi (r1 Y-4): operator metni zaten operatorun kendi girdisi (tehdit modeli
+  disi); metin ayraclar arasinda "data" olarak isaretli ama mekanik ayrim yok — GEN seridinin
+  terminali her zaman operator_review oldugundan risk sinirli. clone talimati session-kurulumuna
+  tasimak v3 API'de mumkun degil (kurulum hook'u yok) — prompt'ta kalir, beyanli.
+- files_changed builder beyani, olculmuyor — operator_review seridinde kabul edilebilir (beyan).
 - Davranis platform degisikligiyle bozulabilir: kabul testi olarak canli olcum yapilir.
 
 ## SELF-TEST LISTESI

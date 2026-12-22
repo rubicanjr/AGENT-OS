@@ -22,7 +22,6 @@
   "tools/office_pairing.py"
  ],
  "tests": [
-  "office_pilot",
   "test_pilot_genel",
   "test_office_pilot"
  ]

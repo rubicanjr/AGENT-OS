@@ -8,8 +8,10 @@
 
 ## Self-test sayimlari (yerel, CI olcer)
 - test_pilot_genel: 19/19 OK
-- office_pilot --self-test: exit 0
 - test_office_pilot: exit 0
+- DUZELTME (r1 O-1): office_pilot.py'nin self-test giris noktasi YOK — "exit 0" hicbir sey olcmuyordu
+  (fail-open). tests listesinden cikarildi; modul davranisi test_office_pilot + test_pilot_genel ile kapli.
+  verifier'da "bos cikti = FAIL" kontrolu gate-tasarim konusu — ayri karar [GAP: verifier_bos_test_failopen].
 
 ## Olcum dayanagi
 repos'suz session yazma yetkisiz: 2026-12-22 olcum session'i 29487a0acd684f34a9df7a4a187f3a90
@@ -20,7 +22,9 @@ olculdu; PAT/v3 yolu canli kabul olcumunde ayrica gozlenecek (ilk gercek GEN sub
 T6: yerel PASS ilani yok — CI olcer. Test gevsetilmedi; taban guncel sayima esitlendi (beyan).
 
 ## Gap'ler
-- [CAPABILITY_GAP: pat_api_yolu_ayri_dogrulama] — ilk canli GEN submit'inde gozlenecek
+- [CAPABILITY_GAP: pat_api_yolu_ayri_dogrulama] — ilk canli GEN submit'inde negatif yazma testi gozlenecek
+- [GAP: role_separation_gorunurluk_kaydi_bayat] — repo public (olculdu), dokuman 2026-11-22'de kalmis
+- [GAP: verifier_bos_test_failopen] — self-test girisi olmayan modul exit 0 ile yesil sayiliyor
 - Builder'in internet cikisi genel olarak acik (mevcut durumla ayni, bu karar disi)
 
 ## Beyan
