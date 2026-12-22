@@ -313,3 +313,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-233 sha düzeltmesi** | final review zinciri r3 `8afe773eed81449cb6a6fc717a5f48600ca92730` (master-merge sonrası) · r3 O-1..O-4 GEN-seridi bulguları takip kararı D-234 adayı (D-233 kapsamı dışı — pairing dosyaları delta'da değişmedi) |
 | **D-233 ci-fix** | 2026-12-22 · ubuntu CI FAIL teshisi probe olcumuyle: test throttle-atlatmasi uptime-bagimliydi (CI taze-boot monotonic=58sn < SAVE_THROTTLE=60) · uretim kodu degismedi, yalniz test deseni R8 formuna cevrildi · ci-fix delta review final yuksek 0 · merge aday head bu commit zincirinin ucu |
 | **D-234 master-merge** | 2026-12-22 · master-merge drill (union cozumler onceden dogrulandi) · delta review final yuksek 0 · merge aday head `a9e148b4c1d0af99c154c75c3adfce3d0ab882f6` |
+| **D-239** | 2026-12-22 · windows CI timeout 15→25 — timeout-kill yapısal flaky (2 vaka tam sınırda cancelled; taban 28 modül, süre 7-11 dk + varyans) · tek satır |
