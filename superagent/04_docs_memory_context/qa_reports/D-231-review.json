@@ -1,0 +1,37 @@
+{
+ "decision": "D-231",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+5-delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "reviewed_sha": "d78c8286d7e5edd6a26833386d0002eddc7c2bff",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 2,
+ "report_sha256": "b7286f74205da1619cbd9b0facf970044c52134598f0302582f942e33abf5aca",
+ "zincir": "tam r1 (yuksek 0 orta 1) -> delta r2 (orta 5) -> r3 (orta 1) -> r4 (orta 2) -> r5 (orta 3) -> r6 final (orta 1: kapanis-kayitlari kalemi, kapanisla cozulur)",
+ "kanit": [
+  {
+   "komut": "git diff --name-status aaf7aeea031c6705020aa65d0fa72c13804364f6..d78c8286d7e5edd6a26833386d0002eddc7c2bff",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -5 d78c8286d7e5edd6a26833386d0002eddc7c2bff",
+   "exit": 0
+  },
+  {
+   "komut": "git diff aaf7aeea031c6705020aa65d0fa72c13804364f6..d78c8286d7e5edd6a26833386d0002eddc7c2bff -- tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"genel_terminal\\|def evaluate\\|TASK_GEN\\|summary\" tools/office_pilot.py | head -60",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '380,460p' tools/office_pilot.py",
+   "exit": 0
+  }
+ ],
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "not": "D-220: kayit builder tarafindan operator yetkisiyle commit edildi; bagimsizlik capasi operator merge karari"
+}
