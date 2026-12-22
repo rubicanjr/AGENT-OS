@@ -13,7 +13,8 @@
   "superagent/03_briefs/D-233_allowlist.json",
   "superagent/04_docs_memory_context/qa_reports/D-233.json",
   "superagent/04_docs_memory_context/qa_reports/D-233-review.json",
-  "superagent/00_charter/DECISION_LOG.md"
+  "superagent/00_charter/DECISION_LOG.md",
+  "scripts/ci_protected_paths.txt"
  ],
  "unfreeze_scope": "pairing session store persist (HMAC-indexed, wall-clock expiry); ticket/authorize semantigi aynen",
  "limits": {
@@ -29,7 +30,8 @@
   "superagent/03_briefs/D-233_allowlist.json": 60,
   "superagent/04_docs_memory_context/qa_reports/D-233.json": 30,
   "superagent/04_docs_memory_context/qa_reports/D-233-review.json": 200,
-  "superagent/00_charter/DECISION_LOG.md": 400
+  "superagent/00_charter/DECISION_LOG.md": 400,
+  "scripts/ci_protected_paths.txt": 45
  },
  "frozen": [
   "tools/office_pilot.py",
