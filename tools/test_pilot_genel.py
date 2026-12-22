@@ -218,24 +218,30 @@ class GenelSeritTests(unittest.TestCase):
         self.assertNotIn("repos", body)
         self.assertEqual(body["max_acu_limit"], 1)
         self.assertFalse(body["memory_enabled"])
+
     # 13) D-235 R2: prompt anonim clone talimati icerir
     def test_genel_prompt_anonim_clone(self):
+        body = pilot.request_body_genel("GEN-1", METIN, 1, sha="a" * 40)
         self.assertIn("git clone --depth 1 https://github.com/rubicanjr/AGENT-OS", body["prompt"])
         self.assertIn("NOT preloaded", body["prompt"])
+
     # 14) D-235 R3: D205 seridi regression — request body repos'lu kalir
     def test_d205_body_regresyon(self):
         body = pilot.request_body("D205-A1", "deadbeef" * 8)
         self.assertEqual(body.get("repos"), ["rubicanjr/AGENT-OS"])
+
     # 15) D-235 r2 O-1: sha prompt'a pinlenir (fetch+checkout talimati)
     def test_genel_sha_pinlenir(self):
         body = pilot.request_body_genel("GEN-1", METIN, 1, sha="b" * 40)
         self.assertIn("git fetch --depth 1 origin " + "b" * 40, body["prompt"])
         self.assertIn("git checkout " + "b" * 40, body["prompt"])
+
     # 16) D-235 r2 O-1: sha'siz/bozuk sha submission fail-closed
     def test_genel_sha_sart(self):
         for bad in (None, "", "xyz", "a" * 39, "A" * 40):
             with self.assertRaises(ValueError):
                 pilot.request_body_genel("GEN-1", METIN, 1, sha=bad)
+
     # 17) D-235 r3 O-2: builder pin'e uymazsa operator_review yazilmaz — ON_HOLD pin_mismatch
     def test_pin_mismatch_on_hold(self):
         card = self.submit()
@@ -246,21 +252,29 @@ class GenelSeritTests(unittest.TestCase):
         kart = pilot.card_for("GEN-01")
         self.assertEqual(kart["state"], "ON_HOLD")
         self.assertEqual(kart["verification"], "pin_mismatch")
+
     # 18) D-235 r3 O-1/O-4: remote sha olcumu fail-closed (parse + returncode)
     def test_remote_sha_fail_closed(self):
         with patch.object(pilot.subprocess, "run") as mock:
             mock.return_value = type("R", (), {"returncode": 1, "stdout": ""})()
+            with self.assertRaises(ValueError):
                 pilot.remote_master_sha()
             mock.return_value = type("R", (), {"returncode": 0, "stdout": "xyz\trefs/heads/master\n"})()
+            with self.assertRaises(ValueError):
+                pilot.remote_master_sha()
             mock.return_value = type("R", (), {"returncode": 0, "stdout": "c" * 40 + "\trefs/heads/master\n"})()
             self.assertEqual(pilot.remote_master_sha(), "c" * 40)
-    # 17) D-234 O-1: drift olcumu geri alindi — terminal operator_review kalir (beyanli gap)
+
+
+    # 19) D-234 O-1: drift olcumu geri alindi — terminal operator_review kalir (beyanli gap)
     def test_drift_olcumu_yok_operator_review(self):
+        card = self.submit()
         data = dict(status="running", status_detail="finished", session_id=card["session_id"],
                     structured_output={"summary": "x", "files_changed": 0, "head_sha": TEST_SHA})
         self.assertTrue(pilot.evaluate(dict(card), data))
         self.assertEqual(pilot.card_for("GEN-01")["verification"], "operator_review")
-    # 18) D-234 D-2: normalize ayirac — bosluk/zero-width ile bolunmus varyantlar da reddedilir
+
+    # 20) D-234 D-2: normalize ayirac — bosluk/zero-width ile bolunmus varyantlar da reddedilir
     def test_ayirac_normalize_red(self):
         for metin in ("- - - 8 < - - -", "--\u200b-8<--", "x---8<y"):
             try:
@@ -268,10 +282,17 @@ class GenelSeritTests(unittest.TestCase):
                 self.fail("normalize ayirac kabul edildi: " + repr(metin[:16]))
             except ValueError:
                 pass
-    # 19) D-234 O-3: ayirac injection submit'te reddedilir
+
+    # 21) D-234 O-3: ayirac injection submit'te reddedilir
     def test_ayirac_injection_red(self):
         for metin in ("normal ---8<--- sizinti", "--->8--- baslangic", "x" + "---8<---"):
+            try:
+                self.submit(text=metin)
                 self.fail("ayirac kabul edildi: " + metin[:20])
+            except ValueError:
+                pass
+
+
 
 if __name__ == "__main__":
     import sys
