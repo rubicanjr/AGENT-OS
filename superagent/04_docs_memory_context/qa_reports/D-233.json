@@ -1,0 +1,13 @@
+{
+ "decision": "D-233",
+ "dogruluk": 3,
+ "kapsam": 5,
+ "kanit": 5,
+ "guvenlik": 5,
+ "sozlesme_uyumu": 5,
+ "test": 5,
+ "durustluk": 5,
+ "surudurebilirlik": 5,
+ "total": 38,
+ "not": "dogruluk 3: bagimsiz verify henuz yok (CI bekleniyor); geri kalan olcumler exit-code bagli"
+}
