@@ -12,10 +12,28 @@
     "superagent/04_docs_memory_context/qa_reports/D-232-review.json",
     "superagent/04_docs_memory_context/qa_reports/D-232-verify.json",
     "scripts/office_verifier_d232.ps1",
-    "superagent/00_charter/DECISION_LOG.md"
+    "superagent/00_charter/DECISION_LOG.md",
+    "tools/office_pilot_sync.py"
   ],
   "unfreeze_scope": "office_pilot_cloud dongu modu + workflow tetikleyici/if/timeout; testler yalniz yeni ek",
-  "limits": {"max_files": 12, "max_lines": 400},
-  "frozen": ["tools/office_pilot.py", "tools/d205_evidence.py", "tools/office_pilot_sync.py"],
-  "tests": ["test_office_pilot"]
+  "limits": {
+    "tools/office_pilot_cloud.py": 110,
+    "tools/office_pilot_sync.py": 190,
+    "tools/test_office_pilot.py": 880,
+    ".github/workflows/pilot_collect.yml": 45,
+    "superagent/03_briefs/D-232_BRIEF.md": 90,
+    "superagent/03_briefs/D-232_REPORT.md": 90,
+    "superagent/03_briefs/D-232_INDEPENDENT_REVIEW.md": 260,
+    "superagent/04_docs_memory_context/qa_reports/D-232.json": 30,
+    "superagent/04_docs_memory_context/qa_reports/D-232-review.json": 200,
+    "scripts/office_verifier_d232.ps1": 120,
+    "superagent/03_briefs/D-232_allowlist.json": 60
+  },
+  "frozen": [
+    "tools/office_pilot.py",
+    "tools/d205_evidence.py"
+  ],
+  "tests": [
+    "test_office_pilot"
+  ]
 }

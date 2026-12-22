@@ -6,17 +6,23 @@ schedule dakika-olcekli cadence icin guvenilmez [CAPABILITY_GAP: cron_cadence]. 
 submission'dan sonra saatlerce bekleyebilir. Operator karari 2026-12-22: push-tetikli uzun-poll
 tasarimi uygulanacak (builder-push alternatifi reddedildi — builder audit zincirine yazmaz).
 
-## Tasarim
-1. Workflow tetikleyici ekle: `on: push` branches=[pilot-state]. Submission sync-push'u collect'i
-   aninda baslatir. Toplayicinin kendi yazma push'u da tetikler — hizli-cikis (aktif kart yok)
-   birkac saniye, sonsuz dongu yok (yeni yazim olmazsa zincir uzamaz).
+## Tasarim (revize — tur-1 review sonrasi)
+1. Tetikleme: workflow_dispatch. (a) Windows tarafi: sync.push() basarili her push sonrasi best-effort
+   `gh workflow run pilot_collect.yml --ref master` (Popen, beklenmez, hata sessiz — watchdog taban).
+   (b) Bulut zinciri: butce dolup hala aktif kart varsa ve son tur temizse cloud chain() ayni dispatch'i
+   GITHUB_TOKEN ile atesler. workflow_dispatch tanimi HER ZAMAN master'dan alinir — pilot-state agaci
+   yurutme uzerinde hicbir etkiye sahip degil. GHA icinde sync dispatch KAPALI (kendini besleyen kuyruk yok).
+   ILK TASARIM VE NEDEN TERK EDILDIGI: `on: push` branches=[pilot-state] — review Y-1/O-4:
+   (i) push event'inde workflow DOSYASI itilen ref'in agacindan alinir — pilot-state'e yazabilen aktor
+   gate/review/secret korumasini bypass ederek keyfi workflow kosturabilirdi; (ii) sync mktree tek-dosya
+   agac urettigi icin pilot-state'te workflow dosyasi zaten YOK — tetikleyici hic ateslenemezdi.
 2. office_pilot_cloud.py dongu modu: aktif IN_PROGRESS/pending kart kaldikca PILOT_COLLECT_INTERVAL
    (varsayilan 60sn) bekleyip yeniden tarar; PILOT_COLLECT_BUDGET (varsayilan 2400sn) dolunca sessiz cikar
    (devamlilik sonraki tetikten; watchdog cron saatlik). Her turda locked() yeniden — sync pull
    yeni submission'lari/kapanislari dogal olarak yakalar. Hata semantigi: cikarken son turda
    degerlendirme hatasi varsa acik FAIL (3), yoksa sessiz yesil — mevcut N-1 kurali korunur.
-3. `if` kosulu: push event'i pilot-state'ten ise kosar, diger event'lerde master sarti aynen.
-   timeout-minutes 45 (butce 40dk + pay). Cron saatlik watchdog'a iner.
+3. `if` kosulu degismedi (master). timeout-minutes 45 (butce 40dk + pay). Cron saatlik watchdog'a iner.
+   permissions'a actions:write eklendi (zincir dispatch'i; token zaten run-ici ephemeral).
 4. concurrency grup ayni (cancel-in-progress: false) — yazma yarisi yok.
 
 ## Kabul testleri
@@ -24,11 +30,16 @@ tasarimi uygulanacak (builder-push alternatifi reddedildi — builder audit zinc
   dongu ikinci turda verified yazar (interval/butce env ile kisaltilmis).
 - test: hep non-terminal -> butce dolunca cikis, terminal yazim YOK, sonuc yesil.
 - test: mevcut tek-gecis davranislari (35 test) aynen yesil.
-- workflow_pin_check statik kontrolu yesil; if-kosul degisikligi CI'da dogrulanir.
+- test: kalici hata -> exit 3 (son-tur semantigi); gecici hata sonra temiz -> yesil.
+- test: env gecersiz/sinir disi -> exit 2. chain/dispatch best-effort (GHA degilse cagrilmaz).
+- workflow_pin_check statik kontrolu yesil.
 
 ## Riskler
 - Dakika-capi ucretsiz Actions dakikasi: public repo 0 USD (olculu).
-- Uzun job boyunca yeni push'lar queued bekler (cancel-in-progress false); hizli-cikis maliyeti ihmal.
+- Windows gh auth'suz ise dispatch sessiz duser — saatlik watchdog taban garanti (kabul edildi).
+- Zincir + watchdog disinda tetik yok; submission ile dispatch arasi birkac saniye.
+- Beyan: pilot-state dalinin korunan yol listesinde olmamasi ayri gap olarak not edildi (dal icerigi
+  makine-uretimi tek dosya; yurutme uzerinde etkisi yok — dispatch modeli bu yuzeyi kapadi).
 
 ## Durma kosulu
 Yuksek review bulgusu; evaluate/record akisinda davranis degisikligi gereksinimi (kapsam disi).

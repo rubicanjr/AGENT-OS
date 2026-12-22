@@ -326,6 +326,49 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertNotIn(b"verified", after or b"")
 
+    def test_cloud_loop_persistent_error_exit3(self):
+        # D-232: her turda hata -> exit 3 (kalici hata sessiz yesile gizlenemez)
+        import office_pilot_cloud as cloud
+        remote, work = self.sync_repo()
+        self.run_case_submit_only("D205-PERR")
+        def bozuk(body=None, session=None):
+            raise OSError("api down")
+        with patch.object(pilot, "api", bozuk), patch.dict(os.environ, {
+                "GITHUB_ACTIONS": "true", "PILOT_COLLECT_INTERVAL": "1", "PILOT_COLLECT_BUDGET": "2"}):
+            self.assertEqual(cloud.main(), 3)
+
+    def test_cloud_loop_transient_error_then_clean(self):
+        # D-232: ilk tur hata, ikinci tur temiz verified -> cikis yesil (son-tur semantigi)
+        import office_pilot_cloud as cloud
+        remote, work = self.sync_repo()
+        self.run_case_submit_only("D205-TERR")
+        cevap = dict(status="running", status_detail="waiting_for_user", structured_output=self.payload)
+        state = {"n": 0}
+        def once_bozuk(body=None, session=None):
+            state["n"] += 1
+            if state["n"] == 1:
+                raise OSError("transient")
+            return dict(cevap, session_id=session)
+        with patch.object(pilot, "api", once_bozuk), patch.dict(os.environ, {
+                "GITHUB_ACTIONS": "true", "PILOT_COLLECT_INTERVAL": "1", "PILOT_COLLECT_BUDGET": "20"}):
+            self.assertEqual(cloud.main(), 0)
+        self.assertIn(b"verified", self.remote_journal(remote))
+
+    def test_cloud_env_invalid_exit2(self):
+        import office_pilot_cloud as cloud
+        remote, work = self.sync_repo()
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "PILOT_COLLECT_INTERVAL": "abc"}):
+            self.assertEqual(cloud.main(), 2)
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "PILOT_COLLECT_INTERVAL": "9999"}):
+            self.assertEqual(cloud.main(), 2)
+
+    def test_sync_dispatch_not_in_gha(self):
+        # D-232: GHA icinde dispatch cagrilmaz (kendini besleyen kuyruk yok)
+        import office_pilot_sync as sync_mod
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}),              patch.object(sync_mod.subprocess, "Popen") as pop:
+            sync_mod.dispatch()
+        pop.assert_not_called()
+
     def alien_push(self, remote, work, content, name="alien"):
         alien = os.path.join(os.path.dirname(work), name)
         for cmd in (["git", "clone", remote, alien],
