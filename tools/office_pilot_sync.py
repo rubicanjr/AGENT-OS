@@ -95,6 +95,21 @@ def pull(path):
         os.fsync(handle.fileno())
 
 
+def dispatch():
+    """D-232: basarili Windows push'u sonrasi bulut toplayiciyi aninda baslat (workflow_dispatch).
+    Dispatch her zaman DEFAULT daldaki workflow tanimini kosar — pilot-state agaci yurutme
+    uzerinde hicbir etkiye sahip degil. Best-effort: gh yok/auth'suz/hata -> sessiz gec;
+    taban garanti saatlik watchdog cron. GHA icinde KAPALI: bulut kendi yazimini tetiklemez
+    (kendini besleyen kuyruk yok); zincir devami cloud chain() ile yapilir."""
+    if os.environ.get("GITHUB_ACTIONS") == "true" or not enabled():
+        return
+    try:
+        subprocess.Popen(["gh", "workflow", "run", "pilot_collect.yml", "--ref", "master"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=repo())
+    except Exception:  # best-effort: hicbir hata basarili push'u golgeleyemez
+        pass
+
+
 def push(path):
     """Kilitli bolge icinde: yerel dosyayi remote'a yaz. Merge YOK:
     red (non-FF) -> retry'de remote ustune yeniden kur; nihai basarisizlikta False.
@@ -132,5 +147,6 @@ def push(path):
         proc = subprocess.run(["git", "push", "origin", commit + ":refs/heads/" + BRANCH],
                               capture_output=True, timeout=TIMEOUT, cwd=repo())
         if proc.returncode == 0:
+            dispatch()
             return True
     return False
