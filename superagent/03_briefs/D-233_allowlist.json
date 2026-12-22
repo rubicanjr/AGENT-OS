@@ -35,7 +35,7 @@
   "superagent/04_docs_memory_context/qa_reports/D-233-review.json": 200,
   "superagent/00_charter/DECISION_LOG.md": 400,
   "scripts/ci_protected_paths.txt": 45,
-  "tools/office_control.py": 610,
+  "tools/office_control.py": 640,
   "tools/test_office_pilot.py": 900,
   "superagent/03_briefs/D-233_PRE_REVIEW.md": 260
  },

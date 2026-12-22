@@ -3,7 +3,7 @@
 ## YOLLAR + SATIR + SHA256
 - tools/office_pairing.py — 236 satir (LIMIT SUPERSESSION: 230->245, review duzeltmeleri; DECISION_LOG beyanli), sha16 8d588612d494d4b0 — persist store, sliding+cap
 - tools/test_pairing_store.py — 140 satir (limit 200, yeni), sha16 7ddaba0cff83652c — R1-R11
-- tools/office_control.py — 602 satir (limit 610), sha16 eabf9245ee137102 — yalniz uyelik testi HMAC uyarlamasi (+1 satir)
+- tools/office_control.py — 616 satir (LIMIT SUPERSESSION 610->640: master-merge D-231 GEN seridi +14 satir ekledi; D-233 katkisi yalniz +1), sha16 eabf9245ee137102 — yalniz uyelik testi HMAC uyarlamasi (+1 satir)
 - tools/test_office_pilot.py — 883 satir (limit 900), sha16 d1b07ff3ee37b52b — yalniz snapshot() muafiyeti (+4 satir)
 - scripts/ci_regression.txt — 27 satir (limit 40), test_pairing_store 11
 - superagent/03_briefs/D-233_BRIEF.md — 88 satir (limit 90), FULL_SECURE revizyonlari islendi
@@ -40,7 +40,7 @@
 - T3 (log sizintisi): store icerigi hicbir log'a yazilmaz; corrupt yukleme icerik basmaz.
 - T4 (corrupt): fail-closed bos baslat; schema+entry dogrulamasi strict.
 - T5 (monotonic reboot): wall-clock expiry.
-- T6: INC-06 pay — pairing 236/245 (9), control 602/610 (8), brief 88/90 (2).
+- T6: INC-06 pay — pairing 236/245 (9), control 616/640 (24; master-merge D-231 +14 satir getirdi, supersession beyanli), brief 88/90 (2).
 
 ## TEST GEVSETME/DEGISIM BEYANI
 - test_office_pilot.py snapshot() pairing_sessions.store'u haric tutar — gerekce: redeem/sliding yazimlari
