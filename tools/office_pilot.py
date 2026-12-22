@@ -278,7 +278,11 @@ def scan(handle, path, jid, proofs):
             validate_close(card, previous, targets[task], proofs)
             sid = card["closure"]["provider_session_id"]
         else:
-            require(set(card) == {"task_id", "source_sha", "session_id", "files", "report", "server", "state", "verification"})
+            temel = {"task_id", "source_sha", "session_id", "files", "report", "server", "state", "verification"}
+            require(set(card) - temel <= ({"summary", "files_changed"} if genel else set()))
+            if genel:
+                require("summary" not in card or (isinstance(card["summary"], str) and len(card["summary"]) <= 500))
+                require("files_changed" not in card or (type(card["files_changed"]) is int and -1 <= card["files_changed"] < 10000))
             require(transition(card, previous, e["role"]))
             sid = card["session_id"]
             files = card["files"]
@@ -394,6 +398,14 @@ def close_task(body, confirmed):
         append_card(handle, card, "COMMITTER")
         return card
 
+def genel_terminal(card, output):
+    """D-231: genel serit terminali — summary+files_changed karta yazilir, verified asla uretilmez."""
+    fc = output.get("files_changed")
+    card["summary"] = str(output.get("summary"))[:500]
+    card["files_changed"] = fc if type(fc) is int and 0 <= fc < 10000 else -1
+    record(card, "WAITING_DECISION", "operator_review", "VERIFIER")
+
+
 def evaluate(card, data):
     """Bir saglayici cevabini degerlendir; terminal karar yazildiysa True."""
     if data.get("session_id") != card["session_id"]:
@@ -406,14 +418,14 @@ def evaluate(card, data):
         # D-231 genel serit: kriptografik teslimat dogrulamasi YOK — terminal her zaman operator_review.
         if status == "running" and detail in ("finished", "waiting_for_user"):
             if isinstance(output, dict) and output.get("summary"):
-                record(card, "WAITING_DECISION", "operator_review", "VERIFIER")
+                genel_terminal(card, output)
             elif detail == "finished":
                 record(card, "ON_HOLD", "result_unavailable")  # SYSTEM/WATCH: incelenebilir cikti yok
             else:
                 record(card, "ON_HOLD", "builder_stopped")
             return True
         if status == "suspended" and detail == "inactivity" and isinstance(output, dict) and output.get("summary"):
-            record(card, "WAITING_DECISION", "operator_review", "VERIFIER")
+            genel_terminal(card, output)  # D-230 dali genel seritte de kosar
             return True
     elif status == "running" and detail in ("finished", "waiting_for_user"):
         if isinstance(output, dict) and evidence.blobs_match(sha, output):

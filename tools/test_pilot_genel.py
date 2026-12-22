@@ -123,10 +123,38 @@ class GenelSeritTests(unittest.TestCase):
         detay["files"] = [{"path": "x", "source_line": 1, "doc_lines": [1]}]
         e["detail"] = json.dumps(detay)
         e["evidence_sha256"] = stream.sha16(e["detail"])
+        e["seq"] = len(ham.strip().splitlines()) + 1  # O-4: aksi halde seq guard'i erken firlatir, files guard'i olculmez
         with open(self.path, "a", encoding="utf8") as f:
             f.write(json.dumps(e) + "\n")
         with self.assertRaises((ValueError, KeyError)):
             pilot.lookup("GEN-01")
+
+    # 12) O-1: emit ile GEN- karti rezerve (savunma derinligi)
+    def test_emit_gen_rezerve(self):
+        body = dict(kind="emit", decision_id="D-209", task_id="GEN-50", role="SYSTEM",
+                    action="TRANS_SCHEDULED", status="OK", detail="")
+        code, result = control.run_intent("emit", body, pairing=self.pairing, session=self.session)
+        self.assertEqual((code, result.get("error")), (400, "reserved_pilot_task"))
+
+    # 13) O-2: operator_review kartinda summary+files_changed tasir
+    def test_summary_files_changed_kartta(self):
+        card = self.submit()
+        data = dict(status="running", status_detail="finished", session_id=card["session_id"],
+                    structured_output={"summary": "uc dosya incelendi", "files_changed": 0})
+        self.assertTrue(pilot.evaluate(dict(card), data))
+        kart = pilot.card_for("GEN-01")
+        self.assertEqual(kart["summary"], "uc dosya incelendi")
+        self.assertEqual(kart["files_changed"], 0)
+
+    # 14) O-2b: files_changed int degilse -1 normalize; summary 500 kesit
+    def test_files_changed_normalize(self):
+        card = self.submit()
+        data = dict(status="running", status_detail="finished", session_id=card["session_id"],
+                    structured_output={"summary": "x" * 600, "files_changed": "cok"})
+        self.assertTrue(pilot.evaluate(dict(card), data))
+        kart = pilot.card_for("GEN-01")
+        self.assertEqual(len(kart["summary"]), 500)
+        self.assertEqual(kart["files_changed"], -1)
 
     # 8) kontrol duzlemi: metin olmadan GEN submission -> 400 bad_pilot
     def test_control_metin_sart(self):

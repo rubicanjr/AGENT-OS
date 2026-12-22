@@ -228,12 +228,15 @@ function showPilot(card, target) {
     autoPilotId = "";
   }
   const genel = card.server === "genel-serit-v1";
+  const fc = typeof card.files_changed === "number" ? card.files_changed : -1;
+  const fcUyari = fc > 0 ? "  READ-ONLY IHLALI — " + fc + " dosya değişmiş" : (fc === 0 ? "  dosya değişmemiş" : "  ölçülemedi");
   const lines = genel ? [
-    "GENEL ŞERİT · " + card.task_id + " · " + card.state + " · OPERATOR İNCELEMESİ",
+    "GENEL ŞERİT · " + card.task_id + " · " + card.state + " · OPERATOR İNCELEMESİ (zincir dışı — kapanış töreni yok)",
     "Kaynak SHA  " + card.source_sha,
     "Builder  " + (card.session_id || "Oturum doğrulanmadı"),
     "Doğrulama  " + card.verification + " (kriptografik değil — çıktıyı builder oturumunda inceleyin)",
-    "Görev metni özeti  " + card.report,
+    "Builder özeti  " + (card.summary || "henüz yok"),
+    "Değişen dosya  " + (fc >= 0 ? String(fc) : "?") + fcUyari,
     "Sonuç: builder oturumunda (Devin arayüzü) — journal'a model metni yazılmaz"
   ] : [
     "D-205 · " + card.task_id + " · " + card.state,

@@ -113,7 +113,7 @@ def _argv(kind, b, did):
         return [PY, s("independent_audit.py"), "--decision", did, "--module", m, "--limit", "%s=%d" % (m, AUDIT[m])]
     return [PY, s("office_stream.py"), "--emit", did, str(b["task_id"]), str(b["role"]), str(b["action"]), str(b["status"]), str(b.get("detail") or "")]
 def _bad_emit(b):
-    if pilot.available() and str(b.get("task_id")).startswith("D205-"):
+    if pilot.available() and (str(b.get("task_id")).startswith("D205-") or str(b.get("task_id")).startswith("GEN-")):
         return "reserved_pilot_task"
     for key, bad, test in (("task_id", "bad_task_id", TASK_RE), ("action", "bad_action", ACT_RE)):
         if not test.match(str(b.get(key) or "")): return bad

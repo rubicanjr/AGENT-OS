@@ -12,8 +12,9 @@ tasarimi onaylandi — dogrulanmis serit korunur, yanina serbest-metin genel ser
    oturumuna gomulur. Metin JOURNAL'A YAZILMAZ — yalniz sha256 ozeti (audit izi icin yeterli,
    model/operator metni journal'a girmez kurali korunur).
 2. Dogrulama: genel seritte kriptografik verified YOK — terminal durum her zaman
-   WAITING_DECISION/operator_review. Kart console'da acik damga tasir. Operator kapanis toreni
-   (mevcut cift-asama) ile sonuclandirir.
+   WAITING_DECISION/operator_review. Kart console'da acik damga tasir. Kapanis toreni YOKTUR —
+   genel serit zincir-terminaldir; operator degerlendirmesi zincir disinda kalir (satir 53 ile
+   tutarli; review O-3).
 3. Sinirlar (ilk dilim): read-only gorevler (builder'a prompt'ta yazma yasagi beyani),
    kart basina max_acu_limit operatorce (varsayilan 1, tavan 3), gorev metni <= 2000 karakter,
    ayni anda tek genel kart (mevcut pilot_busy semantigi).
