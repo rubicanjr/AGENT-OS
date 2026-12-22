@@ -155,7 +155,8 @@ def self_test():
         if not log: del f[G.LOG]
         x = q.commit(f)
         body = ("# review\nincelenen: %s\nbuilder_model: devin/test-builder-v1 reviewer_model: claude-test-v1\n"
-                "kanit komutlari:\npytest -x\ngit diff --stat\npython x.py --self-test\n" % x).encode()
+                "kanit komutlari:\npytest -x\ngit diff --stat\npython x.py --self-test\n"
+                "YUKSEK: 0 ORTA: 0 DUSUK: 0\n" % x).encode()
         rec = {"decision_id": "D-200", "reviewed_sha": sha(x, yan) if sha else x, "yuksek": 0, "orta": 0, "dusuk": 0, "reviewer": "claude",
                "builder": "devin", "session_url": "https://claude.ai/code/session_01AbCdEf", "report_sha256": hashlib.sha256(body).hexdigest(),
                "builder_model": "devin/test-builder-v1", "reviewer_model": "claude-test-v1",
