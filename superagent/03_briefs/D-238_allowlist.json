@@ -1,0 +1,24 @@
+{
+ "decision": "D-238",
+ "unfrozen": [
+  "tools/office_control.py",
+  "superagent/03_briefs/D-238_BRIEF.md",
+  "superagent/03_briefs/D-238_REPORT.md",
+  "superagent/03_briefs/D-238_allowlist.json",
+  "superagent/03_briefs/D-238_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-238.json",
+  "superagent/04_docs_memory_context/qa_reports/D-238-review.json",
+  "superagent/04_docs_memory_context/qa_reports/D-238-verify.jsonl",
+  "scripts/office_verifier_d238.ps1",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": "office_control.py hata yanitlarina next_step+hint alanlari (26 error degeri); mevcut HTTP kodlari ve error degerleri KORUNUR; self-test cebi ayni dosyada genisler",
+ "limits": {
+  "tools/office_control.py": 700,
+  "scripts/office_verifier_d238.ps1": 400
+ },
+ "frozen": [],
+ "tests": [
+  "office_control"
+ ]
+}
