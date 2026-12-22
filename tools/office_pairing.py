@@ -10,8 +10,8 @@ import threading
 import time
 
 TICKET_SECONDS = 30
-IDLE_SECONDS = 28800       # D-233 sliding idle: konsol 5 sn poll ile canli tutar; kapaliyken oturum 8 saat yasar
-CAP_SECONDS = 7 * 86400    # mutlak ust sinir — calinan oturum id'sinin hasar penceresi (FULL_SECURE O-3)
+IDLE_SECONDS = 28800       # D-233 sliding idle: konsol 5 sn poll ile canli; kapaliyken oturum 8 saat yasar
+CAP_SECONDS = 7 * 86400    # mutlak ust sinir — calinan id'nin hasar penceresi (FULL_SECURE O-3)
 APPROVAL_SECONDS = 60
 CAPACITY = 128
 SAVE_THROTTLE = 60         # sliding yenileme diske en cok dakikada bir yazilir (redeem her zaman yazar)
@@ -47,7 +47,7 @@ class Pairing:
         self.used = {}
         self.sessions = {}
         self.store = default_store() if store == "auto" else store
-        self.last_save = 0.0
+        self.last_save = self.clock()
         if self.store:
             self._load()
 
@@ -65,18 +65,20 @@ class Pairing:
                         or not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in pair)):
                     raise ValueError("entry")
                 created, end = pair
-                if 0 < created <= now < end <= created + CAP_SECONDS + IDLE_SECONDS:
+                if 0 < created <= now < end <= min(created + CAP_SECONDS, now + IDLE_SECONDS):  # O-3: tamper'li end atilir
                     self.sessions[index] = [created, end, None]
         except (OSError, ValueError, TypeError, KeyError, IndexError):
             self.sessions = {}
 
     def _save(self, force=False):
+        """Asla exception firlatmaz (O-1); basarisizlikta persist_error artar. Throttle monotonic (D4)."""
         if not self.store:
-            return
-        now = self.wall()
-        if not force and now - self.last_save < SAVE_THROTTLE:
-            return
+            return True
+        simdi = self.clock()
+        if not force and simdi - self.last_save < SAVE_THROTTLE:
+            return True
         body = {"v": 1, "sessions": {i: [c, e] for i, (c, e, _) in self.sessions.items()}}
+        gecici = None
         try:
             os.makedirs(os.path.dirname(self.store), exist_ok=True)
             gecici = self.store + ".tmp." + secrets.token_hex(4)
@@ -86,12 +88,16 @@ class Pairing:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(gecici, self.store)
-            self.last_save = now
+            self.last_save = simdi
+            return True
         except OSError:
-            try:
-                os.unlink(gecici)
-            except OSError:
-                pass
+            self.persist_error = getattr(self, "persist_error", 0) + 1
+            if gecici:
+                try:
+                    os.unlink(gecici)
+                except OSError:
+                    pass
+            return False
 
     def redeem(self, ticket):
         match = isinstance(ticket, str) and TICKET.fullmatch(ticket)
@@ -120,12 +126,18 @@ class Pairing:
         data = self.sessions.get(index)
         return data if data and now < data[1] else None
 
+    @staticmethod
+    def _ascii(session):
+        return isinstance(session, str) and session.isascii() and session
+
     def active(self, session):
+        if not self._ascii(session) or not self.key:
+            return False
         with self.lock:
-            return bool(self.key) and self._live(store_index(self.key, session or ""), self.wall()) is not None
+            return self._live(store_index(self.key, session), self.wall()) is not None
 
     def _slide(self, data):
-        """Sliding idle + mutlak ust sinir: kullanim expiry'yi IDLE kadar uzatir, CAP'i asamaz."""
+        """Sliding idle + mutlak ust sinir: kullanim expiry'yi uzatir, CAP'i asamaz."""
         w = self.wall()
         yeni = min(w + IDLE_SECONDS, data[0] + CAP_SECONDS)
         if yeni > data[1]:
@@ -136,8 +148,10 @@ class Pairing:
         """One pending confirmation per session, bound to the complete operation."""
         proof = body.pop("approval", None)
         confirmed = body.pop("confirm", False)
+        if not self._ascii(session) or not self.key:
+            return 401, {"error": "unauthorized"}
         with self.lock:
-            data = self._live(store_index(self.key, session or ""), self.wall()) if self.key else None
+            data = self._live(store_index(self.key, session), self.wall())
             if data is None:
                 return 401, {"error": "unauthorized"}
             end, pending = data[1], data[2]

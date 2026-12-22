@@ -53,12 +53,14 @@ class StoreTests(unittest.TestCase):
         self.wall[0] += pairing.IDLE_SECONDS + 1
         self.assertFalse(self.yap().active(session))
 
-    # R5: store dosyasi izni 0600 (posix)
-    @unittest.skipIf(os.name == "nt", "windows ACL yalniz CI windows job'unda")
+    # R5: posix'te izin 0600; windows'ta dosya varligi+geri-okuma (ACL gap beyanli) — skip YOK, taban her platformda 9
     def test_store_izin_0600(self):
         self.redeem(self.yap())
-        import stat
-        self.assertEqual(stat.S_IMODE(os.stat(self.path).st_mode), 0o600)
+        if os.name == "nt":
+            self.assertTrue(json.loads(Path(self.path).read_text(encoding="ascii"))["sessions"])
+        else:
+            import stat
+            self.assertEqual(stat.S_IMODE(os.stat(self.path).st_mode), 0o600)
 
     # R6: sliding — kullanim expiry uzatir ama CAP asilmaz
     def test_sliding_cap_sinirli(self):
@@ -84,13 +86,20 @@ class StoreTests(unittest.TestCase):
         os.unlink(self.path)
         self.assertFalse(self.yap().active(session))
 
-    # R8: throttle — ardisik sliding yazimlari SAVE_THROTTLE icinde diske dusmez
+    # R8: throttle — sliding yazimi SAVE_THROTTLE icinde bastirilir, pencere gecince yazilir
     def test_save_throttle(self):
         store = self.yap()
         session = self.redeem(store)
-        mtime = os.stat(self.path).st_mtime_ns
+        idx = pairing.store_index(self.key, session)
+        self.wall[0] += 100
+        store.authorize(session, {"kind": "health"}, False)  # throttle penceresi icinde: yazim bastirilir
+        data = json.loads(Path(self.path).read_text(encoding="ascii"))
+        self.assertLess(data["sessions"][idx][1], store.sessions[idx][1])  # disk eski expiry'de kaldi
+        store.last_save -= pairing.SAVE_THROTTLE + 1  # pencereyi asilmis say
+        self.wall[0] += 100  # expiry yeniden ilerlesin — _slide ancak artan expiry'de yazar
         store.authorize(session, {"kind": "health"}, False)
-        self.assertEqual(os.stat(self.path).st_mtime_ns, mtime)
+        data = json.loads(Path(self.path).read_text(encoding="ascii"))
+        self.assertEqual(data["sessions"][idx][1], store.sessions[idx][1])  # simdi yazildi
 
     # R9: yeniden yazimdan sonra restart sliding expiry'yi korur
     def test_sliding_restartta_korunur(self):
@@ -101,6 +110,22 @@ class StoreTests(unittest.TestCase):
         store.authorize(session, {"kind": "health"}, False)
         idx = pairing.store_index(self.key, session)
         self.assertEqual(self.yap().sessions[idx][1], store.sessions[idx][1])
+
+    # R10: O-3 — store'da CAP/IDLE sinirini asan end tamper'i fail-closed atilir
+    def test_tamper_end_reddedilir(self):
+        session = self.redeem(self.yap())
+        idx = pairing.store_index(self.key, session)
+        data = json.loads(Path(self.path).read_text(encoding="ascii"))
+        data["sessions"][idx][1] = data["sessions"][idx][0] + pairing.CAP_SECONDS + pairing.IDLE_SECONDS
+        Path(self.path).write_text(json.dumps(data), encoding="ascii")
+        self.assertFalse(self.yap().active(session))
+
+    # R11: D-1 beyanli davranis — saat geri alinirsa oturum fail-closed duser (guvenlik lehine)
+    def test_saat_geri_oturum_duser(self):
+        session = self.redeem(self.yap())
+        self.wall[0] -= 3600
+        self.assertFalse(self.yap().active(session))
+        self.assertFalse(self.yap().sessions)  # yukleme de atar
 
 
 if __name__ == "__main__":

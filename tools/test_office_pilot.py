@@ -675,8 +675,9 @@ class PilotTests(unittest.TestCase):
     def snapshot(self):
         # D-233: pairing_sessions.store yeni kalici artefakt — redeem/sliding yazimlari journal-butunlugu
         # invariant'iyla ilgisiz; store sozlesmesi test_pairing_store.py'de ayrica olculur.
+        store = control.token_dir() / "pairing_sessions.store"  # D-3: yol-bazli muafiyet (ad-bazli degil)
         return {p: (p.read_bytes(), p.stat().st_mtime_ns) for folder in (self.root, control.token_dir())
-                for p in folder.rglob("*") if p.is_file() and p.name != "pairing_sessions.store"}
+                for p in folder.rglob("*") if p.is_file() and p != store}
     def block(self, task=B):
         call = paired()
         self.assertEqual(call(confirm(call, intent(task))), (409, {"error": "pilot_busy"}))

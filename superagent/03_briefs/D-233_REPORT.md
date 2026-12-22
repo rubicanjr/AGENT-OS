@@ -1,16 +1,30 @@
 # D-233 REPORT — kalici pairing oturumlari
 
 ## YOLLAR + SATIR + SHA256
-- tools/office_pairing.py — 222 satir (limit 230), sha16 99d96a5cd46bd3f4 — persist store, sliding+cap
-- tools/test_pairing_store.py — 115 satir (limit 200, yeni), sha16 510189820922a67f
+- tools/office_pairing.py — 236 satir (LIMIT SUPERSESSION: 230->245, review duzeltmeleri; DECISION_LOG beyanli), sha16 8d588612d494d4b0 — persist store, sliding+cap
+- tools/test_pairing_store.py — 140 satir (limit 200, yeni), sha16 7ddaba0cff83652c — R1-R11
 - tools/office_control.py — 602 satir (limit 610), sha16 eabf9245ee137102 — yalniz uyelik testi HMAC uyarlamasi (+1 satir)
-- tools/test_office_pilot.py — 882 satir (limit 900), sha16 f979b43d59fa719a — yalniz snapshot() store-haric (+3 satir)
-- scripts/ci_regression.txt — 27 satir (limit 40), test_pairing_store 9
+- tools/test_office_pilot.py — 883 satir (limit 900), sha16 d1b07ff3ee37b52b — yalniz snapshot() muafiyeti (+4 satir)
+- scripts/ci_regression.txt — 27 satir (limit 40), test_pairing_store 11
 - superagent/03_briefs/D-233_BRIEF.md — 88 satir (limit 90), FULL_SECURE revizyonlari islendi
+
+## REVIEW ZINCIRI DUZELTMELERI (r1 sonrasi)
+- Y-1 REDDEDILDI (kanitli): office_control.py + test_office_pilot.py base'de zaten korunan (ci_protected_paths.txt:7,32
+  origin/master'da) — bu PR korunan yola dokundugu icin review kaydi zaten mekanik zorunlu; kapi atlatma senaryosu bu PR
+  icin gecerli degil. pairing satirlari gelecekteki PR'lar icin koruma ekler. Ayrica ci_protected_paths.txt'nin kendisi
+  korunan yol — listeyi degistiren her PR zaten review tetikler.
+- Y-2 kapatildi: FULL_SECURE on-inceleme artefakti superagent/03_briefs/D-233_PRE_REVIEW.md olarak repoda.
+- O-1: _save asla exception firlatmaz; persist_error sayaci; throttle monotonic (D-4 kismi).
+- O-2: non-ASCII session active/authorize'da 401/False (pre-auth exception yolu kapandi).
+- O-3: _load ust sinir strict (min(created+CAP, now+IDLE)); R10 tamper testi eklendi.
+- D-1: saat-geri-alma davranisi fail-closed olarak KABUL EDILDI + R11 testiyle sabitlendi (guvenlik lehine).
+- D-2: allowlist frozen/unfrozen celiskisi giderildi. D-3: snapshot muafiyeti yol-bazli.
+- D-4: fsync kilit altinda KABUL EDILDI (throttle 60sn + redeem sinirli; kilit tutma ~ms) — monotonic throttle alindi.
+- D-5: R5 cross-platform (skip yok, taban 11 her platformda); R8 gercek throttle olcumu.
 
 ## SELF-TEST SAYIMLARI
 - office_pairing --self-test: 24/24 [OK] exit 0 (regression asgari 24)
-- test_pairing_store --self-test: 9/9 [OK] exit 0 (R1-R9)
+- test_pairing_store --self-test: 11/11 [OK] exit 0 (R1-R11)
 - test_office_pilot --self-test: 42/42 OK exit 0
 - office_control --self-test: C14 tum testler gecti exit 0
 - bash scripts/ci_verify.sh: D-233 DECISION_LOG satiri haric tum adimlar [OK] (satir bu raporla birlikte yazildi)
@@ -26,7 +40,7 @@
 - T3 (log sizintisi): store icerigi hicbir log'a yazilmaz; corrupt yukleme icerik basmaz.
 - T4 (corrupt): fail-closed bos baslat; schema+entry dogrulamasi strict.
 - T5 (monotonic reboot): wall-clock expiry.
-- T6: INC-06 pay — pairing 222/230 (8), control 602/610 (8), brief 88/90 (2).
+- T6: INC-06 pay — pairing 236/245 (9), control 602/610 (8), brief 88/90 (2).
 
 ## TEST GEVSETME/DEGISIM BEYANI
 - test_office_pilot.py snapshot() pairing_sessions.store'u haric tutar — gerekce: redeem/sliding yazimlari
