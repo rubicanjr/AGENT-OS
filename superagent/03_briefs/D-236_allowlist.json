@@ -1,0 +1,25 @@
+{
+ "decision": "D-236",
+ "unfrozen": [
+  "scripts/ci_gate.py",
+  "scripts/office_verifier_d139.ps1",
+  "superagent/03_briefs/D-236_BRIEF.md",
+  "superagent/03_briefs/D-236_REPORT.md",
+  "superagent/03_briefs/D-236_allowlist.json",
+  "superagent/03_briefs/D-236_PRE_REVIEW.md",
+  "superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-236-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": "ci_gate tests-in-regression + verifier sablon-pini kontrolleri; d139 sablonu bos-cikti fail-closed; baska davranis degismez.",
+ "limits": {
+  "scripts/ci_gate.py": 960,
+  "scripts/office_verifier_d139.ps1": 130
+ },
+ "frozen": [
+  "tools/office_control.py",
+  "tools/office_pairing.py",
+  "tools/office_pilot.py"
+ ],
+ "tests": []
+}
