@@ -19,7 +19,7 @@
   "tools/office_pilot.py": 620,
   "tools/test_pilot_genel.py": 330,
   "tools/test_office_pilot.py": 920,
-  "scripts/ci_gate.py": 1008
+  "scripts/ci_gate.py": 1030
  },
  "frozen": [
   "tools/office_control.py",
