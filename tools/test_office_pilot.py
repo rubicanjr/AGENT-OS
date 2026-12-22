@@ -379,16 +379,15 @@ class PilotTests(unittest.TestCase):
         self.assertIn("--ref", argv)
         self.assertIn("master", argv)
         self.assertIn("depth=1", argv)
-        # sinirda zincirleme YOK
         with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GH_TOKEN": "x"}),              patch.object(cloud.subprocess, "Popen") as pop2:
             cloud.chain(1, cloud.CHAIN_MAX)
         pop2.assert_not_called()
         # token yoksa zincirleme YOK
         with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}, clear=False) as env:
             os.environ.pop("GH_TOKEN", None)
-            with patch.object(cloud.subprocess, "Popen") as pop3:
+            with patch.object(cloud.subprocess, "run") as run3:
                 cloud.chain(1, 0)
-        pop3.assert_not_called()
+        run3.assert_not_called()
 
     def alien_push(self, remote, work, content, name="alien"):
         alien = os.path.join(os.path.dirname(work), name)

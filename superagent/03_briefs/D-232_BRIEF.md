@@ -40,6 +40,12 @@ tasarimi uygulanacak (builder-push alternatifi reddedildi — builder audit zinc
 - Zincir + watchdog disinda tetik yok; submission ile dispatch arasi birkac saniye.
 - Beyan: pilot-state dalinin korunan yol listesinde olmamasi ayri gap olarak not edildi (dal icerigi
   makine-uretimi tek dosya; yurutme uzerinde etkisi yok — dispatch modeli bu yuzeyi kapadi).
+- actions:write yetki genislemesi GEREKCE: chain dispatch'i kosan kod DEVIN secret'lariyla ayni adimdadir.
+  Ayri job'a bolme alternatifi olculdu; blast radius sinirli (dispatch'lenebilir tek workflow pilot_collect'in
+  kendisi — verify/promote zinciri dispatch ile tetiklenemez, tur-3 O-3 teyidi) ve token run-ici ephemeral
+  oldugundan operator kabuluyle job-seviyede kaldi: [CAPABILITY_GAP: actions_write_token_in_step_env].
+- halef dispatch blokeli+gorunur (run timeout=30, hata stderr) — sessiz zincir kopmasi yok; basarisizlikta
+  watchdog cron devralir (tur-3 O-2 kapatildi).
 
 ## Durma kosulu
 Yuksek review bulgusu; evaluate/record akisinda davranis degisikligi gereksinimi (kapsam disi).

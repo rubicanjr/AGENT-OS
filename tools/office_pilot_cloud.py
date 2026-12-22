@@ -23,11 +23,13 @@ def chain(active_count, depth=0):
             or os.environ.get("GITHUB_ACTIONS") != "true" or not os.environ.get("GH_TOKEN")):
         return
     try:
-        subprocess.Popen(["gh", "workflow", "run", "pilot_collect.yml", "--ref", "master",
-                          "-f", "depth=" + str(depth + 1)],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except (OSError, ValueError):
-        pass
+        proc = subprocess.run(["gh", "workflow", "run", "pilot_collect.yml", "--ref", "master",
+                               "-f", "depth=" + str(depth + 1)],
+                              capture_output=True, timeout=30)
+        if proc.returncode != 0:
+            print("pilot-cloud: halef dispatch reddedildi — watchdog cron devralir", file=sys.stderr)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        print("pilot-cloud: halef dispatch ateslenemedi — watchdog cron devralir", file=sys.stderr)
 
 
 def main():
