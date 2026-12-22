@@ -7,7 +7,7 @@
 - scripts/office_verifier_d235.ps1: D-139 kopyasi bayt-esit (s/D-139/D-235/)
 
 ## Self-test sayimlari (yerel, CI olcer)
-- test_pilot_genel: 21/21 OK (r2 O-1 icin 2 yeni test: sha-pin + fail-closed)
+- test_pilot_genel: 23/23 OK (r2: sha-pin + fail-closed; r3: pin_mismatch + remote_sha fail-closed)
 - test_office_pilot: exit 0
 - DUZELTME (r1 O-1): office_pilot.py'nin self-test giris noktasi YOK — "exit 0" hicbir sey olcmuyordu
   (fail-open). tests listesinden cikarildi; modul davranisi test_office_pilot + test_pilot_genel ile kapli.
@@ -35,3 +35,13 @@ commit/verify/denetim yapilmadi (builder disiplini); bagimsiz review zinciri isl
 ## r2 delta duzeltmeleri
 - O-1: GEN prompt'a sha-pin (fetch+checkout), pinsiz submission fail-closed ValueError
 - testler 19 -> 21, regression tabani guncel sayima esitlendi
+
+## r3 delta duzeltmeleri
+- O-1/O-4 pin kaynagi: yerel HEAD yerine `git ls-remote origin master` — builder'in fetch edebilecegi
+  garantili tek nokta; claim yazimindan ONCE olculur (O-3: hata claim'siz fail-closed)
+- O-2 mekanik pin denetimi: schema'ya head_sha eklendi, builder `git rev-parse HEAD` raporlar,
+  genel_terminal esitligi olcer — mismatch ON_HOLD/pin_mismatch (VERIFIER). Sinir: builder prompt'taki
+  sha'yi papagan gibi tekrarlayabilir — denetim durust-uyumsuzlugu yakalar, adversarial builder'i degil
+  (terminal zaten operator_review, beyanli)
+- D-1: bu rapor/allowlist tutarsizligi giderildi (tests listesi: test_pilot_genel + test_office_pilot)
+- testler 21 -> 23, regression tabani guncel

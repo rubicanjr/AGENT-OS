@@ -239,6 +239,8 @@ def transition(card, previous, role):
         # serit disiplini: operator_review yalniz GEN, verified yalniz D205
         if role == "VERIFIER" and genel and verdict == "operator_review":
             return state == "WAITING_DECISION"
+        if role == "VERIFIER" and genel and verdict == "pin_mismatch":
+            return state == "ON_HOLD"  # D-235 r3: pin denetimi verifier kararidir
         if role == "VERIFIER" and verdict in DELIVERY:
             if verdict == "verified" and genel:
                 return False
@@ -406,6 +408,9 @@ def genel_terminal(card, output):
     if not isinstance(output.get("summary"), str) or not output["summary"]:  # latent sahte-kanit onlemi
         record(card, "ON_HOLD", "result_unavailable")
         return
+    if output.get("head_sha") != card.get("source_sha"):
+        record(card, "ON_HOLD", "pin_mismatch", "VERIFIER")  # D-235 r3 O-2: mekanik tespit
+        return
     fc = output.get("files_changed")
     card["summary_sha256"] = sha256(output["summary"].encode("utf8")).hexdigest()
     card["files_changed"] = fc if type(fc) is int and 0 <= fc < 10000 else -1
@@ -473,8 +478,23 @@ def schema_genel():
     text = {"type": "string"}
     number = {"type": "integer"}
     return {"type": "object",
-            "properties": {"summary": text, "files_changed": number},
-            "required": ["summary", "files_changed"], "additionalProperties": False}
+            "properties": {"summary": text, "files_changed": number, "head_sha": text},
+            "required": ["summary", "files_changed", "head_sha"], "additionalProperties": False}
+
+def remote_master_sha():
+    """D-235 r3 O-1/O-4: pin yalniz remote master tipi olabilir — builder'in fetch edebilecegi
+    tek garantili nokta bu (yerel HEAD push'lanmamis olabilir). Canli olcum, fail-closed."""
+    try:
+        out = subprocess.run(["git", "ls-remote", "origin", "master"],
+                             capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError("remote_sha_unavailable") from exc
+    if out.returncode != 0:
+        raise ValueError("remote_sha_unavailable")
+    parca = out.stdout.split()
+    if not parca or not re.fullmatch(r"[0-9a-f]{40}", parca[0]):
+        raise ValueError("remote_sha_unavailable")
+    return parca[0]
 
 def request_body_genel(task, text, acu, sha=None):
     # Metin yalniz prompt'a gomulur; journal'a yalniz sha256 ozeti duser (submit_general).
@@ -492,8 +512,9 @@ Operator text:
 ---8<---
 {text}
 --->8---
-Return summary (short result report for the operator) and files_changed (count of repo files you
-modified — the operator declared this read-only; if you changed none, return 0)."""
+Return summary (short result report for the operator), files_changed (count of repo files you
+modified — the operator declared this read-only; if you changed none, return 0) and head_sha
+(the exact output of `git rev-parse HEAD` inside the clone after checkout — measured, not copied)."""
     if not sha or not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("pin_sha_required")  # D-235 r2 O-1: pinsiz GEN submission fail-closed
     return {"prompt": prompt, "max_acu_limit": acu,
@@ -512,7 +533,7 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
             return cards[task]
         if window[2] or (approved is not None and approved != window):
             raise Busy("pilot_busy")
-        sha = evidence.source_sha()
+        sha = remote_master_sha()  # D-235 r3 O-3: claim yazimindan ONCE, hata claim'siz fail-closed
         card = dict(task_id=task, source_sha=sha, session_id=None, files=[],
                     report=sha256(text.encode("utf8")).hexdigest(), server=GENEL_SERIT)
         claim = journal().parent / (task + ".claim")
@@ -548,7 +569,7 @@ def submit(task, fetch=api, *, approved=None):
             return cards[task]
         if window[2] or (approved is not None and approved != window):
             raise Busy("pilot_busy")
-        sha = evidence.source_sha()
+        sha = remote_master_sha()  # D-235 r3 O-3: claim yazimindan ONCE, hata claim'siz fail-closed
         card = dict(task_id=task, source_sha=sha, session_id=None, files=[],
                     report=evidence.REPORT, server=evidence.SERVER)
         # Exclusive reservation survives a crash, timeout or lost HTTP response.

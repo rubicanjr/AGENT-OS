@@ -15,13 +15,14 @@ import office_pilot as pilot
 import office_stream as stream
 
 SID = "devin-" + "3" * 32
+TEST_SHA = "a" * 40
 METIN = "Repo read-only inceleme: ci_gate.py kac kontrol kosuyor, listele."
 
 
 def genel_fetch(body=None, session=None):
     if session:
         return dict(status="running", status_detail="finished", session_id=session,
-                    structured_output={"summary": "42 kontrol", "files_changed": 0})
+                    structured_output={"summary": "42 kontrol", "files_changed": 0, "head_sha": TEST_SHA})
     return dict(session_id=SID)
 
 
@@ -50,8 +51,8 @@ class GenelSeritTests(unittest.TestCase):
 
     def submit(self, task="GEN-01", text=METIN, acu=1, fetch=genel_fetch):
         # arka plan collect thread'ini yakala ama KOSMA — evaluate cagrilari testte acik yapilir
-        with patch.object(pilot, "threading"):  # MagicMock Thread: start() yutulur, collect kosmaz
-            return pilot.submit_general(task, text, acu, fetch=fetch)
+        with patch.object(pilot, "threading"), patch.object(pilot, "remote_master_sha", return_value=TEST_SHA):
+            return pilot.submit_general(task, text, acu, fetch=fetch)  # thread+ag yutulur
 
     # 1) mutlu yol: submit -> IN_PROGRESS, metin journal'da YOK, hash report'ta
     def test_submit_metin_journalda_yok(self):
@@ -92,7 +93,7 @@ class GenelSeritTests(unittest.TestCase):
     def test_evaluate_suspended_inactivity(self):
         card = self.submit()
         data = dict(status="suspended", status_detail="inactivity", session_id=card["session_id"],
-                    structured_output={"summary": "x", "files_changed": 0})
+                    structured_output={"summary": "x", "files_changed": 0, "head_sha": TEST_SHA})
         self.assertTrue(pilot.evaluate(dict(card), data))
         self.assertEqual(pilot.card_for("GEN-01")["verification"], "operator_review")
 
@@ -141,7 +142,7 @@ class GenelSeritTests(unittest.TestCase):
         card = self.submit()
         metin = "uc dosya incelendi, gizli operator metni yankisi"
         data = dict(status="running", status_detail="finished", session_id=card["session_id"],
-                    structured_output={"summary": metin, "files_changed": 0})
+                    structured_output={"summary": metin, "files_changed": 0, "head_sha": TEST_SHA})
         self.assertTrue(pilot.evaluate(dict(card), data))
         kart = pilot.card_for("GEN-01")
         import hashlib
@@ -154,7 +155,7 @@ class GenelSeritTests(unittest.TestCase):
     def test_files_changed_normalize(self):
         card = self.submit()
         data = dict(status="running", status_detail="finished", session_id=card["session_id"],
-                    structured_output={"summary": "x", "files_changed": "cok"})
+                    structured_output={"summary": "x", "files_changed": "cok", "head_sha": TEST_SHA})
         self.assertTrue(pilot.evaluate(dict(card), data))
         self.assertEqual(pilot.card_for("GEN-01")["files_changed"], -1)
 
@@ -162,7 +163,7 @@ class GenelSeritTests(unittest.TestCase):
     def test_gen_kapanis_reddedilir(self):
         card = self.submit()
         data = dict(status="running", status_detail="finished", session_id=card["session_id"],
-                    structured_output={"summary": "x", "files_changed": 0})
+                    structured_output={"summary": "x", "files_changed": 0, "head_sha": TEST_SHA})
         pilot.evaluate(dict(card), data)
         govde = dict(task_id="GEN-01", provider_session_id=card["session_id"], outcome="terminated",
                      journal_id="0" * 64, source_sha=card["source_sha"], event_seq=1,
@@ -174,7 +175,7 @@ class GenelSeritTests(unittest.TestCase):
     def test_bilinmeyen_durum_fail_closed(self):
         card = self.submit()
         data = dict(status="suspended", status_detail="operator_pause", session_id=card["session_id"],
-                    structured_output={"summary": "x", "files_changed": 0})
+                    structured_output={"summary": "x", "files_changed": 0, "head_sha": TEST_SHA})
         self.assertTrue(pilot.evaluate(dict(card), data))
         self.assertEqual(pilot.card_for("GEN-01")["verification"], "builder_stopped")
         self.assertNotIn(b"operator_review", self.journal_bytes())
@@ -240,6 +241,29 @@ class GenelSeritTests(unittest.TestCase):
         for bad in (None, "", "xyz", "a" * 39, "A" * 40):
             with self.assertRaises(ValueError):
                 pilot.request_body_genel("GEN-1", METIN, 1, sha=bad)
+
+    # 17) D-235 r3 O-2: builder pin'e uymazsa operator_review yazilmaz — ON_HOLD pin_mismatch
+    def test_pin_mismatch_on_hold(self):
+        card = self.submit()
+        out = dict(status="running", status_detail="finished", session_id=card["session_id"],
+                   structured_output={"summary": "x", "files_changed": 0, "head_sha": "b" * 40})
+        self.assertTrue(pilot.evaluate(dict(card), out))
+        self.assertNotEqual(card["state"], "WAITING_DECISION")
+        kart = pilot.card_for("GEN-01")
+        self.assertEqual(kart["state"], "ON_HOLD")
+        self.assertEqual(kart["verification"], "pin_mismatch")
+
+    # 18) D-235 r3 O-1/O-4: remote sha olcumu fail-closed (parse + returncode)
+    def test_remote_sha_fail_closed(self):
+        with patch.object(pilot.subprocess, "run") as mock:
+            mock.return_value = type("R", (), {"returncode": 1, "stdout": ""})()
+            with self.assertRaises(ValueError):
+                pilot.remote_master_sha()
+            mock.return_value = type("R", (), {"returncode": 0, "stdout": "xyz\trefs/heads/master\n"})()
+            with self.assertRaises(ValueError):
+                pilot.remote_master_sha()
+            mock.return_value = type("R", (), {"returncode": 0, "stdout": "c" * 40 + "\trefs/heads/master\n"})()
+            self.assertEqual(pilot.remote_master_sha(), "c" * 40)
 
 
 if __name__ == "__main__":
