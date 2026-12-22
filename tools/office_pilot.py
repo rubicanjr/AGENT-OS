@@ -275,13 +275,14 @@ def scan(handle, path, jid, proofs):
         sha = card["source_sha"]
         require(re.fullmatch("[0-9a-f]{40}", sha) and (not previous or previous["source_sha"] == sha))
         if e["role"] == "COMMITTER":
+            require(not genel)  # genel seritte kapanis olayi hic uretilemez (close_task fail-closed)
             validate_close(card, previous, targets[task], proofs)
             sid = card["closure"]["provider_session_id"]
         else:
             temel = {"task_id", "source_sha", "session_id", "files", "report", "server", "state", "verification"}
-            require(set(card) - temel <= ({"summary", "files_changed"} if genel else set()))
+            require(set(card) - temel <= ({"summary_sha256", "files_changed"} if genel else set()))
             if genel:
-                require("summary" not in card or (isinstance(card["summary"], str) and len(card["summary"]) <= 500))
+                require("summary_sha256" not in card or re.fullmatch("[0-9a-f]{64}", card["summary_sha256"]))
                 require("files_changed" not in card or (type(card["files_changed"]) is int and -1 <= card["files_changed"] < 10000))
             require(transition(card, previous, e["role"]))
             sid = card["session_id"]
@@ -382,6 +383,8 @@ def record(card, state, verdict, role="SYSTEM"):
 
 def close_task(body, confirmed):
     task = body["task_id"]
+    if TASK_GEN.fullmatch(str(task)):
+        return False  # D-231: genel serit zincir-terminal — kapanis toreni bu seride TANIMLI DEGIL
     with locked() as (handle, (cards, targets, window)):
         if not matches(body, cards.get(task), targets.get(task)):
             return False
@@ -399,9 +402,10 @@ def close_task(body, confirmed):
         return card
 
 def genel_terminal(card, output):
-    """D-231: genel serit terminali — summary+files_changed karta yazilir, verified asla uretilmez."""
+    """D-231: genel serit terminali. Metin degil sha256: builder ozeti gorev metnini yankilayabilir
+    (prompt'a gomulu) — journal public ve append-only; metin yalniz builder oturumunda (review O-1)."""
     fc = output.get("files_changed")
-    card["summary"] = str(output.get("summary"))[:500]
+    card["summary_sha256"] = sha256(str(output.get("summary")).encode("utf8")).hexdigest()
     card["files_changed"] = fc if type(fc) is int and 0 <= fc < 10000 else -1
     record(card, "WAITING_DECISION", "operator_review", "VERIFIER")
 

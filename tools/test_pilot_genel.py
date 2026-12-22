@@ -136,25 +136,48 @@ class GenelSeritTests(unittest.TestCase):
         code, result = control.run_intent("emit", body, pairing=self.pairing, session=self.session)
         self.assertEqual((code, result.get("error")), (400, "reserved_pilot_task"))
 
-    # 13) O-2: operator_review kartinda summary+files_changed tasir
-    def test_summary_files_changed_kartta(self):
+    # 13) O-1/O-2: kartta metin YOK sha256 var; journal'da builder metni hic gorunmez
+    def test_summary_hash_metin_degil(self):
         card = self.submit()
+        metin = "uc dosya incelendi, gizli operator metni yankisi"
         data = dict(status="running", status_detail="finished", session_id=card["session_id"],
-                    structured_output={"summary": "uc dosya incelendi", "files_changed": 0})
+                    structured_output={"summary": metin, "files_changed": 0})
         self.assertTrue(pilot.evaluate(dict(card), data))
         kart = pilot.card_for("GEN-01")
-        self.assertEqual(kart["summary"], "uc dosya incelendi")
+        import hashlib
+        self.assertEqual(kart["summary_sha256"], hashlib.sha256(metin.encode("utf8")).hexdigest())
+        self.assertNotIn("summary", kart)
+        self.assertNotIn(metin.encode(), self.journal_bytes())
         self.assertEqual(kart["files_changed"], 0)
 
-    # 14) O-2b: files_changed int degilse -1 normalize; summary 500 kesit
+    # 14) O-2b: files_changed int degilse -1 normalize
     def test_files_changed_normalize(self):
         card = self.submit()
         data = dict(status="running", status_detail="finished", session_id=card["session_id"],
-                    structured_output={"summary": "x" * 600, "files_changed": "cok"})
+                    structured_output={"summary": "x", "files_changed": "cok"})
         self.assertTrue(pilot.evaluate(dict(card), data))
-        kart = pilot.card_for("GEN-01")
-        self.assertEqual(len(kart["summary"]), 500)
-        self.assertEqual(kart["files_changed"], -1)
+        self.assertEqual(pilot.card_for("GEN-01")["files_changed"], -1)
+
+    # 15) O-4: GEN karti close_task ile kapatilamaz (fail-closed)
+    def test_gen_kapanis_reddedilir(self):
+        card = self.submit()
+        data = dict(status="running", status_detail="finished", session_id=card["session_id"],
+                    structured_output={"summary": "x", "files_changed": 0})
+        pilot.evaluate(dict(card), data)
+        govde = dict(task_id="GEN-01", provider_session_id=card["session_id"], outcome="terminated",
+                     journal_id="0" * 64, source_sha=card["source_sha"], event_seq=1,
+                     event_sha256="0" * 64, evidence_ref="x", provider_verified=True)
+        self.assertFalse(pilot.close_task(govde, True))
+        self.assertNotIn(b"COMMITTER", self.journal_bytes())
+
+    # 16) D-2: tanimlanmamis status/detail kombinasyonu fail-closed ON_HOLD (son guard)
+    def test_bilinmeyen_durum_fail_closed(self):
+        card = self.submit()
+        data = dict(status="suspended", status_detail="operator_pause", session_id=card["session_id"],
+                    structured_output={"summary": "x", "files_changed": 0})
+        self.assertTrue(pilot.evaluate(dict(card), data))
+        self.assertEqual(pilot.card_for("GEN-01")["verification"], "builder_stopped")
+        self.assertNotIn(b"operator_review", self.journal_bytes())
 
     # 8) kontrol duzlemi: metin olmadan GEN submission -> 400 bad_pilot
     def test_control_metin_sart(self):
