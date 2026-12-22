@@ -1,114 +1,93 @@
-# D-235 DELTA REVIEW — Gercek Durum (kanita bagli)
-
-Kapsam: 1fef69bce1596db0c3ee40c356b52f015d5ff3b8 -> 0bcb4ec7c9704ae471b6740b8e1154f40655f20d
-Incelenen tam SHA: 0bcb4ec7c9704ae471b6740b8e1154f40655f20d (base: origin/master)
+# D-235 DELTA REVIEW — 8e90fb747bc8b9ac99490bf5230102380b86417f
 
 ## Gercek Durum (kanita bagli)
 
-1) DELTA TEK DOSYA. `git diff --name-status 1fef69b..0bcb4ec` ciktisi yalniz
-   `M superagent/03_briefs/D-235_BRIEF.md`. Yani bu turda kod, verifier, allowlist,
-   regresyon listesi veya test dosyasi DEGISMEDI; delta tamamen brief metni
-   (r5/r6 disposisyon notu, +13 satir). Onceki turda incelenen kod kumesi sabit kaldi.
-2) DELTA'da gizli karakter/yonlendirme yok: unicode zero-width/bidi/feff taramasi bos dondu.
-3) REGRESYON TABANI BUYUDU, KUCULMEDI (kapi kurali: liste kuculemez):
-   `scripts/ci_regression.txt:27` `test_pilot_genel 16` -> `23`; `:28` yeni satir
-   `test_office_pilot 42`. Gercek sayimlar birebir ayni: test_pilot_genel.py 23,
-   test_office_pilot.py 42. Yani brief'in "test_office_pilot'i ilk kez tabana baglayarak
-   azaltiyor" iddiasi bu iki dosya icin DOGRU.
-4) KAPI allowlist `tests` ANAHTARINI OKUMUYOR: `grep -n "tests" scripts/ci_gate.py` bos cikti.
-   D-235_allowlist.json `tests: [test_pilot_genel, test_office_pilot]` alani yalniz beyan;
-   mekanik karsiligi regresyon tabani (madde 3) ve CI kosucusudur.
-5) Delta docs-only oldugu icin yeni saldiri yuzeyi eklenmedi; ancak brief metni artik
-   acik YUKSEK bulgularin "degisiklik degil gate mimarisi" oldugunu ve D-236'ya devredildigini
-   BEYAN ediyor. Bu beyanin mekanik kapanis kaniti yok (D-236 brief'i bu turda olculmedi).
+- Delta (6a0560f93f2249b657d85be4d0600fbb2c0f2c60..8e90fb747bc8b9ac99490bf5230102380b86417f) TEK dosya: `M tools/test_pilot_genel.py`. `tools/office_pilot.py` ve `scripts/ci_regression.txt` bu delta'da DEGISMEDI (bos diff, exit 0). Yani bu commit bir "union cozumu" test duzeltmesidir; urun kodu degismiyor.
+- PR aciklamasindaki `diff --stat` (11 dosya, +546/-21) DELTA DEGIL, base'e gore kumulatif gorunumdur; delta ile uyusmuyor (yaniltici kapsam).
+- Delta icerigi testleri GEVSETMIYOR, sertlestiriyor: `test_genel_prompt_anonim_clone` icinde tanimsiz `body` degiskeni tanimlandi (onceden NameError), `test_remote_sha_fail_closed` iki hata dalina `assertRaises(ValueError)` eklendi, `test_ayirac_injection_red` gercek `self.submit(text=...)` kosup `ValueError` bekliyor, `test_pin_mismatch_on_hold`/`test_drift_olcumu_yok_operator_review` icin `card = self.submit()` eklendi. Silinen test/assertion yok; yalniz yorum numaralari yeniden numaralandi.
+- Review kaydi `superagent/04_docs_memory_context/qa_reports/D-235-review.json:5` -> `reviewed_sha = 0bcb4ec7c9704ae471b6740b8e1154f40655f20d`. `git merge-base --is-ancestor 0bcb4ec 8e90fb7` exit 0 => ata, fakat HEAD DEGIL. Arada `6a0560f` (master-merge) + `8e90fb7` (test dosyasi) var; `git log --oneline 6a0560f..8e90fb7` yalniz `8e90fb7` donduruyor, yani review 6a0560f'in da oncesinde yapilmis.
+- `scripts/ci_gate.py:209-215` `closing()` kapanis yollari = REPORT / INDEPENDENT_REVIEW / QA json / verify.jsonl / review.json / DECISION_LOG. `tools/test_pilot_genel.py` bu kumede DEGIL. `scripts/ci_gate.py:260-273 contributed()` bu yolu "review'dan sonra degisen" listesine ekler; `scripts/ci_gate.py:385-388` kontrolu `extra == []` ister. => Kapi bu HEAD'de FAIL vermelidir (fail-closed). Kapi CALISTIRILAMADI (harness salt-okunur komut politikasi reddetti) -> bu cikarim UNVERIFIED (kosulmadi).
+- Review kaydi butunlugu: `sha256sum superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md` = `892fa7a2c374421e72909bc4b76b8fd612b6c17b47967657e0fff6a92ca41db6` = kayittaki `report_sha256` (esit). `reviewer=deepseek` defterde `kritik: true` (`superagent/00_charter/REVIEWER_REGISTRY.json:6-7`), `builder=devin` != reviewer, `session_url` https ve `url_tipi="bos_ya_da_https"` ile uyumlu. Kayit SAHTE DEGIL; ancak HEAD'i KAPSAMIYOR.
+- Review kaniti test KOSMUYOR: `kanit` listesindeki 6 komutun tamami `git diff`/`grep`/`grep -c "def test_"`; hicbir test calistirmasi ve hicbir cikti govdesi yok. "26/26 yesil" yalniz commit mesaji beyani (UNVERIFIED).
+- Onceki bulgularin delta sonrasi durumu:
+  - r3 O-1 (sha pin) KAPANDI — `tools/test_pilot_genel.py` `test_genel_sha_pinlenir` + `test_genel_sha_sart` (None/""/"xyz"/39 hane/buyuk harf reddi).
+  - r3 O-2 (pin_mismatch -> ON_HOLD) KAPANDI — `test_pin_mismatch_on_hold`; delta'da `card = self.submit()` eklendigi icin artik gercekten kosar halde.
+  - r3 O-4 (remote sha fail-closed) KAPANDI — `test_remote_sha_fail_closed` iki hata dalina `assertRaises(ValueError)` eklendi (delta).
+  - D-1/D-2 (normalize ayirac) KAPANDI — `test_ayirac_normalize_red`, `test_ayirac_injection_red`.
+  - r2 Y-1 (allowlist `tests` listesi tabansiz) ACIK — `scripts/ci_gate.py` allowlist kontrolu yalniz `decision` + `unfrozen` list tipini olcuyor; `tests` anahtari olculmuyor. D-236'ya devir beyan, mekanik kapanis YOK.
+  - r2 Y-2 (verifier unfrozen'da, kapi kendini yetkilendiriyor) ACIK — `superagent/03_briefs/D-235_allowlist.json` unfrozen listesinde `scripts/office_verifier_d235.ps1`; sablon sha256 pini yok.
+  - r5/r6 Y (korunan test dosyasi unfrozen + test sayimi beyani) KISMEN — `tools/test_pilot_genel.py` hala unfrozen; test sayimi hala beyan (bu delta sayimi artirdi ama olcmuyor).
+  - r6 O-1 (allowlist `tests`/`frozen` alanlarinin olculmemesi) ACIK — ayni gerekce.
 
 ## A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi olcmeden yesil (test listesi beyan) | superagent/03_briefs/D-235_allowlist.json:26-29; scripts/ci_gate.py (tests anahtari yok) | scripts/ci_regression.txt tabani + CI kosucusu; taban kuculemez | ORTA: allowlist `tests` alani mekanik olarak dogrulanmiyor; yalniz taban sayilari koruyor |
-| Kapi kendini yetkilendirme (verifier unfrozen) | D-235_allowlist.json:11 `scripts/office_verifier_d235.ps1` | Bagimsiz review kaydi + kapi BASE'deki ci_gate.py ile kosar | ORTA: sablon sha256 pini yok; verifier icerigi PR'dan gelir |
-| Acik YUKSEK bulgularin metinle kapsam disi ilan edilmesi | superagent/03_briefs/D-235_BRIEF.md:22-33 | AGENTS.md §1b "YUKSEK -> merge YOK"; operator merge karari (D-220) | ORTA: karar merciinde metinsel ikna; mekanik kapanis yok |
-| Donmus dosya gizli degisimi | delta: yalniz D-235_BRIEF.md | `--no-renames`, harf duyarli frozen olcumu (base ci_gate.py) | DUSUK: delta'da donmus yol yok |
-| Kullanici makinesinde kod (token/subprocess/egress) | tools/office_pilot.py (delta disi, onceki tur) | repos parametresi kaldirildi, token provision edilmiyor (beyan) | DUSUK/UNVERIFIED: canli negatif test yapilmadi |
-| Kayit butunlugu (review/verify/DECISION_LOG) | superagent/04_docs_memory_context/qa_reports/D-235-review.json (delta disi) | append-only + reviewed_sha + report_sha256 | DUSUK: delta'da kayit dosyasi degismedi |
+| Review edilenden farkli test dosyasinin merge edilmesi (kapi girdisini PR yaziyor) | `qa_reports/D-235-review.json:5` (reviewed_sha=0bcb4ec) vs HEAD 8e90fb7; `tools/test_pilot_genel.py` | `scripts/ci_gate.py:260-273` + `:385-388` kapanis-disi degisiklikte DELTA REVIEW ister (fail-closed) | Kapi kosulmadi (UNVERIFIED); branch protection yok -> operator kapiyi atlarsa review provenance gecersiz |
+| Test dosyasinin allowlist'te "unfrozen" olmasi (test zayiflatma yuzeyi) | `D-235_allowlist.json` unfrozen satir ~5-6 | `scripts/ci_regression.txt` tabani kuculemez (regresyon kontrolu) | Assertion ICERIGI olculmuyor; yalniz review |
+| Kapi kendi girdisini yetkilendiriyor (verifier unfrozen) | `D-235_allowlist.json` satir ~14 `scripts/office_verifier_d235.ps1` | d139 sablonunun bayt-esit kopyasi oldugu beyani | Sablon sha256 pini yok -> beyan; D-236 |
+| Review kanitinin kosulmamis olmasi (kayit butunlugu) | `qa_reports/D-235-review.json` `kanit[]` (6 kayit, hepsi git/grep) | `ci_gate.py:376-383` komut metni + exit int tipi olcer | Cikti/gercek kosum olculmuyor; "26/26 yesil" beyan |
+| Allowlist `tests` listesinin tabansiz olmasi | `D-235_allowlist.json` `tests`; `ci_gate.py` allowlist blogu | `ci_regression.txt` tabani | Yeni test dosyasi listeden cikarilabilir; D-236 |
+| Kullanici makinesinde kod (token/subprocess/egress) | `tools/office_pilot.py` (bu delta'da DEGISMEDI) | Onceki turlarda incelendi; delta yuzeyi yok | Bu delta icin yeni risk YOK |
+| Kayit sahteciligi (review sayilarinin rapordan bagimsiz yazilmasi) | `qa_reports/D-235-review.json:6-8` (`yuksek/orta/dusuk`) | `report_sha256` yalniz rapor dosyasini pinler | Sayilar rapor metniyle capraz dogrulanmiyor (beyanli gap) |
 
 ## B) Bulgular
 
-Onceki bulgularin durumu (delta sonrasi):
+**O-1 — ORTA — `superagent/04_docs_memory_context/qa_reports/D-235-review.json:5` + `tools/test_pilot_genel.py`**
+Senaryo: review `0bcb4ec` uzerinde yapildi; sonra `6a0560f` (master-merge) ve `8e90fb7` (test dosyasi) geldi. `tools/test_pilot_genel.py` kapanis yolu degil, dolayisiyla `ci_gate.py:260-273` bunu `extra` listesine koyar ve `:385-388` FAIL verir. Yani bu HEAD kapiyi GECEMEZ; gecmesi icin ya delta review kaydi (`reviewed_sha=8e90fb7`) ya da test degisikliginin geri alinmasi gerekir. Kapi kosumu harness tarafindan reddedildigi icin bu davranis UNVERIFIED (kosulmadi) — ancak kod okumasi deterministik.
+Onerilen duzeltme: `8e90fb7` icin delta review kaydi uret (reviewer != builder, `report_sha256` guncel rapor) veya test duzeltmesini ayri PR'a tasi; merge'den once `gate` job'unun yesil oldugunu Actions log'unda dogrula.
 
-- Y-1 (onceki tur, allowlist `tests` tabansiz) — ACIK / KISMEN TELAFI.
-  Kanit: `grep -n "tests" scripts/ci_gate.py` bos; buna karsilik scripts/ci_regression.txt:27-28
-  tabani buyudu ve sayimlar gercek (23/42). Siddet: ORTA (onceki tur YUKSEK idi; taban
-  buyumesi + sayim dogrulugu nedeniyle dusuruldu, gerekce asagida O-2).
-- Y-2 (onceki tur, verifier unfrozen = kapi kendini yetkilendiriyor) — ACIK.
-  Kanit: D-235_allowlist.json:11. Yapisal zorunluluk argumani (yeni dosya) gecerli ama
-  sablon sha256 pini yok; telafi yalniz review kaydi. Siddet: ORTA.
-- O-1 (onceki tur, sha-pin) — KAPANDI (beyan; bu turda yeniden olculmedi, delta'da
-  office_pilot.py degismedi).
-- O-2/O-3/D-1/D-2 (onceki tur) — D-236'ya devredildi; devir mekanik degil, beyan.
+**O-2 — ORTA — `superagent/03_briefs/D-235_allowlist.json` (unfrozen: `tools/test_pilot_genel.py`, `tools/test_office_pilot.py`) + `scripts/ci_gate.py` allowlist blogu**
+Senaryo: allowlist `tests` anahtari ve test dosyalarinin assertion icerigi mekanik olarak olculmuyor; `ci_regression.txt` yalniz "modul asgari_OK" sayisini taban alir. Bir builder assertion'lari silip test sayisini koruyarak gate'i yesil tutabilir. Bu delta bu yuzeyi KOTULESTIRMIYOR (testleri sertlestiriyor), ancak sinif ACIK ve D-236'ya devredilmis; mekanik kapanis yok.
+Onerilen duzeltme: `ci_gate.py`'de allowlist `tests` listesini base ile karsilastir (kume kuculemez) ve test dosyalari icin `assert`/`def test_` sayisini taban olarak olc.
 
-Yeni bulgular (bu delta):
+**O-3 — ORTA — `superagent/03_briefs/D-235_allowlist.json` (unfrozen: `scripts/office_verifier_d235.ps1`)**
+Senaryo: kapi, PR'in kendi getirdigi verifier'i calistirir; sablon (`office_verifier_d139.ps1`) sha256 pini olmadigi icin verifier icerigi zayiflatilabilir (ornegin limit kontrolunun kaldirilmasi) ve gate bunu olcemez. Bu delta'da verifier degismedi (delta tek dosya), yani yeni exposure yok; sinif ACIK.
+Onerilen duzeltme: `ci_gate.py`'de verifier dosyasinin d139 sablonuna bayt-esit/sha256-pin kontrolu (D-236).
 
-O-1 | ORTA | superagent/03_briefs/D-235_BRIEF.md:22-33
-  Senaryo: Brief, r5/r6 YUKSEK bulgularini "DEGISIKLIGIN degil gate mimarisinin elestirisi"
-  ilan edip D-236 kapsamina devrediyor. AGENTS.md §1b "YUKSEK bulgu -> merge YOK" kurali
-  metinle askiya alinmis gibi okunabilir; D-236 brief'i/allowlist'i bu turda mevcut degil,
-  yani kapanis taahhudu baglayici ve olculebilir degil. Kapi bunu olcmuyor (kapi yalniz
-  review kaydindaki `yuksek=0` alanina bakar; alan beyandir).
-  Onerilen duzeltme: D-236 icin ayri brief + allowlist + verifier acilana kadar brief'te
-  "ACIK YUKSEK" ifadesi korunmali; review kaydinda `yuksek` sayisi gercek bulgu sayisiyla
-  eslesmeli ve devredilen bulgular `deferred_to: D-236` alaniyla makine-okunur yazilmali.
+**O-4 — ORTA — `superagent/04_docs_memory_context/qa_reports/D-235-review.json:6-8`**
+Senaryo: `yuksek/orta/dusuk` sayilari rapor metninden bagimsiz alanlardir; `report_sha256` yalniz rapor dosyasini pinler, sayilarla capraz dogrulama yok. `yuksek=0` yazip raporda YUKSEK bulgu birakmak mekanik olarak engellenmiyor (beyanli `[CAPABILITY_GAP: review_kaydi_builder_yazar]`). Bu delta'da review.json degismedi.
+Onerilen duzeltme: kapi, rapor metnindeki bulgu tablosunu parse edip sayilarla karsilastirsin (veya sayilari rapordan turetsin).
 
-O-2 | ORTA | superagent/03_briefs/D-235_allowlist.json:26-29 + scripts/ci_gate.py
-  Senaryo: Builder allowlist `tests` listesine kosulmayan/yeni bir modul adi yazabilir;
-  kapi bu alani hic okumadigi icin (grep bos) "testler tanimli" gorunumu ile yesil alinabilir.
-  Bu turda somut zarar yok: taban sayilari (23/42) gercek test sayilariyla birebir tutuyor.
-  Onerilen duzeltme: ci_gate.py allowlist `tests` her elemanini ci_regression.txt'te
-  arasin ve `modul >= beyan` kontrolu yapsin (D-236 kapsamindaki sertlestirme ile ayni is).
+**D-1 — DUSUK — PR aciklamasi `diff --stat`**
+Senaryo: 11 dosyalik kumulatif stat, delta (1 dosya) ile uyusmuyor; inceleyiciyi yaniltir.
+Onerilen duzeltme: delta review talebinde base'i onceki incelenen SHA olarak ver; stat'i delta uzerinden uret.
 
-O-3 | ORTA | superagent/03_briefs/D-235_allowlist.json:11
-  Senaryo: Verifier betigi unfrozen'da oldugu icin PR kendi olcum betigini degistirebilir;
-  kapi BASE'deki ci_gate.py ile kostugu icin kapi kodu korunur, ama verifier'in limit/frozen
-  olcumleri PR'in kendi dosyasindan gelir. Telafi: bagimsiz review kaydi + `reviewer != builder`.
-  Onerilen duzeltme: verifier sablonunun sha256'sini ci_gate.py'de pinle; sablon disi sapma
-  fail-closed.
+**D-2 — DUSUK — `qa_reports/D-235-review.json` `kanit[]`**
+Senaryo: 6 kanit kaydinin tamami git/grep; hicbir test kosumu yok, "26/26 yesil" beyan. UNVERIFIED (kosulmadi).
+Onerilen duzeltme: kanit listesine `python3 tools/test_pilot_genel.py` + exit kodu ve ozet satiri eklensin.
 
-D-1 | DUSUK | superagent/03_briefs/D-235_BRIEF.md:36-38
-  Senaryo: "verifier'i d139 sablonunun bayt-esit kopyasi (kanitli)" ve "D-236 kapsamina
-  alindi" iddialari bu turda olculmedi. UNVERIFIED (kosulmadi) — bayt-esitlik iddiasi
-  dogrulanmadan "kanitli" etiketiyle yazilmis.
-  Onerilen duzeltme: iddiayi `sha256sum` ciktisiyla brief'e isle veya "UNVERIFIED" isaretle.
-
-D-2 | DUSUK | superagent/00_charter/ROLE_SEPARATION.md (gorunurluk kaydi) vs D-235_BRIEF.md:44-46
-  Senaryo: ROLE_SEPARATION.md repo'nun private oldugunu/kalacagini kaydediyor; brief ise
-  anonim clone'un calistigini (public) beyan ediyor. Celiskili kayit, tehdit modelini
-  (anonim okuma) yanlis gosterebilir. UNVERIFIED (kosulmadi): gorunurluk bu turda olculmedi.
-  Onerilen duzeltme: gorunurluk kaydini tek kaynakta guncelle (dokuman hijyeni karari).
+**D-3 — DUSUK — `tools/test_pilot_genel.py` (yorum numaralari, fazla bos satirlar)**
+Senaryo: testler 13-21 arasi yeniden numaralandi, uc yerde cift bos satir; islevsel etki yok, okunurluk/BIÇIM.
+Onerilen duzeltme: numaralari tek seriye indir, fazla bos satirlari temizle.
 
 ## C) Sonuc
 
-YUKSEK: 0 ORTA: 3 DUSUK: 2
+`YUKSEK: 0 ORTA: 4 DUSUK: 3`
 
-Incelenen tam SHA: 0bcb4ec7c9704ae471b6740b8e1154f40655f20d
-Delta karakteri: docs-only (tek dosya, D-235_BRIEF.md), kod/verifier/allowlist/test degismedi.
+Incelenen tam SHA: `8e90fb747bc8b9ac99490bf5230102380b86417f` (base `origin/master`, onceki incelenen `6a0560f93f2249b657d85be4d0600fbb2c0f2c60`).
 
-Merge tavsiyesi: Delta icin YUKSEK bulgu YOK; delta tek basina merge'i bloke etmez.
-Ancak O-1 nedeniyle operator, merge kararinda r5/r6 YUKSEK bulgularinin GERCEKTEN acik
-oldugunu ve D-236'nin henuz mekanik kapanis saglamadigini kabul etmelidir; brief metnindeki
-"kapsam disi" ifadesi kapanis kaniti sayilmamalidir. O-2/O-3 D-236 sertlestirmesine
-baglanmali; D-236 brief+allowlist+verifier olculene kadar bu sinif bulgular ACIK kalir.
-Karar ve merge kullanicinindir (AGENTS.md §1b, D-220).
+Merge tavsiyesi: **BU SHA'DA MERGE YOK.** Delta'nin kendisi temiz ve testleri sertlestiriyor (YUKSEK bulgu yok), ancak review kaydi HEAD'i kapsamiyor (O-1) ve kapi bu nedenle fail-closed davranip kirmizi kalmalidir. Yapilmasi gereken: `8e90fb7` icin delta review kaydi uretmek (veya test duzeltmesini ayri PR'a almak), `gate` job'unun bu HEAD'de yesil oldugunu Actions log'unda gormek, sonra operator merge'u. O-2/O-3/O-4 siniflari onceden-var olan ve beyanli olup D-236 kapsamindadir; bu PR onlari agirlastirmiyor.
 
 ## D) KANIT
 
-komut: git diff --name-status 1fef69bce1596db0c3ee40c356b52f015d5ff3b8..0bcb4ec7c9704ae471b6740b8e1154f40655f20d | exit: 0
-komut: git diff 1fef69bce1596db0c3ee40c356b52f015d5ff3b8..0bcb4ec7c9704ae471b6740b8e1154f40655f20d -- tools/office_pilot.py scripts/ci_regression.txt | exit: 0
-komut: git diff origin/master..0bcb4ec7c9704ae471b6740b8e1154f40655f20d -- scripts/ci_regression.txt | exit: 0
-komut: git diff 1fef69bce1596db0c3ee40c356b52f015d5ff3b8..0bcb4ec7c9704ae471b6740b8e1154f40655f20d | grep -nP "[\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2060}\x{feff}]" | head -5 | exit: 0
-komut: grep -n "tests" scripts/ci_gate.py | head -20 | exit: 0
-komut: grep -c "^def test_\|^    def test_" tools/test_office_pilot.py; grep -c "def test_" tools/test_pilot_genel.py | exit: 0
+komut: git diff --name-status 6a0560f93f2249b657d85be4d0600fbb2c0f2c60..8e90fb747bc8b9ac99490bf5230102380b86417f | exit: 0
+komut: git diff 6a0560f93f2249b657d85be4d0600fbb2c0f2c60..8e90fb747bc8b9ac99490bf5230102380b86417f -- tools/office_pilot.py scripts/ci_regression.txt | exit: 0
+komut: git log --oneline 6a0560f93f2249b657d85be4d0600fbb2c0f2c60..8e90fb747bc8b9ac99490bf5230102380b86417f | exit: 0
+komut: cat superagent/04_docs_memory_context/qa_reports/D-235-review.json | exit: 0
+komut: git diff --name-status 0bcb4ec7c9704ae471b6740b8e1154f40655f20d..8e90fb747bc8b9ac99490bf5230102380b86417f | exit: 0
+komut: grep -n "reviewed_sha" scripts/ci_gate.py | exit: 0
+komut: git log --oneline -4 8e90fb747bc8b9ac99490bf5230102380b86417f | exit: 0
+komut: sed -n '355,430p' scripts/ci_gate.py | exit: 0
+komut: git merge-base --is-ancestor 0bcb4ec7c9704ae471b6740b8e1154f40655f20d 8e90fb747bc8b9ac99490bf5230102380b86417f | exit: 0
+komut: grep -n "CLOSING\|def contributed" -A 14 scripts/ci_gate.py | exit: 0
+komut: python3 scripts/ci_gate.py --help | exit: 0
+komut: grep -n "def is_closing" -A 10 scripts/ci_gate.py | exit: 0
+komut: python3 scripts/ci_gate.py --base origin/master --head 8e90fb747bc8b9ac99490bf5230102380b86417f --branch d-235-genel-builder 2>&1 | tail -25 | exit: yok (harness salt-okunur politika ile reddetti; kapi kosulmadi -> O-1 UNVERIFIED)
+komut: grep -n "deepseek" -A 6 superagent/00_charter/REVIEWER_REGISTRY.json | exit: 0
+komut: grep -n "def closing" -A 8 scripts/ci_gate.py | exit: 0
+komut: sha256sum superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md | exit: 0
 
 ---
-reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+6-delta zinciri)
+reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, master-merge drill delta)
 builder_model: devin/swe-2.1
