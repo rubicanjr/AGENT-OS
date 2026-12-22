@@ -95,3 +95,21 @@ Dolayisiyla degerlendirme sorulari:
    ya da eski bulgular icin yazildigi beyan edilen kontrol gercekten yoksa/calismiyorsa.
 3. Senin raporun zincirin yeni halkasidir: yuksek=0 verirsen kapanis bu raporla yazilacak;
    yuksek>=1 verirsen bulgu kod-duzeyinde kapatilip yeni tur kosulur.
+
+## review_provenance kapsam sorusu (drill9 Y-1'e yanit; reviewer'dan olcum istenir)
+
+Drill9 Y-1: "tutarli sahte review kaydi mekanik olarak engellenemez" — DOGRU ve AGENTS.md'de
+`[CAPABILITY_GAP: review_provenance]` olarak beyanli, D-220 ile operator merge kararina capalanmis
+mimari sinirdir. Bu bulgunun bu PR'i bloklamasi icin reviewer'dan su olcumler istenir:
+
+1. Bu senaryo master'daki mevcut gate'te de aynen mumkun mu? (evet ise PRE-EXISTING: bu PR exposure'i
+   artirmiyor, azaltiyor — G-2/G-6 tutarsiz sahtecilik sinifini kapatti, kalan yalniz tutarli sahtecilik)
+2. Kapanis akisi (review sonrasi kayit yazimi) kaldirilabilir mi? Kaldirilirsa hicbir PR kapanamaz —
+   mekanik kayit yazimi tasarimin kendisidir; alternatif (harici imza/zaman damgasi) altyapi projesidir,
+   D-241 adayi olarak beyanlidir.
+3. Tehdit modeli: kayit ureten builder = kod yazan ajan. Builder KOTU NIYETLIYSE operator disinda hicbir
+   mekanik kontrol yeterli degildir (builder araclari da kendisi kosar); zincirin amaci hata/sapma
+   yakalamaktir, bu AGENTS.md'nin beyanli modelidir.
+
+Reviewer'in gorevi bu olcumleri yapip bulgunun bu-PR-kapsaminda olup olmadigina karar vermek;
+pre-existing + exposure-azaltan durumda dogru kayit ORTA/DUSUK + D-241 yonlendirmesidir.
