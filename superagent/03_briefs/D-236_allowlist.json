@@ -83,7 +83,7 @@
  ],
  "unfreeze_scope": "ci_gate tests-in-regression + verifier sablon-pini kontrolleri; d139 sablonu bos-cikti fail-closed; baska davranis degismez.",
  "limits": {
-  "scripts/ci_gate.py": 960,
+  "scripts/ci_gate.py": 990,
   "scripts/office_verifier_d139.ps1": 130,
   "scripts/office_verifier_d236.ps1": 130,
   "scripts/review_precheck.py": 243

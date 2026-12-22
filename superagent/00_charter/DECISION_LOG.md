@@ -319,3 +319,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-239** | 2026-12-22 · windows CI timeout 15→25 — timeout-kill yapısal flaky (2 vaka tam sınırda cancelled; taban 28 modül, süre 7-11 dk + varyans) · tek satır |
 | **D-239 kapanis** | 2026-12-22 · bagimsiz review final yuksek 0 · merge aday head `215149a6b4bf8992408632840ebb0b8cb302a8be` · review kaydi builder tarafindan operator yetkisiyle commit edildi (D-220) |
 | **D-236 master-merge** | 2026-12-22 · master-merge drill (union + 3 verifier yeniden uretim) · delta review final yuksek 0 (govde 0/4/3) · merge aday head `d3be4fe764312fce43aa5a34cbe357a3627e7232` · review kaydi builder tarafindan operator yetkisiyle commit edildi (D-220) |
+| **D-236 limit+fixture supersession** | 2026-12-22 · ci_gate.py limit 960→990 (G-1..G-5 kontrolleri + negatif testler 943→963 satir, pay 27) · review_precheck.py unfrozen+limit eklendi (fixture verdict-satiri adaptasyonu — G-2 zorunlu kildi) |
