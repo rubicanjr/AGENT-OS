@@ -1,11 +1,17 @@
 name: pilot-collect
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "17 * * * *"  # D-232: saatlik watchdog — asil tetik Windows dispatch'i; cron cadence guvenilmez (olculu)
   workflow_dispatch:
+    inputs:
+      depth:
+        description: "zincir derinligi (cloud chain kademesi)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
+  actions: write  # D-232: butce dolunca halef run dispatch'i (zincirleme devam)
 
 concurrency:
   group: pilot-collect
@@ -14,6 +20,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45  # D-232: butce 40dk + pay
     environment: pilot
     if: github.ref == 'refs/heads/master'
     steps:
@@ -23,8 +30,10 @@ jobs:
           fetch-depth: 0  # D-230: scan kaynak sha'nin git objelerine erisir; depth-1 eksik birakir
       - name: tek-gecis toplayici
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PILOT_CHAIN_DEPTH: ${{ inputs.depth || '0' }}
           DEVIN_API_KEY: ${{ secrets.DEVIN_API_KEY }}
           DEVIN_ORG_ID: ${{ secrets.DEVIN_ORG_ID }}
           AGENT_OS_PILOT_QUOTA_ONLY: ${{ secrets.AGENT_OS_PILOT_QUOTA_ONLY }}
           AGENT_OS_PILOT_SYNC: "1"
-        run: python3 tools/office_pilot_cloud.py
+        run: python3 tools/office_pilot_cloud.py  # dongu modu: butce dolunca halef dispatch (GH_TOKEN)
