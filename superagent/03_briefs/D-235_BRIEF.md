@@ -73,3 +73,12 @@ R4: mevcut testler regression.
 5. bagimsiz review kaydi (korunan yol)
 
 ## TRAP raporu: T1-T16 brief aninda okundu; ilgili: T6 (yerel PASS ilani yok — CI olcer).
+
+## KAPSAM GENISLEMESI 2 (2026-12-22, drill5 sonrasi)
+
+Drill5 delta review'u master'a yeni giren gate kodunda iki YUKSEK sertlestirme boslugu olctu (D-236 mirasi, bu PR'in tanittigi degil ama fail-closed geregi kapanmasi zorunlu):
+
+- G-6: verdict satiri tam-bir-eslesme zorunlu — `vm[-1]` son-eslesme yaklasimi rapor sonuna sahte `YUKSEK: 0` satiri eklenerek atlatilabiliyordu; birden fazla eslesme artik FAIL.
+- G-7: allowlist `tests` bos liste olamaz — bos liste regresyon-taban kontrolunu trivially geciyor ve verifier sifir self-test olcuyordu (olcum kapisi kapaniyordu).
+
+Her ikisi icin negatif testler (G88/G89) eklendi. `scripts/ci_gate.py` unfrozen + limit beyani eklendi.

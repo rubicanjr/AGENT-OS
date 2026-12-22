@@ -11,13 +11,15 @@
   "superagent/04_docs_memory_context/qa_reports/D-235-review.json",
   "superagent/00_charter/DECISION_LOG.md",
   "scripts/ci_regression.txt",
-  "scripts/office_verifier_d235.ps1"
+  "scripts/office_verifier_d235.ps1",
+  "scripts/ci_gate.py"
  ],
  "unfreeze_scope": "office_pilot GEN seridi builder session'i repos parametresi OLMADAN yaratilir; prompt anonim clone talimati tasir; D205 seridi (repos'lu) degismez.",
  "limits": {
   "tools/office_pilot.py": 620,
   "tools/test_pilot_genel.py": 330,
-  "tools/test_office_pilot.py": 920
+  "tools/test_office_pilot.py": 920,
+  "scripts/ci_gate.py": 1008
  },
  "frozen": [
   "tools/office_control.py",

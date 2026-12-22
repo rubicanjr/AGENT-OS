@@ -373,11 +373,14 @@ def check_review(r, root, base, head, num, critical=True):
     # Turkce varyant toleransi (YUKSEK/DUSUK buyuk-kucuk harf, iki-nokta/bosluk esnek); uc etiket sirasi yapinin kendisi
     rmetin = rep.decode("utf-8", "replace") if rep is not None else ""
     vm = re.findall(r"Y[UÜ]KSEK\s*:?\s*(\d+)\s+ORTA\s*:?\s*(\d+)\s+D[UÜ]S[UÜ]K\s*:?\s*(\d+)", rmetin, re.IGNORECASE) if rep is not None else []
+    # D-235 G-6: tam-bir-eslesme — birden fazla verdict satiri FAIL (sona sahte YUKSEK 0 satiri ekleme atagi; vm[-1] kacagi)
     vok = False
-    if vm:
-        gy, go, gd = (int(x) for x in vm[-1])
+    if len(vm) == 1:
+        gy, go, gd = (int(x) for x in vm[0])
         vok = (gy == rv.get("yuksek") and go == rv.get("orta") and gd == rv.get("dusuk"))
-    r.chk("rapor govdesi verdict satiri json yuksek/orta/dusuk ile esit (D-236 G-2: verdict capraz dogrulama)", vok)
+    elif len(vm) > 1:
+        r.say("  verdict satiri birden fazla: %d eslesme" % len(vm))
+    r.chk("rapor govdesi verdict satiri tek-eslesme ve json yuksek/orta/dusuk ile esit (D-236 G-2 + D-235 G-6)", vok)
     sha = rv.get("reviewed_sha")
     r.chk("review raporu reviewed_sha'yi metin olarak iceriyor", isinstance(sha, str) and rep is not None and sha.encode() in rep)
     bm, rm = rv.get("builder_model"), rv.get("reviewer_model")
@@ -470,6 +473,9 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
         tabansiz = sorted(x for x in (tlist if ttip else []) if isinstance(x, str) and x not in OZEL and x not in hreg) if al_ok else []
         for x in tabansiz: r.say("  tabansiz tests girisi: " + x)
         r.chk("allowlist tests alani liste (null/tip hatasi kapali; D-236 G-4)", ttip)
+        tbos = ttip and len(tlist) == 0
+        if tbos: r.say("  tests listesi bos: verifier sifir self-test olcer (olcum kapisi kapanir)")
+        r.chk("allowlist tests listesi bos degil (sifir-olcum kapisi kapali; D-235 G-7)", ttip and not tbos)
         r.chk("allowlist tests modulleri regresyon tabaninda (tabansiz=%d)" % len(tabansiz), al_ok and not tabansiz)
         vp = QA + "D-%s-verify.jsonl" % num
         if vp in changed and append_only(root, base, head, vp):
@@ -664,7 +670,7 @@ class _Repo:
 
     def decision(self, num, unfrozen, verifier=None):
         """allowlist + verifier + DECISION_LOG'a eklenen karar satiri (kapanis sarti)."""
-        files = {BRIEFS + "D-%s_allowlist.json" % num: json.dumps({"decision": "D-" + num, "unfrozen": list(unfrozen) + [LOG]}),
+        files = {BRIEFS + "D-%s_allowlist.json" % num: json.dumps({"decision": "D-" + num, "unfrozen": list(unfrozen) + [LOG], "tests": ["a"]}),
                  "scripts/office_verifier_d%s.ps1" % num: verifier or self.VER.replace("D-NNN", "D-" + num),
                  LOG: self.LOG0 + "| **D-%s** | yeni | ICRA | CLOSED |\n" % num}
         return files
@@ -714,13 +720,13 @@ def self_test():
         uf = [al, vs, "tools/office_control.py", "tools/x.py", "scripts/guard.ps1", rv, rep, BRIEFS + "D-200_REPORT.md"]
         SURL, CURL = "https://app.devin.ai/sessions/" + "a" * 32, "https://claude.ai/code/session_01AbCdEf"
 
-        def reviewed(name, yuksek=0, extra=None, url=CURL, cite=True, mut=None, kritik=True):
-            """mut: kayit alanlarini ezer (None = alani sil). kritik=False: korunan yola dokunmayan kararli PR."""
+        def reviewed(name, yuksek=0, extra=None, url=CURL, cite=True, mut=None, kritik=True, body_extra=""):
+            """mut: kayit alanlarini ezer (None = alani sil). kritik=False: korunan yola dokunmayan kararli PR. body_extra: rapor govdesine eklenir (sahte-satir atagi testi)."""
             q = repo(); q.branch(name); f = q.decision("200", uf); f["tools/office_control.py" if kritik else "tools/x.py"] = "c = 2\n"; f.update(extra or {})
             x = q.commit(f)
             body = ("# review\nincelenen: %s\nbuilder_model: devin/test-builder-v1 reviewer_model: claude-test-v1\n"
                     "kanit komutlari:\npytest -x\ngit diff --stat\npython x.py --self-test\n"
-                    "YUKSEK: %d ORTA: 0 DUSUK: 0\n" % (x if cite else "-", yuksek)).encode()
+                    "YUKSEK: %d ORTA: 0 DUSUK: 0\n" % (x if cite else "-", yuksek) + body_extra).encode()
             rec = {"decision_id": "D-200", "reviewed_sha": x, "yuksek": yuksek, "orta": 0, "dusuk": 0, "reviewer": "claude", "builder": "devin",
                    "session_url": url, "report_sha256": hashlib.sha256(body).hexdigest(), "builder_model": "devin/test-builder-v1",
                    "reviewer_model": "claude-test-v1",
@@ -774,6 +780,15 @@ def self_test():
         # G87: yarim-temizlenmis diff3 — ||||||| tek basina kaldi -> FAIL
         qy = reviewed("d-200-yarim", extra={LOG: "| ID | Karar |\n| **D-200** | yeni | ICRA | CLOSED |\n||||||| abc1234\n"})
         t("G87 yarim-temizlenmis diff3 ||||||| -> FAIL (D-236 G-3)", failed(qy.run("d-200-yarim"), "conflict marker"))
+        # G88: sona sahte verdict satiri ekleme atagi -> FAIL (tek-eslesme kurali)
+        qc = reviewed("d-200-cift", body_extra="YUKSEK: 0 ORTA: 0 DUSUK: 0\n")
+        t("G88 cift verdict satiri (sahte son satir) -> FAIL (D-235 G-6)", failed(qc.run("d-200-cift"), "verdict"))
+        # G89: tests bos liste -> FAIL (sifir-olcum kapisi)
+        qb = reviewed("d-200-tests-bos")
+        import json as _j2
+        alp2 = BRIEFS + "D-200_allowlist.json"
+        qb.commit({alp2: _j2.dumps({"decision": "D-200", "unfrozen": uf, "tests": []})})
+        t("G89 tests bos liste -> FAIL (D-235 G-7)", failed(qb.run("d-200-tests-bos"), "bos degil"))
         # D-236 G-4/G-5 negatif testleri
         qn = reviewed("d-200-tests-null")
         # allowlist'i tests:null ile yeniden yaz — decision() ilk commit'te duzgun yazmisti; simdi boz
