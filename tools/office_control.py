@@ -17,6 +17,50 @@ HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 81
 ACT_RE = re.compile(r"^(TRANSITION:(SCHEDULED|IN_PROGRESS|WAITING_DECISION|ON_HOLD|DONE)|[A-Za-z0-9_.\-:]{1,40})$"); SAFE_RE = re.compile(r"^[A-Za-z0-9 .,:_\-/()\[\]]{1,200}$")   # ; | & $ ` > < " ' \n -> REDDEDILIR
 ROLES, STATUSES = ("ARCHITECT", "BUILDER", "VERIFIER", "COMMITTER", "SYSTEM"), ("OK", "RED", "BLOCKED"); DEFMOD, TDIR_ENV = "tools/office_control.py", "AGENT_OS_TOKEN_DIR"   # token dosyasi REPO DISINDA
 AUDIT = {"tools/office_control.py": 310, "tools/office_stream.py": 235, "tools/office_bridge.py": 165, "tools/role_gate.py": 185, "tools/office_dispatch.py": 195, "tools/office_view.py": 210, "tools/independent_audit.py": 150, "tools/incident_log.py": 170, "tools/fleet.py": 280, "tools/compaction_policy.py": 200, "tools/memory.py": 220}
+
+# D-238: hata yaniti rehberlik tablosu (sabit). next_step yalniz yonlendirme; hint hassas durum icermez.
+# HTTP kodlari ve error degerleri DONDURULMUS — tablo yalniz alan EKLER, hicbir seyi degistirmez.
+ERROR_GUIDANCE = {
+    "unauthorized": ("token_gerekli", "Yetkilendirme basarisiz: gecerli kontrol token'i ile istegi imzalayin."),
+    "pairing_failed": ("ticket_invalid_or_consumed", "Bilet gecersiz veya kullanilmis: konsolde yeni bilet uretip baglanti adimini bastan izleyin."),
+    "not_found": ("path_check", "Yol veya yontem eslesmedi: izinli uclarin listesini /intents yanitindan okuyun."),
+    "method_not_allowed": ("method_check", "Yontem bu uc icin izinli degil: /intents yanitindaki yontem listesini okuyun."),
+    "json_required": ("content_type_json", "Content-Type application/json olmali: istegin basligini duzeltin."),
+    "bad_body": ("body_size_invalid", "Govde bos veya boyut sinirini asiyor: istegi kucultup JSON nesnesi olarak gonderin."),
+    "bad_json": ("json_parse_failed", "Govde cozulenemedi: gecerli bir JSON nesnesi gonderin."),
+    "bad_message": ("commit_message_charset", "Commit mesaji izin verilen karakter kumesi disinda: ASCII-safe kisa bir mesaj kullanin."),
+    "message_contains_secret": ("message_secret_rejected", "Mesaj gizli deger iceriyor: mesaji temizleyin; bu girisim guvenlik geregi reddedildi."),
+    "bad_text": ("chat_text_limits", "Sohbet metni bos veya 400 karakteri asiyor: kisa bir komut cumlesi kullanin."),
+    "reserved_pilot_task": ("pilot_ids_system_owned", "D205-/GEN- onekli kimlikler zincire aittir: emit icin farkli bir gorev kimligi secin."),
+    "bad_task_id": ("task_id_charset", "Gorev kimligi bicim disi: harf/rakam/nokta/tire/altcizgi, en cok 24 karakter."),
+    "bad_action": ("emit_field_invalid", "Eylem degeri sozlesme disi: emit alanlarinin izinli degerlerini semadan okuyun."),
+    "bad_role": ("emit_field_invalid", "Rol degeri sozlesme disi: izinli rol listesini semadan okuyun."),
+    "bad_status": ("emit_field_invalid", "Durum degeri sozlesme disi: izinli durum listesini semadan okuyun."),
+    "bad_detail": ("emit_field_invalid", "Ayrinti alani bicim disi: ASCII-safe kisa metin kullanin."),
+    "module_not_allowed": ("audit_module_unlisted", "Denetim yalniz izinli modullerde kosar: izinli listeyi /intents yanitindan alin."),
+    "isolated_session_required": ("session_isolation_missing", "Bu islem izole oturum gerektiriyor: isi zincir uzerinden izole calisma alaninda yurutun."),
+    "invalid_pilot": ("pilot_id_unknown", "Pilot kimligi taninmiyor: kimligi zincir kaydindan dogrulayin."),
+    "origin_denied": ("origin_not_allowed", "Origin basligi izinli degil: istegi izinli tarayici kokeninden gonderin."),
+    "closure_conflict": ("closure_already_exists", "Bu kart icin kapanis kaydi zaten var: kartin guncel durumunu sorgulayin."),
+    "approval_expired": ("approval_window_passed", "Kapanis onayi 60 saniyede duser: kapanis torenini bastan baslatin."),
+    "pilot_busy": ("pilot_submission_in_flight", "Bu kart icin zincir zaten isliyor: kart durumunu sorgulayip sonucu bekleyin."),
+    "pilot_unavailable": ("journal_unreadable", "Zincir kaydi okunamiyor: ofis_doktor.ps1 ile disk ve servis sagligini olcun."),
+    "intent_failed": ("intent_internal_error", "Ic hata: ofis_doktor.ps1 ile servis sagligini olcun, tekrarlamazsa olay kaydina bakin."),
+    "timeout": ("intent_exec_timeout", "Islem suresi asildi: hedef komutun yereldeki durumunu ofis_doktor.ps1 ile olcun."),
+    "kind_not_allowed": ("intent_kind_unlisted", "Niyet turu izinli degil: izinli kind listesini /intents yanitindan okuyun."),
+    "bad_decision_id": ("decision_id_format", "Karar kimligi bicim disi: D-NNN biciminde bir karar kimligi kullanin."),
+    "bad_pilot": ("pilot_payload_invalid", "Pilot istegi sozlesme disi: alanlarin bicimini zincir dokumanindan dogrulayin."),
+    "decision_mismatch": ("decision_context_mismatch", "Karar kimligi baglamla uyusmuyor: kartin karar kimligini sorgulayip eslestirin."),
+}
+GIT_STEP_GUIDANCE = ("git_step_failed", "Git adimi tamamlanamadi: depo durumunu yerelde olcun; tail alaninda komut ciktisi var.")
+
+def _guide(obj):
+    # D-238: error iceren govdeye tablo varsa next_step+hint ekler; yoksa dokunmaz. Degerleri DEGISTIRMEZ.
+    if not isinstance(obj, dict) or "error" not in obj: return obj
+    g = ERROR_GUIDANCE.get(obj["error"])
+    if g is None and str(obj["error"]).startswith("git_") and str(obj["error"]).endswith("_failed"): g = GIT_STEP_GUIDANCE
+    return obj if g is None else {**obj, "next_step": g[0], "hint": g[1]}
+
 INTENTS = ("status", "health", "emit", "verify", "dispatch", "gate", "commit", "audit", "chat", "pilot")
 DEFAULT_INTENTS = tuple(k for k in INTENTS if k != "pilot")
 SPEC = {"pilot": ("D-205 dosyalarını çıkar", ["task_id"], pilot.PROMPT),
@@ -305,7 +349,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception: pass
     def _send(self, code, obj=None, extra=None):
         # D-135 KURAL-1/2: ACAO + Vary YALNIZ burada uretilir (tek kaynak, cift baslik yasak).
-        raw = b"" if obj is None else json.dumps(obj).encode("utf-8")
+        obj = _guide(obj); raw = b"" if obj is None else json.dumps(obj).encode("utf-8")
         self.send_response(code)
         self.send_header("Access-Control-Allow-Origin", ORIGIN)
         self.send_header("Vary", "Origin")
@@ -587,6 +631,26 @@ def self_test():
         r33 = _persist("F" * 8)
         chk("C33 nihai token izinleri: Windows DACL protected-owner FullControl (posix: NOT_RUN; 0600 C24'te)",
             r33 is True and (os.name != "nt" or _win_acl_verify(str(tp2))))
+        # D-238 kabul testleri: rehberlik + dondurulmus degerler + istemci uyumu
+        st34, b34 = post({"kind": "shell", "decision_id": "D-125"})
+        chk("C38 bilinen hata yaniti next_step+hint iceriyor; HTTP kodu ve error degeri korunuyor",
+            st34 == 400 and b34.get("error") == "kind_not_allowed" and b34.get("next_step") == "intent_kind_unlisted" and isinstance(b34.get("hint"), str))
+        st35, b35 = post({"kind": "status", "decision_id": "D-125"}) if False else _req(port, "POST", "/intent", "yanlis-token", {"kind": "status", "decision_id": "D-125"})
+        chk("C39 yeni istemci dogru adimi anliyor: pairing/unauthorized yanitinda token yonlendirmesi okunuyor",
+            st35 == 401 and b35.get("error") == "unauthorized" and b35.get("next_step") == "token_gerekli")
+        yasak40 = ("yeniden dene", "tekrar gonder", "tekrar dene", "onayla", "retry")
+        tum40 = list(ERROR_GUIDANCE.values()) + [GIT_STEP_GUIDANCE]
+        chk("C40 next_step yalniz yonlendirme: hicbir hint otomatik yeniden-deneme/yazma/onay cagrisi icermiyor",
+            not any(y in h.lower() for _, h in tum40 for y in yasak40))
+        chk("C41 hint hassas icermez: token degeri, ticket eslestirme ayrintisi veya ic yol sizintisi yok",
+            not any((TOKEN and TOKEN in h) or ".token" in h or "C:\\" in h or "/home/" in h for _, h in tum40))
+        g42 = _guide({"error": "git_add_failed", "tail": "x"})
+        chk("C42 dinamik git_*_failed rehberligi: git_step_failed + govde korunuyor",
+            g42.get("next_step") == "git_step_failed" and g42.get("error") == "git_add_failed" and g42.get("tail") == "x")
+        chk("C43 bilinmeyen error dokunulmaz: tablo disi deger ciplak kalir (fail-closed degismez)",
+            _guide({"error": "tabloda_olmayan"}) == {"error": "tabloda_olmayan"})
+        chk("C44 basari yanitina dokunulmaz: error'suz govde bayt-ayni gecer",
+            _guide({"kind": "status", "rows": []}) == {"kind": "status", "rows": []})
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:
         srv.shutdown(); srv.server_close(); th.join(5)
