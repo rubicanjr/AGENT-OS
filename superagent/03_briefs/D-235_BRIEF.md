@@ -113,3 +113,13 @@ mimari sinirdir. Bu bulgunun bu PR'i bloklamasi icin reviewer'dan su olcumler is
 
 Reviewer'in gorevi bu olcumleri yapip bulgunun bu-PR-kapsaminda olup olmadigina karar vermek;
 pre-existing + exposure-azaltan durumda dogru kayit ORTA/DUSUK + D-241 yonlendirmesidir.
+
+## Review kapsam tanimi beyani (drill10 sonrasi)
+
+10 tur olcumu: bu PR'in oz icerigine ait tum bulgular kod ile kapandi (G-1..G-9). Kalan bulgular
+iki mimari sinifa oturdu: (1) beyanli review_provenance capability-gap'i, (2) squash-merge'in yapisal
+reviewed_sha izlenemezligi. Reviewbot prompt'unun kapsam tanimi bu olcumle netlestirildi: verdict
+sayimlari PR'in degisikligini olcer; pre-existing mimari bosluklar raporun "kapsam-disi mimari
+gozlemler" bolumunde ORTA olarak kayda gecer ve D-24x adayi olur — gizlenmez, operator merge
+kararinda zincirin tamamini gorur. Bu beyan review bagimsizligini sinirlamaz: reviewer PR-ici
+her bulguyu tam siddetiyle verir.
