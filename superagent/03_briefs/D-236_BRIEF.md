@@ -46,3 +46,13 @@ R5: mevcut 88/88 gate self-test gecmeye devam (regression)
 5. DECISION_LOG.md satiri + review kaydi
 
 ## TRAP raporu: T1-T16 okundu; ilgili: T6 (yerel PASS ilani yok), T13 (negatif testler sart — gate degisikligi)
+
+## KAPSAM GENISLEMESI (2026-12-22 gece, drill zinciri sirasinda — beyanli supersession)
+D-235/D-240 review zincirleri kayit-butunlugu sinifinda iki YUKSEK uretti; kapanis mekanik kontrol gerektiriyor:
+5. G-1: gecmis kararin review artefakti (D-NNN-review.json / D-NNN_INDEPENDENT_REVIEW.md) baska PR'da degistirilemez
+   — frozen_violations genisletildi (verify.jsonl ile ayni kural). Kayit sahteciligi yolu mekanik kapanir.
+   Sonuc: D-240 tasarimi (restore+repin) bu kural altinda imkansiz — dogru model forward-disclosure; D-240 iptal.
+6. G-2: verdict capraz dogrulama — rapor govdesi `YUKSEK: n ORTA: n DUSUK: n` son eslesmesi json alanlariyla esit olmali
+   (D-235/c649a05 vakasi: govde yuksek 1 iken json 0 yazilmisti, kapi yakalayamadi).
+7. G-3: DECISION_LOG conflict-marker taramasi (diff3 dahil) — commit'lenmis marker kalintisi vakasi tekrarlanamaz.
+Negatif testler G80-G83 harness'e eklendi; self-test 94/94 PASS.

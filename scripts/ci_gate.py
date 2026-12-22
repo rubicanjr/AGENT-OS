@@ -252,6 +252,10 @@ def frozen_violations(root, base, head, changed, unfrozen, num, worktree=False):
         elif p.endswith("-verify.jsonl"):
             if p != own: viol.append((p, "baska kararin ya da dizinin verify kaydi"))
             elif not worktree and not append_only(root, base, head, p): viol.append((p, "verify kaydi append-only degil"))
+        elif p.endswith("-review.json") and QA in p:
+            if p != QA + "D-%s-review.json" % num: viol.append((p, "baska kararin review kaydi degistirilemez (D-236 G-1: gecmis review artefakti immutable)"))
+        elif p.endswith("_INDEPENDENT_REVIEW.md"):
+            if p != BRIEFS + "D-%s_INDEPENDENT_REVIEW.md" % num: viol.append((p, "baska kararin review raporu degistirilemez (D-236 G-1: gecmis review artefakti immutable)"))
         elif p not in uf:
             viol.append((p, "unfrozen listesinde yok"))
     return viol
@@ -364,6 +368,14 @@ def check_review(r, root, base, head, num, critical=True):
     rep = show(root, head, BRIEFS + "D-%s_INDEPENDENT_REVIEW.md" % num)
     r.chk("review raporu repoda ve report_sha256 uyusuyor (zorunlu, her reviewer turunde; rapor filtresiz)",
           rep is not None and hashlib.sha256(rep).hexdigest() == rv.get("report_sha256"))
+    # D-236 G-2: verdict capraz dogrulamasi — govde `YUKSEK: n ORTA: n DUSUK: n` son eslesmesi json alanlariyla esit olmali
+    # (kayit sahteciligi vakasi D-235/c649a05: govde YUKSEK 1 iken json 0 yazilmisti ve kapi yakalayamadi)
+    vm = re.findall(rb"YUKSEK:\s*(\d+)\s*ORTA:\s*(\d+)\s*DUSUK:\s*(\d+)", rep) if rep is not None else []
+    vok = False
+    if vm:
+        gy, go, gd = (int(x) for x in vm[-1])
+        vok = (gy == rv.get("yuksek") and go == rv.get("orta") and gd == rv.get("dusuk"))
+    r.chk("rapor govdesi verdict satiri json yuksek/orta/dusuk ile esit (D-236 G-2: verdict capraz dogrulama)", vok)
     sha = rv.get("reviewed_sha")
     r.chk("review raporu reviewed_sha'yi metin olarak iceriyor", isinstance(sha, str) and rep is not None and sha.encode() in rep)
     bm, rm = rv.get("builder_model"), rv.get("reviewer_model")
@@ -424,6 +436,11 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
         r.chk("verifier -DryRun ve -BaseRef destekliyor (office_verifier_d%s.ps1)" % num, verifier_ok(vs_raw))
         r.chk("head DECISION_LOG'da D-%s satiri var (yoksa karar KAPANMAMIS; merge yok)" % num,
               ("| **D-%s** |" % num).encode() in (show(root, head, LOG) or b""))
+        # D-236 G-3: commit'lenmis merge conflict marker'i taramasi (diff3 dahil: <<<<<<< ======= >>>>>>> |||||||)
+        logb = show(root, head, LOG) or b""
+        mark = [m for m in (b"<<<<<<<", b"=======", b">>>>>>>", b"|||||||")
+                if any(l.startswith(m) for l in logb.split(b"\n"))]
+        r.chk("DECISION_LOG'da commit'lenmis conflict marker yok (D-236 G-3; olculen=%r)" % (mark,), not mark)
         try:
             al = json.loads(al_raw.decode("utf-8-sig"))
             al_ok = isinstance(al, dict) and al.get("decision") == "D-" + num and isinstance(al.get("unfrozen"), list)
@@ -683,7 +700,8 @@ def self_test():
             q = repo(); q.branch(name); f = q.decision("200", uf); f["tools/office_control.py" if kritik else "tools/x.py"] = "c = 2\n"; f.update(extra or {})
             x = q.commit(f)
             body = ("# review\nincelenen: %s\nbuilder_model: devin/test-builder-v1 reviewer_model: claude-test-v1\n"
-                    "kanit komutlari:\npytest -x\ngit diff --stat\npython x.py --self-test\n" % (x if cite else "-")).encode()
+                    "kanit komutlari:\npytest -x\ngit diff --stat\npython x.py --self-test\n"
+                    "YUKSEK: %d ORTA: 0 DUSUK: 0\n" % (x if cite else "-", yuksek)).encode()
             rec = {"decision_id": "D-200", "reviewed_sha": x, "yuksek": yuksek, "orta": 0, "dusuk": 0, "reviewer": "claude", "builder": "devin",
                    "session_url": url, "report_sha256": hashlib.sha256(body).hexdigest(), "builder_model": "devin/test-builder-v1",
                    "reviewer_model": "claude-test-v1",
@@ -719,6 +737,18 @@ def self_test():
         t("T10 model adi yalniz vekil iceriyor -> kapi cokmeden FAIL", failed(p.run("d-200-t10"), "<=120 karakter") or failed(p.run("d-200-t10"), "metin olarak"))
         p = reviewed("d-200-yuksek", yuksek=1)
         t("G15 review'da YUKSEK=1 -> FAIL", failed(p.run("d-200-yuksek"), "YUKSEK bulgu"))
+        # --- D-236 G-1/G-2/G-3 negatif testleri
+        p = reviewed("d-200-verdict-sapma", mut={"yuksek": 0})  # govde 0 ama json farkli senaryo icin ozel kurulum asagida
+        qx = reviewed("d-200-verdict-x", yuksek=1)  # govdede YUKSEK 1
+        # json'da yuksek 0'a cek (govdeyle uyusmazlik): mut yuksek'i ezemedigi icin commit sonrasi duzeltme yerine dogrudan mut ile:
+        qx2 = reviewed("d-200-verdict-mismatch", yuksek=1, mut={"yuksek": 0})
+        t("G80 govde verdict (yuksek 1) ile json (0) uyusmuyor -> FAIL (D-236 G-2)", failed(qx2.run("d-200-verdict-mismatch"), "verdict"))
+        qb = reviewed("d-200-baska-review", extra={"superagent/04_docs_memory_context/qa_reports/D-199-review.json": "{}"})
+        t("G81 baska kararin review kaydi degisti -> FAIL (D-236 G-1)", failed(qb.run("d-200-baska-review"), "frozen_src_m"))
+        qr = reviewed("d-200-baska-rapor", extra={"superagent/03_briefs/D-199_INDEPENDENT_REVIEW.md": "x"})
+        t("G82 baska kararin review raporu degisti -> FAIL (D-236 G-1)", failed(qr.run("d-200-baska-rapor"), "frozen_src_m"))
+        qm = reviewed("d-200-marker", extra={LOG: "| ID | Karar |\n| **D-100** | eski | ICRA | CLOSED |\n| **D-200** | yeni | ICRA | CLOSED |\n||||||| abc1234\n"})
+        t("G83 DECISION_LOG'da conflict marker -> FAIL (D-236 G-3)", failed(qm.run("d-200-marker"), "conflict marker"))
         p = reviewed("d-200-delta"); p.commit({"tools/office_control.py": "c = 3\n"})
         t("G16 review'dan sonra kod degisti -> FAIL (delta review gerekli)", failed(p.run("d-200-delta"), "DELTA REVIEW"))
         p = reviewed("d-200-kapanis"); p.commit({BRIEFS + "D-200_REPORT.md": "# rapor\n", LOG: p.LOG0 + "| **D-200** | yeni | ICRA | CLOSED |\n| **D-200b** | ek satir | ICRA | - |\n"})
