@@ -16,7 +16,7 @@
  "unfreeze_scope": "office_pilot GEN seridi builder session'i repos parametresi OLMADAN yaratilir; prompt anonim clone talimati tasir; D205 seridi (repos'lu) degismez.",
  "limits": {
   "tools/office_pilot.py": 620,
-  "tools/test_pilot_genel.py": 290,
+  "tools/test_pilot_genel.py": 330,
   "tools/test_office_pilot.py": 920
  },
  "frozen": [
