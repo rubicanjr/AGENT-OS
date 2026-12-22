@@ -1,7 +1,9 @@
 {
  "decision": "D-233",
  "unfrozen": [
+  "tools/office_control.py",
   "tools/office_pairing.py",
+  "tools/test_office_pilot.py",
   "tools/test_pairing_store.py",
   "scripts/ci_regression.txt",
   "scripts/ci_verify.sh",
@@ -16,7 +18,7 @@
   "superagent/00_charter/DECISION_LOG.md",
   "scripts/ci_protected_paths.txt"
  ],
- "unfreeze_scope": "pairing session store persist (HMAC-indexed, wall-clock expiry); ticket/authorize semantigi aynen",
+ "unfreeze_scope": "pairing session store persist (HMAC-indexed, wall-clock expiry); ticket/authorize semantigi aynen office_control.py: yalniz pairing.sessions uyelik testinin HMAC-index uyarlamasi (1-2 satir). test_office_pilot.py: yalniz snapshot() store-haric tutma (3 satir, gerekce beyanli).",
  "limits": {
   "tools/office_pairing.py": 230,
   "tools/test_pairing_store.py": 200,
@@ -31,7 +33,9 @@
   "superagent/04_docs_memory_context/qa_reports/D-233.json": 30,
   "superagent/04_docs_memory_context/qa_reports/D-233-review.json": 200,
   "superagent/00_charter/DECISION_LOG.md": 400,
-  "scripts/ci_protected_paths.txt": 45
+  "scripts/ci_protected_paths.txt": 45,
+  "tools/office_control.py": 610,
+  "tools/test_office_pilot.py": 900
  },
  "frozen": [
   "tools/office_pilot.py",
