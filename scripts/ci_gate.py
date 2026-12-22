@@ -487,6 +487,9 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
         tbos = ttip and len(tlist) == 0
         if tbos: r.say("  tests listesi bos: verifier sifir self-test olcer (olcum kapisi kapanir)")
         r.chk("allowlist tests listesi bos degil (sifir-olcum kapisi kapali; D-235 G-7)", ttip and not tbos)
+        ozeldisi = [x for x in (tlist if ttip else []) if isinstance(x, str) and x not in OZEL]
+        if ttip and tlist and not ozeldisi: r.say("  tests listesi yalniz OZEL girdilerden olusuyor: hicbir modul self-test kosmaz")
+        r.chk("tests listesinde en az bir OZEL-disi modul var (sifir-olcum atlatmasi kapali; D-235 G-9)", ttip and bool(ozeldisi))
         r.chk("allowlist tests modulleri regresyon tabaninda (tabansiz=%d)" % len(tabansiz), al_ok and not tabansiz)
         vp = QA + "D-%s-verify.jsonl" % num
         if vp in changed and append_only(root, base, head, vp):
@@ -795,6 +798,11 @@ def self_test():
         qc = reviewed("d-200-cift", body_extra="YUKSEK: 0 ORTA: 0 DUSUK: 0\n")
         t("G88 cift verdict satiri (sahte son satir) -> FAIL (D-235 G-6)", failed(qc.run("d-200-cift"), "verdict"))
         # G89: tests bos liste -> FAIL (sifir-olcum kapisi)
+        # G91: tests yalniz OZEL girdiler -> FAIL (D-235 G-9)
+        qz = reviewed("d-200-ozel-atlatma")
+        import json as _j3
+        qz.commit({BRIEFS + "D-200_allowlist.json": _j3.dumps({"decision": "D-200", "unfrozen": uf, "tests": ["journal_sha_unchanged", "cors_H18_H23"]})})
+        t("G91 tests yalniz OZEL girdiler -> FAIL (D-235 G-9)", failed(qz.run("d-200-ozel-atlatma"), "OZEL-disi"))
         # G90: review artefakti silme -> FAIL (D-235 G-8)
         qx = reviewed("d-200-artefakt-sil")
         qx.commit({rv: None})
