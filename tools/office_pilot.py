@@ -239,8 +239,6 @@ def transition(card, previous, role):
         # serit disiplini: operator_review yalniz GEN, verified yalniz D205
         if role == "VERIFIER" and genel and verdict == "operator_review":
             return state == "WAITING_DECISION"
-        if role == "VERIFIER" and genel and verdict == "readonly_violation":
-            return state == "ON_HOLD"  # D-234 O-2: drift olcumu terminali
         if role == "VERIFIER" and verdict in DELIVERY:
             if verdict == "verified" and genel:
                 return False
@@ -409,14 +407,9 @@ def genel_terminal(card, output):
     if not isinstance(output.get("summary"), str) or not output["summary"]:  # latent sahte-kanit onlemi
         record(card, "ON_HOLD", "result_unavailable")
         return
-    try:
-        drift = evidence.source_sha() != card["source_sha"]
-    except (ValueError, subprocess.SubprocessError, OSError):
-        drift = True  # olcum yapilamiyorsa fail-closed — drift var say
-    if drift:
-        card["files_changed"] = -1
-        record(card, "ON_HOLD", "readonly_violation", "VERIFIER")  # repo submission'dan beri degisti
-        return
+    # D-234 O-1 duzeltmesi: bulut builder yerel HEAD'i hic degistirmez — yerel drift olcumu sifir tespit +
+    # false-positive uretiyordu, geri alindi. read-only halen prompt-duzlemi; mekanik kontrol hipotezi
+    # (repos yetkisiz session) UNVERIFIED — [CAPABILITY_GAP: cloud_branch_drift_olculmez].
     fc = output.get("files_changed")
     card["summary_sha256"] = sha256(output["summary"].encode("utf8")).hexdigest()
     card["files_changed"] = fc if type(fc) is int and 0 <= fc < 10000 else -1
@@ -507,7 +500,7 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
     burada fail-closed yeniden olculur; report=text sha256, server=serit markeri."""
     if (not isinstance(task, str) or not TASK_GEN.fullmatch(task)
             or not isinstance(text, str) or not 0 < len(text) <= TEXT_LIMIT
-            or "---8<---" in text or "--->8---" in text  # D-234 O-3: ayirac injection prompt sinirini bozar
+            or re.search(r"-{2,}8<|>8-{2,}", re.sub(r"[\s​‌‍﻿]+", "", text))  # D-234 O-3/D-2: normalize ayirac injection reddi (acilis+kapanis)
             or type(acu) is not int or not 1 <= acu <= ACU_TAVAN):
         raise ValueError("bad_general_submission")
     with locked(create=True) as (handle, (cards, _, window)):

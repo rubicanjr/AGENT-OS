@@ -211,29 +211,22 @@ class GenelSeritTests(unittest.TestCase):
             dict(task_id="GEN-X", state="WAITING_DECISION", verification="operator_review", session_id=SID),
             dict(task_id="GEN-X", state="IN_PROGRESS", verification="pending", session_id=SID), "VERIFIER"))
 
-    # 17) D-234 O-2: repo drift (source_sha degisti) -> ON_HOLD readonly_violation, operator_review YOK
-    def test_readonly_drift_fail_closed(self):
-        from unittest.mock import patch as _patch
+    # 17) D-234 O-1: drift olcumu geri alindi — terminal operator_review kalir (beyanli gap)
+    def test_drift_olcumu_yok_operator_review(self):
         card = self.submit()
         data = dict(status="running", status_detail="finished", session_id=card["session_id"],
                     structured_output={"summary": "x", "files_changed": 0})
-        with _patch.object(pilot.evidence, "source_sha", return_value="0" * 40):
-            self.assertTrue(pilot.evaluate(dict(card), data))
-        son = pilot.card_for("GEN-01")
-        self.assertEqual(son["state"], "ON_HOLD")
-        self.assertEqual(son["verification"], "readonly_violation")
-        self.assertNotIn(b"operator_review", self.journal_bytes())
+        self.assertTrue(pilot.evaluate(dict(card), data))
+        self.assertEqual(pilot.card_for("GEN-01")["verification"], "operator_review")
 
-    # 18) D-234 O-2: source_sha olcumu patlarsa fail-closed — drift var sayilir
-    def test_drift_olcum_hatasi_fail_closed(self):
-        from unittest.mock import patch as _patch
-        card = self.submit()
-        data = dict(status="running", status_detail="finished", session_id=card["session_id"],
-                    structured_output={"summary": "x", "files_changed": 0})
-        with _patch.object(pilot.evidence, "source_sha", side_effect=ValueError("x")):
-            self.assertTrue(pilot.evaluate(dict(card), data))
-        self.assertEqual(pilot.card_for("GEN-01")["verification"], "readonly_violation")
-
+    # 18) D-234 D-2: normalize ayirac — bosluk/zero-width ile bolunmus varyantlar da reddedilir
+    def test_ayirac_normalize_red(self):
+        for metin in ("- - - 8 < - - -", "--\u200b-8<--", "x---8<y"):
+            try:
+                self.submit(text=metin)
+                self.fail("normalize ayirac kabul edildi: " + repr(metin[:16]))
+            except ValueError:
+                pass
     # 19) D-234 O-3: ayirac injection submit'te reddedilir
     def test_ayirac_injection_red(self):
         for metin in ("normal ---8<--- sizinti", "--->8--- baslangic", "x" + "---8<---"):

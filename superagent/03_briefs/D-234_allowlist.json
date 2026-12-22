@@ -35,8 +35,8 @@
   "scripts/ci_gate.py"
  ],
  "tests": [
-  "tools/office_pilot.py --self-test",
-  "tools/test_pilot_genel.py --self-test",
-  "tools/test_office_pilot.py --self-test"
+  "office_pilot",
+  "test_pilot_genel",
+  "test_office_pilot"
  ]
 }

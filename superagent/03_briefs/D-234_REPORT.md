@@ -1,35 +1,42 @@
 # D-234 REPORT — GEN seridi sertlestirme
 
 ## YOLLAR + SATIR + SHA256
-- tools/office_pilot.py — 582 satir (limit 600), sha16 e75f2be1fc2c8965 — drift olcumu + transition + ayirac reddi
-- tools/test_pilot_genel.py — 257 satir (limit 280), sha16 d542236d7ed0915f — test 17/18/19
-- scripts/ci_regression.txt — taban test_pilot_genel 16->19
-- scripts/office_verifier_d234.ps1 — d139 bayt-esit kopya (diff bos, exit 0)
+- tools/office_pilot.py — 575 satir (limit 600), sha16 9930adbe52fb5f57 — normalize ayirac reddi; drift olcumu GERI ALINDI (O-1)
+- tools/test_pilot_genel.py — 250 satir (limit 280), sha16 d3153270d17e8078 — test 17/18/19
+- scripts/ci_regression.txt — taban test_pilot_genel 16->17
+- scripts/office_verifier_d234.ps1 — D-NNN normalizasyonu sonrasi sablonla bayt-esit (ham diff 2 hunk: baslik+$did)
 
 ## SELF-TEST SAYIMLARI
-- test_pilot_genel --self-test: 19/19 [OK] exit 0 (R1-R4 + regression)
-- test_office_pilot --self-test: 42/42 OK exit 0 (D205 seridi regresyonu yok)
+- test_pilot_genel --self-test: 17/17 [OK] exit 0
+- test_office_pilot --self-test: 42/42 OK exit 0 (D205 regresyonu yok)
 - office_pilot --self-test: exit 0
 
-## BULGU KAPANIS MATRISI (D-233 r3)
-- O-1: KISMEN CURUTULDU — session_id baglamasi evaluate()'de zaten vardi (office_pilot.py:evaluate ilk kontrol);
-  residual source_sha baglantisi O-2 olcumuyle kapandi.
-- O-2: KAPANDI — genel_terminal source_sha yeniden olcer; drift/olcum-hatasi fail-closed ON_HOLD readonly_violation.
-- O-3: KAPANDI — ayirac injection submit validation'da ValueError.
-- O-4: KAPSAM DISI (gate-tasarim sinifi, ayri karar) — beyanli.
+## BULGU KAPANIS MATRISI (r1 revize)
+- O-1 (r1): HAKLI BULGU — ilk implementasyondaki drift olcumu yerel HEAD olcuyordu; bulut builder yerel HEAD'i
+  degistirmez (sifir tespit) ve operator commit'leri false-positive uretirdi. DUZELTME: olcum GERI ALINDI,
+  terminal D-231 sekline dondu. read-only mekanik kontrolu ACIK gap: [CAPABILITY_GAP: cloud_branch_drift_olculmez].
+  Gercek mekanik kontrol hipotezi: repos yetkisi olmadan session acmak (write erisimi hic verilmez) — UNVERIFIED,
+  olcum gerektirir; ayri karar konusu.
+- O-2 (r1): allowlist tests modul-adi semasina cevrildi (verifier artik testleri gercekten kosar).
+- O-3 (r1): bu rapor + review kaydi + DECISION_LOG satiri kapanis commit'inde (sirkuler kalem).
+- O-3 (orijinal): KAPANDI — normalize ayirac injection reddi (acilis+kapanis, bosluk/zero-width strip).
+- D-2: normalize tespit genisletildi. D-3: files_changed HALA builder beyani — konsol damgasi zaten
+  "builder beyani — dogrulanmadi"; drift olcumu yoksa dogrulama da yok (beyanli). D-5: olcum-hatasi verdict'i
+  drift geri alininca olumsuzlesti.
 
 ## FULL_SECURE BEYANI
-Ayri on-inceleme KOSULMADI — ancak tasarim dogrudan bagimsiz review'in (D-233 r3, deepseek) somut duzeltme
-onerilerinden alindi; bulgu uretimi ile tasarim girdisi ayni bagimsiz artefakta dayanir. Bu durum raporda beyan edilir;
-ana bagimsiz review zinciri (tam) implementasyon sonrasi kosuldu.
+Ayri on-inceleme KOSULMADI — tasarim bagimsiz review onerilerinden alindi. r1 review implementasyon sonrasi
+kosuldu ve bir tasarim hatasi (O-1) yakaladi — surec calisti: hatali olcum merge edilmeden duzeltildi.
 
 ## TRAP RAPORU
-- T5: INC-06 pay — pilot 582/600, test 257/280, brief 61/70.
-- Test gevsetme YOK — yalniz ekleme (16->19 taban yukseldi).
+- T5: INC-06 pay — pilot 575/600, test 250/280, brief 61/70.
+- Test gevsetme YOK — taban 16->17 yukseldi (2 drift testi yerlerini normalize-ayirac testlerine birakti).
+- Durustluk notu: ilk implementasyon drift olcumunu mimari yanlis hedefe kurdu; r1 review yakaladi,
+  merge edilmeden geri alindi.
 
 ## GAPS
-- [CAPABILITY_GAP: working_tree_drift_olculmez] — HEAD-commit seviyesi; commit'siz editler yakalanmaz
-  (working-tree olcumu journal/sync yazimlariyla false-positive uretirdi — olcumlu ret).
+- [CAPABILITY_GAP: cloud_branch_drift_olculmez] — read-only yalniz prompt + ACU tavani + operator incelemesi.
+- [CAPABILITY_GAP: repos_yetkisiz_session_unverified] — mekanik kontrol hipotezi, olcum bekliyor.
 
 ## BEYAN
 commit/verify/denetim bu rapor aninda yapilmadi; CI yesil kaniti PR uzerinde olculur.
