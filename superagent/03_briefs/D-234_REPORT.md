@@ -3,11 +3,11 @@
 ## YOLLAR + SATIR + SHA256
 - tools/office_pilot.py — 575 satir (limit 600), sha16 9930adbe52fb5f57 — normalize ayirac reddi; drift olcumu GERI ALINDI (O-1)
 - tools/test_pilot_genel.py — 250 satir (limit 280), sha16 d3153270d17e8078 — test 17/18/19
-- scripts/ci_regression.txt — taban test_pilot_genel 16->17
+- scripts/ci_regression.txt — taban test_pilot_genel 16->19
 - scripts/office_verifier_d234.ps1 — D-NNN normalizasyonu sonrasi sablonla bayt-esit (ham diff 2 hunk: baslik+$did)
 
 ## SELF-TEST SAYIMLARI
-- test_pilot_genel --self-test: 17/17 [OK] exit 0
+- test_pilot_genel --self-test: 19/19 [OK] exit 0
 - test_office_pilot --self-test: 42/42 OK exit 0 (D205 regresyonu yok)
 - office_pilot --self-test: exit 0
 
