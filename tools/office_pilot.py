@@ -423,14 +423,14 @@ def evaluate(card, data):
     if TASK_GEN.fullmatch(card["task_id"]):
         # D-231 genel serit: kriptografik teslimat dogrulamasi YOK — terminal her zaman operator_review.
         if status == "running" and detail in ("finished", "waiting_for_user"):
-            if isinstance(output, dict) and isinstance(output.get("summary"), str) and output.get("summary"):
-                genel_terminal(card, output)
+            if isinstance(output, dict) and output.get("summary") is not None:
+                genel_terminal(card, output)  # tip/bosluk dogrulamasi ictedir; gecersizse result_unavailable
             elif detail == "finished":
                 record(card, "ON_HOLD", "result_unavailable")  # SYSTEM/WATCH: incelenebilir cikti yok
             else:
                 record(card, "ON_HOLD", "builder_stopped")
             return True
-        if status == "suspended" and detail == "inactivity" and isinstance(output, dict) and output.get("summary"):
+        if status == "suspended" and detail == "inactivity" and isinstance(output, dict) and output.get("summary") is not None:
             genel_terminal(card, output)  # D-230 dali genel seritte de kosar
             return True
     elif status == "running" and detail in ("finished", "waiting_for_user"):
