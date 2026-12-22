@@ -78,3 +78,20 @@ Drill5 delta review'u master'a yeni giren gate kodunda iki YUKSEK sertlestirme b
 - G-7: allowlist `tests` bos liste olamaz — bos liste regresyon-taban kontrolunu trivially geciyor ve verifier sifir self-test olcuyordu (olcum kapisi kapaniyordu).
 
 Her ikisi icin negatif testler (G88/G89) eklendi. `scripts/ci_gate.py` unfrozen + limit beyani eklendi.
+
+## Zincir is-akisi (reviewer'a baglam)
+
+Bu PR cok-turlu bagimsiz review zinciriyle ilerler. Agacta her an yalnizca SON TAMAMLANMIS turun
+kayitlari bulunur; bu kayitlarin `reviewed_sha`'si o turun incelenen commit'idir ve HEAD geride
+ilerlemis olabilir — bu bayatlik degil, tasarlanmis ara durumdur. Nihai durum soyle olusur:
+son review turu yuksek=0 verirse, kapanis commit'i rapor+kaydi bayt-exact bu son raporla degistirir
+ve gate yalniz bu nihai kaydi olcer (yuksek=0, sha-pin, verdict capraz, tek-eslesme, silme-tespiti).
+
+Dolayisiyla degerlendirme sorulari:
+1. Agactaki kayit "kapanis vaadi" degil, zincirin durust ara durumudur — icerigindeki eski YUKSEK
+   bulgular, o bulgularin kod ile kapanip kapanmadigini (yukaridaki tablo + negatif testler) olcerek
+   degerlendirilmeli; varligi baslibasina bulgu degildir.
+2. Bulgu olabilecek durumlar: kayit SILINMISSE (G-8 artik mekanik engelliyor), zincirde atlama varsa,
+   ya da eski bulgular icin yazildigi beyan edilen kontrol gercekten yoksa/calismiyorsa.
+3. Senin raporun zincirin yeni halkasidir: yuksek=0 verirsen kapanis bu raporla yazilacak;
+   yuksek>=1 verirsen bulgu kod-duzeyinde kapatilip yeni tur kosulur.

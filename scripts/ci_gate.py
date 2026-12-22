@@ -338,6 +338,17 @@ def check_record(r, root, base, head, num, line, run_check, base_branch="", bran
 
 def check_review(r, root, base, head, num, critical=True):
     rp = QA + "D-%s-review.json" % num
+    # D-235 G-8: review artefakti silme-tespiti — dal tarihinde (base..head) silinip head'de yoksa FAIL.
+    # Degistirme/yeniden yazma serbest (kapanis akisi bunu yapar); silme yasak: silme, olumsuz kaydi
+    # "hic olmamis" gibi gosterme atagidir ve mekanik zinciri kirar.
+    silinen = []
+    for art in (rp, BRIEFS + "D-%s_INDEPENDENT_REVIEW.md" % num):
+        if show(root, head, art) is None:
+            kod, cikti = git(root, "log", "--diff-filter=D", "--format=", "--name-only", "%s..%s" % (base, head), "--", art)
+            if kod == 0 and art in cikti.decode("utf-8", "replace").split("\n"):
+                silinen.append(art)
+    for x in silinen: r.say("  dal icinde silinmis review artefakti: " + x)
+    r.chk("review artefakti dal icinde silinmemis ya da geri getirilmis (D-235 G-8: silme-tespiti; silinen=%d)" % len(silinen), not silinen)
     raw = show(root, head, rp)
     if not r.chk("bagimsiz review kaydi var: %s (yoksa PR review BEKLIYOR)" % rp, raw is not None): return
     try: rv = json.loads(raw.decode("utf-8-sig"))
@@ -784,6 +795,10 @@ def self_test():
         qc = reviewed("d-200-cift", body_extra="YUKSEK: 0 ORTA: 0 DUSUK: 0\n")
         t("G88 cift verdict satiri (sahte son satir) -> FAIL (D-235 G-6)", failed(qc.run("d-200-cift"), "verdict"))
         # G89: tests bos liste -> FAIL (sifir-olcum kapisi)
+        # G90: review artefakti silme -> FAIL (D-235 G-8)
+        qx = reviewed("d-200-artefakt-sil")
+        qx.commit({rv: None})
+        t("G90 review kaydi silme -> FAIL (D-235 G-8)", failed(qx.run("d-200-artefakt-sil"), "silme-tespiti"))
         qb = reviewed("d-200-tests-bos")
         import json as _j2
         alp2 = BRIEFS + "D-200_allowlist.json"
