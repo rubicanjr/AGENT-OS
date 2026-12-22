@@ -1,0 +1,28 @@
+{
+ "decision": "D-235",
+ "unfrozen": [
+  "tools/office_pilot.py",
+  "tools/test_pilot_genel.py",
+  "superagent/03_briefs/D-235_BRIEF.md",
+  "superagent/03_briefs/D-235_REPORT.md",
+  "superagent/03_briefs/D-235_allowlist.json",
+  "superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-235-review.json",
+  "superagent/00_charter/DECISION_LOG.md",
+  "scripts/ci_regression.txt"
+ ],
+ "unfreeze_scope": "office_pilot GEN seridi builder session'i repos parametresi OLMADAN yaratilir; prompt anonim clone talimati tasir; D205 seridi (repos'lu) degismez.",
+ "limits": {
+  "tools/office_pilot.py": 620,
+  "tools/test_pilot_genel.py": 290
+ },
+ "frozen": [
+  "tools/office_control.py",
+  "tools/office_pairing.py"
+ ],
+ "tests": [
+  "office_pilot",
+  "test_pilot_genel",
+  "test_office_pilot"
+ ]
+}

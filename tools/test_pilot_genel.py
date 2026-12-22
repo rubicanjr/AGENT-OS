@@ -211,6 +211,24 @@ class GenelSeritTests(unittest.TestCase):
             dict(task_id="GEN-X", state="WAITING_DECISION", verification="operator_review", session_id=SID),
             dict(task_id="GEN-X", state="IN_PROGRESS", verification="pending", session_id=SID), "VERIFIER"))
 
+    # 12) D-235 R1: GEN request body repos anahtari tasimaz (mekanik read-only)
+    def test_genel_body_repossuz(self):
+        body = pilot.request_body_genel("GEN-1", METIN, 1)
+        self.assertNotIn("repos", body)
+        self.assertEqual(body["max_acu_limit"], 1)
+        self.assertFalse(body["memory_enabled"])
+
+    # 13) D-235 R2: prompt anonim clone talimati icerir
+    def test_genel_prompt_anonim_clone(self):
+        body = pilot.request_body_genel("GEN-1", METIN, 1)
+        self.assertIn("git clone --depth 1 https://github.com/rubicanjr/AGENT-OS", body["prompt"])
+        self.assertIn("NOT preloaded", body["prompt"])
+
+    # 14) D-235 R3: D205 seridi regression — request body repos'lu kalir
+    def test_d205_body_regresyon(self):
+        body = pilot.request_body("D205-A1", "deadbeef" * 8)
+        self.assertEqual(body.get("repos"), ["rubicanjr/AGENT-OS"])
+
 
 if __name__ == "__main__":
     import sys
