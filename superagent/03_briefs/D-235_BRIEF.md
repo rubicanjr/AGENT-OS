@@ -19,7 +19,18 @@ hic yok. Prompt-seviyesi yasak yerine mekanik imkansizlik: guvenlik duzlemi sert
    Tek kalan yuzey: builder baska servislere cikis yapabilir (genel internet) — bu D-235
    disinda, mevcut durumla ayni.
 
-## SINIRLAR (r1 review daraltmasi)
+## r2 HIGH disposisyonu (zincir notu)
+r2 delta review 2 YUKSEK verdi — ikisi de D-235'in DEGIL, gate mimarisinin onceden-var olan
+aciklari (D-231..D-234'te de aynen mevcuttu):
+- Y-1: allowlist tests listesi tabansiz (ci_gate.py tests anahtarini olcmuyor) — SISTEMIK,
+  ayrı karar: D-236 adayi (gate sertlestirme: tests tabani + verifier sablon-pini + bos-cikti kontrolu).
+  Bu kararda telafi: anahtar testler ci_regression.txt tabaninda (kuculemez) + testler genisletildi.
+- Y-2: verifier unfrozen'da (kapi kendini yetkilendiriyor) — yapisal zorunluluk: verifier yeni dosya
+  oldugundan unfrozen'da olmak ZORUNDA (aksi halde hic verifier commitlenemez); gercek cozum sablon
+  sha256 pini ci_gate'de — D-236 kapsami. Bu kararin verifier'i d139 sablonunun bayt-esit kopyasi (kanitli).
+Kapsam-ici kapanan: O-1 sha-pin eklendi (pinsiz submission fail-closed), O-2 olcum netlesti,
+O-3/D-1/D-2 D-236'ya devredildi.
+
 - Repo gorunurlugu OLCULDU (2026-12-22): anonim smart-http 200, kimliksiz ls-remote master sha donduruyor
   => repo public, anonim clone calisir. ROLE_SEPARATION.md'deki 2026-11-22 "private/public olmayacak"
   kaydi GUNCEL DEGIL — public secimi madde 7'nin 0-USD Actions mimarisinin yuk tasiyicisi;

@@ -7,7 +7,7 @@
 - scripts/office_verifier_d235.ps1: D-139 kopyasi bayt-esit (s/D-139/D-235/)
 
 ## Self-test sayimlari (yerel, CI olcer)
-- test_pilot_genel: 19/19 OK
+- test_pilot_genel: 21/21 OK (r2 O-1 icin 2 yeni test: sha-pin + fail-closed)
 - test_office_pilot: exit 0
 - DUZELTME (r1 O-1): office_pilot.py'nin self-test giris noktasi YOK — "exit 0" hicbir sey olcmuyordu
   (fail-open). tests listesinden cikarildi; modul davranisi test_office_pilot + test_pilot_genel ile kapli.
@@ -25,7 +25,13 @@ T6: yerel PASS ilani yok — CI olcer. Test gevsetilmedi; taban guncel sayima es
 - [CAPABILITY_GAP: pat_api_yolu_ayri_dogrulama] — ilk canli GEN submit'inde negatif yazma testi gozlenecek
 - [GAP: role_separation_gorunurluk_kaydi_bayat] — repo public (olculdu), dokuman 2026-11-22'de kalmis
 - [GAP: verifier_bos_test_failopen] — self-test girisi olmayan modul exit 0 ile yesil sayiliyor
+- [GAP: gate_tests_tabansiz] — r2 Y-1, SISTEMIK, D-236 adayina devredildi (bu karar degil)
+- [GAP: gate_verifier_sablon_pinsiz] — r2 Y-2, SISTEMIK, D-236 adayina devredildi
 - Builder'in internet cikisi genel olarak acik (mevcut durumla ayni, bu karar disi)
 
 ## Beyan
 commit/verify/denetim yapilmadi (builder disiplini); bagimsiz review zinciri isleyecek.
+
+## r2 delta duzeltmeleri
+- O-1: GEN prompt'a sha-pin (fetch+checkout), pinsiz submission fail-closed ValueError
+- testler 19 -> 21, regression tabani guncel sayima esitlendi

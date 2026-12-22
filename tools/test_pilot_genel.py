@@ -213,14 +213,14 @@ class GenelSeritTests(unittest.TestCase):
 
     # 12) D-235 R1: GEN request body repos anahtari tasimaz (mekanik read-only)
     def test_genel_body_repossuz(self):
-        body = pilot.request_body_genel("GEN-1", METIN, 1)
+        body = pilot.request_body_genel("GEN-1", METIN, 1, sha="a" * 40)
         self.assertNotIn("repos", body)
         self.assertEqual(body["max_acu_limit"], 1)
         self.assertFalse(body["memory_enabled"])
 
     # 13) D-235 R2: prompt anonim clone talimati icerir
     def test_genel_prompt_anonim_clone(self):
-        body = pilot.request_body_genel("GEN-1", METIN, 1)
+        body = pilot.request_body_genel("GEN-1", METIN, 1, sha="a" * 40)
         self.assertIn("git clone --depth 1 https://github.com/rubicanjr/AGENT-OS", body["prompt"])
         self.assertIn("NOT preloaded", body["prompt"])
 
@@ -228,6 +228,18 @@ class GenelSeritTests(unittest.TestCase):
     def test_d205_body_regresyon(self):
         body = pilot.request_body("D205-A1", "deadbeef" * 8)
         self.assertEqual(body.get("repos"), ["rubicanjr/AGENT-OS"])
+
+    # 15) D-235 r2 O-1: sha prompt'a pinlenir (fetch+checkout talimati)
+    def test_genel_sha_pinlenir(self):
+        body = pilot.request_body_genel("GEN-1", METIN, 1, sha="b" * 40)
+        self.assertIn("git fetch --depth 1 origin " + "b" * 40, body["prompt"])
+        self.assertIn("git checkout " + "b" * 40, body["prompt"])
+
+    # 16) D-235 r2 O-1: sha'siz/bozuk sha submission fail-closed
+    def test_genel_sha_sart(self):
+        for bad in (None, "", "xyz", "a" * 39, "A" * 40):
+            with self.assertRaises(ValueError):
+                pilot.request_body_genel("GEN-1", METIN, 1, sha=bad)
 
 
 if __name__ == "__main__":
