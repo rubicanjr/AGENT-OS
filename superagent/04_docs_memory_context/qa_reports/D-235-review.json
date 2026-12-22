@@ -1,0 +1,40 @@
+{
+ "decision_id": "D-235",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "0bcb4ec7c9704ae471b6740b8e1154f40655f20d",
+ "yuksek": 0,
+ "orta": 3,
+ "dusuk": 2,
+ "report_sha256": "892fa7a2c374421e72909bc4b76b8fd612b6c17b47967657e0fff6a92ca41db6",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+6-delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status 1fef69bce1596db0c3ee40c356b52f015d5ff3b8..0bcb4ec7c9704ae471b6740b8e1154f40655f20d",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 1fef69bce1596db0c3ee40c356b52f015d5ff3b8..0bcb4ec7c9704ae471b6740b8e1154f40655f20d -- tools/office_pilot.py scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "git diff origin/master..0bcb4ec7c9704ae471b6740b8e1154f40655f20d -- scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 1fef69bce1596db0c3ee40c356b52f015d5ff3b8..0bcb4ec7c9704ae471b6740b8e1154f40655f20d | grep -nP \"[\\x{200b}-\\x{200f}\\x{202a}-\\x{202e}\\x{2060}\\x{feff}]\" | head -5",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"tests\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -c \"^def test_\\|^    def test_\" tools/test_office_pilot.py; grep -c \"def test_\" tools/test_pilot_genel.py",
+   "exit": 0
+  }
+ ],
+ "zincir": "tam r1 + 6 delta. r5/r6 YUKSEK'leri gate mimarisi elestirisiydi (degisikligin degil); tasarim baglami brief'e yazildi, r7 delta yuksek 0. ACIK kalan sistemik sinif (tests tabani, verifier sablon-pini, harness-JSON-runner) D-236'ya devredildi — mekanik kapanis YOK, operator merge kararinda bu acikligi kabul etmelidir (reviewer sarti, r7 O-1). r3'te builder hatasi (D205 seridi istem-disi etkilendi) test_office_pilot regresyonuyla yakalanip geri alindi."
+}
