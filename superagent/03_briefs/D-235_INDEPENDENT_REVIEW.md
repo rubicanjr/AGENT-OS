@@ -221,7 +221,3 @@ O-1/O-3'teki FAIL beklentisi kod okumasina dayanir ve UNVERIFIED olarak isaretle
 ---
 reviewer_model: bagimsiz guvenlik reviewer (salt-okunur, delta review)
 builder_model: devin/swe-2.1
-
----
-reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, D-239 master-merge drill delta)
-builder_model: devin/swe-2.1
