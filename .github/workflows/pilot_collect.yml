@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "17 * * * *"  # D-232: saatlik watchdog — asil tetik Windows dispatch'i; cron cadence guvenilmez (olculu)
   workflow_dispatch:
+    inputs:
+      depth:
+        description: "zincir derinligi (cloud chain kademesi)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -26,6 +31,7 @@ jobs:
       - name: tek-gecis toplayici
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PILOT_CHAIN_DEPTH: ${{ inputs.depth || '0' }}
           DEVIN_API_KEY: ${{ secrets.DEVIN_API_KEY }}
           DEVIN_ORG_ID: ${{ secrets.DEVIN_ORG_ID }}
           AGENT_OS_PILOT_QUOTA_ONLY: ${{ secrets.AGENT_OS_PILOT_QUOTA_ONLY }}

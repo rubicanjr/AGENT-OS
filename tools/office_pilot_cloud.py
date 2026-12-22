@@ -12,14 +12,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def chain(active_count):
+CHAIN_MAX = 6  # ~4 saat kesintisiz kapsama; otesi watchdog cron sorumlulugu
+
+
+def chain(active_count, depth=0):
     """D-232: butce dolup hala aktif kart varken halef run dispatch'i — zincir kesintisiz devam eder.
     Best-effort: hicbir hata kosusu bozmaz (watchdog cron taban olarak kalir). Tetik
     workflow_dispatch oldugu icin workflow tanimi HER ZAMAN master'dan alinir."""
-    if not active_count or os.environ.get("GITHUB_ACTIONS") != "true" or not os.environ.get("GH_TOKEN"):
+    if (not active_count or depth >= CHAIN_MAX
+            or os.environ.get("GITHUB_ACTIONS") != "true" or not os.environ.get("GH_TOKEN")):
         return
     try:
-        subprocess.Popen(["gh", "workflow", "run", "pilot_collect.yml", "--ref", "master"],
+        subprocess.Popen(["gh", "workflow", "run", "pilot_collect.yml", "--ref", "master",
+                          "-f", "depth=" + str(depth + 1)],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except (OSError, ValueError):
         pass
@@ -53,9 +58,13 @@ def main():
     except ValueError:
         print("pilot-cloud: PILOT_COLLECT_BUDGET/INTERVAL sayisal degil", file=sys.stderr)
         return 2
-    if not 1 <= interval <= 600 or not 0 < budget <= 2700:
+    if not 1 <= interval <= 600 or not 0 < budget <= 2400:
         print("pilot-cloud: PILOT_COLLECT_BUDGET/INTERVAL sinir disi", file=sys.stderr)
         return 2
+    try:
+        depth = int(os.environ.get("PILOT_CHAIN_DEPTH", "0"))
+    except ValueError:
+        depth = 0
     deadline = time.monotonic() + budget
     errors = 0
     while True:
@@ -83,7 +92,7 @@ def main():
             # Cikis kodu SON DEGERLENDIRME turunu yansitir: kalici hata her turda hata uretir, boylece
             # sessiz yesile gizlenemez (N-1); gecici hata sonraki turda iyilesirse yesil — dogru monitor semantigi.
             if not errors:
-                chain(len(active))
+                chain(len(active), depth)
             return 3 if errors else 0
         time.sleep(interval)
 

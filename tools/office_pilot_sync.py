@@ -106,7 +106,7 @@ def dispatch():
     try:
         subprocess.Popen(["gh", "workflow", "run", "pilot_collect.yml", "--ref", "master"],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=repo())
-    except (OSError, ValueError):
+    except Exception:  # best-effort: hicbir hata basarili push'u golgeleyemez
         pass
 
 

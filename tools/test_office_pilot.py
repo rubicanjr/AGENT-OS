@@ -369,6 +369,27 @@ class PilotTests(unittest.TestCase):
             sync_mod.dispatch()
         pop.assert_not_called()
 
+    def test_cloud_chain_positive(self):
+        # D-232 D-2: butce+aktif kart+temiz tur -> chain dispatch ateslenir, --ref master ve depth ilerletilir
+        import office_pilot_cloud as cloud
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GH_TOKEN": "x"}),              patch.object(cloud.subprocess, "Popen") as pop:
+            cloud.chain(1, 0)
+        pop.assert_called_once()
+        argv = pop.call_args[0][0]
+        self.assertIn("--ref", argv)
+        self.assertIn("master", argv)
+        self.assertIn("depth=1", argv)
+        # sinirda zincirleme YOK
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GH_TOKEN": "x"}),              patch.object(cloud.subprocess, "Popen") as pop2:
+            cloud.chain(1, cloud.CHAIN_MAX)
+        pop2.assert_not_called()
+        # token yoksa zincirleme YOK
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}, clear=False) as env:
+            os.environ.pop("GH_TOKEN", None)
+            with patch.object(cloud.subprocess, "Popen") as pop3:
+                cloud.chain(1, 0)
+        pop3.assert_not_called()
+
     def alien_push(self, remote, work, content, name="alien"):
         alien = os.path.join(os.path.dirname(work), name)
         for cmd in (["git", "clone", remote, alien],
