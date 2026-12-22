@@ -15,7 +15,7 @@ Gerekce: AX incelemesi (AX_INCELEME_RAPORU.md) — API, ajanin kullanabildigi te
 ve hata yanitlari ciplak; "sonraki adimi soyle" ilkesinin en dogrudan ihlali.
 
 ## KANIT
-- Hata envanteri: 26 ayrı error degeri (tablo: D238_UYGULAMA_TASLAK.md; unauthorized, pairing_failed,
+- Hata envanteri: 30 sabit + git_*_failed dinamik aile (tam tarama olcumu; ilk taslak 26 eksikti) (tablo: D238_UYGULAMA_TASLAK.md; unauthorized, pairing_failed,
   ticket_*, bad_json, bad_task_id, closure_conflict, approval_expired, pilot_busy, intent_failed,
   timeout, git_%s_failed dinamik, emit alan hatalari vb.)
 - Istemci uyumu (koddan): konsol call() jenerik parse, yalniz isimli alanlari okur — ek alan guvenli;

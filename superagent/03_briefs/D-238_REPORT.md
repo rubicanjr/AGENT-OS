@@ -17,7 +17,7 @@ HTTP kodlari, error degerleri, basari yanitlari DEGISMEDI (C43/C44 mekanik kanit
 next_step metinleri yalniz yonlendirme (C40 yasak-kelime taramasi); hint token/ic-durum icermez (C41).
 
 ## FULL_SECURE
-Kosuldu — bagimsiz deepseek on-incelemesi yuksek 0, orta 2 (O-1 envanter repoya eklendi; O-3 error-degeri
+Kosuldu — kayit: superagent/03_briefs/D-238_FULL_SECURE_PRE_REVIEW.md (deepseek, yuksek 0, orta 2; Faz-A brief incelemesi) (O-1 envanter repoya eklendi; O-3 error-degeri
 donmasi icin self-test mekanik kanitlar eklendi). O-2/O-4 kapsam-disi master-gozlemi olarak D-24x adaylarina islendi.
 
 ## TRAP raporu

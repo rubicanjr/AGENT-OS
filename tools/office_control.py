@@ -21,36 +21,36 @@ AUDIT = {"tools/office_control.py": 310, "tools/office_stream.py": 235, "tools/o
 # D-238: hata yaniti rehberlik tablosu (sabit). next_step yalniz yonlendirme; hint hassas durum icermez.
 # HTTP kodlari ve error degerleri DONDURULMUS — tablo yalniz alan EKLER, hicbir seyi degistirmez.
 ERROR_GUIDANCE = {
-    "unauthorized": ("token_gerekli", "Yetkilendirme basarisiz: gecerli kontrol token'i ile istegi imzalayin."),
-    "pairing_failed": ("ticket_invalid_or_consumed", "Bilet gecersiz veya kullanilmis: konsolde yeni bilet uretip baglanti adimini bastan izleyin."),
-    "not_found": ("path_check", "Yol veya yontem eslesmedi: izinli uclarin listesini /intents yanitindan okuyun."),
-    "method_not_allowed": ("method_check", "Yontem bu uc icin izinli degil: /intents yanitindaki yontem listesini okuyun."),
-    "json_required": ("content_type_json", "Content-Type application/json olmali: istegin basligini duzeltin."),
-    "bad_body": ("body_size_invalid", "Govde bos veya boyut sinirini asiyor: istegi kucultup JSON nesnesi olarak gonderin."),
-    "bad_json": ("json_parse_failed", "Govde cozulenemedi: gecerli bir JSON nesnesi gonderin."),
-    "bad_message": ("commit_message_charset", "Commit mesaji izin verilen karakter kumesi disinda: ASCII-safe kisa bir mesaj kullanin."),
-    "message_contains_secret": ("message_secret_rejected", "Mesaj gizli deger iceriyor: mesaji temizleyin; bu girisim guvenlik geregi reddedildi."),
-    "bad_text": ("chat_text_limits", "Sohbet metni bos veya 400 karakteri asiyor: kisa bir komut cumlesi kullanin."),
-    "reserved_pilot_task": ("pilot_ids_system_owned", "D205-/GEN- onekli kimlikler zincire aittir: emit icin farkli bir gorev kimligi secin."),
-    "bad_task_id": ("task_id_charset", "Gorev kimligi bicim disi: harf/rakam/nokta/tire/altcizgi, en cok 24 karakter."),
-    "bad_action": ("emit_field_invalid", "Eylem degeri sozlesme disi: emit alanlarinin izinli degerlerini semadan okuyun."),
-    "bad_role": ("emit_field_invalid", "Rol degeri sozlesme disi: izinli rol listesini semadan okuyun."),
-    "bad_status": ("emit_field_invalid", "Durum degeri sozlesme disi: izinli durum listesini semadan okuyun."),
-    "bad_detail": ("emit_field_invalid", "Ayrinti alani bicim disi: ASCII-safe kisa metin kullanin."),
-    "module_not_allowed": ("audit_module_unlisted", "Denetim yalniz izinli modullerde kosar: izinli listeyi /intents yanitindan alin."),
-    "isolated_session_required": ("session_isolation_missing", "Bu islem izole oturum gerektiriyor: isi zincir uzerinden izole calisma alaninda yurutun."),
-    "invalid_pilot": ("pilot_id_unknown", "Pilot kimligi taninmiyor: kimligi zincir kaydindan dogrulayin."),
-    "origin_denied": ("origin_not_allowed", "Origin basligi izinli degil: istegi izinli tarayici kokeninden gonderin."),
-    "closure_conflict": ("closure_already_exists", "Bu kart icin kapanis kaydi zaten var: kartin guncel durumunu sorgulayin."),
-    "approval_expired": ("approval_window_passed", "Kapanis onayi 60 saniyede duser: kapanis torenini bastan baslatin."),
-    "pilot_busy": ("pilot_submission_in_flight", "Bu kart icin zincir zaten isliyor: kart durumunu sorgulayip sonucu bekleyin."),
-    "pilot_unavailable": ("journal_unreadable", "Zincir kaydi okunamiyor: ofis_doktor.ps1 ile disk ve servis sagligini olcun."),
-    "intent_failed": ("intent_internal_error", "Ic hata: ofis_doktor.ps1 ile servis sagligini olcun, tekrarlamazsa olay kaydina bakin."),
-    "timeout": ("intent_exec_timeout", "Islem suresi asildi: hedef komutun yereldeki durumunu ofis_doktor.ps1 ile olcun."),
-    "kind_not_allowed": ("intent_kind_unlisted", "Niyet turu izinli degil: izinli kind listesini /intents yanitindan okuyun."),
-    "bad_decision_id": ("decision_id_format", "Karar kimligi bicim disi: D-NNN biciminde bir karar kimligi kullanin."),
-    "bad_pilot": ("pilot_payload_invalid", "Pilot istegi sozlesme disi: alanlarin bicimini zincir dokumanindan dogrulayin."),
-    "decision_mismatch": ("decision_context_mismatch", "Karar kimligi baglamla uyusmuyor: kartin karar kimligini sorgulayip eslestirin."),
+    "unauthorized": ("token_gerekli", "Yetkilendirme basarisiz: istek gecerli bir kontrol token'i tasimiyor."),
+    "pairing_failed": ("ticket_invalid_or_consumed", "Bilet gecersiz veya kullanilmis: bilet tek kullanimliktir veya suresi dolmus."),
+    "not_found": ("path_check", "Yol veya yontem eslesmedi: istenen uc izinli yollar arasinda degil."),
+    "method_not_allowed": ("method_check", "Yontem bu uc icin izinli degil: HTTP yontemi ucn kabul listesinde yok."),
+    "json_required": ("content_type_json", "Content-Type application/json degil: istek basligi bu ucun kabul ettigi bicimle uyusmuyor."),
+    "bad_body": ("body_size_invalid", "Govde bos veya boyut sinirini asiyor: istek govdesi bos veya sinirin uzerinde."),
+    "bad_json": ("json_parse_failed", "Govde cozulenemedi: istek govdesi gecerli bir JSON nesnesi degil."),
+    "bad_message": ("commit_message_charset", "Commit mesaji izin verilen karakter kumesi disinda: mesaj ASCII-safe degil veya cok uzun."),
+    "message_contains_secret": ("message_secret_rejected", "Mesaj gizli deger iceriyor: girisim guvenlik geregi reddedildi; gizli degerler mesaja yazilmaz."),
+    "bad_text": ("chat_text_limits", "Sohbet metni bos veya 400 karakteri asiyor: metin uzunluk sinirlarinin disinda."),
+    "reserved_pilot_task": ("pilot_ids_system_owned", "D205-/GEN- onekli kimlikler zincire aittir: secilen kimlik sistem ayrilmisligina takildi."),
+    "bad_task_id": ("task_id_charset", "Gorev kimligi bicim disi: izinli karakterler harf/rakam/nokta/tire/altcizgi, en cok 24 karakter."),
+    "bad_action": ("emit_field_invalid", "Alan degeri sozlesme disi: izinli degerler office_stream semasinda tanimli."),
+    "bad_role": ("emit_field_invalid", "Alan degeri sozlesme disi: izinli degerler office_stream semasinda tanimli."),
+    "bad_status": ("emit_field_invalid", "Alan degeri sozlesme disi: izinli degerler office_stream semasinda tanimli."),
+    "bad_detail": ("emit_field_invalid", "Alan degeri sozlesme disi: izinli degerler office_stream semasinda tanimli."),
+    "module_not_allowed": ("audit_module_unlisted", "Denetim yalniz izinli modullerde kosar: istenen modul izinli listede degil."),
+    "isolated_session_required": ("session_isolation_missing", "Bu islem izole oturum gerektiriyor: istek izole calisma alani baglami disindan geldi."),
+    "invalid_pilot": ("pilot_id_unknown", "Pilot kimligi taninmiyor: kimlik zincir kaydinda bulunamadi."),
+    "origin_denied": ("origin_not_allowed", "Origin basligi izinli degil: istek izinli tarayici kokeni listesinin disindan geldi."),
+    "closure_conflict": ("closure_already_exists", "Bu kart icin kapanis kaydi zaten var: kapanis adimi daha once tamamlanmis."),
+    "approval_expired": ("approval_window_passed", "Kapanis onayi 60 saniyede duser: onay penceresi kapanmis durumda."),
+    "pilot_busy": ("pilot_submission_in_flight", "Bu kart icin zincir zaten isliyor: ayni kart icin eszamanli ikinci bir islem kabul edilmez."),
+    "pilot_unavailable": ("journal_unreadable", "Zincir kaydi okunamiyor: disk veya servis tarafinda okuma sorunu var."),
+    "intent_failed": ("intent_internal_error", "Ic hata: servis tarafinda islenemeyen bir durum olustu; ayrinti olay kaydinda."),
+    "timeout": ("intent_exec_timeout", "Islem suresi asildi: hedef komut sure sinirini gecti."),
+    "kind_not_allowed": ("intent_kind_unlisted", "Niyet turu izinli degil: kind degeri izinli niyet listesinde degil."),
+    "bad_decision_id": ("decision_id_format", "Karar kimligi bicim disi: kimlik D-NNN bicimiyle uyusmuyor."),
+    "bad_pilot": ("pilot_payload_invalid", "Pilot istegi sozlesme disi: alan bicimleri zincir sozlesmesiyle uyusmuyor."),
+    "decision_mismatch": ("decision_context_mismatch", "Karar kimligi baglamla uyusmuyor: istek kimligi kart kaydiyla eslesmedi."),
 }
 GIT_STEP_GUIDANCE = ("git_step_failed", "Git adimi tamamlanamadi: depo durumunu yerelde olcun; tail alaninda komut ciktisi var.")
 
@@ -635,13 +635,13 @@ def self_test():
         st34, b34 = post({"kind": "shell", "decision_id": "D-125"})
         chk("C38 bilinen hata yaniti next_step+hint iceriyor; HTTP kodu ve error degeri korunuyor",
             st34 == 400 and b34.get("error") == "kind_not_allowed" and b34.get("next_step") == "intent_kind_unlisted" and isinstance(b34.get("hint"), str))
-        st35, b35 = post({"kind": "status", "decision_id": "D-125"}) if False else _req(port, "POST", "/intent", "yanlis-token", {"kind": "status", "decision_id": "D-125"})
+        st35, b35 = _req(port, "POST", "/intent", "yanlis-token", {"kind": "status", "decision_id": "D-125"})
         chk("C39 yeni istemci dogru adimi anliyor: pairing/unauthorized yanitinda token yonlendirmesi okunuyor",
             st35 == 401 and b35.get("error") == "unauthorized" and b35.get("next_step") == "token_gerekli")
-        yasak40 = ("yeniden dene", "tekrar gonder", "tekrar dene", "onayla", "retry")
+        yasak40 = ("yeniden", "tekrar", "gonder", "onayla", "retry", "bastan baslat", "temizle", "yazin")
         tum40 = list(ERROR_GUIDANCE.values()) + [GIT_STEP_GUIDANCE]
-        chk("C40 next_step yalniz yonlendirme: hicbir hint otomatik yeniden-deneme/yazma/onay cagrisi icermiyor",
-            not any(y in h.lower() for _, h in tum40 for y in yasak40))
+        chk("C40 next_step+hint yalniz yonlendirme: hicbir metin otomatik yeniden-deneme/yazma/onay cagrisi icermiyor",
+            not any(y in m.lower() for n, h in tum40 for m in (n, h) for y in yasak40))
         chk("C41 hint hassas icermez: token degeri, ticket eslestirme ayrintisi veya ic yol sizintisi yok",
             not any((TOKEN and TOKEN in h) or ".token" in h or "C:\\" in h or "/home/" in h for _, h in tum40))
         g42 = _guide({"error": "git_add_failed", "tail": "x"})
