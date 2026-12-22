@@ -2,7 +2,7 @@
  "decision_id": "D-236",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "25a8a1ff4c75d8d11459f5a30106eedd94f77640",
+ "reviewed_sha": "eeeb0c4f13cf521c463de46bd5e0cf5985ac7d15",
  "yuksek": 0,
  "orta": 3,
  "dusuk": 5,
@@ -10,5 +10,55 @@
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
  "zincir_notu": "kapsam genislemesi delta",
- "builder_model": "devin/swe-2.1"
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status f55504f79fba9d651560d9047e0b5483b59bcd07..25a8a1ff4c75d8d11459f5a30106eedd94f77640",
+   "exit": 0
+  },
+  {
+   "komut": "git rev-parse HEAD && git log --oneline -3",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '215,275p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '330,400p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"YUKSEK:\\|report_sha256\\|reviewed_sha\\|\\\"yuksek\\\"\\|\\\"orta\\\"\\|\\\"dusuk\\\"\" superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md superagent/04_docs_memory_context/qa_reports/D-236-review.json",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '400,418p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def closing\" -A8 scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"G80\\|G81\\|G82\\|G83\\|verdict\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"append_only\\|-review.json\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "git merge-base --is-ancestor f55504f79fba9d651560d9047e0b5483b59bcd07 25a8a1ff4c75d8d11459f5a30106eedd94f77640",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"mark\\|<<<<<<<\" scripts/ci_gate.py | head -12",
+   "exit": 0
+  }
+ ]
 }
