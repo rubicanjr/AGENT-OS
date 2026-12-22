@@ -1,0 +1,44 @@
+{
+  "decision": "D-231",
+  "unfrozen": [
+    "tools/office_pilot.py",
+    "tools/office_control.py",
+    "tools/test_pilot_genel.py",
+    "office3d/office3d_console.js",
+    "scripts/ci_regression.txt",
+    "superagent/03_briefs/D-231_BRIEF.md",
+    "superagent/03_briefs/D-231_REPORT.md",
+    "superagent/03_briefs/D-231_INDEPENDENT_REVIEW.md",
+    "superagent/03_briefs/D-231_allowlist.json",
+    "superagent/04_docs_memory_context/qa_reports/D-231.json",
+    "superagent/04_docs_memory_context/qa_reports/D-231-review.json",
+    "superagent/04_docs_memory_context/qa_reports/D-231-verify.json",
+    "scripts/office_verifier_d231.ps1",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfreeze_scope": "genel serit: submit_general + evaluate dali + konsol metin kutusu; D205 seridi davranisi aynen",
+  "limits": {
+    "tools/office_pilot.py": 560,
+    "tools/office_control.py": 700,
+    "tools/test_pilot_genel.py": 260,
+    "office3d/office3d_console.js": 560,
+    "scripts/ci_regression.txt": 40,
+    "superagent/03_briefs/D-231_BRIEF.md": 90,
+    "superagent/03_briefs/D-231_REPORT.md": 90,
+    "superagent/03_briefs/D-231_INDEPENDENT_REVIEW.md": 260,
+    "superagent/04_docs_memory_context/qa_reports/D-231.json": 30,
+    "superagent/04_docs_memory_context/qa_reports/D-231-review.json": 200,
+    "scripts/office_verifier_d231.ps1": 120,
+    "superagent/03_briefs/D-231_allowlist.json": 60
+  },
+  "frozen": [
+    "tools/office_pilot_sync.py",
+    "tools/d205_evidence.py",
+    "tools/office_pilot_cloud.py",
+    ".github/workflows/pilot_collect.yml"
+  ],
+  "tests": [
+    "test_office_pilot",
+    "test_pilot_genel"
+  ]
+}
