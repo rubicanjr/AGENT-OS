@@ -320,3 +320,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 ||||||| 0d5273e
 | **D-239** | 2026-12-22 · windows CI timeout 15→25 — timeout-kill yapısal flaky (2 vaka tam sınırda cancelled; taban 28 modül, süre 7-11 dk + varyans) · tek satır |
 | **D-239 kapanis** | 2026-12-22 · bagimsiz review final yuksek 0 · merge aday head `215149a6b4bf8992408632840ebb0b8cb302a8be` · review kaydi builder tarafindan operator yetkisiyle commit edildi (D-220) |
+| **D-235 master-merge-2** | 2026-12-22 · D-239 merge sonrasi master-merge drill · delta review final yuksek 0 · merge aday head `9139e40f2c34c9845562b6580fa3cbe1020c1b4c` · review kaydi builder tarafindan operator yetkisiyle commit edildi (D-220) |
