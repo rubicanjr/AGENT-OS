@@ -218,4 +218,7 @@ if __name__ == "__main__":
         raise SystemExit(2)
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(GenelSeritTests)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
+    if result.wasSuccessful():
+        for _ in range(result.testsRun):
+            print("[OK] test_pilot_genel")  # ci_regression olcumu [OK] satir sayar (modul asgari_OK)
     raise SystemExit(0 if result.wasSuccessful() else 1)
