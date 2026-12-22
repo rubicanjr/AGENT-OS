@@ -423,11 +423,12 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
     lsatir = logb.split(b"\n")
     acik = any(l.startswith(b"<<<<<<<") for l in lsatir)
     mark = []
-    for m in (b"<<<<<<<", b">>>>>>>"):
+    # ||||||| gecerli markdown'da asla bulunmaz (tablo satiri tek | ile baslar) -> yarim-temizlenmis diff3 yakalansin
+    for m in (b"<<<<<<<", b">>>>>>>", b"|||||||"):
         if any(l.startswith(m) for l in lsatir): mark.append(m)
-    if acik:
-        for m in (b"=======", b"|||||||"):
-            if any(l.startswith(m) for l in lsatir): mark.append(m)
+    # ======= yalniz <<<<<<< esliginde conflict kalintisidir (aksi halde setext baslik altcizgisi yanlis-pozitif)
+    if acik and any(l.startswith(b"=======") for l in lsatir):
+        mark.append(b"=======")
     r.chk("DECISION_LOG'da commit'lenmis conflict marker yok (D-236 G-3; olculen=%r)" % (mark,), not mark)
     odd = [p for p in changed if p in ht and ht[p] not in ("100644", "100755")]
     for p in odd: r.say("  normal dosya degil (mod %s): %s" % (ht[p], p))
@@ -770,6 +771,9 @@ def self_test():
         # G86: setext baslik altcizgisi (yalniz =======, <<<<<<< yok) gecerli markdown — PASS olmali
         qs = reviewed("d-200-setext", extra={LOG: "Bir Baslik\n=======\n| ID | Karar |\n| **D-200** | yeni | ICRA | CLOSED |\n"})
         t("G86 setext altcizgi yanlis-pozitif degil (D-236 G-3)", qs.run("d-200-setext").fail == 0)
+        # G87: yarim-temizlenmis diff3 — ||||||| tek basina kaldi -> FAIL
+        qy = reviewed("d-200-yarim", extra={LOG: "| ID | Karar |\n| **D-200** | yeni | ICRA | CLOSED |\n||||||| abc1234\n"})
+        t("G87 yarim-temizlenmis diff3 ||||||| -> FAIL (D-236 G-3)", failed(qy.run("d-200-yarim"), "conflict marker"))
         # D-236 G-4/G-5 negatif testleri
         qn = reviewed("d-200-tests-null")
         # allowlist'i tests:null ile yeniden yaz — decision() ilk commit'te duzgun yazmisti; simdi boz
