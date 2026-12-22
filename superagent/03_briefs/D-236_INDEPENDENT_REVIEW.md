@@ -1,94 +1,97 @@
-# D-236 DELTA REVIEW — f55504f79fba9d651560d9047e0b5483b59bcd07
+# D-236 DELTA REVIEW — 25a8a1ff4c75d8d11459f5a30106eedd94f77640
 
 ## Gercek Durum (kanita bagli)
 
-1. **Delta kapsami olculdu.** `git diff --name-status e73241b..f55504f` = 71 satir: 70 × `M scripts/office_verifier_d*.ps1` + `M superagent/03_briefs/D-236_allowlist.json`. **Rename/silme/ekleme YOK** (hepsi `M`) → bu delta'da donmus-dosya gizleme yuzeyi yok.
-2. **`scripts/ci_gate.py` bu delta'da DEGISMEDI.** `git diff e73241b..f55504f -- scripts/ci_gate.py` cikti BOS (exit 0, 0 satir). Prompt'taki `diff --stat` (ci_gate.py 18 satir) **kumulatif base diff**'tir, delta degildir. D-236 gate kurali HEAD'de `scripts/ci_gate.py:436-441` olarak DURUYOR, ama e73241b'de girmis; bu delta onu yeniden yazmiyor.
-3. **Delta'nin gercek icerigi (kanit: `+` satirlarinin benzersiz kumesi TEK satir):** `$ds = [System.IO.Path]::DirectorySeparatorChar; $rp = ...TrimEnd($ds) + $ds` — 70 dosyada ayni tek satir; `git diff --numstat` tum dosyalarda 1/1. `d139`/`d236` icin `--stat` = 2 dosya, 2+/2-. Allowlist'e `scripts/office_verifier_d236.ps1: 130` limiti eklendi (`D-236_allowlist.json:83`).
-4. **Bos-cikti fail-closed HEAD'de VAR:** `scripts/office_verifier_d139.ps1:75-80` → `$stpass = ($stexit -eq 0) -and ($stlen -gt 0)`. e73241b'de gelmis, delta'da degismedi.
-5. **Kapanis artefaktlari EKSIK (olculdu):** `superagent/04_docs_memory_context/qa_reports/D-236-review.json` YOK (grep exit 2); `superagent/03_briefs/` icinde `D-236_INDEPENDENT_REVIEW.md` YOK (yalniz BRIEF/PRE_REVIEW/REPORT/allowlist); `DECISION_LOG.md` icinde "D-236" **0 kez**. `scripts/**` korunan yol (`scripts/ci_protected_paths.txt:6`) oldugu icin bu PR `ci_gate.py:425-426` (DECISION_LOG sarti) + `check_review` sartini saglamaz → **gate KIRMIZI (fail-closed, dogru davranis)**.
-6. **Allowlist `tests: []`** (`D-236_allowlist.json:91`) — D-236'nin kendi verifier'i hicbir self-test kosmaz; yeni kural bos listeyi FAIL etmiyor (`ci_gate.py:439` yalniz "listelenen eleman tabanda mi" olcuyor).
+1. **Delta kapsami olculdu.** `git diff --name-status f55504f..25a8a1f` = 5 satir: `M scripts/ci_gate.py`, `M superagent/00_charter/DECISION_LOG.md`, `M superagent/03_briefs/D-236_BRIEF.md`, `A superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md`, `A superagent/04_docs_memory_context/qa_reports/D-236-review.json`. Rename/silme YOK; 70 verifier kopyasi bu delta'da DEGISMEDI (onceki turun D-1 kor noktasi kapali kalir).
+2. **HEAD olculdu:** `git rev-parse HEAD` = 25a8a1ff4c75d8d11459f5a30106eedd94f77640; son 3 commit: 25a8a1f (G-1/G-2/G-3), be60f87 (K4 eki), 6370177 (review kaydi + DECISION_LOG).
+3. **Yeni gate kodu HEAD'de VAR (olculdu):** G-1 `scripts/ci_gate.py:255-258` (baska kararin `-review.json` / `_INDEPENDENT_REVIEW.md` immutable), G-2 `scripts/ci_gate.py:371-378` (govde verdict satiri ↔ json capraz dogrulama), G-3 `scripts/ci_gate.py:439-443` (DECISION_LOG conflict-marker taramasi). Negatif testler G80-G83 `scripts/ci_gate.py:741-751`.
+4. **Kayit butunlugu bu turda TUTARLI (olculdu):** `sha256sum D-236_INDEPENDENT_REVIEW.md` = `f5a1a5655802122b57ffba0aedd42bd19d9ba01729b4164ce6e8c685fb7aeea9` = `D-236-review.json:9` `report_sha256`. Govde verdict satiri `D-236_INDEPENDENT_REVIEW.md:60` = `YUKSEK: 0 ORTA: 2 DUSUK: 4`; json `yuksek:0 orta:2 dusuk:4` (`D-236-review.json:6-8`) → G-2 bu kayit icin PASS. `reviewed_sha` = f55504f, HEAD'in atasi (`git merge-base --is-ancestor` exit 0).
+5. **KRITIK: review kaydi PR'in gercek icerigini KAPSAMIYOR (olculdu).** `reviewed_sha` = f55504f; G-1/G-2/G-3 kod degisikligi ve `D-236_BRIEF.md` kapsam genislemesi **f55504f'ten SONRA** (25a8a1f) girdi. Review kaydinin `kanit` listesindeki tum komutlar `e73241b..f55504f` araligini olcuyor (`D-236-review.json:12-58`). `closing()` (`scripts/ci_gate.py:209-212`) `_BRIEF.md` icermiyor; `contributed()` (`scripts/ci_gate.py:275`) yalniz kapanis yollarini atlar → `scripts/ci_gate.py` ve `D-236_BRIEF.md` "review'dan sonra degisen (kapanis yolu degil)" listesine duser ve `scripts/ci_gate.py:401-402` DELTA REVIEW FAIL verir. Yani PR bu haliyle **kirmizi** (fail-closed, dogru davranis) ve review kaydi "yuksek 0" verdictini incelemedigi kod icin beyan ediyor. (UNVERIFIED — gate kosulmadi; kod okumasi.)
+6. **Gate self-test KOSULMADI:** `python3 scripts/ci_gate.py --self-test` sandbox tarafindan reddedildi → "94/94 PASS" iddiasi **UNVERIFIED**.
 7. **Onceki bulgularin durumu:**
-   - r1 O-1 (bos-cikti fail-open) → **KAPANDI**: `scripts/office_verifier_d139.ps1:75-80`.
-   - r2/r5 (allowlist `tests` tabansiz) → **KISMEN KAPANDI**: `scripts/ci_gate.py:436-441`; bos liste hala serbest (O-1).
-   - r5/r6 (verifier sablonu pinlenmemis) → **ZATEN KAPALIYDI**: `scripts/ci_gate.py:466-468` bayt-esit yeni verifier'i korunan-yol muafiyetine aliyor; delta degistirmedi.
+   - r1 O-1 (bos-cikti fail-open) → **KAPANDI** (`scripts/office_verifier_d139.ps1:75-80`; bu delta degistirmedi).
+   - r2/r5 (allowlist `tests` tabansiz) → **KISMEN** (`scripts/ci_gate.py:436-441`; bos liste hala serbest) — bu delta degistirmedi.
+   - r5/r6 (sablon pini) → **ZATEN KAPALI** (`scripts/ci_gate.py:466-468`).
    - r1 Y-1 (self-test PR-kontrollu) → **ACIK**, beyanli (`D-236_BRIEF.md` madde 3).
-   - r6 Y-2 (harness JSON runner) → **ACIK**, D-237'ye devredilmis, beyanli (`D-236_BRIEF.md` madde 4).
-8. **Anim/determinizm (madde 7):** bu delta'da anim/poz/FK kodu YOK — olculecek iddia yok.
+   - r6 Y-2 (harness JSON runner) → **ACIK**, D-237'ye devir beyanli (`D-236_BRIEF.md` madde 4).
+   - Onceki tur O-1 (bos `tests`) → **ACIK** (`D-236_allowlist.json:91` `"tests": []`).
+   - Onceki tur O-2 (review kaydi + DECISION_LOG eksik) → **KAPANDI**: iki artefakt eklendi, sha256/verdict/ancestor olculdu tutarli (madde 4).
+   - Onceki tur O-3 (anlamsiz cikti) → **ACIK** (`d139.ps1:75-80` yalniz uzunluk olcuyor).
+   - Onceki tur O-4 (taban `hreg` = HEAD) → **ACIK** (`ci_gate.py:436-441`).
+   - Onceki tur O-5 (symlink containment) → **ACIK** (70 kopya, bu delta dokunmuyor).
+   - Onceki tur D-1 (70 dosya `+` satirlari) → **KAPANDI** (bu delta o dosyalara dokunmuyor).
+8. **Anim/determinizm (madde 7):** delta'da anim/poz/FK kodu YOK — olculecek iddia yok.
 
 ## A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi atlatma: verifier hic test kosmadan PASS | `superagent/03_briefs/D-236_allowlist.json:91` (`"tests": []`), `scripts/ci_gate.py:439` | CI ubuntu job'u regresyon listesini allowlist'ten bagimsiz kosar (`scripts/ci_verify.sh:30,37`); journal SHA kontrolu | Karar-bazli olcum bos; verdict=PASS "olculdu" sayilir |
-| Kapi girdilerini PR'in yazmasi | `scripts/ci_gate.py:436-441` (`hreg` = HEAD regresyonu) | `scripts/ci_regression.txt` korunan yol (`ci_protected_paths.txt:6`), kucultulemez | PR kendi modulunu listeye ekleyip kurali tatmin edebilir (review sarti ile sinirli) |
-| Donmus dosya gizleme (rename/silme/harf) | delta tamami `M`, rename yok | `frozen_violations` `--no-renames`, harf duyarli (`ci_gate.py:433`) | Bu delta'da yuzey yok |
-| Verifier kopyalarinin toplu yeniden uretimi | 70 × `scripts/office_verifier_d*.ps1:17` | `scripts/**` korunan yol → review kaydi zorunlu (`ci_gate.py:466-475`) | Review kaydi YOK → gate kirmizi (fail-closed) |
-| TestDir containment (path) | `scripts/office_verifier_d116.ps1:17` (ve 69 kopya) | `GetFullPath` + prefix + `OrdinalIgnoreCase` | Symlink/junction cozulmuyor → repo ici link ile repo disina yazim |
-| Subprocess komut enjeksiyonu (`tests` adlari) | `scripts/office_verifier_d139.ps1:65-73` | `^[a-z0-9_]+$` regex + `tools/`/`scripts/` var-mi kontrolu | Yok (regex traversal'i kesiyor) |
-| Kayit butunlugu (review/verify/DECISION_LOG) | `qa_reports/D-236-review.json` (yok), `DECISION_LOG.md` (0 satir) | `check_review` + DECISION_LOG sarti | Eksik → merge edilemez; sahtecilik yuzeyi bu delta'da yok |
-| Kullanici makinesinde kod (token/CORS/egress) | delta'da yok | — | Degisiklik yok |
+| Kapi atlatma: review kaydi incelemedigi kodu "yuksek 0" ile kapatir | `D-236-review.json:5` (`reviewed_sha`=f55504f), `ci_gate.py:401-402` | `contributed()` + DELTA REVIEW sarti | Gate kirmizi → merge edilemez; ama kayit metni PR'in tamamini kapsiyor gibi okunur |
+| Kayit sahteciligi: govde verdict'i ile json celiskisi | `ci_gate.py:371-378` (G-2) | son `YUKSEK/ORTA/DUSUK` eslesmesi ↔ json | Iki beyan birbiriyle karsilastiriliyor; gercek bulgu sayisi olculmuyor |
+| Kendi kararinin review artefaktini review sonrasi yeniden yazma | `ci_gate.py:255-258` (G-1 yalniz BASKA karar), `ci_gate.py:209-212` (`-review.json` kapanis yolu) | `report_sha256` + G-2 ic tutarlilik | `reviewed_sha` sonrasi kendi `-review.json` + rapor birlikte yeniden yazilirsa DELTA sayilmaz (D-220 beyanli gap) |
+| Gecmis review artefakti degistirme (baska karar) | `ci_gate.py:255-258` (G-1) | immutable kurali | Kural yalniz `-review.json`/`_INDEPENDENT_REVIEW.md`; `D-NNN.json` QA kaydi kapsam disi |
+| Commit'lenmis conflict marker | `ci_gate.py:439-443` (G-3) | DECISION_LOG satir-basi tarama | Yalniz DECISION_LOG; `=======` oneki setext basligiyla false-positive |
+| Kapi girdilerini PR'in yazmasi | `ci_gate.py:436-441` (`hreg`=HEAD), `D-236_allowlist.json:91` | `ci_regression.txt` korunan yol + kucultulemez | PR kendi modulunu listeye ekleyip kurali tatmin edebilir; `tests: []` serbest |
+| Donmus dosya gizleme (rename/silme/harf) | delta tamami `M`/`A`, rename yok | `frozen_violations` `--no-renames`, harf duyarli (`ci_gate.py:433`) | Bu delta'da yuzey yok |
+| Kullanici makinesinde kod (token/CORS/egress/subprocess) | delta'da yok | — | Degisiklik yok |
 
 ## B) Bulgular
 
-**O-1 — ORTA — `superagent/03_briefs/D-236_allowlist.json:91` + `scripts/ci_gate.py:439`**
-Senaryo: Kod degistiren bir karar `"tests": []` birakir; verifier yalniz `journal_sha_unchanged`/`cors` disi hicbir sey kosmaz, `verdict=PASS` uretir; yeni gate kurali da gecer (bos liste "tabansiz" sayilmiyor). Karar-bazli "olculdu" iddiasi iceriksiz kalir. (UNVERIFIED — kosulmadi; statik okuma.)
-Oneri: `tests` bos iken `unfrozen` icinde `tools/`/`scripts/` altinda `.py`/`.ps1` varsa FAIL; ya da `tests` zorunlu (en az 1 modul).
+**O-1 — ORTA — `superagent/04_docs_memory_context/qa_reports/D-236-review.json:5` + `scripts/ci_gate.py:209-212,275,401-402`**
+Senaryo: Review kaydi `reviewed_sha=f55504f` uzerine kurulu; PR'in son commit'i 25a8a1f ve `scripts/ci_gate.py` (G-1/G-2/G-3) ile `D-236_BRIEF.md` bu SHA'dan SONRA degisti. `closing()` `_BRIEF.md` icermedigi icin `contributed()` bu iki yolu "kapanis yolu degil" sayar → `ci_gate.py:401-402` DELTA REVIEW FAIL. Sonuc: (a) PR bu haliyle merge edilemez, (b) review kaydi "yuksek 0" verdictini hic incelemedigi 50 satirlik gate kodu icin beyan ediyor, (c) `DECISION_LOG.md` D-236 satiri hala "PR aday f55504f" diyor, yani kapanis kaydi HEAD'i gostermiyor. (UNVERIFIED — gate kosulmadi; kod okumasi.)
+Oneri: 25a8a1f uzerinde yeni bir delta review turu kosup `reviewed_sha`'yi 25a8a1f yap; `DECISION_LOG` satirindaki aday SHA'yi guncelle. Alternatif: G-1/G-2/G-3'u ayri bir PR'a tasi.
 
-**O-2 — ORTA — `superagent/04_docs_memory_context/qa_reports/D-236-review.json` (yok), `superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md` (yok), `superagent/00_charter/DECISION_LOG.md` (D-236 satiri yok)**
-Senaryo: Delta `scripts/**` korunan yolunu 70 dosyada degistiriyor; bagimsiz review kaydi ve DECISION_LOG kapanis satiri olmadan merge edilirse `ci_gate.py:425-426` + `check_review` kirmizi verir; zorlanirsa D-236 "kapanmis karar" olarak kayitsiz kalir ve sonraki PR'lar D-236'ya atif yapamaz. (UNVERIFIED — gate kosulmadi.)
-Oneri: merge'den once `D-236-review.json` (`reviewer != builder`, `reviewed_sha` = f55504f..., `yuksek=0`, `report_sha256`) + filtresiz `D-236_INDEPENDENT_REVIEW.md` + DECISION_LOG satiri.
+**O-2 — ORTA — `scripts/ci_gate.py:255-258` + `scripts/ci_gate.py:209-212`**
+Senaryo: G-1 yalniz BASKA kararin review artefaktini korur; kendi kararinin `D-NNN-review.json` ve `D-NNN_INDEPENDENT_REVIEW.md` dosyalari `closing()` icinde oldugu icin `contributed()` tarafindan atlanir. Builder, review turundan sonra bu iki dosyayi birlikte yeniden yazip `yuksek` sayisini dusurebilir, `report_sha256`'yi yeni rapora gore guncelleyebilir; G-2 yalniz iki beyanin birbiriyle tutarliligini olcer, gercek bulgu sayisini olcmez. Yani D-235/c649a05 sinifi (govde 1 / json 0) tek basina kapanir, ama "review'dan sonra verdict dusurme" sinifi ACIK kalir. (UNVERIFIED — kosulmadi.)
+Oneri: `-review.json` icin de `append_only()` uygula (verify.jsonl ile ayni kural) ya da review kaydini `reviewed_sha` sonrasi degistiginde DELTA REVIEW zorunlu kil; `report_sha256`'yi review turunun ilk haline pinle.
 
-**O-3 — DUSUK — `scripts/office_verifier_d139.ps1:75-80`**
-Senaryo: `$stlen -gt 0` yalniz "cikti var mi" olcuyor; `2>&1` birlestirildigi icin yalniz stderr'e uyari basip exit 0 donen modul PASS sayilir. Bos-cikti deligi kapandi, "anlamsiz cikti" deligi acik. (UNVERIFIED — kosulmadi.)
-Oneri: beklenen ozet deseni (or. `OK`/`PASS` sayaci) veya test sayisi > 0 kontrolu.
+**O-3 — ORTA — `scripts/ci_gate.py:371-378`**
+Senaryo: G-2 `re.findall` ile TUM eslesmeleri bulup **son** eslesmeyi kullanir. Rapor govdesinde alintilanan eski bir verdict satiri (or. onceki turun `YUKSEK: 1 ...` metni) son satirdan once gecerse ve gercek verdict satiri `DÜŞÜK` gibi Turkce karakterle yazilirsa regex hic eslesmez → `vok=False` → FAIL (fail-closed, guvenli yon). Ters yon: builder raporun SONUNA json ile uyumlu bir satir ekleyip govdedeki gercek bulgu tablosunu degistirmeden kontrolu tatmin edebilir; kontrol "govde verdict satiri"nin raporun iddia ettigi tek kaynak oldugunu dogrulamaz. (UNVERIFIED — kosulmadi.)
+Oneri: verdict satirini raporun son N satirinda ara; `DÜŞÜK`/`YÜKSEK` varyantlarini normalize et; bulgu tablosundaki satir sayisi ile verdict sayilarini capraz dogrula.
 
-**O-4 — DUSUK — `scripts/ci_gate.py:439`**
-Senaryo: Taban kontrolu `hreg` (HEAD regresyonu) uzerinden; PR `scripts/ci_regression.txt`'ye kendi modul adini ekleyip allowlist `tests`'ine yazarsa kural saglanir. Dosya korunan yol + kucultulemez oldugu icin review sarti devrede, ama "taban" semantigi base degil head. (UNVERIFIED — kosulmadi.)
-Oneri: kontrolu `breg` (base) uzerinden yap; head'de eklenen modul ayri beyan sayilsin.
+**D-1 — DUSUK — `scripts/ci_gate.py:441`**
+Senaryo: `b"======="` oneki markdown setext basligi (`Baslik\n=======`) ile de eslesir; DECISION_LOG'a ileride setext baslik eklenirse gate yanlis kirmizi verir. (UNVERIFIED — kosulmadi.)
+Oneri: `=======` icin tam-satir esitligi veya `^=======$` deseni kullan.
 
-**O-5 — DUSUK — `scripts/office_verifier_d116.ps1:17` (ve 69 kopya)**
-Senaryo: `[System.IO.Path]::GetFullPath` symlink/junction cozmez; repo icine konan bir link `-TestDir` verilirse `verify.jsonl`/`allowlist.json` repo disina yazilir. Delta bu davranisi degistirmiyor (yalniz ayirici karakter duzeltmesi), ama ayni kod 70 kopyada. (UNVERIFIED — kosulmadi.)
-Oneri: `Resolve-Path`/`GetFinalPathNameByHandle` ile gercek yol karsilastirmasi; `-TestDir` yalniz CI'nin urettigi gecici dizinle sinirli olsun.
+**D-2 — DUSUK — `scripts/ci_gate.py:439-443`**
+Senaryo: Marker taramasi yalniz `DECISION_LOG.md` uzerinde; brief/rapor/allowlist gibi kapanis artefaktlarinda commit'lenmis marker kalintisi taranmiyor. (UNVERIFIED — kosulmadi.)
+Oneri: taramayi degisen tum `*.md`/`*.json` kapanis yollarina genislet.
 
-**D-1 — DUSUK — KAPANDI (bu turda olculdu)**
-Onceki turdaki "70 dosyanin `+` satirlari dogrulanmadi" kor noktasi kapatildi: `git diff -U0 ... -- 'scripts/*.ps1' | grep '^+' | grep -v '^+++' | sort -u` cikti **tek benzersiz satir** (DirectorySeparatorChar duzeltmesi); `--numstat` tum dosyalarda 1/1. Gizli yuk yok.
-Kalan kucuk not (UNVERIFIED): `grep -vc DirectorySeparatorChar` sayaci 67 dondu, dosya sayisi 70 — 3 satirlik fark aciklanmadi; `+` tarafi tek satir oldugu icin risk dusuk, ama istenirse `git diff -U0 ... | grep '^-' | sort -u` ile kapanabilir.
+**D-3 — DUSUK — `scripts/ci_gate.py:255-258`**
+Senaryo: G-1 yalniz `-review.json` ve `_INDEPENDENT_REVIEW.md` desenlerini korur; `qa_reports/D-NNN.json` (QA self-report) ve `D-NNN_REPORT.md` baska PR'da degistirilebilir. (UNVERIFIED — kosulmadi.)
+Oneri: immutable kuralini `D-NNN.json` ve `D-NNN_REPORT.md` icin de uygula.
+
+**D-4 — DUSUK — `superagent/03_briefs/D-236_allowlist.json:91`**
+Senaryo: `"tests": []` hala bos; D-236'nin kendi verifier'i karar-bazli hicbir self-test kosmaz, yeni kural bos listeyi FAIL etmiyor (`ci_gate.py:436-441`). Onceki turdan ACIK, bu delta kapatmadi (beyanli). (UNVERIFIED — kosulmadi.)
+Oneri: `tests` bos iken `unfrozen` icinde `tools/`/`scripts/` altinda `.py`/`.ps1` varsa FAIL.
+
+**D-5 — DUSUK — `superagent/00_charter/DECISION_LOG.md` (D-236 satiri)**
+Senaryo: Kapanis satiri "PR aday `f55504f...`" diyor, gercek HEAD 25a8a1f; kayit ile agac arasinda SHA sapmasi var (O-1'in kayit tarafi). (UNVERIFIED — kosulmadi.)
+Oneri: satiri HEAD SHA'si ile guncelle veya "aday" ifadesini kaldirip `reviewed_sha` ile hizala.
 
 ## C) Sonuc
 
-`YUKSEK: 0 ORTA: 2 DUSUK: 4`
+`YUKSEK: 0 ORTA: 3 DUSUK: 5`
 
-Incelenen tam SHA: **f55504f79fba9d651560d9047e0b5483b59bcd07** (base: origin/master; onceki: e73241bbd64ccd2cdcfcd2558a625af1779dc1a8)
+Incelenen tam SHA: **25a8a1ff4c75d8d11459f5a30106eedd94f77640** (base: origin/master; onceki: f55504f79fba9d651560d9047e0b5483b59bcd07)
 
-**Merge tavsiyesi: HAYIR (bu haliyle).** YUKSEK bulgu yok ve delta'nin kendisi savunulabilir (tek satirlik, davranisi daraltan bir duzeltme; gizli yuk olculdu yok). Ancak `scripts/**` korunan yol oldugu icin **bagimsiz review kaydi (`D-236-review.json` + `D-236_INDEPENDENT_REVIEW.md`) ve `DECISION_LOG.md` D-236 satiri olmadan gate kirmizi kalir**; ayrica O-1 (bos `tests` listesi) D-236'nin kendi "olculdu" iddiasini zayiflatir. Bu uc artefakt + O-1 icin `tests` doldurulduktan sonra merge edilebilir.
+**Merge tavsiyesi: HAYIR (bu haliyle).** YUKSEK bulgu yok; G-1/G-2/G-3 mekanik olarak dogru yonde ve negatif testleri (G80-G83) mevcut. Ancak review kaydi `reviewed_sha=f55504f` ile PR'in son commit'ini (25a8a1f) kapsamiyor; `scripts/ci_gate.py` ve `D-236_BRIEF.md` review sonrasi degistigi icin `ci_gate.py:401-402` DELTA REVIEW ister ve gate kirmizi kalir. 25a8a1f uzerinde yeni bir delta review turu + `reviewed_sha`/DECISION_LOG SHA guncellemesi sonrasi merge edilebilir. O-2 (kendi review kaydinin append-only olmamasi) D-220 beyanli gap'in devami; kapanis icin D-237 adayidir.
 
 ## D) KANIT
 
-komut: git diff --name-status e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 | exit: 0
-komut: git diff e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- scripts/ci_gate.py | exit: 0
-komut: git diff -U0 e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- 'scripts/*.ps1' | grep -E '^[+-]' | grep -v '^[+-][+-]' | grep -vc 'DirectorySeparatorChar' | exit: 0
-komut: git diff -U0 e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- 'scripts/*.ps1' | grep '^+' | grep -v '^+++' | sort -u | exit: 0
-komut: git diff --numstat e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- 'scripts/*.ps1' | sort -k1,1n | tail -4 | exit: 0
-komut: git diff --stat e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- scripts/ci_gate.py scripts/office_verifier_d139.ps1 scripts/office_verifier_d236.ps1 | exit: 0
-komut: git rev-parse HEAD | exit: 0
-komut: grep -n "tests\|regression\|SelfTest\|self-test" scripts/ci_gate.py | head -50 | exit: 0
-komut: grep -n "OZEL" scripts/ci_gate.py | exit: 0
-komut: sed -n '425,445p' scripts/ci_gate.py | exit: 0
-komut: sed -n '445,480p' scripts/ci_gate.py | exit: 0
-komut: grep -n "tests\|IsNullOrWhiteSpace\|Trim()\|self-test" scripts/office_verifier_d139.ps1 | head -30 | exit: 0
-komut: git show e73241bbd64ccd2cdcfcd2558a625af1779dc1a8:scripts/office_verifier_d139.ps1 | sed -n '60,90p' | exit: 0
-komut: grep -n "reviewed_sha\|reviewer\|builder\|yuksek\|report_sha256" superagent/04_docs_memory_context/qa_reports/D-236-review.json | exit: 2
-komut: ls superagent/03_briefs/ | grep -i "D-236"; grep -c "D-236" superagent/00_charter/DECISION_LOG.md | exit: 1
-komut: grep -n "ci_gate\|office_verifier\|scripts/" scripts/ci_protected_paths.txt | head -20 | exit: 0
-komut: grep -n "ci_gate\|self-test" scripts/ci_verify.sh | head -20 | exit: 0
-komut: grep -n "d116\|70 \|DirectorySeparator\|ds =\|verifier_d\|kapsam\|scope" superagent/03_briefs/D-236_REPORT.md | head -20 | exit: 0
+komut: git diff --name-status f55504f79fba9d651560d9047e0b5483b59bcd07..25a8a1ff4c75d8d11459f5a30106eedd94f77640 | exit: 0
+komut: git rev-parse HEAD && git log --oneline -3 | exit: 0
+komut: sed -n '215,275p' scripts/ci_gate.py | exit: 0
+komut: sed -n '330,400p' scripts/ci_gate.py | exit: 0
+komut: sed -n '400,418p' scripts/ci_gate.py | exit: 0
+komut: sha256sum superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md | exit: 0
+komut: grep -n "YUKSEK:\|report_sha256\|reviewed_sha\|\"yuksek\"\|\"orta\"\|\"dusuk\"" superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md superagent/04_docs_memory_context/qa_reports/D-236-review.json | exit: 0
+komut: grep -n "def closing" -A8 scripts/ci_gate.py | exit: 0
+komut: grep -n "G80\|G81\|G82\|G83\|verdict" scripts/ci_gate.py | head -20 | exit: 0
+komut: grep -n "append_only\|-review.json" scripts/ci_gate.py | head -20 | exit: 0
+komut: grep -n "mark\|<<<<<<<" scripts/ci_gate.py | head -12 | exit: 0
+komut: git merge-base --is-ancestor f55504f79fba9d651560d9047e0b5483b59bcd07 25a8a1ff4c75d8d11459f5a30106eedd94f77640 | exit: 0
+komut: python3 scripts/ci_gate.py --self-test 2>&1 | tail -6 | exit: REDDEDILDI (sandbox: yalniz salt-okunur komut) — 94/94 iddiasi UNVERIFIED
 
-### Kanit butunluk eki (D-175 K4, builder notu)
-Reviewbot'un kosup raporda verbatim basmadigi tek kanit komutu — cikti: DirectorySeparatorChar satirlari disinda +/- fark YOK (yalniz tasitma duzeltmesi):
-
-`git diff -U0 e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- 'scripts/*.ps1' | grep -E '^[+-]' | grep -v '^[+-][+-]' | grep -v 'DirectorySeparatorChar' | head -80`
-
----
-reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, pre+tam+2-delta zinciri)
+reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
 builder_model: devin/swe-2.1
