@@ -2,41 +2,29 @@
  "decision_id": "D-235",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "8e90fb747bc8b9ac99490bf5230102380b86417f",
+ "reviewed_sha": "3cdb79fffb45220a3ce085fff09c481879c4871e",
  "yuksek": 0,
  "orta": 4,
  "dusuk": 3,
- "report_sha256": "482c70606cb6730f7f535e433c159df22727a756f04121269a96879281fc7573",
+ "report_sha256": "2c8982b93a36bb71a1fe7dba6b97159d48ab806aa125c4680155515969c5d05f",
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
- "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, master-merge drill delta)",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, limit supersession delta)",
  "builder_model": "devin/swe-2.1",
  "kanit": [
   {
-   "komut": "git diff --name-status 6a0560f93f2249b657d85be4d0600fbb2c0f2c60..8e90fb747bc8b9ac99490bf5230102380b86417f",
+   "komut": "git diff --name-status 8e90fb747bc8b9ac99490bf5230102380b86417f..3cdb79fffb45220a3ce085fff09c481879c4871e",
    "exit": 0
   },
   {
-   "komut": "git diff 6a0560f93f2249b657d85be4d0600fbb2c0f2c60..8e90fb747bc8b9ac99490bf5230102380b86417f -- tools/office_pilot.py scripts/ci_regression.txt",
+   "komut": "git log --oneline -6 3cdb79fffb45220a3ce085fff09c481879c4871e",
    "exit": 0
   },
   {
-   "komut": "git log --oneline 6a0560f93f2249b657d85be4d0600fbb2c0f2c60..8e90fb747bc8b9ac99490bf5230102380b86417f",
+   "komut": "sed -n '200,290p' scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "cat superagent/04_docs_memory_context/qa_reports/D-235-review.json",
-   "exit": 0
-  },
-  {
-   "komut": "git diff --name-status 0bcb4ec7c9704ae471b6740b8e1154f40655f20d..8e90fb747bc8b9ac99490bf5230102380b86417f",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"reviewed_sha\" scripts/ci_gate.py",
-   "exit": 0
-  },
-  {
-   "komut": "git log --oneline -4 8e90fb747bc8b9ac99490bf5230102380b86417f",
+   "komut": "sha256sum superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md",
    "exit": 0
   },
   {
@@ -44,33 +32,45 @@
    "exit": 0
   },
   {
-   "komut": "git merge-base --is-ancestor 0bcb4ec7c9704ae471b6740b8e1154f40655f20d 8e90fb747bc8b9ac99490bf5230102380b86417f",
+   "komut": "git diff --name-status 6a0560f93f2249b657d85be4d0600fbb2c0f2c60..8e90fb747bc8b9ac99490bf5230102380b86417f",
    "exit": 0
   },
   {
-   "komut": "grep -n \"CLOSING\\|def contributed\" -A 14 scripts/ci_gate.py",
+   "komut": "grep -n \"D-235\" superagent/00_charter/DECISION_LOG.md",
    "exit": 0
   },
   {
-   "komut": "python3 scripts/ci_gate.py --help",
+   "komut": "git rev-parse origin/master",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def is_closing\" -A 10 scripts/ci_gate.py",
+   "komut": "grep -n \"limits\" -A 10 scripts/ci_gate.py",
+   "exit": 1
+  },
+  {
+   "komut": "grep -n \"test_pilot_genel\\|test_office_pilot\" scripts/ci_regression.txt",
    "exit": 0
   },
   {
-   "komut": "grep -n \"deepseek\" -A 6 superagent/00_charter/REVIEWER_REGISTRY.json",
+   "komut": "wc -l tools/test_pilot_genel.py; grep -c \"def test_\" tools/test_pilot_genel.py",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def closing\" -A 8 scripts/ci_gate.py",
+   "komut": "grep -n \"allowlist\" scripts/ci_gate.py | head -20",
    "exit": 0
   },
   {
-   "komut": "sha256sum superagent/03_briefs/D-235_INDEPENDENT_REVIEW.md",
+   "komut": "grep -n \"limit\\|Limit\" scripts/office_verifier_d235.ps1 | head -12",
+   "exit": 0
+  },
+  {
+   "komut": "git show origin/master:superagent/00_charter/DECISION_LOG.md | grep -c \"| \\*\\*D-235\\*\\* |\"",
+   "exit": 1
+  },
+  {
+   "komut": "grep -n \"append_only\" scripts/ci_gate.py | head -8",
    "exit": 0
   }
  ],
- "zincir": "tam r1 + 6 delta. r5/r6 YUKSEK'leri gate mimarisi elestirisiydi (degisikligin degil); tasarim baglami brief'e yazildi, r7 delta yuksek 0. ACIK kalan sistemik sinif (tests tabani, verifier sablon-pini, harness-JSON-runner) D-236'ya devredildi — mekanik kapanis YOK, operator merge kararinda bu acikligi kabul etmelidir (reviewer sarti, r7 O-1). r3'te builder hatasi (D205 seridi istem-disi etkilendi) test_office_pilot regresyonuyla yakalanip geri alindi. + master-merge drill delta"
+ "zincir": "tam r1 + 6 delta. r5/r6 YUKSEK'leri gate mimarisi elestirisiydi (degisikligin degil); tasarim baglami brief'e yazildi, r7 delta yuksek 0. ACIK kalan sistemik sinif (tests tabani, verifier sablon-pini, harness-JSON-runner) D-236'ya devredildi — mekanik kapanis YOK, operator merge kararinda bu acikligi kabul etmelidir (reviewer sarti, r7 O-1). r3'te builder hatasi (D205 seridi istem-disi etkilendi) test_office_pilot regresyonuyla yakalanip geri alindi. + master-merge drill delta + limit supersession delta"
 }

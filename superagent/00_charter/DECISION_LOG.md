@@ -316,3 +316,4 @@ oadmap_state.json, commit zinciri e3ce1eb→f6d8a46→951b95c→K-07 |
 | **D-234 master-merge** | 2026-12-22 · master-merge drill (union cozumler onceden dogrulandi) · delta review final yuksek 0 · merge aday head `a9e148b4c1d0af99c154c75c3adfce3d0ab882f6` |
 | **D-235 master-merge** | 2026-12-22 · master-merge drill (union cozumler) · delta review final yuksek 0 · merge aday head `8e90fb747bc8b9ac99490bf5230102380b86417f` · review kaydi builder tarafindan operator yetkisiyle commit edildi (D-220) |
 | **D-235 limit supersession** | 2026-12-22 · test_pilot_genel.py limit 290→330 · gerekce: D-234+D-235 master-merge union test birlesimi (26 test) 307 satir — icerik iki onayli karar setinin birlesimi, scope genislemesi YOK · pay: 23 satir |
+| **D-235 limit delta review** | 2026-12-22 · supersession delta review final yuksek 0 · merge aday head `3cdb79fffb45220a3ce085fff09c481879c4871e` · review kaydi builder tarafindan operator yetkisiyle commit edildi (D-220) |
