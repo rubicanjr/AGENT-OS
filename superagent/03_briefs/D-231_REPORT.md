@@ -37,6 +37,10 @@ denetimi, genel_terminal, close_task GEN reddi) bicim-only sikistirmayla sigmadi
 - [CAPABILITY_GAP: genel_serit_kriptografik_dogrulama_yok] — verified asla uretilmez, terminal
   operator_review; degerlendirme zincir disi.
 - Kapanis toreni GEN icin TANIMLI DEGIL (close_task fail-closed red).
+- [CAPABILITY_GAP: regression_sayaci_test_icinde] — [OK] sayaci test dosyasinin kendisinde; skip/expectedFailure
+  fail-closed sifirlar (O-2 telafisi) ama sayac uretimi harness disinda degil.
+- [CAPABILITY_GAP: test_korumasi_merge_sonrasi] — test_pilot_genel.py korunan listeye BU PR'da eklendi; kapi listeyi
+  BASE'den okudugu icin koruma ancak merge sonrasi yururlukte (r7 O-3 duzeltme beyani).
 - Builder ozet metni konsolda gorunmez (journal metinsiz kurali); operator ozeti builder oturumunda okur.
 
 ## TRAP raporu

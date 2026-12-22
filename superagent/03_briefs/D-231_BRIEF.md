@@ -53,3 +53,6 @@ Kapsam: pilot.py genel-serit fonksiyonlari+evaluate/scan/transition serit dallar
 GEN dogrulamasi, konsol genel metin kutusu+GEN kart gorunumu, test_pilot_genel + ci wiring.
 Genel serit zincir-terminaldir: WAITING_DECISION/operator_review son durumdur; formal kabul/ret
 protokolu (closure genisletmesi) bu kararin KAPSAMI DISINDA — operator degerlendirmesi zincir disi.
+
+Ek gap beyanlari (review r7): [CAPABILITY_GAP: regression_sayaci_test_icinde] (skip fail-closed telafili),
+[CAPABILITY_GAP: test_korumasi_merge_sonrasi] (kapi BASE listesi; beyanli ci_tanimi_pr_icinden mirasi).
