@@ -402,10 +402,14 @@ def close_task(body, confirmed):
         return card
 
 def genel_terminal(card, output):
-    """D-231: metin degil sha256 — ozet gorev metnini yankilayabilir; journal public+append-only (O-1)."""
+    """D-231: metin degil sha256 — ozet gorev metnini yankilayabilir; journal public+append-only (O-1).
+    D-234 O-2: read-only yalniz prompt beyani degildi — terminalde source_sha yeniden olculur; drift fail-closed."""
     if not isinstance(output.get("summary"), str) or not output["summary"]:  # latent sahte-kanit onlemi
         record(card, "ON_HOLD", "result_unavailable")
         return
+    # D-234 O-1 duzeltmesi: bulut builder yerel HEAD'i hic degistirmez — yerel drift olcumu sifir tespit +
+    # false-positive uretiyordu, geri alindi. read-only halen prompt-duzlemi; mekanik kontrol hipotezi
+    # (repos yetkisiz session) UNVERIFIED — [CAPABILITY_GAP: cloud_branch_drift_olculmez].
     fc = output.get("files_changed")
     card["summary_sha256"] = sha256(output["summary"].encode("utf8")).hexdigest()
     card["files_changed"] = fc if type(fc) is int and 0 <= fc < 10000 else -1
@@ -496,6 +500,7 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
     burada fail-closed yeniden olculur; report=text sha256, server=serit markeri."""
     if (not isinstance(task, str) or not TASK_GEN.fullmatch(task)
             or not isinstance(text, str) or not 0 < len(text) <= TEXT_LIMIT
+            or re.search(r"-{2,}8<|>8-{2,}", re.sub(r"[\s​‌‍﻿]+", "", text))  # D-234 O-3/D-2: normalize ayirac injection reddi (acilis+kapanis)
             or type(acu) is not int or not 1 <= acu <= ACU_TAVAN):
         raise ValueError("bad_general_submission")
     with locked(create=True) as (handle, (cards, _, window)):

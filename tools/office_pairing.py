@@ -1,7 +1,8 @@
-"""One-use handoff from OFIS_AC to a single in-memory viewer session."""
+"""One-use handoff from OFIS_AC to a viewer session; sessions survive service restart (D-233)."""
 import hashlib
 import hmac
 import json
+import os
 import re
 import secrets
 import sys
@@ -9,10 +10,13 @@ import threading
 import time
 
 TICKET_SECONDS = 30
-SESSION_SECONDS = 1800
+IDLE_SECONDS = 28800       # D-233 sliding idle: konsol 5 sn poll ile canli; kapaliyken oturum 8 saat yasar
+CAP_SECONDS = 7 * 86400    # mutlak ust sinir — calinan id'nin hasar penceresi (FULL_SECURE O-3)
 APPROVAL_SECONDS = 60
 CAPACITY = 128
+SAVE_THROTTLE = 60         # sliding yenileme diske en cok dakikada bir yazilir (redeem her zaman yazar)
 TICKET = re.compile(r"([0-9]{1,20})\.([a-f0-9]{32})\.([a-f0-9]{64})")
+TDIR_ENV = "AGENT_OS_TOKEN_DIR"
 
 
 def signature(key, payload):
@@ -24,13 +28,76 @@ def issue(key, clock=time.monotonic):
     return payload + "." + signature(key, payload)
 
 
+def store_index(key, session):
+    """At-rest yalniz bu HMAC saklanir — ham session id diske hic yazilmaz (T1)."""
+    return hmac.digest(key.encode("ascii"), b"office/pair/store/v1:" + session.encode("ascii"), "sha256").hex()
+
+
+def default_store():
+    base = os.environ.get(TDIR_ENV) or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "agent_os")
+    return os.path.join(base, "pairing_sessions.store")
+
+
 class Pairing:
-    def __init__(self, key, clock=time.monotonic):
+    def __init__(self, key, clock=time.monotonic, wall=time.time, store="auto"):
         self.key = key
         self.clock = clock
+        self.wall = wall
         self.lock = threading.Lock()
         self.used = {}
         self.sessions = {}
+        self.store = default_store() if store == "auto" else store
+        self.last_save = self.clock()
+        if self.store:
+            self._load()
+
+    def _load(self):
+        """T4: bozuk/tahrif edilmis store fail-closed bos baslatir — servis asla cokmez, icerik loglanmaz."""
+        try:
+            with open(self.store, encoding="ascii") as handle:
+                data = json.load(handle)
+            sessions = data["sessions"]
+            if data.get("v") != 1 or not isinstance(sessions, dict):
+                raise ValueError("schema")
+            now = self.wall()
+            for index, pair in sessions.items():
+                if (not re.fullmatch("[0-9a-f]{64}", str(index)) or not isinstance(pair, list) or len(pair) != 2
+                        or not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in pair)):
+                    raise ValueError("entry")
+                created, end = pair
+                if 0 < created <= now < end <= min(created + CAP_SECONDS, now + IDLE_SECONDS):  # O-3: tamper'li end atilir
+                    self.sessions[index] = [created, end, None]
+        except (OSError, ValueError, TypeError, KeyError, IndexError):
+            self.sessions = {}
+
+    def _save(self, force=False):
+        """Asla exception firlatmaz (O-1); basarisizlikta persist_error artar. Throttle monotonic (D4)."""
+        if not self.store:
+            return True
+        simdi = self.clock()
+        if not force and simdi - self.last_save < SAVE_THROTTLE:
+            return True
+        body = {"v": 1, "sessions": {i: [c, e] for i, (c, e, _) in self.sessions.items()}}
+        gecici = None
+        try:
+            os.makedirs(os.path.dirname(self.store), exist_ok=True)
+            gecici = self.store + ".tmp." + secrets.token_hex(4)
+            fd = os.open(gecici, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+            with os.fdopen(fd, "w", encoding="ascii") as handle:
+                json.dump(body, handle, separators=(",", ":"))
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(gecici, self.store)
+            self.last_save = simdi
+            return True
+        except OSError:
+            self.persist_error = getattr(self, "persist_error", 0) + 1
+            if gecici:
+                try:
+                    os.unlink(gecici)
+                except OSError:
+                    pass
+            return False
 
     def redeem(self, ticket):
         match = isinstance(ticket, str) and TICKET.fullmatch(ticket)
@@ -45,32 +112,56 @@ class Pairing:
             if not issued <= now < issued + TICKET_SECONDS:
                 return None
             self.used = {n: end for n, end in self.used.items() if now < end}
-            self.sessions = {s: data for s, data in self.sessions.items() if now < data[0]}
+            w = self.wall()
+            self.sessions = {s: data for s, data in self.sessions.items() if w < data[1]}
             if nonce in self.used or max(len(self.used), len(self.sessions)) >= CAPACITY:
                 return None
             self.used[nonce] = issued + TICKET_SECONDS
             session = secrets.token_urlsafe(32)
-            self.sessions[session] = (now + SESSION_SECONDS, None)
+            self.sessions[store_index(self.key, session)] = [w, w + IDLE_SECONDS, None]
+            self._save(force=True)
             return session
 
+    def _live(self, index, now):
+        data = self.sessions.get(index)
+        return data if data and now < data[1] else None
+
+    @staticmethod
+    def _ascii(session):
+        return isinstance(session, str) and session.isascii() and session
+
     def active(self, session):
+        if not self._ascii(session) or not self.key:
+            return False
         with self.lock:
-            return session in self.sessions and self.clock() < self.sessions[session][0]
+            return self._live(store_index(self.key, session), self.wall()) is not None
+
+    def _slide(self, data):
+        """Sliding idle + mutlak ust sinir: kullanim expiry'yi uzatir, CAP'i asamaz."""
+        w = self.wall()
+        yeni = min(w + IDLE_SECONDS, data[0] + CAP_SECONDS)
+        if yeni > data[1]:
+            data[1] = yeni
+            self._save()
 
     def authorize(self, session, body, write):
         """One pending confirmation per session, bound to the complete operation."""
         proof = body.pop("approval", None)
         confirmed = body.pop("confirm", False)
+        if not self._ascii(session) or not self.key:
+            return 401, {"error": "unauthorized"}
         with self.lock:
-            now = self.clock()
-            end, pending = self.sessions.get(session, (0, None))
-            if now >= end:
+            data = self._live(store_index(self.key, session), self.wall())
+            if data is None:
                 return 401, {"error": "unauthorized"}
-            self.sessions[session] = (end, None)
+            end, pending = data[1], data[2]
+            data[2] = None
+            self._slide(data)
             if not write:
                 if confirmed or proof is not None:
                     return 409, {"error": "approval_expired"}
                 return None
+            now = self.clock()
             digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).digest()
             if confirmed is True or proof is not None:
                 if (confirmed is True and isinstance(proof, str) and proof.isascii() and pending
@@ -80,7 +171,7 @@ class Pairing:
                     return None
                 return 409, {"error": "approval_expired"}
             challenge = secrets.token_urlsafe(24)
-            self.sessions[session] = (end, (now + APPROVAL_SECONDS, digest, challenge))
+            data[2] = (now + APPROVAL_SECONDS, digest, challenge)
             return 200, {"needs_confirm": True, "approval": challenge}
 
 
@@ -88,9 +179,11 @@ def self_test():
     from concurrent.futures import ThreadPoolExecutor
 
     now = 100.0
+    wall_now = [1000.0]
     clock = lambda: now
+    wall = lambda: wall_now[0]
     key = secrets.token_urlsafe(24)
-    store = Pairing(key, clock)
+    store = Pairing(key, clock, wall, store=None)
     results = []
 
     def check(label, ok):
@@ -99,7 +192,7 @@ def self_test():
 
     ticket = issue(key, clock)
     check("format", all(store.redeem(x) is None for x in [None, [], "", ticket + "."]))
-    check("signature", not Pairing("other", clock).redeem(ticket))
+    check("signature", not Pairing("other", clock, wall, store=None).redeem(ticket))
     with ThreadPoolExecutor(8) as pool:
         winners = list(filter(None, pool.map(store.redeem, [ticket] * 8)))
     check("single concurrent redemption", len(winners) == 1)
@@ -109,7 +202,7 @@ def self_test():
     old = issue(key, clock)
     now += TICKET_SECONDS
     check("expiry", not store.redeem(old))
-    check("restart rotates key", not Pairing("new", clock).active(session))
+    check("restart rotates key", not Pairing("new", clock, wall, store=None).active(session))
     original = dict(task_id="A", decision_id="D-208", kind="emit", action="test")
 
     def request():
@@ -130,7 +223,7 @@ def self_test():
     stale = request()
     now += APPROVAL_SECONDS
     check("expired approval", store.authorize(session, stale, True)[0] == 409)
-    now = 100.0 + SESSION_SECONDS
+    wall_now[0] += IDLE_SECONDS + 1
     check("expired session", not store.active(session))
     for _ in range(CAPACITY):
         first = store.redeem(issue(key, clock))

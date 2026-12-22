@@ -1,0 +1,23 @@
+{
+ "decision": "D-239",
+ "unfrozen": [
+  ".github/workflows/verify.yml",
+  "superagent/03_briefs/D-239_BRIEF.md",
+  "superagent/03_briefs/D-239_REPORT.md",
+  "superagent/03_briefs/D-239_allowlist.json",
+  "superagent/03_briefs/D-239_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-239-review.json",
+  "superagent/04_docs_memory_context/qa_reports/D-239.json",
+  "superagent/00_charter/DECISION_LOG.md",
+  "scripts/office_verifier_d239.ps1"
+ ],
+ "unfreeze_scope": "windows job timeout-minutes 15 -> 25; baska hicbir sey degismez",
+ "limits": {
+  ".github/workflows/verify.yml": 200
+ },
+ "frozen": [
+  "tools/office_control.py",
+  "scripts/ci_gate.py"
+ ],
+ "tests": []
+}

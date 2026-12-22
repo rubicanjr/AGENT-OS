@@ -1,0 +1,60 @@
+{
+ "decision_id": "D-234",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "a9e148b4c1d0af99c154c75c3adfce3d0ab882f6",
+ "yuksek": 0,
+ "orta": 3,
+ "dusuk": 3,
+ "report_sha256": "14fce5b565da1fbf48d201dfa6a583cb4a9f4b2af347bb1943b3e9cda58bd807",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, master-merge drill delta)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status f9b08fc4c4a473b8bce5c42cad8fa91c4e1fe7a5..a9e148b4c1d0af99c154c75c3adfce3d0ab882f6",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -12 a9e148b4c1d0af99c154c75c3adfce3d0ab882f6",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --name-status 5de3d68..a9e148b4c1d0af99c154c75c3adfce3d0ab882f6",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum superagent/03_briefs/D-233_INDEPENDENT_REVIEW.md",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 5de3d68..a9e148b4c1d0af99c154c75c3adfce3d0ab882f6 -- tools/office_pilot.py tools/test_pilot_genel.py scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "cat superagent/04_docs_memory_context/qa_reports/D-234-review.json",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"8<\\|^import re\\|^import\" tools/office_pilot.py | head -25",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --name-status f9c5161..a9e148b4c1d0af99c154c75c3adfce3d0ab882f6",
+   "exit": 0
+  },
+  {
+   "komut": "git show --stat --oneline 2206b43 a9e148b4c1d0af99c154c75c3adfce3d0ab882f6",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 2206b43..a9e148b4c1d0af99c154c75c3adfce3d0ab882f6 -- tools/test_pilot_genel.py",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum superagent/03_briefs/D-234_INDEPENDENT_REVIEW.md",
+   "exit": 0
+  }
+ ],
+ "zincir": "tam r1 (yuksek 0, O-1 mimari hata yakaladi — drift olcumu geri alindi) + 2 delta final yuksek 0. Kalan ortalar sirkuler kapanis kalemleri (Y-1 review kaydi — bu kayit; Y-2 DECISION_LOG — kapanis commit'i) ve beyanli gap'ler. + master-merge drill delta"
+}
