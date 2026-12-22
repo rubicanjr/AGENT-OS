@@ -416,10 +416,18 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
     cp = case_problems(bt, ht, changed)
     for x in cp: r.say("  " + x)
     r.chk("harf varyanti / harf cakismasi olan yol yok (ihlal=%d)" % len(cp), not cp)
-    # D-236 G-3: commit'lenmis merge conflict marker'i taramasi — her PR'da (docs-only dahil), diff3 dahil
+    # D-236 G-3: commit'lenmis merge conflict marker'i — her PR'da (docs-only dahil)
+    # <<<<<<< / >>>>>>> markdown'da gecersiz, her zaman isaret. ======= / ||||||| ise yalniz <<<<<<< esliginde
+    # conflict kalintisidir (aksi halde setext baslik altcizgisi gibi gecerli markdown yanlis-pozitif olur)
     logb = show(root, head, LOG) or b""
-    mark = [m for m in (b"<<<<<<<", b"=======", b">>>>>>>", b"|||||||")
-            if any(l.startswith(m) for l in logb.split(b"\n"))]
+    lsatir = logb.split(b"\n")
+    acik = any(l.startswith(b"<<<<<<<") for l in lsatir)
+    mark = []
+    for m in (b"<<<<<<<", b">>>>>>>"):
+        if any(l.startswith(m) for l in lsatir): mark.append(m)
+    if acik:
+        for m in (b"=======", b"|||||||"):
+            if any(l.startswith(m) for l in lsatir): mark.append(m)
     r.chk("DECISION_LOG'da commit'lenmis conflict marker yok (D-236 G-3; olculen=%r)" % (mark,), not mark)
     odd = [p for p in changed if p in ht and ht[p] not in ("100644", "100755")]
     for p in odd: r.say("  normal dosya degil (mod %s): %s" % (ht[p], p))
@@ -757,8 +765,11 @@ def self_test():
         t("G81 baska kararin review kaydi degisti -> FAIL (D-236 G-1)", failed(qb.run("d-200-baska-review"), "frozen_src_m"))
         qr = reviewed("d-200-baska-rapor", extra={"superagent/03_briefs/D-199_INDEPENDENT_REVIEW.md": "x"})
         t("G82 baska kararin review raporu degisti -> FAIL (D-236 G-1)", failed(qr.run("d-200-baska-rapor"), "frozen_src_m"))
-        qm = reviewed("d-200-marker", extra={LOG: "| ID | Karar |\n| **D-100** | eski | ICRA | CLOSED |\n| **D-200** | yeni | ICRA | CLOSED |\n||||||| abc1234\n"})
+        qm = reviewed("d-200-marker", extra={LOG: "| ID | Karar |\n| **D-100** | eski | ICRA | CLOSED |\n<<<<<<< HEAD\n| **D-200** | yeni | ICRA | CLOSED |\n=======\n| **D-200** | diger |\n>>>>>>> master\n"})
         t("G83 DECISION_LOG'da conflict marker -> FAIL (D-236 G-3)", failed(qm.run("d-200-marker"), "conflict marker"))
+        # G86: setext baslik altcizgisi (yalniz =======, <<<<<<< yok) gecerli markdown — PASS olmali
+        qs = reviewed("d-200-setext", extra={LOG: "Bir Baslik\n=======\n| ID | Karar |\n| **D-200** | yeni | ICRA | CLOSED |\n"})
+        t("G86 setext altcizgi yanlis-pozitif degil (D-236 G-3)", qs.run("d-200-setext").fail == 0)
         # D-236 G-4/G-5 negatif testleri
         qn = reviewed("d-200-tests-null")
         # allowlist'i tests:null ile yeniden yaz — decision() ilk commit'te duzgun yazmisti; simdi boz
