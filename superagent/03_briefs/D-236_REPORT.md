@@ -1,0 +1,29 @@
+# D-236 RAPOR — gate sertlestirme
+
+## Degisen dosyalar
+- scripts/ci_gate.py (901 -> 914 satir): tests-in-regression kurali + 2 negatif test (G69/G70)
+- scripts/office_verifier_d139.ps1 (113 -> 117 satir): bos-cikti fail-closed
+- superagent/03_briefs/D-236_PRE_REVIEW.md: FULL_SECURE artefakti (kosuldu — Y-1/O-1/O-2/O-3 bulgulari revizyona islendi)
+
+## Self-test sayimlari (yerel, CI olcer)
+- ci_gate --self-test: 90/90 PASS (88 -> 90, yeni negatif testler)
+
+## FULL_SECURE disposisyonlari
+- Y-1 (yapisal kor nokta: verifier scripts/ testi kosamaz): dogru teshis; ci_gate --self-test zaten
+  ci_verify.sh:37'de her PR'da kosuyor — kural davranislari orada olculuyor. PR-kontrollu-test sinifi
+  tum sistemde ayni; telafi bagimsiz review + operator merge (beyanli gap)
+- O-1: ayri harness dosyasi yok — negatif testler gomulu harness'a yazildi (artifact listesi duzeltildi)
+- O-2: ozel adlar (cors_H18_H23, journal_sha_unchanged) kuraldan acik istisna — G70 ile olculuyor
+- O-3: sablon-pin muafiyeti tasarimdan cikti — pin zaten mevcuttu (ci_gate.py:457-459 olcumu),
+  degisen sablon turevleri protected-path sayilip review'a duser; kapi deligi yok
+
+## Olcum duzeltmesi
+sablon-pini mekanizmasi ZATEN VAR imis (D-235 r5/r6 review'lari ve brief'in ilk surumu kacirmisti) —
+D-236 yalniz tests-in-regression + bos-cikti maddelerine daraldi.
+
+## Gap'ler
+- [GAP: harness_json_runner] — test sayiminin beyan-vs-olcum derin cozumu, D-237 adayi
+- [GAP: pr_kontrollu_test_sinifi] — self-test'ler PR kodundan kosar; telafi review+merge disiplini
+
+## Beyan
+commit/verify/denetim yapilmadi; windows sablon davranisi yalniz CI windows job'unda dogrulanir.

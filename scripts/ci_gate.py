@@ -433,6 +433,12 @@ def gate(root, base_ref, head_ref, branch, run_check=None, r=None):
         viol = frozen_violations(root, base, head, changed, al.get("unfrozen", []) if al_ok else [], num)
         for p, why in viol: r.say("  allowlist disi degisiklik: %s (%s)" % (p, why))
         r.chk("frozen_src_m=0: degisen her yol unfrozen'da, harf duyarli (ihlal=%d)" % len(viol), al_ok and not viol)
+        # D-236: allowlist tests modulleri regresyon tabaninda olmali (tabansiz test listesi bos-beyan uretebilir);
+        # verifier ozel adlari (cors/journal_sha) modul degil — istisna (D-236 on-inceleme O-2: 35 mevcut allowlist kullaniyor)
+        OZEL = ("cors_H18_H23", "journal_sha_unchanged")
+        tabansiz = sorted(x for x in al.get("tests", []) if isinstance(x, str) and x not in OZEL and x not in hreg) if al_ok else []
+        for x in tabansiz: r.say("  tabansiz tests girisi: " + x)
+        r.chk("allowlist tests modulleri regresyon tabaninda (tabansiz=%d)" % len(tabansiz), al_ok and not tabansiz)
         vp = QA + "D-%s-verify.jsonl" % num
         if vp in changed and append_only(root, base, head, vp):
             new = (show(root, head, vp) or b"")[len(show(root, base, vp) or b""):]
@@ -726,6 +732,18 @@ def self_test():
         t("G20 regresyon listesinden modul cikarildi -> FAIL", failed(p.run("d-200-reg"), "regresyon listesi"))
         p = repo(); p.branch("d-200-reg2"); f = p.decision("200", [al, vs, REGRESSION]); f[REGRESSION] = "a 1\nb 2\n"; p.commit(f)
         t("G21 asgari self-test sayisi dusuruldu -> FAIL", failed(p.run("d-200-reg2"), "regresyon listesi"))
+
+        def with_tests(name, tests):
+            q = repo(); q.branch(name)
+            alj = json.dumps({"decision": "D-200", "unfrozen": ["tools/x.py", LOG], "tests": tests})
+            q.commit({BRIEFS + "D-200_allowlist.json": alj,
+                      "scripts/office_verifier_d200.ps1": q.VER.replace("D-NNN", "D-200"),
+                      LOG: q.LOG0 + "| **D-200** | yeni | ICRA | CLOSED |\n", "tools/x.py": "x = 2\n"})
+            return q
+        p = with_tests("d-200-taban", ["zzz_yok"])
+        t("G69 tabansiz tests modulu -> FAIL (D-236)", failed(p.run("d-200-taban"), "tabaninda"))
+        p = with_tests("d-200-taban2", ["a", "cors_H18_H23", "journal_sha_unchanged"])
+        t("G70 tabandaki modul + ozel adlar (cors/journal_sha) -> taban kurali FAIL etmez (D-236)", not failed(p.run("d-200-taban2"), "tabaninda"))
 
         vp = QA + "D-200-verify.jsonl"
 
