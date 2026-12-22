@@ -1,6 +1,8 @@
 # D-231 — genel amacli pilot seridi (hibrit seritler, madde 8 on sarti)
 
 ## Baglam
+Tasarim analizi: operator-onayli hibrit-serit notu (oturum 8021e617124747028bfa83726509b4fb kayitlari,
+2026-12-22; repo disi analiz — UNVERIFIED dis kaynak, operator onayi mesaj kaydinda).
 Pilot tek gorev sablonuna bagli (D205-* dosya cikarimi). Operator karari 2026-12-22: hibrit serit
 tasarimi onaylandi — dogrulanmis serit korunur, yanina serbest-metin genel serit. Kullanicinin
 "bugun tam kapsamli kullanim" hedefi bu karara bagli. Tam analiz: operator-onayli tasarim notu.
@@ -15,6 +17,10 @@ tasarimi onaylandi — dogrulanmis serit korunur, yanina serbest-metin genel ser
 3. Sinirlar (ilk dilim): read-only gorevler (builder'a prompt'ta yazma yasagi beyani),
    kart basina max_acu_limit operatorce (varsayilan 1, tavan 3), gorev metni <= 2000 karakter,
    ayni anda tek genel kart (mevcut pilot_busy semantigi).
+   BEYAN: read-only zorlamasi mekanik DEGIL — prompt beyani + builder self-report (files_changed):
+   [CAPABILITY_GAP: genel_serit_readonly_zorlanmiyor]; prompt-injection'a karsi metin yalniz data
+   olarak isaretlenir, mekanik filtre YOK: [CAPABILITY_GAP: prompt_injection_kontrolu_yok].
+   Telafi: yetki genislemesi yok (operatorun kendi Devin'i), cikti zincir-terminal operator_review.
 4. evaluate(): genel serit kartlarinda finished/waiting_for_user -> WAITING_DECISION/operator_review
    (structured_output serbest-form; schema zorunlulugu YOK — cikti ozeti kartta gosterilir).
    builder_stopped fail-closed aynen. suspended/inactivity dali genel seritte de kosar.
@@ -41,3 +47,8 @@ tasarimi onaylandi — dogrulanmis serit korunur, yanina serbest-metin genel ser
 
 ## Durma kosulu
 Yuksek review bulgusu; journal semasinda geriye-donuk uyumsuzluk gereksinimi.
+Kapsam disi degisiklik (token/CORS/pairing/closure yollari) = derhal dur + YUKSEK sayilir.
+Kapsam: pilot.py genel-serit fonksiyonlari+evaluate/scan/transition serit dallari, control /pilot
+GEN dogrulamasi, konsol genel metin kutusu+GEN kart gorunumu, test_pilot_genel + ci wiring.
+Genel serit zincir-terminaldir: WAITING_DECISION/operator_review son durumdur; formal kabul/ret
+protokolu (closure genisletmesi) bu kararin KAPSAMI DISINDA — operator degerlendirmesi zincir disi.

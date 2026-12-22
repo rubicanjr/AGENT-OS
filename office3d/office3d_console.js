@@ -59,17 +59,21 @@ function install() {
   eTask.placeholder = "T1"; eTask.size = 3; eRole.placeholder = "BUILDER"; eRole.size = 5;
   eAct.placeholder = "TRANSITION:IN_PROGRESS"; eAct.size = 8; eSt.value = "OK"; eSt.size = 3;
   fEmit.append(mk("span", "ctl-sec", "emit"), eTask, eRole, eAct, eSt);
+  const fGen = mk("div", "ctl-row"), gText = mk("input"), gAcu = mk("input");
+  gText.placeholder = "genel görev metni (GEN-… için)"; gText.size = 24; gText.maxLength = 2000;
+  gAcu.placeholder = "acu"; gAcu.size = 2; gAcu.value = "1"; gAcu.title = "ACU limiti 1-3";
+  fGen.append(mk("span", "ctl-sec", "genel"), gText, gAcu);
   const btns = mk("div", "ctl-btns"), out = mk("pre"), queue = mk("div");
   btns.id = "ctlBtns"; out.id = "ctlOut"; out.textContent = "(cikti yok)"; queue.id = "ctlQueue";
   const pilot = mk("pre");
   pilot.style.whiteSpace = "pre-wrap";
   pilot.style.overflowWrap = "anywhere";
   pilot.hidden = true;
-  p.append(head, row, fDid, pilot, fMsg, fEmit, mk("div", "ctl-sec", "NİYET"), btns,
+  p.append(head, row, fDid, pilot, fMsg, fEmit, fGen, mk("div", "ctl-sec", "NİYET"), btns,
            mk("div", "ctl-sec", "ÇIKTI (tail ≤40)"), out,
            mk("div", "ctl-sec", "ONAY KUYRUĞU"), queue);
   document.body.append(p);
-  return { dot, task, btnC, did, warn, msg, eTask, eRole, eAct, eSt, btns, out, queue, pilot };
+  return { dot, task, btnC, did, warn, msg, eTask, eRole, eAct, eSt, btns, out, queue, pilot, gText, gAcu };
 }
 const ui = install();
 const closeButton = mk("button", "run", "Sağlayıcı kaydıyla kapat");
@@ -187,6 +191,10 @@ function buildButtons(list) {
 function intentBody(kind, did) {
   const b = { kind, decision_id: did, task_id: ui.task.value || ui.eTask.value.trim() };
   if (kind === "commit") b.message = ui.msg.value.trim();
+  if (kind === "pilot" && /^GEN-/.test(b.task_id)) {
+    b.task_text = ui.gText.value.trim();
+    b.acu = parseInt(ui.gAcu.value, 10) || 1;
+  }
   if (kind === "emit") {
     b.task_id = ui.eTask.value.trim(); b.role = ui.eRole.value.trim();
     b.action = ui.eAct.value.trim(); b.status = ui.eSt.value.trim();
@@ -219,7 +227,15 @@ function showPilot(card, target) {
     if (ui.eTask.value === autoPilotId) ui.eTask.value = "";
     autoPilotId = "";
   }
-  const lines = [
+  const genel = card.server === "genel-serit-v1";
+  const lines = genel ? [
+    "GENEL ŞERİT · " + card.task_id + " · " + card.state + " · OPERATOR İNCELEMESİ",
+    "Kaynak SHA  " + card.source_sha,
+    "Builder  " + (card.session_id || "Oturum doğrulanmadı"),
+    "Doğrulama  " + card.verification + " (kriptografik değil — çıktıyı builder oturumunda inceleyin)",
+    "Görev metni özeti  " + card.report,
+    "Sonuç: builder oturumunda (Devin arayüzü) — journal'a model metni yazılmaz"
+  ] : [
     "D-205 · " + card.task_id + " · " + card.state,
     "Kaynak SHA  " + card.source_sha,
     "Builder  " + (card.session_id || "Oturum doğrulanmadı"),
@@ -297,7 +313,7 @@ export async function run(kind) {
   if (!badge.online || (kind === "commit" && !gateAllowed)) return;
   const version = invalidate();
   if (kind === "pilot") {
-    if (selected && (selected[2] !== "D-209" || !selected[1].startsWith("D205-"))) {
+    if (selected && (selected[2] !== "D-209" || !/^(D205|GEN)-/.test(selected[1]))) {
       ui.warn.textContent = "Yeni pilot için görev seçimini temizleyin";
       return;
     }
@@ -306,8 +322,18 @@ export async function run(kind) {
       autoPilotId = "D205-" + crypto.randomUUID().slice(0, 12).toUpperCase();
       ui.eTask.value = autoPilotId;
     }
-    if (!/^D205-[A-Z0-9][A-Z0-9_-]{0,17}$/.test(ui.eTask.value.trim())) {
-      ui.warn.textContent = "Görev kimliği örneği D205-01";
+    const tid = ui.eTask.value.trim();
+    if (/^GEN-/.test(tid)) {
+      if (!/^GEN-[A-Z0-9][A-Z0-9_-]{0,17}$/.test(tid)) {
+        ui.warn.textContent = "Genel görev kimliği örneği GEN-01";
+        return;
+      }
+      if (!ui.gText.value.trim()) {
+        ui.warn.textContent = "Genel görev için metin gerekli";
+        return;
+      }
+    } else if (!/^D205-[A-Z0-9][A-Z0-9_-]{0,17}$/.test(tid)) {
+      ui.warn.textContent = "Görev kimliği örneği D205-01 veya GEN-01";
       return;
     }
   }

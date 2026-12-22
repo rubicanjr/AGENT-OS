@@ -197,12 +197,23 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
             return 403, {"error": "isolated_session_required"}
         task_id = body.get("task_id")
         closing = body.get("mode") == "close"
+        genel = isinstance(task_id, str) and pilot.TASK_GEN.fullmatch(task_id) is not None
         fields = {"kind", "task_id", "decision_id"}
         if closing:
             fields.update(pilot.CLOSE_FIELDS, {"mode"})
+        elif genel:
+            fields.update({"task_text", "acu"})
         if (body.get("kind") != kind or body.get("decision_id") != pilot.DECISION or not isinstance(task_id, str)
-                or not pilot.TASK.fullmatch(task_id) or set(body) - {"approval", "confirm"} != fields):
+                or not (pilot.TASK.fullmatch(task_id) or pilot.TASK_GEN.fullmatch(task_id))
+                or set(body) - {"approval", "confirm"} != fields):
             return reject("bad_pilot")
+        # D-231: genel serit girdi sinirlari kontrol duzleminde enforce — metin journal'a HIC girmez
+        if genel and not closing:
+            text = body.get("task_text")
+            acu = body.get("acu", 1)
+            if (not isinstance(text, str) or not 0 < len(text) <= pilot.TEXT_LIMIT
+                    or type(acu) is not int or isinstance(acu, bool) or not 1 <= acu <= pilot.ACU_TAVAN):
+                return reject("bad_pilot")
         try:
             if closing and not pilot.valid_proof(body):
                 return reject("bad_pilot")
@@ -235,7 +246,10 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                 if approval:
                     return approval
             if not closing:
-                card = pilot.submit(task_id, approved=window)
+                if genel:
+                    card = pilot.submit_general(task_id, body["task_text"], body.get("acu", 1), approved=window)
+                else:
+                    card = pilot.submit(task_id, approved=window)
         except pilot.Busy:
             return 409, {"error": "pilot_busy"}
         except pilot.ERRORS:

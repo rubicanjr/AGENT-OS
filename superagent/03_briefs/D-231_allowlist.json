@@ -12,9 +12,11 @@
     "superagent/03_briefs/D-231_allowlist.json",
     "superagent/04_docs_memory_context/qa_reports/D-231.json",
     "superagent/04_docs_memory_context/qa_reports/D-231-review.json",
-    "superagent/04_docs_memory_context/qa_reports/D-231-verify.json",
     "scripts/office_verifier_d231.ps1",
-    "superagent/00_charter/DECISION_LOG.md"
+    "superagent/00_charter/DECISION_LOG.md",
+    "scripts/ci_verify.sh",
+    "scripts/ci_verify.ps1",
+    "scripts/ci_protected_paths.txt"
   ],
   "unfreeze_scope": "genel serit: submit_general + evaluate dali + konsol metin kutusu; D205 seridi davranisi aynen",
   "limits": {
@@ -29,7 +31,11 @@
     "superagent/04_docs_memory_context/qa_reports/D-231.json": 30,
     "superagent/04_docs_memory_context/qa_reports/D-231-review.json": 200,
     "scripts/office_verifier_d231.ps1": 120,
-    "superagent/03_briefs/D-231_allowlist.json": 60
+    "superagent/03_briefs/D-231_allowlist.json": 60,
+    "scripts/ci_verify.sh": 130,
+    "scripts/ci_verify.ps1": 130,
+    "scripts/ci_protected_paths.txt": 45,
+    "superagent/00_charter/DECISION_LOG.md": 400
   },
   "frozen": [
     "tools/office_pilot_sync.py",
