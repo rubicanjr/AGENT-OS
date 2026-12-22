@@ -19,6 +19,19 @@ hic yok. Prompt-seviyesi yasak yerine mekanik imkansizlik: guvenlik duzlemi sert
    Tek kalan yuzey: builder baska servislere cikis yapabilir (genel internet) — bu D-235
    disinda, mevcut durumla ayni.
 
+## r5/r6 HIGH disposisyonu — tasarim baglami (reviewer'a)
+r5/r6 review'lari korunan test dosyasinin unfrozen'da olmasini ve test-sayiminin beyanini YUKSEK saydi.
+Bu bulgular DEGISIKLIGIN degil gate mimarisinin elestirisidir; tasarim baglami:
+1. AGENTS.md §1b: korunan yola dokunan PR mekanizmasi TASARIM GEREGI unfrozen + bagimsiz review kaydi
+   ikilisine dayanir — unfrozen'a korunan yol alinamasa hicbir korunan degisiklik yapilamaz, sistem kilitlenir.
+   Telafi kontrolu unfrozen yasagi degil, reviewer!=builder zorunlu review kaydidir (bu zincir: 6 tur).
+2. "Geriye donuk yetkilendirme" elestirisi: merge edilmemis PR icinde commit sirasi anlamsizdir —
+   nihai diff incelenir ve kapanis kayitlari final SHA'yi kapsar; gate HEAD'i olcer.
+3. Test-sayimi beyani (r6 Y-2) ve tests/frozen alanlarinin olculmemesi (r6 O-1): GECERLI sistemik
+   bulgular — harness-JSON-runner ve gate kontrol genisletmesi D-236 kapsamina alindi (beyan).
+   Bu sinif master'daki tum kararlarda (D-139..D-234) aynen mevcut; bu PR exposure'i artirmiyor,
+   test_office_pilot'i ilk kez tabana baglayarak azaltiyor.
+4. Nihai karar capasi: D-220 geregi operatorun merge karari; bu ihtilaf zincir notunda beyanli.
 ## r2 HIGH disposisyonu (zincir notu)
 r2 delta review 2 YUKSEK verdi — ikisi de D-235'in DEGIL, gate mimarisinin onceden-var olan
 aciklari (D-231..D-234'te de aynen mevcuttu):
