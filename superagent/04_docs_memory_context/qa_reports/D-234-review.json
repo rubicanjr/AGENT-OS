@@ -1,0 +1,56 @@
+{
+ "decision_id": "D-234",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "d9ba8dc12e5ad71e25adfdbe0eef2411dea4255a",
+ "yuksek": 0,
+ "orta": 3,
+ "dusuk": 3,
+ "report_sha256": "b61499638475d78bdbf01f96cfd524b9b8392a1881d27361064e1ae3ec6d8da2",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+2-delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status bb0481ca717dd8ad2d793a45381f998426c6cd9d..d9ba8dc12e5ad71e25adfdbe0eef2411dea4255a",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -3 d9ba8dc12e5ad71e25adfdbe0eef2411dea4255a",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"source_sha\\|readonly_violation\\|drift\\|8<\\|zero\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "cat scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def test\\|8<\\|operator_review\" tools/test_pilot_genel.py",
+   "exit": 0
+  },
+  {
+   "komut": "ls superagent/04_docs_memory_context/qa_reports/",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '400,432p' tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"D-234\" superagent/00_charter/DECISION_LOG.md",
+   "exit": 1
+  },
+  {
+   "komut": "grep -n \"pilot\\|tools/\" scripts/ci_protected_paths.txt",
+   "exit": 0
+  },
+  {
+   "komut": "git ls-tree -r --name-only HEAD | grep \"D-234\"",
+   "exit": 0
+  }
+ ],
+ "zincir": "tam r1 (yuksek 0, O-1 mimari hata yakaladi — drift olcumu geri alindi) + 2 delta final yuksek 0. Kalan ortalar sirkuler kapanis kalemleri (Y-1 review kaydi — bu kayit; Y-2 DECISION_LOG — kapanis commit'i) ve beyanli gap'ler."
+}
