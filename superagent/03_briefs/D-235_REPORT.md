@@ -45,3 +45,8 @@ commit/verify/denetim yapilmadi (builder disiplini); bagimsiz review zinciri isl
   (terminal zaten operator_review, beyanli)
 - D-1: bu rapor/allowlist tutarsizligi giderildi (tests listesi: test_pilot_genel + test_office_pilot)
 - testler 21 -> 23, regression tabani guncel
+
+## Durustluk notu (r3 sonrasi)
+r3 commit'inde str.replace iki özdes blogu birden vurdu: D205 seridinin submit()'i de yanlislikla
+remote_master_sha()ya cevrilmisti. test_office_pilot regresyonu yakaladi (5 FAIL) — D205 geri alindi,
+yalniz GEN seridi remote-pin kullaniyor. Regression kapsaminin degeri kanitla olculdu.

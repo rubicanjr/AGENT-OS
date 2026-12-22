@@ -569,7 +569,7 @@ def submit(task, fetch=api, *, approved=None):
             return cards[task]
         if window[2] or (approved is not None and approved != window):
             raise Busy("pilot_busy")
-        sha = remote_master_sha()  # D-235 r3 O-3: claim yazimindan ONCE, hata claim'siz fail-closed
+        sha = evidence.source_sha()
         card = dict(task_id=task, source_sha=sha, session_id=None, files=[],
                     report=evidence.REPORT, server=evidence.SERVER)
         # Exclusive reservation survives a crash, timeout or lost HTTP response.
