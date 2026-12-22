@@ -292,6 +292,40 @@ class PilotTests(unittest.TestCase):
         sync_enabled = sync.enabled()
         self.assertTrue(sync_enabled)
 
+    def test_cloud_loop_waits_and_verifies(self):
+        # D-232: ilk tur non-terminal, ikinci tur gecerli cikti -> dongu ikinci turda verified yazar
+        import office_pilot_cloud as cloud
+        remote, work = self.sync_repo()
+        self.run_case_submit_only("D205-LOOP")
+        cevaplar = [
+            dict(status="running", status_detail="working", structured_output=None),
+            dict(status="running", status_detail="waiting_for_user", structured_output=self.payload),
+        ]
+        def fake_api(body=None, session=None):
+            return dict(cevaplar.pop(0) if cevaplar else cevaplar_son, session_id=session)
+        cevaplar_son = dict(status="running", status_detail="waiting_for_user", structured_output=self.payload)
+        with patch.object(pilot, "api", fake_api), patch.dict(os.environ, {
+                "GITHUB_ACTIONS": "true", "PILOT_COLLECT_INTERVAL": "1", "PILOT_COLLECT_BUDGET": "20"}):
+            self.assertEqual(cloud.main(), 0)
+        pushed = self.remote_journal(remote)
+        self.assertIn(b"WAITING_DECISION", pushed)
+        self.assertIn(b"verified", pushed)
+
+    def test_cloud_loop_budget_no_terminal(self):
+        # D-232: hep non-terminal -> butce dolunca cikis; terminal yazim YOK, sonuc yesil
+        import office_pilot_cloud as cloud
+        remote, work = self.sync_repo()
+        self.run_case_submit_only("D205-BUDGET")
+        def fake_api(body=None, session=None):
+            return dict(session_id=session, status="running", status_detail="working", structured_output=None)
+        before = self.remote_journal(remote)
+        with patch.object(pilot, "api", fake_api), patch.dict(os.environ, {
+                "GITHUB_ACTIONS": "true", "PILOT_COLLECT_INTERVAL": "1", "PILOT_COLLECT_BUDGET": "2"}):
+            self.assertEqual(cloud.main(), 0)
+        after = self.remote_journal(remote)
+        self.assertEqual(before, after)
+        self.assertNotIn(b"verified", after or b"")
+
     def alien_push(self, remote, work, content, name="alien"):
         alien = os.path.join(os.path.dirname(work), name)
         for cmd in (["git", "clone", remote, alien],

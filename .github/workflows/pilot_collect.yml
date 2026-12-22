@@ -1,8 +1,10 @@
 name: pilot-collect
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "17 * * * *"  # D-232: saatlik watchdog — ilerleme push-tetikli; cron cadence guvenilmez (olculu)
   workflow_dispatch:
+  push:
+    branches: [pilot-state]  # D-232: submission sync-push'u collect'i aninda baslatir
 
 permissions:
   contents: write
@@ -14,8 +16,9 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45  # D-232: butce 40dk + pay
     environment: pilot
-    if: github.ref == 'refs/heads/master'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/pilot-state') || (github.event_name != 'push' && github.ref == 'refs/heads/master')  # D-232
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0 (SHA-pin zorunlu: repo actions politikasi)
         with:
