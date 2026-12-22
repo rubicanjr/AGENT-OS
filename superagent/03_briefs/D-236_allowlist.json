@@ -75,7 +75,10 @@
   "scripts/office_verifier_d229.ps1",
   "scripts/office_verifier_d230.ps1",
   "scripts/office_verifier_d231.ps1",
-  "scripts/office_verifier_d232.ps1"
+  "scripts/office_verifier_d232.ps1",
+  "scripts/office_verifier_d233.ps1",
+  "scripts/office_verifier_d234.ps1",
+  "scripts/office_verifier_d239.ps1"
  ],
  "unfreeze_scope": "ci_gate tests-in-regression + verifier sablon-pini kontrolleri; d139 sablonu bos-cikti fail-closed; baska davranis degismez.",
  "limits": {
