@@ -1,0 +1,92 @@
+{
+ "decision_id": "D-236",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "f55504f79fba9d651560d9047e0b5483b59bcd07",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 4,
+ "report_sha256": "d4246cfa49dabfc46cfc00c61feae65b591a71abbfe288ed0db3932d3fbeb446",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, pre+tam+2-delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07",
+   "exit": 0
+  },
+  {
+   "komut": "git diff e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "git diff -U0 e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- 'scripts/*.ps1' | grep -E '^[+-]' | grep -v '^[+-][+-]' | grep -vc 'DirectorySeparatorChar'",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"tests\\|regression\\|SelfTest\\|self-test\" scripts/ci_gate.py | head -50",
+   "exit": 0
+  },
+  {
+   "komut": "git diff -U0 e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- 'scripts/*.ps1' | grep -E '^[+-]' | grep -v '^[+-][+-]' | grep -v 'DirectorySeparatorChar' | head -80",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"OZEL\" scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --stat e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- scripts/ci_gate.py scripts/office_verifier_d139.ps1 scripts/office_verifier_d236.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '425,445p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"tests\\|IsNullOrWhiteSpace\\|Trim()\\|self-test\" scripts/office_verifier_d139.ps1 | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "git show e73241bbd64ccd2cdcfcd2558a625af1779dc1a8:scripts/office_verifier_d139.ps1 | sed -n '60,90p'",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"reviewed_sha\\|reviewer\\|builder\\|yuksek\\|report_sha256\" superagent/04_docs_memory_context/qa_reports/D-236-review.json",
+   "exit": 2
+  },
+  {
+   "komut": "ls superagent/03_briefs/ | grep -i \"D-236\"; grep -c \"D-236\" superagent/00_charter/DECISION_LOG.md",
+   "exit": 1
+  },
+  {
+   "komut": "grep -n \"ci_gate\\|office_verifier\\|scripts/\" scripts/ci_protected_paths.txt | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '445,480p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"ci_gate\\|self-test\" scripts/ci_verify.sh | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"d116\\|70 \\|DirectorySeparator\\|ds =\\|verifier_d\\|kapsam\\|scope\" superagent/03_briefs/D-236_REPORT.md | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "git diff -U0 e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- 'scripts/*.ps1' | grep '^+' | grep -v '^+++' | sort -u",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --numstat e73241bbd64ccd2cdcfcd2558a625af1779dc1a8..f55504f79fba9d651560d9047e0b5483b59bcd07 -- 'scripts/*.ps1' | sort -k1,1n | tail -4",
+   "exit": 0
+  }
+ ],
+ "zincir": "FULL_SECURE pre-review (brief-only, bulgular revizyona islendi) + tam r1 + 2 delta final yuksek 0. Acik kalanlar: O-1 bootstrap sinirlama (tests listesi bu kararda bos — taban tools/-only, derin cozum harness-runner D-237 adayi; gerekce raporda, operator merge kararina beyanli) + O-2 sirkuler kapanis kalemleri (bu kayit + DECISION_LOG satiri). Olcum duzeltmesi: sablon-pin zaten mevcuttu, karar gercek aciklara daraltildi."
+}
