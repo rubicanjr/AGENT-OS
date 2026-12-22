@@ -2,22 +2,26 @@
  "decision_id": "D-236",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "fb7b60e9cb598f26370e7a59c525eed8a930b909",
+ "reviewed_sha": "c916470c9c3533daae31d71c3b52f4c5e59f5805",
  "yuksek": 0,
- "orta": 3,
+ "orta": 2,
  "dusuk": 3,
- "report_sha256": "0407424e905260d14973ad28e72022243dd07e52d3a8ca96e23a2f5355ecabd5",
+ "report_sha256": "dd8d0da1bfec281e07429e99b0dc3a7f309da2712ad7fd7d7241f1bb5823d414",
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
- "zincir_notu": "G-4/G-5 delta",
+ "zincir_notu": "G-3 yanlis-pozitif delta",
  "builder_model": "devin/swe-2.1",
  "kanit": [
   {
-   "komut": "git diff --name-status d3be4fe764312fce43aa5a34cbe357a3627e7232..fb7b60e9cb598f26370e7a59c525eed8a930b909",
+   "komut": "git diff --name-status fb7b60e9cb598f26370e7a59c525eed8a930b909..c916470c9c3533daae31d71c3b52f4c5e59f5805",
    "exit": 0
   },
   {
-   "komut": "git log --oneline -12 fb7b60e9cb598f26370e7a59c525eed8a930b909",
+   "komut": "git log --oneline -6 c916470c9c3533daae31d71c3b52f4c5e59f5805",
+   "exit": 0
+  },
+  {
+   "komut": "git diff fb7b60e9cb598f26370e7a59c525eed8a930b909..c916470c9c3533daae31d71c3b52f4c5e59f5805 -- scripts/ci_gate.py",
    "exit": 0
   },
   {
@@ -25,31 +29,35 @@
    "exit": 0
   },
   {
-   "komut": "grep -n \"YUKSEK\\|ORTA\\|DUSUK\\|reviewed_sha\\|report_sha256\\|sha256\" superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md superagent/04_docs_memory_context/qa_reports/D-236-review.json",
+   "komut": "cat superagent/04_docs_memory_context/qa_reports/D-236-review.json",
    "exit": 0
   },
   {
-   "komut": "grep -n \"IGNORECASE\\|review artefakti\\|tests alani liste\\|conflict marker\\|def closing\\|def contributed\" scripts/ci_gate.py",
+   "komut": "grep -n \"YUKSEK\\|ORTA\\|DUSUK\\|sha256\\|reviewed_sha\" superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md",
    "exit": 0
   },
   {
-   "komut": "sed -n '1,12p' superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md",
+   "komut": "grep -n \"def closing\" -A18 scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "sed -n '205,290p' scripts/ci_gate.py",
+   "komut": "grep -n \"REVIEWER_REGISTRY\\|url_tipi\\|kritik\" scripts/ci_gate.py | head -20",
    "exit": 0
   },
   {
-   "komut": "grep -n \"append_only\\|LOG\\b\\|journal\" scripts/ci_gate.py | head -30",
+   "komut": "wc -l scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "wc -l scripts/ci_gate.py scripts/review_precheck.py scripts/office_verifier_d233.ps1 scripts/office_verifier_d234.ps1 scripts/office_verifier_d239.ps1 scripts/office_verifier_d236.ps1",
+   "komut": "grep -n \"Merge tavsiyesi\\|Incelenen tam SHA\\|YUKSEK: 0\" superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def case_problems\" -A12 scripts/ci_gate.py",
+   "komut": "git diff fb7b60e9cb598f26370e7a59c525eed8a930b909..c916470c9c3533daae31d71c3b52f4c5e59f5805 -- superagent/00_charter/DECISION_LOG.md",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"setext\\|G86\\|=======\\|c916470\" superagent/03_briefs/D-236_INDEPENDENT_REVIEW.md superagent/04_docs_memory_context/qa_reports/D-236-review.json",
    "exit": 0
   }
  ]
