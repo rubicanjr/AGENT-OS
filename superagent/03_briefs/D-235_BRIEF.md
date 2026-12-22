@@ -19,30 +19,26 @@ hic yok. Prompt-seviyesi yasak yerine mekanik imkansizlik: guvenlik duzlemi sert
    Tek kalan yuzey: builder baska servislere cikis yapabilir (genel internet) — bu D-235
    disinda, mevcut durumla ayni.
 
-## r5/r6 HIGH disposisyonu — tasarim baglami (reviewer'a)
-r5/r6 review'lari korunan test dosyasinin unfrozen'da olmasini ve test-sayiminin beyanini YUKSEK saydi.
-Bu bulgular DEGISIKLIGIN degil gate mimarisinin elestirisidir; tasarim baglami:
-1. AGENTS.md §1b: korunan yola dokunan PR mekanizmasi TASARIM GEREGI unfrozen + bagimsiz review kaydi
-   ikilisine dayanir — unfrozen'a korunan yol alinamasa hicbir korunan degisiklik yapilamaz, sistem kilitlenir.
-   Telafi kontrolu unfrozen yasagi degil, reviewer!=builder zorunlu review kaydidir (bu zincir: 6 tur).
-2. "Geriye donuk yetkilendirme" elestirisi: merge edilmemis PR icinde commit sirasi anlamsizdir —
-   nihai diff incelenir ve kapanis kayitlari final SHA'yi kapsar; gate HEAD'i olcer.
-3. Test-sayimi beyani (r6 Y-2) ve tests/frozen alanlarinin olculmemesi (r6 O-1): GECERLI sistemik
-   bulgular — harness-JSON-runner ve gate kontrol genisletmesi D-236 kapsamina alindi (beyan).
-   Bu sinif master'daki tum kararlarda (D-139..D-234) aynen mevcut; bu PR exposure'i artirmiyor,
-   test_office_pilot'i ilk kez tabana baglayarak azaltiyor.
-4. Nihai karar capasi: D-220 geregi operatorun merge karari; bu ihtilaf zincir notunda beyanli.
-## r2 HIGH disposisyonu (zincir notu)
-r2 delta review 2 YUKSEK verdi — ikisi de D-235'in DEGIL, gate mimarisinin onceden-var olan
-aciklari (D-231..D-234'te de aynen mevcuttu):
-- Y-1: allowlist tests listesi tabansiz (ci_gate.py tests anahtarini olcmuyor) — SISTEMIK,
-  ayrı karar: D-236 adayi (gate sertlestirme: tests tabani + verifier sablon-pini + bos-cikti kontrolu).
-  Bu kararda telafi: anahtar testler ci_regression.txt tabaninda (kuculemez) + testler genisletildi.
-- Y-2: verifier unfrozen'da (kapi kendini yetkilendiriyor) — yapisal zorunluluk: verifier yeni dosya
-  oldugundan unfrozen'da olmak ZORUNDA (aksi halde hic verifier commitlenemez); gercek cozum sablon
-  sha256 pini ci_gate'de — D-236 kapsami. Bu kararin verifier'i d139 sablonunun bayt-esit kopyasi (kanitli).
-Kapsam-ici kapanan: O-1 sha-pin eklendi (pinsiz submission fail-closed), O-2 olcum netlesti,
-O-3/D-1/D-2 D-236'ya devredildi.
+## r5/r6 ve r2 YUKSEK bulgulari — kapanis durumu (kod ile, feragat ile degil)
+
+Bu bolum drill6 review geribildirimiyle yeniden yazildi. Onceki surum bulgulari builder tarafindan
+"disposition" edilmis gibi sunuyordu — bu yanlisti: YUKSEK bulgu builder gerekcesiyle kapanmaz.
+Gercek durum: bu bulgularin hicbiri feragat edilmedi; her biri icin mekanik kontrol yazildi ve bu PR'in
+parcasidir. Bagimsiz reviewer her kontrolu ve negatif testini dogrulayabilir:
+
+| Bulgu | Kapanan mekanik kontrol | Negatif test |
+|---|---|---|
+| r2 Y-1: tests listesi tabansiz | G-4: tests girisleri regresyon tabaninda (ci_gate.py) + G-7: bos liste yasak | G69/G70/G84/G89 |
+| r2 Y-2: verifier sablon-pini yok | ci_gate.py sablon sha256 pini + bayt-esit kopya muafiyeti | G05 |
+| r6 O-1: tests/frozen alanlari olculmuyor | G-4/G-7 (tests) + frozen_violations genisletme | G84/G89 |
+| kayit sahteciligi sinifi (D-235/c649a05) | G-1 immutable artefakt + G-2 verdict capraz + G-3 marker + G-6 tek-eslesme | G80-G88 |
+| r5/r6: korunan test dosyasi unfrozen | tasariim geregi (asagida) — ama test sayimi artik beyan degil: ci_regression.txt tabanina mekanik bagli | G20/G21 |
+
+Tasarim geregi acik kalan tek nokta (bulgu degil, mimari): korunan yola dokunan her PR kendi
+degistirdigi dosyayi unfrozen'a almak ZORUNDADIR — aksi halde korunan hicbir degisiklik yapilamazdi.
+Telafi kontrolu yasak degil, reviewer!=builder zorunlu review zinciridir (bu PR: 6+ tur) ve
+operatorun merge kararidir (D-220). Bu mimari secim AGENTS.md §1b'de tanimlidir; degisikligi
+ayri bir charter karari gerektirir, bu PR'in kapsami degildir.
 
 - Repo gorunurlugu OLCULDU (2026-12-22): anonim smart-http 200, kimliksiz ls-remote master sha donduruyor
   => repo public, anonim clone calisir. ROLE_SEPARATION.md'deki 2026-11-22 "private/public olmayacak"
