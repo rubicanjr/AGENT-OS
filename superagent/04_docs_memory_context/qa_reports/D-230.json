@@ -1,0 +1,9 @@
+{
+ "decision": "D-230",
+ "kriterler": {
+  "dogruluk": 3, "kapsam": 5, "olcum": 5, "fail_closed": 5,
+  "limit": 5, "test": 5, "dokuman": 5, "gap_beyani": 5
+ },
+ "total": 38,
+ "not": "dogruluk 3: bagimsiz verify henuz yok (CI + review bekleniyor)"
+}

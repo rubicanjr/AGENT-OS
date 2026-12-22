@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0 (SHA-pin zorunlu: repo actions politikasi)
         with:
           ref: master
+          fetch-depth: 0  # D-230: scan kaynak sha'nin git objelerine erisir; depth-1 eksik birakir
       - name: tek-gecis toplayici
         env:
           DEVIN_API_KEY: ${{ secrets.DEVIN_API_KEY }}

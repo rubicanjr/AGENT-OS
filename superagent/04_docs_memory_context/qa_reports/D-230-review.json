@@ -1,0 +1,63 @@
+{
+ "decision_id": "D-230",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "2960510afa7cdd26eaa21a95778277c10f2008bb",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 3,
+ "report_sha256": "618524cb688dc0cfcc40c058cc5ae8c46835543543903955bc69db7ad4734f39",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam+delta zinciri)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status 521aa9a0700bd1ca7ff78335045104dfa62f33f7..2960510afa7cdd26eaa21a95778277c10f2008bb",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline --no-decorate 521aa9a0700bd1ca7ff78335045104dfa62f33f7..2960510afa7cdd26eaa21a95778277c10f2008bb",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '355,410p' tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/office_pilot.py tools/test_office_pilot.py .github/workflows/pilot_collect.yml superagent/03_briefs/D-230_BRIEF.md superagent/03_briefs/D-230_REPORT.md",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,90p' superagent/03_briefs/D-230_INDEPENDENT_REVIEW.md",
+   "exit": 2
+  },
+  {
+   "komut": "cat superagent/04_docs_memory_context/qa_reports/D-230-review.json",
+   "exit": 1
+  },
+  {
+   "komut": "sed -n '185,250p' tools/test_office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"office_pilot\\|pilot_collect\" scripts/ci_protected_paths.txt",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"review\\|yuksek\\|report_sha256\\|protected\" scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -rn \"source_line\" tools/office_pilot.py tools/office_pilot_cloud.py tools/office_pilot_sync.py",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 521aa9a0700bd1ca7ff78335045104dfa62f33f7..2960510afa7cdd26eaa21a95778277c10f2008bb -- tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '30,120p' tools/office_pilot.py",
+   "exit": 0
+  }
+ ]
+}

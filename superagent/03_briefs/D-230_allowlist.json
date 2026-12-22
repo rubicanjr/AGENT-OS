@@ -1,0 +1,37 @@
+{
+ "decision": "D-230",
+ "unfrozen": [
+  ".github/workflows/pilot_collect.yml",
+  "tools/office_pilot.py",
+  "tools/test_office_pilot.py",
+  "superagent/03_briefs/D-230_BRIEF.md",
+  "superagent/03_briefs/D-230_REPORT.md",
+  "superagent/04_docs_memory_context/qa_reports/D-230.json",
+  "scripts/office_verifier_d230.ps1",
+  "superagent/03_briefs/D-230_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-230-review.json",
+  "superagent/00_charter/DECISION_LOG.md",
+  "superagent/03_briefs/D-230_allowlist.json"
+ ],
+ "unfreeze_scope": "workflow: fetch-depth 0; office_pilot: evaluate() suspended-dal; testler: 3 yeni suspended testi; kayitlar",
+ "limits": {
+  ".github/workflows/pilot_collect.yml": 45,
+  "tools/office_pilot.py": 480,
+  "tools/test_office_pilot.py": 790,
+  "superagent/03_briefs/D-230_BRIEF.md": 90,
+  "superagent/03_briefs/D-230_REPORT.md": 90,
+  "superagent/04_docs_memory_context/qa_reports/D-230.json": 30,
+  "scripts/office_verifier_d230.ps1": 120,
+  "superagent/03_briefs/D-230_INDEPENDENT_REVIEW.md": 220,
+  "superagent/04_docs_memory_context/qa_reports/D-230-review.json": 200,
+  "superagent/03_briefs/D-230_allowlist.json": 40
+ },
+ "frozen": [
+  "close/receipt akisi",
+  "submit/pairing akisi",
+  "sync.push/pull ic mantigi"
+ ],
+ "tests": [
+  "test_office_pilot"
+ ]
+}
