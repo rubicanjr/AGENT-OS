@@ -1,0 +1,96 @@
+{
+ "decision_id": "D-239",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "215149a6b4bf8992408632840ebb0b8cb302a8be",
+ "yuksek": 0,
+ "report_sha256": "a1b582ce9fde23d19740cc4018f1d9f285a393732785ecd2d995b7f6afe90221",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu, tam zincir)",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "cat scripts/ci_protected_paths.txt",
+   "exit": 0
+  },
+  {
+   "komut": "diff <(sed 's/D-139/D-239/g' scripts/office_verifier_d139.ps1) scripts/office_verifier_d239.ps1",
+   "exit": 2
+  },
+  {
+   "komut": "grep -n \"verifier\\|DryRun\\|BaseRef\" scripts/ci_verify.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "git diff origin/master...215149a6b4bf8992408632840ebb0b8cb302a8be -- .github/workflows/verify.yml",
+   "exit": 0
+  },
+  {
+   "komut": "python3 scripts/verifier_copy_check.py; echo exit=$?",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"D-239\" superagent/00_charter/DECISION_LOG.md | head -5; wc -l .github/workflows/verify.yml",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"is_protected\\|review\\|PROTECTED\" scripts/ci_gate.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum .github/workflows/verify.yml; wc -l scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"unfrozen\\|frozen\\|allowlist\" scripts/ci_gate.py | sed -n '1,60p'",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"d139\\|base\\|head\\|template\\|show\" scripts/verifier_copy_check.py | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"unfreeze_scope\\|limits\\|tests\\|scope\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --name-status --no-renames origin/master...215149a6b4bf8992408632840ebb0b8cb302a8be",
+   "exit": 0
+  },
+  {
+   "komut": "git ls-tree -r --name-only origin/master | grep -c \"D-239\"; git show origin/master:superagent/00_charter/DECISION_LOG.md | grep -c \"D-239\"",
+   "exit": 1
+  },
+  {
+   "komut": "python3 -c \"import sys; sys.path.insert(0,'scripts'); import ci_gate; pats=[l.strip() for l in open('scripts/ci_protected_paths.txt') if l.strip() and not l.startswith('#')]; print(ci_gate.is_protected('.github/workflows/verify.yml', pats))\"",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '330,345p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '440,470p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"check_review\\|needs_review\\|critical\" scripts/ci_gate.py | sed -n '1,40p'",
+   "exit": 0
+  },
+  {
+   "komut": "grep -vc '^#' scripts/ci_regression.txt; grep -c '^[a-z]' scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "grep -h '\"dogruluk\"' superagent/04_docs_memory_context/qa_reports/D-23*.json | sort | uniq -c",
+   "exit": 0
+  }
+ ],
+ "orta": 2,
+ "dusuk": 4,
+ "zincir": "tam zincir"
+}
