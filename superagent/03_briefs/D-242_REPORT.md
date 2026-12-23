@@ -26,6 +26,12 @@ O-6 kaniti: verifier limit olcumu kod okumasiyla dogrulandi — office_verifier_
 satir sayar, `$n -le $lim` karsilastirmasiyla AddChk FAIL uretir; windows CI dry-run bu mekanizmayi PR'da kosutur
 (execute-kaniti CI kaydinda). pwsh bu VM'de olmadigindan yerel execute kosulmadi (beyan).
 
+windows CI kok neden (kanitli): runner TEMP'i 8.3 kisa-ad (RUNNER~1) icerir; self-test token dizini
+kanoniklestirilmemis oldugundan receipts'in fail-closed `root.resolve() == root` denetimi 503 uretiyordu
+(yalniz test ortami; uretim LOCALAPPDATA kisa-ad icermez). Mekanizma linux'ta symlink simulasyonuyla
+yeniden uretildi (ValueError pilot_unavailable) ve .resolve() duzeltmesi windows CI'da yesillendi (run 51248817731).
+Bilinen not (dusuk): sbase tarafi resolve'suz birakildi — ROOT zaten :8'de resolve edildiginden pratik etki yok.
+
 ## TRAP raporu
 T3: pilot.available() test ortaminda False cikiyordu — isolated_journal_required; izole .d209-c62
 ortami kurularak gercek endpoint olcumu yapildi (mock yok).

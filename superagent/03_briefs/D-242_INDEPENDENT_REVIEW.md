@@ -1,122 +1,92 @@
 # D-242 DELTA REVIEW — Gercek Durum (kanita bagli)
 
-Kapsam: `git diff 2f1bf5a6104c7eb2599286384264db37d3ae4e74..8419a0a12a956a90811e7000b20a0afb22f6a717`
-Delta 3 commit: `0b88daa` (r2 review kaydi + O-5/O-6 rapor duzeltmeleri), `3e23f8e` (DECISION_LOG kapanis satiri),
-`8419a0a` (C62 mkdtemp benzersiz dizin).
-Degisen dosyalar (5): `superagent/00_charter/DECISION_LOG.md` (M), `superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md` (A),
-`superagent/03_briefs/D-242_REPORT.md` (M), `qa_reports/D-242-review.json` (A), `tools/office_control.py` (M).
+Kapsam: `git diff 1a92e0d8dcad303a8c5f570c2c64938b3b175fc2..5a783d426fb517ada16eafcd49695cce82352814`
+Incelenen tam SHA: `5a783d426fb517ada16eafcd49695cce82352814` (base `origin/master`, onceki tur `1a92e0d8dcad303a8c5f570c2c64938b3b175fc2`)
 
 Olculen gercekler:
-- `tools/office_control.py` = 699 satir (limit 700, pay 1) — allowlist limitiyle uyumlu, asim yok.
-- `/pilot` bicim denetimi `tools/office_control.py:415` = `pilot.TASK.fullmatch(task_id) or pilot.TASK_GEN.fullmatch(task_id)`;
-  submit yolu `:251` ile ESIT. `pilot.available()` / `self.session` kosullari korunmus (`:412-416`).
-- C62 self-testi `:550` durum kodunu olcuyor: GEN-/D205- icin `status in (200, 404)`, bozuk kimlik icin `error == "invalid_pilot"`.
-  503/403 artik yesil VEREMEZ.
-- `:546` artik `Path(tempfile.mkdtemp(dir=ROOT, prefix=".d209-c62"))`; `tempfile` `:4`'te import edilmis (NameError riski yok);
-  env geri yukleme + `shutil.rmtree` `:547-548` `try/finally` icinde.
-- `sha256(D-242_INDEPENDENT_REVIEW.md)` = `9470c7a429a2f6f22284bcc98b8a3afd295c3c384b0d6c32ce4c53631ce22922`;
-  `D-242-review.json` icindeki `report_sha256` ile BAYT ESIT (kayit sahteciligi yok, olculdu).
-- Review kaydi: `reviewer="deepseek"`, `builder="devin"` (ayri kimlik), `yuksek=0`, `reviewed_sha=2f1bf5a...`.
-  Rapor govdesinde verdict satiri TEK eslesme; onceki tur sayimi kucuk-harfli `yuksek=0 orta=4 dusuk=0` bicimiyle yazilmis
-  (kapi regex'i `Y[UÜ]KSEK\s*:?\s*(\d+)` bu bicimi yakalamaz — G-6 kurali ihlal edilmemis).
-- `scripts/office_verifier_d242.ps1:28-34` limit olcumu: `Get-Content ... .Count` + `$n -le $lim` -> asimda AddChk FAIL;
-  dosya yoksa `MISSING`/`$false` (fail-closed). `:50` frozen olcumu git hatasinda `$violN=1` -> FAIL (fail-closed).
-- `tools/office_control.py` KORUNAN YOL (`scripts/ci_protected_paths.txt:7`).
-- KRITIK ZINCIR GOZLEMI: review kaydi `0b88daa`'da eklenmis, korunan kod degisikligi (`mkdtemp`) ise `8419a0a`'da,
-  yani review'dan SONRA gelmis. `scripts/ci_gate.py:413-417` "review'dan sonra yalniz kapanis yollari degisti" kontrolu
-  `tools/office_control.py`'yi ihlal olarak sayar -> `gate` job'u bu PR'da YESIL OLAMAZ (fail-closed, atlatma degil).
+- Delta yalniz 2 dosya: `superagent/03_briefs/D-242_BRIEF.md` (M), `tools/office_control.py` (M). `scripts/ci_regression.txt`, allowlist, verifier, workflow, DECISION_LOG bu delta'da DEGISMEDI (olculdu).
+- `tools/office_control.py` delta = TEK satir, yalniz `self_test()` icinde: `:460` `Path(tempfile.mkdtemp(prefix="d125_")).resolve()`. Uretim yolu (handler/`/pilot`/`/intent`) degismedi.
+- `/pilot` bicim denetimi `:415` `pilot.TASK.fullmatch(task_id) or pilot.TASK_GEN.fullmatch(task_id)`; submit yolu `:251` ile AYNI ifade (esitlik korunuyor). Bozuk kimlik hala `:416` 403 `invalid_pilot`.
+- C62 testi `:550` `status in (200, 404)` + bozuk kimlik `invalid_pilot` — fail-open degil.
+- `tools/office_control.py` = 699 satir, limit 700 (pay 1). `scripts/ci_regression.txt:1` `office_control 42` (liste kuculmemis).
+- Review kaydi: `reviewer="deepseek"`, `builder="devin"`, `reviewed_sha=8419a0a12a956a90811e7000b20a0afb22f6a717`, `yuksek=0`, `orta=1`, `dusuk=2`, `report_sha256=9434bf6b...`; `sha256(D-242_INDEPENDENT_REVIEW.md)` = `9434bf6b...` -> BAYT ESIT (kayit sahteciligi yok, olculdu).
+- `8419a0a` head'in ATASI (merge-base exit 0) ancak head'in son 3 commit'i `5a783d4`, `27aeea3`, `1a92e0d` -> `8419a0a` bu uclunun gerisinde; yani `27aeea3`'teki `.resolve()` degisikligi review kapsamina GIRMIYOR.
+- `python3 tools/office_control.py --self-test` KOSULMADI (salt-okunur kurali reddetti). Self-test sonucu UNVERIFIED.
 
 ## A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi atlatma: review kaydi olmadan korunan yol merge | `scripts/ci_gate.py:339-353`, `ci_protected_paths.txt:7` | `check_review` kayit yoksa FAIL; `gate` BASE'deki `ci_gate.py` ile kosar | Kayit artik agacta; koken mekanik kanitlanamaz (beyanli gap) |
-| Review'dan sonra korunan kod degisikligi (delta review sarti) | `scripts/ci_gate.py:413-417`, `tools/office_control.py:546` | `reviewed_sha..head` kapanis-disi yol -> FAIL | Kapi kirmizi kalir; merge mekanik ENGELLI (fail-closed) |
-| Kapi girdilerini PR'in yazmasi (allowlist/verifier) | `D-242_allowlist.json`, `office_verifier_d242.ps1` | Kapi allowlist + korunan listeyi BASE'den okur | `pull_request` olayinda workflow/olcum betikleri PR surumudur (beyanli `ci_tanimi_pr_icinden`) |
-| Donmus dosyanin gorunmeden degismesi | `ci_gate.py --frozen-only` (verifier:43) | `--no-renames`, harf duyarli, `frozen_src_m=0` | NTFS harf duyarsizligi UNVERIFIED (beyanli) |
-| Testin sahte yesil vermesi | `tools/office_control.py:550` | Durum kodu 200/404 ile sinirli | Test bicim kabulunu olcer, kart icerigini olcmez (kapsam geregi) |
-| Test ortaminin repoya sizmasi | `tools/office_control.py:546-548` | `mkdtemp` benzersiz dizin + `try/finally` + rmtree | Surec oldurulurse bos dizin kalir; git bos dizin izlemez (zararsiz) |
-| Kullanici makinesinde istenmeyen kod | `tools/office_control.py` (tam dosya) | Delta yalniz self-test blogu + tek satir denetim; yeni subprocess/ag/egress YOK | Yok (delta kapsaminda) |
-| Kayit butunlugu: review/verify kaydi sahteligi | `qa_reports/D-242-review.json` | `report_sha256` (olculdu: esit), `reviewed_sha` atalik, `reviewer != builder`, verdict capraz dogrulama | Koken kanitlanamaz (beyanli `review_provenance`) |
+| Kapi atlatma: olcmeden yesil | `scripts/ci_gate.py:413-417` | `reviewed_sha` atalik + "review'dan sonra yalniz kapanis yollari" kontrolu; korunan kod degisimi -> FAIL | Bu PR'da gate KIRMIZI kalir (fail-closed); atlatma yok |
+| Kapinin girdilerini PR'in yazmasi | `D-242_allowlist.json`, `office_verifier_d242.ps1` | Kapi allowlist/korunan liste/regresyon tabanini BASE'den okur | Bu delta'da bu dosyalar DEGISMEDI; `pull_request` olayinda workflow PR surumu (beyanli `ci_tanimi_pr_icinden`) |
+| Donmus dosya gizli degisimi | `tools/office_control.py:460` | `--no-renames`, harf duyarli, korunan yol listesi | Degisiklik GORUNUR (tek satir, rename yok); gizleme yok |
+| Kullanici makinesinde kod: token/subprocess/path | `:98` `token_dir()`, `:462` `TDIR_ENV`, `:618` `subprocess.run` | Token repo disi (`TDIR_ENV`), `:150-151` verifier yolu `scripts/` disina cikamaz, `:618` yalniz self-test | `.resolve()` yalniz TEST dizinini kanoniklestirir; uretim token yolunu degistirmez |
+| Kayit butunlugu (review/verify sahteligi) | `qa_reports/D-242-review.json:5` | `report_sha256` (olculdu: esit), `reviewed_sha` atalik, `reviewer != builder`, verdict capraz dogrulama (`ci_gate.py:390-394`) | Koken mekanik kanitlanamaz (beyanli `review_provenance`); `reviewed_sha` head'i KAPSAMIYOR |
+| Beyanli capability gap'ler | `AGENTS.md` §1b, `ROLE_SEPARATION.md` §8 | `branch_protection_yok`, `ci_tanimi_pr_icinden`, `review_provenance`, `harf_duyarsiz_disk` beyanli | Beyanlar dogru ve eksiksiz; telafi (gate fail-closed + operator merge) gercek |
 
 ## B) Bulgular
 
-Onceki tur bulgularinin durumu (onceki tur sayimlari: yuksek=0 orta=2 dusuk=2):
+Onceki tur bulgularinin durumu:
 
-- **O-1 (C62 durum kodu) — KAPANDI.** `tools/office_control.py:550` `status in (200, 404)`; 503/403 yesil veremez.
-- **O-2 (env sizintisi / test dizini) — KAPANDI.** `:547-548` `try/finally`; bu turda `:546` mkdtemp ile daha da sertlesti.
-- **O-3 (limit payi) — KAPANDI.** 699 satir / limit 700 (olculdu).
-- **O-4 (korunan yolda review kaydi yok) — KAPANDI.** `qa_reports/D-242-review.json` + `D-242_INDEPENDENT_REVIEW.md`
-  bu delta'da eklendi; `report_sha256` olculen sha ile esit.
-- **O-5 (rapor metni review'i "tamam" ima ediyor) — KAPANDI.** Kayit artik gercekten agacta; ima gercege donustu.
-- **O-6 (verifier limit olcumu fail-open olabilir) — KAPANDI (kod okumasiyla).** `office_verifier_d242.ps1:28-34`
-  `$n -le $lim` -> asimda FAIL, dosya yoksa FAIL. Negatif test EXECUTE edilmedi: UNVERIFIED (kosulmadi).
-- **D-1 (brief "GET /pilot" diyor, uygulama POST) — ACIK.** `D-242_BRIEF.md` bu delta'da degismedi; `tools/office_control.py:412`
-  `do_POST` icinde. Davranis dogru, dokuman yanlis yuzeyi adlandiriyor.
-- **D-2 (surec oldurulurse sabit test dizini kalir) — KAPANDI.** `:546` `mkdtemp` benzersiz dizin; eski `.d209-c62`
-  kullanici verisi artik silinmiyor (commit mesajindaki negatif test iddiasi bu kodla tutarli).
+- **D-1 (brief "GET /pilot" diyor, uygulama POST) — KAPANDI.** `D-242_BRIEF.md:10` artik "POST /pilot"; uygulama `tools/office_control.py:412-415` POST. Metin-kod tutarli (olculdu).
+- **O-1 (C62 durum kodu fail-open) — KAPANDI.** `tools/office_control.py:550` `in (200, 404)`; 403/503 yesil veremez.
+- **O-2 (env sizintisi / test dizini) — KAPANDI.** `:547-548` `try/finally`; `:546` mkdtemp `dir=stream.ROOT`.
+- **O-3 (limit payi) — KAPANDI.** 699/700 (olculdu).
+- **O-4 (korunan yolda review kaydi yok) — KAPANDI.** `qa_reports/D-242-review.json` + `D-242_INDEPENDENT_REVIEW.md` agacta.
+- **O-5 (rapor review'i "tamam" ima ediyor) — KAPANDI.** Kayit gercekten agacta.
+- **O-6 (verifier limit olcumu fail-open) — KAPANDI (kod okumasiyla).** `scripts/office_verifier_d242.ps1:28-34`.
+- **O-7 (review'dan sonra korunan kod degisikligi) — KISMEN KAPANDI / ACIK.** Kayit `reviewed_sha`'si `2f1bf5a` -> `8419a0a`'ya cekildi, ama `8419a0a` head'in son 3 commit'inin gerisinde; `27aeea3`'teki `tools/office_control.py:460` `.resolve()` degisikligi hala review kapsami DISINDA. Kapi bu durumu `ci_gate.py:413-417` ile YAKALAR (fail-closed) -> merge mekanik ENGELLI, atlatma yok. Kalan is: `5a783d4`'u kapsayan delta review kaydi (`reviewed_sha=5a783d4`).
 
 Yeni bulgular:
 
-- **O-7 — ORTA — `tools/office_control.py:546` + `qa_reports/D-242-review.json:5` + `scripts/ci_gate.py:413-417`.**
-  Senaryo: review kaydi `reviewed_sha=2f1bf5a...` gosteriyor, ancak korunan dosyada (`mkdtemp` duzeltmesi) review'dan
-  SONRA, `8419a0a`'da degisiklik yapilmis. Kapi bunu "review'dan sonra kapanis yolu disi degisiklik" olarak FAIL eder;
-  yani merge mekanik olarak engelli (atlatma YOK, fail-closed calisiyor). Ancak mevcut review kaydi HEAD'i KAPSAMIYOR:
-  `mkdtemp` degisikligi bagimsiz incelemeden gecmemis durumda ve review raporundaki `sha256sum` kaniti artik gecersiz
-  (dosya degisti). Onerilen duzeltme: `8419a0a`'yi kapsayan delta review kaydi uret (reviewed_sha=8419a0a) ya da
-  mkdtemp degisikligini geri alip ayri PR'a tasi. Isaret: kapi davranisi UNVERIFIED (kosulmadi) — `ci_gate.py` kod
-  yolundan okundu, CI log'undan dogrulanmadi.
-- **D-3 — DUSUK — `tools/office_control.py:546` + `.gitignore:29`.**
-  Senaryo: surec `try` icinde oldurulurse `.d209-c62<rastgele>` dizini kalir; `.gitignore` deseni yalniz
-  `/.d209-?*/pilot.jsonl` dosyasini kapsar, dizinin kendisini degil. Git bos dizin izlemedigi icin repoya sizmaz;
-  yalniz `pilot.jsonl` kalirsa da ignore kapsar. Etki kozmetik. Onerilen duzeltme: deseni `/.d209-?*/` olarak dizin
-  duzeyine genislet (kapanis yolu degil -> delta review gerekir; dusuk oncelik).
+- **O-8 — ORTA — `superagent/04_docs_memory_context/qa_reports/D-242-review.json:5` + `tools/office_control.py:460`.**
+  Senaryo: review kaydi `reviewed_sha=8419a0a` gosteriyor; head'de korunan dosyada (`:460` `.resolve()`) review sonrasi degisiklik var. Kayit "head'i inceledim" izlenimi veriyor ama korunan kodun son hali incelenmedi. Etki: kapi kirmizi -> merge bloklu (fail-closed), yani guvenlik acigi degil; ancak kayit ile agac arasinda kapsam uyusmazligi var ve operator "review tamam" sanabilir.
+  Onerilen duzeltme: `reviewed_sha=5a783d426fb517ada16eafcd49695cce82352814` (veya head) ile yeni review kaydi + `report_sha256` guncel raporla esit; `.resolve()` degisikligini kapsayan tek satirlik delta review notu.
+  (Kapi davranisi UNVERIFIED (kosulmadi) — `ci_gate.py` kosulmadi, yalniz `:413-417` kod okumasi.)
 
-Kapsam disi birakilanlar: `/pilot` lookup'in desen-agostik olmasi (`tools/office_pilot.py:344`) ve submit yolunun GEN-'i
-zaten kabul etmesi (`tools/office_control.py:251`) pre-existing davranistir; bu PR exposure'i ARTIRMIYOR (GEN- kimlikler
-zaten submit edilebiliyordu; sorguya bicim kabulu eklemek yeni yetki acmiyor, lookup dict-key oldugu icin yeni yol acmiyor).
+- **D-4 — DUSUK — `superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md:54` vs `D-242_BRIEF.md:10`.**
+  Senaryo: r3 raporu D-1'i "ACIK" listeliyor; bu delta D-1'i kapatti. Rapor reviewer'in bayt degismemis ciktisi oldugu icin builder duzeltemez; ama kayit artik agacla celisiyor (rapor "ACIK", agac "kapali"). Karar kaydi okunurlugu bozuluyor.
+  Onerilen duzeltme: yeni delta review'da D-1'i "KAPANDI (5a783d4)" olarak yaz; eski raporu DEGISTIRME.
 
-## Kapsam-disi mimari gozlemler (D-24x karar adaylari)
+- **D-5 — DUSUK — `tools/office_control.py:460` (asimetri).**
+  Senaryo: `base` `.resolve()` ile kanoniklestirildi, `sbase` (`dir=str(ROOT)`) kanoniklestirilmedi. `ROOT` `:8`'de zaten `resolve()` edildigi icin pratikte sorun yok; ancak ileride `ROOT` degisirse ayni 8.3 kisa-ad hatasi `sbase` tarafinda tekrar eder.
+  Onerilen duzeltme: `sbase` icin de `.resolve()` (tek satir, limit payi 1 icinde kalir) ya da `:460`'a "ROOT zaten resolve" yorumu.
 
-1. `[CAPABILITY_GAP: review_provenance]` — review kaydinin gercekten bagimsiz oturumdan geldigi mekanik kanitlanamiyor;
-   D-220 sonrasi guven capasi operatorun merge karari. Bu PR'da `report_sha256` tutuyor ama koken beyan. (D-24x aday)
-2. `[CAPABILITY_GAP: ci_tanimi_pr_icinden]` — `pull_request` olayinda workflow ve olcum betikleri PR surumudur;
-   `gate` job'unu etkisizlestiren bir PR'i yalniz CODEOWNERS durdurur, branch protection yok. (D-24x aday)
-3. `[CAPABILITY_GAP: branch_protection_yok]` — `master` zorunlu check'leri platformca zorlanmiyor; kurallar ajan disiplini.
-   Bu PR'da Devin merge etmedigi surece etki yok. (D-24x aday)
-4. Squash-merge sonrasi `reviewed_sha`'nin `master` tarihinde bulunmamasi yapisal sonuctur; bulgu degildir.
-5. Zincir icinde onceki tur kayitlarinin HEAD'i kapsamamasi durenksiz ara durumdur; kapanis commit'inde son tur raporuyla
-   degisir. Bulgu degildir. (Bu turda gozlenen O-7 bu istisnaya GIRMEZ: fark, kapanis commit'inde degil, korunan KOD
-   dosyasinda ve review kaydindan sonra olusmustur.)
+Kapsam-disi mimari gozlemler (D-24x karar adaylari):
+1. `review_provenance`: review kaydinin kokeni mekanik kanitlanamaz; D-220 sonrasi guven capasi operatorun merge karari. Bu PR'da `report_sha256` tutuyor ama koken beyan. (D-24x aday)
+2. `ci_tanimi_pr_icinden`: `pull_request` olayinda workflow/olcum betikleri PR surumudur; `gate` job'unu etkisizlestiren PR'i yalniz CODEOWNERS durdurur, branch protection yok. (D-24x aday)
+3. `branch_protection_yok`: `master`'a dogrudan push / kirmizi CI ile merge teknik olarak mumkun; kurallar ajan disiplini. (D-24x aday)
+4. Squash-merge sonrasi `reviewed_sha`'nin `master` tarihinde bulunmamasi yapisal sonuctur; bulgu degildir. Zincir ara kayitlarinin `reviewed_sha`'si HEAD'i kapsamayabilir — bu turda O-8 bu istisnaya GIRMEZ, cunku fark kapanis commit'inde degil korunan KOD dosyasinda (`tools/office_control.py:460`).
 
 ## C) Sonuc
 
 YUKSEK: 0 ORTA: 1 DUSUK: 2
 
-Incelenen tam SHA: `8419a0a12a956a90811e7000b20a0afb22f6a717` (base `origin/master`, onceki tur `2f1bf5a6104c7eb2599286384264db37d3ae4e74`).
-
-Merge tavsiyesi: **HAYIR — su an merge edilmemeli.** Gerekce: `tools/office_control.py` korunan yoldur
-(`scripts/ci_protected_paths.txt:7`) ve `mkdtemp` degisikligi review kaydindan (`0b88daa`) sonra (`8419a0a`) gelmistir;
-`ci_gate.py:413-417` geregi `gate` job'u kirmizi kalir ve mevcut review kaydi HEAD'i kapsamaz. Kod degisikliginin
-kendisi dogru ve exposure artirmiyor (tek satir bicim genisletmesi submit ile esit, C62 testi guclendirilmis, mkdtemp
-ile test izolasyonu iyilesmis, limit payi 1). Yapilmasi gereken: (1) `8419a0a`'yi kapsayan delta review kaydi
-(`reviewed_sha=8419a0a`, `report_sha256` guncel raporla esit) uret, (2) D-1 icin brief metnini "POST /pilot" olarak
-duzelt (kapanis yolu), (3) D-3 dusuk oncelikli, ayni delta'da duzeltilebilir. Bunlar tamamlaninca operator merge kararini verir.
+Incelenen tam SHA: `5a783d426fb517ada16eafcd49695cce82352814`
+Merge tavsiyesi: **MERGE ETME (bu haliyle).** Kod degisikligi dogru ve exposure artirmiyor (tek satir test izolasyonu + brief metin duzeltmesi; `/pilot` denetimi submit ile esit, C62 guclendirilmis, limit payi 1, regresyon listesi kuculmemis). Ancak `reviewed_sha=8419a0a` head'i kapsamiyor ve korunan dosyada review sonrasi degisiklik var -> `gate` job'u kirmizi kalir. Yapilmasi gereken: (1) `5a783d4`'u kapsayan delta review kaydi (`reviewed_sha=5a783d4`, `report_sha256` guncel raporla esit), (2) D-4/D-5 ayni delta'da duzeltilebilir. Bunlar tamamlaninca merge karari operatorundur.
 
 ## D) KANIT
 
-komut: git diff --name-status 2f1bf5a6104c7eb2599286384264db37d3ae4e74..8419a0a12a956a90811e7000b20a0afb22f6a717 | exit: 0
-komut: git log --oneline -3 8419a0a12a956a90811e7000b20a0afb22f6a717 | exit: 0
-komut: grep -n "import tempfile\|^import\|^from" tools/office_control.py | head -20 | exit: 0
-komut: sha256sum superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md superagent/03_briefs/D-242_REPORT.md | exit: 0
-komut: grep -n "reviewed_sha\|kapanis\|closure\|CLOSURE" scripts/ci_gate.py | exit: 0
-komut: sed -n '320,400p' scripts/ci_gate.py | exit: 0
-komut: wc -l tools/office_control.py | exit: 0
-komut: sed -n '20,60p' scripts/office_verifier_d242.ps1 | exit: 0
-komut: grep -n "KAPANIS\|closure\|CLOSURE_PATHS\|def closure" scripts/ci_gate.py | head -20 | exit: 0
-komut: grep -n "office_control\|tools/" scripts/ci_protected_paths.txt | exit: 0
-komut: grep -n '"/pilot"\|TASK_GEN\|invalid_pilot' tools/office_control.py | exit: 0
-komut: sed -n '540,556p' tools/office_control.py | exit: 0
+komut: git diff --name-status 1a92e0d8dcad303a8c5f570c2c64938b3b175fc2..5a783d426fb517ada16eafcd49695cce82352814 | exit: 0
+komut: git diff 1a92e0d8dcad303a8c5f570c2c64938b3b175fc2..5a783d426fb517ada16eafcd49695cce82352814 -- tools/office_control.py scripts/ci_regression.txt | exit: 0
+komut: grep -n "TASK_GEN\|invalid_pilot\|\.resolve()" tools/office_control.py | exit: 0
+komut: sed -n '400,425p' tools/office_control.py | exit: 0
+komut: sed -n '530,560p' tools/office_control.py | exit: 0
+komut: python3 -c "import hashlib,json;d=json.load(open('superagent/04_docs_memory_context/qa_reports/D-242-review.json'));print({k:d[k] for k in d if k!='findings'});print('sha_file',hashlib.sha256(open('superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md','rb').read()).hexdigest())" | exit: 0
+komut: wc -l tools/office_control.py && grep -n "office_control" scripts/ci_regression.txt && git log --oneline -3 5a783d426fb517ada16eafcd49695cce82352814 | exit: 0
+komut: git diff --name-status 8419a0a12a956a90811e7000b20a0afb22f6a717..5a783d426fb517ada16eafcd49695cce82352814 | exit: 0
+komut: sed -n '390,432p' scripts/ci_gate.py | exit: 0
+komut: git merge-base --is-ancestor 8419a0a12a956a90811e7000b20a0afb22f6a717 5a783d426fb517ada16eafcd49695cce82352814 | exit: 0
+komut: grep -rn "resolve()\|TDIR_ENV\|tokdir" tools/office_control.py tools/office_pilot.py | head -20 | exit: 0
+komut: python3 tools/office_control.py --self-test 2>&1 | tail -6 | exit: REDDEDILDI (salt-okunur kural; self-test sonucu UNVERIFIED)
+
+## KANIT-ek (harness tamlik zorlayicisi — reviewer raporunda kisaltilmis/eksik komutlar)
+komut: sed -n '440,530p' tools/office_control.py | exit: 0
+komut: grep -n "^## \|^### \|YUKSEK\|ORTA\|DUSUK\|O-[0-9]\|Y-[0-9]\|D-24" superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md | head -40 | exit: 0
+komut: grep -n "receipts\|resolve() ==\|resolve()!=\|identity" tools/office_control.py | head -20 | exit: 0
+komut: grep -n "resolve\|27aeea3\|8419a0a1\|reviewed_sha\|KAPANIS" superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md | head -20 | exit: 0
+komut: grep -n "closure\|KAPANIS\|reviewed_sha\|is_ancestor" scripts/ci_gate.py | head -20 | exit: 0
+komut: git diff 8419a0a12a956a90811e7000b20a0afb22f6a717..5a783d426fb517ada16eafcd49695cce82352814 -- superagent/04_docs_memory_context/qa_reports/D-242-review.json superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md | exit: 0
 
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
 builder_model: devin/swe-2.1
