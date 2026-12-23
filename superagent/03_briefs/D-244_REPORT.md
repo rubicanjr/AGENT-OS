@@ -49,6 +49,14 @@ geri alindiginda sirasiyla R1, R8 ve R10 FAIL verdi; acik-servis iptal denetimi 
   Iptal denetimi yine de `_live`'dan ayri `_check_revoked` adimina alindi.
 - O-1 KABUL (operatore beyanli): restart'ta yasayan oturum bu kararin amacidir; bedeli operator notunda.
 
+## r3 final review (`209bc10`: yuksek 0, orta 1, dusuk 4) — acik kalanlar
+- O-1 (orta): yukaridaki operatore beyanli kabul. Reviewer: merge edilebilir.
+- N-3: damga yazilamazsa dosyalar silinmis, acik oturumlar yasar durumda kalir; komut hata verir.
+- N-4: `revoke_path` verilmeyen `make_server` cagrisinda iptal denetimi kapalidir; uretim yolu verir.
+- N-5: iptal algisi dosya zaman damgasi + inode'a dayanir; kaba cozunurluklu dosya sistemlerinde olculmedi.
+- N-6: iptalden sonra ayni surecte acilan oturum bir sonraki restart'ta duser.
+Dusuk bulgular bu kararda duzeltilmedi (3 tur tavani); sonraki bakim kararina devredildi.
+
 ## Operator notu
 - Tum oturumlari kapatmak: `python tools/office_pairing.py --revoke-all`. Servis acikken de aninda gecerlidir; sonra
   `OFIS_AC` ile yeniden baglanilir. Yalniz `pairing_sessions.store` dosyasini silmek acik oturumu DUSURMEZ.
