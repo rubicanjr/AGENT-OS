@@ -412,7 +412,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split("?")[0] == "/pilot":
             task_id = body.get("task_id")
             if (not self.session or not pilot.available() or not isinstance(task_id, str)
-                    or not pilot.TASK.fullmatch(task_id)):
+                    or not (pilot.TASK.fullmatch(task_id) or pilot.TASK_GEN.fullmatch(task_id))):
                 return self._send(403, {"error": "invalid_pilot"})
             try:
                 card, target, _ = pilot.lookup(task_id)
@@ -540,6 +540,15 @@ def self_test():
                 conn.close()
                 return answer
 
+            def ppilot(data):
+                c = http.client.HTTPConnection(HOST, port, timeout=10)
+                c.request("POST", "/pilot", json.dumps(data), {"Origin": ORIGIN, "Content-Type": "application/json", "X-Office-Session": result["session"]})
+                r = c.getresponse(); out = (r.status, json.loads(r.read())); c.close(); return out
+            pil = ROOT / ".d209-c62"; pil.mkdir(exist_ok=True); ev = os.environ.get(stream.ENV); os.environ[stream.ENV] = str(pil / "pilot.jsonl")
+            rr = dict((t, ppilot({"task_id": t})) for t in ("GEN-AB12", "x y!", "D205-AB12"))
+            os.environ[stream.ENV] = ev; shutil.rmtree(pil, ignore_errors=True)
+            chk("C62 /pilot bicim denetimi: GEN- ve D205- kabul, bozuk kimlik red (zayiflama yok)",
+                rr["GEN-AB12"][1].get("error") != "invalid_pilot" and rr["D205-AB12"][1].get("error") != "invalid_pilot" and rr["x y!"][1].get("error") == "invalid_pilot")
             chk("C37 origin", paired({"kind": "status"}, "null")[0] == 403)
             chk("C38 status no id", paired({"kind": "status"})[1].get("exit") == 0)
             chk("C39 invalid id", paired({"kind": "health", "decision_id": "abc"})[0] == 400)

@@ -1,0 +1,15 @@
+{
+ "decision": "D-242",
+ "builder": "devin",
+ "criteria": {
+  "dogruluk": 3,
+  "kapsam": 5,
+  "kanit": 5,
+  "guvenlik": 5,
+  "test": 5,
+  "limit": 3,
+  "dokumantasyon": 5,
+  "surec": 3
+ },
+ "total": 34
+}
