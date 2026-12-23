@@ -1,0 +1,25 @@
+{
+ "decision": "D-242",
+ "unfrozen": [
+  "tools/office_control.py",
+  "superagent/03_briefs/D-242_BRIEF.md",
+  "superagent/03_briefs/D-242_REPORT.md",
+  "superagent/03_briefs/D-242_allowlist.json",
+  "superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-242.json",
+  "superagent/04_docs_memory_context/qa_reports/D-242-review.json",
+  "superagent/04_docs_memory_context/qa_reports/D-242-verify.jsonl",
+  "scripts/office_verifier_d242.ps1",
+  "scripts/ci_regression.txt",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": "/pilot GET sorgu endpoint'inde task_id bicim denetimi GEN- desenini de kabul etsin (submit zaten kabul ediyor; lookup desen-agostik). Tek satir mantik + self-test genislemesi",
+ "limits": {
+  "tools/office_control.py": 700,
+  "scripts/office_verifier_d242.ps1": 400
+ },
+ "frozen": [],
+ "tests": [
+  "office_control"
+ ]
+}
