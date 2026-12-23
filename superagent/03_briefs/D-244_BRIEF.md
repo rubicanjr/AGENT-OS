@@ -28,9 +28,11 @@ T1..T16 (`TRAP_LIST.md`) okundu. T5: pay birak. T6: PASS yalniz CI ile.
 
 ## TASARIM
 1. Dosya: `token_dir()/pairing.key`, icerik `secrets.token_urlsafe(32)`. Repo disinda; log'a, HTTP'ye, panoya yazilmaz.
-2. Okuma kosulu: symlink degil, normal dosya, bicim tam uyuyor, izin ozel (posix: sahip uid + 0600; windows:
-   `_win_acl_verify`). Biri tutmazsa anahtar KULLANILMAZ, yenisi uretilir: eski oturumlar duser (fail-closed).
-3. Yazma: mevcut `_persist` atomik + ACL yolu hedef-yol parametresi alir; ikinci bir yazici eklenmez.
+2. Okuma kosulu: symlink degil, normal dosya, bicim `[A-Za-z0-9_-]{43}`, izin ozel (posix: sahip uid + 0600; windows:
+   `_win_acl_verify`). Biri tutmazsa anahtar KULLANILMAZ ve UZERINE YAZILMAZ; madde 4'teki gecici kip calisir (B-4, B-6).
+3. Yazma: `_persist(tok, path=None)`; `None` = `token_path()`, davranis aynen. Symlink/0600/ACL kontrolleri iki yolda da ayni
+   sirada kosar; C24-C33 DEGISMEDEN gecer (B-1). Anahtar yolunda yayin `os.link` ile yapilir: hedef varsa basarisiz olur,
+   ezmez; kaybeden surec kazananin anahtarini okur (B-3).
 4. Yazma basarisizsa servis bugunku davranisla acilir: index anahtari = o acilisin token'i (oturum restart'ta duser),
    stderr'e degersiz uyari. Korunmasiz anahtar asla kullanilmaz.
 5. `Pairing(key, ..., store_key=None)`: `key` yalniz bilet imzasi, `store_key` yalniz oturum index'i. `None` -> `key`
@@ -38,6 +40,8 @@ T1..T16 (`TRAP_LIST.md`) okundu. T5: pay birak. T6: PASS yalniz CI ile.
 6. `office_control.py` pilot-pencere temizligindeki `store_index(pairing.key, ...)` cagrisi `store_key` kullanir;
    aksi halde acik onay pencereleri yanlislikla silinir.
 7. `make_server` varsayilani degismez; kalici anahtari yalniz `--serve` yolu verir (self-test gercek dizine yazmaz).
+8. Iptal/dondurme (B-2): `python tools/office_pairing.py --revoke-all` anahtari ve store'u siler; servis yeniden baslayinca
+   tum oturumlar duser, yeni anahtar uretilir. Periyodik dondurme eklenmedi (REDDEDILENLER).
 
 ## TEHDIT ANALIZI
 - T-1 store tek basina calinirsa: yalniz HMAC index; oturum uretilemez (D-233 ile ayni).
@@ -45,15 +49,17 @@ T1..T16 (`TRAP_LIST.md`) okundu. T5: pay birak. T6: PASS yalniz CI ile.
   yeni yetki siniri asilmaz, ama etki artik restart'la SIFIRLANMAZ.
 - T-3 onceden yerlestirilmis anahtar (symlink, gevsek izin, bozuk icerik): madde 2 reddeder.
 - T-4 calinan oturum id'si restart'tan sag cikar: IDLE 8 saat, CAP 7 gun ile sinirli (D-233 kabulu).
-- T-5 toplu iptal: servisi durdur -> `pairing_sessions.store` ya da `pairing.key` sil -> baslat. Servis acikken
+- T-5 toplu iptal: servisi durdur -> `--revoke-all` -> baslat. Servis acikken
   silmek bellekteki oturumu DUSURMEZ (olculdu: 200); rapora ve operator notuna yazilir.
-- T-6 es zamanli iki `--serve`: port tek sahipli, `ofis_servis` kilidi var; ikinci surec anahtari ancak yoksa uretir.
+- T-6 es zamanli iki `--serve`: madde 3'teki ezmeyen yayin; R10 olcer.
+- T-7 senkron klasor (B-5): varsayilan `%LOCALAPPDATA%` senkron degildir. `AGENT_OS_TOKEN_DIR` senkron klasore
+  yonlendirilmemeli; rapora operator notu yazilir, kod kontrolu eklenmez.
 
 ## LIMIT + HEDEF
 - tools/office_control.py: limit <=700 (degismez), hedef <=697
 - tools/office_pairing.py: limit <=290 (D-233'teki 245'in supersession'i), hedef <=275
-- tools/test_pairing_store.py: limit <=260 (D-233'teki 200'un supersession'i), hedef <=240
-- scripts/ci_regression.txt: limit <=50; bu brief <=110; rapor <=90
+- tools/test_pairing_store.py: limit <=330 (D-233'teki 200'un supersession'i), hedef <=310
+- scripts/ci_regression.txt: limit <=50; bu brief <=125; rapor <=90
 
 ## ARTEFAKT LISTESI
 1. `tools/office_pairing.py` — `store_key` + anahtar okuma/uretme.
@@ -67,21 +73,29 @@ T1..T16 (`TRAP_LIST.md`) okundu. T5: pay birak. T6: PASS yalniz CI ile.
 8. `superagent/00_charter/DECISION_LOG.md` — karar satiri (ekleme).
 
 ## SELF-TEST LISTESI
+R1-R8 ve R10 `tools/test_pairing_store.py` icindedir; CI tabani `ci_regression.txt` ile olculur (B-7).
 - R1: GERCEK `--serve` sureci: pair -> durdur -> baslat -> ayni oturum /intents 200; token degismis olmali.
 - R2: farkli `key` + ayni `store_key` -> oturum yasar; farkli `store_key` -> duser.
 - R3: onceki acilisin bileti yeni acilista reddedilir (bilet anahtari donmeye devam eder).
-- R4: anahtar symlink / 0644 / bozuk -> kullanilmaz, yenisi uretilir, eski oturum duser.
+- R4: anahtar symlink / 0644 / bozuk -> kullanilmaz, dosya degismez, servis gecici kipte acilir.
 - R5: anahtar yazilamazsa servis acilir, oturum restart'ta duser, uyarida deger yok.
 - R6: anahtar degeri store'da, HTTP yanitinda ve surec ciktisinda gecmez; dosya 0600 / windows ACL dogrulanir.
-- R7: store ya da anahtar silinip restart -> oturum duser.
+- R7: `--revoke-all` + restart -> oturum duser.
 - R8: ayri `store_key` ile pilot onay penceresi korunur.
 - R9: mevcut office_pairing, test_pairing_store, office_control, test_office_pilot, test_pilot_genel testleri gevsetilmeden gecer.
+- R10: es zamanli uretimde tum cagiranlar AYNI anahtari alir; var olan anahtar ezilmez.
+
+## ON-INCELEME YANITI
+`D-244_PRE_REVIEW.md` (deepseek, `b521498`, yuksek 0). B-1 madde 3 · B-2 madde 8 · B-3 madde 3 + R10 · B-4/B-6 madde 2 ·
+B-5 T-7 · B-7 test yeri + limit · B-8 olcum adimlari raporda. Not: verdict satiri orta 4 / dusuk 3 der, govdede
+dusuk etiketli 4 bulgu var (B-4, B-5, B-6, B-8); rapor bayt degismeden eklendi.
 
 ## CAPABILITY GAPS
 - [CAPABILITY_GAP: tarayici_restart_olcumu] — konsolun kendiliginden donusu aktivasyonda gozle dogrulanacak.
 - [CAPABILITY_GAP: acik_serviste_toplu_iptal] — T-5; ayri karar konusu.
 
 ## REDDEDILENLER
+- 30 gunluk otomatik dondurme: oturum CAP'i zaten 7 gun; saat bagimli ek durum getirir, `--revoke-all` yeterli.
 - Token'i kalici yapmak: tam yetkili kimlik bilgisinin omrunu uzatir.
 - Oturum id'sini tarayici deposuna yazmak: D-233'te operator kararina birakildi, kapsam disi.
 

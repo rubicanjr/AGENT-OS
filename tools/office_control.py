@@ -111,6 +111,8 @@ def private_path(path, info, mode):
     else:
         pilot.require(info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == mode)
 
+def _private_file(path):
+    return _win_acl_verify(str(path)) if _is_nt() else (os.stat(path).st_uid == os.getuid() and stat.S_IMODE(os.stat(path).st_mode) == 0o600)
 def open_office(open_url):
     path = token_path()
     try:
@@ -206,11 +208,11 @@ def _execute(kind, b, did, run, cwd, files=None, log=None):
     r = run(_argv(kind, b, did), TIMEOUT, cwd)
     if r["timeout"]: return 504, {"error": "timeout", "kind": kind}
     return 200, {"kind": kind, "exit": r["code"], "tail": _tail(r["out"])}
-def _persist(tok):
+def _persist(tok, path=None):
     """True=token atomik+0600/ACL ile yazildi; False=guvenlik kontrolu basarisiz (cagiran servisi BASLATMAMALI — fail-closed)."""
     try:
         token_dir().mkdir(mode=0o700, parents=True, exist_ok=True)
-        p = token_path()
+        p = Path(path) if path else token_path()
         if p.is_symlink(): raise OSError("token yolu symlink — yazilmaz")
         gecici = str(p) + ".tmp." + secrets.token_hex(4)  # tahmin-edilemez + O_EXCL: temp uzerinde yarisa girilmez
         try:
@@ -221,7 +223,7 @@ def _persist(tok):
                 fd = os.open(gecici, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)  # icerik ONCE gecici dosyada: token yolunda yarim icerik hic gorunmez
                 with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(tok); f.flush(); os.fsync(f.fileno())
                 if stat.S_IMODE(os.stat(gecici).st_mode) != 0o600: raise OSError("token izni 0600 dogrulanamadi — bit yoksayan fs")
-            os.replace(gecici, str(p))  # atomik degisim: kesintide ya eski ya yeni TAM icerik; rename symlink'in KENDISINI degistirir, hedefe dokunmaz
+            os.replace(gecici, str(p)) if path is None else (os.link(gecici, str(p)), os.unlink(gecici))  # link: var olan oturum anahtari EZILMEZ (D-244); atomik degisim: kesintide ya eski ya yeni TAM icerik; rename symlink'in KENDISINI degistirir, hedefe dokunmaz
         except (OSError, subprocess.SubprocessError):
             try: os.unlink(gecici)
             except OSError: pass
@@ -279,7 +281,7 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                     with pairing.lock:
                         prior = getattr(pairing, "pilot_windows", {})
                         windows = {key: value for key, value in prior.items()
-                                   if office_pairing.store_index(pairing.key, key) in pairing.sessions}
+                                   if office_pairing.store_index(pairing.store_key, key) in pairing.sessions}
                         pairing.pilot_windows = windows
                     if approval:
                         window = pilot.lookup(task_id)[2]
@@ -442,9 +444,9 @@ class Handler(BaseHTTPRequestHandler):
                                "Access-Control-Max-Age": "600"})
     def _deny(self): self._send(405, {"error": "method_not_allowed", "method": self.command})
     do_PUT = do_DELETE = do_PATCH = _deny
-def make_server(port=PORT, token=None, deps=None):
+def make_server(port=PORT, token=None, deps=None, store_key=None):
     cls = type("Ctl", (Handler,), {"token": TOKEN if token is None else token, "deps": deps or {}})
-    cls.pairing = office_pairing.Pairing(cls.token)
+    cls.pairing = office_pairing.Pairing(cls.token, store_key=store_key)
     srv = ThreadingHTTPServer((HOST, port), cls); srv.daemon_threads = True; return srv
 def _req(port, method, path, token=None, body=None, origin=None):
     c, h = http.client.HTTPConnection(HOST, port, timeout=10), {}
@@ -687,7 +689,7 @@ def main(argv):
     TOKEN = secrets.token_urlsafe(24); port = int(argv[argv.index("--port") + 1]) if "--port" in argv else PORT
     if not _persist(TOKEN):  # token guvenli yazilamadiysa servis BASLATILMAZ — dogrulanmamis guvenlikle calismak yasak
         print("HATA: token dosyasi guvenli yazilamadi — servis BASLATILMADI (fail-closed)", file=sys.stderr); return 1
-    srv = make_server(port)
+    srv = make_server(port, store_key=office_pairing.load_store_key(office_pairing.store_key_path(), _persist, _private_file))
     print("control: http://%s:%d" % (HOST, srv.server_address[1]))
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
