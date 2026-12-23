@@ -39,7 +39,7 @@ ERROR_GUIDANCE = {
     "bad_detail": ("emit_field_invalid", "Alan degeri sozlesme disi: emit alanlarinin izinli degerleri office_stream semasinda yayimlanir."),
     "module_not_allowed": ("audit_module_unlisted", "Denetim yalniz izinli modullerde kosar: izinli moduller kontrol duzlemi yapilandirmasinda sabittir."),
     "isolated_session_required": ("session_isolation_missing", "Bu islem izole oturum gerektiriyor: istek zincirin izole calisma alani baglaminin disindan geldi."),
-    "invalid_pilot": ("pilot_id_unknown", "Pilot istegi dogrulamayi gecemedi: kimlik bicimi zincir kimlik bicimiyle uyusmali."),
+    "invalid_pilot": ("pilot_id_unknown", "Pilot istegi dogrulanamadi: istek zincirin pilot dogrulama denetimini gecemedi."),
     "origin_denied": ("origin_not_allowed", "Origin basligi izinli degil: izinli koken servis yapilandirmasinda tanimli."),
     "closure_conflict": ("closure_already_exists", "Bu kart icin kapanis kaydi zaten var: kapanis adimi daha once tamamlanmis."),
     "approval_expired": ("approval_window_passed", "Kapanis onayi dogrulanamadi: onay penceresi dolmus veya istek onay verilen icerikten farkli."),
