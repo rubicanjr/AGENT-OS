@@ -543,14 +543,16 @@ def self_test():
             def ppilot(data):
                 c = http.client.HTTPConnection(HOST, port, timeout=10)
                 c.request("POST", "/pilot", json.dumps(data), {"Origin": ORIGIN, "Content-Type": "application/json", "X-Office-Session": result["session"]}); r = c.getresponse(); out = (r.status, json.loads(r.read())); c.close(); return out
-            pil = Path(tempfile.mkdtemp(dir=str(stream.ROOT), prefix=".d209-")); ev = os.environ.get(stream.ENV); os.environ[stream.ENV] = str(pil / "pilot.jsonl")
+            pil = Path(tempfile.mkdtemp(dir=str(stream.ROOT), prefix=".d209-")); ev = os.environ.get(stream.ENV); os.environ[stream.ENV] = str(pil / "pilot.jsonl"); sy = os.environ.pop("AGENT_OS_PILOT_SYNC", None)
             try:
                 rr = dict((t, ppilot({"task_id": t})) for t in ("GEN-AB12", "x y!", "D205-AB12"))
                 _rm = pilot.remote_master_sha; pilot.remote_master_sha = lambda *a, **k: "0" * 40
                 try: pilot.submit_general("GEN-C63AA", "c63 olcum metni", 1, fetch=lambda b: (_ for _ in ()).throw(PermissionError("api_unavailable")))
                 finally: pilot.remote_master_sha = _rm
                 r63, r63x = ppilot({"task_id": "GEN-C63AA"}), ppilot({"task_id": "GEN-ZZZ99"})
-            finally: os.environ[stream.ENV] = ev; shutil.rmtree(pil, ignore_errors=True)
+            finally:
+                os.environ[stream.ENV] = ev; shutil.rmtree(pil, ignore_errors=True)
+                if sy is not None: os.environ["AGENT_OS_PILOT_SYNC"] = sy
             chk("C62 /pilot bicim denetimi: GEN- ve D205- kabul (durum 200/404), bozuk kimlik red | olcum GEN=%s D205=%s bozuk=%s" % (rr["GEN-AB12"], rr["D205-AB12"], rr["x y!"]),
                 rr["GEN-AB12"][0] in (200, 404) and rr["D205-AB12"][0] in (200, 404) and rr["x y!"][1].get("error") == "invalid_pilot")
             c63k = r63[1].get("card") or {}
