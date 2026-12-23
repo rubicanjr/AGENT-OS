@@ -1,0 +1,84 @@
+{
+ "decision_id": "D-242",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "5a783d426fb517ada16eafcd49695cce82352814",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 2,
+ "report_sha256": "930d63e882103d655b9b29b8ab7b7cc0801906925ae656c4465d6589e3e6d8aa",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "zincir_notu": "zincir-r5",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status 1a92e0d8dcad303a8c5f570c2c64938b3b175fc2..5a783d426fb517ada16eafcd49695cce82352814",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 1a92e0d8dcad303a8c5f570c2c64938b3b175fc2..5a783d426fb517ada16eafcd49695cce82352814 -- tools/office_control.py scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '440,530p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"TASK_GEN\\|invalid_pilot\\|\\.resolve()\" tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '400,425p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '530,560p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -c \"import hashlib,json;d=json.load(open('superagent/04_docs_memory_context/qa_reports/D-242-review.json'));print({k:d[k] for k in d if k!='findings'});print('sha_file',hashlib.sha256(open('superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md','rb').read()).hexdigest())\"",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^## \\|^### \\|YUKSEK\\|ORTA\\|DUSUK\\|O-[0-9]\\|Y-[0-9]\\|D-24\" superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/office_control.py && grep -n \"office_control\" scripts/ci_regression.txt && git log --oneline -3 5a783d426fb517ada16eafcd49695cce82352814",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --name-status 8419a0a12a956a90811e7000b20a0afb22f6a717..5a783d426fb517ada16eafcd49695cce82352814",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"receipts\\|resolve() ==\\|resolve()!=\\|identity\" tools/office_control.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"resolve\\|27aeea3\\|8419a0a1\\|reviewed_sha\\|KAPANIS\" superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"closure\\|KAPANIS\\|reviewed_sha\\|is_ancestor\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 8419a0a12a956a90811e7000b20a0afb22f6a717..5a783d426fb517ada16eafcd49695cce82352814 -- superagent/04_docs_memory_context/qa_reports/D-242-review.json superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '390,432p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "git merge-base --is-ancestor 8419a0a12a956a90811e7000b20a0afb22f6a717 5a783d426fb517ada16eafcd49695cce82352814",
+   "exit": 0
+  },
+  {
+   "komut": "grep -rn \"resolve()\\|TDIR_ENV\\|tokdir\" tools/office_control.py tools/office_pilot.py | head -20",
+   "exit": 0
+  }
+ ]
+}
