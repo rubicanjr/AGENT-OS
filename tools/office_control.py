@@ -457,7 +457,7 @@ def _req(port, method, path, token=None, body=None, origin=None):
     except ValueError: return r.status, None
 def self_test():
     global TOKEN
-    base, ok, seen = Path(tempfile.mkdtemp(prefix="d125_")).resolve(), [], []; sbase = Path(tempfile.mkdtemp(prefix=".d125s_", dir=str(ROOT)))
+    base, ok, seen = Path(tempfile.mkdtemp(prefix="d125_")).resolve(), [], []; sbase = Path(tempfile.mkdtemp(prefix=".d125s_", dir=str(ROOT))).resolve()
     old, oldtd = os.environ.get(stream.ENV), os.environ.get(TDIR_ENV); TOKEN = secrets.token_urlsafe(24)
     os.environ[stream.ENV], os.environ[TDIR_ENV] = str(sbase / "ev.jsonl"), str(base / "tokdir")
     def chk(n, c):
@@ -543,26 +543,33 @@ def self_test():
             def ppilot(data):
                 c = http.client.HTTPConnection(HOST, port, timeout=10)
                 c.request("POST", "/pilot", json.dumps(data), {"Origin": ORIGIN, "Content-Type": "application/json", "X-Office-Session": result["session"]}); r = c.getresponse(); out = (r.status, json.loads(r.read())); c.close(); return out
-            pil = Path(tempfile.mkdtemp(dir=str(stream.ROOT), prefix=".d209-")); ev = os.environ.get(stream.ENV); os.environ[stream.ENV] = str(pil / "pilot.jsonl")
-            try: rr = dict((t, ppilot({"task_id": t})) for t in ("GEN-AB12", "x y!", "D205-AB12"))
-            finally: os.environ[stream.ENV] = ev; shutil.rmtree(pil, ignore_errors=True)
+            pil = Path(tempfile.mkdtemp(dir=str(stream.ROOT), prefix=".d209-")); ev = os.environ.get(stream.ENV); os.environ[stream.ENV] = str(pil / "pilot.jsonl"); sy = os.environ.pop("AGENT_OS_PILOT_SYNC", None)
+            try:
+                rr = dict((t, ppilot({"task_id": t})) for t in ("GEN-AB12", "x y!", "D205-AB12"))
+                _rm = pilot.remote_master_sha; pilot.remote_master_sha = lambda *a, **k: "0" * 40
+                try: pilot.submit_general("GEN-C63AA", "c63 olcum metni", 1, fetch=lambda b: (_ for _ in ()).throw(PermissionError("api_unavailable")))
+                finally: pilot.remote_master_sha = _rm
+                r63, r63x = ppilot({"task_id": "GEN-C63AA"}), ppilot({"task_id": "GEN-ZZZ99"})
+            finally:
+                os.environ[stream.ENV] = ev; shutil.rmtree(pil, ignore_errors=True)
+                if sy is not None: os.environ["AGENT_OS_PILOT_SYNC"] = sy
             chk("C62 /pilot bicim denetimi: GEN- ve D205- kabul (durum 200/404), bozuk kimlik red | olcum GEN=%s D205=%s bozuk=%s" % (rr["GEN-AB12"], rr["D205-AB12"], rr["x y!"]),
                 rr["GEN-AB12"][0] in (200, 404) and rr["D205-AB12"][0] in (200, 404) and rr["x y!"][1].get("error") == "invalid_pilot")
+            c63k = r63[1].get("card") or {}
+            chk("C63 gercek GEN- kart sorgusu: 200+dolu kart (serit markeri, sha256 rapor), bilinmeyen 404",
+                r63[0] == 200 and c63k.get("task_id") == "GEN-C63AA" and c63k.get("server") == pilot.GENEL_SERIT and re.fullmatch("[0-9a-f]{64}", c63k.get("report") or "") is not None and r63x[0] == 404)
             chk("C37 origin", paired({"kind": "status"}, "null")[0] == 403)
             chk("C38 status no id", paired({"kind": "status"})[1].get("exit") == 0)
             chk("C39 invalid id", paired({"kind": "health", "decision_id": "abc"})[0] == 400)
             chk("C40 write no id", paired({"kind": "emit"})[0] == 400)
-            intent = {"kind": "emit", "task_id": "A", "decision_id": "D-208"}
-            prompt = paired(intent)[1]
+            intent = {"kind": "emit", "task_id": "A", "decision_id": "D-208"}; prompt = paired(intent)[1]
             chk("C41 confirmation", prompt.get("needs_confirm") is True)
             chk("C42 changed task", paired(dict(intent, task_id="B", confirm=True, approval=prompt["approval"]))[0] == 409)
             chk("C43 session Host", paired({"kind": "status"}, host="localhost")[0] == 403)
             for change in ({"decision_id": "D-205"}, {"kind": "verify"}, {"kind": "status"}):
-                proof = paired(intent)[1]["approval"]
-                changed = dict(intent, confirm=True, approval=proof, **change)
+                proof = paired(intent)[1]["approval"]; changed = dict(intent, confirm=True, approval=proof, **change)
                 chk("C44 changed " + next(iter(change)), paired(changed)[0] == 409)
-            action = dict(intent, role="BUILDER", action="test", status="OK")
-            proof = paired(action)[1]["approval"]
+            action = dict(intent, role="BUILDER", action="test", status="OK"); proof = paired(action)[1]["approval"]
             confirmed = dict(action, confirm=True, approval=proof)
             chk("C45 confirmed once", paired(confirmed)[1].get("exit") == 0 and paired(confirmed)[0] == 409)
             chat = dict(intent, kind="chat", text="D-208 gate")
@@ -570,8 +577,7 @@ def self_test():
             chk("C47 chat mismatch", paired(dict(chat, decision_id="D-205"))[0] == 400)
             wrong = dict(chat, text="gate", decision_id="D-205")
             chk("C48 chat edited decision", paired(wrong)[0] == 400)
-            proof = paired(chat)[1]["approval"]
-            stream.emit("D-205", "A", "BUILDER", "updated")
+            proof = paired(chat)[1]["approval"]; stream.emit("D-205", "A", "BUILDER", "updated")
             chk("C49 chat task reassigned", paired(dict(chat, confirm=True, approval=proof))[0] == 400)
             explicit = paired(dict(chat, task_id="", decision_id="D-205"))[1]
             chk("C50 chat explicit decision", explicit.get("needs_confirm") and explicit.get("decision_id") == "D-208")
@@ -637,8 +643,7 @@ def self_test():
         chk("C32 ayni-handle sozlesmesi: GetAccessControl Write'dan once, token stdin'de, script'te yok",
             ok32 and kw32.get("input") == "STATIC" and "STATIC" not in ps32 and ia >= 0 and iw > ia and "$fs.Flush($true)" in ps32)
         r33 = _persist("F" * 8)
-        chk("C33 nihai token izinleri: Windows DACL protected-owner FullControl (posix: NOT_RUN; 0600 C24'te)",
-            r33 is True and (os.name != "nt" or _win_acl_verify(str(tp2))))
+        chk("C33 nihai token izinleri: Windows DACL protected-owner FullControl (posix: NOT_RUN; 0600 C24'te)", r33 is True and (os.name != "nt" or _win_acl_verify(str(tp2))))
         # D-238 kabul testleri: rehberlik + dondurulmus degerler + istemci uyumu
         st34, b34 = post({"kind": "shell", "decision_id": "D-125"})
         chk("C54 bilinen hata yaniti next_step+hint iceriyor; HTTP kodu ve error degeri korunuyor",
@@ -646,30 +651,23 @@ def self_test():
         st35, b35 = _req(port, "POST", "/intent", "yanlis-token", {"kind": "status", "decision_id": "D-125"})
         chk("C55 yeni istemci dogru adimi anliyor: pairing/unauthorized yanitinda token yonlendirmesi okunuyor",
             st35 == 401 and b35.get("error") == "unauthorized" and b35.get("next_step") == "token_gerekli")
-        yasak40 = ("yeniden", "tekrar", "gonder", "onayla", "retry", "bastan baslat", "temizle", "yazin")
-        tum40 = list(ERROR_GUIDANCE.values()) + [GIT_STEP_GUIDANCE]
-        chk("C56 next_step+hint yalniz yonlendirme: hicbir metin otomatik yeniden-deneme/yazma/onay cagrisi icermiyor",
-            not any(y in m.lower() for n, h in tum40 for m in (n, h) for y in yasak40))
+        yasak40 = ("yeniden", "tekrar", "gonder", "onayla", "retry", "bastan baslat", "temizle", "yazin"); tum40 = list(ERROR_GUIDANCE.values()) + [GIT_STEP_GUIDANCE]
+        chk("C56 next_step+hint yalniz yonlendirme: hicbir metin otomatik yeniden-deneme/yazma/onay cagrisi icermiyor", not any(y in m.lower() for n, h in tum40 for m in (n, h) for y in yasak40))
         chk("C57 hint hassas icermez: token degeri, kimlik-modeli/eslestirme ayrintisi veya ic yol sizintisi yok",
             not any((TOKEN and TOKEN in h) or ".token" in h or "C:\\" in h or "/home/" in h or "eslesmis" in h or "oturum dusmus" in h or "kontrol token" in h for _, h in tum40))
         g42 = _guide({"error": "git_add_failed", "tail": "x"})
-        chk("C58 dinamik git_*_failed rehberligi: git_step_failed + govde korunuyor",
-            g42.get("next_step") == "git_step_failed" and g42.get("error") == "git_add_failed" and g42.get("tail") == "x")
-        chk("C59 bilinmeyen error dokunulmaz: tablo disi deger ciplak kalir (fail-closed degismez)",
-            _guide({"error": "tabloda_olmayan"}) == {"error": "tabloda_olmayan"})
-        chk("C60 basari yanitina dokunulmaz: error'suz govde bayt-ayni gecer",
-            _guide({"kind": "status", "rows": []}) == {"kind": "status", "rows": []})
+        chk("C58 dinamik git_*_failed rehberligi: git_step_failed + govde korunuyor", g42.get("next_step") == "git_step_failed" and g42.get("error") == "git_add_failed" and g42.get("tail") == "x")
+        chk("C59 bilinmeyen error dokunulmaz: tablo disi deger ciplak kalir (fail-closed degismez)", _guide({"error": "tabloda_olmayan"}) == {"error": "tabloda_olmayan"})
+        chk("C60 basari yanitina dokunulmaz: error'suz govde bayt-ayni gecer", _guide({"kind": "status", "rows": []}) == {"kind": "status", "rows": []})
         donmus45 = {"unauthorized", "pairing_failed", "not_found", "method_not_allowed", "json_required", "bad_body", "bad_json", "bad_message", "message_contains_secret", "bad_text", "reserved_pilot_task", "bad_task_id", "bad_action", "bad_role", "bad_status", "bad_detail", "module_not_allowed", "isolated_session_required", "invalid_pilot", "origin_denied", "closure_conflict", "approval_expired", "pilot_busy", "pilot_unavailable", "intent_failed", "timeout", "kind_not_allowed", "bad_decision_id", "bad_pilot", "decision_mismatch"}
-        ham45 = (ROOT / "tools" / "office_control.py").read_text(encoding="utf-8")
-        tbl45 = ham45[ham45.index("ERROR_GUIDANCE = {"):ham45.index("GIT_STEP_GUIDANCE")]
+        ham45 = (ROOT / "tools" / "office_control.py").read_text(encoding="utf-8"); tbl45 = ham45[ham45.index("ERROR_GUIDANCE = {"):ham45.index("GIT_STEP_GUIDANCE")]
         kaynak45 = "\n".join(s for s in ham45.replace(tbl45, "").splitlines() if "donmus45" not in s)
         import re as re45
         lit45 = (set(re45.findall(r"[\'\"]error[\'\"]:\s*[\'\"]([a-z_]+)[\'\"]", kaynak45))
                  | set(re45.findall(r'reject\("([a-z_]+)"\)', kaynak45))
                  | set(re45.findall(r'"(bad_[a-z]+|reserved_[a-z_]+|kind_not_allowed|decision_mismatch)"', kaynak45)))
         lit45 = {x for x in lit45 if not (x.startswith("git_") and x.endswith("_failed"))} - {"tabloda_olmayan"}
-        chk("C61 sabit error degerleri donmus: tam-dosya taramasi 30 envanterle birebir (dinamik git_ ailesi ve test verileri haric; AST-degil-regex sinirlamasi beyanli)",
-            lit45 == donmus45)
+        chk("C61 sabit error degerleri donmus: tam-dosya taramasi 30 envanterle birebir (dinamik git_ ailesi ve test verileri haric; AST-degil-regex sinirlamasi beyanli)", lit45 == donmus45)
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:
         srv.shutdown(); srv.server_close(); th.join(5)

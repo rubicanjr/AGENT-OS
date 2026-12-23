@@ -1,0 +1,12 @@
+{
+ "decision_id": "D-243",
+ "dogruluk": 3,
+ "kapsam": 5,
+ "olcum": 5,
+ "durustluk": 5,
+ "guvenlik": 5,
+ "test": 5,
+ "surec": 3,
+ "risk": 5,
+ "total": 36
+}

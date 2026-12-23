@@ -1,0 +1,25 @@
+{
+ "decision": "D-243",
+ "unfrozen": [
+  "tools/office_control.py",
+  "superagent/03_briefs/D-243_BRIEF.md",
+  "superagent/03_briefs/D-243_REPORT.md",
+  "superagent/03_briefs/D-243_allowlist.json",
+  "superagent/03_briefs/D-243_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-243.json",
+  "superagent/04_docs_memory_context/qa_reports/D-243-review.json",
+  "superagent/04_docs_memory_context/qa_reports/D-243-verify.jsonl",
+  "scripts/office_verifier_d243.ps1",
+  "scripts/ci_regression.txt",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": "self-test bolgesinde bicim-only sikistirma (AST-esdeger) + C63 gercek-kart /pilot regresyon testi + sbase .resolve(). Uretim kodu dokunulmaz.",
+ "limits": {
+  "tools/office_control.py": 700,
+  "scripts/office_verifier_d243.ps1": 400
+ },
+ "frozen": [],
+ "tests": [
+  "office_control"
+ ]
+}
