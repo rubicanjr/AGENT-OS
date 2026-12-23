@@ -2,7 +2,7 @@
 
 ## Degisen dosyalar
 - tools/office_control.py: 699 -> 695 satir (limit 700, pay 5) · sha256:1799df2b018dc661
-  - bicim-only sikistirma: 12 satir birlestirme, AST-dump BIREBIR esdeger (mekanik kanit, semantik tasimaz)
+  - bicim-only sikistirma: 12 satir birlestirme; sikistirma adimi tek basinayken AST-dump BIREBIR esdeger olculdu (mekanik kanit). Final dosyada self_test disi govde AST-esdeger; tam-dosya ASTsi C63 eklemesiyle farklidir (beklenen — yeni test)
   - C63 gercek-kart testi: izole journal'a submit_general ile schema-valid GEN- kart (hermetic:
     remote_master_sha monkeypatch + fetch PermissionError stub; sync.push enabled!=1 oldugunda erken return — network YOK)
     ardindan /pilot 200+dolu kart (task_id, serit markeri, sha256 rapor) ve bilinmeyen GEN- icin 404 olculuyor
@@ -20,7 +20,7 @@
 - FULL_SECURE sira sapmasi D-242 ile ayni sinif: brief tam, ancak uygulama review oncesi yazildi (sonra zincir butunuyle inceliyor)
 
 ## TRAP raporu
-T2: AST diff mekanik. T6: PASS yalniz CI yesil ile ilan edilecek. Yapilmadiysa yazilmadi.
+T2: AST diff mekanik. D-3 beyani: C63 state/source_sha olcmuyor — durum bu yolda zaten ON_HOLD (api yok); gizlilik test_pilot_genel kapsaminda. T6: PASS yalniz CI yesil ile ilan edilecek. Yapilmadiysa yazilmadi.
 
 ## gaps
 - regression tabani gercek OK sayiminin (62) altinda (43) — tarihsel konservatif precedent korundu; tabanin tam sayima
