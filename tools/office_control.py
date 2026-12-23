@@ -444,9 +444,9 @@ class Handler(BaseHTTPRequestHandler):
                                "Access-Control-Max-Age": "600"})
     def _deny(self): self._send(405, {"error": "method_not_allowed", "method": self.command})
     do_PUT = do_DELETE = do_PATCH = _deny
-def make_server(port=PORT, token=None, deps=None, store_key=None):
+def make_server(port=PORT, token=None, deps=None, store_key=None, revoke_path=None):
     cls = type("Ctl", (Handler,), {"token": TOKEN if token is None else token, "deps": deps or {}})
-    cls.pairing = office_pairing.Pairing(cls.token, store_key=store_key, key_path=store_key and office_pairing.store_key_path())
+    cls.pairing = office_pairing.Pairing(cls.token, store_key=store_key, revoke_path=revoke_path)
     srv = ThreadingHTTPServer((HOST, port), cls); srv.daemon_threads = True; return srv
 def _req(port, method, path, token=None, body=None, origin=None):
     c, h = http.client.HTTPConnection(HOST, port, timeout=10), {}
@@ -689,7 +689,7 @@ def main(argv):
     TOKEN = secrets.token_urlsafe(24); port = int(argv[argv.index("--port") + 1]) if "--port" in argv else PORT
     if not _persist(TOKEN):  # token guvenli yazilamadiysa servis BASLATILMAZ — dogrulanmamis guvenlikle calismak yasak
         print("HATA: token dosyasi guvenli yazilamadi — servis BASLATILMADI (fail-closed)", file=sys.stderr); return 1
-    srv = make_server(port, store_key=office_pairing.load_store_key(office_pairing.store_key_path(), _persist, _private_file))
+    srv = make_server(port, store_key=office_pairing.load_store_key(office_pairing.store_key_path(), _persist, _private_file), revoke_path=office_pairing.revoke_path())
     print("control: http://%s:%d" % (HOST, srv.server_address[1]))
     try: srv.serve_forever()
     except KeyboardInterrupt: pass

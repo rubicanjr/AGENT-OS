@@ -217,6 +217,22 @@ class StoreKeyTests(unittest.TestCase):
                       (self.dir / "pairing_sessions.store").read_text(encoding="ascii")):
             self.assertNotIn(key, metin)
 
+    # R7: iptal gecici kipte (guvenilmeyen ya da yazilamayan anahtar) ve art arda da gecerli
+    def test_revoke_gecici_kip(self):
+        for anahtar in (None, "bozuk"):
+            if anahtar:
+                self.path.write_text(anahtar, encoding="ascii")
+            ofis = pairing.Pairing("a", store_key=None, revoke_path=pairing.revoke_path())
+            for _ in range(2):
+                session = ofis.redeem(pairing.issue("a"))
+                self.assertTrue(ofis.active(session))
+                pairing.revoke_all()
+                self.assertFalse(ofis.active(session))
+            pairing.revoke_all()
+            self.assertTrue(ofis.active(ofis.redeem(pairing.issue("a"))))  # iptalden sonraki ilk istek /pair ise yeni oturum yasar
+        with patch.object(pairing, "revoke_path", lambda: str(self.dir / "yok" / "x")), self.assertRaises(OSError):
+            pairing.revoke_all()
+
     # R7: --revoke-all acik serviste aninda, restart'tan sonra da gecerli; yeni eslestirme calisir
     def test_revoke_all(self):
         proc = self.serve()

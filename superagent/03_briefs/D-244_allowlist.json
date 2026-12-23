@@ -19,8 +19,8 @@
  "unfreeze_scope": "oturum index anahtarini token'dan ayirma (token_dir()/pairing.key), _persist hedef-yol parametresi, --serve baglantisi, pilot-pencere index'i ve testleri. Bilet/onay semantigi, endpoint'ler ve viewer degismez.",
  "limits": {
   "tools/office_control.py": 700,
-  "tools/office_pairing.py": 290,
-  "tools/test_pairing_store.py": 330,
+  "tools/office_pairing.py": 320,
+  "tools/test_pairing_store.py": 345,
   "scripts/ci_regression.txt": 50,
   "scripts/office_verifier_d244.ps1": 400,
   "superagent/03_briefs/D-244_BRIEF.md": 125,

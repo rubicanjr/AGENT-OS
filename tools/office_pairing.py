@@ -44,6 +44,18 @@ def store_key_path():
     return os.path.join(os.path.dirname(default_store()), "pairing.key")
 
 
+def revoke_path():
+    return os.path.join(os.path.dirname(default_store()), "pairing.revoked")
+
+
+def _stamp(path):
+    try:
+        st = os.lstat(path)
+        return st.st_mtime_ns, st.st_ino, st.st_size
+    except OSError:
+        return None
+
+
 def _read_store_key(path, private):
     """Yalniz ozel izinli, bicimi tam uyan normal dosya kabul edilir; aksi None."""
     try:
@@ -74,15 +86,20 @@ def revoke_all():
             os.unlink(path)
         except FileNotFoundError:
             pass
+    gecici = revoke_path() + ".tmp." + secrets.token_hex(4)
+    with open(gecici, "x", encoding="ascii") as handle:
+        handle.write(secrets.token_hex(16))
+    os.replace(gecici, revoke_path())  # acik servis degisikligi gorur; yazilamazsa komut hata ile biter
     print("tum oturumlar iptal edildi; OFIS_AC ile yeniden baglanin")
     return 0
 
 
 class Pairing:
-    def __init__(self, key, clock=time.monotonic, wall=time.time, store="auto", store_key=None, key_path=None):
+    def __init__(self, key, clock=time.monotonic, wall=time.time, store="auto", store_key=None, revoke_path=None):
         self.key = key
         self.store_key = store_key or key
-        self.key_path = key_path
+        self.revoke_path = revoke_path
+        self.revoked = _stamp(revoke_path) if revoke_path else None
         self.clock = clock
         self.wall = wall
         self.lock = threading.Lock()
@@ -150,6 +167,7 @@ class Pairing:
             return None
         issued = int(stamp) / 1000
         with self.lock:
+            self._check_revoked()
             now = self.clock()
             if not issued <= now < issued + TICKET_SECONDS:
                 return None
@@ -164,9 +182,14 @@ class Pairing:
             self._save(force=True)
             return session
 
+    def _check_revoked(self):
+        """--revoke-all acik serviste aninda gecerli. Cagiran self.lock'u tutar."""
+        damga = _stamp(self.revoke_path) if self.revoke_path else None
+        if damga != self.revoked:
+            self.revoked = damga
+            self.sessions, self.store_key = {}, secrets.token_urlsafe(32)
+
     def _live(self, index, now):
-        if self.key_path and not os.path.lexists(self.key_path):  # --revoke-all: acik serviste de aninda gecerli
-            self.sessions, self.store_key, self.key_path = {}, secrets.token_urlsafe(32), None
         data = self.sessions.get(index)
         return data if data and now < data[1] else None
 
@@ -178,6 +201,7 @@ class Pairing:
         if not self._ascii(session) or not self.key:
             return False
         with self.lock:
+            self._check_revoked()
             return self._live(store_index(self.store_key, session), self.wall()) is not None
 
     def _slide(self, data):
@@ -195,6 +219,7 @@ class Pairing:
         if not self._ascii(session) or not self.key:
             return 401, {"error": "unauthorized"}
         with self.lock:
+            self._check_revoked()
             data = self._live(store_index(self.store_key, session), self.wall())
             if data is None:
                 return 401, {"error": "unauthorized"}

@@ -40,8 +40,9 @@ T1..T16 (`TRAP_LIST.md`) okundu. T5: pay birak. T6: PASS yalniz CI ile.
 6. `office_control.py` pilot-pencere temizligindeki `store_index(pairing.key, ...)` cagrisi `store_key` kullanir;
    aksi halde acik onay pencereleri yanlislikla silinir.
 7. `make_server` varsayilani degismez; kalici anahtari yalniz `--serve` yolu verir (self-test gercek dizine yazmaz).
-8. Iptal/dondurme (B-2): `python tools/office_pairing.py --revoke-all` anahtari ve store'u siler. Acik servis her oturum
-   denetiminde anahtar dosyasina bakar; dosya yoksa bellekteki tum oturumlari dusurur ve gecici kipe gecer (r1 O-2). Periyodik dondurme eklenmedi (REDDEDILENLER).
+8. Iptal/dondurme (B-2): `python tools/office_pairing.py --revoke-all` anahtari ve store'u siler. Sonra
+   `pairing.revoked` damgasini yeniler; acik servis her oturum denetiminde damgaya bakar, degistiyse bellekteki tum
+   oturumlari dusurur. Gecici kipte de gecerlidir (r1 O-2, r2 N-1). Damga yazilamazsa komut hata ile biter. Periyodik dondurme eklenmedi (REDDEDILENLER).
 
 ## TEHDIT ANALIZI
 - T-1 store tek basina calinirsa: yalniz HMAC index; oturum uretilemez (D-233 ile ayni).
@@ -56,9 +57,9 @@ T1..T16 (`TRAP_LIST.md`) okundu. T5: pay birak. T6: PASS yalniz CI ile.
   yonlendirilmemeli; rapora operator notu yazilir, kod kontrolu eklenmez.
 
 ## LIMIT + HEDEF
-- tools/office_control.py: limit <=700 (degismez), hedef <=697
-- tools/office_pairing.py: limit <=290 (D-233'teki 245'in supersession'i), hedef <=275
-- tools/test_pairing_store.py: limit <=330 (D-233'teki 200'un supersession'i), hedef <=310
+- tools/office_control.py: limit <=700 (degismez), hedef <=699
+- tools/office_pairing.py: limit <=320 (D-233'teki 245'in supersession'i), hedef <=310
+- tools/test_pairing_store.py: limit <=345 (D-233'teki 200'un supersession'i), hedef <=330
 - scripts/ci_regression.txt: limit <=50; bu brief <=125; rapor <=90
 
 ## ARTEFAKT LISTESI
@@ -80,7 +81,7 @@ R1-R8 ve R10 `tools/test_pairing_store.py` icindedir; CI tabani `ci_regression.t
 - R4: anahtar symlink / 0644 / bozuk -> kullanilmaz, dosya degismez, servis gecici kipte acilir.
 - R5: anahtar yazilamazsa servis acilir, oturum restart'ta duser, uyarida deger yok.
 - R6: anahtar degeri store'da, HTTP yanitinda ve surec ciktisinda gecmez; dosya 0600 / windows ACL dogrulanir.
-- R7: `--revoke-all` -> oturum acik serviste aninda ve restart sonrasi duser; yeni eslestirme calisir.
+- R7: `--revoke-all` -> oturum acik serviste aninda ve restart sonrasi duser, gecici kip dahil; yeni eslestirme calisir.
 - R8: ayri `store_key` ile pilot onay penceresi korunur.
 - R9: mevcut office_pairing, test_pairing_store, office_control, test_office_pilot, test_pilot_genel testleri gevsetilmeden gecer.
 - R10: es zamanli uretimde tum cagiranlar AYNI anahtari alir; var olan anahtar ezilmez.
