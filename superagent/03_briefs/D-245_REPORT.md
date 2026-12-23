@@ -26,10 +26,15 @@ her birinde ilgili yeni test FAIL verdi.
 ## On-inceleme
 `D-245_PRE_REVIEW.md` (deepseek, yuksek 0) uygulamadan ONCE alindi; yanitlari brief'te. O-3 gerekceli reddedildi (inode geri donusu).
 
+## Final review (`e67aaa1`: yuksek 0, orta 0, dusuk 3)
+- D-1 ACIK: `scripts/office_control_cors_test.py` token dizinini yamalamiyor; bu karar ona yalniz bir `lstat` ekler. Dosya allowlist disi.
+- D-2 KABUL: damga mtime'i iptal basina en az 2 sn ileri gider, `--revoke-all` iki kez yayinlar; yalniz esitlik karsilastirilir.
+- D-3 kapandi: QA dosyasi satir sonu ile biter.
+
 ## Gaps
 - [CAPABILITY_GAP: iptal_damgasi_dosya_sistemi] — brief'te beyanli. Windows davranisi CI windows job'unda olculur.
 - Paylar dar: `office_control.py` 1 satir, `test_pairing_store.py` 1 satir (T5, beyanli).
 
 ## TRAP raporu
 T1 donmus dosyaya yazilmadi · T4 olculmeyen sayi yok · T5 pay beyanli · T6 verify kaydi yazilmadi; PASS yalniz CI ile.
-Commit yalniz karar dalinda; merge, verify kaydi ve denetim yapilmadi. D-244 merge edilmeden bu dal merge edilmez.
+Commit yalniz karar dalinda; merge, verify kaydi ve denetim yapilmadi. D-244 merge edildi (PR #99); `master` bu dala alindi.
