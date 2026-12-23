@@ -22,6 +22,10 @@ pay 1 birakildi (O-3). O-4 kalici onlem: brief sablonuna degil ama bu rapora ilk
 korunan yolda review kaydi PR'a girmeden kod commit'i atilmaz; bu karardaki sapma tek-mantik-satir
 istisnasi olarak kayitli kaldi.
 
+O-6 kaniti: verifier limit olcumu kod okumasiyla dogrulandi — office_verifier_d242.ps1:28-34 Get-Content ile
+satir sayar, `$n -le $lim` karsilastirmasiyla AddChk FAIL uretir; windows CI dry-run bu mekanizmayi PR'da kosutur
+(execute-kaniti CI kaydinda). pwsh bu VM'de olmadigindan yerel execute kosulmadi (beyan).
+
 ## TRAP raporu
 T3: pilot.available() test ortaminda False cikiyordu — isolated_journal_required; izole .d209-c62
 ortami kurularak gercek endpoint olcumu yapildi (mock yok).
