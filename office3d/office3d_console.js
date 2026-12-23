@@ -486,7 +486,7 @@ function updateTasks(board) {
   }
   if (selected) {
     const latest = rows.find(row => row[1] === selected[1] &&
-      row[2] === selected[2] && row[3] === selected[3]);
+      row[2] === selected[2] && (row[3] === selected[3] || row[2] === "D-209"));  // pilot karti rol degistirerek ilerler
     if (JSON.stringify(latest) !== JSON.stringify(selected)) selectTask(latest);
     else {
       selected = latest;
