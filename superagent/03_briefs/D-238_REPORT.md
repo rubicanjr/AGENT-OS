@@ -1,7 +1,7 @@
 # D-238 RAPOR — API hata yanitlarina next_step + hint
 
 ## Degisen dosyalar
-- tools/office_control.py — 616 -> 687 satir (limit 700, pay 20) · sha256:9191c84d50d9bc06
+- tools/office_control.py — 616 -> 689 satir (limit 700, pay 11) · sha256:bf4ec26eee2b8bfd
 - scripts/ci_regression.txt — office_control 33 -> 41
 - scripts/office_verifier_d238.ps1 — sablon bayt-esit kopya (D-139 sablonu)
 - superagent/03_briefs/D-238_BRIEF.md, D-238_allowlist.json, D-238_ERROR_ENVANTERI.md
@@ -28,6 +28,10 @@ r2-O-1 degerlendirmesi: orta yol benimsendi — hint saf teshis degil, yetkili k
 (/intents yayini, sema, zincir kaydi, ofis_doktor olcumu); kullanicinin "yonlendirme olsun ama yeniden-denemeye
 yöneltmesin" kisitinin iki yanu da karsilaniyor.
 r2-O-2: C45 mekanik dondurma eklendi — runtime bolgesi kaynak taramasi 30 sabit envanterle birebir esit olmali.
+
+r3: C45 tarama bolgesi tam-dosya genisletildi (self_test sonrasi kod artik kapsamda); regex sinirlamasi test adinda
+beyanli; test-verisi haric-tutma yalniz "tabloda_olmayan" fixture'i. Rapor satir/sha256 olcumleri gercek
+wc -l ve sha256sum ciktisiyla kapanis aninda yaziliyor (yukaridaki degerler olcum: 689 satir, sha256:bf4ec26eee2b8bfd).
 
 ## TRAP raporu
 T1/T3: envanter ilk taslakta 26 sayilmisti; tam tarama 30+dinamik olctu — durustluk notu envanterde.
