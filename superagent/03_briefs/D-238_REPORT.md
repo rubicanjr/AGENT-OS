@@ -1,7 +1,7 @@
 # D-238 RAPOR — API hata yanitlarina next_step + hint
 
 ## Degisen dosyalar
-- tools/office_control.py — 616 -> 691 satir (limit 700, pay 9) · sha256:b94338ad38dec681
+- tools/office_control.py — 616 -> 691 satir (limit 700, pay 9) · sha256:09bee96ee7c482f6
 - scripts/ci_regression.txt — office_control 33 -> 41
 - scripts/office_verifier_d238.ps1 — sablon bayt-esit kopya (D-139 sablonu)
 - superagent/03_briefs/D-238_BRIEF.md, D-238_allowlist.json, D-238_ERROR_ENVANTERI.md
@@ -31,7 +31,7 @@ r2-O-2: C61 mekanik dondurma eklendi — runtime bolgesi kaynak taramasi 30 sabi
 
 r3: C61 tarama bolgesi tam-dosya genisletildi (self_test sonrasi kod artik kapsamda); regex sinirlamasi test adinda
 beyanli; test-verisi haric-tutma yalniz "tabloda_olmayan" fixture'i. Rapor satir/sha256 olcumleri gercek
-wc -l ve sha256sum ciktisiyla kapanis aninda yaziliyor (yukaridaki degerler olcum: 691 satir, sha256:b94338ad38dec681).
+wc -l ve sha256sum ciktisiyla kapanis aninda yaziliyor (yukaridaki degerler olcum: 691 satir, sha256:09bee96ee7c482f6).
 
 r4: O-3 totoloji duzeltmesi — ERROR_GUIDANCE tablo bolgesi ve donmus45 literal satirlari taramadan dislaniyor;
 boylece tarama yalniz URETIM noktalarini olcuyor. Negatif dogrulama DEGER-BAZINDA olculdu: bad_detail gibi yalniz uretim bolgesinde gecen degerler icin silme C61 FAIL uretiyor (olculdu, exit=1). ANCAK unauthorized/kind_not_allowed gibi self-test iddia literallerinde de gecen degerler icin kaynak-taramasi sinirlamasi kaliyor: uretim noktasi silinse bile iddia literali kumesi tamamlar. Bu sinirlama r5 O-1 olarak kayitli; kalici cozum (runtime-response dogrulamasi veya AST uretim-yolu analizi) D-241 adayi. Durustluk notu: r4 raporundaki "unauthorized icin FAIL olculdu" ifadesi yanlisti, bu satirla duzeltildi (kural 8). O-4: git_ dislamasi *_failed desenine daraltildi.
