@@ -457,7 +457,7 @@ def _req(port, method, path, token=None, body=None, origin=None):
     except ValueError: return r.status, None
 def self_test():
     global TOKEN
-    base, ok, seen = Path(tempfile.mkdtemp(prefix="d125_")), [], []; sbase = Path(tempfile.mkdtemp(prefix=".d125s_", dir=str(ROOT)))
+    base, ok, seen = Path(tempfile.mkdtemp(prefix="d125_")).resolve(), [], []; sbase = Path(tempfile.mkdtemp(prefix=".d125s_", dir=str(ROOT)))
     old, oldtd = os.environ.get(stream.ENV), os.environ.get(TDIR_ENV); TOKEN = secrets.token_urlsafe(24)
     os.environ[stream.ENV], os.environ[TDIR_ENV] = str(sbase / "ev.jsonl"), str(base / "tokdir")
     def chk(n, c):
