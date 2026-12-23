@@ -21,13 +21,19 @@ Yol haritası madde 5: özel GLB modelli karakter çalışırken sandalyeye otur
 2. `office3d_layout.js` içinde `buildSkin(avatar)`: mesh köşelerini karakter uzayına taşır, boy ve genişliğe göre
    kalça, uyluk, diz, gövde, omuz, dirsek kemikleri kurar, köşe ağırlıklarını hesaplar, `THREE.SkinnedMesh` üretir.
    Eklem çevresinde ağırlık iki kemik arasında yumuşak geçer; ağırlık toplamı her köşede 1.
-3. Açılar tek kaynaktan gelir: `applyPose` rig'i günceller, `rig.sync()` aynı açıları kemiklere kopyalar.
-   `office3d_anim.js` değişmez.
+3. Poz tek kaynaktan gelir: `applyPose` rig'i günceller, `rig.sync()` bacak, gövde ve yürüme açılarını VE kalça
+   yüksekliğini kemiklere taşır (O-1). Kemikler `rig.group` altındadır, avatar kökü 0'da tutulur: çift dönüşüm yok.
+   Klavye pozunda kol açıları modelin kendi kol boyundan iki eklemli çözümle bulunur; el hedefi D-223 ile aynıdır.
+   Gövdenin dikey sallanması iskeletli karaktere uygulanmaz (elleri klavyeden kaldırırdı). `office3d_anim.js` değişmez.
 4. `office3d.js` `tick`: iskeletli karakterde bütün gövdeyi eğmek yerine `rig.sync()` çağrılır.
 5. `liveTarget`: yalnız iskeleti kurulmuş rolde `IN_PROGRESS` hedefi sandalyenin kendisi ve `pose: "sit"`.
-6. Uygun olmayan modelde (köşe yok, sonlu olmayan değer, beklenmeyen boy oranı, köşe üst sınırı aşımı)
+   Oturma sırası (O-2): `applyPose` yürürken `sitFr = 0` kullanır, `step` varışta `posing = 0` yapar; karakter ayakta
+   yürür, varınca oturur. İncelemenin "oturmuş pozda yürür" senaryosu R6 ile ölçülür.
+   Kurulum `bindActor` içinde, `makeMover(liveTarget(...))` çağrısından ÖNCE ve eşzamanlı biter; geç yüklemede hedef doğru olur (O-3).
+6. Uygun olmayan modelde (köşe yok, sonlu olmayan değer, boy 1,2-2,3 m dışında, 200.000 köşeden fazla)
    iskelet kurulmaz, bugünkü rijit davranış sürer. Hata sahneyi düşürmez.
-7. Tıklama, durum halkası, balon ve malzeme korunur; yeni mesh `userData.role` taşır ve `rig.targets` içine girer.
+7. Tıklama, durum halkası, balon ve malzeme korunur; yeni mesh `userData.role` taşır. Eski mesh'ler gruptan
+   çıkar, `rig.targets` yalnız yeni mesh'lerden oluşur (O-4). Durum rengi bugünkü gibi yalnız halkadadır (D-1).
 
 ## DONDURULMUS
 İzin listesi dışındaki her yol. Özellikle `office3d/serve.py`, `office3d_anim.js`, `office3d_isometric.js`, günlük, başlatıcılar, Bridge.
@@ -57,11 +63,14 @@ R2 Dinlenme pozunda köşeler özgün konumda (sapma < 1 mm).
 R3 Otururken kalça sandalye yüksekliğinde, ayak zeminde; ayak ile zemin farkı < 3 cm.
 R4 Klavye pozunda eller klavye hizasında; sapma < 6 cm.
 R5 Yürürken ayak zemine girmez, her yarım döngüde temas < 6 cm.
-R6 Kalkma bitmeden karakter yer değiştirmez.
-R7 Uygun olmayan modelde rijit davranış ve eski hedef sürer.
+R6 Kalkma bitmeden yer değişmez; yürürken kalça ayakta yüksekliğinde, oturma yalnız varıştan sonra.
+R7 Uygun olmayan modelde rijit davranış ve eski hedef sürer; tıklama hedefleri sahnedeki mesh'lerdir.
 R8 Diğer dört rolün hedefi ve pozu öncekiyle aynı.
 R9 Mevcut sahne, A*, D-213 ve D-223 testleri geçer.
-R10 Tarayıcıda çekilen video: sentetik modelle bulutta, gerçek modelle PC geldiğinde.
+R1-R9 yalnız ubuntu işinde koşar (D-2).
+
+## OPERATOR KABUL ADIMI (PR öncesi, kullanıcı PC'sindeki modellerle)
+Gerçek modelle video: ayak, sandalye, klavye hizası ve eklem bozulması. Ölçülene kadar `UNVERIFIED`.
 
 ## CAPABILITY GAPS
 - [CAPABILITY_GAP: gercek_glb_bulutta_yok] Modeller Git dışında, yalnız kullanıcının PC'sinde. R1-R9 sentetik insan mesh'iyle
@@ -76,3 +85,8 @@ R10 Tarayıcıda çekilen video: sentetik modelle bulutta, gerçek modelle PC ge
 
 ## CIKTI
 Rapor, QA öz değerlendirmesi, video. Verify kaydı yazılmaz; bağımsız inceleme ayrı oturumdadır.
+
+## UYGULAMA NOTLARI (ön incelemeden sonra)
+- Limit artışı: `office3d_layout.js` 260 -> 290 satır; O-1..O-4 düzeltmeleri ve kol çözümü 260'a pay bırakmadı.
+- D-223'te bulunan hata: oturmuş rol yürüyüp varınca bir an yeniden oturup kalkıyor (`posePrev` eski kalıyor).
+  Yalnız iskeletli rolde `sync()` içinde düzeltildi; `office3d_anim.js` donmuş, diğer rollerde bu hata sürer.

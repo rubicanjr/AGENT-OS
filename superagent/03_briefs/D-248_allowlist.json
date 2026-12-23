@@ -32,7 +32,7 @@
     "superagent/00_charter/DECISION_LOG.md": "Yalnız sona D-248 satırı."
   },
   "limits": {
-    "office3d/office3d_layout.js": 260,
+    "office3d/office3d_layout.js": 290,
     "office3d/office3d.js": 320,
     "scripts/office3d_d248_test.mjs": 240,
     "scripts/ci_verify.sh": 90,
