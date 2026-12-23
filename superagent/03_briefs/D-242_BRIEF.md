@@ -7,7 +7,7 @@ D-242
 ARCHITECT+BUILDER: devin (otonom mod) · VERIFIER: GitHub Actions · COMMITTER: operator
 
 ## HEDEF
-/pilot GET sorgu endpoint'i task_id bicim denetiminde yalniz D205- desenini kabul ediyor
+/pilot POST sorgu endpoint'i task_id bicim denetiminde yalniz D205- desenini kabul ediyor
 (`pilot.TASK.fullmatch`); GEN- kartlari sorgulanamiyor. Submit yolu zaten iki deseni de kabul
 ediyor (D-235); lookup desen-agostik (dict key). Aktivasyon oncesi fonksiyonel bosluk:
 GEN seridinin ilk gercek kullaniminda operator kart durumunu sorgulayamaz.
