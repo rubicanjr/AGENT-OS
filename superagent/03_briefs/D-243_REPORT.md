@@ -26,3 +26,11 @@ T2: AST diff mekanik. D-3 beyani: C63 state/source_sha olcmuyor — durum bu yol
 - regression tabani gercek OK sayiminin (62) altinda (43) — tarihsel konservatif precedent korundu; tabanin tam sayima
   yukseltilmesi platform-farki riski tasir, ayri karar konusu olabilir
 - commit/verify/denetim bu asamada yapilmadi beyani: CI bekleniyor
+
+## r2 duzeltmesi (Devin Review SEC-0002)
+- tools/office_control.py: 695 -> 697 satir (pay 3 — hedef 5'in altinda, guvenlik duzeltmesi zorunluluguyla kabul; beyan)
+- C62/C63 test blogu boyunca AGENT_OS_PILOT_SYNC gecici olarak kaldiriliyor; finally'de geri yukleniyor.
+  Olcum: sync=1 iken (yerel bare-origin, gercek uzak dokunulmadan) duzeltme oncesi bos-uzak senaryoda deneme karti
+  uzak pilot-state dalina yaziliyordu; duzeltme sonrasi bos ve seeded senaryolarin ikisinde de uzak dal degismiyor, 62/62 OK.
+  seeded senaryoda duzeltme oncesi self-test ValueError pilot_unavailable ile kiriliyordu (uzak receipt zinciri — fail-closed),
+  duzeltme sonrasi yesil. r1 review kaydinin kapsamadigi kod oldugundan delta review gerektirir.
