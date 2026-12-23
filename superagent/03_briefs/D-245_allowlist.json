@@ -19,11 +19,11 @@
  "unfreeze_scope": "revoke_all sirasi, revoke_path varsayilani, damga mtime'i ve testleri. Oturum/bilet/onay semantigi, endpoint'ler ve viewer degismez.",
  "limits": {
   "tools/office_control.py": 700,
-  "tools/office_pairing.py": 320,
+  "tools/office_pairing.py": 330,
   "tools/test_pairing_store.py": 370,
-  "scripts/ci_regression.txt": 50,
-  "scripts/office_verifier_d245.ps1": 400,
-  "superagent/03_briefs/D-245_BRIEF.md": 90,
+  "scripts/ci_regression.txt": 35,
+  "scripts/office_verifier_d245.ps1": 130,
+  "superagent/03_briefs/D-245_BRIEF.md": 100,
   "superagent/03_briefs/D-245_REPORT.md": 70
  },
  "frozen": [

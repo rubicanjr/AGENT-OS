@@ -80,32 +80,49 @@ def load_store_key(path, persist, private):
     return value
 
 
+def _publish_revoke():
+    """Damga her yayinda ileri gider: inode geri donse ve zaman cozunurlugu 2 sn (FAT) olsa da degisim gorulur."""
+    path = revoke_path()
+    onceki = _stamp(path)
+    gecici = path + ".tmp." + secrets.token_hex(4)
+    try:
+        open(gecici, "x").close()
+        an = max(time.time_ns(), onceki[0] + 2 * 10**9 if onceki else 0)
+        os.utime(gecici, ns=(an, an))
+        os.replace(gecici, path)
+    finally:
+        if os.path.lexists(gecici):
+            os.unlink(gecici)
+
+
 def revoke_all():
+    _publish_revoke()  # basarisizsa hicbir sey silinmeden hata; acik servis burada duser
     for path in (store_key_path(), default_store()):
         try:
             os.unlink(path)
         except FileNotFoundError:
             pass
-    gecici = revoke_path() + ".tmp." + secrets.token_hex(4)
-    with open(gecici, "x", encoding="ascii") as handle:
-        handle.write(secrets.token_hex(16))
-    os.replace(gecici, revoke_path())  # acik servis degisikligi gorur; yazilamazsa komut hata ile biter
-    print("tum oturumlar iptal edildi; OFIS_AC ile yeniden baglanin")
+    _publish_revoke()  # arada acilip eski anahtari yukleyen servis icin
+    print("tum oturumlar iptal edildi; OFIS_AC ile yeniden baglanin (servis yeniden baslayana kadar oturumlar kalici degildir)")
     return 0
 
 
 class Pairing:
-    def __init__(self, key, clock=time.monotonic, wall=time.time, store="auto", store_key=None, revoke_path=None):
+    def __init__(self, key, clock=time.monotonic, wall=time.time, store="auto", store_key=None, revoke_path="auto"):
         self.key = key
         self.store_key = store_key or key
-        self.revoke_path = revoke_path
-        self.revoked = _stamp(revoke_path) if revoke_path else None
         self.clock = clock
         self.wall = wall
         self.lock = threading.Lock()
         self.used = {}
         self.sessions = {}
         self.store = default_store() if store == "auto" else store
+        if self.store and not revoke_path:
+            raise ValueError("kalici store iptal denetimi olmadan acilamaz")
+        if revoke_path == "auto":
+            revoke_path = os.path.join(os.path.dirname(self.store), "pairing.revoked") if self.store else None
+        self.revoke_path = revoke_path
+        self.revoked = _stamp(self.revoke_path) if self.revoke_path else None
         self.last_save = self.clock()
         if self.store:
             self._load()
