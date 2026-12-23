@@ -1,0 +1,13 @@
+{
+ "decision_id": "D-249",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "bf59927f284e6105ea610dfccd268de137e650b5",
+ "yuksek": 0,
+ "orta": 3,
+ "dusuk": 4,
+ "report_sha256": "1091cb779e424b9b3f7896ab225463182cd8cb7f5359f538e42856f6e2c4759f",
+ "report_path": "superagent/03_briefs/D-249_INDEPENDENT_REVIEW.md",
+ "base": "ccb3f4611266985504f0930f44ff78443fd828f7",
+ "not": "O-1 beyanli gap (genel_kapanis_bulut_makbuz), O-2/O-3 D-24x adayi + H4 canli olcum; hicbiri bloklayici degil (reviewer KOSULLU EVET)"
+}
