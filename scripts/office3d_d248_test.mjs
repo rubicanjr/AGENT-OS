@@ -127,6 +127,11 @@ for (const [name, options] of [["cok kisa", { height: 0.9 }], ["bozuk kose", { b
   const live = rig.targets.every((m) => { let n = m; while (n.parent) n = n.parent; return n.isScene; });
   chk("R7 tiklama hedefi sahnede ve isabet ediyor", live && ray.intersectObjects(rig.targets, false)[0]?.object.userData.role === "BUILDER");
 }
+{
+  const rig = make(); rig.seatShift = 0.2;
+  const sit = L.liveTarget(rig, "IN_PROGRESS", slot), done = L.liveTarget(rig, "DONE", slot);
+  chk("GLB sandalye kaymasi yalniz oturma hedefinde", Math.abs(sit.z - (A.seatOf(slot).z - 0.2)) < 1e-9 && done.z === A.seatOf(slot).z);
+}
 for (const role of ["ARCHITECT", "VERIFIER", "COMMITTER", "SYSTEM"]) {
   const rig = make(role), t = L.liveTarget(rig, "IN_PROGRESS", slot);
   chk("R8 degismedi: " + role, !rig.sync && t.pose === "stand" && Math.abs(t.x - slot[0]) > 0.8);

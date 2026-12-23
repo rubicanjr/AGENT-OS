@@ -5,7 +5,7 @@ import { applyPose, makeMover, targetFor, DESK_H, HIP_STAND, SEAT_Y, SEAT_BACK, 
 // D-248: roles whose rigid GLB gets an in-memory skeleton.
 export const SKINNED_ROLES = new Set(["BUILDER"]);
 export const MAX_VERTICES = 200000;
-const X = new THREE.Vector3(1, 0, 0);
+const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
 const smooth = (a, b, v) => THREE.MathUtils.smoothstep(v, a, b);
 
 /* Reads every mesh in the space of `space`. Returns null when the model cannot be skinned. */
@@ -164,25 +164,35 @@ function syncSkin(rig, avatar, { hips, torso, legs, limbs, arms, hip, knee }) {
   const typing = !walking && rig.state === "IN_PROGRESS" && rig.mover.pose === "sit" ? sit : 0;
   [[rig.shoulderL, rig.elbowL], [rig.shoulderR, rig.elbowR]].forEach(([shoulder, elbow], i) => {
     const [upper, fore] = limbs[i], arm = arms[i];
-    upper.quaternion.setFromAxisAngle(X, typing ? 0 : shoulder.rotation.x);
+    const out = i ? 1 : -1, hang = Math.atan2((arm.hand.x - arm.shoulder.x) * out, arm.shoulder.y - arm.hand.y);
+    // The models stand with spread arms: let them hang, then swing.
+    upper.quaternion.setFromAxisAngle(X, typing ? 0 : shoulder.rotation.x)
+      .multiply(Q().setFromAxisAngle(Z, -out * Math.max(0, hang - 0.16)));
     fore.quaternion.setFromAxisAngle(X, typing ? 0 : elbow.rotation.x);
     if (!typing) return;
     const a = arm.elbow.clone().sub(arm.shoulder), b = arm.hand.clone().sub(arm.elbow), la = a.length(), lb = b.length();
     const seatDrop = hip - knee, tap = (elbow.rotation.x - TYPE_EL * typing) * 0.12;
     const goal = new THREE.Vector3(hips.userData.at.x + (i ? 0.13 : -0.13), DESK_H + 0.04 - tap + seatDrop, SEAT_BACK - 0.08).sub(arm.shoulder);
     const reach = THREE.MathUtils.clamp(goal.length(), Math.abs(la - lb) + 1e-3, la + lb - 1e-3), dir = goal.clone().normalize();
-    // Elbow bends downward in the plane that holds the shoulder, the hand and the vertical.
-    const down = new THREE.Vector3(0, -1, 0).addScaledVector(dir, dir.y).normalize();
+    // The elbow points outward and slightly down, which keeps the forearm above the desk top.
+    const pole = new THREE.Vector3(out * 0.9, -0.44, 0), down = pole.addScaledVector(dir, -pole.dot(dir)).normalize();
     const cos = (la * la + reach * reach - lb * lb) / (2 * la * reach), sin = Math.sqrt(Math.max(0, 1 - cos * cos));
     const upperDir = dir.clone().multiplyScalar(cos).addScaledVector(down, sin);
     const foreDir = dir.clone().multiplyScalar(reach).addScaledVector(upperDir, -la).normalize();
     const q1 = Q().setFromUnitVectors(a.normalize(), upperDir), q2 = Q().setFromUnitVectors(b.normalize(), foreDir);
+    // Turn the palm (forward at rest) down around the forearm; the upper arm takes 40 % so the sleeve does not wring.
+    const palm = Z.clone().applyQuaternion(q2).projectOnPlane(foreDir).normalize();
+    const floorward = new THREE.Vector3(0, -1, 0).projectOnPlane(foreDir).normalize();
+    const twist = Math.atan2(palm.clone().cross(floorward).dot(foreDir), palm.dot(floorward));
+    q2.premultiply(Q().setFromAxisAngle(foreDir, twist));
+    q1.premultiply(Q().setFromAxisAngle(upperDir, twist * 0.4));
     upper.quaternion.slerp(q1, typing);
     fore.quaternion.slerp(q1.clone().invert().multiply(q2), typing);
   });
 }
 
-export function bindActor(actor, rig, slot) {
+export function bindActor(actor, rig, slot, seatShift = 0) {
+  rig.seatShift = seatShift;
   const { x, z } = actor.position;
   rig.station = { x, z, pose: "stand", face: actor.rotation.y };
   actor.position.set(0, 0, 0);
@@ -237,6 +247,7 @@ export function liveTarget(rig, state, slot) {
     const side = Math.sign(rig.station.x - slot[0]);
     return { x: slot[0] + side * 0.82, z: rig.station.z, face: -side * 0.7, pose: "stand" };
   }
+  if (state === "IN_PROGRESS") target.z -= rig.seatShift;
   return target;
 }
 
@@ -263,9 +274,18 @@ export async function loadLayout(scene, furniture, chars, slots) {
   }));
   // No preview rigs: resolve by role name, independent of object insertion order.
   const result = layout.applyLayout(scene, furniture, {}, slots, models);
+  // The GLB chair stands further back than the procedural one, and the GLB desk has no keyboard.
+  const shift = models.chair ? 0.2 : 0;
   for (const instance of result.instances) {
     const rig = chars[instance.userData.kind.toUpperCase()];
-    if (rig) bindActor(instance, rig, slots[rig.idx]);
+    if (!rig) continue;
+    const slot = slots[rig.idx];
+    bindActor(instance, rig, slot, shift);
+    if (!rig.sync || !models.desk || !models.monitor) continue;
+    const keyboard = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.14), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.6 }));
+    keyboard.position.set(slot[0], DESK_H + 0.01, slot[1] - 0.08 - shift);
+    keyboard.castShadow = keyboard.receiveShadow = true;
+    scene.add(keyboard);
   }
   return result;
 }

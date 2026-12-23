@@ -87,6 +87,9 @@ Gerçek modelle video: ayak, sandalye, klavye hizası ve eklem bozulması. Ölç
 Rapor, QA öz değerlendirmesi, video. Verify kaydı yazılmaz; bağımsız inceleme ayrı oturumdadır.
 
 ## UYGULAMA NOTLARI (ön incelemeden sonra)
-- Limit artışı: `office3d_layout.js` 260 -> 290 satır; O-1..O-4 düzeltmeleri ve kol çözümü 260'a pay bırakmadı.
+- Limit artışı: `office3d_layout.js` 260 -> 310 satır; O-1..O-4 düzeltmeleri, kol çözümü ve gerçek model hizası 260'a pay bırakmadı.
 - D-223'te bulunan hata: oturmuş rol yürüyüp varınca bir an yeniden oturup kalkıyor (`posePrev` eski kalıyor).
   Yalnız iskeletli rolde `sync()` içinde düzeltildi; `office3d_anim.js` donmuş, diğer rollerde bu hata sürer.
+- Gerçek modelle ölçüm sonrası: GLB sandalye prosedürel sandalyeden geride, bu yüzden oturma yeri 0,2 m geri alınır.
+  GLB masada klavye yok; iskeletli rolün masasına kutu geometrili klavye eklenir. Kollar açık duruştan aşağı indirilir,
+  yazarken avuç aşağı döner ve dirsek masa üstünde kalır.
