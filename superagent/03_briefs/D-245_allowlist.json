@@ -1,0 +1,39 @@
+{
+ "decision": "D-245",
+ "unfrozen": [
+  "tools/office_pairing.py",
+  "tools/office_control.py",
+  "tools/test_pairing_store.py",
+  "scripts/ci_regression.txt",
+  "scripts/office_verifier_d245.ps1",
+  "superagent/03_briefs/D-245_BRIEF.md",
+  "superagent/03_briefs/D-245_allowlist.json",
+  "superagent/03_briefs/D-245_PRE_REVIEW.md",
+  "superagent/03_briefs/D-245_REPORT.md",
+  "superagent/03_briefs/D-245_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-245.json",
+  "superagent/04_docs_memory_context/qa_reports/D-245-review.json",
+  "superagent/04_docs_memory_context/qa_reports/D-245-verify.jsonl",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": "revoke_all sirasi, revoke_path varsayilani, damga mtime'i ve testleri. Oturum/bilet/onay semantigi, endpoint'ler ve viewer degismez.",
+ "limits": {
+  "tools/office_control.py": 700,
+  "tools/office_pairing.py": 320,
+  "tools/test_pairing_store.py": 370,
+  "scripts/ci_regression.txt": 50,
+  "scripts/office_verifier_d245.ps1": 400,
+  "superagent/03_briefs/D-245_BRIEF.md": 90,
+  "superagent/03_briefs/D-245_REPORT.md": 70
+ },
+ "frozen": [
+  "tools/office_pilot.py",
+  "tools/office_pilot_cloud.py",
+  "tools/office_pilot_sync.py"
+ ],
+ "tests": [
+  "office_pairing",
+  "test_pairing_store",
+  "office_control"
+ ]
+}
