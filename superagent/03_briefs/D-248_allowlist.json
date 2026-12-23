@@ -49,6 +49,7 @@
     "* (unfrozen disindaki tum yollar)"
   ],
   "tests": [
+    "office_view",
     "journal_sha_unchanged"
   ]
 }
