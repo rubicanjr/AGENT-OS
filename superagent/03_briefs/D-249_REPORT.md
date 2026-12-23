@@ -11,7 +11,7 @@ Windows masaustu dogrulamasi YAPILMADI: yalniz CI windows job'unda parse+dry-run
 |---|---|---|
 | `tools/office_pilot.py` | 729 | dc694da8adcffedb |
 | `tools/office_control.py` | 716 | 25d123f093e43618 |
-| `office3d/office3d_console.js` | 568 | 476e1a6e9bae4c3e |
+| `office3d/office3d_console.js` | 583 | 9a0304a75573b987 |
 | `scripts/ofis_servis.py` | 783 | 37efc30e99b940d3 |
 | `tools/test_pilot_genel.py` | 509 | 168aa3bd9ae5e11d |
 | `.gitignore` | 58 | 2e9b39c83640295c |
@@ -30,7 +30,7 @@ Windows masaustu dogrulamasi YAPILMADI: yalniz CI windows job'unda parse+dry-run
   sarti operator_review GEN'i yine reddediyor; test_r6b bu semantigi acik olcuyor).
 - r2 O-2/O-3: D-24x adayi olarak not edildi (verifier olcum kumesi PR'dan geliyor; verifier frozen olcumu PR ci_gate'i ile).
 - r2 O-4: repo public OLCULDU 2026-12-23: `curl -s api.github.com/repos/rubicanjr/AGENT-OS` -> `"private": false`;
-  anonim `git ls-remote` master SHA dondurdu; anonim check-runs 404 degil 403 (rate-limit) — endpoint erisilebilir.
+  anonim `git ls-remote` master SHA dondurdu; anonim check-runs VM'den 403 (paylasimli IP siniri dolu), basarili anonim yanit GOZLENMEDI (H4 acik); ayrisma gercek yanit govdesiyle olculdu.
   AGENTS.md'deki eski 'private' olcumu artik gecersiz. Anonim siniri (60/saat/IP) icin 60 sn cache + kart basina tek getirme var.
 - r2 O-5 KAPANDI: approval tekilligi lenient guard disinda; test_r4b lenient kipte cift approval'in reddini olcuyor.
 
@@ -44,12 +44,20 @@ Windows masaustu dogrulamasi YAPILMADI: yalniz CI windows job'unda parse+dry-run
 
 ## TRAP raporu
 
-T1-T16 okundu. T5 pay: pilot 729/745, control 716/740, console 568/590, servis 783/800, test 509/520. T6: PASS YALNIZ CI ile — bu raporda PASS iddiasi YOK.
+T1-T16 okundu. T5 pay: pilot 729/745, control 716/740, console 583/590, servis 783/800, test 509/520. T6: PASS YALNIZ CI ile — bu raporda PASS iddiasi YOK.
 
 ## Bulunan gercek hata (uctan-uca testin degeri)
 
 r1c entegrasyon testi ilk kosuda yakaladi: review akisi submission dalina dusuyor, KeyError task_text -> 503.
 Duzeltme: submission/review ayrimi (`not closing and not reviewing`). Pilot-katman testleri bunu goremiyordu — kontrol katmani testi sartti.
+
+## Tarayici olcumu (Chrome, Linux VM, sahte saglayici; r1 review SONRASI)
+
+Kontrol/bridge/viewer gercek; `api.devin.ai` sahte, GitHub yaniti token ile alinmis gercek govde. Gorev verme, ozet+CI, Kabul, Ret calisti.
+Bulunan ve duzeltilen kusurlar: (1) sayfa yenilenince GEN karti secilemiyor, gorev kapatilamiyordu; (2) kapanista ozet/CI
+kayboluyordu; (3) genel gorevde D-205 yazisi; (4) ilk /intents zaman asiminda niyet dugmeleri gelmiyordu; ayrica 5 sn'den uzun
+detay istegi yoklamayla gecersiz kaliyordu (kod okumasi, ayrica olculmedi). (1), (2), (4) ve onay penceresi yeniden olculdu.
+Kalici otomatik tarayici testi YOK. Durustluk notu: commit'siz agacta `git checkout -- dosya` kosuldu (yasak), kayip kod yeniden yazildi.
 
 ## Hipotezlerin durumu
 

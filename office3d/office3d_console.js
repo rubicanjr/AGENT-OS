@@ -565,6 +565,10 @@ ui.did.addEventListener("input", () => {
   ui.warn.textContent = !did || DID_RE.test(did) ? "" : "beklenen bicim: D-000";
 });
 for (const field of [ui.msg, ui.eRole, ui.eAct, ui.eSt]) field.addEventListener("input", invalidate);
+setInterval(() => {  // GEN kimligi yaziliyken dugme D-205 demez
+  const b = ui.btns.querySelector('[data-kind="pilot"]');
+  if (b) b.textContent = /^GEN-/.test(ui.eTask.value.trim()) ? "Genel görevi gönder" : "D-205 dosyalarını çıkar";
+}, 500);
 bindChat({ authHeaders, badge, confirmed, current, invalidate, onInvalidate, consoleUI: ui });
 function launch() {
   const fragment = globalThis.location?.hash || "";
