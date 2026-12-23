@@ -1,0 +1,89 @@
+# D-244 BRIEF — oturum kaydi token'dan bagimsiz kalici anahtara baglanir (D-233 duzeltmesi)
+
+## KARAR ID
+D-244 · kontrol servisi yeniden baslayinca konsol oturumu yasar; D-233'un olculen kusuru kapanir.
+
+## ROL
+ARCHITECT (Faz A). Guvenlik-kontrol duzlemi: FULL_SECURE — uygulama, on-inceleme (yuksek=0) SONRASINDA yazilir.
+
+## HEDEF
+D-233 "servis restart'i oturumu OLDURMEZ" der; gercek serviste oturum her restart'ta 401 alir. Oturum
+index'ini, her acilista yenilenen token yerine ayri ve kalici bir anahtarla hesapla. Bilet ve onay semantigi degismez.
+
+## KANIT
+- Gercek servis olcumu (linux VM, `f5c3425`, gecici AGENT_OS_TOKEN_DIR, `office_control.py --serve`): pair 200 ->
+  /intents 200 -> restart -> /intents 401; store'da kayit 1, token onceki ile ayni DEGIL.
+- Kok neden: `main` her `--serve`'de `TOKEN = secrets.token_urlsafe(24)` uretir; `make_server` bunu
+  `Pairing(cls.token)` ile verir; `store_index(key, session)` HMAC anahtari olarak ayni degeri kullanir.
+- Test boslugu: `test_restart_oturum_kalici` iki ornege AYNI `self.key`'i verir; gercek restart'i temsil etmez.
+- D-233_INDEPENDENT_REVIEW "HMAC anahtari kaliciligi UNVERIFIED (kosulmadi)" diye isaretlemisti.
+- Tarayici: `office3d_console.js` `checkIntents` ag hatasinda `session`'i korur, yalniz 401/403'te siler; 5 sn'de bir
+  yoklar. Sunucu oturumu tanirsa konsol kendiliginden doner (kod okumasi; tarayicida olculmedi).
+
+## DONDURULMUS
+office3d/**, tools/office_pilot.py, tools/office_pilot_cloud.py, tools/office_pilot_sync.py, .github/workflows/**
+
+## TRAP LISTESI
+T1..T16 (`TRAP_LIST.md`) okundu. T5: pay birak. T6: PASS yalniz CI ile.
+
+## TASARIM
+1. Dosya: `token_dir()/pairing.key`, icerik `secrets.token_urlsafe(32)`. Repo disinda; log'a, HTTP'ye, panoya yazilmaz.
+2. Okuma kosulu: symlink degil, normal dosya, bicim tam uyuyor, izin ozel (posix: sahip uid + 0600; windows:
+   `_win_acl_verify`). Biri tutmazsa anahtar KULLANILMAZ, yenisi uretilir: eski oturumlar duser (fail-closed).
+3. Yazma: mevcut `_persist` atomik + ACL yolu hedef-yol parametresi alir; ikinci bir yazici eklenmez.
+4. Yazma basarisizsa servis bugunku davranisla acilir: index anahtari = o acilisin token'i (oturum restart'ta duser),
+   stderr'e degersiz uyari. Korunmasiz anahtar asla kullanilmaz.
+5. `Pairing(key, ..., store_key=None)`: `key` yalniz bilet imzasi, `store_key` yalniz oturum index'i. `None` -> `key`
+   (mevcut cagiranlar ve testler degismez). Bilet anahtari her acilista yenilenmeye devam eder.
+6. `office_control.py` pilot-pencere temizligindeki `store_index(pairing.key, ...)` cagrisi `store_key` kullanir;
+   aksi halde acik onay pencereleri yanlislikla silinir.
+7. `make_server` varsayilani degismez; kalici anahtari yalniz `--serve` yolu verir (self-test gercek dizine yazmaz).
+
+## TEHDIT ANALIZI
+- T-1 store tek basina calinirsa: yalniz HMAC index; oturum uretilemez (D-233 ile ayni).
+- T-2 `pairing.key` + store'a YAZMA erisimi: oturum sahte uretilebilir. Ayni kullanici `control.token`'i da okur;
+  yeni yetki siniri asilmaz, ama etki artik restart'la SIFIRLANMAZ.
+- T-3 onceden yerlestirilmis anahtar (symlink, gevsek izin, bozuk icerik): madde 2 reddeder.
+- T-4 calinan oturum id'si restart'tan sag cikar: IDLE 8 saat, CAP 7 gun ile sinirli (D-233 kabulu).
+- T-5 toplu iptal: servisi durdur -> `pairing_sessions.store` ya da `pairing.key` sil -> baslat. Servis acikken
+  silmek bellekteki oturumu DUSURMEZ (olculdu: 200); rapora ve operator notuna yazilir.
+- T-6 es zamanli iki `--serve`: port tek sahipli, `ofis_servis` kilidi var; ikinci surec anahtari ancak yoksa uretir.
+
+## LIMIT + HEDEF
+- tools/office_control.py: limit <=700 (degismez), hedef <=697
+- tools/office_pairing.py: limit <=290 (D-233'teki 245'in supersession'i), hedef <=275
+- tools/test_pairing_store.py: limit <=260 (D-233'teki 200'un supersession'i), hedef <=240
+- scripts/ci_regression.txt: limit <=50; bu brief <=110; rapor <=90
+
+## ARTEFAKT LISTESI
+1. `tools/office_pairing.py` — `store_key` + anahtar okuma/uretme.
+2. `tools/office_control.py` — `_persist` hedef yolu, `--serve` baglantisi, pilot-pencere index'i.
+3. `tools/test_pairing_store.py` — asagidaki testler.
+4. `scripts/ci_regression.txt` — taban artisi.
+5. `scripts/office_verifier_d244.ps1` — d139 kopyasi.
+6. `superagent/03_briefs/D-244_BRIEF.md`, `D-244_allowlist.json`, `D-244_PRE_REVIEW.md`, `D-244_REPORT.md`,
+   `D-244_INDEPENDENT_REVIEW.md`.
+7. `superagent/04_docs_memory_context/qa_reports/D-244.json`, `D-244-review.json`.
+8. `superagent/00_charter/DECISION_LOG.md` — karar satiri (ekleme).
+
+## SELF-TEST LISTESI
+- R1: GERCEK `--serve` sureci: pair -> durdur -> baslat -> ayni oturum /intents 200; token degismis olmali.
+- R2: farkli `key` + ayni `store_key` -> oturum yasar; farkli `store_key` -> duser.
+- R3: onceki acilisin bileti yeni acilista reddedilir (bilet anahtari donmeye devam eder).
+- R4: anahtar symlink / 0644 / bozuk -> kullanilmaz, yenisi uretilir, eski oturum duser.
+- R5: anahtar yazilamazsa servis acilir, oturum restart'ta duser, uyarida deger yok.
+- R6: anahtar degeri store'da, HTTP yanitinda ve surec ciktisinda gecmez; dosya 0600 / windows ACL dogrulanir.
+- R7: store ya da anahtar silinip restart -> oturum duser.
+- R8: ayri `store_key` ile pilot onay penceresi korunur.
+- R9: mevcut office_pairing, test_pairing_store, office_control, test_office_pilot, test_pilot_genel testleri gevsetilmeden gecer.
+
+## CAPABILITY GAPS
+- [CAPABILITY_GAP: tarayici_restart_olcumu] — konsolun kendiliginden donusu aktivasyonda gozle dogrulanacak.
+- [CAPABILITY_GAP: acik_serviste_toplu_iptal] — T-5; ayri karar konusu.
+
+## REDDEDILENLER
+- Token'i kalici yapmak: tam yetkili kimlik bilgisinin omrunu uzatir.
+- Oturum id'sini tarayici deposuna yazmak: D-233'te operator kararina birakildi, kapsam disi.
+
+## CIKTI
+Yollar + satir + SHA256 + self-test + QA + TRAP raporu; commit yalniz karar dalinda, merge operatorde.
