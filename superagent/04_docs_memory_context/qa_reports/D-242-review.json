@@ -2,18 +2,38 @@
  "decision_id": "D-242",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "2f1bf5a6104c7eb2599286384264db37d3ae4e74",
+ "reviewed_sha": "8419a0a12a956a90811e7000b20a0afb22f6a717",
  "yuksek": 0,
- "orta": 2,
+ "orta": 1,
  "dusuk": 2,
- "report_sha256": "9470c7a429a2f6f22284bcc98b8a3afd295c3c384b0d6c32ce4c53631ce22922",
+ "report_sha256": "9434bf6bb2460cec799e781f199b89e7b234361929ad3f95fb634f0fc18476f7",
  "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
- "zincir_notu": "zincir-r2",
+ "zincir_notu": "zincir-r3",
  "builder_model": "devin/swe-2.1",
  "kanit": [
   {
-   "komut": "grep -n \"TASK_GEN\\|invalid_pilot\" tools/office_control.py",
+   "komut": "git diff --name-status 2f1bf5a6104c7eb2599286384264db37d3ae4e74..8419a0a12a956a90811e7000b20a0afb22f6a717",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -3 8419a0a12a956a90811e7000b20a0afb22f6a717",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"import tempfile\\|^import\\|^from\" tools/office_control.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum superagent/03_briefs/D-242_INDEPENDENT_REVIEW.md superagent/03_briefs/D-242_REPORT.md",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"reviewed_sha\\|kapanis\\|closure\\|CLOSURE\" scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '320,400p' scripts/ci_gate.py",
    "exit": 0
   },
   {
@@ -21,43 +41,23 @@
    "exit": 0
   },
   {
-   "komut": "ls superagent/04_docs_memory_context/qa_reports/ | grep -i \"d-242\"",
+   "komut": "sed -n '20,60p' scripts/office_verifier_d242.ps1",
    "exit": 0
   },
   {
-   "komut": "git log --oneline 0851b24f5e06cbe8b0a06ae88aa426bc4fdf04fb..2f1bf5a6104c7eb2599286384264db37d3ae4e74",
+   "komut": "grep -n \"KAPANIS\\|closure\\|CLOSURE_PATHS\\|def closure\" scripts/ci_gate.py | head -20",
    "exit": 0
   },
   {
-   "komut": "grep -n \"office_control\\|office_pilot\\|tools/\" scripts/ci_protected_paths.txt",
+   "komut": "grep -n \"office_control\\|tools/\" scripts/ci_protected_paths.txt",
    "exit": 0
   },
   {
-   "komut": "git diff 0851b24f5e06cbe8b0a06ae88aa426bc4fdf04fb..2f1bf5a6104c7eb2599286384264db37d3ae4e74 -- scripts/ci_regression.txt",
+   "komut": "grep -n '\"/pilot\"\\|TASK_GEN\\|invalid_pilot' tools/office_control.py",
    "exit": 0
   },
   {
-   "komut": "sed -n '395,425p' tools/office_control.py",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"DryRun\\|throw\\|catch\\|exit 1\\|frozen\\|limit\" scripts/office_verifier_d242.ps1",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"github-actions\\|VerifierActor\\|review\" scripts/office_verifier_d242.ps1",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"review\\|protected\" scripts/ci_gate.py | head -40",
-   "exit": 0
-  },
-  {
-   "komut": "sha256sum tools/office_control.py",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"d209\" .gitignore",
+   "komut": "sed -n '540,556p' tools/office_control.py",
    "exit": 0
   }
  ]
