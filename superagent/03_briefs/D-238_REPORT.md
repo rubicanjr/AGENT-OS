@@ -43,6 +43,11 @@ kimlik-modeli terimleriyle genisletildi (eslesmis/oturum-dusmus/kontrol-token).
 
 Test sayisi olcumu: grep -c chk("C = 48 (kapanis aninda).
 
+devin-review r2: uc hint dogruluk hatasi daha duzeltildi — /pair ucu listelere eklendi (not_found/method_not_allowed
+kataloglari eksikti), invalid_pilot bicim-dogrulama hatasini "kayit bulunamadi" diye yanlis teshisliyordu
+(hata lookup oncesi bicim denetiminde uretiliyor). GEN- kartlarinin /pilot sorgusunda bicim reddi pre-existing
+davranis — ayri karar adayi.
+
 ## TRAP raporu
 T1/T3: envanter ilk taslakta 26 sayilmisti; tam tarama 30+dinamik olctu — durustluk notu envanterde.
 T8: hint'lerde token/hassas durum yok (C57 mekanik). T10: basari yollari bayt-ayni (C44).
