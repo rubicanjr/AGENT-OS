@@ -93,3 +93,6 @@ Rapor, QA öz değerlendirmesi, video. Verify kaydı yazılmaz; bağımsız ince
 - Gerçek modelle ölçüm sonrası: GLB sandalye prosedürel sandalyeden geride, bu yüzden oturma yeri 0,2 m geri alınır.
   GLB masada klavye yok; iskeletli rolün masasına kutu geometrili klavye eklenir. Kollar açık duruştan aşağı indirilir,
   yazarken avuç aşağı döner ve dirsek masa üstünde kalır.
+- Uygulama incelemesi r1 (yüksek 0, orta 2, düşük 4): O-1 el omza çok yakınsa ya da ağırlık sonlu değilse, O-2 bağlama hatasında,
+  D-4 konumsuz mesh'te sahne değişmeden rijit davranışa dönülür; üçü de R7'ye eklendi.
+- Kabul notu (D-1): iskeletli rolde avatar rengi değişmez, durum yalnız halkadan okunur. Diğer rollerde de bugün böyledir.

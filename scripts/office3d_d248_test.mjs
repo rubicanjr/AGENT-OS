@@ -15,7 +15,7 @@ const A = await import("../office3d/office3d_anim.js");
 const S = await import("../office3d/office3d_assets.js");
 const L = await import("../office3d/office3d_layout.js");
 /* Etiketli, tek parca duran sentetik insan. */
-function syntheticHuman({ height = 1.75, spread = 0.18, broken = false, padding = 0 } = {}) {
+function syntheticHuman({ height = 1.75, spread = 0.18, broken = false, padding = 0, armless = false, unplaced = false } = {}) {
   const root = new THREE.Group(), h = height, skin = 0xd9a07a, shirt = 0x2f6db5, trousers = 0x27364a;
   root.userData.kind = "builder";
   const add = (name, geometry, color, x, y, z, tilt = 0) => {
@@ -36,6 +36,11 @@ function syntheticHuman({ height = 1.75, spread = 0.18, broken = false, padding 
     add("arm" + tag, tube(0.03, 0.021, 0.34), shirt, ...along(0.17), 0, side * spread);
     add("hand" + tag, new THREE.SphereGeometry(0.028 * h, 14, 10), skin, ...along(0.36), 0);
   }
+  if (armless) for (const mesh of [...root.children]) {
+    if (/^arm/.test(mesh.name)) root.remove(mesh);
+    if (/^hand/.test(mesh.name)) mesh.position.set(Math.sign(mesh.position.x) * 0.118 * h, 0.81 * h, 0);
+  }
+  if (unplaced) torso.geometry.deleteAttribute("position");
   if (broken) torso.geometry.attributes.position.setX(0, NaN);
   if (padding) torso.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(padding * 3 + 3), 3));
   return root;
@@ -116,9 +121,12 @@ for (const options of [{ height: 1.75 }, { height: 1.62, spread: 0.3 }, { height
   chk("R6b kalkmadan yer degismez" + tag, !slid && !A.walking(rig.mover) && Math.abs(hipY() - standHip) < 1e-6);
 }
 
-for (const [name, options] of [["cok kisa", { height: 0.9 }], ["bozuk kose", { broken: true }], ["cok kose", { padding: L.MAX_VERTICES }]]) {
+for (const [name, options] of [["cok kisa", { height: 0.9 }], ["bozuk kose", { broken: true }], ["cok kose", { padding: L.MAX_VERTICES }], ["el omuzda", { armless: true }], ["konumsuz mesh", { unplaced: true }], ["baglama hatasi", {}]]) {
+  const bind = THREE.SkinnedMesh.prototype.bind, warn = console.warn;
+  if (name === "baglama hatasi") { THREE.SkinnedMesh.prototype.bind = () => { throw new Error("test"); }; console.warn = () => {}; }
   const rig = make("BUILDER", options), t = L.liveTarget(rig, "IN_PROGRESS", slot);
   chk("R7 rijit davranis: " + name, !rig.sync && t.pose === "stand" && rig.group.children.includes(rig.avatar) && rig.targets.length > 0 && rig.targets.every((m) => !m.isSkinnedMesh));
+  THREE.SkinnedMesh.prototype.bind = bind; console.warn = warn;
 }
 {
   const rig = make(), box = new THREE.Vector3(slot[0] + 1.2, 1.1, slot[1] - 0.6);

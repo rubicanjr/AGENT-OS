@@ -22,6 +22,7 @@ function readMeshes(actor, space) {
   });
   if (!count || count > MAX_VERTICES) return null;
   for (const part of parts) {
+    if (!part.source) return null;
     part.points = new Float32Array(part.source.count * 3);
     for (let i = 0; i < part.source.count; i++) {
       v.fromBufferAttribute(part.source, i).applyMatrix4(part.matrix);
@@ -87,6 +88,7 @@ export function buildSkin(actor, rig) {
   const hands = [-1, 1].map((side) => findHand(body, side));
   if (!hands[0] || !hands[1]) return null;
   const arms = hands.map((hand, i) => ({ hand, shoulder: new THREE.Vector3(center + (i ? 1 : -1) * 0.115 * h, floor + 0.81 * h, hand.z * 0.3) }));
+  if (arms.some((arm) => arm.shoulder.distanceTo(arm.hand) < 0.2 * h)) return null;
   for (const arm of arms) arm.elbow = arm.shoulder.clone().lerp(arm.hand, 0.53);
 
   const bone = (parent, x, y, z) => {
@@ -125,6 +127,7 @@ export function buildSkin(actor, rig) {
       weigh(weights, points[i * 3], points[i * 3 + 1], joints, h);
       const top = [...weights.keys()].sort((a, b) => weights[b] - weights[a]).slice(0, 4);
       const total = top.reduce((sum, k) => sum + weights[k], 0);
+      if (!Number.isFinite(total) || total < 1e-6) return null;
       top.forEach((k, j) => { index[i * 4 + j] = k; weight[i * 4 + j] = weights[k] / total; });
     }
     geometry.setAttribute("skinIndex", new THREE.BufferAttribute(index, 4));
@@ -140,11 +143,14 @@ export function buildSkin(actor, rig) {
     avatar.add(mesh);
   }
 
+  // Bind while detached: both trees are in group space, and a failure here leaves the scene untouched.
+  avatar.updateMatrixWorld(true);
+  hips.updateMatrixWorld(true);
+  const skeleton = new THREE.Skeleton(bones);
+  for (const mesh of meshes) mesh.bind(skeleton);
   rig.group.remove(actor);
   rig.group.add(avatar, hips);
   rig.group.updateWorldMatrix(true, true);
-  const skeleton = new THREE.Skeleton(bones);
-  for (const mesh of meshes) mesh.bind(skeleton);
   return { avatar, meshes, bones, sync: () => syncSkin(rig, avatar, { hips, torso, legs, limbs, arms, hip, knee }) };
 }
 
