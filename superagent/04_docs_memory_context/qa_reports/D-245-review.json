@@ -1,0 +1,88 @@
+{
+ "decision_id": "D-245",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "e67aaa1b1e8c9919f1cd8290c87b39839b5aab3b",
+ "yuksek": 0,
+ "orta": 0,
+ "dusuk": 3,
+ "report_sha256": "43b1dd4a7eb9754bac9e0c4d4202f3e68ae1c2085b74607186cbe5b84cd22a41",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "zincir_notu": "zincir-r1",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,60p' tools/test_pairing_store.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def default_store\\|def store_key_path\\|def revoke_path\\|def _stamp\\|def _check_revoked\\|def _save\\|def _load\" -A8 tools/office_pairing.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"class StoreKeyTests\" -A22 tools/test_pairing_store.py",
+   "exit": 0
+  },
+  {
+   "komut": "diff scripts/office_verifier_d139.ps1 scripts/office_verifier_d245.ps1; echo \"diff_exit=$?\"",
+   "exit": 0
+  },
+  {
+   "komut": "grep -rn \"TDIR_ENV\\|make_server(\" tools/test_office_pilot.py scripts/office_control_cors_test.py tools/office_control.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"limits\\|protected\\|verifier\\|allowlist\" scripts/ci_gate.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"TDIR_ENV\\|environ\\|make_server\" scripts/office_control_cors_test.py",
+   "exit": 0
+  },
+  {
+   "komut": "tail -14 tools/test_pairing_store.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -rn \"pairing.revoked\\|revoke_path\\|revoked\" --include=*.py --include=*.ps1 --include=*.sh . | grep -v \"test_pairing_store\\|office_pairing.py\" | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/office_pairing.py tools/office_control.py tools/test_pairing_store.py scripts/ci_regression.txt scripts/office_verifier_d245.ps1 superagent/03_briefs/D-245_BRIEF.md superagent/03_briefs/D-245_REPORT.md",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"redeem\\|issue\\|active\\|authorize\\|Pairing\" scripts/office_control_cors_test.py",
+   "exit": 1
+  },
+  {
+   "komut": "sed -n '600,630p' tools/test_office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '40,100p' scripts/office_control_cors_test.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '270,295p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -c \"    def test_\" tools/test_pairing_store.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"_save(\" tools/office_pairing.py",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum tools/office_pairing.py tools/office_control.py tools/test_pairing_store.py scripts/ci_regression.txt scripts/office_verifier_d245.ps1",
+   "exit": 0
+  }
+ ]
+}

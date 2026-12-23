@@ -233,6 +233,51 @@ class StoreKeyTests(unittest.TestCase):
         with patch.object(pairing, "revoke_path", lambda: str(self.dir / "yok" / "x")), self.assertRaises(OSError):
             pairing.revoke_all()
 
+    # D-245 R1: ilk yayin basarisizsa hicbir sey silinmez, gecici dosya kalmaz
+    def test_iptal_yarim_kalmaz(self):
+        ofis = pairing.Pairing("a", store_key=self.load())
+        session = ofis.redeem(pairing.issue("a"))
+        once = {p.name: p.read_bytes() for p in self.dir.iterdir()}
+        for hedef in ("os.replace", "os.utime"):
+            with patch(hedef, side_effect=OSError("simule")), self.assertRaises(OSError):
+                pairing.revoke_all()
+            self.assertEqual({p.name: p.read_bytes() for p in self.dir.iterdir()}, once)
+            self.assertTrue(ofis.active(session))
+
+    # D-245 R2: denetim varsayilan acik; kalici store ile kapatilamaz
+    def test_iptal_varsayilan_acik(self):
+        with self.assertRaises(ValueError):
+            pairing.Pairing("a", revoke_path=None)
+        server = control.make_server(port=0, token="a")
+        self.addCleanup(server.server_close)
+        ofis = server.RequestHandlerClass.pairing
+        session = ofis.redeem(pairing.issue("a"))
+        pairing.revoke_all()
+        self.assertFalse(ofis.active(session))
+
+    # D-245 R3: 2 sn cozunurlukte, inode'a bakmadan da her yayin farkli
+    def test_iptal_kaba_zaman_damgasi(self):
+        damgalar = set()
+        for _ in range(4):
+            pairing._publish_revoke()
+            damgalar.add(pairing._stamp(pairing.revoke_path())[0] // (2 * 10**9))
+        self.assertEqual(len(damgalar), 4)
+
+    # D-245 R5: ilk yayin ile silme arasinda acilan servis
+    def test_iptal_sirasinda_acilan_servis(self):
+        key = self.load()
+        session = pairing.Pairing("a", store_key=key).redeem(pairing.issue("a"))
+        acilan, sil = [], os.unlink
+
+        def araya_gir(path):
+            if not acilan:
+                acilan.append(pairing.Pairing("b", store_key=self.load()))
+                self.assertTrue(acilan[0].active(session))
+            sil(path)
+        with patch.object(pairing.os, "unlink", araya_gir):
+            pairing.revoke_all()
+        self.assertFalse(acilan[0].active(session))
+
     # R7: --revoke-all acik serviste aninda, restart'tan sonra da gecerli; yeni eslestirme calisir
     def test_revoke_all(self):
         proc = self.serve()
