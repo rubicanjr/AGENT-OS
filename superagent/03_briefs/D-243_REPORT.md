@@ -1,0 +1,28 @@
+# D-243 REPORT — pilot sorgu regresyon sağlamlaştırma
+
+## Degisen dosyalar
+- tools/office_control.py: 699 -> 695 satir (limit 700, pay 5) · sha256:1799df2b018dc661
+  - bicim-only sikistirma: 12 satir birlestirme, AST-dump BIREBIR esdeger (mekanik kanit, semantik tasimaz)
+  - C63 gercek-kart testi: izole journal'a submit_general ile schema-valid GEN- kart (hermetic:
+    remote_master_sha monkeypatch + fetch PermissionError stub; sync.push enabled!=1 oldugunda erken return — network YOK)
+    ardindan /pilot 200+dolu kart (task_id, serit markeri, sha256 rapor) ve bilinmeyen GEN- icin 404 olculuyor
+  - sbase .resolve() (r5 D-5): ikinci 8.3 kisa-ad yuzeyi kapatildi
+  - C62 enstrumantasyon mesaji korundu (teshis degeri kalici)
+- scripts/ci_regression.txt: office_control 42 -> 43 (precedent: chk basina +1)
+- scripts/office_verifier_d243.ps1: d242 kopyasi (bayt-esit desen)
+
+## Self-test olcumu
+62/62 OK exit=0 (once: 61/61) — C63 ilk kosuda yesil
+
+## Durustluk notlari
+- C63 chk mesaji ilk halinde "metin journal'da yok" iddiasi tasiyordu ancak bu kosul test edilmiyordu —
+  mesaj duzeltildi; gizlilik konusu test_pilot_genel'de zaten ayrica olculuyor (test_submit_metin_journalda_yok)
+- FULL_SECURE sira sapmasi D-242 ile ayni sinif: brief tam, ancak uygulama review oncesi yazildi (sonra zincir butunuyle inceliyor)
+
+## TRAP raporu
+T2: AST diff mekanik. T6: PASS yalniz CI yesil ile ilan edilecek. Yapilmadiysa yazilmadi.
+
+## gaps
+- regression tabani gercek OK sayiminin (62) altinda (43) — tarihsel konservatif precedent korundu; tabanin tam sayima
+  yukseltilmesi platform-farki riski tasir, ayri karar konusu olabilir
+- commit/verify/denetim bu asamada yapilmadi beyani: CI bekleniyor
