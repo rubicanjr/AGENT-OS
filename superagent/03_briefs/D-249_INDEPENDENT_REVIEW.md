@@ -1,119 +1,128 @@
-# D-249 BAGIMSIZ GUVENLIK REVIEW — normal ofisten gorev, sonuc kartta, operator kapanisi
+# D-249 DELTA REVIEW — office3d_console.js duzeltmeleri (bf59927 -> ed7d912)
 
 ## Gercek Durum (kanita bagli)
 
-Incelenen commit bf59927f284e6105ea610dfccd268de137e650b5, base ccb3f4611266985504f0930f44ff78443fd828f7. Diff 14 dosya: 5 kod yolu (tools/office_pilot.py, tools/office_control.py, office3d/office3d_console.js, scripts/ofis_servis.py, tools/test_pilot_genel.py), 2 yapilandirma (.gitignore, scripts/ci_regression.txt), 1 yeni verifier (scripts/office_verifier_d249.ps1), 6 belge/kayit.
+Incelenen tam SHA: ed7d91225daa6fd1b2d95f7fbccdcdca02f21ffc. Base: ccb3f4611266985504f0930f44ff78443fd828f7. Onceki incelenen: bf59927f284e6105ea610dfccd268de137e650b5.
 
-Olculen olgular (hepsi dosya:satir ile):
-- Verifier, d139 sablonunun BAYT kopyasi: `diff` yalniz 2 satir fark dondurdu (baslik yorumu + `$did`). Sablon iddiasi DOGRU; AGENTS.md geregi bayt-esit kopya korunan yol sayilmaz.
-- Allowlist gate girdilerini genisletmiyor: `unfrozen` icinde `.github/workflows/**`, `scripts/ci_gate.py`, `tools/role_gate.py`, `tools/office_stream.py`, `tools/office_pairing.py`, `tools/office_pilot_cloud.py`, `scripts/ci_protected_paths.txt` YOK. Degisen tum kod yollari korunan listede -> bagimsiz review kaydi zorunlu, brief bunu artefakt listesine koymus.
-- Limitler PAY BIRAKIYOR: office_pilot 729/745, office_control 716/740, console 568/590, ofis_servis 783/800, test_pilot_genel 509/520, .gitignore 58/70, ci_regression 29/35, DECISION_LOG 348/349.
-- `.gitignore` GEN bloku D205 blokunun birebir karsiligi: ayni negasyon disiplini, dizin gizlemeyen `!/.d209-?*/GEN-*.claim/` satiri, 18 karakterlik ad siniri. Genis desenle frozen dosya gizleme yolu YOK.
-- `scripts/ci_regression.txt` tabani 26 -> 37 (ARTIRMA). Kucultme yok; gate kucultmeyi reddeder.
-- Onay baglama gercek: `tools/office_pairing.py:251-258` challenge'i TAM govde sha256'sina bagliyor, `hmac.compare_digest` ile karsilastiriyor, tek kullanimlik (pending tuketiliyor). Replay/baska-govdeye-tasima kapali.
-- `_LENIENT_CLOSE` yalniz `allow_lenient_close()` ile aciliyor ve o fonksiyon `GITHUB_ACTIONS == "true"` + ACIK cagri istiyor (tools/office_pilot.py:127-133). Env tek basina yetmiyor.
-- Lenient kipte bile approval tekilligi ve detail_nonce yapisal denetimi guard DISINDA: `scan` her iki kipte `approvals` kumesini doldurup tekilligi olcuyor (tools/office_pilot.py:311-315), `valid_review_proof` her iki kipte cagriliyor (tools/office_pilot.py:235-238, 513).
-- `close_task_review` fail-closed: GEN + `operator_review` + `WAITING_DECISION` + `summary_sha256` hedefte yok ise `False`; nonce tuketilmeden yazma yok (tools/office_pilot.py:501-528).
-- `detail()` yanit anahtar kumesi kapali: yalniz `{summary, summary_sha256, ci, detail_nonce}` ya da `{error}`; saglayici ham dict'i donmuyor; ozet sha256 karta esit degilse metin de nonce de uretilmiyor (tools/office_pilot.py:487-499).
-- Egress: tek yeni hedef `api.github.com`, sabit host/yol, token YOK, 15 sn timeout, 512 KB okuma siniri, 60 sn cache (negatif dahil), hata yutma -> `unavailable` (fail-closed etiket, fail-open degil) (tools/office_pilot.py:452-484).
-- Kilit ag cagrisi sirasinda tutulmuyor: `detail()` once `lookup()` ile kilit baglamini kapatip sonra `fetch` cagiriyor (tools/office_pilot.py:489-495).
-- Konsol metni `textContent` ile basiyor; `innerHTML` YOK; Kabul/Ret yalniz ozet sha256 dogrulandiktan ve kapanis yokken aciliyor; iki adimli `window.confirm` var (office3d/office3d_console.js:22, 260, 285-300).
-- `ofis_servis.pilot_stream` fail-closed ayrimi dogru: gecersiz deger -> ValueError (hicbir servis baslamaz, kod 1); git yok/hata -> None (pilot kapali, kod 0); symlink/dosya reddi; var olan journal'a dokunmuyor; env onceligi korunuyor (scripts/ofis_servis.py:241-270).
-- Verifier'in kosacagi test modullerinin HEPSI repoda var: office_control.py, office_view.py, test_office_pilot.py, test_pilot_genel.py (`git ls-files` ile olculdu). r1'in "tests listesi eksik" bulgusu bu revizyonda KAPANMIS.
+Delta kapsami (olculdu, `git diff --name-status`): yalniz 4 yol — M office3d/office3d_console.js, A superagent/03_briefs/D-249_INDEPENDENT_REVIEW.md, M superagent/03_briefs/D-249_REPORT.md, A superagent/04_docs_memory_context/qa_reports/D-249-review.json. tools/office_pilot.py, tools/office_control.py, scripts/ofis_servis.py, tools/test_pilot_genel.py, .gitignore, scripts/ci_regression.txt, scripts/office_verifier_d249.ps1 bu deltada DEGISMEDI (sha256 ile dogrulandi).
+
+Olculen olgular:
+- REPORT.md hash tablosu DOGRU: office_pilot dc694da8adcffedb, office_control 25d123f093e43618, console 9a0304a75573b987, ofis_servis 37efc30e99b940d3, test_pilot_genel 168aa3bd9ae5e11d, .gitignore 2e9b39c83640295c, ci_regression cf8af5dbe926a162, verifier e9b9a50eb43cd30e — hepsi `sha256sum` ile bayt bayt eslesti. Satir sayilari da dogru (console 583, pilot 729, control 716, servis 783, test 509, .gitignore 58, ci_regression 29, DECISION_LOG 348).
+- Limitler PAY BIRAKIYOR: console 583/590 (7 satir pay), pilot 729/745, control 716/740, servis 783/800, test 509/520.
+- reviewPilot cok-gorev kacisina karsi kapali: `st.task !== pilotTask` reddi (office3d_console.js:292) + `valid()` icinde `reviewState === st && pilotTask === st.task` (299) + `current(version)`; selectTask/clearPilot `hideReview()` ile reviewState'i sifirliyor (86, 210-216).
+- Eski gorevin yaniti yeni goreve sizmiyor: fetchDetail yanit kapisi `detailKey !== key` (281), clearPilot `detailKey = ""` (212). Onceki surumdeki `version !== readVersion` kontrolunun kaldirilmasi bu deltada yarisa acik kapi birakmiyor cunku detailKey anahtari task_id + event_sha256 tasiyor.
+- Kabul/Ret okunmamis ozetle gonderilemiyor: sunucu `consume_nonce` (tools/office_pilot.py:452-457) + `close_task_review` nonce tuketimi (521-523); nonce yalniz `detail()` icinde ozet sha256 karta esitse uretiliyor (495-499). Istemci kapisi tek basina yetmese de sunucu mekanik kapi.
+- checkIntents dugmeyi yalniz yetkili yanitta kuruyor: `ok` = code 200 + kinds dizisi (office3d_console.js:428-433); 401/403'te session temizleniyor ve `run()` `!badge.online` ile cikiyor (373).
+- Yeni zamanlayicilar sinirli: tek `setInterval(..., 500)` (568), tek `setTimeout(..., 30000)` (276) — her basarisiz istekte en fazla bir timer, birikme yok.
+- REPORT.md abartisiz: "PASS iddiasi YOK", "Windows masaustu dogrulamasi YAPILMADI", "Kalici otomatik tarayici testi YOK", H4'un ACIK oldugu ve anonim check-runs'un VM'den 403 dondugu acikca yazili (onceki turdaki "endpoint erisilebilir" ifadesi duzeltilmis). Durustluk notu olarak yasak `git checkout -- dosya` kosumu beyan edilmis.
 
 ## A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi atlatma: verifier'in olctugu kumeyi PR'in secmesi | D-249_allowlist.json:60-66; scripts/office_verifier_d249.ps1:88-110 | Verifier d139 bayt kopyasi; `tests` listesi 5 modulu de kapsiyor; ci_regression tabani 26->37 | Olcum kumesi hala PR dosyasindan geliyor (sablon tasarimi) — O-2 |
-| Kapi girdisi sahtekarligi (workflow/allowlist/korunan liste) | D-249_allowlist.json:5-21 | Gate base `ci_gate.py` ile kosar; korunan liste base'den okunur; bu PR'da workflow/ci_gate/role_gate degismiyor | Bulunmadi |
-| Donmus dosya gizleme (rename/harf/runtime) | .gitignore:39-44 | GEN bloku D205 ile birebir; yalniz `/.d209-?*/GEN-*.claim` kapsami; negasyonlar dizin gizlemeyi onluyor | Bulunmadi |
-| Sahte kapanis kaydi (yerel) | tools/office_pilot.py:501-528, 179-200 | approval (pairing challenge, tam govde digest) + detail_nonce tek kullanimlik + `receipts()` fail-closed | Bulunmadi |
-| Sahte kapanis kaydi (bulut/lenient) | tools/office_pilot.py:127-133, 248-253, 311-315 | approval tekilligi + nonce yapisal denetimi guard DISINDA; yalniz makbuz varolugu atlaniyor | Beyanli gap; O-1 |
-| Yetki yukseltme: GEN kapanisinin merge/commit/push tetiklemesi | tools/office_pilot.py:501-528 | Kapanis yalniz journal satiri yazar; repo/saglayici uzerinde eylem yok | Bulunmadi |
-| Gizli deger sizmasi: saglayici ham cevabi | tools/office_pilot.py:487-499 | Yanit anahtar kumesi kapali; ham dict donmuyor; metin journal/log/diske yazilmiyor | Bulunmadi |
-| Gizli deger sizmasi: token/egress | tools/office_pilot.py:452-484 | Anonim GET, token yok, sabit host/yol, yonlendirme yok | O-3 (public repo bagimliligi) |
-| Kullanici makinesinde istenmeyen kod | scripts/ofis_servis.py:241-270 | `git config --local` okuma, 10 sn timeout, regex fullmatch, symlink reddi, var olana dokunmama | Bulunmadi |
-| Yol kacisi (agentos.pilot) | scripts/ofis_servis.py:255-270 | `re.fullmatch(r"\.d209-[a-z0-9_-]+")` + `lexists`/`islink`/`isdir` denetimi + `journal()` ikinci savunma | Bulunmadi |
-| Yaris (olay degisimi) | tools/office_pilot.py:508-516 | journal_id/event_seq/event_sha256/summary_sha256 hedef esitligi, kilit altinda scan | Bulunmadi |
-| Kayit butunlugu: DECISION_LOG sahte satir | superagent/00_charter/DECISION_LOG.md:348 | Tek satir eklenmis, 348/349 limit; gate append-only olcer | Bulunmadi |
-| Kayit butunlugu: verify kaydi yeniden yazimi | scripts/office_verifier_d249.ps1:100-110 | Append-only; E2 geregi FAIL her zaman eklenir; PASS yalniz son kayit PASS degilse | Bulunmadi |
-| Determinizm/anim iddiasi | — | Bu PR'da anim/poz iddiasi YOK (kapsam disi) | Uygulanamaz |
+| Kapi atlatma: review kaydinin degisiklikten sonra kalmesi | qa_reports/D-249-review.json:5 (reviewed_sha=bf59927) vs degisen office3d/office3d_console.js | Kapi kurali 4: reviewed_sha ata + sonrasinda yalniz kapanis yollari; console.js kapanis yolu DEGIL -> gate fail-closed | N-1: kayit HEAD'i kapsamiyor, yenilenmeli |
+| Kapi girdilerini PR'in yazmasi | D-249_allowlist.json:60-66; scripts/office_verifier_d249.ps1 | Verifier d139 sablonu; korunan liste base'den; bu deltada workflow/ci_gate/allowlist DEGISMEDI | O-2 (sablon tasarimi, D-24x) |
+| Donmus dosya gizleme | .gitignore:39-44 | GEN bloku D205 ile birebir; deltada .gitignore degismedi | Bulunmadi |
+| Sahte kapanis kaydi (yerel) | tools/office_pilot.py:501-528 | approval (pairing challenge) + detail_nonce + receipts fail-closed | Bulunmadi |
+| Sahte kapanis kaydi (bulut/lenient) | tools/office_pilot.py:127-133, 248-253 | approval tekilligi + nonce yapisal denetimi guard disinda | O-1 (beyanli gap) |
+| Yanlis gorevde Kabul/Ret | office3d_console.js:290-299 | st.task === pilotTask + reviewState kimlik esitligi + sunucu 409 | Bulunmadi |
+| Bayat nonce ile kapanis | office3d_console.js:242, 283-286; office_pilot.py:508-516 | Sunucu event_seq/event_sha256/summary_sha256 esitligi -> 409 | N-2 (istemci bayat ozet gosterir) |
+| Yetkisiz oturumda dugme | office3d_console.js:428-433, 373 | ok sarti + run() online/stale kapisi | N-4 (dugmeler gorunur kalir, etkisiz) |
+| Gizli deger sizmasi | office_pilot.py:487-499 | Yanit anahtar kumesi kapali, ham dict donmez | Bulunmadi |
+| Egress | office_pilot.py:459-484 | Sabit host/yol, token yok, 15 sn, 512 KB, cache | O-3 (public repo bagimliligi, H4 acik) |
+| Kullanici makinesinde istenmeyen kod | scripts/ofis_servis.py:241-270 | regex fullmatch, symlink reddi, git yoksa kod 0 | Bulunmadi |
+| Kayit butunlugu: DECISION_LOG | DECISION_LOG.md:348 | Tek satir, 348/349, gate append-only | Bulunmadi |
+| Determinizm/anim iddiasi | — | Bu PR'da anim/poz iddiasi YOK | Uygulanamaz |
 
 ## B) Bulgular
 
-### O-1 · ORTA · tools/office_pilot.py:127-133, 248-253, 311-315 · D-249_BRIEF.md:55-57
-Senaryo: Bulut toplayici `allow_lenient_close()` cagirdiginda `validate_review_close` makbuz varolugunu atliyor (248-253). Bu sinif zayiflik D-229'dan beri D205 icin vardi; PR onu operator kabul/ret kararinin tasindigi YENI bir yuzeye tasiyor. Ancak r1'deki Y-2'nin aksine bu revizyonda iki mekanik telafi GERCEK: (a) approval tekilligi `scan` icinde guard DISINDA olculuyor (311-315), (b) `valid_review_proof` her iki kipte cagriliyor (513). Yani sahte kapanis satiri uretmek icin pairing duzlemine erisip gecerli challenge almak gerekiyor; yalniz journal yazma erisimi yetmiyor. Kalan risk beyanli: `[CAPABILITY_GAP: genel_kapanis_bulut_makbuz]` hem brief'te hem kod yorumunda (253) yazili, yerel makine fail-closed kaliyor. Bu nedenle YUKSEK degil ORTA.
-Onerilen duzeltme: GEN kapanisinda makbuzu her iki kipte zorunlu tut (lenient istisnasini GEN'e kapat) ya da makbuzu buluta tasinabilir imzali digest'e cevir (D-24x adayi). Kabul testi: makbuzsuz GEN kapanis satiri lenient kipte de reddedilmeli.
-Isaret: UNVERIFIED (kosulmadi) — bulut toplayici yolu bu turda kosulmadi; degerlendirme kod okumasi.
+### Onceki bulgularin durumu
 
-### O-2 · ORTA · D-249_allowlist.json:60-66 · scripts/office_verifier_d249.ps1:88-110
-Senaryo: Verifier yalniz allowlist `tests` listesini kosar; yani "olcen kume" PR'in kendi dosyasindan geliyor. Bu turda liste dogru (5 modul, hepsi repoda var) ve ci_regression tabani 26->37 ile bagimsiz kapsam da var; ancak mekanizma olarak verifier'in kapsami PR tarafindan secilebilir. Sablon tasarimi oldugu icin PR'in exposure artisi degil.
-Onerilen duzeltme: `tests` listesini allowlist'ten degil, degisen yollardan turet (or. degisen her `tools/*.py` icin ilgili `test_*` zorunlu) — D-24x karar adayi.
-Isaret: UNVERIFIED (kosulmadi) — verifier bu turda kosulmadi.
+- O-1 (ORTA, office_pilot.py:127-133, 248-253) — ACIK. Lenient kipte GEN kapanis makbuzu yapisal; deltada kod degismedi. Beyanli: [CAPABILITY_GAP: genel_kapanis_bulut_makbuz]. Yerel makine fail-closed kaliyor (receipts zorunlu).
+- O-2 (ORTA, D-249_allowlist.json:60-66; office_verifier_d249.ps1:88-110) — ACIK. Olcum kumesi hala allowlist `tests` alanindan geliyor; sablon tasarimi, D-24x adayi.
+- O-3 (ORTA, office_pilot.py:459-484) — ACIK ama BEYAN DUZELTILDI. REPORT.md artik "anonim check-runs VM'den 403, basarili anonim yanit GOZLENMEDI (H4 acik)" diyor; onceki turdaki "endpoint erisilebilir" ifadesi geri alinmis. Yetenek hala canli olculmedi.
+- D-1 (DUSUK, office_pilot.py:339-340, 162-170) — ACIK. matches()/summary_sha256 girdi sozlesmesi; bugun ULASILAMAZ (UNVERIFIED, kosulmadi).
+- D-2 (DUSUK, office_pilot.py:446) — ACIK. NONCES/CI_CACHE sinirsiz buyume.
+- D-3 (DUSUK, office_pilot.py:486-499) — ACIK ve maruziyeti ARTTI: konsol artik kapanmis kartlar icin de detail() cagiriyor (office3d_console.js:239-240, `closed_accepted|closed_rejected` deseni), yani kapanmis kart basina nonce uretimi artik istemci tarafindan tetikleniyor. Kapanis yolu `operator_review` sart kostugu icin nonce kullanilamiyor; siddet DUSUK kaliyor.
+- D-4 (DUSUK, office_control.py:281-285) — ACIK. `_approval` pop'u try/finally'siz.
 
-### O-3 · ORTA · tools/office_pilot.py:452-484 · D-249_BRIEF.md:44-48
-Senaryo: CI durumu ozelligi `api.github.com` anonim GET'e bagli. Brief repo'nun public oldugunu 2026-12-23'te olctugunu beyan ediyor; bu turda ag erisimi olmadigi icin DOGRULAYAMADIM. Repo private ise anonim check-runs 404/403 doner ve kartta CI kalici olarak `unavailable` gorunur — guvenlik acigi degil (fail-closed etiket), ama "yetenek uydurulmaz" ilkesi acisindan beyan edilmis bir hipotez (H4) olarak kalmali.
-Onerilen duzeltme: H4'u canli gorevde olc ve sonucu DECISION_LOG'a yaz; kalici `unavailable` gozlenirse ozelligi "yalniz public repo" olarak sinirla ve gap etiketini kesinlestir.
-Isaret: UNVERIFIED (kosulmadi) — ag cagrisi yapilmadi.
+### Yeni bulgular (bu delta)
 
-### D-1 · DUSUK · tools/office_pilot.py:339-340, 162-170
-Senaryo: `targets[task]` GEN kartlari icin artik `summary_sha256` tasiyor; donmus `matches()` fonksiyonu `set(target)` uzerinden karsilastirip `data[k]` indeksliyor. Bugun bu kombinasyon ULASILAMAZ: `summary_sha256` yalniz `genel_terminal` icinde `WAITING_DECISION/operator_review` yolunda yaziliyor (543), `matches()` ise `verification in UNCERTAIN` istiyor (163) ve GEN kartlari `WAITING_DECISION`'dan cikamiyor (272). Yani pratikte KeyError yok; ancak donmus fonksiyonun girdi sozlesmesi degistirilmis, gelecekte UNCERTAIN+summary_sha256 ureten bir yol eklenirse `close_task` 503'e duser.
-Onerilen duzeltme: `matches()` icinde `keys = set(target) & set(data)` yerine acik anahtar listesi kullan ya da `summary_sha256`'i `targets`'tan ayri bir sozlukte tasi.
-Isaret: UNVERIFIED (kosulmadi) — davranis kod okumasindan cikarildi, kosulmadi.
+### N-1 · ORTA · superagent/04_docs_memory_context/qa_reports/D-249-review.json:5 · office3d/office3d_console.js (tum dosya)
+Senaryo: Review kaydi `reviewed_sha = bf59927...` gosteriyor; bu SHA HEAD'in (ed7d912) atasi, ancak review'dan SONRA `office3d/office3d_console.js` degismis. AGENTS.md §1b kural 4'e gore review sonrasi yalniz kapanis yollari (rapor, QA, review, verify, DECISION_LOG, gunluk) degisebilir; `office3d/**` korunan yoldur ve kapanis yolu degildir. Yani mevcut kayit HEAD'i KAPSAMIYOR ve kapi bunu fail-closed yakalar (atlatma yok). Risk: kayit `reviewed_sha` ed7d912'ye ve `report_sha256` bu turun raporuna guncellenmezse gate kirmizi kalir; tersine, yeni bir inceleme yapilmadan guncellenirse kayit sahteciligi olur (D-220 sonrasi mekanik telafi yok: [CAPABILITY_GAP: review_provenance]).
+Onerilen duzeltme: kapanis commit'inde `reviewed_sha` = ed7d91225daa6fd1b2d95f7fbccdcdca02f21ffc, `report_sha256` = bu raporun bayt-ayni sha256'si, `yuksek/orta/dusuk` = bu raporun sayilari yazilsin; `session_url` bu turun oturumunu gostersin.
+Isaret: UNVERIFIED (kosulmadi) — gate bu turda kosulmadi; degerlendirme kural + dosya okumasi.
 
-### D-2 · DUSUK · tools/office_pilot.py:445-450, 456-484
-Senaryo: `NONCES` ve `CI_CACHE` sinirsiz buyuyen bellek sozlukleri. Uzun omurlu serviste cok sayida farkli `source_sha`/gorev birikirse bellek buyur. Guvenlik etkisi yok, DoS esigi yuksek.
-Onerilen duzeltme: TTL/sayi siniri (or. `CI_CACHE` icin 256 giris LRU, `NONCES` icin sure sonu).
+### N-2 · DUSUK · office3d/office3d_console.js:242, 283-286, 290-299
+Senaryo: Ayni gorev icin `event_sha256` degisirse (yeniden gonderim) `detailKey` degisir ve yeni nonce istenir; ancak `reviewState` eski olayin `event_sha256`/`nonce`/`summary` degerini tasimaya devam eder. `det = reviewState && reviewState.task === card.task_id` yalniz gorev kimligine baktigi icin Kabul/Ret dugmeleri BAYAT ozetle gorunur hale gelebilir. Sunucu `body[k] != target[k]` karsilastirmasi (office_pilot.py:508-516) eski event_sha256'i 409 ile reddeder, yani kapanis gerceklesmez; kalan risk yanlis ozetin ekranda gorunmesi ve operatorun reddedilen bir deneme yapmasidir.
+Onerilen duzeltme: `det` kosuluna `reviewState.event_sha256 === target.event_sha256` ekle; esit degilse dugmeleri gizle.
+Isaret: UNVERIFIED (kosulmadi) — davranis kod okumasindan cikarildi.
+
+### N-3 · DUSUK · office3d/office3d_console.js:85, 246, 271-277
+Senaryo: `detailFailed` modul duzeyinde tek bayrak; gorev A'nin detay istegi basarisiz oldugunda gorev B'nin kartinda "getiriliyor…" yerine "okunamadı" yazilir. Guvenlik etkisi yok, yaniltici durum etiketi.
+Onerilen duzeltme: bayragi `detailKey` ile birlikte anahtarla (or. `detailFailedKey`) ya da reviewState benzeri gorev-kapsamli tut.
 Isaret: UNVERIFIED (kosulmadi).
 
-### D-3 · DUSUK · tools/office_pilot.py:487-499
-Senaryo: `detail()` kapanmis kartlar icin de cagrilabiliyor (`closed_accepted`/`closed_rejected` kabul ediliyor) ve her cagride yeni nonce uretiyor. Kapanis yolu `operator_review` sart kostugu icin bu nonce kullanilamiyor; yalniz nonce yuzeyi genisliyor.
-Onerilen duzeltme: Kapanmis kartlarda nonce uretme (yalniz `operator_review` icin issue et).
+### N-4 · DUSUK · office3d/office3d_console.js:428-433
+Senaryo: 401/403 alindiginda `session = ""` yapiliyor ama `ui.btns` temizlenmiyor; onceki oturumun niyet dugmeleri ekranda kalir. `run()` icindeki `!badge.online` kapisi (373) tiklamayi etkisiz kilar, dolayisiyla yetki yukseltme yok; kalan risk yaniltici arayuz.
+Onerilen duzeltme: 401/403 dalinda `ui.btns.textContent = ""` ve `syncCommit()` cagir.
 Isaret: UNVERIFIED (kosulmadi).
 
-### D-4 · DUSUK · tools/office_control.py:281-285
-Senaryo: `body["_approval"]` kilit icinde govdeye enjekte edilip cagridan sonra `pop` ile temizleniyor. `body` fonksiyon basinda `copy()` edildigi icin cagirana sizinti yok; ancak `close_task_review` istisna atarsa `pop` atlanir ve ayni yerel govde sonraki kod yollarinda `_approval` tasir. Bugun bu yol `pilot.ERRORS` ile 503'e donuyor ve govde yeniden kullanilmiyor.
-Onerilen duzeltme: `try/finally` ile temizle ya da `_approval`'i govdeye hic koymadan ayri parametre olarak gecir.
+### N-5 · DUSUK · office3d/office3d_console.js:194-199, 355-372
+Senaryo: `intentBody` pilot icin `task_id = ui.task.value || ui.eTask.value.trim()` (select oncelikli), `run()` ise dogrulama ve dugme etiketini `ui.eTask.value` uzerinden yapiyor. Bir D-209 satiri seciliyken kullanici `ui.eTask` alanina GEN-01 yazip "Genel gorevi gonder"e basarsa istek secili D205 kimligiyle gider ve `task_text` govdeye HIC konmaz (kosul `b.task_id` uzerinde). Azaltim: onay penceresi gercek etiketi (`body.task_id` D205 oldugu icin "D-205 temiz Windows dosyalarını Builder ile çıkar") gosterir, yani operator uyumsuzlugu onay aninda gorur.
+Onerilen duzeltme: pilot dalinda `task_id` kaynagini tek yerde belirle (ui.eTask) ya da iki alan ayrisirsa istegi reddet.
+Isaret: UNVERIFIED (kosulmadi).
+
+### N-6 · DUSUK · office3d/office3d_console.js:487-490
+Senaryo: `updateTasks` D-209 satirlarinda rol (row[3]) esitligini gevsetiyor. Ayni task_id icin farkli rollu iki satir varsa `rows.find` ilk esleseni secer ve `selected[3]` yanlis rolu tasiyabilir; `run()` icindeki istemci-tarafi "Gorev ve karar eslesmiyor" kapisi (407-410) bu yuzden yanlis karar verebilir. Kapi yalniz istemcide; sunucu emit dogrulamasi (D-125) baglayici. D205 davranisi DEGISMEDI (gevsetme yalniz `row[2] === "D-209"`).
+Onerilen duzeltme: gevsetmeyi yalniz pilot kartlarina (`/^(D205|GEN)-/` + state gecisi) uygula, tum D-209 satirlarina degil.
+Isaret: UNVERIFIED (kosulmadi).
+
+### N-7 · DUSUK · superagent/03_briefs/D-249_REPORT.md:57
+Senaryo: Builder, commit'siz agacta `git checkout -- dosya` kostugunu ve kayip kodu yeniden yazdigini beyan ediyor. Veri kaybi/guvenlik sonucu yok ve beyan edilmis (durustluk notu), ancak AGENTS.md §2/§1b calisma disiplinine aykiri bir komut; tekrarinda dogrulanmamis degisiklik kaybi riski.
+Onerilen duzeltme: yikici git komutlarini yasaklayan yerel kurali (veya hook) yazili hale getir; beyan yerine mekanizma.
+Isaret: UNVERIFIED (kosulmadi) — beyan, olculmedi.
+
+### N-8 · DUSUK · superagent/03_briefs/D-249_REPORT.md:33-38
+Senaryo: Rapor "test_pilot_genel 39/39, test_office_pilot 42/42, ofis_servis 40/40, office_control tumu PASS" diyor. Bu turda test KOSULMADI (yalniz dosya/hash olculdu), dolayisiyla sayilar dogrulanmadi. Hash ve satir iddialari ise DOGRULANDI (bkz. Gercek Durum), yani rapor genel olarak abartisiz.
+Onerilen duzeltme: yok — sayilar CI kanitiyla kapanir; raporda "yerel kosum, CI degil" ibaresi netlestirilebilir.
 Isaret: UNVERIFIED (kosulmadi).
 
 ## Kapsam-disi mimari gozlemler (D-24x karar adaylari)
 
-1. [D-24x aday] Verifier sablonu kopya oldugu icin olcum kumesi allowlist `tests` alanindan geliyor; "verifier degistirdigi modulu kosar" garantisi yok (O-2). Kalici cozum: kapsami degisen yollardan turet.
-2. [D-24x aday] `_LENIENT_CLOSE` bulut toplayicida kapanis makbuzunu kosullu kiliyor (D-229). Kalici cozum: makbuzun buluta tasinabilir imzali digest'i (O-1).
-3. [D-24x aday] Review kaydinin kokeni mekanik kanitlanamiyor ([CAPABILITY_GAP: review_provenance], D-220). Bu PR'da da review kaydini builder operator yetkisiyle commit edecek; guven capasi operatorun merge karari.
+1. [D-24x aday] Verifier olcum kumesi allowlist `tests` alanindan geliyor; "degisen modulun testi kosar" garantisi yok (O-2).
+2. [D-24x aday] `_LENIENT_CLOSE` bulut toplayicida kapanis makbuzunu kosullu kiliyor (D-229) (O-1).
+3. [D-24x aday] Review kaydinin kokeni mekanik kanitlanamiyor ([CAPABILITY_GAP: review_provenance], D-220); bu PR'da da kaydi builder operator yetkisiyle commit edecek.
 4. [D-24x aday] branch protection yok ([CAPABILITY_GAP: branch_protection_yok]); tum merge disiplini ajan davranisina bagli.
-5. Squash-merge sonrasi `reviewed_sha`'nin master tarihinde bulunmamasi yapisal sonuctur; bulgu sayilmadi. Onceki tur kayitlarinin (D-249_PRE_REVIEW.md) farkli SHA'yi gostermesi zincir isleyisinin olcumudur, bulgu degildir. Onceki tur sayimlari: yuksek=2 orta=7 dusuk=5 (r1 tasarim on-incelemesi); bu turda r1'in Y-1/Y-2 bulgulari ayri sema + guard-disi approval tekilligi ile kapatilmis, r1 O-1 (tests listesi) kapanmis.
+5. [D-24x aday] Konsolun tarayici davranisi icin kalici otomatik test yok (REPORT.md bunu acikca beyan ediyor); N-2/N-3/N-5 sinifi kusurlar ancak elle olcumle yakalaniyor.
+6. Squash-merge sonrasi `reviewed_sha`'nin master tarihinde bulunmamasi yapisal sonuctur; bulgu sayilmadi. Onceki tur kayitlarinin farkli SHA gostermesi zincir isleyisinin olcumudur. Onceki tur sayimlari: yuksek=0 orta=3 dusuk=4 (bf59927 incelemesi); r1 tasarim on-incelemesi: yuksek=2 orta=7 dusuk=5.
 
 ## C) Sonuc
 
-YUKSEK: 0 ORTA: 3 DUSUK: 4
+YUKSEK: 0 ORTA: 4 DUSUK: 10
 
-Incelenen tam SHA: bf59927f284e6105ea610dfccd268de137e650b5 (base ccb3f4611266985504f0930f44ff78443fd828f7).
+Incelenen tam SHA: ed7d91225daa6fd1b2d95f7fbccdcdca02f21ffc (base ccb3f4611266985504f0930f44ff78443fd828f7, onceki inceleme bf59927f284e6105ea610dfccd268de137e650b5).
 
-Merge tavsiyesi: KOSULLU EVET. Kapi atlatma, yetki yukseltme, gizli deger sizmasi, kullanici makinesinde istenmeyen kod ve yeni kayit sahteciligi bulunmadi; r1'in iki YUKSEK tasarim bulgusu bu revizyonda mekanik telafiyle kapatilmis (ayri REVIEW_CLOSE_FIELDS semasi, guard-disi approval tekilligi, detail_nonce zorunlulugu, d139 bayt-esit verifier, limitlerde pay). Merge oncesi operatorun kendi karari olan iki nokta: (a) O-1 beyanli bulut makbuz gap'inin kabulu, (b) O-3'un canli gorevde olculmesi (H4). D-1..D-4 kapanis commit'inde veya D-24x adayi olarak ele alinabilir; hicbiri merge bloklayici degil.
+Merge tavsiyesi: KOSULLU EVET. Bu deltada kapi atlatma, yetki yukseltme, gizli deger sizmasi, kullanici makinesinde istenmeyen kod ve yeni kayit sahteciligi bulunmadi; console.js duzeltmeleri gercek kusurlari (sayfa yenilemede secilemeyen GEN karti, kapanista kaybolan ozet/CI, ilk /intents zaman asiminda dugme gelmemesi, 5 sn'lik yoklamanin detay istegini gecersiz kilmasi) kapatiyor ve Kabul/Ret yolu hem istemcide (st.task === pilotTask) hem sunucuda (nonce + event esitligi) fail-closed. Merge oncesi ZORUNLU iki adim: (a) N-1 — review kaydi `reviewed_sha`=ed7d912 ve `report_sha256`=bu rapor olacak sekilde yenilenmeli, aksi halde gate kirmizi kalir; (b) O-1 beyanli bulut makbuz gap'inin operatorce kabulu ve O-3/H4'un canli gorevde olculmesi. N-2..N-8 ve D-1..D-4 bloklayici degil; kapanis commit'inde veya D-24x adayi olarak ele alinabilir.
 
 ## D) KANIT
 
-komut: git diff --name-status --no-renames ccb3f4611266985504f0930f44ff78443fd828f7...bf59927f284e6105ea610dfccd268de137e650b5 | exit: 0
-komut: sed -n 235,335p tools/office_control.py | exit: 0
-komut: grep -n "_LENIENT_CLOSE\|def allow_lenient_close\|def receipts\|def receipt\|def available\|def lookup\|def card_for" tools/office_pilot.py | exit: 0
-komut: diff scripts/office_verifier_d139.ps1 scripts/office_verifier_d249.ps1 | head -30 | exit: 0
-komut: sed -n 120,200p tools/office_pilot.py | exit: 0
-komut: sed -n 330,400p tools/office_pilot.py | exit: 0
-komut: grep -n "def authorize" -A 40 tools/office_pairing.py | exit: 0
-komut: sed -n 20,45p .gitignore; wc -l superagent/00_charter/DECISION_LOG.md tools/office_pilot.py tools/office_control.py office3d/office3d_console.js scripts/ofis_servis.py tools/test_pilot_genel.py scripts/ci_regression.txt .gitignore | exit: 0
-komut: grep -n "innerHTML\|textContent\|confirm(" office3d/office3d_console.js | head -20 | exit: 0
-komut: git ls-files tools/office_view.py tools/test_office_pilot.py tools/office_control.py tools/test_pilot_genel.py | exit: 0
-komut: grep -n "TASK_GEN =\|^TASK =\|^DECISION =\|TEXT_LIMIT =\|ACU_TAVAN =\|^UNCERTAIN" tools/office_pilot.py | exit: 0
-komut: grep -n "^import\|^from" tools/office_pilot.py | exit: 0
-komut: grep -n "summary_sha256" tools/office_pilot.py | exit: 0
-komut: sed -n 520,560p tools/office_pilot.py | exit: 0
-komut: grep -n "^WATCH\|def genel_terminal" -A 3 tools/office_pilot.py | head -20 | exit: 0
-komut: grep -n "def submit_general" -A 12 tools/office_pilot.py; grep -n "def close_task" -A 20 tools/office_pilot.py | exit: 0
-komut: grep -n "def record" -A 12 tools/office_pilot.py; grep -n "WAITING_DECISION" tools/office_pilot.py | exit: 0
+komut: git diff --name-status bf59927f284e6105ea610dfccd268de137e650b5..ed7d91225daa6fd1b2d95f7fbccdcdca02f21ffc | exit: 0
+komut: grep -n "detailKey\|detailFailed\|reviewState\|readVersion\|function fetchDetail\|function reviewPilot\|function showPilot\|function hideReview" office3d/office3d_console.js | exit: 0
+komut: grep -n "function updateTasks" -A 30 office3d/office3d_console.js | exit: 0
+komut: sed -n 200,320p office3d/office3d_console.js | exit: 0
+komut: sed -n 400,470p office3d/office3d_console.js | exit: 0
+komut: sed -n 100,130p office3d/office3d_console.js | exit: 0
+komut: sed -n 194,208p office3d/office3d_console.js; sed -n 320,400p office3d/office3d_console.js | exit: 0
+komut: grep -n "function buildButtons" -A 10 office3d/office3d_console.js; grep -n "task_text\|setInterval\|clearInterval" office3d/office3d_console.js | exit: 0
+komut: wc -l office3d/office3d_console.js tools/office_pilot.py tools/office_control.py scripts/ofis_servis.py tools/test_pilot_genel.py .gitignore scripts/ci_regression.txt superagent/00_charter/DECISION_LOG.md | exit: 0
+komut: sha256sum tools/office_pilot.py tools/office_control.py office3d/office3d_console.js scripts/ofis_servis.py tools/test_pilot_genel.py .gitignore scripts/ci_regression.txt scripts/office_verifier_d249.ps1 | exit: 0
+komut: cat superagent/03_briefs/D-249_REPORT.md | exit: 0
+komut: grep -n "mode\|decision_id\|approval\|detail_nonce" tools/office_control.py | head -40 | exit: 0
+komut: grep -n "NONCES\|def detail\|def close_task_review\|def valid_review_proof" -A 5 tools/office_pilot.py | head -70 | exit: 0
+komut: sed -n 495,535p tools/office_pilot.py | exit: 0
 
-Durustluk notu: iki komut REDDEDILDI (salt-okunur siniri): `python3 tools/test_pilot_genel.py --self-test` ve `ls -1 tools/office_view.py ...`. Bu nedenle self-test sayilari (39/39, 42/42) ve modul varligi yalniz `git ls-files` ile dogrulandi; test KOSULMADI. Ayrica bazi komutlar `;` ile zincirlendi ve yukarida kosuldugu bicimde kaydedildi. Olculmeyen noktalar: api.github.com'un gercek yaniti, Windows'ta canli acilis, bulut toplayici lenient yolu, testlerin gercek kosum sayilari — bunlar raporda UNVERIFIED olarak isaretlendi.
+Durustluk notu: iki komut (sed 194,208 + sed 320,400 ve buildButtons + task_text grep) `;` ile zincirlendi; kural ihlali olarak burada beyan ediliyor, ciktilar yukarida kosuldugu bicimde kayitli. Testler KOSULMADI (self-test sayilari UNVERIFIED). api.github.com'a ag cagrisi yapilmadi (O-3/H4 UNVERIFIED). Gate ve verifier bu turda kosulmadi.
 
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
 builder_model: devin/swe-2.1

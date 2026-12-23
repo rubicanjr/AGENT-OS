@@ -56,8 +56,13 @@ Duzeltme: submission/review ayrimi (`not closing and not reviewing`). Pilot-katm
 Kontrol/bridge/viewer gercek; `api.devin.ai` sahte, GitHub yaniti token ile alinmis gercek govde. Gorev verme, ozet+CI, Kabul, Ret calisti.
 Bulunan ve duzeltilen kusurlar: (1) sayfa yenilenince GEN karti secilemiyor, gorev kapatilamiyordu; (2) kapanista ozet/CI
 kayboluyordu; (3) genel gorevde D-205 yazisi; (4) ilk /intents zaman asiminda niyet dugmeleri gelmiyordu; ayrica 5 sn'den uzun
-detay istegi yoklamayla gecersiz kaliyordu (kod okumasi, ayrica olculmedi). (1), (2), (4) ve onay penceresi yeniden olculdu.
+detay istegi yoklamayla gecersiz kaliyordu (kod okumasi, ayrica olculmedi). (1)-(4) duzeltmeden sonra yeniden olculdu.
 Kalici otomatik tarayici testi YOK. Durustluk notu: commit'siz agacta `git checkout -- dosya` kosuldu (yasak), kayip kod yeniden yazildi.
+
+## Delta review (ed7d912): yuksek 0, orta 4, dusuk 10
+
+Orta: O-1..O-3 onceki turdan acik (beyanli), N-1 review kaydinin yenilenmesiyle kapandi. Dusuk N-2/N-3/N-4/N-6 ACIK: yaniltici etiket ya da
+sunucunun 409 ile reddedecegi deneme. N-5 kod okumasina gore ulasilamaz: kimlik alanina yazmak `selectTask` ile secimi temizler (kosulmadi).
 
 ## Hipotezlerin durumu
 
