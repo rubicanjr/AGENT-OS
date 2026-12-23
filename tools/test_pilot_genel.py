@@ -18,13 +18,11 @@ SID = "devin-" + "3" * 32
 TEST_SHA = "a" * 40
 METIN = "Repo read-only inceleme: ci_gate.py kac kontrol kosuyor, listele."
 
-
 def genel_fetch(body=None, session=None):
     if session:
         return dict(status="running", status_detail="finished", session_id=session,
                     structured_output={"summary": "42 kontrol", "files_changed": 0, "head_sha": TEST_SHA})
     return dict(session_id=SID)
-
 
 class GenelSeritTests(unittest.TestCase):
     def setUp(self):
@@ -42,6 +40,7 @@ class GenelSeritTests(unittest.TestCase):
         env.start()
         os.environ[control.TDIR_ENV] = str(Path(self.tokens.name).resolve())
         self.addCleanup(env.stop)
+        pilot.NONCES.clear(); pilot.CI_CACHE.clear()
         self.key = secrets.token_urlsafe()
         self.pairing = office_pairing.Pairing(self.key)
         self.session = self.pairing.redeem(office_pairing.issue(self.key))
@@ -265,7 +264,6 @@ class GenelSeritTests(unittest.TestCase):
             mock.return_value = type("R", (), {"returncode": 0, "stdout": "c" * 40 + "\trefs/heads/master\n"})()
             self.assertEqual(pilot.remote_master_sha(), "c" * 40)
 
-
     # 19) D-234 O-1: drift olcumu geri alindi — terminal operator_review kalir (beyanli gap)
     def test_drift_olcumu_yok_operator_review(self):
         card = self.submit()
@@ -292,7 +290,211 @@ class GenelSeritTests(unittest.TestCase):
             except ValueError:
                 pass
 
+    # --- D-249: operator kabul/ret + detail + belirsiz GEN toreni ---
+    def review_kart(self):
+        """operator_review durumunda GEN karti hazirlar; (card, target) doner."""
+        card = self.submit()
+        data = dict(status="running", status_detail="finished", session_id=card["session_id"],
+                    structured_output={"summary": "42 kontrol", "files_changed": 0, "head_sha": TEST_SHA})
+        pilot.evaluate(dict(card), data)
+        return pilot.lookup("GEN-01")[:2]
 
+    def review_govde(self, target, card, outcome="accepted", nonce="n" * 32, approval="a" * 32, **degis):
+        govde = dict(task_id="GEN-01", journal_id=target["journal_id"], event_seq=target["event_seq"],
+                     event_sha256=target["event_sha256"], source_sha=card["source_sha"],
+                     summary_sha256=target["summary_sha256"], outcome=outcome, detail_nonce=nonce,
+                     _approval=approval)
+        govde.update(degis)
+        return govde
+
+    # R1: kabul ve ret mutlu yol — dogru durum, tek makbuz, ikinci kapanis red
+    def test_r1_kabul_ret_mutlu_yol(self):
+        card, target = self.review_kart()
+        det = pilot.detail("GEN-01", fetch=lambda session: dict(structured_output={"summary": "42 kontrol"}),
+                           ci=lambda sha: {"ubuntu": "success", "windows": "success"})
+        self.assertEqual(set(det), {"summary", "summary_sha256", "ci", "detail_nonce"})
+        govde = self.review_govde(target, card, nonce=det["detail_nonce"])
+        self.assertTrue(pilot.close_task_review(govde, False))  # prova: yazma yok
+        self.assertNotIn(b"COMMITTER", self.journal_bytes())
+        sonuc = pilot.close_task_review(govde, True)
+        self.assertEqual(sonuc["state"], "DONE")
+        self.assertEqual(sonuc["verification"], "closed_accepted")
+        self.assertFalse(pilot.close_task_review(govde, True))  # ikinci kapanis red
+        onceki = self.journal_bytes()
+        self.assertFalse(pilot.close_task_review(govde, True))  # tekrar: approval artik journal'da
+        self.assertEqual(self.journal_bytes(), onceki)
+
+    # R1b: ret -> ON_HOLD/closed_rejected
+    def test_r1b_ret_onhold(self):
+        card, target = self.review_kart()
+        det = pilot.detail("GEN-01", fetch=lambda session: dict(structured_output={"summary": "42 kontrol"}),
+                           ci=lambda sha: {})
+        govde = self.review_govde(target, card, outcome="rejected", nonce=det["detail_nonce"], approval="b" * 32)
+        sonuc = pilot.close_task_review(govde, True)
+        self.assertEqual((sonuc["state"], sonuc["verification"]), ("ON_HOLD", "closed_rejected"))
+
+    # R2: yanlis alan/ekstra alan — yazma yok, journal bayt bayt ayni
+    def test_r2_yanlis_alanlar_red(self):
+        card, target = self.review_kart()
+        det = pilot.detail("GEN-01", fetch=lambda session: dict(structured_output={"summary": "42 kontrol"}), ci=lambda sha: {})
+        onceki = self.journal_bytes()
+        for degis in (dict(event_sha256="0" * 64), dict(summary_sha256="0" * 64), dict(source_sha="b" * 40),
+                      dict(journal_id="0" * 64), dict(outcome="belki"), dict(detail_nonce="kisa"),
+                      dict(event_seq=target["event_seq"] + 1)):
+            self.assertFalse(pilot.close_task_review(self.review_govde(target, card, nonce=det["detail_nonce"], **degis), True))
+            self.assertEqual(self.journal_bytes(), onceki)
+
+    # R5/H5: nonce uretilmeden kapanis YOK (sonuc okunmadan kapanamaz)
+    def test_r5_nonce_uretilmeden_kapanis_red(self):
+        card, target = self.review_kart()
+        govde = self.review_govde(target, card)  # detail hic cagrilmadi — nonce hic uretilmedi
+        onceki = self.journal_bytes()
+        self.assertFalse(pilot.close_task_review(govde, True))
+        self.assertEqual(self.journal_bytes(), onceki)
+
+    # R3: scan sahte (makbuzsuz) review kapanis satirini reddeder — yerel fail-closed
+    def test_r3_sahte_kapanis_fail_closed(self):
+        card, target = self.review_kart()
+        sahte = dict(card, closure=dict(self.review_govde(target, card, approval="c" * 32),
+                                        v=1, operator="Rubi", confirmed_at="2026-01-01T00:00:00Z",
+                                        decision_id="D-209", task_id="GEN-01"),
+                     verification="closed_accepted", state="DONE")
+        sahte["closure"]["approval"] = "c" * 32
+        ham = self.journal_bytes().decode()
+        seq = len(ham.strip().splitlines()) + 1
+        e = dict(decision_id="D-209", task_id="GEN-01", role="COMMITTER", action=stream.TRANS + "DONE",
+                 status="OK", detail=json.dumps({k: v for k, v in sahte.items()}, ensure_ascii=False),
+                 ts="2026-01-01T00:00:00Z", seq=seq)
+        e["evidence_sha256"] = stream.sha16(e["detail"])
+        with open(self.path, "a", encoding="utf8") as f:
+            f.write(json.dumps(e) + "\n")
+        with self.assertRaises((ValueError, KeyError)):
+            pilot.lookup("GEN-01")
+
+    # R6: belirsiz GEN D-209 toreniyle kapanir; operator_review GEN bu yoldan KAPANAMAZ
+    def test_r6_belirsiz_gen_toren(self):
+        card = self.submit()
+        pilot.evaluate(dict(card), dict(status="suspended", status_detail="operator_pause",
+                                        session_id=card["session_id"], structured_output=None))
+        kart = pilot.card_for("GEN-01")
+        self.assertEqual(kart["verification"], "builder_stopped")  # UNCERTAIN uyesi
+        _, target, _ = pilot.lookup("GEN-01")
+        govde = dict(task_id="GEN-01", provider_session_id=card["session_id"], outcome="terminated",
+                     journal_id=target["journal_id"], source_sha=card["source_sha"], event_seq=target["event_seq"],
+                     event_sha256=target["event_sha256"], evidence_ref="vaka-1", provider_verified=True)
+        sonuc = pilot.close_task(govde, True)
+        self.assertEqual(sonuc["verification"], "closed_terminated")
+        sid2 = "devin-" + "4" * 32
+        f2 = lambda body=None, session=None: dict(session_id=sid2) if not session else genel_fetch(body, session)
+        self.assertEqual(self.submit(task="GEN-02", fetch=f2)["state"], "IN_PROGRESS")  # busy kalkti
+
+    def test_r6b_operator_review_torenle_kapanamaz(self):
+        card, target = self.review_kart()
+        govde = dict(task_id="GEN-01", provider_session_id=card["session_id"], outcome="terminated",
+                     journal_id=target["journal_id"], source_sha=card["source_sha"], event_seq=target["event_seq"],
+                     event_sha256=target["event_sha256"], evidence_ref="vaka-1", provider_verified=True)
+        onceki = self.journal_bytes()
+        self.assertFalse(pilot.close_task(govde, True))
+        self.assertEqual(self.journal_bytes(), onceki)
+
+    # R6c: ozet sha eslesmezse metin donmez, nonce uretilmez
+    def test_r6c_summary_mismatch(self):
+        card, target = self.review_kart()
+        det = pilot.detail("GEN-01", fetch=lambda session: dict(structured_output={"summary": "baska metin"}),
+                           ci=lambda sha: {})
+        self.assertEqual(det, {"error": "summary_mismatch"})
+        self.assertFalse(pilot.NONCES)  # nonce uretilmedi
+
+    # R7: CI etiketleri + cache (ikinci cagri ag uretmez)
+    def test_r7_ci_etiket_ve_cache(self):
+        cagri = {"n": 0}
+        govde = json.dumps({"check_runs": [{"name": "ubuntu", "status": "completed", "conclusion": "success"},
+                                           {"name": "windows", "status": "in_progress", "conclusion": None}]}).encode()
+        class FakeConn:
+            def request(self, *a, **k): cagri["n"] += 1
+            def getresponse(self): return type("R", (), {"status": 200, "read": lambda self, n=-1: govde})()
+        sha = "d" * 40
+        pilot.CI_CACHE.pop(sha, None)
+        bir = pilot.ci_check_runs(sha, openconn=lambda: FakeConn())
+        self.assertEqual(bir, {"ubuntu": "success", "windows": "pending"})
+        iki = pilot.ci_check_runs(sha, openconn=lambda: FakeConn())
+        self.assertEqual(cagri["n"], 1)  # cache: ikinci cagri ag uretmedi
+        self.assertEqual(pilot.ci_check_runs("zzz"), {"ubuntu": "unavailable", "windows": "unavailable"})
+
+    # R8: agentos.pilot davranislari
+    def test_r8_pilot_stream(self):
+        sys.path.insert(0, str(Path(stream.ROOT) / "scripts"))
+        import ofis_servis
+        gitroot = tempfile.TemporaryDirectory()
+        self.addCleanup(gitroot.cleanup)
+        subprocess.run(["git", "init", "-q", gitroot.name], check=True)
+        eski_root, ofis_servis.ROOT = ofis_servis.ROOT, gitroot.name
+        self.addCleanup(setattr, ofis_servis, "ROOT", eski_root)
+        os.environ.pop("AGENT_OS_OFFICE_STREAM", None)
+        self.assertIsNone(ofis_servis.pilot_stream())  # ayar yok -> pilot kapali
+        subprocess.run(["git", "-C", gitroot.name, "config", "--local", "agentos.pilot", ".d209-secili"], check=True)
+        yol = ofis_servis.pilot_stream()
+        self.assertTrue(yol.endswith("pilot.jsonl") and os.path.isfile(yol))  # dizin+bos journal olustu
+        self.assertEqual(ofis_servis.pilot_stream(), yol)  # ikinci cagri var olana dokunmaz
+        subprocess.run(["git", "-C", gitroot.name, "config", "--local", "agentos.pilot", "kacis/../x"], check=True)
+        with self.assertRaises(ValueError):
+            ofis_servis.pilot_stream()  # gecersiz deger fail-closed
+        os.environ["AGENT_OS_OFFICE_STREAM"] = "/tmp/baska"
+        self.assertIsNone(ofis_servis.pilot_stream())  # env onceligi: ayar okunmaz
+        os.environ.pop("AGENT_OS_OFFICE_STREAM", None)
+
+    # R4b: lenient kipte approval tekilligi korunur (guard disi — r2 O-5)
+    def test_r4b_lenient_approval_tekilligi(self):
+        card, target = self.review_kart()
+        det = pilot.detail("GEN-01", fetch=lambda session: dict(structured_output={"summary": "42 kontrol"}), ci=lambda sha: {})
+        pilot.close_task_review(self.review_govde(target, card, nonce=det["detail_nonce"]), True)
+        satirlar = self.journal_bytes().decode().strip().splitlines()
+        e = json.loads(satirlar[-1])  # COMMITTER kapanis satiri — ayni approval ile ikinci sahte kapanis
+        e["seq"] = len(satirlar) + 1
+        detay2 = dict(json.loads(e["detail"]))
+        detay2["closure"] = dict(detay2["closure"], event_seq=e["seq"] - 1)
+        e["detail"] = json.dumps(detay2, ensure_ascii=False)
+        e["evidence_sha256"] = stream.sha16(e["detail"])
+        with open(self.path, "a", encoding="utf8") as f:
+            f.write(json.dumps(e) + "\n")
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            pilot.allow_lenient_close()
+            try:
+                with self.assertRaises((ValueError, KeyError)):
+                    pilot.lookup("GEN-01")
+            finally:
+                pilot._LENIENT_CLOSE = False
+
+    # R1c: uctan uca kontrol akisi — needs_confirm -> confirm+approval -> DONE (operatorun yapacagi yol)
+    def test_r1c_control_uctan_uca_kabul(self):
+        card, target = self.review_kart()
+        det = pilot.detail("GEN-01", fetch=lambda session: dict(structured_output={"summary": "42 kontrol"}), ci=lambda sha: {})
+        govde = dict(kind="pilot", mode="review", decision_id="D-209", task_id="GEN-01",
+                     journal_id=target["journal_id"], event_seq=target["event_seq"], event_sha256=target["event_sha256"],
+                     source_sha=card["source_sha"], summary_sha256=target["summary_sha256"],
+                     outcome="accepted", detail_nonce=det["detail_nonce"])
+        code, ilk = control.run_intent("pilot", dict(govde), pairing=self.pairing, session=self.session)
+        self.assertEqual((code, ilk.get("needs_confirm")), (200, True))
+        self.assertNotIn(b"COMMITTER", self.journal_bytes())  # ilk adim yazma yapmaz
+        ikinci = dict(govde, confirm=True, approval=ilk["approval"])
+        code, son = control.run_intent("pilot", ikinci, pairing=self.pairing, session=self.session)
+        self.assertEqual(code, 200)
+        self.assertEqual((son["card"]["state"], son["card"]["verification"]), ("DONE", "closed_accepted"))
+        self.assertEqual(son["card"]["closure"]["approval"], ilk["approval"])  # approval journal'a bagli
+        baska = dict(ikinci)  # ayni approval ile tekrar — pairing tek-kullanimlik reddetmeli
+        code, _ = control.run_intent("pilot", baska, pairing=self.pairing, session=self.session)
+        self.assertIn(code, (409,))
+
+    # R3b: kontrol duzlemi mode=review alan disiplini
+    def test_r3b_control_review_alan(self):
+        body = dict(kind="pilot", mode="review", decision_id="D-209", task_id="GEN-99",
+                    journal_id="0" * 64, source_sha="a" * 40, event_seq=1, event_sha256="0" * 64,
+                    summary_sha256="0" * 64, outcome="accepted", detail_nonce="n" * 32)
+        code, _ = control.run_intent("pilot", body, pairing=self.pairing, session=self.session)
+        self.assertIn(code, (200, 409))  # alan semasi kabul — 409 kart yoklugundan, 200 needs_confirm
+        for bozuk in (dict(body, outcome="belki"), dict(body, fazla="x"), dict(body, task_id="D205-A")):
+            code, result = control.run_intent("pilot", bozuk, pairing=self.pairing, session=self.session)
+            self.assertEqual((code, result.get("error")), (400, "bad_pilot"))
 
 if __name__ == "__main__":
     import sys

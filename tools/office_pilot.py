@@ -104,6 +104,11 @@ DELIVERY = {"source_blob_mismatch", "task_or_sha_mismatch", "file_count", "inval
 # transition() icinde serit-farkindali ayrık dogrulanir.
 CLOSE_FIELDS = {"journal_id", "source_sha", "event_seq", "event_sha256", "outcome",
                 "provider_session_id", "evidence_ref", "provider_verified"}
+# D-249: operator kabul/ret kapanisi AYRI kapali sema — valid_proof/CLOSE_FIELDS/matches/UNCERTAIN degismez.
+# approval: pairing'in bu govdeye verdigi tek kullanimlik challenge (journal-capinda tek, scan olcer).
+REVIEW_CLOSE_FIELDS = {"journal_id", "event_seq", "event_sha256", "source_sha", "summary_sha256",
+                       "outcome", "detail_nonce", "approval"}
+NONCE_RE = re.compile(r"[A-Za-z0-9_-]{32,96}")
 ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError, AttributeError, SyntaxError, ImportError, subprocess.SubprocessError)
 
 class Busy(BlockingIOError):
@@ -225,6 +230,32 @@ def validate_close(card, previous, target, receipts):
     else:
         require(receipts.pop(receipt(data), None) == canonical(data))  # eksik receipt: uniform ValueError
 
+def valid_review_proof(data):
+    return (data["outcome"] in ("accepted", "rejected") and type(data["event_seq"]) is int and data["event_seq"] > 0
+            and all(re.fullmatch("[a-f0-9]{64}", data[k]) for k in ("event_sha256", "journal_id", "summary_sha256"))
+            and re.fullmatch("[a-f0-9]{40}", data["source_sha"])
+            and NONCE_RE.fullmatch(data["detail_nonce"]) and NONCE_RE.fullmatch(data["approval"]))
+
+def validate_review_close(card, previous, target, receipts):
+    data = card["closure"]
+    require(set(data) == REVIEW_CLOSE_FIELDS | {"v", "operator", "confirmed_at", "decision_id", "task_id"})
+    require(type(data["v"]) is int and data["v"] == 1 and data["operator"] == "Rubi")
+    require(data["decision_id"] == DECISION and data["task_id"] == card["task_id"])
+    time.strptime(data["confirmed_at"], "%Y-%m-%dT%H:%M:%SZ")
+    require(valid_review_proof(data) and previous["verification"] == "operator_review"
+            and previous["state"] == "WAITING_DECISION")
+    keys = set(REVIEW_CLOSE_FIELDS) - {"detail_nonce", "approval", "outcome", "source_sha"}
+    if _LENIENT_CLOSE:
+        keys.discard("journal_id")  # journal_id yola-bagli: yalniz kapatma makinesinde
+    require(all(data[k] == target[k] for k in keys) and data["source_sha"] == card["source_sha"])
+    state = "DONE" if data["outcome"] == "accepted" else "ON_HOLD"
+    require(card == dict(previous, closure=data, verification="closed_" + data["outcome"], state=state))
+    if _LENIENT_CLOSE:
+        found = receipts.pop(receipt(data), None)
+        require(found is None or found == canonical(data))  # [CAPABILITY_GAP: genel_kapanis_bulut_makbuz]
+    else:
+        require(receipts.pop(receipt(data), None) == canonical(data))
+
 def transition(card, previous, role):
     state, verdict, sid = card["state"], card["verification"], card["session_id"]
     require(sid is None or SESSION.fullmatch(sid))
@@ -252,7 +283,7 @@ def transition(card, previous, role):
 
 def scan(handle, path, jid, proofs):
     """Rebuild every chain under the journal lock. Consume exactly one proof per closure."""
-    cards, targets, sessions = {}, {}, {}
+    cards, targets, sessions, approvals = {}, {}, {}, set()
     if handle:
         handle.seek(0)
     for seq, raw in enumerate(handle or (), 1):
@@ -277,9 +308,13 @@ def scan(handle, path, jid, proofs):
         sha = card["source_sha"]
         require(re.fullmatch("[0-9a-f]{40}", sha) and (not previous or previous["source_sha"] == sha))
         if e["role"] == "COMMITTER":
-            require(not genel)  # genel seritte kapanis olayi hic uretilemez (close_task fail-closed)
-            validate_close(card, previous, targets[task], proofs)
-            sid = card["closure"]["provider_session_id"]
+            if genel and card["closure"]["outcome"] in ("accepted", "rejected"):
+                validate_review_close(card, previous, targets[task], proofs)
+                require(card["closure"]["approval"] not in approvals)  # approval journal-capinda tek kullanimlik
+                approvals.add(card["closure"]["approval"])
+            else:  # D205 ya da belirsiz GEN'in D-209 saglayici toreni
+                validate_close(card, previous, targets[task], proofs)
+            sid = card["closure"].get("provider_session_id")  # review kapanisinda bu alan yok (ayri sema)
         else:
             temel = {"task_id", "source_sha", "session_id", "files", "report", "server", "state", "verification"}
             require(set(card) - temel <= ({"summary_sha256", "files_changed"} if genel else set()))
@@ -301,6 +336,8 @@ def scan(handle, path, jid, proofs):
         require(not sid or sessions.setdefault(sid, task) == task)
         cards[task] = card
         targets[task] = dict(journal_id=jid, event_seq=seq, event_sha256=sha256(raw[:-1]).hexdigest())
+        if genel and "summary_sha256" in card:
+            targets[task]["summary_sha256"] = card["summary_sha256"]
     require(not proofs)
     claims = {p.name: p for p in path.parent.iterdir() if p.name.lower().endswith(".claim")}
     if claims.keys() - {task + ".claim" for task in cards}:
@@ -312,7 +349,7 @@ def scan(handle, path, jid, proofs):
             require(claims[task + ".claim"].read_bytes() in (sha + b"\n", sha + b"\r\n"))
     last = max((item["event_seq"] for item in targets.values()), default=0)
     busy = any(c["verification"] in UNCERTAIN | {"pending"} for c in cards.values())
-    return cards, targets, (jid, last, busy)
+    return cards, targets, (jid, last, busy, approvals)
 
 @contextmanager
 def locked(create=False):
@@ -385,8 +422,8 @@ def record(card, state, verdict, role="SYSTEM"):
 
 def close_task(body, confirmed):
     task = body["task_id"]
-    if TASK_GEN.fullmatch(str(task)):
-        return False  # D-231: genel serit zincir-terminal — kapanis toreni bu seride TANIMLI DEGIL
+    # D-249: belirsiz GEN (verification UNCERTAIN) D-209 toreniyle kapanabilir; kapiyi matches() kuralina gore
+    # kapatir — operator_review GEN bu yoldan KAPANAMAZ (UNCERTAIN uyesi degil). matches/UNCERTAIN degismedi.
     with locked() as (handle, (cards, targets, window)):
         if not matches(body, cards.get(task), targets.get(task)):
             return False
@@ -400,6 +437,93 @@ def close_task(body, confirmed):
         proof.update(v=1, operator="Rubi", confirmed_at=stream._now(), decision_id=DECISION, task_id=task)
         receipts(window[0], proof)
         card = dict(cards[task], closure=proof, verification="closed_" + proof["outcome"])
+        append_card(handle, card, "COMMITTER")
+        return card
+
+# D-249: detail_nonce bellekte — ozet hash'i dogrulaninca uretilir; kapanista tek kullanimlik tuketilir.
+# Servis yeniden baslarsa nonce'lar duser; operator sonucu yeniden getirir.
+import secrets as _secrets
+NONCES, CI_CACHE, CI_TTL = {}, {}, 60
+
+def issue_nonce(task, esha):
+    NONCES[(task, esha)] = _secrets.token_urlsafe(24)
+    return NONCES[(task, esha)]
+
+def consume_nonce(task, esha, value):
+    kayit = NONCES.get((task, esha))
+    ok = isinstance(value, str) and kayit is not None and _secrets.compare_digest(kayit, value)
+    if ok:
+        NONCES.pop((task, esha), None)
+    return ok
+
+def ci_check_runs(sha, openconn=None):
+    """Kaynak commit CI — anonim, sabit host/yol, yonlendirme yok, 15 sn, 512 KB, 60 sn cache (negatif dahil)."""
+    bos = {"ubuntu": "unavailable", "windows": "unavailable"}
+    if not re.fullmatch("[0-9a-f]{40}", str(sha)):
+        return dict(bos)
+    now = time.time()
+    hit = CI_CACHE.get(sha)
+    if hit and now - hit[0] < CI_TTL:
+        return dict(hit[1])
+    sonuc = dict(bos)
+    try:
+        conn = openconn() if openconn else http.client.HTTPSConnection("api.github.com", timeout=15)
+        conn.request("GET", "/repos/rubicanjr/AGENT-OS/commits/%s/check-runs" % sha, None,
+                     {"Accept": "application/vnd.github+json", "User-Agent": "agent-os-office"})
+        resp = conn.getresponse()
+        if resp.status == 200:
+            runs = json.loads(resp.read(512 * 1024 + 1)).get("check_runs")
+            if isinstance(runs, list):
+                for ad in ("ubuntu", "windows"):
+                    r = next((x for x in runs if isinstance(x, dict) and x.get("name") == ad), None)
+                    sonuc[ad] = ("missing" if r is None else "pending" if r.get("status") != "completed"
+                                 else "success" if r.get("conclusion") == "success" else "failure")
+    except ERRORS + (http.client.HTTPException,):
+        pass
+    CI_CACHE[sha] = (now, sonuc)
+    return dict(sonuc)
+
+def detail(task, fetch=api, ci=ci_check_runs):
+    """D-249 M4: yalniz GEN + operator_review/closed_* karti icin sonuc. Yanit anahtarlari TAM:
+    {summary, summary_sha256, ci, detail_nonce} ya da hata. Saglayici ham cevabi asla donmez (r1 O-3)."""
+    card, target, _ = lookup(task)
+    require(card and TASK_GEN.fullmatch(card["task_id"]) and target and "summary_sha256" in card)
+    require(card["verification"] in ("operator_review", "closed_accepted", "closed_rejected"))
+    require(card["session_id"] and SESSION.fullmatch(card["session_id"]))
+    data = fetch(session=card["session_id"])  # kilit burada TUTULMUYOR — lookup kapandi
+    output = data.get("structured_output") if isinstance(data, dict) else None
+    ozet = output.get("summary") if isinstance(output, dict) else None
+    if not isinstance(ozet, str) or sha256(ozet.encode("utf8")).hexdigest() != card["summary_sha256"]:
+        return {"error": "summary_mismatch"}
+    return {"summary": ozet, "summary_sha256": card["summary_sha256"], "ci": ci(card["source_sha"]),
+            "detail_nonce": issue_nonce(task, target["event_sha256"])}
+
+def close_task_review(body, confirmed):
+    """D-249 M5: operator kabul/ret — yalniz GEN + WAITING_DECISION/operator_review. Ayri kapali sema (Y-1)."""
+    task = body["task_id"]
+    if not TASK_GEN.fullmatch(str(task)):
+        return False
+    with locked() as (handle, (cards, targets, window)):
+        card, target = cards.get(task), targets.get(task)
+        if (not card or not target or card["verification"] != "operator_review"
+                or card["state"] != "WAITING_DECISION" or "summary_sha256" not in target):
+            return False
+        onay = body.get("_approval")
+        anahtar = dict(body, approval=onay or "x" * 32)
+        if (not isinstance(onay, str) or not valid_review_proof(anahtar)
+                or any(body[k] != target[k] for k in ("journal_id", "event_seq", "event_sha256", "summary_sha256"))
+                or body["source_sha"] != card["source_sha"] or onay in window[3]):
+            return False
+        if not confirmed:
+            return True
+        if not consume_nonce(task, target["event_sha256"], body["detail_nonce"]):
+            return False  # sonuc okunmadan (nonce uretilmeden) kapanis YOK — sunucu tarafi mekanik kapi (r1 O-6)
+        proof = {k: body[k] for k in REVIEW_CLOSE_FIELDS - {"approval"}}
+        proof["approval"] = onay
+        proof.update(v=1, operator="Rubi", confirmed_at=stream._now(), decision_id=DECISION, task_id=task)
+        receipts(window[0], proof)
+        state = "DONE" if proof["outcome"] == "accepted" else "ON_HOLD"
+        card = dict(cards[task], closure=proof, verification="closed_" + proof["outcome"], state=state)
         append_card(handle, card, "COMMITTER")
         return card
 

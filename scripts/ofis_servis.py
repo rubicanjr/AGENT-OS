@@ -10,7 +10,7 @@
 --baslat cikis: 0 tamam, 1 baslatilamayan servis var, 3 bozuk PID dosyasi .bozuk olarak saklandi, 4 kilit alinamadi (hicbir sey baslatilmadi).
 Durum dizini: %LOCALAPPDATA%\\agent_os (token ile ayni yer); loglar: <durum>\\logs\\<servis>.log
 """
-import argparse, json, os, shutil, signal, socket, stat, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import argparse, json, os, re, shutil, signal, socket, stat, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOST = "127.0.0.1"
@@ -238,6 +238,37 @@ def log_pompa(yol, limit=LOG_MAX, oku=None):
     return 0
 
 
+def pilot_stream(env_none_check=None):
+    """D-249 M2: git config --local agentos.pilot secilmis izole journal'i normal acilisa baglar.
+    fail-closed ayrimi: gecersiz DEGER -> ValueError (hicbir servis baslamaz); git yok/hata/ayar yok -> None
+    (pilot kapali, normal acilis). Ortamda AGENT_OS_OFFICE_STREAM varsa ayar okunmaz (mevcut davranis)."""
+    if os.environ.get("AGENT_OS_OFFICE_STREAM"):
+        return None
+    try:
+        out = subprocess.run(["git", "config", "--local", "--get", "agentos.pilot"],
+                             capture_output=True, text=True, timeout=10, cwd=ROOT)
+    except (OSError, subprocess.SubprocessError):
+        return None  # git yoksa/calisamazsa pilot kapali — acilis engellenmez (r1 D-2)
+    if out.returncode != 0:
+        return None
+    deger = out.stdout.strip()
+    if not re.fullmatch(r"\.d209-[a-z0-9_-]+", deger):
+        raise ValueError("agentos.pilot gecersiz: " + deger[:40])
+    klasor = os.path.join(ROOT, deger)
+    journal = os.path.join(klasor, "pilot.jsonl")
+    if os.path.lexists(klasor):
+        if os.path.islink(klasor) or not os.path.isdir(klasor):
+            raise ValueError("agentos.pilot dizin degil ya da sembolik bag")
+    else:
+        os.makedirs(klasor)
+    if os.path.lexists(journal):
+        if os.path.islink(journal) or not os.path.isfile(journal):
+            raise ValueError("pilot.jsonl dosya degil ya da sembolik bag")
+    else:
+        open(journal, "xb").close()  # bos journal; var olana asla dokunulmaz
+    return journal
+
+
 def baslat(dizin, servisler=None, out=print, py=None, rapor=None, log_max=LOG_MAX, kilit_bekle=20.0, env=None):
     """Yeni baslatilan servis adlarini dondurur. rapor (dict) verilirse: kod (cikis kodu), kayitsiz (portu acik ama kaydi olmayanlar)."""
     rapor = {} if rapor is None else rapor
@@ -260,6 +291,14 @@ def _baslat(dizin, servisler, out, py, rapor, log_max, env=None):
     yeni, surecler, eski = [], {}, {}  # eski: bayat sayilan kayitlar — basarisizlikta geri yazilir (sahiplik kaybolmaz)
     # Boruya giden cikti her yerelde ayni kodlanir (ASCII disi karakter servisi cokertmez); log'lar UTF-8.
     cevre = dict(os.environ if env is None else env, PYTHONIOENCODING="utf-8")
+    try:
+        pilot_j = pilot_stream() if servisler is SERVISLER else None
+    except ValueError as e:
+        out("HATA: %s — hicbir servis BASLATILMADI (fail-closed). Duzeltin: git config --local --unset agentos.pilot" % e)
+        rapor["kod"] = 1; return []
+    if pilot_j:
+        cevre["AGENT_OS_OFFICE_STREAM"] = pilot_j
+        out("pilot journal: %s" % pilot_j)
     for ad, port, argv, cwd in servisler:
         if ad in kayitlar and surec_zamani(kayitlar[ad]["pid"]) == ERISIM:  # sorgulanamayan surec "olu" SAYILMAZ (kapat ile ayni kural)
             if port_acik(port):  # bir sey servis veriyor: temkin — cift-baslatma riski alinmaz

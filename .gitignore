@@ -36,6 +36,12 @@ trace.jsonl
 !/.d209-*[!a-z0-9_-]*/D205-*.claim
 !/.d209-?*/pilot.jsonl/
 !/.d209-?*/D205-*.claim/
+# D-249: GEN gorev rezervasyonlari — D205 bloguyla birebir ayni kapsam disiplini (negasyonlar + dizin gizlememe)
+/.d209-?*/GEN-[A-Z0-9]*.claim
+!/.d209-?*/GEN-*[!A-Z0-9_-]*.claim
+!/.d209-?*/GEN-???????????????????*.claim
+!/.d209-*[!a-z0-9_-]*/GEN-*.claim
+!/.d209-?*/GEN-*.claim/
 microtest_spec_report.json
 *.report.json
 _to_delete/

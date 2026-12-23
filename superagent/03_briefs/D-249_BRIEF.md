@@ -57,6 +57,7 @@ T1..T16 okundu. T5: pay birak. T6: PASS yalniz CI ile.
    - `accepted` -> `DONE/closed_accepted`, `rejected` -> `ON_HOLD/closed_rejected`; rol COMMITTER; ikinci kapanis 409.
    - Fonksiyonlar ayrik: `close_task_review` (operator) / `close_task` (saglayici toreni) (r1 O-5).
    - Makbuz: mevcut `receipts` mekanizmasi; yerel makinede makbuzsuz review kapanisi fail-closed.
+   - approval tekilligi ve detail_nonce yapisal denetimi `_LENIENT_CLOSE` guard'inin DISINDA, her iki kipte zorunlu (r2 O-5).
    - Hicbir kod yolu kabulu otomatik uretmez.
 4. **Belirsiz GEN:** `UNCERTAIN` GEN karti D-209 `mode: "close"` toreniyle kapanabilir: close_task icindeki kosulsuz GEN reddi
    kaldirilir; kapiyi `matches` zaten kuralina gore kapatir (verification UNCERTAIN degilse red). `matches` degismez.
@@ -76,11 +77,11 @@ T1..T16 okundu. T5: pay birak. T6: PASS yalniz CI ile.
   [CAPABILITY_GAP: kabul_istemci_kurali] kismen kapanir, kalan kisim beyanli.
 
 ## LIMIT + HEDEF
-- tools/office_pilot.py: limit <=690, hedef <=680
+- tools/office_pilot.py: limit <=745 (r1'in 690'inin supersession'i — nonce/CI/detail ayri sema icin; DECISION_LOG'a beyan), hedef <=740
 - tools/office_control.py: limit <=740 (D-245'teki 700'un ve r1'in 725'inin supersession'i; r1 D-5 gerekcesi), hedef <=735
 - office3d/office3d_console.js: limit <=590, hedef <=580
 - scripts/ofis_servis.py: limit <=800, hedef <=790
-- tools/test_pilot_genel.py: limit <=470, hedef <=450
+- tools/test_pilot_genel.py: limit <=520 (470'in supersession'i — R1-R8 + lenient + uctan-uca kontrol olcumu), hedef <=515
 - .gitignore <=70; scripts/ci_regression.txt <=35; brief <=125; rapor <=90; DECISION_LOG <=349 (mevcut+2)
 
 ## ARTEFAKT LISTESI
@@ -107,6 +108,14 @@ r1 listesi aynen; ek yok.
   yerel fail-closed korunur, kalici cozum D-24x adayi.
 - Verifier journal_sha olcumu kok journal'dadir; pilot journal makine-yerel oldugu icin CI'da olculemez (r1 D-4).
 - Windows gercek acilis bu PR'da olculmez.
+
+## HIPOTEZLER (varsayim yok — hepsi olculecek)
+- H1: operator onayi olmadan hicbir gorev kapanamaz. Olcum: R1/R2 — onaysiz/bozuk her denemede journal bayt ayni.
+- H2: agentos.pilot tek seferlik ayar yeterli, tek tik hedefini bozmaz. Olcum: Windows canli kabul (bu PR disi).
+- H3: bulut makbuzsuz kabul etse bile yerel makine sahte kapanisi reddeder. Olcum: R4 — makbuzsuz satir scan'i fail-closed yapar.
+- H4: ev IP'sinde anonim GitHub siniri CI okumaya yeter. Olcum: canli gorevde; kalici unavailable olursa yanlislanir.
+- H5: sonuc okunmadan kapanis mekanik engellenir. Olcum: R5 — nonce'suz kapanis 409/False.
+- H6: yanit anahtar kumesi tam ve kapali. Olcum: R6 — esitlik testi.
 
 ## REDDEDILENLER
 - Ozeti journal'a yazmak; otomatik kabul; valid_proof/CLOSE_FIELDS gevsetmek; lenient kipi tumuyle kaldirmak (bulut

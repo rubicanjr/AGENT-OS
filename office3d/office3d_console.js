@@ -80,7 +80,10 @@ const closeButton = mk("button", "run", "Sağlayıcı kaydıyla kapat");
 closeButton.type = "button";
 closeButton.hidden = true;
 ui.closePilot = closeButton;
-let closureTarget;
+const acceptButton = mk("button", "run", "Kabul"), rejectButton = mk("button", "run", "Ret");
+for (const rb of [acceptButton, rejectButton]) { rb.type = "button"; rb.hidden = true; }
+let closureTarget, reviewState = null, detailKey = "";
+function hideReview() { reviewState = null; acceptButton.hidden = rejectButton.hidden = true; }
 function hideClose() {
   closureTarget = null;
   closeButton.hidden = true;
@@ -205,6 +208,8 @@ function intentBody(kind, did) {
 let pilotTask = "", autoPilotId = "", readVersion = 0;
 function clearPilot() {
   hideClose();
+  hideReview();
+  detailKey = "";
   readVersion++;
   pilotTask = "";
   ui.pilot.hidden = true;
@@ -230,14 +235,17 @@ function showPilot(card, target) {
   const genel = card.server === "genel-serit-v1";
   const fc = typeof card.files_changed === "number" ? card.files_changed : -1;
   const fcUyari = fc > 0 ? "  READ-ONLY IHLALI — " + fc + " dosya değişmiş" : "  (builder beyanı — doğrulanmadı)";
+  const revLen = genel && card.verification === "operator_review" && card.state === "WAITING_DECISION" && target?.event_sha256;
+  if (revLen) fetchDetail(card, target); else if (!card.closure) hideReview();
+  const det = reviewState && reviewState.task === card.task_id ? reviewState : null;
   const lines = genel ? [
-    "GENEL ŞERİT · " + card.task_id + " · " + card.state + " · OPERATOR İNCELEMESİ (zincir dışı — kapanış töreni yok)",
+    "GENEL ŞERİT · " + card.task_id + " · " + card.state + " · " + card.verification,
     "Kaynak SHA  " + card.source_sha,
+    "Kaynak commit CI  " + (det && det.ci ? "ubuntu " + det.ci.ubuntu + " · windows " + det.ci.windows : det ? "okunamadı" : "getiriliyor…"),
     "Builder  " + (card.session_id || "Oturum doğrulanmadı"),
-    "Doğrulama  " + card.verification + " (kriptografik değil — çıktıyı builder oturumunda inceleyin)",
-    "Builder özeti  builder oturumunda (metin journal'a yazılmaz — yalnız sha256: " + (typeof card.summary_sha256 === "string" ? card.summary_sha256 : "henüz yok").slice(0, 12) + "…)",
     "Değişen dosya  " + (fc >= 0 ? String(fc) : "?") + fcUyari,
-    "Sonuç: builder oturumunda (Devin arayüzü) — journal'a model metni yazılmaz"
+    "Builder özeti (" + (det && det.summary ? "sha256 doğrulandı" : "henüz yok") + ")",
+    det && det.summary ? det.summary : "(sonuç burada görünecek — metin journal'a yazılmaz)"
   ] : [
     "D-205 · " + card.task_id + " · " + card.state,
     "Kaynak SHA  " + card.source_sha,
@@ -250,9 +258,53 @@ function showPilot(card, target) {
     lines.push("", file.path, "Belge L" + file.doc_lines.join(", ") + " · Kaynak L" + file.source_line);
   }
   ui.pilot.textContent = lines.join("\n");
-  ui.pilot.append(closeButton);
+  if (det?.summary && !card.closure && revLen) { acceptButton.hidden = rejectButton.hidden = false; }
+  ui.pilot.append(closeButton, acceptButton, rejectButton);
   ui.pilot.hidden = false;
 }
+async function fetchDetail(card, target) {
+  const key = card.task_id + ":" + target.event_sha256;
+  if (detailKey === key) return;
+  detailKey = key;
+  const version = readVersion;
+  try {
+    const r = await call("/pilot", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ task_id: card.task_id, detail: true }), signal: AbortSignal.timeout(20000) });
+    if (version !== readVersion || detailKey !== key) return;
+    if (r.code === 200 && r.body?.summary && r.body.detail_nonce) {
+      reviewState = { task: card.task_id, summary: r.body.summary, ci: r.body.ci || null,
+        nonce: r.body.detail_nonce, journal_id: target.journal_id, event_seq: target.event_seq,
+        event_sha256: target.event_sha256, source_sha: card.source_sha, summary_sha256: r.body.summary_sha256 };
+    }
+    refreshPilot();
+  } catch { detailKey = ""; }
+}
+async function reviewPilot(outcome) {
+  const st = reviewState;
+  if (!st || st.task !== pilotTask || !session || !badge.online || badge.stale) return;
+  const version = invalidate();
+  const body = { kind: "pilot", mode: "review", decision_id: "D-209", task_id: st.task,
+    source_sha: st.source_sha, journal_id: st.journal_id, event_seq: st.event_seq, event_sha256: st.event_sha256,
+    summary_sha256: st.summary_sha256, outcome, detail_nonce: st.nonce };
+  const ozet = st.summary.length > 900 ? st.summary.slice(0, 900) + "…" : st.summary;
+  if (!window.confirm("Özet:\n" + ozet + "\n\nKarar: " + outcome.toUpperCase() + " — devam?")) return;
+  const valid = () => current(version) && reviewState === st && pilotTask === st.task;
+  try {
+    let r = await call("/intent", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body) });
+    if (!valid()) return;
+    if (r.body?.needs_confirm) {
+      if (!window.confirm("Kapanış kaydedilsin mi? (" + outcome + ")") || !valid()) return;
+      r = await confirmed(body, r.body.approval);
+    }
+    if (!current(version)) return;
+    hideReview(); readVersion++;
+    if (r.code === 200) { clearPilot(); pilotTask = st.task; refreshPilot(); }
+    render(r.code, r.body);
+  } catch { if (current(version)) offline(); }
+}
+acceptButton.addEventListener("click", () => reviewPilot("accepted"));
+rejectButton.addEventListener("click", () => reviewPilot("rejected"));
 async function refreshPilot() {
   if (!pilotTask || !session || !badge.online) return;
   const version = ++readVersion;

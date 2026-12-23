@@ -243,10 +243,13 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
             return 403, {"error": "isolated_session_required"}
         task_id = body.get("task_id")
         closing = body.get("mode") == "close"
+        reviewing = body.get("mode") == "review"
         genel = isinstance(task_id, str) and pilot.TASK_GEN.fullmatch(task_id) is not None
         fields = {"kind", "task_id", "decision_id"}
         if closing:
             fields.update(pilot.CLOSE_FIELDS, {"mode"})
+        elif reviewing:
+            fields.update((pilot.REVIEW_CLOSE_FIELDS - {"approval"}) | {"mode"})
         elif genel:
             fields.update({"task_text", "acu"})
         if (body.get("kind") != kind or body.get("decision_id") != pilot.DECISION or not isinstance(task_id, str)
@@ -254,14 +257,18 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                 or set(body) - {"approval", "confirm"} != fields):
             return reject("bad_pilot")
         # D-231: genel serit girdi sinirlari kontrol duzleminde enforce — metin journal'a HIC girmez
-        if genel and not closing:
+        if genel and not closing and not reviewing:
             text = body.get("task_text")
             acu = body.get("acu", 1)
             if (not isinstance(text, str) or not 0 < len(text) <= pilot.TEXT_LIMIT
                     or type(acu) is not int or isinstance(acu, bool) or not 1 <= acu <= pilot.ACU_TAVAN):
                 return reject("bad_pilot")
+        if reviewing and not genel:
+            return reject("bad_pilot")
         try:
             if closing and not pilot.valid_proof(body):
+                return reject("bad_pilot")
+            if reviewing and not pilot.valid_review_proof(dict(body, approval="x" * 32)):
                 return reject("bad_pilot")
         except TypeError:
             return reject("bad_pilot")
@@ -271,8 +278,11 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                 approval = pairing.authorize(session, body, True)
                 if approval and approval[0] != 200:
                     return approval
-                if closing:
-                    card = pilot.close_task(body, approval is None)
+                if closing or reviewing:
+                    if reviewing:
+                        body["_approval"] = proof or "x" * 32  # ilk tur: bicim yeterli, yazma olmaz
+                    card = (pilot.close_task_review if reviewing else pilot.close_task)(body, approval is None)
+                    body.pop("_approval", None)
                     if not card:
                         pairing.authorize(session, {}, False)
                         return 409, {"error": "closure_conflict"}
@@ -292,7 +302,7 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                             return 409, {"error": "approval_expired"}
                 if approval:
                     return approval
-            if not closing:
+            if not closing and not reviewing:
                 if genel:
                     card = pilot.submit_general(task_id, body["task_text"], body.get("acu", 1), approved=window)
                 else:
@@ -416,6 +426,13 @@ class Handler(BaseHTTPRequestHandler):
             if (not self.session or not pilot.available() or not isinstance(task_id, str)
                     or not (pilot.TASK.fullmatch(task_id) or pilot.TASK_GEN.fullmatch(task_id))):
                 return self._send(403, {"error": "invalid_pilot"})
+            if body.get("detail") is True:  # D-249 M4: salt-okunur; yanit anahtarlari tam, ham saglayici verisi donmez
+                if set(body) != {"task_id", "detail"} or not pilot.TASK_GEN.fullmatch(task_id):
+                    return self._send(400, {"error": "bad_pilot"})
+                try:
+                    return self._send(200, pilot.detail(task_id))
+                except pilot.ERRORS:
+                    return self._send(503, {"error": "pilot_unavailable"})
             try:
                 card, target, _ = pilot.lookup(task_id)
                 return self._send(200 if card else 404, {"card": card, **(target or {})})
