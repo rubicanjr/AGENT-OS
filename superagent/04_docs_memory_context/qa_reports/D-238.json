@@ -1,0 +1,15 @@
+{
+ "decision": "D-238",
+ "builder": "devin",
+ "criteria": {
+  "dogruluk": 3,
+  "kapsam": 5,
+  "kanit": 5,
+  "guvenlik": 5,
+  "test": 5,
+  "limit": 5,
+  "dokumantasyon": 5,
+  "surec": 5
+ },
+ "total": 38
+}

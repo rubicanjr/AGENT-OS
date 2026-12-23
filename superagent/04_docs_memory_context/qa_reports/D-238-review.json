@@ -1,0 +1,76 @@
+{
+ "decision_id": "D-238",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "eec66e6a11d0f08fc5379b5eb4541d11e07496a5",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 2,
+ "report_sha256": "7b4bb61ea4812814190f0c2bb061aa662a8c28bd4e0266926b12c6771ed027d2",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "zincir_notu": "zincir-r10-final",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status 6c1b0e09240df64507fc4bd2994937dabc8..eec66e6a11d0f08fc5379b5eb4541d11e07496a5",
+   "exit": 128
+  },
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -6",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --name-status origin/master..HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 6c1b0e09240df64507fc4bd2994937dabc8..eec66e6a11d0f08fc5379b5eb4541d11e07496a5",
+   "exit": 128
+  },
+  {
+   "komut": "sha256sum superagent/03_briefs/D-238_INDEPENDENT_REVIEW.md",
+   "exit": 0
+  },
+  {
+   "komut": "git rev-parse 6c1b0e0",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --stat 6c1b0e0..HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 6c1b0e0..HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/office_control.py && grep -c 'chk(\"C' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "git merge-base --is-ancestor a0991ea1c245d0a4dc2e0a20adec6f5b3a774daa HEAD && echo ANCESTOR_OK",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/office_control.py --self-test",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n '\"error\"' tools/office_control.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"reviewed_sha\" -A 18 scripts/ci_gate.py | head -50",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"CLOSING\\|kapanis\\|closing\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  }
+ ]
+}
