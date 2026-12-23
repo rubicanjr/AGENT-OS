@@ -2,114 +2,94 @@
  "decision_id": "D-243",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "8bd4fb8087c43fcee0eba10fc1386df485e6fba0",
+ "reviewed_sha": "8d51baaa0c4c9cb47ff005d02f1076657e941838",
  "yuksek": 0,
  "orta": 2,
  "dusuk": 4,
- "report_sha256": "971413281e078e41f3c9de3dae1824c2a01881973a3a2b756bdfa2cf8add2287",
- "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "report_sha256": "c8409b1c02354d0d5d157d122b04c6247d896113438f5763c0a4f92a4803950a",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
- "zincir_notu": "zincir-r1",
+ "zincir_notu": "zincir-r2",
  "builder_model": "devin/swe-2.1",
  "kanit": [
+  {
+   "komut": "git diff --name-status f1b57fa044eee38fc2585c81b4ab69d97151a3de..8d51baaa0c4c9cb47ff005d02f1076657e941838",
+   "exit": 0
+  },
+  {
+   "komut": "git diff f1b57fa044eee38fc2585c81b4ab69d97151a3de..8d51baaa0c4c9cb47ff005d02f1076657e941838 -- scripts/ci_regression.txt superagent/03_briefs/D-243_allowlist.json superagent/00_charter/DECISION_LOG.md",
+   "exit": 0
+  },
   {
    "komut": "git rev-parse HEAD",
    "exit": 0
   },
   {
-   "komut": "wc -l tools/office_control.py scripts/office_verifier_d243.ps1 scripts/ci_regression.txt",
+   "komut": "grep -rn \"AGENT_OS_PILOT_SYNC\" tools/ scripts/",
    "exit": 0
   },
   {
-   "komut": "grep -n \"frozen-only\\|--allowlist\\|--base\\|FROZEN_VIOLATIONS\" scripts/ci_gate.py",
+   "komut": "git log --oneline f1b57fa044eee38fc2585c81b4ab69d97151a3de..HEAD",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def submit_general\\|GENEL_SERIT\\|def remote_master_sha\\|fetch\" tools/pilot.py",
-   "exit": 2
-  },
-  {
-   "komut": "grep -rn \"import pilot\\|from tools import pilot\\|pilot\\.\" tools/office_control.py | head -20",
+   "komut": "sed -n '520,575p' tools/office_control.py",
    "exit": 0
   },
   {
-   "komut": "sed -n '540,585p' scripts/ci_gate.py",
+   "komut": "git show 8d51baa:superagent/04_docs_memory_context/qa_reports/D-243-review.json",
    "exit": 0
   },
   {
-   "komut": "diff <(sed 's/D-242/D-243/g' scripts/office_verifier_d242.ps1) scripts/office_verifier_d243.ps1",
-   "exit": 2
-  },
-  {
-   "komut": "grep -n \"verifier\\|DryRun\\|ci_regression\\|ci_gate\" scripts/ci_verify.ps1 | head -30",
+   "komut": "git show 8d51baa:superagent/03_briefs/D-243_allowlist.json",
    "exit": 0
   },
   {
-   "komut": "python3 -c \"import re;a=open('scripts/office_verifier_d242.ps1',encoding='utf-8').read().replace('D-242','D-243');b=open('scripts/office_verifier_d243.ps1',encoding='utf-8').read();print('IDENTICAL' if a==b else 'DIFF');import difflib;print(''.join(list(difflib.unified_diff(a.splitlines(1),b.splitli",
+   "komut": "git log --oneline 8bd4fb8087c43fcee0eba10fc1386df485e6fba0..8d51baaa0c4c9cb47ff005d02f1076657e941838",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def submit_general\\|def remote_master_sha\\|remote_master_sha\\|def available\\|GENEL_SERIT\" tools/pilot.py | head -20",
+   "komut": "grep -n \"reviewed_sha\\|delta\\|kapanis\\|CLOSING\\|review\" scripts/ci_gate.py | head -40",
    "exit": 0
   },
   {
-   "komut": "grep -rln \"GENEL_SERIT\" --include=*.py . | head",
+   "komut": "sed -n '260,340p' scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "grep -rn \"def submit_general\\|def remote_master_sha\\|GENEL_SERIT =\" --include=*.py . | head -20",
+   "komut": "git merge-base --is-ancestor 8bd4fb8087c43fcee0eba10fc1386df485e6fba0 HEAD",
+   "exit": 1
+  },
+  {
+   "komut": "sed -n '380,450p' scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "sed -n '480,560p' tools/office_pilot.py",
+   "komut": "git log --oneline -1 8bd4fb8087c43fcee0eba10fc1386df485e6fba0",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def api\\|def available\\|def journal_id\\|def lookup\" tools/office_pilot.py | head",
+   "komut": "grep -n \"def is_closing\" -A 10 scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "sed -n '560,600p' tools/office_pilot.py",
+   "komut": "git log --oneline -3 HEAD",
    "exit": 0
   },
   {
-   "komut": "grep -n \"ENV\\|def journal\" tools/office_pilot.py | head -20",
+   "komut": "sed -n '1,45p' tools/office_pilot_sync.py",
    "exit": 0
   },
   {
-   "komut": "sed -n '25,45p' tools/office_pilot.py",
+   "komut": "python3 -c \"import ast,subprocess as s;g=lambda r:ast.parse(s.run(['git','show',r+':tools/office_control.py'],capture_output=True,text=True).stdout);f=lambda t:[n for n in t.body if getattr(n,'name','')!='self_test'];print('PROD_EQ',ast.dump(ast.Module(f(g('f1b57fa')),[]))==ast.dump(ast.Module(f(g('",
    "exit": 0
   },
   {
-   "komut": "grep -n \"ENV\\|environ\" tools/office_pilot.py | head -20",
+   "komut": "git show 8d51baa:tools/office_control.py | wc -l",
    "exit": 0
   },
   {
-   "komut": "python3 -c \"import ast,subprocess;b=subprocess.run(['git','show','origin/master:tools/office_control.py'],capture_output=True,text=True).stdout;h=open('tools/office_control.py').read();print('AST_EQ',ast.dump(ast.parse(b))==ast.dump(ast.parse(h)))\"",
-   "exit": 0
-  },
-  {
-   "komut": "sed -n '150,200p' tools/office_control.py",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"metin_journalda_yok\\|def test_submit_metin\" tools/test_pilot_genel.py | head",
-   "exit": 0
-  },
-  {
-   "komut": "python3 -c \"import ast,subprocess;b=ast.parse(subprocess.run(['git','show','origin/master:tools/office_control.py'],capture_output=True,text=True).stdout);h=ast.parse(open('tools/office_control.py').read());f=lambda t:[n for n in t.body if not (isinstance(n,ast.FunctionDef) and n.name=='self_test')]",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"D-243\" superagent/00_charter/DECISION_LOG.md | head -5",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"office_control\\|pilot\" scripts/ci_protected_paths.txt",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"def ppilot\" -A 25 tools/office_control.py",
+   "komut": "git show 8d51baa:tools/office_control.py | grep -n \"AGENT_OS_PILOT_SYNC\"",
    "exit": 0
   }
  ]

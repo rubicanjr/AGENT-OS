@@ -1,100 +1,77 @@
-# D-243 BAGIMSIZ GUVENLIK REVIEW — Gercek Durum (kanita bagli)
+# D-243 DELTA REVIEW (r2) — commit 8d51baaa0c4c9cb47ff005d02f1076657e941838
 
-Incelenen commit: 8bd4fb8087c43fcee0eba10fc1386df485e6fba0 (HEAD, `git rev-parse HEAD` ile dogrulandi)
-Base: origin/master · Kapsam: diff'teki 7 dosyanin tamami
-Yontem: yalniz salt-okunur olcum; PR aciklamasi ve builder raporu iddia kaynagi olarak KULLANILMADI.
+## Gercek Durum (kanita bagli)
 
-Ozet gercek durum (olculen):
-- `tools/office_control.py` 695 satir (limit 700, pay 5) — `wc -l` ile olculdu.
-- Uretim kodu (self_test disi tum govde) master ile AST-esdeger: NONSELFTEST_EQ True. Yani "uretim kodu davranisi degismedi" iddiasi MEKANIK olarak dogrulandi.
-- Tam dosya AST'si FARKLI (AST_EQ False) — beklenen: C63 test blogu eklendi. Raporun "AST-dump BIREBIR esdeger" ifadesi tam dosya icin gecerli DEGIL; yalniz sikistirilan bicim blogu icin iddia edilmis, o alt kume ayri olculmedi (UNVERIFIED).
-- `scripts/office_verifier_d243.ps1`, `office_verifier_d242.ps1`'in D-242→D-243 ikamesiyle BAYT-ESIT (IDENTICAL) — beyan edilen "d242 kopyasi" iddiasi dogru; `verifier_copy_check` (ci_verify.ps1:57-58) bunu CI'da ayrica zorluyor.
-- `scripts/ci_regression.txt`: office_control 42 -> 43 (taban BUYUDU, kuculmedi).
-- `superagent/00_charter/DECISION_LOG.md` icinde D-243 satiri YOK (grep bos) — allowlist'te unfrozen olarak listeli olmasina ragmen karar satiri bu PR'da yazilmamis.
-- C63 testi gercek HTTP yuzeyini olcuyor: `ppilot` -> POST /pilot (office_control.py:543-545), izole journal `.d209-*` (546), `pilot.remote_master_sha` monkeypatch (549) + `fetch` stub PermissionError (550) => ag erisimi YOK, journal'a duz metin dusmez (submit_general yalniz sha256 yazar, office_pilot.py:527-556).
+- Incelenen klon HEAD'i `f18ac075306aa4616e0f56f81674af305e9ba810` (master); PR head'i `8d51baa` klonda checkout DEGIL. Bu nedenle PR-head okumalari `git show 8d51baa:<yol>` ile yapildi. `git log --oneline f1b57fa..HEAD` BOS dondu (PR commit'leri master tarihinde yok — squash/merge edilmemis dal; yapisal, bulgu degil).
+- Delta kapsami (olculdu): `git diff --name-status f1b57fa..8d51baa` -> yalniz `M superagent/03_briefs/D-243_REPORT.md`, `M tools/office_control.py`. Delta, `scripts/ci_regression.txt`, `D-243_allowlist.json`, `DECISION_LOG.md` dosyalarina DOKUNMUYOR (bos diff) — yani bu turda kapi girdileri (regresyon tabani, allowlist, karar defteri) yeniden yazilmadi.
+- Delta'nin tek kod degisikligi `tools/office_control.py` self_test C62/C63 blogu: satir 546'da `sy = os.environ.pop("AGENT_OS_PILOT_SYNC", None)`, satir 555'te `finally` icinde geri yukleme. Hunk basligi `@@ -543,14 +543,16 @@` tamamen self_test icinde; uretim yolu delta diff'inde degismiyor.
+- Dosya uzunlugu 697 satir (olculdu), allowlist limiti 700 -> limit icinde. Delta'nin dokundugu iki yol da `unfrozen` listesinde; `frozen: []`.
+- Kapi davranisi (kod okumasi, KOSULMADI): `check_review` -> `contributed(root, base, 8bd4fb8, 8d51baa, 243)`; `tools/office_control.py` kapanis yolu olmadigi icin `extra != []` -> "review'dan sonra yalniz kapanis yollari degisti ... DELTA REVIEW gerekli" kontrolu FAIL. Yani mevcut agacla gate YESIL OLAMAZ; r1 kaydi (reviewed_sha=8bd4fb8) bu kodu kapsamiyor ve kapi bunu mekanik yakaliyor. Fail-closed dogru calisiyor.
+- r1 review kaydi (olculdu): `reviewer=deepseek`, `builder=devin`, `reviewed_sha=8bd4fb8087c43fcee0eba10fc1386df485e6fba0`, `yuksek=0`, `orta=2`, `dusuk=4`, `zincir_notu=zincir-r1`. `8bd4fb8`, `8d51baa`'nin atasi (git log ile dogrulandi). r1 kaydinin `report_sha256`'si delta'da degismedi (review.json ve INDEPENDENT_REVIEW.md delta'da yok) — tutarlilik korunuyor, ancak r1 rapor govdesinin verdict satiri/json esitligi bu turda OKUNMADI (UNVERIFIED).
 
 ## A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi olcmeden yesil verme (fail-open) | scripts/office_verifier_d243.ps1:60-66, 88-90 | frozen olcumu `ci_gate.py --frozen-only`'a delege; FROZEN_ERROR/exit!=0 -> FAIL; self-test "bos cikti + exit 0" artik FAIL (satir 88-90) | allowlist `tests: []` ise hic self-test kosmadan PASS (sablon kaynakli, asagida O-1) |
-| Kapinin girdilerini PR'in yazmasi | D-243_allowlist.json:1-25, scripts/office_verifier_d243.ps1:1-121 | verifier sablon-turevi bayt-esit zorunlu (ci_verify.ps1:57-58); frozen listesi BASE'deki ci_gate.py'den | allowlist + test listesi PR'dan; beyanli CAPABILITY_GAP: ci_tanimi_pr_icinden (exposure ARTMIYOR) |
-| Donmus dosyanin gorunmeden degismesi | scripts/ci_gate.py:558-576 (frozen_only), verifier:44-56 | `--no-renames`, harf duyarli, journal degisikligi ihlal, verify kaydi append-only | Yok (bu PR'da frozen=[] ve degisen yollar allowlist icinde) |
-| Kullanici makinesinde istenmeyen kod / egress | tools/office_control.py:546-553 | test izole journal + monkeypatch + stub; `sync.enabled()` yolu PermissionError ile kesiliyor (office_pilot.py:560-566) | Test blogu uretim importlarini kullanir; monkeypatch global modul alanina yazilir, `finally` ile geri alinir (549-551) |
-| Kayit butunlugu (verify/review/DECISION_LOG) | DECISION_LOG.md (D-243 satiri yok), qa_reports/D-243.json:1-12 | gate karar ID'sinin BASE'de kayitli OLMAMASINI ister; kapanis yollari append-only | Karar satiri kapanista eklenmezse izlenebilirlik kaybi (D-1) |
-| Token/gizli deger sizmasi | tools/office_control.py:556-558 (C63 chk) | C63 yalniz task_id/server/sha256 deseni olcer; duz metin journal'a yazilmiyor | Gizlilik iddiasi bu testte OLCULMUYOR (D-3) |
+| Incelenmemis kod uzerine yesil kapi | scripts/ci_gate.py:265-278 (`contributed`), :339-425 (`check_review`) | reviewed_sha sonrasi kapanis-disi degisiklik -> FAIL; olculemezse `extra is None` -> FAIL | Yok (fail-closed); PR su an gate-RED, delta review zorunlu |
+| Testin canli pilot-state dalina yazmasi (SEC-0002) | tools/office_control.py:546,555 | `AGENT_OS_PILOT_SYNC` blok boyunca kaldirilir, `finally` geri koyar; `pilot.remote_master_sha` stub, `fetch` PermissionError firlatir | Dusuk: sync-yolunun bu self-test'te artik kapsanmamasi (bkz. O-2) |
+| Kapi girdilerinin PR tarafindan yazilmasi | scripts/ci_regression.txt, D-243_allowlist.json, DECISION_LOG.md | Delta bu dosyalara dokunmuyor; kapi BASE'den okur | Yok (bu delta icin) |
+| Donmus dosya gizli degisimi (rename/harf) | delta 2 yol, ikisi de `unfrozen` | `--no-renames`, harf duyarli kontrol (ci_gate.py:212-260) | Yok (bu delta icin) |
+| Kayit sahteciligi (review/verify/DECISION_LOG) | qa_reports/D-243-review.json, DECISION_LOG.md | Delta'da degismedi; `report_sha256` + verdict capraz kontrolu (ci_gate.py:380-394) | Dusuk: kaydin kokeni mekanik kanitlanamaz (beyanli gap) |
+| Kullanici makinesinde istenmeyen kod (subprocess/egress) | tools/office_control.py self_test, tools/office_pilot_sync.py:19-23 | sync yalniz `AGENT_OS_PILOT_SYNC=1` iken aktif; testte kapatildi | Dusuk: `os.environ` process-global mutasyonu (bkz. O-3) |
 
 ## B) Bulgular
 
-### Kapsam-disi mimari gozlemler (pre-existing, exposure ARTMIYOR — D-24x karar adayi)
+Onceki tur (r1) sayimlari: yuksek=0 orta=2 dusuk=4 (kayit: qa_reports/D-243-review.json). r1 rapor govdesi bu turda okunmadi; asagida yalniz delta'nin dogrudan kapattigi/dokundugu bulgu durum bildirilir, digerleri UNVERIFIED.
 
-O-1 · ORTA · scripts/office_verifier_d243.ps1:76-92 (sablon: d242 ile bayt-esit)
-Senaryo: allowlist `tests` listesi bos birakilirsa `foreach($t in @($al.tests))` hic donmez; yalniz limit + frozen + journal SHA olculur ve `-DryRun` exit 0 (PASS) verir. Yani "self-test'ler kosuldu" garantisi allowlist'in kendi icerigine bagli.
-Durum: d242 sablonunda da ayni (bu PR exposure'i artirmiyor, sablon bayt-esit kopya). D-24x aday: `tests` bos ise FAIL (fail-closed) kurali.
-Onerilen duzeltme: `if(@($al.tests).Count -eq 0){ AddChk 'tests_nonempty' '>=1' '0' $false }`.
+- **SEC-0002 (r1, Devin Review) — KAPANDI (kosuldu: HAYIR, kod okumasi).** tools/office_control.py:546 `os.environ.pop("AGENT_OS_PILOT_SYNC", None)` + :555 `finally` geri yukleme. Test blogu artik sync kapali kosar; `pilot.remote_master_sha` stub'i ve `fetch` PermissionError'i ile birlikte uzak dala yazma yolu kapali. Kalan: sync-yolu kapsami (O-2).
+- **r1'in diger 5 bulgusu — UNVERIFIED (kosulmadi).** Delta bu bulgularin dosyalarina dokunmuyor (yalniz self_test + rapor notu); durumlari r1 raporu okunmadan beyan edilemez. Rapordaki "r1 review kaydinin kapsamadigi kod oldugundan delta review gerektirir" beyani dogru ve kapi tarafindan da mekanik zorlaniyor.
 
-O-2 · ORTA · D-243_allowlist.json:1-25 + scripts/office_verifier_d243.ps1:1-121
-Senaryo: kapinin test listesi, limitleri ve verifier'i PR'in kendi iceriginden gelir; workflow'a dokunmayan bir PR'da bunlari gevsetmek mekanik olarak yalniz CODEOWNERS/branch protection ile durur.
-Durum: AGENTS.md'de beyanli [CAPABILITY_GAP: ci_tanimi_pr_icinden]; bu PR'da allowlist dar (tek test, limit 700) ve verifier sablon-esit — exposure azaltan yonde. D-24x aday: allowlist'in BASE'den okunmasi.
+- **O-1 | ORTA | scripts/ci_gate.py:265-278, :339-425** — Delta review henuz yok: mevcut agacta `reviewed_sha=8bd4fb8`, kod ise `8d51baa`'da degisti. Senaryo: bu haliyle merge edilirse incelenmemis self_test degisikligi master'a girer. Mevcut onlem calisiyor (gate FAIL, fail-closed) — bu yuzden YUKSEK degil; ama PR merge edilemez. Oneri: `8d51baa`'yi kapsayan yeni review kaydi + rapor (reviewed_sha=8d51baa) eklenmeden merge YOK. (KOSULMADI: gate kosulmadi, kod okumasi.)
+- **O-2 | ORTA | tools/office_control.py:546-555; tools/test_office_pilot.py:262** — Duzeltme, sync-yolunu self_test icinde tamamen devre disi birakiyor; yani "sync acikken yanlis dala yazma" regresyonu bu testte artik yakalanmaz. Telafi `tools/test_office_pilot.py:262` (`AGENT_OS_PILOT_SYNC=1`, `AGENT_OS_PILOT_SYNC_REPO=<temp>`) ile izole repoda var; ancak bu dosyanin CI'da (ci_verify.sh/ps1 veya ci_regression.txt) kosuldugu bu turda DOGRULANMADI (UNVERIFIED). Oneri: `test_office_pilot` regresyon listesinde acikca yer alsin ya da self_test'te sync-yolu izole repo ile ayrica olculsun.
+- **O-3 | DUSUK | tools/office_control.py:546,555** — `os.environ` process-global mutasyonu; self_test ayni process icinde baska testlerle/thread'lerle kosarsa sync sessizce kapanir. Mevcut CI tek-akistan kosuyor (UNVERIFIED), bu yuzden dusuk. Oneri: env'i kapsamli bir yardimciyla (patch.dict benzeri) degistir ya da sync'i parametre olarak enjekte et.
+- **O-4 | DUSUK | superagent/03_briefs/D-243_REPORT.md:29-36** — "62/62 OK", "bos ve seeded senaryolarda uzak dal degismiyor" iddialari bu turda KOSULMADI (bare-origin harness'i gerektirir; salt-okunur kapsamda kosulmadi) -> UNVERIFIED. Iddia dosya:satir ile desteklenmis ama olcum tekrari yapilmadi.
+- **O-5 | DUSUK (durustluk notu)** — Kendi olcumum: `PROD_EQ True` komutu `f1b57fa` ile **master HEAD (f18ac07)**'i karsilastirdi, `8d51baa` ile degil; dolayisiyla "uretim kodu degismedi" iddiasinin kaniti bu komut DEGIL, delta diff'inin kendisidir (hunk tamamen self_test icinde). Yanlis hedefli olcum olarak kaydedildi.
+- **O-6 | DUSUK | qa_reports/D-243-review.json:1-8** — `zincir_notu=zincir-r1` ve `reviewed_sha=8bd4fb8` delta sonrasi guncellenmedi; kayit "son turu" temsil etmiyor. Kapi bunu yakaliyor (O-1) fakat kayit tek basina okundugunda yaniltici. Oneri: delta review kapanisinda kayit reviewed_sha=8d51baa ile yenilenip `zincir_notu` zincir-r2 yapilsin.
 
-### PR kapsamli bulgular
+## Kapsam-disi mimari gozlemler (D-24x karar adaylari)
 
-D-1 · DUSUK · superagent/00_charter/DECISION_LOG.md (D-243 satiri yok; allowlist'te unfrozen)
-Senaryo: karar ID'si defterde kayitli olmadan PR kapanirsa "hangi kararla hangi degisiklik" izi eksik kalir; sonraki turlar D-243'u defterde bulamaz.
-Olcum: `grep -n "D-243" superagent/00_charter/DECISION_LOG.md` -> bos.
-Onerilen duzeltme: kapanis commit'inde D-243 satirini deftere ekle (kapi BASE'de kayitli olmamasini istedigi icin bu satir PR'in kendi gate'ini kirmaz).
-
-D-2 · DUSUK · superagent/03_briefs/D-243_REPORT.md:6
-Senaryo: "12 satir birlestirme, AST-dump BIREBIR esdeger" ifadesi tam dosya icin dogru degil (olculen: AST_EQ False). Uretim kodu icin dogru olan ifade NONSELFTEST_EQ True'dur; rapor bu ayrimi yazmadigi icin iddia oldugundan genis okunuyor.
-Onerilen duzeltme: raporu "self_test disi govde AST-esdeger; tam dosya AST'si C63 eklemesiyle farkli" seklinde daralt.
-
-D-3 · DUSUK · tools/office_control.py:556-558
-Senaryo: C63 chk yalniz `task_id`, `server`, `report` sha256 deseni ve bilinmeyen ID 404'unu olcuyor; kartin durumu (bu yolda ON_HOLD), `source_sha` ve "journal'da duz metin yok" kosulu olculmuyor. Rapor bunu durustce beyan ediyor (D-243_REPORT.md:19-21) ve gizlilik `tools/test_pilot_genel.py:58` icinde ayrica olculuyor — ancak o test bu PR'in allowlist `tests` listesinde YOK.
-Onerilen duzeltme: C63'e `c63k.get("state")` ve `source_sha` deseni kontrolu ekle; ya da allowlist `tests`'e `test_pilot_genel` ekle.
-
-D-4 · DUSUK · scripts/ci_regression.txt:1
-Senaryo: taban 43, gercek OK sayisi 62 (rapor beyanli). Taban dusuk oldugu icin 19 testin sessizce kaybolmasi regresyon kapisindan gecerdi.
-Durum: taban BUYUDU (42->43), yani bu PR exposure'i artirmiyor; tarihsel konservatif precedent.
-Onerilen duzeltme: tabani gercek sayima yukseltme karari ayri D-24x olarak ele alinsin.
-
-UNVERIFIED (kosulmadi): "62/62 OK exit=0" iddiasi — self-test kosusu bu oturumda engellendi (yalniz salt-okunur komut izni). Bu sayi CI kanitiyla dogrulanmalidir; T6 geregi PASS yalniz CI yesili ile ilan edilir.
+- **[D-24x aday] branch_protection_yok** — `master` korumasi yok; merge disiplini ajan + kullanici denetiminde. Bu PR'da exposure ARTMIYOR (beyanli gap, AGENTS.md §1b). ORTA.
+- **[D-24x aday] ci_tanimi_pr_icinden** — `pull_request` olayinda workflow/olcum betikleri PR surumudur; `gate` job'unu etkisizlestiren PR'i yalniz CODEOWNERS durdurur. Bu delta workflow'a dokunmuyor. ORTA.
+- **[D-24x aday] review_kaydi_builder_yazar / review_provenance** — review kaydinin gercekten bagimsiz oturumdan geldigi mekanik kanitlanamaz; guven capasi operatorun merge karari. Bu delta review kaydini degistirmiyor. ORTA.
+- **[D-24x aday] squash sonrasi reviewed_sha master'da yok** — `8bd4fb8` master tarihinde bulunmuyor; squash'in yapisal sonucu, bulgu degil. ORTA (kayit notu).
+- **[D-24x aday] regresyon tabani 43 < gercek 62** — tarihsel konservatif taban; tabanin tam sayima yukseltilmesi ayri karar (D-243_REPORT.md:26-28). ORTA.
 
 ## C) Sonuc
 
 YUKSEK: 0 ORTA: 2 DUSUK: 4
 
-Incelenen tam SHA: 8bd4fb8087c43fcee0eba10fc1386df485e6fba0
-Merge tavsiyesi: YUKSEK bulgu yok; uretim kodu davranisinin degismedigi mekanik olarak dogrulandi (self_test disi govde AST-esdeger), verifier sablon-esit ve fail-closed, regresyon tabani buyudu. Kosullu onay: (a) CI'da uc job yesil olmali (ubuntu/windows/gate) ve `-DryRun` verifier PASS vermeli, (b) D-1 (DECISION_LOG satiri) kapanis commit'inde eklenmeli, (c) D-2 rapor ifadesi daraltilmali. O-1/O-2 kapsam-disi mimari gozlemdir, bu PR'i bloklamaz; D-24x karar adayi olarak kaydedilmeli.
+- Incelenen tam SHA: `8d51baaa0c4c9cb47ff005d02f1076657e941838` (base: `origin/master` = `f18ac075306aa4616e0f56f81674af305e9ba810`; onceki incelenen: `f1b57fa044eee38fc2585c81b4ab69d97151a3de`).
+- Delta'nin kendisi yeni bir kapi atlatma, yetki yukseltme, gizli deger sizmasi veya kayit sahteciligi getirmiyor; SEC-0002 duzeltmesi dogru yonde ve uretim kodu degismiyor.
+- **Merge tavsiyesi: MERGE YOK (bu haliyle).** Gerekce: `8d51baa`'yi kapsayan delta review kaydi yok; mevcut `D-243-review.json` reviewed_sha=8bd4fb8 ile eski turu gosteriyor ve `gate` bu yuzden FAIL verecek. Yapilmasi gereken: (1) `8d51baa` icin yeni bagimsiz review kaydi + filtresiz rapor (reviewed_sha=8d51baa, zincir-r2), (2) O-2 icin sync-yolu regresyonunun CI'da kosuldugunun kaniti. Bu iki adim sonrasi merge operator kararidir (C-1: Devin merge etmez).
 
 ## D) KANIT
 
+komut: git diff --name-status f1b57fa044eee38fc2585c81b4ab69d97151a3de..8d51baaa0c4c9cb47ff005d02f1076657e941838 | exit: 0
+komut: git diff f1b57fa044eee38fc2585c81b4ab69d97151a3de..8d51baaa0c4c9cb47ff005d02f1076657e941838 -- scripts/ci_regression.txt superagent/03_briefs/D-243_allowlist.json superagent/00_charter/DECISION_LOG.md | exit: 0
 komut: git rev-parse HEAD | exit: 0
-komut: wc -l tools/office_control.py scripts/office_verifier_d243.ps1 scripts/ci_regression.txt | exit: 0
-komut: grep -n "frozen-only\|--allowlist\|--base\|FROZEN_VIOLATIONS" scripts/ci_gate.py | exit: 0
-komut: grep -n "def submit_general\|GENEL_SERIT\|def remote_master_sha\|fetch" tools/pilot.py | exit: 2
-komut: grep -rn "import pilot\|from tools import pilot\|pilot\." tools/office_control.py | head -20 | exit: 0
-komut: sed -n '540,585p' scripts/ci_gate.py | exit: 0
-komut: diff <(sed 's/D-242/D-243/g' scripts/office_verifier_d242.ps1) scripts/office_verifier_d243.ps1 | exit: 2
-komut: grep -n "verifier\|DryRun\|ci_regression\|ci_gate" scripts/ci_verify.ps1 | head -30 | exit: 0
-komut: python3 -c "import re;a=open('scripts/office_verifier_d242.ps1',encoding='utf-8').read().replace('D-242','D-243');b=open('scripts/office_verifier_d243.ps1',encoding='utf-8').read();print('IDENTICAL' if a==b else 'DIFF');import difflib;print(''.join(list(difflib.unified_diff(a.splitlines(1),b.splitlines(1)))[:40]))" | exit: 0
-komut: grep -n "def submit_general\|def remote_master_sha\|remote_master_sha\|def available\|GENEL_SERIT" tools/pilot.py | head -20 | exit: 2
-komut: grep -rln "GENEL_SERIT" --include=*.py . | head | exit: 0
-komut: grep -rn "def submit_general\|def remote_master_sha\|GENEL_SERIT =" --include=*.py . | head -20 | exit: 0
-komut: sed -n '480,560p' tools/office_pilot.py | exit: 0
-komut: grep -n "def api\|def available\|def journal_id\|def lookup" tools/office_pilot.py | head | exit: 0
-komut: sed -n '560,600p' tools/office_pilot.py | exit: 0
-komut: grep -n "ENV\|def journal" tools/office_pilot.py | head -20 | exit: 0
-komut: sed -n '25,45p' tools/office_pilot.py | exit: 0
-komut: grep -n "ENV\|environ" tools/office_pilot.py | head -20 | exit: 0
-komut: python3 -c "import ast,subprocess;b=subprocess.run(['git','show','origin/master:tools/office_control.py'],capture_output=True,text=True).stdout;h=open('tools/office_control.py').read();print('AST_EQ',ast.dump(ast.parse(b))==ast.dump(ast.parse(h)))" | exit: 0
-komut: sed -n '150,200p' tools/office_control.py | exit: 0
-komut: grep -n "metin_journalda_yok\|def test_submit_metin" tools/test_pilot_genel.py | head | exit: 0
-komut: python3 -c "import ast,subprocess;b=ast.parse(subprocess.run(['git','show','origin/master:tools/office_control.py'],capture_output=True,text=True).stdout);h=ast.parse(open('tools/office_control.py').read());f=lambda t:[n for n in t.body if not (isinstance(n,ast.FunctionDef) and n.name=='self_test')];print('NONSELFTEST_EQ',ast.dump(ast.Module(body=f(b),type_ignores=[]))==ast.dump(ast.Module(body=f(h),type_ignores=[])))" | exit: 0
-komut: grep -n "D-243" superagent/00_charter/DECISION_LOG.md | head -5 | exit: 0
-komut: grep -n "office_control\|pilot" scripts/ci_protected_paths.txt | exit: 0
-komut: grep -n "def ppilot" -A 25 tools/office_control.py | exit: 0
-
-Kosulmayan (kapi tarafindan reddedildi, kanit degildir): `python3 tools/office_control.py --self-test 2>&1 | tail -6` — salt-okunur komut kisiti nedeniyle calistirilmadi; bu yuzden "62/62 OK" iddiasi UNVERIFIED olarak isaretlendi.
+komut: grep -rn "AGENT_OS_PILOT_SYNC" tools/ scripts/ | exit: 0
+komut: git log --oneline f1b57fa044eee38fc2585c81b4ab69d97151a3de..HEAD | exit: 0
+komut: sed -n '520,575p' tools/office_control.py | exit: 0
+komut: git show 8d51baa:superagent/04_docs_memory_context/qa_reports/D-243-review.json | exit: 0
+komut: git show 8d51baa:superagent/03_briefs/D-243_allowlist.json | exit: 0
+komut: git log --oneline 8bd4fb8087c43fcee0eba10fc1386df485e6fba0..8d51baaa0c4c9cb47ff005d02f1076657e941838 | exit: 0
+komut: grep -n "reviewed_sha\|delta\|kapanis\|CLOSING\|review" scripts/ci_gate.py | head -40 | exit: 0
+komut: sed -n '260,340p' scripts/ci_gate.py | exit: 0
+komut: git merge-base --is-ancestor 8bd4fb8087c43fcee0eba10fc1386df485e6fba0 HEAD | exit: 1
+komut: sed -n '380,450p' scripts/ci_gate.py | exit: 0
+komut: git log --oneline -1 8bd4fb8087c43fcee0eba10fc1386df485e6fba0 | exit: 0
+komut: grep -n "def is_closing" -A 10 scripts/ci_gate.py | exit: 0
+komut: git log --oneline -3 HEAD | exit: 0
+komut: sed -n '1,45p' tools/office_pilot_sync.py | exit: 0
+komut: python3 -c "import ast,subprocess as s;g=lambda r:ast.parse(s.run(['git','show',r+':tools/office_control.py'],capture_output=True,text=True).stdout);f=lambda t:[n for n in t.body if getattr(n,'name','')!='self_test'];print('PROD_EQ',ast.dump(ast.Module(f(g('f1b57fa')),[]))==ast.dump(ast.Module(f(g('HEAD')),[])))" | exit: 0
+komut: git show 8d51baa:tools/office_control.py | wc -l | exit: 0
+komut: git show 8d51baa:tools/office_control.py | grep -n "AGENT_OS_PILOT_SYNC" | exit: 0
 
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
 builder_model: devin/swe-2.1
