@@ -1,0 +1,39 @@
+{
+ "decision": "D-244",
+ "unfrozen": [
+  "tools/office_pairing.py",
+  "tools/office_control.py",
+  "tools/test_pairing_store.py",
+  "scripts/ci_regression.txt",
+  "scripts/office_verifier_d244.ps1",
+  "superagent/03_briefs/D-244_BRIEF.md",
+  "superagent/03_briefs/D-244_allowlist.json",
+  "superagent/03_briefs/D-244_PRE_REVIEW.md",
+  "superagent/03_briefs/D-244_REPORT.md",
+  "superagent/03_briefs/D-244_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-244.json",
+  "superagent/04_docs_memory_context/qa_reports/D-244-review.json",
+  "superagent/04_docs_memory_context/qa_reports/D-244-verify.jsonl",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": "oturum index anahtarini token'dan ayirma (token_dir()/pairing.key), _persist hedef-yol parametresi, --serve baglantisi, pilot-pencere index'i ve testleri. Bilet/onay semantigi, endpoint'ler ve viewer degismez.",
+ "limits": {
+  "tools/office_control.py": 700,
+  "tools/office_pairing.py": 320,
+  "tools/test_pairing_store.py": 345,
+  "scripts/ci_regression.txt": 50,
+  "scripts/office_verifier_d244.ps1": 400,
+  "superagent/03_briefs/D-244_BRIEF.md": 125,
+  "superagent/03_briefs/D-244_REPORT.md": 90
+ },
+ "frozen": [
+  "tools/office_pilot.py",
+  "tools/office_pilot_cloud.py",
+  "tools/office_pilot_sync.py"
+ ],
+ "tests": [
+  "office_pairing",
+  "test_pairing_store",
+  "office_control"
+ ]
+}

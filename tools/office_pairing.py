@@ -5,6 +5,7 @@ import json
 import os
 import re
 import secrets
+import subprocess
 import sys
 import threading
 import time
@@ -15,6 +16,7 @@ CAP_SECONDS = 7 * 86400    # mutlak ust sinir — calinan id'nin hasar penceresi
 APPROVAL_SECONDS = 60
 CAPACITY = 128
 SAVE_THROTTLE = 60         # sliding yenileme diske en cok dakikada bir yazilir (redeem her zaman yazar)
+STORE_KEY = re.compile(r"[A-Za-z0-9_-]{43}")
 TICKET = re.compile(r"([0-9]{1,20})\.([a-f0-9]{32})\.([a-f0-9]{64})")
 TDIR_ENV = "AGENT_OS_TOKEN_DIR"
 
@@ -38,9 +40,66 @@ def default_store():
     return os.path.join(base, "pairing_sessions.store")
 
 
+def store_key_path():
+    return os.path.join(os.path.dirname(default_store()), "pairing.key")
+
+
+def revoke_path():
+    return os.path.join(os.path.dirname(default_store()), "pairing.revoked")
+
+
+def _stamp(path):
+    try:
+        st = os.lstat(path)
+        return st.st_mtime_ns, st.st_ino, st.st_size
+    except OSError:
+        return None
+
+
+def _read_store_key(path, private):
+    """Yalniz ozel izinli, bicimi tam uyan normal dosya kabul edilir; aksi None."""
+    try:
+        if os.path.islink(path) or not os.path.isfile(path) or not private(path):
+            return None
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        with os.fdopen(fd, encoding="ascii") as handle:
+            value = handle.read(64)
+        return value if STORE_KEY.fullmatch(value) else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def load_store_key(path, persist, private):
+    """D-244: restart'ta yasayan index anahtari. Var olan dosya ASLA ezilmez; kullanilamiyorsa None (gecici kip)."""
+    neden = "var olan dosya guvenilir degil"
+    if not os.path.lexists(path) and not persist(secrets.token_urlsafe(32), path):
+        neden = "dosya yazilamadi"  # yarisi kaybeden de buraya duser; asagida kazananin anahtarini okur
+    value = _read_store_key(path, private)
+    if value is None:
+        print("[WARN] oturum anahtari kullanilamiyor (%s): oturumlar yeniden baslatmada duser" % neden, file=sys.stderr)
+    return value
+
+
+def revoke_all():
+    for path in (store_key_path(), default_store()):
+        try:
+            os.unlink(path)
+        except FileNotFoundError:
+            pass
+    gecici = revoke_path() + ".tmp." + secrets.token_hex(4)
+    with open(gecici, "x", encoding="ascii") as handle:
+        handle.write(secrets.token_hex(16))
+    os.replace(gecici, revoke_path())  # acik servis degisikligi gorur; yazilamazsa komut hata ile biter
+    print("tum oturumlar iptal edildi; OFIS_AC ile yeniden baglanin")
+    return 0
+
+
 class Pairing:
-    def __init__(self, key, clock=time.monotonic, wall=time.time, store="auto"):
+    def __init__(self, key, clock=time.monotonic, wall=time.time, store="auto", store_key=None, revoke_path=None):
         self.key = key
+        self.store_key = store_key or key
+        self.revoke_path = revoke_path
+        self.revoked = _stamp(revoke_path) if revoke_path else None
         self.clock = clock
         self.wall = wall
         self.lock = threading.Lock()
@@ -108,6 +167,7 @@ class Pairing:
             return None
         issued = int(stamp) / 1000
         with self.lock:
+            self._check_revoked()
             now = self.clock()
             if not issued <= now < issued + TICKET_SECONDS:
                 return None
@@ -118,9 +178,16 @@ class Pairing:
                 return None
             self.used[nonce] = issued + TICKET_SECONDS
             session = secrets.token_urlsafe(32)
-            self.sessions[store_index(self.key, session)] = [w, w + IDLE_SECONDS, None]
+            self.sessions[store_index(self.store_key, session)] = [w, w + IDLE_SECONDS, None]
             self._save(force=True)
             return session
+
+    def _check_revoked(self):
+        """--revoke-all acik serviste aninda gecerli. Cagiran self.lock'u tutar."""
+        damga = _stamp(self.revoke_path) if self.revoke_path else None
+        if damga != self.revoked:
+            self.revoked = damga
+            self.sessions, self.store_key = {}, secrets.token_urlsafe(32)
 
     def _live(self, index, now):
         data = self.sessions.get(index)
@@ -134,7 +201,8 @@ class Pairing:
         if not self._ascii(session) or not self.key:
             return False
         with self.lock:
-            return self._live(store_index(self.key, session), self.wall()) is not None
+            self._check_revoked()
+            return self._live(store_index(self.store_key, session), self.wall()) is not None
 
     def _slide(self, data):
         """Sliding idle + mutlak ust sinir: kullanim expiry'yi uzatir, CAP'i asamaz."""
@@ -151,7 +219,8 @@ class Pairing:
         if not self._ascii(session) or not self.key:
             return 401, {"error": "unauthorized"}
         with self.lock:
-            data = self._live(store_index(self.key, session), self.wall())
+            self._check_revoked()
+            data = self._live(store_index(self.store_key, session), self.wall())
             if data is None:
                 return 401, {"error": "unauthorized"}
             end, pending = data[1], data[2]
@@ -233,4 +302,6 @@ def self_test():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--revoke-all"]:
+        sys.exit(revoke_all())
     sys.exit(self_test() if sys.argv[1:] == ["--self-test"] else 2)
