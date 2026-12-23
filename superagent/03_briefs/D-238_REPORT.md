@@ -1,7 +1,7 @@
 # D-238 RAPOR — API hata yanitlarina next_step + hint
 
 ## Degisen dosyalar
-- tools/office_control.py — 616 -> 689 satir (limit 700, pay 11) · sha256:bf4ec26eee2b8bfd
+- tools/office_control.py — 616 -> 691 satir (limit 700, pay 9) · sha256:b94338ad38dec681
 - scripts/ci_regression.txt — office_control 33 -> 41
 - scripts/office_verifier_d238.ps1 — sablon bayt-esit kopya (D-139 sablonu)
 - superagent/03_briefs/D-238_BRIEF.md, D-238_allowlist.json, D-238_ERROR_ENVANTERI.md
@@ -31,7 +31,11 @@ r2-O-2: C45 mekanik dondurma eklendi — runtime bolgesi kaynak taramasi 30 sabi
 
 r3: C45 tarama bolgesi tam-dosya genisletildi (self_test sonrasi kod artik kapsamda); regex sinirlamasi test adinda
 beyanli; test-verisi haric-tutma yalniz "tabloda_olmayan" fixture'i. Rapor satir/sha256 olcumleri gercek
-wc -l ve sha256sum ciktisiyla kapanis aninda yaziliyor (yukaridaki degerler olcum: 689 satir, sha256:bf4ec26eee2b8bfd).
+wc -l ve sha256sum ciktisiyla kapanis aninda yaziliyor (yukaridaki degerler olcum: 691 satir, sha256:b94338ad38dec681).
+
+r4: O-3 totoloji duzeltmesi — ERROR_GUIDANCE tablo bolgesi ve donmus45 literal satirlari taramadan dislaniyor;
+boylece tarama yalniz URETIM noktalarini olcuyor. Negatif dogrulama olculdu: uretim noktasindan bad_detail veya
+unauthorized silinirse C45 FAIL veriyor (totoloji yok). O-4: git_ dislamasi *_failed desenine daraltildi.
 
 ## TRAP raporu
 T1/T3: envanter ilk taslakta 26 sayilmisti; tam tarama 30+dinamik olctu — durustluk notu envanterde.

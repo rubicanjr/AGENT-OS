@@ -652,12 +652,14 @@ def self_test():
         chk("C44 basari yanitina dokunulmaz: error'suz govde bayt-ayni gecer",
             _guide({"kind": "status", "rows": []}) == {"kind": "status", "rows": []})
         donmus45 = {"unauthorized", "pairing_failed", "not_found", "method_not_allowed", "json_required", "bad_body", "bad_json", "bad_message", "message_contains_secret", "bad_text", "reserved_pilot_task", "bad_task_id", "bad_action", "bad_role", "bad_status", "bad_detail", "module_not_allowed", "isolated_session_required", "invalid_pilot", "origin_denied", "closure_conflict", "approval_expired", "pilot_busy", "pilot_unavailable", "intent_failed", "timeout", "kind_not_allowed", "bad_decision_id", "bad_pilot", "decision_mismatch"}
-        kaynak45 = (ROOT / "tools" / "office_control.py").read_text(encoding="utf-8")
+        ham45 = (ROOT / "tools" / "office_control.py").read_text(encoding="utf-8")
+        tbl45 = ham45[ham45.index("ERROR_GUIDANCE = {"):ham45.index("GIT_STEP_GUIDANCE")]
+        kaynak45 = "\n".join(s for s in ham45.replace(tbl45, "").splitlines() if "donmus45" not in s)
         import re as re45
         lit45 = (set(re45.findall(r"[\'\"]error[\'\"]:\s*[\'\"]([a-z_]+)[\'\"]", kaynak45))
                  | set(re45.findall(r'reject\("([a-z_]+)"\)', kaynak45))
                  | set(re45.findall(r'"(bad_[a-z]+|reserved_[a-z_]+|kind_not_allowed|decision_mismatch)"', kaynak45)))
-        lit45 = {x for x in lit45 if not x.startswith("git_")} - {"tabloda_olmayan"}
+        lit45 = {x for x in lit45 if not (x.startswith("git_") and x.endswith("_failed"))} - {"tabloda_olmayan"}
         chk("C45 sabit error degerleri donmus: tam-dosya taramasi 30 envanterle birebir (dinamik git_ ailesi ve test verileri haric; AST-degil-regex sinirlamasi beyanli)",
             lit45 == donmus45)
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
