@@ -21,7 +21,7 @@ AUDIT = {"tools/office_control.py": 310, "tools/office_stream.py": 235, "tools/o
 # D-238: hata yaniti rehberlik tablosu (sabit). next_step yalniz yonlendirme; hint hassas durum icermez.
 # HTTP kodlari ve error degerleri DONDURULMUS — tablo yalniz alan EKLER, hicbir seyi degistirmez.
 ERROR_GUIDANCE = {
-    "unauthorized": ("token_gerekli", "Istemci kimligi dogrulanamadi: eslesmis oturumlar icin oturum dusmus veya gecersiz; eslesmemis istekler kontrol token'i tasimali."),
+    "unauthorized": ("token_gerekli", "Istemci kimligi dogrulanamadi: istek yetkilendirme denetimini gecemedi."),
     "pairing_failed": ("ticket_invalid_or_consumed", "Bilet gecersiz veya kullanilmis: bilet tek kullanimliktir; gecerli bilet konsolun baglanti adiminda uretilir."),
     "not_found": ("path_check", "Yol eslesmedi: servis sabit uclar sunar — /health ve /intents (GET), /intent ve /pilot (POST)."),
     "method_not_allowed": ("method_check", "Yontem bu uc icin izinli degil: /health ve /intents GET, /intent ve /pilot POST kabul eder."),
@@ -633,23 +633,23 @@ def self_test():
             r33 is True and (os.name != "nt" or _win_acl_verify(str(tp2))))
         # D-238 kabul testleri: rehberlik + dondurulmus degerler + istemci uyumu
         st34, b34 = post({"kind": "shell", "decision_id": "D-125"})
-        chk("C38 bilinen hata yaniti next_step+hint iceriyor; HTTP kodu ve error degeri korunuyor",
+        chk("C46 bilinen hata yaniti next_step+hint iceriyor; HTTP kodu ve error degeri korunuyor",
             st34 == 400 and b34.get("error") == "kind_not_allowed" and b34.get("next_step") == "intent_kind_unlisted" and isinstance(b34.get("hint"), str))
         st35, b35 = _req(port, "POST", "/intent", "yanlis-token", {"kind": "status", "decision_id": "D-125"})
-        chk("C39 yeni istemci dogru adimi anliyor: pairing/unauthorized yanitinda token yonlendirmesi okunuyor",
+        chk("C47 yeni istemci dogru adimi anliyor: pairing/unauthorized yanitinda token yonlendirmesi okunuyor",
             st35 == 401 and b35.get("error") == "unauthorized" and b35.get("next_step") == "token_gerekli")
         yasak40 = ("yeniden", "tekrar", "gonder", "onayla", "retry", "bastan baslat", "temizle", "yazin")
         tum40 = list(ERROR_GUIDANCE.values()) + [GIT_STEP_GUIDANCE]
-        chk("C40 next_step+hint yalniz yonlendirme: hicbir metin otomatik yeniden-deneme/yazma/onay cagrisi icermiyor",
+        chk("C48 next_step+hint yalniz yonlendirme: hicbir metin otomatik yeniden-deneme/yazma/onay cagrisi icermiyor",
             not any(y in m.lower() for n, h in tum40 for m in (n, h) for y in yasak40))
-        chk("C41 hint hassas icermez: token degeri, ticket eslestirme ayrintisi veya ic yol sizintisi yok",
-            not any((TOKEN and TOKEN in h) or ".token" in h or "C:\\" in h or "/home/" in h for _, h in tum40))
+        chk("C49 hint hassas icermez: token degeri, kimlik-modeli/eslestirme ayrintisi veya ic yol sizintisi yok",
+            not any((TOKEN and TOKEN in h) or ".token" in h or "C:\\" in h or "/home/" in h or "eslesmis" in h or "oturum dusmus" in h or "kontrol token" in h for _, h in tum40))
         g42 = _guide({"error": "git_add_failed", "tail": "x"})
-        chk("C42 dinamik git_*_failed rehberligi: git_step_failed + govde korunuyor",
+        chk("C50 dinamik git_*_failed rehberligi: git_step_failed + govde korunuyor",
             g42.get("next_step") == "git_step_failed" and g42.get("error") == "git_add_failed" and g42.get("tail") == "x")
-        chk("C43 bilinmeyen error dokunulmaz: tablo disi deger ciplak kalir (fail-closed degismez)",
+        chk("C51 bilinmeyen error dokunulmaz: tablo disi deger ciplak kalir (fail-closed degismez)",
             _guide({"error": "tabloda_olmayan"}) == {"error": "tabloda_olmayan"})
-        chk("C44 basari yanitina dokunulmaz: error'suz govde bayt-ayni gecer",
+        chk("C52 basari yanitina dokunulmaz: error'suz govde bayt-ayni gecer",
             _guide({"kind": "status", "rows": []}) == {"kind": "status", "rows": []})
         donmus45 = {"unauthorized", "pairing_failed", "not_found", "method_not_allowed", "json_required", "bad_body", "bad_json", "bad_message", "message_contains_secret", "bad_text", "reserved_pilot_task", "bad_task_id", "bad_action", "bad_role", "bad_status", "bad_detail", "module_not_allowed", "isolated_session_required", "invalid_pilot", "origin_denied", "closure_conflict", "approval_expired", "pilot_busy", "pilot_unavailable", "intent_failed", "timeout", "kind_not_allowed", "bad_decision_id", "bad_pilot", "decision_mismatch"}
         ham45 = (ROOT / "tools" / "office_control.py").read_text(encoding="utf-8")
@@ -660,7 +660,7 @@ def self_test():
                  | set(re45.findall(r'reject\("([a-z_]+)"\)', kaynak45))
                  | set(re45.findall(r'"(bad_[a-z]+|reserved_[a-z_]+|kind_not_allowed|decision_mismatch)"', kaynak45)))
         lit45 = {x for x in lit45 if not (x.startswith("git_") and x.endswith("_failed"))} - {"tabloda_olmayan"}
-        chk("C45 sabit error degerleri donmus: tam-dosya taramasi 30 envanterle birebir (dinamik git_ ailesi ve test verileri haric; AST-degil-regex sinirlamasi beyanli)",
+        chk("C53 sabit error degerleri donmus: tam-dosya taramasi 30 envanterle birebir (dinamik git_ ailesi ve test verileri haric; AST-degil-regex sinirlamasi beyanli)",
             lit45 == donmus45)
         chk("C16 token dosyasi repo kokunde DEGIL", ROOT not in tp.parents and ROOT != tp.parent and str(tp).startswith(str(base)))
     finally:

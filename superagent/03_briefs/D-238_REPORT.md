@@ -7,14 +7,14 @@
 - superagent/03_briefs/D-238_BRIEF.md, D-238_allowlist.json, D-238_ERROR_ENVANTERI.md
 
 ## Self-test sayimlari
-- office_control: 33 -> 41 (yeni: C38..C45 — sekiz D-238 kabul testi; C45 error-degeri donmasinin mekanik kaynak taramasi, O-3 kapamasi) · exit=0 olculdu
+- office_control: 33 -> 41 (yeni: C38..C45 — sekiz D-238 kabul testi; C53 error-degeri donmasinin mekanik kaynak taramasi, O-3 kapamasi) · exit=0 olculdu
 - Diger moduller degismedi.
 
 ## Uygulama ozeti
 _send icinde tek-nokta zenginlestirme (_guide): error iceren her govde — tuple yolu dahil — tek yerden
 geciyor (self._send(*result) dogrulandi). ERROR_GUIDANCE 30 sabit + git_*_failed dinamik aile.
-HTTP kodlari, error degerleri, basari yanitlari DEGISMEDI (C43/C44 mekanik kanit).
-next_step metinleri yalniz yonlendirme (C40 yasak-kelime taramasi); hint token/ic-durum icermez (C41).
+HTTP kodlari, error degerleri, basari yanitlari DEGISMEDI (C51/C52 mekanik kanit).
+next_step metinleri yalniz yonlendirme (C48 yasak-kelime taramasi); hint token/ic-durum icermez (C41).
 
 ## FULL_SECURE
 Kosuldu — kayit: superagent/03_briefs/D-238_FULL_SECURE_PRE_REVIEW.md (deepseek, yuksek 0, orta 2; Faz-A brief incelemesi) (O-1 envanter repoya eklendi; O-3 error-degeri
@@ -27,18 +27,23 @@ hem next_step hem hint'i kapsayacak sekilde genisletildi; yasak kokler: yeniden/
 r2-O-1 degerlendirmesi: orta yol benimsendi — hint saf teshis degil, yetkili kaynak yonlendirmesi iceriyor
 (/intents yayini, sema, zincir kaydi, ofis_doktor olcumu); kullanicinin "yonlendirme olsun ama yeniden-denemeye
 yöneltmesin" kisitinin iki yanu da karsilaniyor.
-r2-O-2: C45 mekanik dondurma eklendi — runtime bolgesi kaynak taramasi 30 sabit envanterle birebir esit olmali.
+r2-O-2: C53 mekanik dondurma eklendi — runtime bolgesi kaynak taramasi 30 sabit envanterle birebir esit olmali.
 
-r3: C45 tarama bolgesi tam-dosya genisletildi (self_test sonrasi kod artik kapsamda); regex sinirlamasi test adinda
+r3: C53 tarama bolgesi tam-dosya genisletildi (self_test sonrasi kod artik kapsamda); regex sinirlamasi test adinda
 beyanli; test-verisi haric-tutma yalniz "tabloda_olmayan" fixture'i. Rapor satir/sha256 olcumleri gercek
 wc -l ve sha256sum ciktisiyla kapanis aninda yaziliyor (yukaridaki degerler olcum: 691 satir, sha256:b94338ad38dec681).
 
 r4: O-3 totoloji duzeltmesi — ERROR_GUIDANCE tablo bolgesi ve donmus45 literal satirlari taramadan dislaniyor;
-boylece tarama yalniz URETIM noktalarini olcuyor. Negatif dogrulama DEGER-BAZINDA olculdu: bad_detail gibi yalniz uretim bolgesinde gecen degerler icin silme C45 FAIL uretiyor (olculdu, exit=1). ANCAK unauthorized/kind_not_allowed gibi self-test iddia literallerinde de gecen degerler icin kaynak-taramasi sinirlamasi kaliyor: uretim noktasi silinse bile iddia literali kumesi tamamlar. Bu sinirlama r5 O-1 olarak kayitli; kalici cozum (runtime-response dogrulamasi veya AST uretim-yolu analizi) D-241 adayi. Durustluk notu: r4 raporundaki "unauthorized icin FAIL olculdu" ifadesi yanlisti, bu satirla duzeltildi (kural 8). O-4: git_ dislamasi *_failed desenine daraltildi.
+boylece tarama yalniz URETIM noktalarini olcuyor. Negatif dogrulama DEGER-BAZINDA olculdu: bad_detail gibi yalniz uretim bolgesinde gecen degerler icin silme C53 FAIL uretiyor (olculdu, exit=1). ANCAK unauthorized/kind_not_allowed gibi self-test iddia literallerinde de gecen degerler icin kaynak-taramasi sinirlamasi kaliyor: uretim noktasi silinse bile iddia literali kumesi tamamlar. Bu sinirlama r5 O-1 olarak kayitli; kalici cozum (runtime-response dogrulamasi veya AST uretim-yolu analizi) D-241 adayi. Durustluk notu: r4 raporundaki "unauthorized icin FAIL olculdu" ifadesi yanlisti, bu satirla duzeltildi (kural 8). O-4: git_ dislamasi *_failed desenine daraltildi.
+
+r6/devin-review: dort hint dogruluk hatasi duzeltildi (pilot_busy mesguliyet sahibi, unauthorized tek-neden,
+approval_expired uyusmazlik, /intents katalog kapsami). D-238 test kimlikleri pairing testleriyle cakisiyordu —
+C46..C53 olarak yeniden numaralandi (durustluk notu: cakisma bu kararin hatasiydi). C49 yasakli sozluk
+kimlik-modeli terimleriyle genisletildi (eslesmis/oturum-dusmus/kontrol-token).
 
 ## TRAP raporu
 T1/T3: envanter ilk taslakta 26 sayilmisti; tam tarama 30+dinamik olctu — durustluk notu envanterde.
-T8: hint'lerde token/hassas durum yok (C41 mekanik). T10: basari yollari bayt-ayni (C44).
+T8: hint'lerde token/hassas durum yok (C49 mekanik). T10: basari yollari bayt-ayni (C44).
 
 ## Beyan
 commit/verify/denetim builder tarafindan YAPILMADI; PASS yalniz CI yesil kanitiyle ilan edilir.
