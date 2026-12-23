@@ -7,7 +7,78 @@
  "orta": 3,
  "dusuk": 4,
  "report_sha256": "1091cb779e424b9b3f7896ab225463182cd8cb7f5359f538e42856f6e2c4759f",
- "report_path": "superagent/03_briefs/D-249_INDEPENDENT_REVIEW.md",
- "base": "ccb3f4611266985504f0930f44ff78443fd828f7",
- "not": "O-1 beyanli gap (genel_kapanis_bulut_makbuz), O-2/O-3 D-24x adayi + H4 canli olcum; hicbiri bloklayici degil (reviewer KOSULLU EVET)"
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "O-1 beyanli gap (genel_kapanis_bulut_makbuz), O-2/O-3 D-24x adayi + H4 canli olcum; hicbiri bloklayici degil (reviewer KOSULLU EVET)",
+ "kanit": [
+  {
+   "komut": "git diff --name-status --no-renames ccb3f4611266985504f0930f44ff78443fd828f7...bf59927f284e6105ea610dfccd268de137e650b5",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 235,335p tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"_LENIENT_CLOSE\\|def allow_lenient_close\\|def receipts\\|def receipt\\|def available\\|def lookup\\|def card_for\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "diff scripts/office_verifier_d139.ps1 scripts/office_verifier_d249.ps1 | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 120,200p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 330,400p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def authorize\" -A 40 tools/office_pairing.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 20,45p .gitignore; wc -l superagent/00_charter/DECISION_LOG.md tools/office_pilot.py tools/office_control.py office3d/office3d_console.js scripts/ofis_servis.py tools/test_pilot_genel.py scripts/ci_regression.txt .gitignore",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"innerHTML\\|textContent\\|confirm(\" office3d/office3d_console.js | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "git ls-files tools/office_view.py tools/test_office_pilot.py tools/office_control.py tools/test_pilot_genel.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"TASK_GEN =\\|^TASK =\\|^DECISION =\\|TEXT_LIMIT =\\|ACU_TAVAN =\\|^UNCERTAIN\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^import\\|^from\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"summary_sha256\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 520,560p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^WATCH\\|def genel_terminal\" -A 3 tools/office_pilot.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def submit_general\" -A 12 tools/office_pilot.py; grep -n \"def close_task\" -A 20 tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def record\" -A 12 tools/office_pilot.py; grep -n \"WAITING_DECISION\" tools/office_pilot.py",
+   "exit": 0
+  }
+ ]
 }
