@@ -122,7 +122,8 @@ export function tick(dt, clock = 0) {
     const rig = chars[role];
     A.step(rig.mover, dt);
     A.applyPose(rig, rig.mover, rig.state, clock, rig.idx);
-    if (rig.avatar) {
+    if (rig.sync) rig.sync();
+    else if (rig.avatar) {
       rig.avatar.rotation.x = rig.torso.rotation.x;
       rig.avatar.rotation.z = rig.torso.rotation.z;
     }
