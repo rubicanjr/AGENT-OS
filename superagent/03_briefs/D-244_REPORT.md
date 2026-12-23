@@ -64,9 +64,17 @@ Dusuk bulgular bu kararda duzeltilmedi (3 tur tavani); sonraki bakim kararina de
 - Davranis degisikligi: calinan oturum artik restart'la kapanmaz; bosta 8 saat, en cok 7 gun yasar.
 
 ## Gaps
-- [CAPABILITY_GAP: tarayici_restart_olcumu] — konsolun kendiliginden donusu aktivasyonda gozle dogrulanacak.
+- Tarayici olcumu linux VM + Chrome ile yapildi (asagida); Windows masaustunde henuz tekrarlanmadi.
 - Windows ACL ve `os.link` yolu yerelde olculmedi; CI windows job'u olcer.
 - `office_control.py` payi 1 satir (T5): sonraki degisiklikten once sikistirma ya da bolme gerekir.
+
+## Tarayici olcumu (2026-12-23, linux VM, gercek Chrome, 8899 + 8767)
+| Surum | Servis durdu | Servis yeniden acildi (sayfaya dokunulmadan) |
+|---|---|---|
+| D-244 | KONSOL OFFLINE | KONSOL ONLINE, kendiliginden |
+| `f5c3425` | KONSOL OFFLINE | OFFLINE kaldi: "Oturum geçersiz. OFIS_AC ile yeniden açın." |
+
+D-244'te servis acikken `--revoke-all`: konsol bir sonraki yoklamada OFFLINE + "Oturum geçersiz".
 
 ## TRAP raporu
 T1 donmus dosyaya yazilmadi · T4 olculmeyen sayi yok · T5 pay 1, beyanli · T6 verify kaydi yazilmadi; PASS yalniz CI ile.
