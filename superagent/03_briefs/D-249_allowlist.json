@@ -20,8 +20,8 @@
   "superagent/00_charter/DECISION_LOG.md"
  ],
  "unfreeze_scope": {
-  "tools/office_pilot.py": "GEN operator kapanisi, belirsiz GEN kapanisi, ozet ve CI okuma.",
-  "tools/office_control.py": "mode=review dogrulamasi ve /pilot detail; mevcut uclar degismez.",
+  "tools/office_pilot.py": "GEN operator kapanisi (ayri sema), belirsiz GEN kapanisi, ozet ve CI okuma; valid_proof/CLOSE_FIELDS/matches/UNCERTAIN degismez.",
+  "tools/office_control.py": "mode=review dogrulamasi, /pilot detail (ozet+CI+nonce cache); mevcut uclar degismez.",
   "office3d/office3d_console.js": "Genel gorev karti: sonuc, CI, Kabul/Ret.",
   "scripts/ofis_servis.py": "agentos.pilot ayarindan journal ortami; ayar yoksa davranis ayni.",
   "tools/test_pilot_genel.py": "R1-R9 testleri; kapanis testi yeni sozlesmeye uyar.",
@@ -39,11 +39,11 @@
  },
  "limits": {
   "tools/office_pilot.py": 690,
-  "tools/office_control.py": 725,
+  "tools/office_control.py": 740,
   "office3d/office3d_console.js": 590,
   "scripts/ofis_servis.py": 800,
   "tools/test_pilot_genel.py": 470,
-  ".gitignore": 60,
+  ".gitignore": 70,
   "scripts/ci_regression.txt": 35,
   "scripts/office_verifier_d249.ps1": 135,
   "superagent/03_briefs/D-249_BRIEF.md": 125,
@@ -52,7 +52,8 @@
   "superagent/03_briefs/D-249_REPORT.md": 90,
   "superagent/03_briefs/D-249_INDEPENDENT_REVIEW.md": 400,
   "superagent/04_docs_memory_context/qa_reports/D-249.json": 32,
-  "superagent/04_docs_memory_context/qa_reports/D-249-review.json": 110
+  "superagent/04_docs_memory_context/qa_reports/D-249-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 349
  },
  "frozen": [
   "* (unfrozen disindaki tum yollar)"
@@ -60,6 +61,8 @@
  "tests": [
   "office_control",
   "office_view",
-  "journal_sha_unchanged"
+  "journal_sha_unchanged",
+  "test_pilot_genel",
+  "test_office_pilot"
  ]
 }
