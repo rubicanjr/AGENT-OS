@@ -59,28 +59,30 @@ def _read_store_key(path, private):
 
 def load_store_key(path, persist, private):
     """D-244: restart'ta yasayan index anahtari. Var olan dosya ASLA ezilmez; kullanilamiyorsa None (gecici kip)."""
-    if not os.path.lexists(path):
-        persist(secrets.token_urlsafe(32), path)  # yarisi kaybeden yazamaz, kazananin anahtarini okur
+    neden = "var olan dosya guvenilir degil"
+    if not os.path.lexists(path) and not persist(secrets.token_urlsafe(32), path):
+        neden = "dosya yazilamadi"  # yarisi kaybeden de buraya duser; asagida kazananin anahtarini okur
     value = _read_store_key(path, private)
     if value is None:
-        print("[WARN] oturum anahtari kullanilamiyor: oturumlar yeniden baslatmada duser", file=sys.stderr)
+        print("[WARN] oturum anahtari kullanilamiyor (%s): oturumlar yeniden baslatmada duser" % neden, file=sys.stderr)
     return value
 
 
 def revoke_all():
-    for path in (default_store(), store_key_path()):
+    for path in (store_key_path(), default_store()):
         try:
             os.unlink(path)
         except FileNotFoundError:
             pass
-    print("oturum kaydi silindi; acik oturumlar kontrol servisi yeniden baslayinca duser")
+    print("tum oturumlar iptal edildi; OFIS_AC ile yeniden baglanin")
     return 0
 
 
 class Pairing:
-    def __init__(self, key, clock=time.monotonic, wall=time.time, store="auto", store_key=None):
+    def __init__(self, key, clock=time.monotonic, wall=time.time, store="auto", store_key=None, key_path=None):
         self.key = key
         self.store_key = store_key or key
+        self.key_path = key_path
         self.clock = clock
         self.wall = wall
         self.lock = threading.Lock()
@@ -163,6 +165,8 @@ class Pairing:
             return session
 
     def _live(self, index, now):
+        if self.key_path and not os.path.lexists(self.key_path):  # --revoke-all: acik serviste de aninda gecerli
+            self.sessions, self.store_key, self.key_path = {}, secrets.token_urlsafe(32), None
         data = self.sessions.get(index)
         return data if data and now < data[1] else None
 

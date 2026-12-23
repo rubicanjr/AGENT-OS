@@ -112,7 +112,7 @@ def private_path(path, info, mode):
         pilot.require(info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == mode)
 
 def _private_file(path):
-    return _win_acl_verify(str(path)) if _is_nt() else (os.stat(path).st_uid == os.getuid() and stat.S_IMODE(os.stat(path).st_mode) == 0o600)
+    return _win_acl_verify(str(path)) if _is_nt() else (lambda st: (st.st_uid, stat.S_IMODE(st.st_mode)) == (os.getuid(), 0o600))(os.stat(path))
 def open_office(open_url):
     path = token_path()
     try:
@@ -446,7 +446,7 @@ class Handler(BaseHTTPRequestHandler):
     do_PUT = do_DELETE = do_PATCH = _deny
 def make_server(port=PORT, token=None, deps=None, store_key=None):
     cls = type("Ctl", (Handler,), {"token": TOKEN if token is None else token, "deps": deps or {}})
-    cls.pairing = office_pairing.Pairing(cls.token, store_key=store_key)
+    cls.pairing = office_pairing.Pairing(cls.token, store_key=store_key, key_path=store_key and office_pairing.store_key_path())
     srv = ThreadingHTTPServer((HOST, port), cls); srv.daemon_threads = True; return srv
 def _req(port, method, path, token=None, body=None, origin=None):
     c, h = http.client.HTTPConnection(HOST, port, timeout=10), {}

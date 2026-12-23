@@ -40,8 +40,8 @@ T1..T16 (`TRAP_LIST.md`) okundu. T5: pay birak. T6: PASS yalniz CI ile.
 6. `office_control.py` pilot-pencere temizligindeki `store_index(pairing.key, ...)` cagrisi `store_key` kullanir;
    aksi halde acik onay pencereleri yanlislikla silinir.
 7. `make_server` varsayilani degismez; kalici anahtari yalniz `--serve` yolu verir (self-test gercek dizine yazmaz).
-8. Iptal/dondurme (B-2): `python tools/office_pairing.py --revoke-all` anahtari ve store'u siler; servis yeniden baslayinca
-   tum oturumlar duser, yeni anahtar uretilir. Periyodik dondurme eklenmedi (REDDEDILENLER).
+8. Iptal/dondurme (B-2): `python tools/office_pairing.py --revoke-all` anahtari ve store'u siler. Acik servis her oturum
+   denetiminde anahtar dosyasina bakar; dosya yoksa bellekteki tum oturumlari dusurur ve gecici kipe gecer (r1 O-2). Periyodik dondurme eklenmedi (REDDEDILENLER).
 
 ## TEHDIT ANALIZI
 - T-1 store tek basina calinirsa: yalniz HMAC index; oturum uretilemez (D-233 ile ayni).
@@ -49,7 +49,7 @@ T1..T16 (`TRAP_LIST.md`) okundu. T5: pay birak. T6: PASS yalniz CI ile.
   yeni yetki siniri asilmaz, ama etki artik restart'la SIFIRLANMAZ.
 - T-3 onceden yerlestirilmis anahtar (symlink, gevsek izin, bozuk icerik): madde 2 reddeder.
 - T-4 calinan oturum id'si restart'tan sag cikar: IDLE 8 saat, CAP 7 gun ile sinirli (D-233 kabulu).
-- T-5 toplu iptal: servisi durdur -> `--revoke-all` -> baslat. Servis acikken
+- T-5 toplu iptal: `--revoke-all` tek adim; acik serviste aninda gecerli. Yalniz store dosyasini
   silmek bellekteki oturumu DUSURMEZ (olculdu: 200); rapora ve operator notuna yazilir.
 - T-6 es zamanli iki `--serve`: madde 3'teki ezmeyen yayin; R10 olcer.
 - T-7 senkron klasor (B-5): varsayilan `%LOCALAPPDATA%` senkron degildir. `AGENT_OS_TOKEN_DIR` senkron klasore
@@ -80,7 +80,7 @@ R1-R8 ve R10 `tools/test_pairing_store.py` icindedir; CI tabani `ci_regression.t
 - R4: anahtar symlink / 0644 / bozuk -> kullanilmaz, dosya degismez, servis gecici kipte acilir.
 - R5: anahtar yazilamazsa servis acilir, oturum restart'ta duser, uyarida deger yok.
 - R6: anahtar degeri store'da, HTTP yanitinda ve surec ciktisinda gecmez; dosya 0600 / windows ACL dogrulanir.
-- R7: `--revoke-all` + restart -> oturum duser.
+- R7: `--revoke-all` -> oturum acik serviste aninda ve restart sonrasi duser; yeni eslestirme calisir.
 - R8: ayri `store_key` ile pilot onay penceresi korunur.
 - R9: mevcut office_pairing, test_pairing_store, office_control, test_office_pilot, test_pilot_genel testleri gevsetilmeden gecer.
 - R10: es zamanli uretimde tum cagiranlar AYNI anahtari alir; var olan anahtar ezilmez.
@@ -92,7 +92,6 @@ dusuk etiketli 4 bulgu var (B-4, B-5, B-6, B-8); rapor bayt degismeden eklendi.
 
 ## CAPABILITY GAPS
 - [CAPABILITY_GAP: tarayici_restart_olcumu] — konsolun kendiliginden donusu aktivasyonda gozle dogrulanacak.
-- [CAPABILITY_GAP: acik_serviste_toplu_iptal] — T-5; ayri karar konusu.
 
 ## REDDEDILENLER
 - 30 gunluk otomatik dondurme: oturum CAP'i zaten 7 gun; saat bagimli ek durum getirir, `--revoke-all` yeterli.

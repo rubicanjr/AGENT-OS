@@ -152,21 +152,22 @@ class StoreKeyTests(unittest.TestCase):
         return pairing.load_store_key(pairing.store_key_path(), control._persist, control._private_file)
 
     def serve(self):
-        with socket.socket() as probe:
-            probe.bind((control.HOST, 0))
-            self.port = probe.getsockname()[1]
         log = open(self.dir / "serve.log", "ab")
         self.addCleanup(log.close)
-        proc = subprocess.Popen([sys.executable, control.__file__, "--serve", "--port", str(self.port)],
-                                stdout=log, stderr=log)
-        self.addCleanup(self.stop, proc)
-        end = time.monotonic() + 90
-        while time.monotonic() < end and proc.poll() is None:
-            try:
-                if self.request("GET", "/health")[0] == 200:
-                    return proc
-            except OSError:
-                time.sleep(0.1)
+        for _ in range(3):  # bos port ile baglanma arasinda port kapilabilir
+            with socket.socket() as probe:
+                probe.bind((control.HOST, 0))
+                self.port = probe.getsockname()[1]
+            proc = subprocess.Popen([sys.executable, control.__file__, "--serve", "--port", str(self.port)],
+                                    stdout=log, stderr=log)
+            self.addCleanup(self.stop, proc)
+            end = time.monotonic() + 90
+            while time.monotonic() < end and proc.poll() is None:
+                try:
+                    if self.request("GET", "/health")[0] == 200:
+                        return proc
+                except OSError:
+                    time.sleep(0.1)
         self.fail("servis acilmadi")
 
     @staticmethod
@@ -177,18 +178,25 @@ class StoreKeyTests(unittest.TestCase):
 
     def request(self, method, path, body=None, session=None):
         conn = http.client.HTTPConnection(control.HOST, self.port, timeout=10)
-        self.addCleanup(conn.close)
-        headers = {"Origin": control.ORIGIN, "Content-Type": "application/json"}
-        if session:
-            headers["X-Office-Session"] = session
-        conn.request(method, path, None if body is None else json.dumps(body), headers)
-        res = conn.getresponse()
-        return res.status, res.read().decode("utf-8")
+        try:
+            headers = {"Origin": control.ORIGIN, "Content-Type": "application/json"}
+            if session:
+                headers["X-Office-Session"] = session
+            conn.request(method, path, None if body is None else json.dumps(body), headers)
+            res = conn.getresponse()
+            return res.status, res.read().decode("utf-8")
+        finally:
+            conn.close()
 
     def ticket(self):
         return pairing.issue((self.dir / "control.token").read_text(encoding="ascii"))
 
-    # R1 + R3 + R6 + R7: gercek surec restart'i
+    def pair(self):
+        code, body = self.request("POST", "/pair", {"ticket": self.ticket()})
+        self.assertEqual(code, 200)
+        return json.loads(body)["session"]
+
+    # R1 + R3 + R6: gercek surec restart'i
     def test_gercek_servis_restart(self):
         proc = self.serve()
         token, eski_bilet = (self.dir / "control.token").read_text(encoding="ascii"), self.ticket()
@@ -208,8 +216,19 @@ class StoreKeyTests(unittest.TestCase):
         for metin in (body, intents, (self.dir / "serve.log").read_text(encoding="utf-8", errors="replace"),
                       (self.dir / "pairing_sessions.store").read_text(encoding="ascii")):
             self.assertNotIn(key, metin)
+
+    # R7: --revoke-all acik serviste aninda, restart'tan sonra da gecerli; yeni eslestirme calisir
+    def test_revoke_all(self):
+        proc = self.serve()
+        session = self.pair()
         self.assertEqual(pairing.revoke_all(), 0)
+        self.assertEqual(self.request("GET", "/intents", session=session)[0], 401)
+        yeni = self.pair()
+        self.assertEqual(self.request("GET", "/intents", session=yeni)[0], 200)
+        self.assertEqual(self.request("GET", "/intents", session=session)[0], 401)
+        self.stop(proc)
         self.serve()
+        self.assertEqual(self.request("GET", "/intents", session=yeni)[0], 401)
         self.assertEqual(self.request("GET", "/intents", session=session)[0], 401)
 
     # R2: index yalniz store_key'e, bilet yalniz key'e bagli
