@@ -1,0 +1,54 @@
+{
+  "decision": "D-248",
+  "operator_only": [],
+  "unfrozen": [
+    "office3d/office3d_layout.js",
+    "office3d/office3d.js",
+    "scripts/office3d_d248_test.mjs",
+    "scripts/ci_verify.sh",
+    "scripts/office_verifier_d248.ps1",
+    "superagent/03_briefs/D-248_BRIEF.md",
+    "superagent/03_briefs/D-248_allowlist.json",
+    "superagent/03_briefs/D-248_REPORT.md",
+    "superagent/03_briefs/D-248_PRE_REVIEW.md",
+    "superagent/03_briefs/D-248_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-248.json",
+    "superagent/04_docs_memory_context/qa_reports/D-248-review.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfreeze_scope": {
+    "office3d/office3d_layout.js": "GLB için bellekte iskelet, açı eşitleme, iskeletli rolde oturma hedefi.",
+    "office3d/office3d.js": "Yalnız tick içindeki avatar eğim satırları: iskeletli rolde rig.sync().",
+    "scripts/office3d_d248_test.mjs": "Ağırlık, poz, hedef ve geri dönüş testleri. Yeni dosya.",
+    "scripts/ci_verify.sh": "Tek satır: office3d_d248_test koşusu.",
+    "scripts/office_verifier_d248.ps1": "D-139 şablonu, yalnız karar kimliği değişir.",
+    "superagent/03_briefs/D-248_BRIEF.md": "Karar, tasarım, tehditler ve testler.",
+    "superagent/03_briefs/D-248_allowlist.json": "Yazma kapsamı ve sınırlar.",
+    "superagent/03_briefs/D-248_REPORT.md": "Fark, ölçümler ve gap kaydı.",
+    "superagent/03_briefs/D-248_PRE_REVIEW.md": "Bağımsız ön incelemenin özgün baytları.",
+    "superagent/03_briefs/D-248_INDEPENDENT_REVIEW.md": "Bağımsız aday incelemesinin özgün baytları.",
+    "superagent/04_docs_memory_context/qa_reports/D-248.json": "Builder öz değerlendirmesi.",
+    "superagent/04_docs_memory_context/qa_reports/D-248-review.json": "İnceleme kaydı.",
+    "superagent/00_charter/DECISION_LOG.md": "Yalnız sona D-248 satırı."
+  },
+  "limits": {
+    "office3d/office3d_layout.js": 260,
+    "office3d/office3d.js": 320,
+    "scripts/office3d_d248_test.mjs": 240,
+    "scripts/ci_verify.sh": 90,
+    "scripts/office_verifier_d248.ps1": 135,
+    "superagent/03_briefs/D-248_BRIEF.md": 120,
+    "superagent/03_briefs/D-248_allowlist.json": 110,
+    "superagent/03_briefs/D-248_REPORT.md": 120,
+    "superagent/03_briefs/D-248_PRE_REVIEW.md": 400,
+    "superagent/03_briefs/D-248_INDEPENDENT_REVIEW.md": 400,
+    "superagent/04_docs_memory_context/qa_reports/D-248.json": 32,
+    "superagent/04_docs_memory_context/qa_reports/D-248-review.json": 60
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "journal_sha_unchanged"
+  ]
+}
