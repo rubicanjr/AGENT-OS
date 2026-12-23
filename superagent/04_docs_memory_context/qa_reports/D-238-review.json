@@ -1,0 +1,68 @@
+{
+ "decision_id": "D-238",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "0350414035c5a9cbacc570a5dc1217370ac83f38",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 1,
+ "report_sha256": "ac71c4e245f8c1afcd0e52dff0b927c1f80bfa21125fc42378faeb6abb8f2b2d",
+ "session_url": "https://app.devin.ai/sessions/8021e617124747028bfa83726509b4fb",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "zincir_notu": "zincir-r5",
+ "builder_model": "devin/swe-2.1",
+ "kanit": [
+  {
+   "komut": "git diff --name-status dfbc9c9edd8b05997e8bc4280e93872f72ce2f1f..0350414035c5a9cbacc570a5dc1217370ac83f38",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"ERROR_GUIDANCE\\|GIT_STEP_GUIDANCE\\|def _guide\\|def _err\\|donmus45\\|kaynak45\\|ham45\\|tbl45\" tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '20,66p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"_guide(\" tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '55,691p' tools/office_control.py | grep -oE 'reject\\(\"[a-z_]+\"\\)|\"(bad_[a-z]+|reserved_[a-z_]+|kind_not_allowed|decision_mismatch)\"' | sort -u | tr '\\n' ' '",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '23,54p' tools/office_control.py | grep -oE '^    \"[a-z_]+\"' | tr -d ' \"' | sort | tr '\\n' ' '",
+   "exit": 0
+  },
+  {
+   "komut": "grep -nE '\"error\": *\"git_[a-z_]+\"' tools/office_control.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '55,691p' tools/office_control.py | grep -oE '\"error\": *\"[a-z_]+\"' | sort -u | tr '\\n' ' '",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '630,665p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"office_control\" scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "grep -c \"chk(\" tools/office_control.py",
+   "exit": 0
+  }
+ ]
+}

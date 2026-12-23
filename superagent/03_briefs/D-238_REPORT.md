@@ -34,8 +34,7 @@ beyanli; test-verisi haric-tutma yalniz "tabloda_olmayan" fixture'i. Rapor satir
 wc -l ve sha256sum ciktisiyla kapanis aninda yaziliyor (yukaridaki degerler olcum: 691 satir, sha256:b94338ad38dec681).
 
 r4: O-3 totoloji duzeltmesi — ERROR_GUIDANCE tablo bolgesi ve donmus45 literal satirlari taramadan dislaniyor;
-boylece tarama yalniz URETIM noktalarini olcuyor. Negatif dogrulama olculdu: uretim noktasindan bad_detail veya
-unauthorized silinirse C45 FAIL veriyor (totoloji yok). O-4: git_ dislamasi *_failed desenine daraltildi.
+boylece tarama yalniz URETIM noktalarini olcuyor. Negatif dogrulama DEGER-BAZINDA olculdu: bad_detail gibi yalniz uretim bolgesinde gecen degerler icin silme C45 FAIL uretiyor (olculdu, exit=1). ANCAK unauthorized/kind_not_allowed gibi self-test iddia literallerinde de gecen degerler icin kaynak-taramasi sinirlamasi kaliyor: uretim noktasi silinse bile iddia literali kumesi tamamlar. Bu sinirlama r5 O-1 olarak kayitli; kalici cozum (runtime-response dogrulamasi veya AST uretim-yolu analizi) D-241 adayi. Durustluk notu: r4 raporundaki "unauthorized icin FAIL olculdu" ifadesi yanlisti, bu satirla duzeltildi (kural 8). O-4: git_ dislamasi *_failed desenine daraltildi.
 
 ## TRAP raporu
 T1/T3: envanter ilk taslakta 26 sayilmisti; tam tarama 30+dinamik olctu — durustluk notu envanterde.
