@@ -215,7 +215,7 @@ let pilotTask = "", autoPilotId = "", readVersion = 0;
 let resumeTask = "", resumeSeen = false, pilotEpoch = 0, reads = new AbortController();
 // Yalniz /pilot okumalari iptal edilir; /intent istekleri edilmez, sonucu belirsiz kalmasin.
 function abortReads() { reads.abort(); reads = new AbortController(); }
-const readSignal = ms => AbortSignal.any([reads.signal, AbortSignal.timeout(ms)]);
+const readSignal = ms => AbortSignal.any ? AbortSignal.any([reads.signal, AbortSignal.timeout(ms)]) : AbortSignal.timeout(ms);
 const onBoard = task => rows.some(row => row[1] === task && row[2] === "D-209");
 function clearPilot() {
   resumeTask = "";

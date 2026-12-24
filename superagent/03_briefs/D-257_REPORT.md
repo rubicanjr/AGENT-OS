@@ -58,3 +58,8 @@ Taban: `D-257.patch` uygulanmış `70faf98`, brief ve allowlist `superagent/03_b
 ## Windows neden olcumu
 2026-12-24, operator PC (Windows 11, Py 3.11.9), gecici klon, sahte veri: temel 30 ms; pilot.LOCK 2 sn 31 ms; pairing.lock 2 sn 2003 ms; 4 es zamanli /pilot 29 ms; 40 bos baglanti 29 ms; 4 is parcacigi surekli Python hesabi 1427 ms; tek tek GIL tutan cagrilar en cok 20 ms.
 Yorum: baglanti sayisi ve pilot.LOCK elendi; surec ici yogun Python hesabi (GIL) en yakin aday, canli anda dogrulanmadi.
+
+## Ikinci inceleme (6c885db: yuksek 0, orta 2, dusuk 5)
+- O-1 duzeltildi: `AbortSignal.any` yoksa yalniz sure siniri kullanilir; kart calisir, iptal kapali kalir.
+- O-2 reddedildi: `showPilot` yeni kart olayinda `fetchDetail` ve `fetchInspect`'i ayni senkron akista cagirir (satir 278 ve 282). `inspectKey` iptal yaniti islenmeden degisir, eski istek `refreshPilot`'a ulasmadan doner.
+- O-3, O-5, O-6, O-7 kabul edilen risk. O-4: 401/403 en gec bir sonraki `/intents` yoklamasinda `setOnline(false, true)` ile gorevi unutturur.
