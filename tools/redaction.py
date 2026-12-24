@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # redaction.py - D-261 ortak maskeleme kaliplari. Yalniz stdlib; ag, dosya, LLM yok.
 # Yalniz BICIMI BELLI degerler. Kisi adi YOK: [CAPABILITY_GAP: kisi_adi_maskeleme]
-import json, random, re, sys, time
+import base64, json, random, re, sys, time
 
 _PEM = re.compile(r"-----BEGIN (?:[A-Z0-9]{1,12} ){0,3}PRIVATE KEY(?: BLOCK)?-----.*?"
                   r"(?:-----END (?:[A-Z0-9]{1,12} ){0,3}PRIVATE KEY(?: BLOCK)?-----|\Z)"  # yarim anahtar sona kadar kapanir
@@ -13,9 +13,13 @@ _URL = re.compile(r"(?i)\b([a-z][a-z0-9+.-]{1,30}://)[^\s/?#@:\"'<>]*:[^\s/?#\"'
 # D-261 inceleme O-4: eski dort anahtar bicimi onunde harf olsa da yakalanir (mysk-..., xBearer ...).
 # Tek istisna: bilinen sozcuk + kucuk harf/rakam ya da tek sozcuk ("disk-usage12345", "task-1a2b3c4d5e", "Task-Specific").
 _SOZCUK = "".join(r"(?<!(?<![A-Za-z0-9])%s)" % k for k in ("[Dd]e", "[Dd]i", "[Dd]u", "[Mm]a", "[Rr]i", "[Tt]a", "[Kk]io", "[Ss]ubta", "[Aa]steri"))
+# D-268 JWT/JWS/JWE: "eyJ" ile baslayan baslik + nokta + icerik. Noktasiz base64 JSON maskelenmez. (?!eyJ): tekrarlanan "eyJ" dogrusal sure
+_B64 = r"[A-Za-z0-9_-]"
+_JWT = (r"(?:(?<!" + _B64 + r")eyJ" + _B64 + r"*|eyJ(?:(?!eyJ)" + _B64 + r")*)\.(?:eyJ" + _B64 + r"{4,}(?:\." + _B64 + r"+)?|"
+        + _B64 + r"*\." + _B64 + r"{10,}(?:\." + _B64 + r"+){0,2})")
 _TOKEN = re.compile(
     r"(?:" + _SOZCUK + r"|(?!sk-(?:[a-z0-9]{8,}|[A-Z][a-z]{7,})(?![A-Za-z0-9])))sk-(?:(?:proj|ant|svcacct|admin)-[A-Za-z0-9_-]{8,}|[A-Za-z0-9]{8,}[A-Za-z0-9_-]*)|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,}"
-    r"|(?<![A-Za-z0-9])(?:github_pat_[A-Za-z0-9_]{10,}|gh[ousr]_[A-Za-z0-9]{8,}|xox[abeprs]-[A-Za-z0-9-]{8,})")
+    r"|(?<![A-Za-z0-9])(?:github_pat_[A-Za-z0-9_]{10,}|gh[ousr]_[A-Za-z0-9]{8,}|xox[abeprs]-[A-Za-z0-9-]{8,})|" + _JWT)
 # Baglanti cumlesi: ad=deger dizisi, sunucu alani ve parola birlikte
 _ODBC = re.compile(r"(?i)(\b(?:server|data source|host|driver)\s?=[^;\r\n]{1,100};(?:[^;\r\n]{0,100};){0,6}?\s?(?:password|pwd)\s?=\s?)(?![\[$<{%])[^;\s\"']{4,}")
 _KEY = (r"(?<![A-Za-z0-9_-])((?:\\?[\"'])?(?:[A-Za-z0-9]{1,20}[_-]){0,4}"
@@ -68,13 +72,15 @@ def mask_phone(text, mark="[PII_REDACTED]"):
 
 _KEYNAME = re.compile(r"(?i)" + _KEY + r")\Z")
 _REFVAL = re.compile(r"(?i)" + _REF + r"[\s\S]")
+# D-268: {"token": {"v": "..."}}: yalniz bu alt adlar ustteki gizli adi devralir; type, id, count, path gibi alanlar aynen
+_TASIYICI = ("v", "val", "value", "raw", "plain", "plaintext")
 
 
 def mask_value(v, key="", keep=()):
     """D-265: diske yazilacak deger. Yalniz metin maskelenir; sayi, bool, None ve yapi aynen. Metin JSON ise icine girilir.
     keep: yalniz EN DIS sozlukte dokunulmayan alanlar (geri okunan yol listesi gibi). Girdi degismez."""
     if v is None or isinstance(v, (bool, int, float)): return v
-    if isinstance(v, dict): return {k if isinstance(k, (int, float, bool, type(None))) else mask_email(mask_strict(k)): x if k in keep else mask_value(x, str(k)) for k, x in v.items()}
+    if isinstance(v, dict): return {k if isinstance(k, (int, float, bool, type(None))) else mask_email(mask_strict(k)): x if k in keep else mask_value(x, key if str(k).lower() in _TASIYICI and _KEYNAME.match(key) else str(k)) for k, x in v.items()}
     if isinstance(v, (list, tuple)): return [mask_value(x, key) for x in v]
     s = str(v)
     if _KEYNAME.match(key) and len(s) >= 4 and _REFVAL.match(s): return "[ENV:REDACTED]"
@@ -146,6 +152,41 @@ def _eski_karsilastirma():
     return ok
 
 
+def _d268():
+    """JWT kalibi ve ic ice deger. Uydurma belirtecler kosarken uretilir."""
+    rnd = random.Random(268)
+    b = lambda x: base64.urlsafe_b64encode(x if isinstance(x, bytes) else json.dumps(x, separators=(",", ":")).encode()).rstrip(b"=").decode()
+    bas, ic, imza = b({"alg": "HS256", "typ": "JWT"}), b({"sub": "uydurma-1", "n": {"a": 1}}), b(rnd.randbytes(32))
+    jwk = b({"kid": "ab", "jwk": {"kty": "RSA"}, "alg": "RS256"})  # baslikta ikinci "eyJ"
+    jwt = (".".join((bas, ic, imza)), bas + "." + ic, ".".join((jwk, ic, imza)), ".".join((bas, "", b(rnd.randbytes(12)), imza, imza[:22])),
+           ".".join((bas, imza, b(rnd.randbytes(12)), imza, imza[:22])), ic + ".Zx12ab." + imza[:27])
+    acik = [t for j in jwt for on in ("", " ", "'", "jwt_", "%3D", "id_token: ", "x.") for son in ("", ". Sonra", ",", "'", "\n")
+            for t in [on + j + son] for m in [mask_strict(t)] if m == t or not has_secret(t) or mask_strict(m) != m or mask_secrets(m) != m
+            or any(len(x) > 3 and x in m for x in j.split(".")[1:]) or not m.endswith(son)]
+    ok = [("J1 JWT uc islevde de kapanir, cevre metin kalir" + (" %d %r" % (len(acik), acik[:2]) if acik else ""), not acik)]
+    ok.append(("J2 baslik da kapanir; Bearer ve JSON icinde", mask_strict(jwt[2]) == "[ENV:REDACTED]" and mask_strict("Bearer " + jwt[0]) == "[ENV:REDACTED]"
+               and json.loads(mask_secrets(json.dumps({"x": jwt[0], "n": 1}))) == {"x": "[ENV:REDACTED]", "n": 1}))
+    sabit = [bas, bas + ".", bas + "==", "data:application/json;base64," + bas, bas + ".json", "tools/" + bas + ".tar.gz", "a.b.c", "eyJ", "eyJ.a.b", "v1.2.3-rc.1"]
+    normal = list(sabit)
+    for _ in range(3000):
+        h = rnd.randbytes(32).hex()
+        normal += [h, h[:40], "GEN-20261224-" + h[:4], "tools/%s/%s.test.py" % (h[:9], h[9:20]), base64.b64encode(rnd.randbytes(300)).decode() + ".", b(rnd.randbytes(300)) + ". x"]
+    # rastgele base64url eski "sk-" kuralina denk gelebilir; burada yalniz JWT kalibi olculur
+    kotu = [t for t in normal if re.search(_JWT, t)] + [t for t in sabit if mask_strict(t) != t]
+    ok.append(("J3 noktasiz base64, SHA, GEN, yol aynen (%d metin)%s" % (len(normal), " " + repr(kotu[:2]) if kotu else ""), not kotu))
+    d, g = "Uydurma" + "D3ger", "[ENV:REDACTED]"
+    ham = {"token": {"v": d, "type": "string", "id": "GEN-20261224-0001", "count": "1200", "n": 5}, "secret": [{"Value": {"raw": d}}], "tokens": {"v": "1200"}, "token_count": {"value": "1200"}, "x": {"v": d}}
+    son = dict(ham, token=dict(ham["token"], v=g), secret=[{"Value": {"raw": g}}])
+    ok.append(("V4 ic ice deger kapanir; sayac, tip, kimlik aynen", mask_value(ham) == son and json.loads(mask_value(json.dumps(ham))) == son and ham["token"]["v"] == d))
+    t0 = time.perf_counter()
+    for u in ("eyJ", "eyJ.", "eyJa.", "eyJ..", "eyJaaaa.eyJbbbb.", "eyJ.aaaaaaaaa.", "eyJ-"):
+        mask_secrets(u * (300000 // len(u)))
+    for u in ("eyJ", "eyJ.", "eyJa..", "eyJ.eyJ"): mask_secrets(u + "a" * 300000 + "!")
+    sure = time.perf_counter() - t0
+    ok.append(("B3 300 KB zorlayici JWT girdileri 15 sn altinda (%.1f)" % sure, sure < 15))
+    return ok
+
+
 def self_test():
     # Uydurma degerler parcali yazilir; dosyada butun bir anahtar bicimi durmaz.
     d, pk, cert = "Uydurma" + "D3ger00", "PRIVATE" + " KEY", "CERTI" + "FICATE"
@@ -193,7 +234,7 @@ def self_test():
     ok.append(("V2 gizli deger yoksa metin bayt-ayni; ikinci gecis degistirmez", mask_value(duz) == duz and mask_value(m1, keep=("yol",)) == m1))
     derin = [mask_value("[" * n + '"api_key=%s"' % d + "]" * n) for n in (3, 600, 900, 5000)]
     ok.append(("V3 cok derin JSON metni hata vermez, yine maskelenir", all(d not in x and "REDACTED" in x for x in derin)))
-    ok += _eski_karsilastirma()
+    ok += _eski_karsilastirma() + _d268()
     t0 = time.perf_counter()
     for t in ("a" * 100000, "a_" * 50000, "a://" * 25000, "a://:" * 20000, "-----BEGIN %s-----" % cert * 3000, "a@" * 50000, "1 " * 50000,
               "token" * 20000, "token: " * 15000, "\"token\":\"" * 10000, "a.b-" * 25000, "a.git@b." * 12000,

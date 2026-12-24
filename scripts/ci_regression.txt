@@ -35,6 +35,6 @@ test_pilot_kilit 15
 test_pilot_durum 13
 test_office_pilot 42
 test_pairing_store 23
-redaction 40
+redaction 45
 privacy_log 10
 agent_loop 26
