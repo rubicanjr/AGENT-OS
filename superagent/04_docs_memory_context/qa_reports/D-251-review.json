@@ -1,0 +1,52 @@
+{
+ "decision_id": "D-251",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "1decfbc950a95e5662efc2f0d6f94d6f72d3e0b5",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 5,
+ "report_sha256": "aab49a954ff167b1fe6919f1eba1e8b0400f1ad2670ace87bbf4cba7e5cbb30e",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Zincir: on inceleme ffa2acd -> 7744c0f -> tam agac 1decfbc. Bulgularin durumu D-251_REPORT.md'de. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD && git log --oneline -3 && git diff --stat 7744c0f..HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --name-status 289e8493037fa18450e81c632df7e0e53af44d32...HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 7744c0f..HEAD -- tools/office_pilot.py tools/test_pilot_inceleme.py scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/office_pilot.py tools/office_control.py tools/office_pilot_review.py tools/test_pilot_inceleme.py office3d/office3d_console.js superagent/00_charter/DECISION_LOG.md scripts/ci_regression.txt scripts/ci_protected_paths.txt",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^DECISION\\|^LOCK\\|def locked\\|def card_for\\|def journal_id\\|def canonical\\|def require\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '100,135p;170,185p' tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '700,802p' tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '440,480p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def enabled\\|def regular\\|def _is_nt\\|def _win_acl_write\" tools/office_pilot_sync.py tools/office_pilot.py tools/office_control.py | head -20",
+   "exit": 0
+  }
+ ]
+}
