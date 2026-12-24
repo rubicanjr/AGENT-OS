@@ -63,3 +63,11 @@ Yorum: baglanti sayisi ve pilot.LOCK elendi; surec ici yogun Python hesabi (GIL)
 - O-1 duzeltildi: `AbortSignal.any` yoksa yalniz sure siniri kullanilir; kart calisir, iptal kapali kalir.
 - O-2 reddedildi: `showPilot` yeni kart olayinda `fetchDetail` ve `fetchInspect`'i ayni senkron akista cagirir (satir 278 ve 282). `inspectKey` iptal yaniti islenmeden degisir, eski istek `refreshPilot`'a ulasmadan doner.
 - O-3, O-5, O-6, O-7 kabul edilen risk. O-4: 401/403 en gec bir sonraki `/intents` yoklamasinda `setOnline(false, true)` ile gorevi unutturur.
+
+## Gercek tarayici denemesi (ek yamayla; Linux, Chrome 156, gercek Control, sahte saglayici)
+Kod yazan oturumun olcumu; bagimsiz degildir. Pano verisi ve 403 test duzeninden geldi, Windows olculmedi. 5/5 gecti:
+- `/intents` 3 sn gecikince dugmeler gizlendi; baglanti donunce kart tiklamadan 0,5 sn'de geldi.
+- 6 kopma-donuste en cok 1 ayrinti, toplam 2 acik `/pilot` istegi (yalniz ilk yamayla 4 ve 5).
+- Eski panoda kart bekledi; panodan kalkan gorev ve 403 sonrasi kart donmedi.
+- Donusten sonra Kabul yeni nonce ile tek kapanis satiri yazdi.
+- `[CAPABILITY_GAP: iptal_gunluk_gurultusu]` birakilan istek Control gunlugune `BrokenPipeError` dokumu yazar.
