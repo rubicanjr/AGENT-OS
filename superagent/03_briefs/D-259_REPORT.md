@@ -98,3 +98,10 @@ Bu bölümdeki değişiklik için delta inceleme YAPILMADI. Ölçümler Linux'ta
 
 **DECISION_LOG önerisi (uygulanmadı):** var olan D-259 satırında `self-test 24 -> 36` yerine şu yazılsın:
 `acik ya da okunamayan gorev karti varken --geri gecmez, --guncele-don gecer (P-2) · --guncele-don acilistaki yeni surumu onceden yazar (P-4) · self-test 24 -> 41`. Delta inceleme sonucu da eklenmeli.
+
+## Kapanış: ek delta inceleme (deepseek, `175a0af`: yüksek 0, orta 1, düşük 5)
+- O-1 kabul: kart kontrolü ile `git switch` arasında kısa bir aralık vardır. Kartı ofis servisleri açar ve komut portlar açıkken durur; yarış için ofisin tam o aralıkta başlatılması gerekir. Komut sürerken `OFIS_AC` çalıştırılmamalıdır.
+- D-1, D-2, D-3 kabul: ürün davranışı güvenli yönde durur.
+- D-4 bulgu değil: `ci_verify.sh:38` ve `ci_verify.ps1:49` bu self-test'i koşar; `tools/office_view.py` vardır.
+- D-5 beyan: sonucu gelmiş, kararı bekleyen kart `--geri`'yi engellemez ve eski sürümde eski kurallarla kapanır.
+- Açık operatör kararı: güncel sürüm kartı kapatamayacak kadar bozulursa `--geri` de durur; atlatma anahtarı yoktur.
