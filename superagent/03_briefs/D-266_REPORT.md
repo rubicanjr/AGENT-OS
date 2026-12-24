@@ -23,13 +23,13 @@ Davranış değişikliği: onay beklerken kaydı yazılamayan koşu artık `ok: 
 Kapanışta, inceleme sonucu eklenerek yazılır. Dosyaya yazılmadı.
 
 ```
-| **D-266** | 2026-12-24 · iz kaydi `agent_loop.MaskeliTracer` ile yazilmadan once maskelenir; `tracing.py` ve denetim K5 degismedi; kimlik, sayi ve SHA aynen · `checkpoint.json` yazilamazsa eski kayit silinir ve kosu hatayla doner (eski kayittan yanlis devam olculdu) · `agent_loop` CI regresyon listesine eklendi · acik: checkpoint'te plan kimligi yok, silinemeyen eski kayit, Windows · bagimsiz inceleme: <inceleyici> `<sha>` yuksek <n> orta <n> dusuk <n> |
+| **D-266** | 2026-12-24 · iz kaydi `agent_loop.MaskeliTracer` ile yazilmadan once maskelenir; `tracing.py` ve denetim K5 degismedi; kimlik, sayi ve SHA aynen · `checkpoint.json` yazilamazsa eski kayit silinir ve kosu hatayla doner (eski kayittan yanlis devam olculdu) · `agent_loop` CI regresyon listesine eklendi · acik: checkpoint'te plan kimligi yok, silinemeyen eski kayit, Windows · bagimsiz inceleme: deepseek `e2fc6be` yuksek 0 orta 2 dusuk 3; delta `84879b0` yuksek 0 orta 3 (gerekceli kabul / kayit) dusuk 4 |
 ```
 
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/agent_loop.py` | 396/400 | `b6c2fe2e829f00b681c54850298ae3cf0e68f8f131dd546dbb5fc69ce564506b` |
+| `tools/agent_loop.py` | 397/400 | `679958b2a0f88458fc5bec3ed15b898382702311027b3f084cdbbee1f658668b` |
 | `scripts/ci_regression.txt` | 35/38 | `d82e41aa8ce5684cd25fa650e5d7c8eb175f96c8dfc24512f4b83a25cd92dee1` |
 | `scripts/office_verifier_d266.ps1` | 121/135 | `239c58d472fe35c4c963a4a6fb3c8aa71802027b3ab24f2b1d6dc298259db32b` |
 | `superagent/03_briefs/D-266_BRIEF.md` | 79/140 | `a3a51ca64f31d3eaf2719a1ca4f1c8605f2eabe0377425348ad3c39c4b261d34` |
@@ -47,3 +47,9 @@ Brief'teki gap'ler. Depoya commit, push, PR, verify kaydı ve denetim YAPILMADI.
 - O-1 kabul: dosya tektir ve başarılı her yazım önceki koşunun kaydını zaten siler. Yazılamadığında silmek, devam noktasını kaybettirir ama yanlış adımdan devamı önler.
 - O-2 beyan: kaydı yazılamayan duraklama `ok: false` döner ve `eval_runner` onu başarısız ölçüm sayar; `error` alanı nedeni ayırır.
 - D-1 beyanlı; D-2 yeni değil (`scrub` da özyinelidir); D-3 kabul: test sayısını `ci_regression.txt` ölçer.
+
+Delta inceleme (`84879b0`: yüksek 0, orta 3, düşük 4)
+- D266-2 kararsızdı: iki ayrı anda alınan `elapsed` milisaniyede karşılaştırılıyordu (80 koşuda 26 hata). Artık yalnız tipi ölçülür, değeri ölçülmez. Düzeltmeden sonra seri 60 koşuda hata yok.
+- Paralel 200 koşuda 2 kez "trace dosyasi yazildi" düştü: D-96'dan beri sabit geçici dosya adı paylaşılır. CI seri koşar; değiştirilmedi.
+- O-1 bu kayıtla kapandı. O-2: D-265 dosyaları D-265 merge edilince farktan çıkar; PR ondan sonra açılır.
+- İlk turun O-2'si açık sınır olarak kalır: `paused: true` ile `ok: false` birlikte dönebilir.

@@ -2,62 +2,58 @@
  "decision_id": "D-266",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "e2fc6be95062bc09c59d8ee5951f64e27b046210",
+ "reviewed_sha": "84879b06f706922922845bd88141f3d9d0210861",
  "yuksek": 0,
- "orta": 2,
- "dusuk": 3,
- "report_sha256": "03d13370c5c9c920364fd5e602047259667db11ae1d62b101eaf6972e3afd394",
+ "orta": 3,
+ "dusuk": 4,
+ "report_sha256": "655a9df976ff829332ce2a42ed8d13c73d5723307feac0dbf519258d756c1d78",
  "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
  "builder_model": "devin/swe-2.1",
- "not": "Inceleme sonrasi yalniz D-265 kapanis kaydi birlestirildi.",
+ "not": "Delta. Ilk tur e2fc6be: yuksek 0 orta 2 dusuk 3. Ilk turdan sonra D266-2 testi duzeltildi ve D-265 kapanis kaydi birlestirildi.",
  "kanit": [
   {
-   "komut": "grep -n \"def mask_value\" -A 45 tools/redaction.py",
+   "komut": "git diff --name-status --no-renames e2fc6be95062bc09c59d8ee5951f64e27b046210..84879b06f706922922845bd88141f3d9d0210861",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def pause_checkpoint\" -A 25 tools/approvals.py; grep -n \"def clear_checkpoint\" -A 12 tools/approvals.py; grep -n \"def checkpoint_path_default\" -A 8 tools/approvals.py",
+   "komut": "git diff --stat e2fc6be95062bc09c59d8ee5951f64e27b046210..84879b06f706922922845bd88141f3d9d0210861",
    "exit": 0
   },
   {
-   "komut": "grep -n \"class Tracer\" -A 40 tools/tracing.py",
+   "komut": "git diff e2fc6be95062bc09c59d8ee5951f64e27b046210..84879b06f706922922845bd88141f3d9d0210861 -- tools/agent_loop.py",
    "exit": 0
   },
   {
-   "komut": "sed -n 175,235p tools/agent_loop.py",
+   "komut": "python3 -c \"import subprocess as s;[print(i,s.run(['python3','tools/agent_loop.py','--self-test'],capture_output=True,text=True).returncode) for i in range(5)]\"",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def save_checkpoint\" -A 30 tools/approvals.py",
+   "komut": "sha256sum superagent/03_briefs/D-266_INDEPENDENT_REVIEW.md superagent/03_briefs/D-265_INDEPENDENT_REVIEW.md",
    "exit": 0
   },
   {
-   "komut": "grep -n \"add_argument\\|frozen-only\\|frozen_only\" scripts/ci_gate.py | head -40",
+   "komut": "git merge-base --is-ancestor e2fc6be95062bc09c59d8ee5951f64e27b046210 HEAD && echo ANCESTOR_OK; git rev-parse HEAD",
    "exit": 0
   },
   {
-   "komut": "grep -n \"agent_loop\" scripts/ci_protected_paths.txt scripts/ci_regression.txt; grep -n \"regression\" -A 14 scripts/ci_verify.sh | head -45",
+   "komut": "grep -n \"reviewed_sha\\|\\\"not\\\"\" superagent/04_docs_memory_context/qa_reports/D-266-review.json",
    "exit": 0
   },
   {
-   "komut": "ls scripts/office_verifier_d*.ps1 | tail -4; diff scripts/office_verifier_d265.ps1 scripts/office_verifier_d266.ps1 | head -40",
+   "komut": "grep -n \"delta\\|reviewed_sha\" scripts/ci_gate.py | head -20",
    "exit": 0
   },
   {
-   "komut": "grep -rn \"Tracer(\" tools/ scripts/ | grep -v \"NullTracer\\|MaskeliTracer\\|class Tracer\"; grep -n \"tr\\.log\\|tr\\.compaction\" tools/compaction.py | head -20",
+   "komut": "grep -n \"KAPANIS\\|closure\\|_CLOSURE\" scripts/ci_gate.py | head -15",
    "exit": 0
   },
   {
-   "komut": "grep -rn \"paused\" tools/agent_loop.py tools/eval_runner.py scripts/*.py | head -30",
+   "komut": "grep -n \"budget\" tools/agent_loop.py | head -20",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def scrub\" -A 18 tools/tracing.py; grep -n \"agent_loop\" .github/CODEOWNERS tools/independent_audit.py scripts/ci_protected_paths.txt",
-   "exit": 0
-  },
-  {
-   "komut": "git diff --name-status --no-renames 4312786d9c439fac37210d1b7b7e802d5bc0c97c...e2fc6be95062bc09c59d8ee5951f64e27b046210",
+   "komut": "grep -n \"D266-2\\|degismedi\\|T9\" superagent/03_briefs/D-266_BRIEF.md superagent/03_briefs/D-266_REPORT.md",
    "exit": 0
   }
  ]
