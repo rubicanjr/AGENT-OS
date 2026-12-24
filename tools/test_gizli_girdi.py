@@ -1,12 +1,15 @@
-"""D-267 sozlesme testleri (S1-S8): konsoldan girilen anahtar bicimli deger reddedilir. Offline; butun degerler uydurma, calisirken birlestirilir."""
+"""D-267/D-269 sozlesme testleri (S1-S11): konsoldan girilen anahtar bicimli deger reddedilir. Offline; butun degerler uydurma, calisirken birlestirilir."""
 import http.client, json, os, sys, threading, unittest
 from functools import partial
 from unittest.mock import patch
 
+import agent_runner
+import compaction_policy
 import office_bridge as bridge
 import office_control as control
 import office_pilot as pilot
 import office_stream as stream
+import privacy_log
 import test_office_pilot as ortak
 import test_pilot_kurtarma as kur
 from test_pilot_kurtarma import BITTI, DURDU, cevap
@@ -22,6 +25,25 @@ TEMIZ = ("GEN-01", "GEN-UZUN_KIMLIK-0123", "D205-A1B2C3D4E5F6", "task-1a2b3c4d5e
          "TRANSITION:WAITING_DECISION", "insan onayi (D-125 konsol)", "office console commit", "durdur-beyan-GEN-01-a", "write onayi reddedildi",
          "superagent/ altındaki her Markdown dosyasının satırlarını say; şifre ve token sözcüğü geçen satırları listele.",
          "Parola: nasıl değiştirilir? Token = oturum anahtarı demektir.", "https://github.com/rubicanjr/AGENT-OS/pull/113", "bas-konus, masa-ustu, risk-analizi")
+# D-269: reddedilmesi gereken ad=deger yazimlari ve reddedilmemesi gereken duz metin
+ADLI = ("api_key=" + UYDURMA, "password: " + UYDURMA, "parola = " + UYDURMA, "Şifre: " + UYDURMA, '{"client_secret": "%s"}' % UYDURMA,
+        "https://h.example/x?token=" + UYDURMA + "&a=1", "DB_PASSWORD='" + UYDURMA + "'", "API anahtarı: " + UYDURMA)
+DUZ = ('token sayısı: 1200', 'token=1200', 'token: 1.200.000', 'max_tokens=150000', 'tokens: 4096', 'token: 1200/gün', 'token_count=99999999', 'token: 128000 token',
+       'Parola: nasıl değiştirilir?', 'Şifre: en az 8 karakter olmalı', 'şifre: gerekli değil', 'password: alanını forma ekle', 'Parola sıfırlama akışını 2 adıma indir',
+       'token: oturum bitince silinir', 'secret: kelimesini belgede ara', 'password= yazımını reddet', 'token: 2026-12-24T17:13:00Z anında doldu',
+       'token: GEN-20261224-0001 kartında geçiyor', 'şifre: 3. adımda sorulur', 'Api anahtarı: yok', 'şifre=boş bırakılırsa hata ver', 'secret: sha256 özeti tutulur',
+       "Parola: ikinci faz Q2'de", 'parola politikası: min 12 karakter, 1 rakam', 'token: kart-kapanis akisi', 'private_key: repo dışında tutulur',
+       'Parola: OFIS_AC ile gelir', 'Şifre: *** olarak göster', 'password: must be at least 12 characters', 'token: see section 3.2', 'api_key: read from env',
+       'Explain why token = session key', 'password: argon2id', 'token: base64url encoded', 'access_key: optional', 'token: RS256 signed', 'the token: 2 of 3 passed',
+       'private_key: PKCS8 format', 'token: http://localhost:8767/login', 'password=required', 'token: null', 'token: 24h', 'secret: k8s object',
+       'api_key=[ENV:API_KEY]', 'token=<token>', 'api_key=<API_KEY_1>', 'password=${DB_PASS1}', 'token={{token1}}', 'api_key=your-api-key', 'token: xxxxxxxx',
+       'password: "<sifre1>"', 'api_key="$API_KEY1"', 'api_key=YOUR_API_KEY_1', '{"token": "string"}', 'api_key=xxx-xxx-123', 'token: ********1234',
+       'token=secrets.token_urlsafe(24)', 'make(token=self.key)', 'token=authToken', 'const token = req.headers.auth1;', 'password: str = None',
+       'if token == expected1:', 'token=token2', "PASSWORD_RE = re.compile(r'x1')", 'password = input1[0]', 'token=args.token1', 'password: z.string().min(8)',
+       "token = 'token'", 'api_key=API_KEY1', 'password=None', "token = r1.json()['token']", 'D205-A1B2C3D4E5F6',
+       '9e90d16c9e90d16c9e90d16c9e90d16c9e90d16c9e90d16c9e90d16c9e90d16c', 'C:\\Users\\rubic\\x1\\token.md', 'https://github.com/o/r/pull/113?tab=files1',
+       'commit 7bfe484: token testi', 'https://h.example/x?page_token=2&a=1', 'token: Windows-11 oturumundan ayrı', 'password: OneDrive klasöründe durmasın',
+       'token: TEST-01 senaryosu', 'token: PR#114 içinde', "secret: GitHub Actions'ta tanımlı", 'desk-Setup2024', 'risk-Analizi2024x')
 
 
 class GizliTests(unittest.TestCase):
@@ -141,6 +163,27 @@ class GizliTests(unittest.TestCase):
         sonra = self.gunluk()
         self.assertTrue(sonra.startswith(once) and sonra.count(b"\n") > 1)
         self.assertEqual((sonra.count(SK.encode()), stream.read_events_safe(str(self.path))[1]), (1, None))
+    def test_s9_ad_deger_reddedilir(self):
+        self.temiz()
+        self.red(self.emit(detail="password: " + UYDURMA), UYDURMA)  # emit bicim kurali "=" kabul etmez
+        with patch.object(control, "_sh", side_effect=AssertionError("alt surec")), \
+                patch.object(pilot, "submit_general", side_effect=AssertionError("saglayici")):
+            for deger in ADLI:
+                for govde in (dict(kind="chat", decision_id="D-125", text="durum " + deger), dict(kind="commit", decision_id="D-125", message="ekle " + deger),
+                              ortak.intent("GEN-01", task_text="sunu dene: " + deger, acu=1)):
+                    with self.subTest(kind=govde["kind"], bicim=deger[:9]):
+                        self.temiz()
+                        self.red(govde, deger)
+    def test_s10_duz_metin_reddedilmez(self):
+        self.assertEqual([m for m in DUZ if control._gizli({"task_text": m})], [])
+        with patch.object(pilot, "submit_general", partial(pilot.submit_general, fetch=lambda body=None, session=None: dict(session_id=kur.SID))), patch.object(pilot, "_izle"):
+            self.temiz()
+            self.assertEqual(self.onayla(ortak.intent("GEN-01", task_text="desk-Setup2024 için rapor yaz. token sayısı: 1200. Parola: en az 8 karakter olmalı.", acu=1))[0], 200)
+    def test_s11_diger_yollar_degismedi(self):
+        for deger in ADLI:
+            self.assertNotIn("credential_leak", agent_runner.guardrail_check(deger))
+            self.assertEqual([compaction_policy.compress(x + " metin", allow_lossy=True, kind="log")["reason"] for x in (deger, SK)], ["no_reduction", "credential_present"])
+            self.assertFalse(privacy_log.detect(deger)[1])
 
 
 if __name__ == "__main__":

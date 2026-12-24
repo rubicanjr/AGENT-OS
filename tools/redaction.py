@@ -52,6 +52,31 @@ def has_secret(text):
     return mask_strict(text) != str(text if text is not None else "")
 
 
+# D-269 yalniz konsol girisinin reddi; maskeleme ve has_secret bu kaliplari KULLANMAZ. Secim olcumu: D-269_REPORT.md
+_GIRIS_AD = re.compile(r"(?i)" + _KEY.replace("(?:pass[_-]?word", r"(?:parola(?:s[ıi])?|[şs]ifre(?:si)?|api[ _-]?anahtar[ıi]|pass[_-]?word")
+                       + r"\s{0,4}[:=]\s{0,4})" + r"(?=(\\?[\"'])?" + _REF + r"(?:(?<=[\"'])([^\r\n\"']{6,200})|([^\s;&\"'`|),]{6,200})))")
+# deger gibi duran ama olmayan: sayi, tarih, algoritma adi, kart kimligi, yer tutucu, SABIT_AD, dosya yolu, ozellik erisimi, authToken/token2
+_GIRIS_DUZ = re.compile(r"(?:[~≤≥+]?(?:\d{1,3}(?:[.,]\d{3})+|\d{1,7}(?:/\w+)?)|\d{4}-\d\d-\d\d(?:T[\d:.]+Z?)?|\d{1,7}[kKmM]?-\d{1,7}[kKmM]?"
+                        r"|(?i:sha|md|base|utf|oauth|argon|pbkdf|aes|[rhep]s|ed|pkcs|k8s|bytes|v)-?\d+[a-z]{0,3}(?:[.-][\w.-]*)?|(?:GEN|D205|D|INC)-[\w-]+"
+                        r"|[xX*.]{3,}[\w-]*|your[_-][\w-]+|[A-Z]{2,}(?:_[A-Z0-9]+)+|https?://\S*|(?:[\w.-]{1,60}/){1,12}[\w.-]{1,60}\.[a-z0-9]{1,5}"
+                        r"|(?:[A-Za-z_]\w{0,40}\.){1,6}[A-Za-z_]\w{0,40}|[a-z]{0,20}(?:[Tt]oken|[Pp]assword|[Ss]ecret|[Kk]ey)\d{0,2})(?![\w@!#$%^*+?/=-])")
+# yalniz "ad: deger" duz yazisinda: "Windows-11", "TEST-01", "PR#114", "v1/secrets", "round2"
+_GIRIS_YAZI = re.compile(r"(?:[A-Z]?[^\W\dA-Z_]{2,}\d|(?=\D*(?:\d{1,3}\D+)*(?:\d{1,3})?\Z)(?:[A-Z]?[^\W\dA-Z_]+|[A-Z]{1,8}|[A-Za-z]\d|\d{1,3})(?:[-_/#](?:[A-Z]?[^\W\dA-Z_]+|[A-Z]{1,8}|[A-Za-z]\d|\d{1,3})){1,8})[.:]?\Z")
+_GIRIS_GUC = re.compile(r"\d|\w[!@#*+?]|[a-z][A-Z]\w*?[a-z][A-Z]")  # rakam, isaret ya da iki ic buyuk harf (JavaScript, OneDrive degil)
+# "desk-Setup2024": bilinen sozcuk + Buyuk harfle baslayan ad (en cok 19 karakter, sonda en cok 4 rakam + 1 harf)
+_GIRIS_SK = re.compile(r"(?<![A-Za-z0-9])((?:[Dd][eiu]|[MmTt]a|[Rr]i|[Kk]io|[Ss]ubta|[Aa]steri)sk)-(?=(?![A-Za-z0-9]{20})(?:[A-Z][a-z]{2,}){1,3}\d{0,4}[a-z]?(?![A-Za-z0-9]))")
+
+
+def giris_gizli(text):
+    """D-269 konsol girisi: dar kume + ad=deger. Bilinen sozcukle baslayan ad (desk-Setup2024) anahtar sayilmaz."""
+    s = str(text if text is not None else "")
+    if has_secret(_GIRIS_SK.sub(r"\1_", s)): return True
+    for m in _GIRIS_AD.finditer(s):
+        v = m.group(3) or m.group(4)
+        if _GIRIS_GUC.search(v) and not _GIRIS_DUZ.match(v) and not (m.group(4) and m.group(1).rstrip().endswith(":") and _GIRIS_YAZI.match(v)): return True
+    return False
+
+
 def mask_secrets(text, mark="[ENV:REDACTED]"):
     """Genis: dar kume + adi parola/anahtar/token olan alanlar. Yazma yollari ve kullanici mesaji icin."""
     s = _QUOTED.sub(lambda m: m.group(1) + m.group(2) + mark + m.group(2), mask_strict(text, mark))
@@ -187,6 +212,27 @@ def _d268():
     return ok
 
 
+def _d269():
+    """Konsol girisi: ad=deger reddi, duz yazi ve bilinen sozcuklu adlar gecer; maskeleme degismez."""
+    rnd, ok = random.Random(269), []
+    kar = "abcdefghjkmnpABCDEFGHJKMNP23456789"
+    uret = lambda n: "".join(rnd.choice(kar) for _ in range(n - 1)) + "7"
+    bic = ("%s=%s", "%s: %s", "%s = %s", '"%s": "%s"', "%s='%s'", "?x=1&%s=%s&y=2", "satir\n%s:%s\nson", '{\\"%s\\": \\"%s\\"}')
+    adlar = ("password", "api_key", "apiKey", "DB_PASSWORD", "token", "client_secret", "parola", "şifre", "Şifresi", "sifre", "API anahtarı")
+    acik = [t for a in adlar for b in bic for n in (8, 12, 24, 40) for t in [b % (a, uret(n))] if not giris_gizli(t)]
+    acik += [t for t in ("password=Uydurma-123", "token = 'Uydurma-123'") if not giris_gizli(t)]  # duz yazi istisnasi yalniz "ad: deger"
+    ok.append(("G1 ad=deger konsolda gizli sayilir" + (" %d %r" % (len(acik), acik[:2]) if acik else ""), not acik))
+    ad = ("desk-Setup2024", "risk-Analizi2024x", "task-Planla12", "risk-AnalizRaporu", "desk-Setup2024-v2", "Mask-Kontrol99, disk-Temizlik2026")
+    anahtar = [on + "sk-" + uret(n) for on in ("", "my", "x", "ta", "ri", "de") for n in (20, 32, 48)] + ["desk-Setup2024 sk-" + uret(20), "desk-Setup2024_sk-" + uret(20), "disk-ABCD1234EFGH", "task-Uydurma0123456789"]
+    ok.append(("G2 bilinen sozcuklu ad gecer, sozcuge bitisik anahtar gecmez", not any(map(giris_gizli, ad)) and all(map(giris_gizli, anahtar))))
+    ok.append(("G3 maskeleme ve has_secret degismedi", all(has_secret(t) for t in ad) and not has_secret("password=Uydurma7") and mask_strict("api_key: Uydurma7") == "api_key: Uydurma7"))
+    t0 = time.perf_counter()
+    for u in ("token=", "token: ", "\"token\":\"", "token: a/", "token: a.", "token: 1-", "token: a1-a1-", "desk-Aa", "şifre: 1,111", "token: aB", "a_"): giris_gizli(u * (200000 // len(u)))
+    sure = time.perf_counter() - t0
+    ok.append(("B4 200 KB zorlayici konsol girdileri 15 sn altinda (%.1f)" % sure, sure < 15))
+    return ok
+
+
 def self_test():
     # Uydurma degerler parcali yazilir; dosyada butun bir anahtar bicimi durmaz.
     d, pk, cert = "Uydurma" + "D3ger00", "PRIVATE" + " KEY", "CERTI" + "FICATE"
@@ -234,7 +280,7 @@ def self_test():
     ok.append(("V2 gizli deger yoksa metin bayt-ayni; ikinci gecis degistirmez", mask_value(duz) == duz and mask_value(m1, keep=("yol",)) == m1))
     derin = [mask_value("[" * n + '"api_key=%s"' % d + "]" * n) for n in (3, 600, 900, 5000)]
     ok.append(("V3 cok derin JSON metni hata vermez, yine maskelenir", all(d not in x and "REDACTED" in x for x in derin)))
-    ok += _eski_karsilastirma() + _d268()
+    ok += _eski_karsilastirma() + _d268() + _d269()
     t0 = time.perf_counter()
     for t in ("a" * 100000, "a_" * 50000, "a://" * 25000, "a://:" * 20000, "-----BEGIN %s-----" % cert * 3000, "a@" * 50000, "1 " * 50000,
               "token" * 20000, "token: " * 15000, "\"token\":\"" * 10000, "a.b-" * 25000, "a.git@b." * 12000,

@@ -13,7 +13,7 @@ import office_pairing
 import office_pilot as pilot
 import office_pilot_durdur as durdur
 import office_pilot_review as pilot_review
-from redaction import has_secret
+from redaction import giris_gizli
 try: import office_pilot_durum as durum  # D-255: yalniz ekran bilgisi; yuklenemezse /pilot onsuz calisir
 except Exception: durum = None
 from contextlib import nullcontext
@@ -261,7 +261,7 @@ def _persist(tok, path=None):
         return True
     except (OSError, subprocess.SubprocessError) as e: print("[WARN] token dosyasi guvenli yazilamadi: %s" % e, file=sys.stderr); return False
 def _gizli(body):
-    """D-267: istekteki herhangi bir metin anahtar bicimli mi ya da servisin bildigi anahtari iceriyor mu.
+    """D-267: istekteki herhangi bir metin anahtar bicimli mi, ad=deger (D-269) mi ya da servisin bildigi anahtari iceriyor mu.
     approval ve detail_nonce sunucunun urettigi rastgele degerlerdir; tesadufen anahtara benzeyebilir, taranmaz."""
     bilinen = [x for x in (TOKEN, os.environ.get("DEVIN_API_KEY")) if x and len(x) >= 8]
     yigin = [v for k, v in body.items() if k not in ("approval", "detail_nonce")]
@@ -269,7 +269,7 @@ def _gizli(body):
         v = yigin.pop()
         if isinstance(v, dict): yigin += [*v, *v.values()]
         elif isinstance(v, list): yigin += v
-        elif isinstance(v, str) and (has_secret(v) or any(x in v for x in bilinen)): return True
+        elif isinstance(v, str) and (giris_gizli(v) or any(x in v for x in bilinen)): return True
     return False
 def run_intent(kind, body, deps=None, pairing=None, session=None):
     d = deps or {}

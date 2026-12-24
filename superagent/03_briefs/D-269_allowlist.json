@@ -1,0 +1,53 @@
+{
+ "decision": "D-269",
+ "operator_only": [],
+ "unfrozen": [
+  "tools/redaction.py",
+  "tools/office_control.py",
+  "tools/test_gizli_girdi.py",
+  "scripts/ci_regression.txt",
+  "scripts/office_verifier_d269.ps1",
+  "superagent/03_briefs/D-269_BRIEF.md",
+  "superagent/03_briefs/D-269_allowlist.json",
+  "superagent/03_briefs/D-269_REPORT.md",
+  "superagent/03_briefs/D-269_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-269.json",
+  "superagent/04_docs_memory_context/qa_reports/D-269-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/redaction.py": "giris_gizli ve kaliplari, G1-G3, B4; maskeleme ve has_secret degismez.",
+  "tools/office_control.py": "Yalniz import ve _gizli icindeki tek cagri.",
+  "tools/test_gizli_girdi.py": "S9-S11; mevcut testler degismez.",
+  "scripts/ci_regression.txt": "redaction 45->49, test_gizli_girdi 8->11; azalma yok.",
+  "scripts/office_verifier_d269.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-269_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-269_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-269_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-269_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-269.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-269-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-269 satiri."
+ },
+ "limits": {
+  "tools/redaction.py": 320,
+  "tools/office_control.py": 800,
+  "tools/test_gizli_girdi.py": 215,
+  "scripts/ci_regression.txt": 43,
+  "scripts/office_verifier_d269.ps1": 135,
+  "superagent/03_briefs/D-269_BRIEF.md": 140,
+  "superagent/03_briefs/D-269_allowlist.json": 80,
+  "superagent/03_briefs/D-269_REPORT.md": 160,
+  "superagent/03_briefs/D-269_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-269.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-269-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 372
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "redaction",
+  "journal_sha_unchanged"
+ ]
+}

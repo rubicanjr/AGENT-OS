@@ -1,5 +1,5 @@
 office_control 43
-test_gizli_girdi 8
+test_gizli_girdi 11
 office_chat 24
 office_stream 22
 office_dispatch 29
@@ -35,6 +35,6 @@ test_pilot_kilit 15
 test_pilot_durum 13
 test_office_pilot 42
 test_pairing_store 23
-redaction 45
+redaction 49
 privacy_log 10
 agent_loop 26
