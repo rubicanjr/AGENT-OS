@@ -49,7 +49,7 @@ Bu ölçüm bir kez beyansız fark buldu (`ask-` sözcüğü); o istisna kaldır
 | `scripts/ci_protected_paths.txt` | 46/48 | `ee35390138fa314749febbb8f4f43603f1a08837ef2e2026e7a59e5a89b06805` |
 | `scripts/office_verifier_d261.ps1` | 121/135 | `2d55d46b0be7bc9f98ade8e4c2138fd5023a2a1af5acc99bbc6d13657c9020d1` |
 | `superagent/03_briefs/D-261_BRIEF.md` | 143/190 | `af9afa7866509ae698f0b8023c27d79efe6a56f34a67387cb7b916c08818a36d` |
-| `superagent/03_briefs/D-261_allowlist.json` | 71/90 | `496a7e97f09afdd389da8da0f664310e190ca2d7bdd7ea29f58ab4d575c3b9b5` |
+| `superagent/03_briefs/D-261_allowlist.json` | 71/90 | `86fbdf4b0d51365bf3d422995fed4a30485e03dcab8bd7726514bf6f57b5f35e` |
 | `superagent/04_docs_memory_context/qa_reports/D-261.json` | 16/32 | `7cf766bfea3f8190a6033ef4b149023c885d2dce443ef8a3fb4b0268d5ee1cc1` |
 
 ## TRAP raporu
@@ -67,3 +67,6 @@ Bir önceki deneme hiçbir komut koşmadığı için kayda alınmadı; onun "nod
 - D-2 kabul: dokuz sözcük istisnası beyanlı; yeni sözcük eklemek E1 karşılaştırmasını yeniden koşmayı gerektirir.
 - D-3 kabul: beyanlı istisnaları süzen kod testin içindedir; inceleyici örnekleri ayrıca denedi.
 - D-4 kabul: kullanıcı mesajındaki meşru `password=` örneği de maskelenir (UNVERIFIED: yanıt kalitesine etkisi).
+
+Sınır güncellemesi (delta `2631225`: yüksek 0, orta 0, düşük 2)
+- LIMIT SUPERSESSION: ci_protected_paths 48->54, ci_regression 38->40. Dallar sırayla birleşince ortak listeler uzuyor; eski sınır verifier'ı düşürüyordu. Pay: 1-3 satır.
