@@ -51,6 +51,9 @@ sub "office3d_d248_test" node scripts/office3d_d248_test.mjs
 # D-257: gecici kopmada secili kart korunur, onay ve nonce gecersizlesir
 sub "office3d_d257_test" node scripts/office3d_d257_test.mjs
 sub "office3d_d256_test" node scripts/office3d_d256_test.mjs   # D-256: yazma pozunda kol kumasi
+# D-254: Durdur dugmesi; ayni konsolu olcen D-213 testi de burada kosar
+sub "office3d_d213_test" node scripts/office3d_d213_test.mjs
+sub "office3d_d254_test" node scripts/office3d_d254_test.mjs
 sub "review_precheck --self-test" "$PY" scripts/review_precheck.py --self-test # D-167: surec onleyici araclar (salt okur)
 sub "limit_scan --self-test" "$PY" scripts/limit_scan.py --self-test
 sub "verifier_copy_check --self-test" "$PY" scripts/verifier_copy_check.py --self-test

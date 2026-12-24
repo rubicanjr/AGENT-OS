@@ -11,6 +11,7 @@ import office_stream as stream, office_dispatch as dispatch
 import office_chat as chatmod
 import office_pairing
 import office_pilot as pilot
+import office_pilot_durdur as durdur
 import office_pilot_review as pilot_review
 from contextlib import nullcontext
 PY, TOKEN = sys.executable, ""; HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
@@ -265,10 +266,13 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
         closing = body.get("mode") == "close"
         reviewing = body.get("mode") == "review"
         inspecting = body.get("mode") == "inspect"  # D-251: sonucu ayri oturumda incelet
+        stopping = body.get("mode") == "stop"  # D-254: kartin saglayici oturumunu sonlandir
         genel = isinstance(task_id, str) and pilot.TASK_GEN.fullmatch(task_id) is not None
         fields = {"kind", "task_id", "decision_id"}
         if closing:
-            fields.update(pilot.CLOSE_FIELDS, {"mode"})
+            fields.update(pilot.CLOSE_FIELDS, {"mode"}, {"bitis"} & set(body))
+        elif stopping:
+            fields.update(durdur.ALANLAR)
         elif reviewing:
             fields.update((pilot.REVIEW_CLOSE_FIELDS - {"approval"}) | {"mode"})
         elif inspecting:
@@ -280,7 +284,7 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                 or set(body) - {"approval", "confirm"} != fields):
             return reject("bad_pilot")
         # D-231: genel serit girdi sinirlari kontrol duzleminde enforce — metin journal'a HIC girmez
-        if genel and not closing and not reviewing and not inspecting:
+        if genel and not closing and not reviewing and not inspecting and not stopping:
             text = body.get("task_text")
             acu = body.get("acu", 1)
             if (not isinstance(text, str) or not 0 < len(text) <= pilot.TEXT_LIMIT
@@ -289,16 +293,21 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
         if (reviewing and not genel) or (inspecting and not pilot_review.kimlik(task_id)):
             return reject("bad_pilot")
         try:
-            if closing and not pilot.valid_proof(body):
+            if closing and (not pilot.valid_proof(body) or body.get("bitis", durdur.BEYAN) != durdur.BEYAN):
                 return reject("bad_pilot")
             if reviewing and not pilot.valid_review_proof(dict(body, approval="x" * 32)):
                 return reject("bad_pilot")
         except TypeError:
             return reject("bad_pilot")
         try:
+            if stopping:
+                return durdur.niyet(body, session, pairing)
             if inspecting and not pilot_review.hazir(task_id):  # onay yanmadan once
                 return reject("bad_pilot")
             with pilot.LOCK:
+                if closing and durdur.engel(body):
+                    pairing.authorize(session, {}, False)
+                    return 409, {"error": "closure_conflict"}
                 proof = body.get("approval")
                 approval = pairing.authorize(session, body, True)
                 if approval and approval[0] != 200:
@@ -469,7 +478,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(503, {"error": "pilot_unavailable"})
             try:
                 card, target, _ = pilot.lookup(task_id)
-                return self._send(200 if card else 404, {"card": card, **(target or {})})
+                return self._send(200 if card else 404, {"card": card, **(target or {}), **durdur.alanlar(card)})
             except pilot.ERRORS:
                 return self._send(503, {"error": "pilot_unavailable"})
         if pair:

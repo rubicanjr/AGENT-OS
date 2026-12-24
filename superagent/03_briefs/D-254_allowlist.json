@@ -1,0 +1,71 @@
+{
+ "decision": "D-254",
+ "unfrozen": [
+  "tools/office_pilot_durdur.py",
+  "tools/test_pilot_durdur.py",
+  "tools/office_control.py",
+  "office3d/office3d_console.js",
+  "scripts/ci_regression.txt",
+  "scripts/ci_verify.sh",
+  "scripts/office3d_d254_test.mjs",
+  "scripts/ci_protected_paths.txt",
+  "scripts/office_verifier_d254.ps1",
+  "superagent/10_operations_runbooks/D-210_PILOT.md",
+  "superagent/03_briefs/D-254_BRIEF.md",
+  "superagent/03_briefs/D-254_allowlist.json",
+  "superagent/03_briefs/D-254_REPORT.md",
+  "superagent/03_briefs/D-254_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-254.json",
+  "superagent/04_docs_memory_context/qa_reports/D-254-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/office_pilot_durdur.py": "Yeni modul: istek (yalniz GET/DELETE), hedef, uygula, gorunum, engel, niyet; POST yolu yok.",
+  "tools/test_pilot_durdur.py": "Yeni cevrimdisi testler R1-R16; gercek oturum yok.",
+  "tools/office_control.py": "Yalniz: mode=stop alanlari ve niyet cagrisi, kapanista istege bagli bitis alani ve engel denetimi, /pilot yanitina stop ve stop_review, modul importu.",
+  "office3d/office3d_console.js": "Durdur dugmesi, onay, sonuc metni, kapat dugmesinin gorunme kosulu ve bitis beyani, ana kartta inceleme uyarisi. setOnline, clearPilot ve checkIntents davranisi D-257 kapsamidir.",
+  "scripts/ci_regression.txt": "Yalniz test_pilot_durdur 18 satiri eklenir; konsol testi buraya YAZILMAZ; silme ve azaltma yok.",
+  "scripts/ci_protected_paths.txt": "Iki yeni pilot dosyasi eklenir, silme yok (mekanik kontrol yok; diff ile incelenir).",
+  "scripts/office_verifier_d254.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/10_operations_runbooks/D-210_PILOT.md": "Durdurma adimlari, sonuc tablolari ve kapanis kapisinin cikis yolu.",
+  "superagent/03_briefs/D-254_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-254_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-254_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-254_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-254.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-254-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-254 satiri; LIMIT SUPERSESSION beyanlari dahil.",
+  "scripts/office3d_d254_test.mjs": "Yeni konsol testi J1-J5; ag yok.",
+  "scripts/ci_verify.sh": "Yalniz office3d_d213_test ve office3d_d254_test sub satirlari ve bir aciklama satiri; mevcut denetim silinmez."
+ },
+ "limits": {
+  "tools/office_pilot_durdur.py": 255,
+  "tools/test_pilot_durdur.py": 520,
+  "tools/office_control.py": 775,
+  "office3d/office3d_console.js": 760,
+  "scripts/ci_regression.txt": 36,
+  "scripts/ci_protected_paths.txt": 50,
+  "scripts/office_verifier_d254.ps1": 135,
+  "superagent/10_operations_runbooks/D-210_PILOT.md": 130,
+  "superagent/03_briefs/D-254_BRIEF.md": 420,
+  "superagent/03_briefs/D-254_allowlist.json": 110,
+  "superagent/03_briefs/D-254_REPORT.md": 110,
+  "superagent/03_briefs/D-254_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-254.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-254-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 358,
+  "scripts/office3d_d254_test.mjs": 175,
+  "scripts/ci_verify.sh": 90
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_control",
+  "office_view",
+  "journal_sha_unchanged",
+  "test_pilot_inceleme",
+  "test_pilot_kurtarma",
+  "test_pilot_durdur"
+ ]
+}
