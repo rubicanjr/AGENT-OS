@@ -1,4 +1,4 @@
-# Gunluk Ofis MVP'si — M2 ve M5 kabul kaydi (2026-12-24)
+# Gunluk Ofis MVP'si — M2, M3 ve M5 kabul kaydi (2026-12-24)
 
 Operator karari: M2 ve M5 KABUL (Rubi, 2026-12-24 11:26 +03, Devin oturumunda yazili). M4 kabul EDILMEDI.
 Olcen: Devin (BUILDER); bagimsiz olcum degildir. Ortam: operatorun Windows 11 bilgisayari, `AGENT-OS-MAIN`, normal `OFIS_AC` acilisi.
@@ -14,7 +14,20 @@ Kapanis oncesi inceleme notu: operator karari Devin'e devretti, Devin Kabul oner
 
 ## Sayim
 
-M1 ve M3 onceki denetimde kabul edildi (operator listeyi ve paydayi 2026-12-23'te onayladi). Bu kayitla M1, M2, M3, M5 = 4/5 (%80).
+M1 `MADDE3_4_KABUL.md` ile, M2 ve M5 yukaridaki kararla, M3 asagidaki ek kayitla kabul edildi: 4/5 (%80).
+
+## Ek: M3 Durumu izleme — KABUL (2026-12-24)
+
+Duzeltme: bu dosyanin ilk hali M3'u "onceki denetimde kabul edildi" sayiyordu; operatorun M3'u adiyla kabul ettigi ayri bir kayit yoktu.
+Karar yetkisi: operator karari 2026-12-24 11:48 +03'te Devin'e devretti; karari Devin (BUILDER) verdi, bagimsiz degildir. Bu ekin operatorce merge'i kabulu onaylar.
+
+| Olcut: durum degisikligi kartta ve panoda gorunur | Kanit |
+|---|---|
+| IN_PROGRESS | Operatorun ekran goruntusu, 08:49, `316e9ff`: GEN-01 bu sutunda |
+| WAITING_DECISION | Operatorun ekran goruntusu, 08:50, `316e9ff`: GEN-01 bu sutunda; ayrinti karti `4c6bff4` ile okundu |
+| DONE | Panonun okudugu Bridge verisi, kapanis sonrasi, `4c6bff4`: GEN-01 DONE (ekran goruntusu yok) |
+
+Sinir: ayrinti karti canli olarak yalniz WAITING_DECISION durumunda okundu; diger durumlar panodaki gorev kartindan izlendi.
 
 ## Acik kalanlar
 
