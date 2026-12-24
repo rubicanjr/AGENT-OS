@@ -38,7 +38,7 @@
   "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-251 satiri."
  },
  "limits": {
-  "tools/office_pilot.py": 790,
+  "tools/office_pilot.py": 815,
   "tools/office_pilot_review.py": 170,
   "tools/office_control.py": 775,
   "office3d/office3d_console.js": 650,

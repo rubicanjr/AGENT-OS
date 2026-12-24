@@ -11,6 +11,7 @@ import office_stream as stream, office_dispatch as dispatch
 import office_chat as chatmod
 import office_pairing
 import office_pilot as pilot
+import office_pilot_review as pilot_review
 from contextlib import nullcontext
 PY, TOKEN = sys.executable, ""; HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
 HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192; DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,24}$")
@@ -263,12 +264,15 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
         task_id = body.get("task_id")
         closing = body.get("mode") == "close"
         reviewing = body.get("mode") == "review"
+        inspecting = body.get("mode") == "inspect"  # D-251: sonucu ayri oturumda incelet
         genel = isinstance(task_id, str) and pilot.TASK_GEN.fullmatch(task_id) is not None
         fields = {"kind", "task_id", "decision_id"}
         if closing:
             fields.update(pilot.CLOSE_FIELDS, {"mode"})
         elif reviewing:
             fields.update((pilot.REVIEW_CLOSE_FIELDS - {"approval"}) | {"mode"})
+        elif inspecting:
+            fields.add("mode")
         elif genel:
             fields.update({"task_text", "acu"})
         if (body.get("kind") != kind or body.get("decision_id") != pilot.DECISION or not isinstance(task_id, str)
@@ -276,13 +280,13 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                 or set(body) - {"approval", "confirm"} != fields):
             return reject("bad_pilot")
         # D-231: genel serit girdi sinirlari kontrol duzleminde enforce — metin journal'a HIC girmez
-        if genel and not closing and not reviewing:
+        if genel and not closing and not reviewing and not inspecting:
             text = body.get("task_text")
             acu = body.get("acu", 1)
             if (not isinstance(text, str) or not 0 < len(text) <= pilot.TEXT_LIMIT
                     or type(acu) is not int or isinstance(acu, bool) or not 1 <= acu <= pilot.ACU_TAVAN):
                 return reject("bad_pilot")
-        if reviewing and not genel:
+        if (reviewing and not genel) or (inspecting and not pilot_review.kimlik(task_id)):
             return reject("bad_pilot")
         try:
             if closing and not pilot.valid_proof(body):
@@ -292,6 +296,8 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
         except TypeError:
             return reject("bad_pilot")
         try:
+            if inspecting and not pilot_review.hazir(task_id):  # onay yanmadan once
+                return reject("bad_pilot")
             with pilot.LOCK:
                 proof = body.get("approval")
                 approval = pairing.authorize(session, body, True)
@@ -322,7 +328,9 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                 if approval:
                     return approval
             if not closing and not reviewing:
-                if genel:
+                if inspecting:
+                    card = pilot_review.submit(task_id, approved=window)
+                elif genel:
                     card = pilot.submit_general(task_id, body["task_text"], body.get("acu", 1), approved=window)
                 else:
                     card = pilot.submit(task_id, approved=window)
@@ -450,6 +458,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(400, {"error": "bad_pilot"})
                 try:
                     return self._send(200, pilot.detail(task_id))
+                except pilot.ERRORS:
+                    return self._send(503, {"error": "pilot_unavailable"})
+            if body.get("review") is True:  # D-251: inceleme sonucu; cevap ve Kabul/Ret bundan bagimsiz
+                if set(body) != {"task_id", "review"} or not pilot_review.kimlik(task_id):
+                    return self._send(400, {"error": "bad_pilot"})
+                try:
+                    return self._send(200, pilot_review.sonuc(task_id))
                 except pilot.ERRORS:
                     return self._send(503, {"error": "pilot_unavailable"})
             try:

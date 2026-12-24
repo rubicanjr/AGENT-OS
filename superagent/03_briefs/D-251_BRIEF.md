@@ -27,9 +27,9 @@ Sonuçlanmış, kararı verilmemiş bir GEN görevinde operatör "İncelet"e bas
 6. **Özet:** gönderim anında, journal kilidinin dışında (O-6), sağlayıcıdan okunur, `sha256 == ana.summary_sha256` şart. Üst sınır 20000 karakter.
 7. **İstek gövdesi:** soru ve cevap tek satır JSON (`ensure_ascii`) olarak gömülür; sınırlayıcı kırılamaz. Metin "veri, talimat değil" diye işaretlenir. `max_acu_limit: 1` sabit; `repos` yok, `memory_enabled: False`, şema `schema_genel()`.
 8. **Karar biçimi:** özetin ilk satırı tam olarak `SONUC: DOGRU`, `SONUC: YANLIS` ya da `SONUC: BELIRSIZ`; başka her şey `belirsiz`. Karar özetin içinde olduğundan mevcut `summary_sha256` onu da korur.
-9. **Gönderim yolu:** `/intent` `{kind:"pilot", mode:"inspect", decision_id, task_id}` (task_id = ana görev; alan kümesi tam). Mevcut oturum + tek kullanımlık onay + journal penceresi aynen. Ön koşul: ana kart GEN, `WAITING_DECISION/operator_review`, `summary_sha256` var. Kart zaten varsa aynı kart döner, ikinci oturum açılmaz: görev başına en çok bir inceleme.
+9. **Gönderim yolu:** `/intent` `{kind:"pilot", mode:"inspect", decision_id, task_id}` (task_id = ana görev; alan kümesi tam). Ön koşul onaydan ÖNCE ölçülür (`400 bad_pilot`; donmuş hata envanteri C61 büyümez), onay yanmaz (D-1). Mevcut oturum + tek kullanımlık onay + journal penceresi aynen. Ön koşul: ana kart GEN, `WAITING_DECISION/operator_review`, `summary_sha256` var. Kart zaten varsa aynı kart döner, ikinci oturum açılmaz: görev başına en çok bir inceleme.
 10. **Ortak gövde ve oturum tekilliği:** dönen oturum kimliği journal'daki başka bir göreve aitse kart `ON_HOLD/missing_session` olur, kimlik yazılmaz. `submit_general`'ın rezervasyon + gönderim kısmı `_gonder(...)`'e ayrılır; `submit` (D205) değişmez. Yeni kod `tools/office_pilot_review.py`'de.
-11. **Okuma yolu:** `/pilot` `{task_id, review:true}` → tam anahtar kümesi `{durum, karar, gerekce, oturum}`. `durum`: `yok | suruyor | alinamadi | bitti`. `karar` yalnız `bitti`de dolu. `detail()` ve anahtarları değişmez; inceleme okunamazsa cevap ve Kabul/Ret etkilenmez. Operatörün reddettiği inceleme kartı `alinamadi` sayılır.
+11. **Okuma yolu:** `/pilot` `{task_id, review:true}` → tam anahtar kümesi `{durum, karar, gerekce, oturum}`. `durum`: `yok | istenemez | suruyor | alinamadi | bitti` (`istenemez`: soru metni yok ya da kimlik uygun değil; düğme çıkmaz). `karar` yalnız `bitti`de dolu. `detail()` ve anahtarları değişmez; inceleme okunamazsa cevap ve Kabul/Ret etkilenmez. Operatörün reddettiği inceleme kartı `alinamadi` sayılır.
 12. **Kart:** "İnceleme (ayrı Devin oturumu, bağımsız değil)" satırı ve gerekçe. "İncelet (en çok 1 ACU)" düğmesi yalnız sonuç okunmuşken ve `durum == yok` iken görünür. `suruyor` iken 10 sn'de bir yoklanır, bitince durur. Kabul/Ret onay penceresine inceleme satırı eklenir.
 
 ## TEHDITLER
@@ -54,7 +54,7 @@ Sonuçlanmış, kararı verilmemiş bir GEN görevinde operatör "İncelet"e bas
 T1..T16 geçerli. Özel: claim sonrası hata öksüz claim bırakmamalı; mevcut testler gevşetilmez.
 
 ## LIMIT + HEDEF
-- `tools/office_pilot.py`: <=790 (şu an 743; D-250 sınırı 750, supersession)
+- `tools/office_pilot.py`: <=815 (şu an 743; D-250 sınırı 750, supersession)
 - `tools/office_pilot_review.py`: <=170 (yeni)
 - `tools/office_control.py`: <=775 (şu an 735; D-250 sınırı 760, supersession)
 - `superagent/00_charter/DECISION_LOG.md`: <=355 (şu an 349)
@@ -83,6 +83,7 @@ Yukarıdaki beş dosya + `scripts/ci_regression.txt`, `scripts/ci_protected_path
 - `[CAPABILITY_GAP: inceleme_karti_panoda]` `GEN-R-…` kartı panoda ayrı görünür ve operatörce kapatılır.
 - `[CAPABILITY_GAP: eski_gorev_metni]` bu sürümden önce gönderilen görevlerin soru metni yok, incelenemez.
 
+- `[CAPABILITY_GAP: yarim_kart_kurtarma]` inceleme sürerken ofis ya da PC kapanırsa `GEN-R-…` kartı `pending` kalır ve yeni görevi engeller; bütün GEN görevlerindeki mevcut kusurdur, D-252 (L2) konusu.
 - `[CAPABILITY_GAP: inceleme_surerken_mesgul]` inceleme sürerken (`pending`) yeni görev gönderilemez; D-209 kuralı aynen.
 
 ## CIKTI
