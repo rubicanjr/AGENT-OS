@@ -1,0 +1,60 @@
+{
+ "decision_id": "D-254",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "f2065ebc881ff873820c2afedf63f59b6d04da2f",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 5,
+ "report_sha256": "e7a52e6373b43b333378cb7673c943e99fc9ef046648dbbd1ba99a7449ab9192",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Delta inceleme. O-1/O-2 kod akisiyla reddedildi, D-1..D-5 kabul edilen sinir; gerekce D-254_REPORT.md kapanis bolumunde.",
+ "kanit": [
+  {
+   "komut": "git diff --stat b0d2818 HEAD -- tools/office_pilot_durdur.py tools/office_control.py office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -3 HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff b0d2818 HEAD -- tools/office_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "git diff b0d2818 HEAD -- tools/office_control.py office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"KILIT\\|def ayarla\\|def isle\\|def niyet\\|def uygula\\|def hedef\\|SURUYOR\\|SONUC\\|ILK\\|ACILIS\\|BEYAN_VAKA\\|def istek\" tools/office_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,120p' tools/office_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '108,200p' tools/office_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '200,300p' tools/office_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def _now\\|def locked\\|^LOCK\\|RLock\\|def require\\|UNCERTAIN\" tools/office_stream.py tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def valid_proof\\|ERRORS\\|def card_for\\|def events\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"async function checkIntents\" -A 22 office3d/office3d_console.js",
+   "exit": 0
+  }
+ ]
+}

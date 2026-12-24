@@ -1,7 +1,7 @@
 # D-254 RAPOR — karttan operatör onaylı "Durdur"
 
 ## Gerçek Durum (kanıta bağlı)
-Kod ve testler yama olarak hazır; bağımsız inceleme (yüksek 0, orta 3, düşük 6) ve gerçek tarayıcı denemesinin iki bulgusu `D-254-ek.patch` ile işlendi. BUILDER commit, verify ve merge YAPMADI. Ek için delta inceleme, CI ve gerçek tarayıcıda yineleme YAPILMADI. Gerçek DELETE gönderilmedi, gerçek oturum sonlandırılmadı.
+Kod ve testler yama olarak hazır; bağımsız inceleme (yüksek 0, orta 3, düşük 6) ve gerçek tarayıcı denemesinin iki bulgusu `D-254-ek.patch` ile işlendi. Verify kaydı ve merge YAPILMADI. Ek için delta inceleme yapıldı (aşağıda); CI bu PR'da ölçülür, gerçek tarayıcıda yineleme YAPILMADI. Gerçek DELETE gönderilmedi, gerçek oturum sonlandırılmadı.
 Taban: `master` `4976c7efdf8b45bbd1d320776603363196b25ee8` + D-257 yaması ve eki (merge edilmedi). D-257 değişirse konsol yeniden ölçülür.
 
 ## Ölçümler (Linux, sahte sağlayıcı)
@@ -64,3 +64,9 @@ T1: `office_pilot.py` ve `evaluate` değişmedi. T4: `exit` varsayımı ve süre
 
 ## Açık gap'ler
 Brief'teki gap listesi geçerlidir. Yeni: `[CAPABILITY_GAP: onekli_delete_olculmedi]`, `[CAPABILITY_GAP: onay_penceresi_diger_dugmeler]`. Kapanan: `kart_silinince_ilerleme_yok`.
+
+## Kapanış: delta inceleme (deepseek, `f2065eb`: yüksek 0, orta 2, düşük 5)
+- O-1, O-2 reddedildi: `onceki_surec` yalnız `card_for` ile günlükten kurulmuş kart için çalışır. `card_for` ve `events` aynı `journal()` dosyasını kilit altında okur; dosya yalnız eklenir. Kart varsa olayı da vardır, bu yüzden `ILK[task]` hatası ve her yoklamada yeniden okuma oluşmaz. Günlük elle kesilirse kart da kaybolur ve 503 doğru davranıştır.
+- D-1: inceleyici de pratikte ulaşılamaz diyor; sonuç kapalı kalma yönündedir.
+- D-2 kabul: `durdur-beyan-GEN-02` numarası `GEN-0` kapanışında da geçer (ölçüldü). Kapanış kapısını açmaz; kapıyı `bitis` beyanı açar, numara yalnız kayıttaki etikettir.
+- D-3 kabul: en çok 1,5 sn, dolan onay yeniden istenir. D-4: damga biçimi `stream._now` ile sabittir. D-5: yazım farkı; `sonuc_hazir` metni yazılamadığını zaten söyler.

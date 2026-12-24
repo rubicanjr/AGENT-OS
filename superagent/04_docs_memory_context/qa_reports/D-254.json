@@ -12,5 +12,5 @@
   "trap_raporu": 5
  },
  "total": 38,
- "not": "limit_pay 3: alti dosyada limit supersession, konsolda dar pay. Bagimsiz kod incelemesi, CI, Windows ve gercek saglayici olculmedi."
+ "not": "limit_pay 3: alti dosyada limit supersession, konsolda dar pay. Bagimsiz inceleme yuksek 0; CI PR'da olculur. Windows tarayicisi ve gercek saglayici olculmedi."
 }
