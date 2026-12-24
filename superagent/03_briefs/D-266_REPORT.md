@@ -29,7 +29,7 @@ Kapanışta, inceleme sonucu eklenerek yazılır. Dosyaya yazılmadı.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/agent_loop.py` | 390/400 | `906354c08da35d97168af25f263ed6621834bd732d50465e5af6e34145c0a89b` |
+| `tools/agent_loop.py` | 396/400 | `b6c2fe2e829f00b681c54850298ae3cf0e68f8f131dd546dbb5fc69ce564506b` |
 | `scripts/ci_regression.txt` | 35/38 | `d82e41aa8ce5684cd25fa650e5d7c8eb175f96c8dfc24512f4b83a25cd92dee1` |
 | `scripts/office_verifier_d266.ps1` | 121/135 | `239c58d472fe35c4c963a4a6fb3c8aa71802027b3ab24f2b1d6dc298259db32b` |
 | `superagent/03_briefs/D-266_BRIEF.md` | 79/140 | `a3a51ca64f31d3eaf2719a1ca4f1c8605f2eabe0377425348ad3c39c4b261d34` |
@@ -41,3 +41,9 @@ T1 dondurulmuş dosyaya yazılmadı · T4 yalnız koşulan ölçümler yazıldı
 
 ## Açık kalanlar
 Brief'teki gap'ler. Depoya commit, push, PR, verify kaydı ve denetim YAPILMADI.
+
+## Kapanış: bağımsız inceleme (deepseek, `e2fc6be`: yüksek 0, orta 2, düşük 3)
+- İnceleme öncesi ek: maskelenemeyen durum da "yazılamadı" sayılır; D266-3 bunu ölçer.
+- O-1 kabul: dosya tektir ve başarılı her yazım önceki koşunun kaydını zaten siler. Yazılamadığında silmek, devam noktasını kaybettirir ama yanlış adımdan devamı önler.
+- O-2 beyan: kaydı yazılamayan duraklama `ok: false` döner ve `eval_runner` onu başarısız ölçüm sayar; `error` alanı nedeni ayırır.
+- D-1 beyanlı; D-2 yeni değil (`scrub` da özyinelidir); D-3 kabul: test sayısını `ci_regression.txt` ölçer.
