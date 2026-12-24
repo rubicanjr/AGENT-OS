@@ -207,6 +207,7 @@ class KurtarmaTests(unittest.TestCase):
         self.yeni()
         self.assertEqual(self.surdur((359, red()), (1, OSError("ag")), (1, CALISIYOR), (359, red())), BITTI)
     def test_r04_ag_hatasi_sayilmaz(self):
+        self.acl_sahte()
         ag = [http.client.IncompleteRead(b""), ssl.SSLCertVerificationError("x"), PermissionError(13, "x"),
               TimeoutError(), OSError("x")]
         self.yeni()
@@ -231,7 +232,18 @@ class KurtarmaTests(unittest.TestCase):
             with patch.object(pilot.evidence, "blobs_match", side_effect=[ValueError("source_sha")] * n + [True] * 9):
                 self.assertEqual(self.surdur(task="D205-VAL", son=cevap("exit", None, iyi)), son)
             self.assertEqual(self.get, 10)
+    def acl_sahte(self):
+        """Windows'ta her genel gonderim soru metninin ACL'i icin PowerShell acar. Cok satirli tablolarda konu bu degil:
+        izin adimi atlanir, metin yine diske yazilir. Gercek ACL yolu acl_sahte cagirmayan testlerde kosar."""
+        def yaz(yol, metin, owner=False):
+            Path(yol).write_text(metin, encoding="ascii")
+            return True
+        for ad, sahte in (("protect_directory", Mock()), ("_win_acl_write", yaz)):
+            p = patch.object(control, ad, sahte)
+            p.start()
+            self.addCleanup(p.stop)
     def durum_tablosu(self, task, iyi, bozuk, kabul, hazirla):
+        self.acl_sahte()
         for status, detail, son in [*[("exit", d, kabul) for d in (None, "", "finished")], ("suspended", "inactivity", kabul),
                                     *[("exit", d, DURDU) for d in ("error", "working", "user_request", "inactivity", "yeni")],
                                     *[(s, k, kabul if KOTA_KABUL else DURDU) for k in KOTA for s in ("suspended", "exit")],
@@ -394,6 +406,7 @@ class KurtarmaTests(unittest.TestCase):
             self.assertEqual(control.main(["--serve"]), 0)  # kurtarma yuklenemese de servis acilir
         self.assertEqual((srv.serve_forever.call_count, self.uyari("bekci baslatilamadi")), (1, 2))
     def test_r13_ciktida_sir_yok(self):
+        self.acl_sahte()
         os.environ.update(DEVIN_API_KEY="gizli-anahtar", DEVIN_ORG_ID="org-" + "a" * 32)
         cikti = ""
         for y in ((288, red(401)), (60, red(404)), (3, red(429)), (10, ValueError("gizli hata " + SID)),
@@ -547,6 +560,7 @@ class KurtarmaTests(unittest.TestCase):
         self.assertEqual((self.uyari("ayar_eksik"), self.uyari("yerel_hata"), len(self.beklemeler)), (0, 1, kurtarma.YEREL - 1))
         self.assertEqual(self.acilis(), BITTI)
     def test_r22_http_siniflari(self):
+        self.acl_sahte()
         ortam = dict(DEVIN_API_KEY="k", DEVIN_ORG_ID="org-" + "a" * 32, AGENT_OS_PILOT_QUOTA_ONLY="confirmed")
         for kod in (401, 403, 404, 429, 500):
             yanit = SimpleNamespace(status=kod)  # read yok: red govdesi okunmaz

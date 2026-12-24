@@ -52,6 +52,8 @@ Servis yeniden başladığında bekleyen her pilot kartını (D205, GEN ve D-251
 | `test_pilot_inceleme` | çıkış 0, 16 OK | çıkış 0, 16 OK |
 | `office_control` | çıkış 0, 62 OK | çıkış 0, 62 OK |
 
+**CI süresi:** `a3d583f`'te Windows işi 25 dakika sınırında iptal edildi; hiçbir test düşmedi. `test_pilot_kurtarma` orada 251 sn sürdü ve iki kez koşuyordu. İki değişiklik yapıldı: çok satırlı R4 ağ, R5, R13 ve R22 testleri soru metninin Windows ACL adımını sahte koşar, diğerleri gerçeğini; allowlist `tests` listesinden `test_office_pilot` ve `test_pilot_genel` çıktı, çünkü aynı işte `ci_verify.ps1` ikisini zaten ikişer kez koşuyor.
+
 Yeni testlerin hatayı yakaladığı, koda bilerek konan 19 hatayla ölçüldü: 17'sinde test düştü, 2'sinde test süresi doldu.
 
 Ölçülmeyenler: Windows, CI, gerçek sağlayıcı.
