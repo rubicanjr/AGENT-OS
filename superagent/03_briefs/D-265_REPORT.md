@@ -54,11 +54,11 @@ Kapanışta, inceleme sonucu eklenerek yazılır. Dosyaya yazılmadı.
 |---|---|---|
 | `tools/redaction.py` | 215/225 | `9a06147ec6703cfd2554e7a81744095ae30e729a9e89908a6663400c557bff2d` |
 | `tools/incident_log.py` | 168/170 | `ba1facdc37dbe78b6da854c6223a9b7d1e01372d73b35fbf669e02d49655ec03` |
-| `tools/approvals.py` | 320/330 | `87033bad8eb1c5bb8bcee30bc7b64baa9260933df3a6980fbda8519d6378fc75` |
-| `tools/test_approvals.py` | 189/200 | `fa9226b8cc24b567d61a45ef4f7ce9f6a38510500fe9a8ca568643f0800f3b76` |
+| `tools/approvals.py` | 320/330 | `837c7e455e78f9e219f0f39ed80d51eb0eb4973bcf2129fe80d1e68896dd2718` |
+| `tools/test_approvals.py` | 189/200 | `007232e8b8c6f4feebd961b3bda966ad56eae0494a7a9c27e57888bb38ad31f0` |
 | `scripts/ci_regression.txt` | 34/38 | `c25227566db0097c58e30e9ab2001c1c15bd20a0f87d65fdfa5f188d3c93b5b3` |
 | `scripts/office_verifier_d265.ps1` | 121/135 | `4f0139496ea1d570e0f096d5f0912fca4a442d5b864d0f2a0e0a71186a9b655d` |
-| `superagent/03_briefs/D-265_BRIEF.md` | 95/140 | `6579236404b8f9557584108ae3503d52fc8ed8f86af693cf0dc5240d7f3d98a7` |
+| `superagent/03_briefs/D-265_BRIEF.md` | 95/140 | `1508f5ad3489cb4de6b62364aae9c553b5751d36e9b48bdc5343a223041f71c7` |
 | `superagent/03_briefs/D-265_allowlist.json` | 56/80 | `c8141d1884102424df9c146d9a0dfc81fe2dec0ae7358217e294c3aa596d78ee` |
 | `superagent/04_docs_memory_context/qa_reports/D-265.json` | 16/32 | `3f0be3c6faca98256c8e3322f05e3eaaa4cc975f0e9ce31a8a92c770ee721b4e` |
 
@@ -69,3 +69,10 @@ T1 dondurulmuş dosyaya yazılmadı · T4 yalnız koşulan ölçümler yazıldı
 - Brief'teki gap'ler.
 - `tests` listesinde yalnız en hızlı modül (`incident_log`) var: karar kapısı en az bir modül ister, diğerleri `ci_regression.txt` ile aynı işte zaten koşuyor.
 - Depoya commit, push, PR, verify kaydı ve denetim YAPILMADI.
+
+## Kapanış: bağımsız inceleme (deepseek; ilk tur `50564c1`: yüksek 0, orta 2, düşük 5; delta `4312786`: yüksek 0, orta 1, düşük 4)
+- İlk tur O-1/O-2 düzeltildi: maskeleme hatası artık `False` diye yutulmaz, çağırana çıkar; eski dosya kalır.
+- [CAPABILITY_GAP: kisa_ve_ic_ice_deger] (delta O-1): alan adına bakan kural 4 karakterden kısa değerde ve değeri sözlük olan alanda (`{"token": {"v": "..."}}`) çalışmaz; yalnız biçimi belli değerler kapanır.
+- [CAPABILITY_GAP: arac_adi]: `checkpoint.json` içindeki `tool` alanı maskelenmez.
+- D-1: maskeleme hatasında koşu durur; duraklatma yolu D-266'da ele alınır.
+- D-2, D-3 kabul: `approvals` ve `redaction` testleri `ci_regression.txt` ile koşar; maskelenen JSON metninin boşlukları değişir.
