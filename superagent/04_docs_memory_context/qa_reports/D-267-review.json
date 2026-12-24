@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-267",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "1f622bd42eb13552a28415aa0abaaf062e9a6aec",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 5,
+ "report_sha256": "f84e237583dc8b55e1c10a3d1887c5e3e3842d8bc46cc9bd3a655baf1587d7a2",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Tek tur; sonrasinda yalniz D-266 delta kapanisi birlestirildi.",
+ "kanit": [
+  {
+   "komut": "git log --oneline -3 && git rev-parse HEAD && git diff --stat 731363e HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"run_intent\\|def do_POST\\|def _intent\\|/intent\" tools/office_control.py | head -60",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 460,540p tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 274,300p tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"detail_nonce\\|approval\" tools/office_control.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "grep -rn \"detail_nonce\" tools/ office3d/ | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"SAFE_RE\\s*=\\|TASK_RE\\s*=\\|ACT_RE\\s*=\\|STATUS_RE\\s*=\\|ROLE\" tools/office_control.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "ls tools/redaction.py && grep -n \"def has_secret\" -A 12 tools/redaction.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -rn \"durdur\\|stop\" tools/office_control.py | sed -n 1,25p",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"ALANLAR\\s*=\\|BEYAN\\s*=\\|def niyet\" -A 6 tools/office_pilot_durdur.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"function push\" -A 8 office3d/office3d_chat.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"innerHTML\" office3d/office3d_chat.js office3d/office3d_console.js | head",
+   "exit": 0
+  }
+ ]
+}

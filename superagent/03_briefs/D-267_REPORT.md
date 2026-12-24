@@ -68,7 +68,7 @@ S8, K1 ve K3 korunması gereken davranışı ölçer: eski günlük bayt bayt ay
 | `tools/test_gizli_girdi.py` | 153/200 | `011617e6ed7236ecac2bd25e0643521717974f701695bd11da4f12250d32edd2` |
 | `scripts/office3d_d267_test.mjs` | 43/60 | `e074c2df568095c0fb14f25b0f06e7bf5e9f5d3c8bb0918c65edf2518b574240` |
 | `scripts/ci_verify.sh` | 87/90 | `b8bd692d554ba729424ad5d1a60c97816b16950d09a7582c3526775088689c0b` |
-| `scripts/ci_regression.txt` | 39/42 | `7de2cb64bc17932ced4c9d41912fde531d26e9b9f07902a314495d644eefc436` |
+| `scripts/ci_regression.txt` | 40/42 | `3b6db78c109efec0ef79bac119d61bf53263c6bdd435494b3af0cba48d55b08c` |
 | `scripts/ci_protected_paths.txt` | 53/56 | `b8b1fba7d0ffc4bc0b51d8a386b9e3239f8d7c1fca7b409eb13a216f771386c3` |
 | `scripts/office_verifier_d267.ps1` | 121/135 | `042299d3d940a14c1f2233490e76f25e37d6f79835de1b44ed11d7f81503bddf` |
 | `superagent/03_briefs/D-267_BRIEF.md` | 63/130 | `f3edf1652c83680183af17ff2207d9ebac37a5186e0e27b496c17c14a9f27216` |
@@ -85,3 +85,10 @@ T1: allowlist dışı dosya değişmedi. T4: ölçülmeyen sayı yok. T5: en dar
 
 ## Açık gap'ler
 Brief'teki beş gap geçerlidir.
+
+## Kapanış: bağımsız inceleme (deepseek, `1f622bd`: yüksek 0, orta 1, düşük 5)
+- İnceleyici testleri koşmadı. Ana oturum `test_gizli_girdi`'yi koştu (8/8, Linux); `office3d_d267_test` yalnız yazan oturumda koştu (3/3), CI'da yeniden ölçülecek.
+- O-1 kabul: `desk-Setup2024` gibi adlar da reddedilir. Hiçbir şey yazılmadan durur, operatör adı değiştirir. GEN kimlikleri etkilenmez.
+- O-2, O-4 kabul: salt okunur `/pilot` yollarında serbest metin yoktur; JSON `bytes` üretmez.
+- O-3 kabul: yeni test `ci_regression.txt` ile koşar (D-262: aynı test iki kez koşmaz).
+- D-1, D-2 beyanlı. D-261 bu karardan önce merge edilmelidir.
