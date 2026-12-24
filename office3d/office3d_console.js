@@ -59,7 +59,7 @@ function install() {
   msg.value = "office console commit"; msg.placeholder = "commit mesaji"; fMsg.append(msg);
   const fEmit = mk("div", "ctl-row"), eTask = mk("input"), eRole = mk("input"), eAct = mk("input"), eSt = mk("input");
   eTask.placeholder = "T1"; eTask.size = 3; eRole.placeholder = "BUILDER"; eRole.size = 5;
-  eAct.placeholder = "TRANSITION:IN_PROGRESS"; eAct.size = 8; eSt.value = "OK"; eSt.size = 3;
+  eAct.placeholder = "TRANSITION:IN_PROGRESS"; eAct.size = 8; eSt.value = eSt.placeholder = "OK"; eSt.size = 3;
   fEmit.append(mk("span", "ctl-sec", "emit"), eTask, eRole, eAct, eSt);
   const fGen = mk("div", "ctl-row"), gText = mk("input"), gAcu = mk("input");
   gText.placeholder = "genel görev metni (GEN-… için)"; gText.size = 24; gText.maxLength = 2000;
@@ -508,8 +508,8 @@ async function refreshPilot() {
 function clearRejected(kind, sent) {
   for (const [key, field] of { pilot: [["task_text", ui.gText]], commit: [["message", ui.msg]],
     emit: [["task_id", ui.eTask], ["role", ui.eRole], ["action", ui.eAct], ["status", ui.eSt]] }[kind] || [])
-    if (sent[key] && field.value.includes(sent[key]) && !(selected && field === ui.eTask))   // secili kartin kimligi panodan gelir
-      field.value = field === ui.eSt ? "OK" : field === ui.eRole ? selected?.[3] || "" : "";
+    if (sent[key] && field.value.includes(sent[key]) && !(field === ui.eTask && field.value === selected?.[1]))   // secili kartin kimligi panodan gelir, korunur
+      field.value = field === ui.eRole ? selected?.[3] || "" : "";
   ui.warn.textContent = "Gizli değer alandan silindi";
 }
 async function post(kind, did, version) {

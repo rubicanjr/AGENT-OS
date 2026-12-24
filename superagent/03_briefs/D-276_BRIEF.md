@@ -28,7 +28,7 @@ Sağlayıcının yazdığı gizli değer kartta ve Kabul/Ret penceresinde görü
 3. **Kalıp:** `redaction.mask_ekran` = `mask_secrets` (D-261, JWT dahil) + konsolun D-269 ad=değer kalıbı. `mask_secrets` tek başına `parola:` ve `şifre:` adlarını tanımaz. Yeni gizli değer kalıbı yok; iki yeni ifade yalnız değerin nerede bittiğini bulur.
 4. **Bilinen anahtar:** servisin `DEVIN_API_KEY` değeri biçimi ne olursa olsun kapatılır.
 5. **Bildirim:** yanıta yalnız değer kapatıldıysa `maskeli: true` eklenir. Ekran "gizli değer maskelendi" yazar. Değer yoksa yanıt ve metin bayt-aynıdır.
-6. **Ret sonrası temizlik:** yalnız `message_contains_secret` yanıtında. Balon metni silinir; görev metni, commit mesajı ya da emit alanları boşalır. Yanıt gelmeden yazılan yeni metin silinmez. Ekran arada değişse de çalışır.
+6. **Ret sonrası temizlik:** yalnız `message_contains_secret` yanıtında. Balon metni silinir; görev metni, commit mesajı ya da emit alanları boşalır. Kimlik alanı yalnız seçili kartın kendi kimliğini taşıyorsa korunur; rol seçili kartın rolüne döner. Yanıt gelmeden yazılan yeni metin silinmez. Ekran arada değişse de çalışır.
 7. İnceleme oturumuna giden istek ham özeti taşımaya devam eder; bu veri yoludur, ekran değildir.
 
 ## DONDURULMUS
@@ -45,13 +45,15 @@ Allowlist'teki `unfrozen` yolları.
 
 ## SELF-TEST LISTESI
 `tools/test_gizli_ekran.py`: E1 özet maskeli ve SHA256 ham, E2 kapanış ham SHA256 ile, E3 gizli değer yoksa bayt-aynı, E4 değişmiş metin yine `summary_mismatch`, E5 inceleme gerekçesi, E6 konsolun reddettiği değer ekranda kalmaz, E7 süre.
-`scripts/office3d_d276_test.mjs`: Y1-Y7 ret sonrası temizlik, M1-M3 bildirim.
+`scripts/office3d_d276_test.mjs`: Y1-Y9 ret sonrası temizlik, M1-M3 bildirim.
 
 ## CAPABILITY GAPS
 - `[CAPABILITY_GAP: tanimsiz_bicim]` Adı ve biçimi belli olmayan değer, düz sözcük parola (`parola: kedisever`) ve satırlara bölünmüş değer maskelenmez.
 - `[CAPABILITY_GAP: fazla_maske]` `desk-Setup2024` gibi adlar ve belgedeki uydurma anahtar örnekleri de maskelenir. Operatör ham metni sağlayıcı ekranında görür.
 - `[CAPABILITY_GAP: kontrol_anahtari]` Kontrol anahtarı biçiminden tanınmazsa özette kapatılmaz; `office_pilot.py` onu bilmez.
 - `[CAPABILITY_GAP: gonderilmemis_metin]` Yalnız gizli değer reddinde silinir. Bağlantı kopuksa ya da istek başka nedenle düşerse sohbet balonu durur.
+- `[CAPABILITY_GAP: metin_kaybi]` Ret sonrası görev metni alanının tamamı silinir; operatör metni yeniden yazar. Bilinçli veri kaybı: sunucu değerin yerini bildirmez.
+- `[CAPABILITY_GAP: tanimsiz_bicim_cok_kelime]` Tırnaksız çok kelimeli değerde en çok ilk kelime maskelenir: `password=Kirmizi9 kedi masada` → `password=[ENV:REDACTED] kedi masada`. `parola: Kirmizi9 kedi masada` düz yazı sayılır ve hiç maskelenmez. Tırnaklı değer bütün kapanır.
 - E-posta ve telefon maskelenmez; kapsam gizli değerdir.
 
 ## REDDEDILENLER

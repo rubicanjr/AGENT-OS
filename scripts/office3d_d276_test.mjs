@@ -53,7 +53,8 @@ const gonder = async kind => { ui.did.value = "D-125"; await run(kind); await be
 ui.eTask.value = "GEN-01"; ui.gText.value = "  dene " + DEGER + " "; await gonder("pilot");
 check("Y4 gorev metni silinir, gorev kimligi kalir, aciklama var", giden.task_text.includes(DEGER) && ui.gText.value === "" && ui.eTask.value === "GEN-01" && ui.warn.textContent.includes("silindi"));
 ui.eTask.value = DEGER; ui.eRole.value = "BUILDER"; ui.eAct.value = DEGER; ui.eSt.value = DEGER; await gonder("emit");
-check("Y5 emit alanlari silinir", [ui.eTask, ui.eRole, ui.eAct].every(f => f.value === "") && ui.eSt.value === "OK");
+check("Y5 emit alanlari silinir", [ui.eTask, ui.eRole, ui.eAct, ui.eSt].every(f => f.value === "") && ui.eSt.placeholder === "OK");
+ui.eSt.value = "OK";
 ui.eTask.value = "GEN-01"; ui.gText.value = DEGER; yanitta = () => { ui.gText.value = "yeni temiz metin"; }; await gonder("pilot");
 check("Y6 yanittan once yazilan yeni metin silinmez", ui.gText.value === "yeni temiz metin");
 yanitta = () => {}; hata = "invalid_pilot"; ui.gText.value = "temiz metin"; await gonder("pilot");
@@ -67,5 +68,11 @@ check("M2 Kabul penceresinde bildirim", sorular.at(-1).startsWith("Özet · " + 
 maskeli = false; m = await sec();
 made.find(n => n.text === "Kabul").listeners.click(); await bekle();
 check("M3 maskesiz ozette bildirim yok", m.includes("Bulunan 42") && !m.includes(NOT) && sorular.at(-1).startsWith("Özet:\nBulunan 42"));
+hata = "message_contains_secret";
+const seciliEmit = async kimlik => { ui.did.value = "D-209"; ui.eTask.value = kimlik; ui.eRole.value = "BUILDER"; ui.eAct.value = DEGER; ui.eSt.value = "OK"; await run("emit"); await bekle(); };
+await sec(); await seciliEmit(DEGER);
+check("Y8 kart seciliyken kimlik alanindaki gizli deger silinir", giden.kind === "emit" && giden.task_id === DEGER && ui.eTask.value === "" && ui.eAct.value === "");
+await sec(); await seciliEmit("GEN-01");
+check("Y9 secili kartin kendi kimligi ve rolu korunur", giden.task_id === "GEN-01" && ui.eTask.value === "GEN-01" && ui.eRole.value === "BUILDER" && ui.eAct.value === "");
 console.log(`D-276 PASS ${passed} FAIL ${failed}`);
 process.exit(failed ? 1 : 0);

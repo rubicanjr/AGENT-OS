@@ -28,7 +28,7 @@
   "office3d/office3d_console.js": "Maskeli bildirimi (kart, inceleme, karar penceresi) ve clearRejected.",
   "office3d/office3d_chat.js": "Reddedilen balonun silinmesi.",
   "tools/test_gizli_ekran.py": "Yeni cevrimdisi testler E1-E7; degerler uydurma.",
-  "scripts/office3d_d276_test.mjs": "Yeni ekran testleri Y1-Y7, M1-M3.",
+  "scripts/office3d_d276_test.mjs": "Yeni ekran testleri Y1-Y9, M1-M3.",
   "scripts/ci_verify.sh": "Yalniz office3d_d276_test satiri.",
   "scripts/ci_regression.txt": "Yalniz test_gizli_ekran 7 satiri; silme ve azaltma yok.",
   "scripts/ci_protected_paths.txt": "Yalniz yeni test dosyasi; silme yok.",

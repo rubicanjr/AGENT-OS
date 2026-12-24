@@ -115,4 +115,4 @@ def sonuc(task, fetch=pilot.api):
         return dict(yanit, durum="alinamadi")
     verdict, gerekce = karar(ozet_oku(inc, fetch))
     kopya = pilot.ekran(gerekce)
-    return dict(yanit, durum="bitti", karar=verdict, gerekce=kopya, **({"maskeli": True} if kopya != gerekce else {}))
+    return dict(yanit, durum="bitti", karar=verdict, gerekce=kopya, **({"maskeli": True} if isinstance(gerekce, str) and kopya != gerekce else {}))
