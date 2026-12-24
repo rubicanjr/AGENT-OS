@@ -86,6 +86,10 @@ Bu deneme, madde 8'in önerilen 10 görevlik ölçüm penceresinden **önce** ya
 Sonuç `PILOT_MADDE7_KABUL.md` sonuna ek olarak yazılır; eski metin değişmez. Her satırda commit, saat, görev kimliği ve sonuç bulunur. Yüzde yalnız operatör kabulünden sonra değişir.
 
 ## Prova (2026-12-24, Linux, sahte sağlayıcı)
-3-10. adımların ölçülebilen koşulları geçti: tek oturum, tek gönderme isteği, tek durdurma isteği; geri ve ileri geçişte günlük SHA256 değeri değişmedi. 11-12. adımlar (D-253), Windows, gerçek sağlayıcı ve BUILDER'ın hareketleri ölçülmedi.
+İkinci prova `d-268-jwt` `a8ea0a7` üzerinde yapıldı. 1-10. adımların ölçülebilen koşulları geçti: Görev 1 için tek oturum, tek gönderme ve tek durdurma isteği; geri ve ileri geçişte günlük SHA256 değeri değişmedi.
 
-Çıkan beş bulgu (4 orta, 1 düşük) D-259 ve D-264'te ele alınır. **Bu ikisi merge edilmeden deneme başlamaz.**
+İlk provanın bulgularından P-1, P-2, P-3 ve P-5 kapandı. **P-4 kısmen açık:** `stable` ilerlerse güncele dönüş başka SHA'ya gider. Bu yüzden 1. adımdan önce `git config --local agentos.guncelleme off` çalıştırılır, deneme bitince eski değerine alınır.
+
+Yeni bulgular 1 orta, 5 düşük. Orta olan: sağlayıcının özetinde gizli değer varsa ekranda açık görünür (Y-1); 6. durma koşulu geçerlidir. 9. adımda açık kart sayısı elle doğrulanır, çünkü geri dönüş komutu karar bekleyen kartı reddetmez.
+
+11-12. adımlar (D-253), Windows, gerçek sağlayıcı, BUILDER'ın yazma ve kalkma hareketleri ölçülmedi.
