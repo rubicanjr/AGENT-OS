@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-252",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "be0dcfba1a07cff8b204c258770a4a764ce3b987",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 4,
+ "report_sha256": "37dcc908401baa863a2bfb2248bb76208033b93cb026cee23e664df870743118",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "On inceleme (D-252_PRE_REVIEW.md) yuksek 0 orta 5 dusuk 4; bulgularin durumu D-252_REPORT.md'de. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^def \\|^KOTA\\|^SESSION\\|^TASK_GEN\\|^UNCERTAIN\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '430,445p;548,645p' tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '730,850p' tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"main(\\|--serve\\|baslat\" tools/test_office_control.py tools/office_control.py | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '33,60p' tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -c \"def test_\" tools/test_pilot_kurtarma.py; grep -n \"def test_\" tools/test_pilot_kurtarma.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/test_pilot_kurtarma.py --self-test",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"regresyon\\|regression\\|asgari\\|count\" scripts/ci_gate.py | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/office_pilot.py tools/office_pilot_kurtarma.py tools/test_pilot_kurtarma.py tools/office_control.py scripts/ci_regression.txt scripts/ci_protected_paths.txt superagent/10_operations_runbooks/D-210_PILOT.md superagent/00_charter/DECISION_LOG.md",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '277,302p;430,441p' tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"D-252\" superagent/00_charter/DECISION_LOG.md; grep -rn \"completed\" superagent/03_briefs/D-252_BRIEF.md | head -5; ls tools/office_view.py tools/office_control.py",
+   "exit": 0
+  }
+ ]
+}
