@@ -243,6 +243,7 @@ def self_test():
         g(up, "add", "-A"); g(up, "commit", "-q", "-m", "ilk"); g(up, "push", "-q", "origin", "HEAD:master")
         if stable: g(up, "push", "-q", "origin", "HEAD:stable")
         subprocess.run(["git", "clone", "-q", origin, work], check=True)
+        g(work, "config", "maintenance.auto", "false"); g(work, "config", "gc.auto", "0")  # arka plan bakiminin gecici kilidi iz() olcusunu bozar
         return up, work
 
     def ilerlet(up, promote=True):

@@ -29,7 +29,7 @@ Taban `a0370d30db274c24d509c0ef4bef2a92e7332cbe`. Bütün ölçümler yerel Linu
 ## Dosyalar
 | Dosya | Satır | SHA256 |
 |---|---|---|
-| `scripts/ofis_guncelle.py` | 414 | `3e3e872098caed26e16b2a677522075bb0a1cf88057c43597c4ef38388a15a4f` |
+| `scripts/ofis_guncelle.py` | 415 | `3190fb87f5219dcaefeb8891dd4847c4ca4e06da6b936d0c20d65f097c2c395a` |
 | `scripts/office_verifier_d259.ps1` | 121 | `60f6880a52c4ec9c3d6eb0b34c92065b7742564e0dc8eb44ec55cf355270c114` |
 | `superagent/03_briefs/D-259_BRIEF.md` | 82 | `a775c67c618be108c31bb52063d54bb62c90176f6baaa81bf26b5c84018cf777` |
 | `superagent/03_briefs/D-259_allowlist.json` | 43 | `cb479515c5915205a9bfe7e60d92002fce9faa7c74e484053421a7df6a440aed` |
@@ -61,3 +61,6 @@ T1 donmuş dosyaya yazılmadı · T4 ölçülmeyenler işaretli · T5 limit pay�
 - D2 kabul edilen sınır: `refs/ofis/onceki` silinmişse `--guncele-don` da reddeder; çıkış yolu `git switch master`. Bu ref'i yalnız güncelleme yazar.
 - D3 önceki turda kabul edildi. D4 beklenen akış.
 - Windows'taki gerçek gidiş dönüş ve eski sürümün yeni günlüğü okuması canlı denemede ölçülecek.
+
+## Kapanıştan sonra: ara sıra düşen test düzeltildi
+Birleşik ağaçta R6 ve R7 ara sıra düştü. Ölçülen neden: `iz()` `.git` altındaki bütün `*.lock` dosyalarını sayar; Git'in fetch sonrası arka plan bakımı `.git/objects/maintenance.lock` dosyasını kısa süre açar. Komutun kendisi doğru yanıt vermişti ve bu yola bakmaz. Test depolarında arka plan bakımı kapatıldı (`kur()`); ürün kodu değişmedi. Linux'ta dörderli paralel 120 koşunun 120'si 36/36.
