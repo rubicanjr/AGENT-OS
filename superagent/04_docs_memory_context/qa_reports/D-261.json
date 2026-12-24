@@ -12,5 +12,5 @@
   "trap_raporu": 5
  },
  "total": 36,
- "not": "limit_pay 3: memory ve memory_recall limitine 1-2 satir kaldi. dokuman_tutarlilik 3: MEMORY_RECALL.md satir ve test sayisi eski. Bagimsiz inceleme ve Windows kosusu yok."
+ "not": "limit_pay 3: memory ve memory_recall limitine 1-2 satir kaldi. dokuman_tutarlilik 3: MEMORY_RECALL.md satir ve test sayisi eski. Ilk surum incelendi (yuksek 1); bu surumun bagimsiz incelemesi ve Windows kosusu yok."
 }

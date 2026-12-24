@@ -177,6 +177,7 @@ def self_test():
     t("C15 credential CCR reddi", r["ok"] is False and r["out"] == leak and r["reason"] == "credential_present" and r["handle"] is None)
     leak = "# T\ndb redis://u:Uydurma%s@h/0\n\n\n\ngovde\n" % "P4r"; r = compress(leak, allow_lossy=True)
     t("C15b D-261 baglanti cumlesi CCR reddi", r["reason"] == "credential_present" and r["handle"] is None)
+    r = compress("# T\nbkz https://h.example/x?token=abc12345\n\n\n\ngovde\n", allow_lossy=True); t("C15c D-261 ad=deger sikistirmayi engellemez", r["reason"] == "adopted")
     it = ["HEAD", "A" * 40, "B" * 10, "C" * 5, "FOOT"]; b, b2 = fit_budget(it, 20), fit_budget(it, 5)
     t("C16 fit_budget oge dusurur", b["kept"] == [0, 3, 4] and b["reductions"] == [1, 2] and b["over_budget"] is False and b["text"] == "HEAD\n" + "C" * 5 + "\nFOOT" and b2["kept"] == [0, 4] and b2["over_budget"] is True and "A" * 40 not in b["text"])
     si = safety_info("S9"); t("C17 bilinmeyen sinif fail-closed", si["fail_closed"] is True and si["reversible"] is False and si["requires_ccr"] is True)

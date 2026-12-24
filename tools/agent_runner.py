@@ -4,11 +4,11 @@
 import json, os, re, sys, time, urllib.error, urllib.request
 try:
     from memory import MemoryLayer
-    from redaction import has_email, has_secret, mask_email, mask_secrets
+    from redaction import has_email, has_secret, mask_email, mask_secrets, mask_strict
     from structured_output import error_message, issue, repair_decision, validate_response
 except ImportError:  # paket olarak ice aktarimda
     from tools.memory import MemoryLayer
-    from tools.redaction import has_email, has_secret, mask_email, mask_secrets
+    from tools.redaction import has_email, has_secret, mask_email, mask_secrets, mask_strict
     from tools.structured_output import error_message, issue, repair_decision, validate_response
 BANNED = ["İşte sonuç", "Iste sonuc", "Umarım yardımcı", "Umarim yardimci", "Bir yapay zeka modeli olarak",
           "Adım adım düşünelim", "Adim adim dusunelim", "Umarım bu yardımcı olur"]
@@ -36,7 +36,7 @@ def scrub(text):
     for k in [os.environ.get(n) or "" for n in ENV_KEY.values()]:
         if len(k) >= 8:
             s = re.sub("|".join(re.escape(k[i:i + 8]) for i in range(len(k) - 7)), "[ENV:REDACTED]", s)
-    return mask_secrets(s)
+    return mask_strict(s)  # dar: JSON yanitinin alan degerini bozmaz
 
 
 def live_allowed():
@@ -101,9 +101,9 @@ class Runner:
         return {"selected": rt.get("default", "unknown"), "fallback": list(rt.get("fallback") or []),
                 "backend": backend, "model": model_name(backend), "binding": binding}
 
-    def _outbound(self, text):
-        # D-261: saglayiciya giden metin de maskelenir; e-posta yalniz paket pii_redaction isterse
-        s = scrub(text)
+    def _outbound(self, text, genis=True):
+        # D-261: giden metin maskelenir; sistem metni dar (sema ornegi bozulmaz); e-posta yalniz pii_redaction isterse
+        s = mask_secrets(scrub(text)) if genis else scrub(text)
         return mask_email(s) if ((self.package or {}).get("privacy_contract") or {}).get("pii_redaction") else s
 
     def _call(self, backend, user_message):
@@ -113,7 +113,7 @@ class Runner:
             return {"ok": False, "error": "NO_CREDENTIAL"}
         env, default = ENV_BASE[backend]
         body = json.dumps({"model": model_name(backend), "messages": [
-            {"role": "system", "content": self._outbound(self.context())}, {"role": "user", "content": self._outbound(user_message)}]}).encode("utf-8")
+            {"role": "system", "content": self._outbound(self.context(), genis=False)}, {"role": "user", "content": self._outbound(user_message)}]}).encode("utf-8")
         for attempt in (0, 1):
             req = urllib.request.Request((os.environ.get(env) or default).rstrip("/") + "/chat/completions", data=body,
                                          headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})

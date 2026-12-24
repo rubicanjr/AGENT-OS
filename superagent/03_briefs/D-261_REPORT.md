@@ -1,51 +1,61 @@
-# D-261 RAPOR — maskeleme açığı
+# D-261 RAPOR — maskeleme açığı (inceleme sonrası sürüm)
 
 ## Gerçek Durum (kanıta bağlı)
-Kod ve testler hazır. Commit, push, PR, verify, denetim ve bağımsız inceleme YAPILMADI. Windows ve gerçek sağlayıcı ÖLÇÜLMEDİ. Ölçüm tabloları `D-261_BRIEF.md` K-1 – K-5'tedir.
+İlk sürüm (`6209b84`) bağımsız incelemede yüksek 1, orta 5, düşük 4 aldı. Bu sürüm bulguları işler; **yeniden incelenmedi**. Commit, push, PR, verify ve denetim YAPILMADI. Windows ve gerçek sağlayıcı ÖLÇÜLMEDİ.
 
-## Sonuç
-| Yol | Önce | Sonra |
-|---|---|---|
-| Sağlayıcıya giden istek | Parola ve e-posta açık | İkisi de kapalı |
-| `MEMORY.md` yazımı | Parola açık | Kapalı |
-| `memory_recall` SQLite, sıkıştırma kopyası | Parola ve e-posta açık | Kapalı; gizli değer içeren metnin ham kopyası yazılmaz |
-| `trace.jsonl`, günlük, `incidents.jsonl`, `checkpoint.json` | Açık | **Hâlâ açık** (kapsam dışı, brief'teki gap'ler) |
-| Kişi adı | Açık | **Hâlâ açık** |
+## Bulgu kararları
+| Bulgu | Karar |
+|---|---|
+| O-1 yüksek, e-posta daraldı | Düzeltildi. Eski kalıp aynen içeride; iki istisna: git adresi ve paket sürümü |
+| O-2, D-4 ret kararı geniş | Düzeltildi. Ret yalnız dar kümeyle; ad=değer ne yanıtı ne sıkıştırmayı engeller |
+| O-3 sistem metni bozuluyor | Ölçüldü, doğru. Sistem metni ve sağlayıcı yanıtı dar maskelenir; açık kalanlar brief'te |
+| O-4 anahtar önünde harf | Düzeltildi. Tek istisna `task-`, `disk-` gibi dokuz sözcük + küçük harf/rakam ya da tek sözcük |
+| O-5 `tests` listesi | Değişmedi (ana oturum kararı): altı modül `ci_regression.txt` ile aynı işte koşuyor, ikinci koşu `windows` süresini uzatır |
+| O-6 beş modül korunan yol olsun | Öneri: `memory`, `memory_recall`, `privacy_log`, `fleet`, `compaction_policy` ayrı kararla `ci_protected_paths.txt`'e alınsın |
+| D-1 `memory_recall` kimliği | Değişmedi: kimlik maskeli metinden üretilir. Yeni kapsanan metin bir kez yinelenen satır açabilir |
+| D-2 `pass_word` | Eklendi; depoda yeni yanlış eşleşme 0 |
 
-Sıkıştırma kopyasında yalnız e-posta içeren metin reddedilmez; eski davranış korunur.
+## Eski/yeni karşılaştırma
+Eski kalıplar `7bfe484`'ten alındı ve testte sabit tutuldu.
+
+| Ölçüm | Eskinin yakaladığı | Yeninin bıraktığı, beyanlı | Beyansız |
+|---|---|---|---|
+| Rastgele anahtar metni, 5 tohum | 422.317 metin | Sayılmadı | 0 |
+| Rastgele e-posta metni, 5 tohum | 432.910 metin | Sayılmadı | 0 |
+| Depo, anahtar (102.437 satır) | 15 satır | 4: `Task-Specific`, `task-irrelevant`, `task-breakdown` ×2 | 0 |
+| Depo, e-posta | 21 satır | 3: `three@0.169.0` ×2, `node@10.71.0` | 0 |
+| Altı modülün gerçek işlevleri, 5 tohum | 100.000 metin denendi | Sayılmadı | 0 |
+
+Bu ölçüm bir kez beyansız fark buldu (`ask-` sözcüğü); o istisna kaldırıldı. CI'da aynı test tek tohumla koşar.
 
 ## Testler (Linux, Python 3.10)
-- `redaction` 29, `memory` 16, `memory_recall` 17, `privacy_log` 9, `fleet` 25, `compaction_policy` 19, `test_agent_runner` 23: hepsi geçti.
-- Eski kalıplarla yeni testler: `memory` T2c, `memory_recall` M17, `privacy_log` D-261, `fleet` F13b, `compaction_policy` C15b, `test_agent_runner` R15 düştü.
-- 20 koruma tek tek bozuldu. İlk turda 18'i yakalandı; kaçan ikisi (sistem metni, rakamsız atama) için test güçlendirildi ve ikisi de yakalandı.
-- Tam `ci_verify.sh`: ürün testlerinin hepsi geçti. Çıkış 1; düşen yalnız karar kapısıdır: DECISION_LOG satırı ve bağımsız inceleme kaydı yok.
+- `redaction` 37, `memory` 16, `memory_recall` 17, `privacy_log` 10, `fleet` 25, `compaction_policy` 20, `test_agent_runner` 25: hepsi geçti.
+- 29 bozma denemesinin 29'u yakalandı; ilk sürümün e-posta ve anahtar kalıpları da bunların içinde. Bu koşu `ask-` istisnası ve `privacy_log` eki değişmeden hemen önceydi.
+- 100 KB'lık zorlayıcı girdilerin toplamı 1 saniyenin altında.
+- Tam `ci_verify.sh`: ürün testlerinin hepsi geçti. Çıkış 1; düşen yalnız karar kapısıdır: DECISION_LOG satırı ve inceleme kaydı yok.
 
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/redaction.py` | 108/130 | `18d1ebbd283a8f4ca820bdb7a4c7321798fd402d2d32f939b02dc1d1b62f3d04` |
-| `tools/agent_runner.py` | 287/295 | `d817fe8e06d5a9804aba2cf1a2da99dd374016930cc8a3298df75c243c1768ee` |
+| `tools/redaction.py` | 186/200 | `6f612815715cad84ab6d4fccfab3ea23b1e7f8f9c70dc2a6c3ef647a0e62b49b` |
+| `tools/agent_runner.py` | 287/295 | `19b17e60197682fe8c369523ba389ca5a9975d1b1f1f21350582d87f6a254ac7` |
 | `tools/memory.py` | 218/220 | `275f10c43746609d206210826833a1b6ee251fd76329b92721d75a8a672f05b0` |
 | `tools/memory_recall.py` | 219/220 | `e7b9446940e05280a61556e74b111b5ffe7e28f51187361ce20a163813c55919` |
-| `tools/privacy_log.py` | 146/155 | `3a29ac2ce81efa3e5d10726bf64be85e11370e7b5776d92938a2193e4a7c660f` |
+| `tools/privacy_log.py` | 149/155 | `c7f64936f45d78e605f6738f1f3aeea022790c5b72bcc535687ea8e852f52a52` |
 | `tools/fleet.py` | 493/520 | `f6a493996c9c950eaec795cdf9a9e7d4ecf31c739295c687642045e8b2e7480d` |
-| `tools/compaction_policy.py` | 194/200 | `0581e1165956c82dd21bd709bcc1a42f439db21e870f2a07ecef3c55fe272107` |
-| `tools/test_agent_runner.py` | 168/175 | `d43866fe753dc71049928af15a508f1a9ad3bf0cc1255c583c9c653cfc897c91` |
-| `scripts/ci_regression.txt` | 34/38 | `b1710e8d9c9158ace0816d0cdeb00a491b4e384e9d3e154089e4021ac7302785` |
+| `tools/compaction_policy.py` | 195/200 | `77101708fa5713b7c18fbfdbdd520d0b48b2313a8e6ee06e8816273a8650bc96` |
+| `tools/test_agent_runner.py` | 173/185 | `b477f13212e80853473f0c7775f600570a5c2d511ec6564b884c72520a27c059` |
+| `scripts/ci_regression.txt` | 34/38 | `63e19f79152fb067ce6206162d35ce2774ba646045ddb33dd69d1eb44929e78d` |
 | `scripts/ci_protected_paths.txt` | 46/48 | `ee35390138fa314749febbb8f4f43603f1a08837ef2e2026e7a59e5a89b06805` |
 | `scripts/office_verifier_d261.ps1` | 121/135 | `2d55d46b0be7bc9f98ade8e4c2138fd5023a2a1af5acc99bbc6d13657c9020d1` |
-| `superagent/03_briefs/D-261_BRIEF.md` | 121/170 | `cf21f9127cfccdbda9d6a3c284d5b8a2b7c205aa71f371da507f069d2472f2b3` |
-| `superagent/03_briefs/D-261_allowlist.json` | 71/90 | `711b9064971ab72c9732a394137390d2796e1291eb5e54ffb89af67715f209ce` |
-| `superagent/04_docs_memory_context/qa_reports/D-261.json` | 16/32 | `6c903b9c69b5bb0635a9f597d3fda924e6afc08e7a90f08a010f92f56c3e87ef` |
-
-## İnceleyicinin bakması gerekenler
-1. Telefon kuralındaki daralma (brief, "Bilinçli daralmalar").
-2. Sağlayıcıya giden sistem metninin de maskelenmesi.
-3. `memory_recall` kimliği maskeli metinden üretilir; yeni kapsanan bir metin eski kayıtla aynı kimliği almaz, bir kez yeni satır açar.
+| `superagent/03_briefs/D-261_BRIEF.md` | 143/190 | `af9afa7866509ae698f0b8023c27d79efe6a56f34a67387cb7b916c08818a36d` |
+| `superagent/03_briefs/D-261_allowlist.json` | 71/90 | `496a7e97f09afdd389da8da0f664310e190ca2d7bdd7ea29f58ab4d575c3b9b5` |
+| `superagent/04_docs_memory_context/qa_reports/D-261.json` | 16/32 | `7cf766bfea3f8190a6033ef4b149023c885d2dce443ef8a3fb4b0268d5ee1cc1` |
 
 ## TRAP raporu
-T1 dondurulmuş dosyaya yazılmadı · T4 yalnız koşulan ölçümler yazıldı · T5 `memory` ve `memory_recall` limitine 1-2 satır pay kaldı · T6 verify kaydı yok · T9 mevcut testler değişmedi · T13 yeni paket yok.
+T1 dondurulmuş dosyaya yazılmadı · T4 yalnız koşulan ölçümler yazıldı · T5 `memory` ve `memory_recall` limitine 1-2 satır pay kaldı · T6 verify kaydı yok · T9 depodaki mevcut testler değişmedi · T13 yeni paket yok.
 
 ## Açık kalanlar
-- `superagent/00_charter/MEMORY_RECALL.md` satır ve test sayısı (218, M16) eskidi; dosya bu kararın kapsamında değil.
-- DECISION_LOG satırı inceleme sonucunu taşıdığı için kapanışta yazılır; LIMIT SUPERSESSION (`agent_runner.py` 285→295, `ci_regression.txt` 36→38, `DECISION_LOG.md` 362→366) orada beyan edilir.
+- Brief'teki gap'ler: kişi adı, `tracing.py`, ofis günlüğü, konsol `emit`, `incidents.jsonl`, `checkpoint.json`, sistem metninde ad=değer.
+- `superagent/00_charter/MEMORY_RECALL.md` satır ve test sayısı (218, M16) eskidi; kapsam dışı.
+- DECISION_LOG satırı kapanışta yazılır; LIMIT SUPERSESSION (`agent_runner.py` 285→295, `ci_regression.txt` 36→38, `DECISION_LOG.md` 362→366) orada beyan edilir.

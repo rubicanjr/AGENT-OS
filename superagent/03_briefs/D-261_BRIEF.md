@@ -7,7 +7,7 @@ Taban `7bfe484180dc70e21fae02f2e8855f0eb4243d63`. **[ÖLÇÜLDÜ]** = Linux, uyd
 D-261 · biçimi belli gizli değerlerin ortak maskelenmesi.
 
 ## ROL
-ARCHITECT + BUILDER: Devin. VERIFIER: GitHub Actions. COMMITTER: operatör. FULL_SECURE: bağımsız ön inceleme YAPILMADI; son incelemeyi ana oturum yaptırır.
+ARCHITECT + BUILDER: Devin. VERIFIER: GitHub Actions. COMMITTER: operatör. FULL_SECURE: bağımsız ön inceleme YAPILMADI. İlk sürüm (`6209b84`) incelendi: yüksek 1, orta 5, düşük 4. Bu sürümün incelemesi YAPILMADI.
 
 ## HEDEF
 Aynı dört anahtar kalıbı yedi dosyada kopya duruyordu; bağlantı cümlesi, sertifika, özel anahtar ve webhook adresi hiçbirinde yoktu. Kalıplar tek dosyaya alınır, altı kullanıcı dosyası ona bağlanır, sağlayıcıya giden metin de maskelenir.
@@ -49,23 +49,41 @@ Aynı dört anahtar kalıbı yedi dosyada kopya duruyordu; bağlantı cümlesi, 
 | Kalıp | Eski, değişen satır | Yeni, değişen satır | Yenideki yanlışlar |
 |---|---|---|---|
 | Telefon | 644 (SHA, CI koşu numarası, renk kodu, görev kimliği) | 0 | 0 |
-| E-posta | 21 (4'ü paket sürümü: `three@0.169.0`) | 17 | 0 |
+| E-posta | 21 (3'ü paket sürümü) | 18 | 1: `actions/checkout@08c6903...` (eskisi de bozuyordu) |
 | Gizli değer | 15 | 20 | 0; artanlar uydurma test değerleri ve README'deki `sealed_token=` |
 
 **K-5. Kişi adı.** "Büyük harfle başlayan iki sözcük" kalıbı aynı depoda 3.189 kez eşleşti. İlk 12 eşleşmenin hiçbiri kişi adı değil ("Object System", "Gercek Durum", "Devin Review"). Küçük harfle yazılan adı da kaçırır. Güvenilir değil: kapsam dışı.
 
+**K-6. Dış incelemeden sonra** [ÖLÇÜLDÜ]. İlk sürümün geniş maskesi sistem metnindeki `{"token": "string"}` örneğini `{"token": "[ENV:REDACTED]"}` yapıyor, `{"token": 123456789012}` yanıtının JSON'ını bozuyordu.
+
 ## TASARIM
-- `tools/redaction.py`: `mask_secrets`, `has_secret`, `mask_email`, `has_email`, `mask_phone`. Dosya, ağ ve durum yok.
-- Kapsam: özel anahtar ve sertifika bloğu; Slack, Discord, Teams, Zapier, Telegram adresi; URL içindeki kullanıcı:parola; `sk-`, `sk-proj-`, `gh?_`, `github_pat_`, `xox?-`, `AKIA`, `Bearer`; adı parola, anahtar veya token olan alan (`=`, `:`, JSON).
+`tools/redaction.py` iki küme sunar. Dosya, ağ ve durum yok.
+
+| Küme | İçerik | Nerede |
+|---|---|---|
+| Dar: `mask_strict`, `has_secret` | Özel anahtar, sertifika; Slack, Discord, Teams, Zapier, Telegram adresi; URL içindeki kullanıcı:parola; `Server=...;Password=...` dizisi; `sk-`, `gh?_`, `github_pat_`, `xox?-`, `AKIA`, `Bearer` | Yanıt engelleme ve sıkıştırma reddi; sağlayıcıya giden sistem metni; sağlayıcı yanıtı |
+| Geniş: `mask_secrets` | Dar küme + adı parola, anahtar veya token olan alan (`pass_word` dahil) | Bellek yazımı, `fleet`, `privacy_log`, sağlayıcıya giden kullanıcı mesajı |
+
+- E-posta ve telefon ayrı işlevdedir. Giden metinde e-posta, sistem metni dahil, yalnız paket `pii_redaction` isterse kapanır.
 - Bitişi olmayan özel anahtar metnin sonuna kadar kapanır.
-- Referans ve kod (`$VAR`, `os.environ`, `self.x`, işlev çağrısı, yol) maskelenmez.
-- `agent_runner`: giden sistem ve kullanıcı metni maskelenir. E-posta yalnız paket `pii_redaction` isterse kapanır. Yanıt yolu aynı kalıpları kullanır.
-- `memory_recall`: e-posta, telefon ve `source` alanı da maskelenir. Eski `CRED2` kalır; kapsamı daralmaz.
-- `memory`: etiketler de maskelenir.
+- Geniş kümede referans ve kod (`$VAR`, `os.environ`, `self.x`, işlev çağrısı, yol) maskelenmez.
+- `privacy_log.enforce`: ad=değer tek başına engellemez, maskeli geçer.
+- `memory_recall`: e-posta, telefon ve `source` da maskelenir; eski `CRED2` kalır. `memory`: etiketler de maskelenir.
+- Altı modülün eski kalıpları `redaction.py` testinde sabittir. Kural: eski yakalıyorsa yeni de yakalar.
 
-**Bilinçli daralmalar.** (1) Ayraçsız rakam dizisi yalnız `+`, `05`, `02`-`04`, `5` veya `90` ile başlarsa telefon sayılır; `2125550100` artık açık kalır. (2) `task-abcdefghijk` içindeki `sk-` parçası anahtar sayılmaz. (3) `kisi@sunucu.123` e-posta sayılmaz.
+**Eskiden yakalanıp bilerek bırakılanlar.** Başka her fark testi düşürür.
 
-**Davranış değişikliği.** Kullanıcı bir parolayı bilerek sağlayıcıya göndermek isterse sağlayıcı onu görmez. JSON yanıtında adı `token` olan 8 haneden uzun **sayı** alanı maskelenince JSON bozulur ve yanıt reddedilir (güvenli yön).
+| Bırakılan | Gerekçe |
+|---|---|
+| `git@host:yol`, `ssh://git@host/` | Git adresi, kişi değil. `git@firma.com` ve `git@firma.com: selam` maskelenir |
+| `ad@1.2`, `ad@v1.2.3` | Paket sürümü. Dört parçalı IP (`u@10.0.0.1`) maskelenir |
+| `task-`, `disk-`, `desk-`, `risk-`, `mask-`, `dusk-`, `kiosk-`, `subtask-`, `asterisk-` + yalnız küçük harf/rakam ya da tek sözcük | Görev kimliği ve düz metin. `disk-ABCD1234EFGH` ve `mysk-abcd1234` maskelenir |
+| Ayraçsız rakam dizisi; yalnız `+`, `0[2-5]`, `90[2-5]`, `5` başlangıcı telefon sayılır. Son grubu 4 haneden kısa ayraçlı dizi | CI koşu numarası, SHA, tablo. `2125550100` açık kalır |
+
+**Dar kümenin açık bıraktıkları.**
+- Sistem metni: `password=...`, `api_key=...`, `?token=...`, JSON `"secret": "..."`. Sistem metnine yazılmış böyle bir değer sağlayıcıya gider.
+- Sağlayıcı yanıtı: aynı alanlar ekranda görünür (eski davranış).
+- Sıkıştırma: yalnız ad=değer içeren metnin ham kopyası geçici dizine yazılır (eski davranış; çağıran yok).
 
 ## DONDURULMUS
 Allowlist `unfrozen` dışındaki her yol; özellikle `tools/office_control.py`, `tools/office_pilot*.py`, `office3d/`, `scripts/ofis_guncelle.py`, `tools/tracing.py`.
@@ -77,14 +95,14 @@ T1–T16 (`TRAP_LIST.md`) geçerli. T6: verify kaydı yazılmadı. T9: mevcut te
 `D-261_allowlist.json` içindedir. LIMIT SUPERSESSION: `agent_runner.py` 285→295, `ci_regression.txt` 36→38.
 
 ## ARTEFAKT LISTESI
-1. `tools/redaction.py` — yeni kalıp dosyası ve 29 test.
+1. `tools/redaction.py` — yeni kalıp dosyası ve 37 test.
 2. `tools/agent_runner.py` — giden metin ve ortak kalıp.
 3. `tools/memory.py` — ortak kalıp, etiket maskesi.
 4. `tools/memory_recall.py` — ortak kalıp, e-posta, telefon, `source`.
 5. `tools/privacy_log.py` — ortak kalıp.
 6. `tools/fleet.py` — ortak kalıp.
 7. `tools/compaction_policy.py` — ortak kalıp.
-8. `tools/test_agent_runner.py` — R15.
+8. `tools/test_agent_runner.py` — R15–R17.
 9. `scripts/ci_regression.txt` — iki yeni modül, artan asgari sayılar.
 10. `scripts/ci_protected_paths.txt` — `tools/redaction.py`.
 11. `scripts/office_verifier_d261.ps1` — D-139 şablonu.
@@ -96,12 +114,15 @@ T1–T16 (`TRAP_LIST.md`) geçerli. T6: verify kaydı yazılmadı. T9: mevcut te
 ## SELF-TEST LISTESI
 | Test | Beklenen |
 |---|---|
-| `redaction` S1–S23 | Her gizli biçim kapanır; ikinci geçiş metni değiştirmez; maskeli JSON geçerli kalır |
+| `redaction` S1–S24 | Her gizli biçim kapanır; ikinci geçiş metni değiştirmez; maskeli JSON geçerli kalır |
+| `redaction` K1, K2 | Ret kararı yalnız dar kümeyle verilir; ad=değer metni engellenmez ve dar maskede değişmez |
+| `redaction` E1–E4 | Sabit tohumlu rastgele metinde eski altı modülün yakaladığı her değeri yeni kod da yakalar |
 | `redaction` N1 | SHA, yol, görev kimliği, URL, koşu numarası, tarih ve kod aynen kalır |
 | `redaction` P1, P2, B1, B2 | E-posta, telefon, boş girdi; 100 KB zorlayıcı girdide süre |
 | `memory` T2c, `memory_recall` M17 | Diskte açık değer yok; SHA ve görev kimliği aynen |
-| `privacy_log` D-261, `fleet` F13b, `compaction_policy` C15b | Yeni biçimler tanınır |
+| `privacy_log` D-261, `fleet` F13b, `compaction_policy` C15b, C15c | Yeni biçimler tanınır; ad=değer engellemez |
 | `test_agent_runner` R15 | Sağlayıcıya giden gövdede açık değer yok; SHA aynen |
+| `test_agent_runner` R16, R17 | Şema örneği aynen gider, kullanıcı mesajı geniş maskelenir; `?token=` yanıtı engellenmez |
 
 ## CAPABILITY GAPS
 - [CAPABILITY_GAP: kisi_adi_maskeleme] K-5.
@@ -110,6 +131,7 @@ T1–T16 (`TRAP_LIST.md`) geçerli. T6: verify kaydı yazılmadı. T9: mevcut te
 - [CAPABILITY_GAP: konsol_emit_anahtari] Düzeltmesi `office_control.py` içindedir.
 - [CAPABILITY_GAP: incident_checkpoint_maskeleme] İki yolda maskeleme hiç yok; bu karar var olan maskeleme yollarını düzeltir.
 - [CAPABILITY_GAP: eski_kayitlar] Daha önce yazılmış dosyalar temizlenmez. `MEMORY.md` sağlayıcıya giderken maskelenir.
+- [CAPABILITY_GAP: sistem_metni_ad_deger] "Dar kümenin açık bıraktıkları".
 - [CAPABILITY_GAP: tanimsiz_bicim] Alan adı olmayan rastgele anahtar, parolasında `/` olan URL, rakamsız `parola: kelime`.
 
 ## REDDEDILENLER

@@ -5,7 +5,7 @@ office_dispatch 29
 role_gate 15
 office_bridge 27
 office_view 12
-compaction_policy 19
+compaction_policy 20
 memory_recall 17
 memory 16
 skill_lint 12
@@ -22,7 +22,7 @@ review_prep 66
 office_health 65
 structured_output 32
 office_pairing 24
-test_agent_runner 23
+test_agent_runner 25
 workflow_pin_check 3
 test_pilot_genel 42
 test_pilot_inceleme 16
@@ -30,5 +30,5 @@ test_pilot_kurtarma 30
 test_pilot_kilit 15
 test_office_pilot 42
 test_pairing_store 23
-redaction 29
-privacy_log 9
+redaction 37
+privacy_log 10

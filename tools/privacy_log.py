@@ -39,8 +39,9 @@ def enforce(text, level="moderate", synthetic=True):
         return "BLOCKED", text, pii, cred
     if level == "relaxed" and pii and not synthetic:
         return "BLOCKED", text, pii, cred
-    if pii or cred:
-        return "REDACTED", redact(text), pii, cred
+    temiz = redact(text)  # D-261: ad=deger ret nedeni degildir ama maskesiz de gecmez
+    if pii or cred or temiz != (text or ""):
+        return "REDACTED", temiz, pii, cred
     return "PASS", text, pii, cred
 
 
@@ -112,6 +113,8 @@ def self_test():
     ok.append(("P-06b relaxed synthetic", enforce("a@b.co", "relaxed", synthetic=True)[0] == "REDACTED"))
     hook = "https://hooks.slack" + ".com/services/T0/B0/Uydurma"
     ok.append(("D-261 webhook taninir ve maskelenir", enforce(hook, "strict")[0] == "BLOCKED" and "Uydurma" not in enforce(hook)[1]))
+    r3 = enforce("https://h.example/x?token=abc12345", "strict")
+    ok.append(("D-261 ad=deger engellenmez, maskeli gecer", r3[0] == "REDACTED" and "abc12345" not in r3[1]))
     # tavan testi: 51 giris
     tmp_path = PATH
     try:
