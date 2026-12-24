@@ -2,58 +2,54 @@
  "decision_id": "D-266",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "84879b06f706922922845bd88141f3d9d0210861",
+ "reviewed_sha": "e0afe8f0c820a6737ba61c4b35cea190eef277cc",
  "yuksek": 0,
- "orta": 3,
- "dusuk": 4,
- "report_sha256": "655a9df976ff829332ce2a42ed8d13c73d5723307feac0dbf519258d756c1d78",
+ "orta": 1,
+ "dusuk": 1,
+ "report_sha256": "eeed54a536e016663901c906b83509770fa18ad1d7b56c344e670d98b5229f6d",
  "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
  "builder_model": "devin/swe-2.1",
- "not": "Delta. Ilk tur e2fc6be: yuksek 0 orta 2 dusuk 3. Ilk turdan sonra D266-2 testi duzeltildi ve D-265 kapanis kaydi birlestirildi.",
+ "not": "Delta (yalniz satir sinirlari). Onceki kayit: 84879b0 yuksek 0 orta 3 dusuk 4. Delta. Ilk tur e2fc6be: yuksek 0 orta 2 dusuk 3. Ilk turdan sonra D266-2 testi duzeltildi ve D-265 kapanis kaydi birlestirildi.",
  "kanit": [
   {
-   "komut": "git diff --name-status --no-renames e2fc6be95062bc09c59d8ee5951f64e27b046210..84879b06f706922922845bd88141f3d9d0210861",
+   "komut": "git diff --name-status --no-renames 84879b06f706922922845bd88141f3d9d0210861..HEAD",
    "exit": 0
   },
   {
-   "komut": "git diff --stat e2fc6be95062bc09c59d8ee5951f64e27b046210..84879b06f706922922845bd88141f3d9d0210861",
+   "komut": "git diff --stat 84879b06f706922922845bd88141f3d9d0210861..HEAD",
    "exit": 0
   },
   {
-   "komut": "git diff e2fc6be95062bc09c59d8ee5951f64e27b046210..84879b06f706922922845bd88141f3d9d0210861 -- tools/agent_loop.py",
+   "komut": "wc -l scripts/ci_regression.txt superagent/00_charter/DECISION_LOG.md superagent/03_briefs/D-266_INDEPENDENT_REVIEW.md superagent/03_briefs/D-266_REPORT.md",
    "exit": 0
   },
   {
-   "komut": "python3 -c \"import subprocess as s;[print(i,s.run(['python3','tools/agent_loop.py','--self-test'],capture_output=True,text=True).returncode) for i in range(5)]\"",
+   "komut": "sha256sum superagent/03_briefs/D-266_INDEPENDENT_REVIEW.md; grep -n \"report_sha256\\|reviewed_sha\\|\\\"not\\\"\" superagent/04_docs_memory_context/qa_reports/D-266-review.json; git rev-parse HEAD",
    "exit": 0
   },
   {
-   "komut": "sha256sum superagent/03_briefs/D-266_INDEPENDENT_REVIEW.md superagent/03_briefs/D-265_INDEPENDENT_REVIEW.md",
+   "komut": "git diff 84879b06f706922922845bd88141f3d9d0210861..HEAD -- superagent/03_briefs/D-266_allowlist.json; grep -n \"LIMIT SUPERSESSION\" superagent/00_charter/DECISION_LOG.md | tail -3",
    "exit": 0
   },
   {
-   "komut": "git merge-base --is-ancestor e2fc6be95062bc09c59d8ee5951f64e27b046210 HEAD && echo ANCESTOR_OK; git rev-parse HEAD",
+   "komut": "git merge-base --is-ancestor 84879b06f706922922845bd88141f3d9d0210861 HEAD && echo ANCESTOR_OK; grep -n \"allowlist\\|_allowlist\" scripts/ci_gate.py | head -20",
    "exit": 0
   },
   {
-   "komut": "grep -n \"reviewed_sha\\|\\\"not\\\"\" superagent/04_docs_memory_context/qa_reports/D-266-review.json",
+   "komut": "grep -n \"KAPANIS\\|kapanis\\|CLOSURE\\|closure\" scripts/ci_gate.py | head -20",
    "exit": 0
   },
   {
-   "komut": "grep -n \"delta\\|reviewed_sha\" scripts/ci_gate.py | head -20",
+   "komut": "grep -n \"limits\\|LIMIT\" scripts/office_verifier_d266.ps1 | head -20; grep -n \"LIMIT SUPERSESSION\" superagent/00_charter/DECISION_LOG.md | grep -c \"D-266\"",
+   "exit": 1
+  },
+  {
+   "komut": "grep -n \"def closure_paths\\|CLOSURE\\|def _closure\\|kapanis_yolu\" -A 18 scripts/ci_gate.py | head -40",
    "exit": 0
   },
   {
-   "komut": "grep -n \"KAPANIS\\|closure\\|_CLOSURE\" scripts/ci_gate.py | head -15",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"budget\" tools/agent_loop.py | head -20",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"D266-2\\|degismedi\\|T9\" superagent/03_briefs/D-266_BRIEF.md superagent/03_briefs/D-266_REPORT.md",
+   "komut": "grep -n \"LIMIT SUPERSESSION\\|limit artirim\\|supersession\" AGENTS.md superagent/00_charter/DECISION_LOG.md | head -5",
    "exit": 0
   }
  ]
