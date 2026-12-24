@@ -77,8 +77,10 @@ function install() {
 }
 const ui = install();
 const closeButton = mk("button", "run", "Sağlayıcı kaydıyla kapat");
-closeButton.type = "button";
-closeButton.hidden = true;
+const stopButton = mk("button", "run", "Durdur");   // D-254: kartin saglayici oturumunu sonlandir
+for (const b of [closeButton, stopButton]) { b.type = "button"; b.hidden = true; }
+const stopping = new Set();   // istegi suren gorevler
+let stopTarget = null;
 ui.closePilot = closeButton;
 const acceptButton = mk("button", "run", "Kabul"), rejectButton = mk("button", "run", "Ret");
 for (const rb of [acceptButton, rejectButton]) { rb.type = "button"; rb.hidden = true; }
@@ -88,14 +90,14 @@ let inspectState = null, inspectKey = "", inspectAt = 0;   // D-251: ayri oturum
 let closureTarget, reviewState = null, detailKey = "", detailFailed = false;
 function hideReview() { reviewState = null; acceptButton.hidden = rejectButton.hidden = true; }
 function hideClose() {
-  closureTarget = null;
-  closeButton.hidden = true;
+  closureTarget = stopTarget = null;
+  closeButton.hidden = stopButton.hidden = true;
 }
 async function closePilot() {
   const target = closureTarget;
   if (!target || !session || !badge.online || badge.stale || conflicts.has(target.card.task_id)) return;
   const version = invalidate();
-  const card = target.card;
+  const card = target.card, beyan = target.stop?.adim === "saglayici";
   const outcome = window.prompt("Sağlayıcı kaydındaki kesin sonuç: terminated veya not_created");
   if (!["terminated", "not_created"].includes(outcome)) return;
   const sid = outcome === "terminated" ? card.session_id || window.prompt("Kanıttaki oturum kimliği") : null;
@@ -103,14 +105,22 @@ async function closePilot() {
     ui.warn.textContent = "Oturum ve sonuç uyuşmuyor";
     return;
   }
-  const reference = window.prompt("Sağlayıcı kanıtının vaka numarası (sır veya URL girmeyin)");
+  const reference = window.prompt("Sağlayıcı kanıtının vaka numarası (sır veya URL girmeyin)",
+    target.stop ? (beyan ? "durdur-beyan-" : "durdur-") + card.task_id : "");
   if (!reference || !current(version)) return;
+  if (reference.startsWith("durdur-beyan-" + (beyan ? card.task_id : "")) !== beyan) {
+    ui.warn.textContent = beyan ? "Vaka numarası durdur-beyan-" + card.task_id + " ile başlamalı; kart kapatılmadı."
+      : "durdur-beyan- yalnız bitişi ofisin görmediği kapanışta kullanılır; kart kapatılmadı.";
+    return;
+  }
   const { journal_id, event_seq, event_sha256 } = target;
   const body = { kind: "pilot", mode: "close", decision_id: "D-209", task_id: card.task_id,
     source_sha: card.source_sha, journal_id, event_seq, event_sha256, outcome,
-    provider_session_id: sid, evidence_ref: reference, provider_verified: true };
+    provider_session_id: sid, evidence_ref: reference, provider_verified: true,
+    ...(beyan ? { bitis: "saglayicida_goruldu" } : {}) };
   const summary = [card.task_id, card.source_sha, "Olay " + event_seq, event_sha256, outcome,
-    sid || "Oturum oluşmadı", reference].join("\n");
+    sid || "Oturum oluşmadı", reference, ...(beyan ? ["Ofis bu oturumun bittiğini doğrulayamadı. " +
+      "Oturum çalışıyorsa yeni görev onunla birlikte çalışır."] : [])].join("\n");
   if (!window.confirm(summary + "\nBu denemeye ait kesin sağlayıcı kaydını doğruladınız mı?")) return;
   const valid = () => current(version) && closureTarget?.event_sha256 === event_sha256 && pilotTask === card.task_id;
   if (!valid()) return;
@@ -132,6 +142,65 @@ async function closePilot() {
   }
 }
 closeButton.addEventListener("click", closePilot);
+function stopText(stop) {
+  const kuyruk = stop.gonderildi && !stop.bitti ? " Oturumun bittiği doğrulanamadı; sağlayıcı ekranına bakın." : "";
+  const metin = {
+    suruyor: "sürüyor…",
+    sonuc_geldi: stop.gonderildi ? "Durdurma istendi ve karta geçerli çıktı işlendi. Çıktı yarım olabilir; dikkatle inceleyin."
+      : "Sonuç durdurmadan önce hazırdı; durdurma isteği gönderilmedi.",
+    sonuc_gecersiz: "Çıktı doğrulanamadı; kart kabul edilmedi.",
+    durduruldu: "Oturum sonlandı.", zaten_bitmis: "Oturum zaten bitmişti; durdurma isteği gönderilmedi.",
+    sonuc_hazir: "Geçerli sonuç var ama karta yazılamadı." + (stop.gonderildi ? "" : " Durdurma isteği gönderilmedi."),
+    istek_kabul: "Sağlayıcı isteği aldı.", belirsiz: "Durdurma isteğinin sonucu belirsiz.",
+    ulasilamadi: "Durdurulmadı: sağlayıcıya ulaşılamadı.", bulunamadi: "Durdurulmadı: oturum sağlayıcıda bulunamadı.",
+    ayar_eksik: "Durdurulmadı: anahtar veya kuruluş ayarı eksik.", yetki_yok: "Durdurulmadı: sağlayıcı izin vermedi (401/403). Anahtarı ve yetkisini denetleyin.",
+    hiz_siniri: (stop.gonderildi ? "Durdurma isteğinin sonucu belirsiz" : "Durdurulmadı") +
+      ": sağlayıcının istek sınırı aşıldı (429). Bir süre bekleyip yeniden deneyin.",
+    acilis_oncesi: "geçmişi bilinmiyor: görev, ofis son kez açılmadan önce başladı. Durdur'a basarsanız bitiş sağlayıcıdan okunur.",
+    kimlik_uyusmuyor: "Durdurulmadı: sağlayıcı kaydı kartla uyuşmuyor." }[stop.durum] || "Sonuç okunamadı.";
+  const yazim = stop.yazilamadi && stop.durum !== "sonuc_hazir" ? " Sonuç karta yazılamadı; servis günlüğüne bakın." : "";
+  const adim = {
+    kapat: "Sonraki adım: Sağlayıcı kaydıyla kapat.", karar: "Sonraki adım: Kabul veya Ret.",
+    incele: "Yalnız teslim edilen satırlar doğrulandı; görev tamamlanmış sayılmaz.",
+    bekle: stop.durum === "suruyor" ? "" : "Kart henüz güncellenmedi; güncellenince gösterdiği adımı izleyin.",
+    bulut: "Kart bulutta güncellenecek; o zamana kadar kapatmayın.",
+    saglayici: "Sağlayıcı ekranında bittiğini görmeden kapatmayın.", yok: "Bu kart yeni görevi engellemez." }[stop.adim] || "";
+  return ("Durdurma  " + metin + (stop.durum === "suruyor" ? "" : yazim + kuyruk) + " " + adim).trim();
+}
+async function stopPilot() {
+  const target = stopTarget, task = target?.card.task_id;
+  if (!target || !session || !badge.online || badge.stale || stopping.has(task) || conflicts.has(task)) return;
+  const { card, journal_id, event_seq, event_sha256 } = target, version = invalidate();
+  const body = { kind: "pilot", mode: "stop", decision_id: "D-209", task_id: task,
+    source_sha: card.source_sha, journal_id, event_seq, event_sha256 };
+  const valid = () => current(version) && pilotTask === task;
+  const soru = task + " durdurulsun mu?\nOturum " + card.session_id + "\nBu işlem geri alınamaz. Yarım kalan sonuç kaybolabilir." +
+    (task.startsWith("GEN-R-") ? "\nİnceleme yeniden istenemez." : "");
+  let sent = false, note = "Durdurma gönderilmedi; kart veya bağlantı değişti. Kartı yeniden seçin.";
+  const kayip = "Durdurma sonucu bilinmiyor; yanıt gelmedi. İstek yinelenmedi.";
+  stopping.add(task); stopButton.hidden = true;
+  try {
+    let r = await call("/intent", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body) });
+    if (r.code === 200 && r.body?.needs_confirm && valid()) {
+      if (!window.confirm(soru)) note = "Durdurma gönderilmedi; onay verilmedi.";
+      else if (await checkIntents() && valid()) {   // onay penceresi sayfayi durdurur; o sirada kopan baglanti simdi gorulur
+        sent = true;
+        ui.warn.textContent = task + " · Durdurma sürüyor…";
+        r = await confirmed(body, r.body.approval);
+      }
+    }
+    if (r.code === 401 || r.code === 403) fail(r.code);
+    if (sent && r.body?.stop) note = stopText(r.body.stop);
+    else if (sent && r.code >= 500) note = kayip;
+    else if (r.code !== 200) note = "Durdurma yapılmadı; HTTP " + r.code + " " + (r.body?.error || "") + ". Kartı yeniden okuyun.";
+  } catch { if (sent) note = kayip; }
+  stopping.delete(task);
+  // Surum degisse de yazilir: sonuc kaybolmaz. Kalici gosterim sunucudaki stop alanindan gelir.
+  ui.warn.textContent = task + " · " + note + (sent && pilotTask !== task ? " Ayrıntı için kartı yeniden seçin." : "");
+  if (pilotTask === task) refreshPilot();
+}
+stopButton.addEventListener("click", stopPilot);
 const selection = mk("div", "ctl-sec");
 ui.task.parentElement?.after(selection);
 let conflicts = new Set();
@@ -139,10 +208,12 @@ const preview = import.meta.url.startsWith("data:");
 badge.stale = !preview;
 document.addEventListener("office-board", event => syncBoard(event.detail));
 document.addEventListener("office-view", invalidate);
-function setOnline(on) {
+function setOnline(on, forget = false) {   // forget: yetki reddi; gorev de unutulur, kart kendiliginden donmez
   if (!on && badge.online) invalidate();
-  if (!on) clearPilot();
+  const back = on && !badge.online;
+  if (!on) forget ? clearPilot() : suspendPilot();
   badge.online = on;
+  if (back) pilotTask ? refreshPilot() : resumePilot();
   const warning = document.getElementById("controlWarning");
   if (warning) warning.textContent = on ? "" : "Konsol çevrimdışı · Güncel değil";
   ui.dot.className = "ctl-dot" + (on ? " on" : "");
@@ -160,7 +231,7 @@ function render(code, body) {
 }
 function fail(code) {
   ui.out.className = "deny"; ui.out.textContent = ERR[code] || ("KONSOL HATASI — HTTP " + code);
-  if (code === 401 || code === 403) setOnline(false);
+  if (code === 401 || code === 403) setOnline(false, true);
 }
 function offline() { checkIntents(); fail(0); }   // rozet yalniz /intents sonucundan; POST hatasi rozeti dogrudan DEGISTIRMEZ
 async function call(path, init) {
@@ -209,7 +280,16 @@ function intentBody(kind, did) {
   return b;
 }
 let pilotTask = "", autoPilotId = "", readVersion = 0;
+// D-257: kopmada yalniz gorev kimligi saklanir; epoch eski yanitlari dusurur. resumeSeen: gorev panoda goruldu.
+let resumeTask = "", resumeSeen = false, pilotEpoch = 0, reads = new AbortController();
+// Yalniz /pilot okumalari iptal edilir; /intent istekleri edilmez, sonucu belirsiz kalmasin.
+function abortReads() { reads.abort(); reads = new AbortController(); }
+const readSignal = ms => AbortSignal.any ? AbortSignal.any([reads.signal, AbortSignal.timeout(ms)]) : AbortSignal.timeout(ms);
+const onBoard = task => rows.some(row => row[1] === task && row[2] === "D-209");
 function clearPilot() {
+  resumeTask = "";
+  pilotEpoch++;
+  abortReads();
   hideClose();
   hideReview();
   detailKey = "";
@@ -219,6 +299,29 @@ function clearPilot() {
   ui.pilot.hidden = true;
   ui.pilot.textContent = "";
 }
+function suspendPilot() {
+  const task = session ? pilotTask || resumeTask : "";
+  const seen = onBoard(task) || (task === resumeTask && resumeSeen);
+  clearPilot();
+  if (!task) return;
+  resumeTask = task;
+  resumeSeen = seen;
+  ui.pilot.textContent = task + " · Bağlantı kesildi; kart bağlantı dönünce yeniden okunur";
+  ui.pilot.hidden = false;
+}
+function resumePilot() {
+  if (!resumeTask || !badge.online) return;
+  const task = resumeTask;
+  if (badge.stale) {
+    ui.pilot.textContent = task + " · Görev verisi güncel değil; kart pano yenilenince yeniden okunur";
+    return;
+  }
+  const gone = resumeSeen && !onBoard(task);   // hic gorulmediyse yeni gonderilmistir, pano henuz yetismemistir
+  clearPilot();
+  if (gone) return;
+  pilotTask = task;
+  refreshPilot();
+}
 function showPilot(card, target) {
   if (!card || card.task_id !== pilotTask) return;
   // Keep the retry ID through an uncertain response. Only retire an automatic ID
@@ -226,9 +329,17 @@ function showPilot(card, target) {
   const uncertain = ["submission_uncertain", "missing_session", "result_timeout",
     "result_unavailable", "session_mismatch", "builder_stopped", "access_denied"].includes(card.verification);
   hideClose();
-  if (!badge.stale && !conflicts.has(card.task_id) && uncertain && card.state === "ON_HOLD" && target?.event_sha256) {
+  const live = !badge.stale && !conflicts.has(card.task_id) && target?.event_sha256, stop = target?.stop;
+  const held = uncertain && card.state === "ON_HOLD";
+  if (live && held && (!stop || ["kapat", "saglayici"].includes(stop.adim))) {
     closureTarget = target;
+    closeButton.textContent = stop?.adim === "saglayici" ? "Sağlayıcıda bittiğini gördüm, kapat" : "Sağlayıcı kaydıyla kapat";
     closeButton.hidden = false;
+  }
+  if (live && card.session_id && (held || card.state === "IN_PROGRESS") && !stop?.bitti && stop?.durum !== "suruyor"
+      && !stopping.has(card.task_id)) {
+    stopTarget = target;
+    stopButton.hidden = false;
   }
   const finished = card.state === "WAITING_DECISION" || card.state === "DONE" ||
     (card.state === "ON_HOLD" && !uncertain);
@@ -266,12 +377,15 @@ function showPilot(card, target) {
     "Doğrulanan dosyalar  " + card.files.length + " / 14",
     card.report, card.server
   ];
+  if (stop) lines.push("", stopText(stop));
+  if (target?.stop_review) lines.push("", "İnceleme durduruldu; karar yarım olabilir, dayanak almayın.");
+  if (card.state === "SCHEDULED") lines.push("", "Oturum kimliği henüz bilinmiyor; Durdur kullanılamaz, sağlayıcı ekranına bakın.");
   for (const file of card.files) {
     lines.push("", file.path, "Belge L" + file.doc_lines.join(", ") + " · Kaynak L" + file.source_line);
   }
   ui.pilot.textContent = lines.join("\n");
   if (det?.summary && !card.closure && revLen) { acceptButton.hidden = rejectButton.hidden = false; }
-  ui.pilot.append(closeButton, inspectButton, acceptButton, rejectButton);
+  ui.pilot.append(closeButton, stopButton, inspectButton, acceptButton, rejectButton);
   ui.pilot.hidden = false;
 }
 async function fetchDetail(card, target) {
@@ -279,16 +393,18 @@ async function fetchDetail(card, target) {
   if (detailKey === key) return;
   detailKey = key;
   detailFailed = false;
+  abortReads();   // ayni kartin onceki olayina ait okuma da birikmez
+  const epoch = pilotEpoch, mine = () => detailKey === key && pilotEpoch === epoch;
   // Okunamazsa 30 sn sonra yeniden denenir; 5 sn'lik kart yoklamasi bu istegi gecersiz kilmaz.
   const failed = () => {
-    if (detailKey !== key) return;
+    if (!mine()) return;
     detailFailed = true;
-    setTimeout(() => { if (detailKey === key && detailFailed) detailKey = ""; }, 30000);
+    setTimeout(() => { if (mine() && detailFailed) detailKey = ""; }, 30000);
   };
   try {
     const r = await call("/pilot", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
-      body: JSON.stringify({ task_id: card.task_id, detail: true }), signal: AbortSignal.timeout(40000) });
-    if (detailKey !== key) return;
+      body: JSON.stringify({ task_id: card.task_id, detail: true }), signal: readSignal(40000) });
+    if (!mine()) return;
     if (r.code === 200 && r.body?.summary && r.body.detail_nonce) {
       reviewState = { task: card.task_id, summary: r.body.summary, ci: r.body.ci || null,
         nonce: r.body.detail_nonce, journal_id: target.journal_id, event_seq: target.event_seq,
@@ -308,13 +424,14 @@ async function fetchInspect(card, target) {
   if (inspectKey !== key) { inspectKey = key; inspectState = null; inspectAt = 0; }
   if (["yok", "istenemez", "alinamadi", "bitti"].includes(inspectState?.durum) || Date.now() - inspectAt < 10000) return;
   inspectAt = Date.now();
+  const epoch = pilotEpoch;
   let next = { durum: "okunamadi" };
   try {
     const r = await call("/pilot", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
-      body: JSON.stringify({ task_id: card.task_id, review: true }), signal: AbortSignal.timeout(40000) });
+      body: JSON.stringify({ task_id: card.task_id, review: true }), signal: readSignal(40000) });
     if (r.code === 200 && r.body?.durum) next = r.body;
   } catch { /* okunamadi olarak kalir, yeniden denenir */ }
-  if (inspectKey !== key) return;
+  if (inspectKey !== key || pilotEpoch !== epoch) return;
   inspectState = next;
   refreshPilot();
 }
@@ -372,7 +489,7 @@ async function refreshPilot() {
   try {
     const r = await call("/pilot", {
       method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
-      body: JSON.stringify({ task_id: pilotTask }), signal: AbortSignal.timeout(10000)  // D-250: Windows ACL dogrulama maliyeti + kilit payi
+      body: JSON.stringify({ task_id: pilotTask }), signal: readSignal(10000)  // D-250: Windows ACL dogrulama maliyeti + kilit payi
     });
     if (version !== readVersion) return;
     if (r.code !== 200 || r.body?.card?.task_id !== pilotTask) throw new Error();
@@ -477,7 +594,7 @@ export async function checkIntents() {
       session = "";
       ui.warn.textContent = ERR[r.code];
     }
-    setOnline(ok);
+    setOnline(ok, !session);
     if (ok && !ui.btns.children.length) buildButtons(r.body.kinds);  // ilk baglanti zaman asimina ugradiysa
     return ok ? r.body : null;
   } catch { badge.lastCode = 0; setOnline(false); return null; }
@@ -590,6 +707,7 @@ export function syncBoard(board) {
   conflicts = board.conflicts;
   if (closureTarget && conflicts.has(closureTarget.card.task_id)) hideClose();
   renderQueue(board.waiting, board.valid);
+  resumePilot();
 }
 async function previewQueue() {
   const result = await fetch(BRIDGE + "/board");

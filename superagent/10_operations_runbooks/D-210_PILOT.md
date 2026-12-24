@@ -23,8 +23,10 @@ Bu çalışma sırasında gerçek API çağrısı yapılmadı.
 Uyarılar yalnız servis günlüğündedir (%LOCALAPPDATA%\agent_os\logs), konsolda görünmez.
 
 1. **Belirsiz kart:** Oturum açılmış olabilir. Sağlayıcıda görev kimliğini aramadan not_created seçme.
-   Oturum varsa sağlayıcıdan sonlandır, terminated ve oturum kimliğiyle kapat.
-2. **uzun_suruyor:** Sağlayıcıda görevi bul. Çalışıyorsa bekle, takıldıysa oradan sonlandır. Kart
+   Kartta oturum kimliği varsa önce Durdur'u dene; yoksa oturumu sağlayıcıdan sonlandır. Sonra terminated
+   ve oturum kimliğiyle kapat.
+2. **uzun_suruyor:** Sağlayıcıda görevi bul. Çalışıyorsa bekle, takıldıysa kartta Durdur'a bas; düğme çalışmazsa
+   sağlayıcıdan sonlandır. Kart
    builder_stopped olunca kapat; operator_review olursa sonucun yarım kalmış olabileceğini bilerek incele.
 3. **ayar_eksik:** Ayarı düzelt, OFIS_KAPAT, sonra OFIS_AC çalıştır. Yalnız OFIS_AC açık servisin
    ortamını yenilemez.
@@ -34,7 +36,35 @@ Uyarılar yalnız servis günlüğündedir (%LOCALAPPDATA%\agent_os\logs), konso
 7. **oturum_erken_bitmis_olabilir:** D205 kartı verified olsa bile yalnız teslim edilen satırlar
    doğrulanmıştır, görev tamamlanmış sayılmaz. Sağlayıcıda oturumun nasıl bittiğine bak.
 8. **Aynı uyarı her gün geliyorsa:** Ağ veya ayar sorunu sürüyor. Kart kendiliğinden bitmez; sorunu
-   düzelt ya da oturumu sağlayıcı ekranından sonlandır.
+   düzelt ya da oturumu durdur (önce Durdur, olmazsa sağlayıcı ekranı).
+
+## Çalışan oturumu durdur (D-254)
+
+Durdurma geri alınamaz ve kartı kendiliğinden kapatmaz. OFIS_KAPAT bulut oturumunu durdurmaz.
+
+1. Kartı seç, **Durdur**'a bas, görev ve oturum kimliğini karşılaştır, onayla. En çok 90 saniye kadar bekle.
+   Kart ekrandan kaybolursa ikinci kez durdurma; kartı yeniden seç ve sonucu oku.
+2. Kartın gösterdiği adımı izle:
+
+| Ekranda | Yapılacak |
+|---|---|
+| Sağlayıcı kaydıyla kapat | terminated ve oturum kimliğiyle kapat; vaka numarası durdur-GÖREV |
+| Kabul veya Ret | Çıktı yarım olabilir; tamamlanmış sayma, dikkatle incele |
+| Yalnız teslim edilen satırlar doğrulandı | D205 kartı; görev tamamlanmış sayılmaz |
+| Kart henüz güncellenmedi, bulutta güncellenecek | Bekle; kart güncellenince yeni adımı izle |
+| Sağlayıcı ekranında bittiğini görmeden kapatmayın | Aşağıdaki 3. adım |
+| Sonuç karta yazılamadı | Kart eski durumunda kalmış olabilir; servis günlüğüne bak, kart güncellenmeden kapatma |
+
+3. Bitiş görülmediyse sağlayıcı ekranını aç. builder_stopped tek başına bitiş kanıtı değildir.
+   Oturum bitmişse **Sağlayıcıda bittiğini gördüm, kapat**; vaka numarası durdur-beyan-GÖREV.
+   Bitmemişse kapatma; yeniden Durdur'a bas veya sağlayıcı ekranından sonlandır.
+   Kart kapanana kadar yeni görev gönderilemez. Kart IN_PROGRESS kalırsa ofisi yeniden açmak yardımcı olmaz.
+   Vaka numarası durdur-beyan-GÖREV ile başlamazsa kapanış reddedilir. Kayıttaki provider_verified her kapanışta
+   operatörün beyanıdır; durdur-beyan- öneki, bitişi ofisin göremediğini gösterir.
+4. Durdurulan incelemenin (GEN-R-) kararını dayanak alma ve yeniden isteyemeyeceğini bil. Durdurma sonucu ve bu
+   uyarı yalnız açık servisin belleğindedir; servis yeniden açılınca silinir. Açılıştan önce başlamış belirsiz kart
+   bu yüzden doğrudan kapanmaz: Durdur'a bas (oturum bitmişse yalnız okur) ya da 3. adımdaki beyanla kapat.
+5. Ofis veya günlük açılmıyorsa ya da kartta oturum kimliği yoksa sağlayıcı ekranından sonlandır.
 
 ## Hangi kart kapanabilir?
 
