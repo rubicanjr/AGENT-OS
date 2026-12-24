@@ -540,7 +540,8 @@ class GenelSeritTests(unittest.TestCase):
         yollar, owner = cagrilar[0]
         self.assertTrue(owner)  # sahiplik sinamasi dusmez (O-1b)
         beklenen = {str(klasor.parent), str(klasor), str(klasor / "makbuz.x")}  # O-1a: kume = eski per-path kumesi
-        self.assertEqual(set(yollar), beklenen)
+        rp = os.path.realpath  # windows CI'da temp kok 8.3 kisa adli gelir (RUNNER~1); realpath uzun ada cozer (olculdu)
+        self.assertEqual({rp(y) for y in yollar}, {rp(b) for b in beklenen})
         p1, p2, p3 = nt(lambda *a, **k: False)
         with p1, p2, p3, self.assertRaises(ValueError):
             pilot.receipts(jid, proof=None)  # ACL reddi fail-closed
