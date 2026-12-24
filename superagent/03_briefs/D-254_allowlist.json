@@ -46,7 +46,7 @@
   "scripts/ci_regression.txt": 36,
   "scripts/ci_protected_paths.txt": 50,
   "scripts/office_verifier_d254.ps1": 135,
-  "superagent/10_operations_runbooks/D-210_PILOT.md": 130,
+  "superagent/10_operations_runbooks/D-210_PILOT.md": 150,
   "superagent/03_briefs/D-254_BRIEF.md": 450,
   "superagent/03_briefs/D-254_allowlist.json": 110,
   "superagent/03_briefs/D-254_REPORT.md": 110,

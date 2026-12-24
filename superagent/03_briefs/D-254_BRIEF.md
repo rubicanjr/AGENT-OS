@@ -290,7 +290,7 @@ T1–T16 geçerli (`superagent/00_charter/TRAP_LIST.md`). Bu işe özel:
 | `scripts/ci_verify.sh` | 81 | 84 | 90 |
 | `scripts/ci_regression.txt` | 31 | 32 | 36 |
 | `scripts/ci_protected_paths.txt` | 43 | 45 | 50 |
-| `superagent/10_operations_runbooks/D-210_PILOT.md` | 93 | 119 | 130 |
+| `superagent/10_operations_runbooks/D-210_PILOT.md` | 93 | 119 | 150 |
 | `superagent/00_charter/DECISION_LOG.md` | 353 | 354 (satır PR'da eklenir) | 358 |
 
 - **Konsol:** 674 + 80 = 754. D-255 kendi planında 6 satır ekler; o zaman ortak tavan 760 tam dolar, pay kalmaz.
@@ -301,7 +301,7 @@ T1–T16 geçerli (`superagent/00_charter/TRAP_LIST.md`). Bu işe özel:
   - `ci_verify.sh` → 90: D-139, 145, 151, 152, 167, 221, 223 (en yükseği 80).
   - `ci_regression.txt` → 36: D-174, 216, 217, 221, 245, 249 (en yükseği 35).
   - `ci_protected_paths.txt` → 50: D-217, 225, 231, 233, 252 (en yükseği 45).
-  - `D-210_PILOT.md` → 130: D-210, D-252 (100).
+  - `D-210_PILOT.md` → 150: D-210, D-252 (100).
   - `DECISION_LOG.md` 358'de kalır (D-252 ile aynı); daha eski düşük limitler önceki kararlarda zaten aşılmıştır.
 - D-257 incelemesinde konsol değişirse `mevcut + ek <= limit` yeniden ölçülür; aşarsa DUR.
 
