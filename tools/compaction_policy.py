@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 import hashlib, json, os, re, sys, tempfile
+try:
+    from redaction import has_secret
+except ImportError:  # paket olarak ice aktarimda
+    from tools.redaction import has_secret
 GAP = "[CAPABILITY_GAP]"
 SAFETY = {"S0": (1, 0, 1), "S1": (1, 0, 1), "S2": (0, 1, 1), "S3": (0, 1, 1), "S4": (0, 1, 1)}
 LOSSY = ("S3", "S4")
 CLS = {"json": "S2", "jsonl": "S2", "csv": "S2", "log": "S2", "md": "S4", "prose": "S4", "code": "S0", "unknown": "S0"}
-CRED = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
 DENY = (".py", ".js", ".ts", ".json", ".yaml", ".yml", ".toml", ".env", ".lock", ".css", ".html", ".xml", ".sql", ".sh")
 ALLOW = (".md", ".txt", ".typ", ".typst", ".tex", "")
 KEEP = re.compile(r"(`[^`]*`|https?://\S+|--?[A-Za-z][\w-]*|\b\d[\d.,]*\b|[\w.~-]*[/\\][\w./\\~-]+|\$\{?\w+\}?|%[A-Z_]+%)")
@@ -65,7 +68,7 @@ def compress(data, mode="auto", allow_lossy=False, source="agent", kind=None):
     if k == "code": return _res(data, False, "S0", "code_read_only", k, n0, n0)
     if cls == "S3": return _res(data, False, "S3", "eval_gated_s3_no_gate", k, n0, n0)
     if cls in LOSSY and not allow_lossy: return _res(data, False, cls, "lossy_not_allowed", k, n0, n0)
-    if CRED.search(data): return _res(data, False, cls, "credential_present", k, n0, n0)
+    if has_secret(data): return _res(data, False, cls, "credential_present", k, n0, n0)
     try:
         out, dropped = _transform(data, k)
     except Exception:
@@ -172,6 +175,8 @@ def self_test():
     r = compress(md, source="user_prompt"); t("C14 user_prompt passthrough", r["ok"] is True and r["out"] == md and r["reason"] == "user_prompt_immutable")
     leak = "# T\nanahtar sk-ABCD1234EFGH\n\n\n\ngovde\n"; r = compress(leak, allow_lossy=True)
     t("C15 credential CCR reddi", r["ok"] is False and r["out"] == leak and r["reason"] == "credential_present" and r["handle"] is None)
+    leak = "# T\ndb redis://u:Uydurma%s@h/0\n\n\n\ngovde\n" % "P4r"; r = compress(leak, allow_lossy=True)
+    t("C15b D-261 baglanti cumlesi CCR reddi", r["reason"] == "credential_present" and r["handle"] is None)
     it = ["HEAD", "A" * 40, "B" * 10, "C" * 5, "FOOT"]; b, b2 = fit_budget(it, 20), fit_budget(it, 5)
     t("C16 fit_budget oge dusurur", b["kept"] == [0, 3, 4] and b["reductions"] == [1, 2] and b["over_budget"] is False and b["text"] == "HEAD\n" + "C" * 5 + "\nFOOT" and b2["kept"] == [0, 4] and b2["over_budget"] is True and "A" * 40 not in b["text"])
     si = safety_info("S9"); t("C17 bilinmeyen sinif fail-closed", si["fail_closed"] is True and si["reversible"] is False and si["requires_ccr"] is True)

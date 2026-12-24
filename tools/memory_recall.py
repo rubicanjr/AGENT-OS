@@ -6,12 +6,12 @@
 import contextlib, hashlib, math, os, re, sqlite3, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compaction_policy; from compaction_policy import fit_budget  # D-114; yerel kopya YOK (TRAP-T6)
+from redaction import mask_email, mask_phone, mask_secrets
 K1, B = 1.5, 0.75  # caveman mem/bm25.go KAYNAK degerleri
 MIN_SCORE = 1.0  # BIZIM secimimiz [ESTIMATED]; kaynak parametresi DEGIL (TRAP-T4)
 RECALL_MAX = 12  # sayisal tavan (v7b state.py L631/L636); limit <= RECALL_MAX
 SACRIFICE = ("full_body", "low_score", "old_entry")  # sabit fedakarlik sirasi (veri)
 TOK = re.compile(r"[a-z0-9çğıöşü]+")
-CRED = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
 CRED2 = re.compile(r"(?i)\b(password|passwd|secret|token|api[_-]?key)\s*[:=]\s*\S+")
 HEADER, Q = "## MEMORY RECALL (bm25, used_vector=False)", "deploy rollback"
 ROW = "id,text,created_at,valid_from,valid_until,verified,status"
@@ -24,7 +24,7 @@ INS = ("INSERT INTO memories(id,text,created_at,valid_from,valid_until,supersede
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 def redact(text):
     # G5: credential -> [ENV:VAR]; YAZIMDAN ONCE (id temiz metinden uretilir)
-    return CRED2.sub(lambda m: m.group(1) + "=[ENV:VAR]", CRED.sub("[ENV:VAR]", str(text or "")))
+    return mask_phone(mask_email(CRED2.sub(lambda m: m.group(1) + "=[ENV:VAR]", mask_secrets(text or "", "[ENV:VAR]"))))
 def _toks(text): return TOK.findall(str(text or "").lower())
 def _rec(h, full=True):
     return "### %s score=%.3f\n%s" % (h["id"], h["score"], h["text"] if full else
@@ -58,7 +58,7 @@ class MemoryRecall:
         def ins(con):
             if con.execute("SELECT 1 FROM memories WHERE id=?", (mid,)).fetchone():
                 return mid  # idempotent: yeni satir YOK
-            con.execute(INS, (mid, clean, ts, ts, 1 if verified else 0, source or "", host_session,
+            con.execute(INS, (mid, clean, ts, ts, 1 if verified else 0, redact(source), host_session,
                               "%s@%s" % (mid, host_session or "local")))
             return mid
         return self._tx(ins)
@@ -136,9 +136,8 @@ def _store(base, name, extra=()):
         m.add("filler note about unrelated topic number %d" % i, verified=True, source="t")
     return m, [m.add(t, verified=True, source="t") for t in (Q + " procedure runbook step by step",) + tuple(extra)]
 def _cases():
-    """M1..M16: (ad, gecti) listesi; her test taze store uzerinde kosar."""
-    b, out = tempfile.mkdtemp(prefix="d115_"), []
-    src = open(os.path.abspath(__file__), encoding="utf-8").read()
+    """M1..M17: (ad, gecti) listesi; her test taze store uzerinde kosar."""
+    b, out = tempfile.mkdtemp(prefix="d115_"), []; src = open(os.path.abspath(__file__), encoding="utf-8").read()
     t = lambda n, c: out.append((n, bool(c)))
     ids = lambda m: [h["id"] for h in m.recall(Q)]
     m = _mk(b, "m1")
@@ -180,6 +179,8 @@ def _cases():
     t("M15 fit_budget compaction_policy'den import (yerel def yok)",
       fit_budget.__module__ == "compaction_policy" and ("def " + "fit_budget(") not in src)
     t("M16 --demo exit 0", demo() == 0)
+    m = _mk(b, "m17"); m.add("yaz a@b.co db mysql://u:Uydurma%s@h/x" % "P4r", source="c@d.co"); raw = open(m.path, "rb").read()
+    t("M17 D-261 e-posta, baglanti cumlesi ve kaynak alani DB'de acik degil", not any(s in raw for s in (b"a@b.co", b"UydurmaP4r", b"c@d.co")))
     return out
 def self_test():
     ok = _cases()

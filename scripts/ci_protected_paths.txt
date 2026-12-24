@@ -43,3 +43,4 @@ tools/office_pilot_cloud.py
 .github/workflows/pilot_collect.yml
 tools/office_pairing.py
 tools/test_pairing_store.py
+tools/redaction.py

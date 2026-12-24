@@ -2,12 +2,15 @@
 # fleet.py - D-109 filo katmani: coordinator + worker sozlesmesi + worktree izolasyonu + CDC lite. Yalniz stdlib.
 # Kural: task durumu KAYDEDILMEZ, kalici olgulardan TURETILIR; stale dispatch done RED; group adres YASAK.
 import contextlib, io, json, os, re, subprocess, sys, time
+try:
+    from redaction import mask_secrets
+except ImportError:  # paket olarak ice aktarimda
+    from tools.redaction import mask_secrets
 
 CAPABILITY_GAPS = ["real_worker_execution", "remote_federation", "git_worktree_real", "controller_handoff_real"]
 TRANSITIONS = {"pending": {"ready"}, "ready": {"dispatched", "blocked"}, "dispatched": {"completed", "failed", "blocked"},
                "blocked": {"ready", "failed"}, "completed": set(), "failed": set()}
 GROUP = re.compile(r"^@(all|idle|claude|codex|worktree:)")
-CRED = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
 MAX_DEPTH, ACTIVITY_WINDOW = 4, 300
 
 def check_transition(cur, new):
@@ -16,7 +19,7 @@ def check_transition(cur, new):
     return new
 
 def scrub(text):
-    return CRED.sub("[ENV:REDACTED]", str(text if text is not None else ""))  # G5: credential duz yazilmaz
+    return mask_secrets(text)  # G5: credential duz yazilmaz
 
 def worktree_path(project_id, session_id):
     return "worktrees/%s/%s" % (project_id, session_id)  # AO L391 sabit klasor (posix sozlesmesi)
@@ -353,6 +356,7 @@ def self_test():
                   outcome="succeeded", body="key sk-ABCD1234EFGH yazildi")
     ok.append(("F13 done payload credential scrub", sent["ok"] and "sk-ABCD" not in s.check()["body"]
                and "[ENV:REDACTED]" in s.check()["body"]))
+    ok.append(("F13b D-261 webhook adresi scrub", "Uydurma" not in scrub("https://hooks.slack" + ".com/services/T0/B0/Uydurma")))
     ok.append(("F14 heartbeat taskId+dispatchId zorunlu", f.send("heartbeat", "coord", task_id=t1["task_id"])["reason"]
                == "task_and_dispatch_required" and f.send("heartbeat", "coord", task_id=t1["task_id"],
                                                           dispatch_id=d1["dispatch_id"])["ok"]))

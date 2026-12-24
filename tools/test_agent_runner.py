@@ -141,6 +141,10 @@ def self_test():
             ok.append(("R13 %s -> onarimsiz %s" % (fr, act), len(reqs) == 1 and s13.get("validation", {}).get("action") == act and s13["fallback"]))
         steps = [lambda: _resp(badenum), lambda: _boom()]; urllib.request.urlopen = lambda *a, **k: steps.pop(0)(); r14, s14 = probe("respan", p7)
         ok.append(("R14 onarimda tasima hatasi -> infra_fail, ham deger yok", s14.get("infra_fail") == "HTTP_503" and marker not in json.dumps([r14.history, s14])))
+        reqs.clear(); steps[:] = [{"choices": [{"message": {"content": "tamam"}}]}]
+        urllib.request.urlopen = lambda req, **k: (reqs.append(json.loads(req.data.decode("utf-8"))), _resp(steps[0]))[1]
+        r15, _ = probe("respan"); r15.package = dict(r15.package, system_prompt="redis://u:UydurmaS1s@h/0"); r15.say("db postgres://u:Uydurma%s@h/x yaz a@b.co commit %s" % ("P4r", "7bfe484" * 5)); sent = json.dumps(reqs[-1])
+        ok.append(("R15 D-261 giden istek maskeli, SHA aynen", "UydurmaP4r" not in sent and "UydurmaS1s" not in sent and "a@b.co" not in sent and "7bfe484" * 5 in sent))
     finally:
         urllib.request.urlopen = orig
         for k, v in saved.items():

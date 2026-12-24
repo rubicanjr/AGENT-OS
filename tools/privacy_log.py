@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # privacy_log.py - D-92 SESSION_ONLY privacy log. Yalniz stdlib; gercek PII/credential islemez.
 # Sentetik placeholder ile sinanir. Kalici log YOK; purge() oturum sonunda siler.
-import json, os, re, sys, time, uuid
+import json, os, sys, time, uuid
+try:
+    from redaction import has_email, has_secret, mask_email, mask_secrets
+except ImportError:  # paket olarak ice aktarimda
+    from tools.redaction import has_email, has_secret, mask_email, mask_secrets
 
 PATH = os.environ.get("PRIVACY_LOG_PATH", "privacy_log.json")
 MAX_ENTRIES = 50
 
-EML = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]{2,}")
-CRED = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
 
 
 def now():
@@ -20,13 +22,12 @@ def session_id():
 
 def detect(text):
     # sozdizimsel tarama; anlamsal/NER tespiti iddiasi YOK (D-92.4 gap)
-    return bool(EML.search(text or "")), bool(CRED.search(text or ""))
+    return has_email(text or ""), has_secret(text or "")
 
 
 def redact(text):
     # G5: PII -> placeholder, credential -> [ENV:REDACTED]
-    text = CRED.sub("[ENV:REDACTED]", text or "")
-    return EML.sub("[PII_REDACTED]", text)
+    return mask_email(mask_secrets(text or ""))
 
 
 def enforce(text, level="moderate", synthetic=True):
@@ -109,6 +110,8 @@ def self_test():
     ok.append(("P-07 unknown level", enforce("x", "paranoid")[0] == "BLOCKED"))
     ok.append(("P-06 relaxed real PII", enforce("a@b.co", "relaxed", synthetic=False)[0] == "BLOCKED"))
     ok.append(("P-06b relaxed synthetic", enforce("a@b.co", "relaxed", synthetic=True)[0] == "REDACTED"))
+    hook = "https://hooks.slack" + ".com/services/T0/B0/Uydurma"
+    ok.append(("D-261 webhook taninir ve maskelenir", enforce(hook, "strict")[0] == "BLOCKED" and "Uydurma" not in enforce(hook)[1]))
     # tavan testi: 51 giris
     tmp_path = PATH
     try:
