@@ -4,10 +4,11 @@ import json
 import os
 import re
 import subprocess
+import sys
 import threading
 import time
 import stat
-from contextlib import contextmanager, ExitStack
+from contextlib import contextmanager, ExitStack, suppress
 from hashlib import sha256
 from pathlib import Path
 
@@ -88,7 +89,9 @@ def api(body=None, session=None):
         conn.request("GET" if session else "POST", endpoint, None if session else json.dumps(body), headers)
         response = conn.getresponse()
         if response.status != 200:
-            raise OSError("api_error")
+            hata = OSError("api_error")
+            hata.kod = response.status  # D-252: 401/403, 404 ve 429 ayri ele alinir
+            raise hata
         data = json.loads(response.read(262145))
         if not isinstance(data, dict) or data.get("org_id") != org:
             raise ValueError("organization")
@@ -560,6 +563,23 @@ def genel_terminal(card, output):
     record(card, "WAITING_DECISION", "operator_review", "VERIFIER")
 
 
+KOTA = ("usage_limit_exceeded", "out_of_credits", "out_of_quota", "no_quota_allocation", "payment_declined",  # kapali liste
+        "org_usage_limit_exceeded", "user_usage_limit_exceeded", "total_session_limit_exceeded", "contract_expired")
+
+def erken_bitti(status, detail):
+    """D-252: olagan bitis penceresi (D-230) disinda durus. exit tamamlanma da durdurma da olabilir; taninmayan detail kabul edilmez."""
+    return status == "exit" and detail in (None, "", "finished") or status in ("exit", "suspended") and detail in KOTA
+
+def cikti_gecerli(card, output):
+    """D-252: bicimi bozuk cikti False; git hatasi cagirana gider (sonuc kaybedilmez, yeniden denenir)."""
+    try:
+        if TASK_GEN.fullmatch(card["task_id"]):
+            return bool(output["summary"].encode("utf8")) and output["head_sha"] == card["source_sha"]
+        return (evidence.blobs_match(card["source_sha"], output)
+                and evidence.verify(card["task_id"], card["source_sha"], output)[0] == "verified")
+    except (TypeError, KeyError, AttributeError, UnicodeError):
+        return False
+
 def evaluate(card, data):
     """Bir saglayici cevabini degerlendir; terminal karar yazildiysa True."""
     if data.get("session_id") != card["session_id"]:
@@ -568,6 +588,8 @@ def evaluate(card, data):
     status, detail = data.get("status"), data.get("status_detail")
     output = data.get("structured_output")
     sha = card["source_sha"]
+    if erken_bitti(status, detail) and cikti_gecerli(card, output):
+        status, detail = "suspended", "inactivity"  # D-252: hazir cikti D-230 daliyla degerlendirilir
     if TASK_GEN.fullmatch(card["task_id"]):
         # D-231 genel serit: kriptografik teslimat dogrulamasi YOK — terminal her zaman operator_review.
         if status == "running" and detail in ("finished", "waiting_for_user"):
@@ -592,7 +614,7 @@ def evaluate(card, data):
             record(card, "ON_HOLD", "builder_stopped")
         return True
     # D-230: bulut cadence'i bitis penceresini kacirir — oturum bitince dakikalar icinde suspended/inactivity'ye
-    # duser. detail=='inactivity' sartiyla sinirli: kota/hata/kullanici kaynakli suspend'ler kabul edilmez.
+    # duser. detail=='inactivity' sartiyla sinirli: hata/kullanici suspend'i kabul edilmez; kota yalniz D-252 KOTA + gecerli ciktiyla.
     # blobs_match delivery'yi source_sha'ya baglar; asil kimlik kaniti verify()'in kaynaktan turettigi satirlardir.
     if (not TASK_GEN.fullmatch(card["task_id"]) and status == "suspended" and detail == "inactivity"
             and isinstance(output, dict) and evidence.blobs_match(sha, output)):
@@ -728,6 +750,24 @@ def oturum_kullanildi(sid):
     with locked() as (_, (cards, _, _)):
         return any(sid in (c["session_id"], c.get("closure", {}).get("provider_session_id")) for c in cards.values())
 
+def _surdur(card, fetch):
+    with _izleyici_hatasi():
+        import office_pilot_kurtarma  # dongusel import
+        office_pilot_kurtarma.surdur(card, fetch)
+
+def _izle(card, fetch):
+    with _izleyici_hatasi():
+        threading.Thread(target=_surdur, args=(card.copy(), fetch), daemon=True).start()
+
+@contextmanager
+def _izleyici_hatasi():
+    """D-252 O-1: izleyici hatasi karti ve soru metnini degistirmez; sonraki tarama devralir. Hata ayrintisi yazilmaz."""
+    try:
+        yield
+    except Exception:
+        with suppress(Exception):
+            print("pilot kurtarma: izleyici baslatilamadi", file=sys.stderr, flush=True)
+
 def _gonder(task, rapor, sha_al, govde, fetch, approved):
     """Genel serit ortak govdesi: rezervasyon, claim, gonderim."""
     with locked(create=True) as (handle, (cards, _, window)):
@@ -754,7 +794,7 @@ def _gonder(task, rapor, sha_al, govde, fetch, approved):
             card["session_id"] = sid
             record(card, "IN_PROGRESS", "pending", "BUILDER")
             if not sync.enabled():
-                threading.Thread(target=collect, args=(card.copy(), fetch), daemon=True).start()
+                _izle(card, fetch)
     except PermissionError as exc:
         reason = str(exc) if str(exc) in ("api_unavailable", "quota_unconfirmed") else "access_denied"
         record(card, "ON_HOLD", reason)
@@ -792,7 +832,7 @@ def submit(task, fetch=api, *, approved=None):
             card["session_id"] = sid
             record(card, "IN_PROGRESS", "pending", "BUILDER")
             if not sync.enabled():
-                threading.Thread(target=collect, args=(card.copy(), fetch), daemon=True).start()
+                _izle(card, fetch)
     except PermissionError as exc:
         reason = str(exc) if str(exc) in ("api_unavailable", "quota_unconfirmed") else "access_denied"
         record(card, "ON_HOLD", reason)
