@@ -1,0 +1,62 @@
+{
+ "decision": "D-250",
+ "operator_only": [],
+ "unfrozen": [
+  "tools/office_control.py",
+  "tools/office_pilot.py",
+  "office3d/office3d_console.js",
+  "tools/test_pilot_genel.py",
+  "scripts/ci_regression.txt",
+  "scripts/office_verifier_d250.ps1",
+  "superagent/03_briefs/D-250_BRIEF.md",
+  "superagent/03_briefs/D-250_allowlist.json",
+  "superagent/03_briefs/D-250_PRE_REVIEW.md",
+  "superagent/03_briefs/D-250_REPORT.md",
+  "superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-250.json",
+  "superagent/04_docs_memory_context/qa_reports/D-250-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/office_control.py": "win_acl_verify_many toplu dogrulama islevi eklenir; _win_acl_verify/_win_acl_write/protect_directory govdesi ve mevcut uclar degismez.",
+  "tools/office_pilot.py": "receipts() Windows dalinda toplu dogrulama; icerik dogrulama, regular(), erken-donus ve Linux dali degismez; validate_close/validate_review_close degismez.",
+  "office3d/office3d_console.js": "refreshPilot zaman asimi 3500->10000 ms.",
+  "tools/test_pilot_genel.py": "R10-R12 testleri; mevcut testler gevsetilmez.",
+  "scripts/ci_regression.txt": "test_pilot_genel asgari OK sayisi artar, silme yok.",
+  "scripts/office_verifier_d250.ps1": "D-249 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-250_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-250_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-250_PRE_REVIEW.md": "Bagimsiz on inceleme, ozgun bayt.",
+  "superagent/03_briefs/D-250_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-250.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-250-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-250 satiri."
+ },
+ "limits": {
+  "tools/office_control.py": 760,
+  "tools/office_pilot.py": 750,
+  "office3d/office3d_console.js": 590,
+  "tools/test_pilot_genel.py": 560,
+  "scripts/ci_regression.txt": 36,
+  "scripts/office_verifier_d250.ps1": 135,
+  "superagent/03_briefs/D-250_BRIEF.md": 125,
+  "superagent/03_briefs/D-250_allowlist.json": 110,
+  "superagent/03_briefs/D-250_PRE_REVIEW.md": 400,
+  "superagent/03_briefs/D-250_REPORT.md": 90,
+  "superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-250.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-250-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 350
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_control",
+  "office_view",
+  "journal_sha_unchanged",
+  "test_pilot_genel",
+  "test_office_pilot"
+ ]
+}
