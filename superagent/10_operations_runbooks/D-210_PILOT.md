@@ -61,9 +61,9 @@ Durdurma geri alınamaz ve kartı kendiliğinden kapatmaz. OFIS_KAPAT bulut otur
    Kart kapanana kadar yeni görev gönderilemez. Kart IN_PROGRESS kalırsa ofisi yeniden açmak yardımcı olmaz.
    Vaka numarası durdur-beyan-GÖREV ile başlamazsa kapanış reddedilir. Kayıttaki provider_verified her kapanışta
    operatörün beyanıdır; durdur-beyan- öneki, bitişi ofisin göremediğini gösterir.
-4. Durdurulan incelemenin (GEN-R-) kararını dayanak alma ve yeniden isteyemeyeceğini bil. Durdurma sonucu ve bu
-   uyarı yalnız açık servisin belleğindedir; servis yeniden açılınca silinir. Açılıştan önce başlamış belirsiz kart
-   bu yüzden doğrudan kapanmaz: Durdur'a bas (oturum bitmişse yalnız okur) ya da 3. adımdaki beyanla kapat.
+4. Durdurulan incelemenin (GEN-R-) kararını dayanak alma ve yeniden isteyemeyeceğini bil. Servis yeniden açılınca
+   durdurmanın sonucu silinir, denendiği silinmez: kart "Durdurma isteğinin sonucu belirsiz" der (D-264; iz bu
+   bilgisayardaki `agent_os/pilot-durdur` klasöründedir). İzi olmayan, açılıştan önce başlamış belirsiz kart da doğrudan kapanmaz: Durdur'a bas (oturum bitmişse yalnız okur) ya da 3. adımdaki beyanla kapat.
 5. Ofis veya günlük açılmıyorsa ya da kartta oturum kimliği yoksa sağlayıcı ekranından sonlandır.
 
 ## Kartta "Çalışma durumu" (D-255)

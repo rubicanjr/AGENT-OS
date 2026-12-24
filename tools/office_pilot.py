@@ -790,7 +790,11 @@ def _gonder(task, rapor, sha_al, govde, fetch, approved, once=lambda: None):
             return cards[task]
         if window[2] or (approved is not None and approved != window):
             raise Busy("pilot_busy")
-        sha = sha_al()  # D-235 r3 O-3: claim yazimindan ONCE, hata claim'siz fail-closed
+        try:
+            sha = sha_al()  # D-235 r3 O-3: claim yazimindan ONCE, hata claim'siz fail-closed
+        except Exception as exc:
+            exc.gonderilmedi = True  # D-264: kart ve claim yok, saglayici cagrilmadi: gonderilmedigi kesin
+            raise
         card = dict(task_id=task, source_sha=sha, session_id=None, files=[],
                     report=rapor, server=GENEL_SERIT)
         claim = journal().parent / (task + ".claim")
