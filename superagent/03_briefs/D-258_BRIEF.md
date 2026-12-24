@@ -66,7 +66,7 @@ Limitler `D-258_allowlist.json` içindedir. Kılavuz 100→125 ve DECISION_LOG 3
 6. `superagent/10_operations_runbooks/D-210_PILOT.md` — operatör adımları.
 7. `superagent/03_briefs/D-258_BRIEF.md`.
 8. `superagent/03_briefs/D-258_allowlist.json`.
-9. PR sırasında: ön inceleme, rapor, bağımsız inceleme, QA, inceleme kaydı, DECISION_LOG satırı.
+9. PR sırasında: rapor, bağımsız inceleme, QA, inceleme kaydı, DECISION_LOG satırı.
 
 ## SELF-TEST LISTESI
 Hepsi `python3 -B tools/test_pilot_kilit.py --self-test`; beklenen 15 OK, çıkış 0.
