@@ -496,6 +496,66 @@ class GenelSeritTests(unittest.TestCase):
             code, result = control.run_intent("pilot", bozuk, pairing=self.pairing, session=self.session)
             self.assertEqual((code, result.get("error")), (400, "bad_pilot"))
 
+
+    # 17) D-250 R11: win_acl_verify_many — bos liste surecssiz; yollar stdin JSON'da, scriptte gomulu degil; hata -> False
+    def test_r11_verify_many_birim(self):
+        cagrilar = []
+        def sahte(argv, **kw):
+            cagrilar.append((argv, kw))
+            return type("R", (), {"returncode": 0})()
+        self.assertTrue(control.win_acl_verify_many([], runner=sahte))
+        self.assertEqual(cagrilar, [])  # bos liste surec baslatmaz
+        yollar = ["C:\\x\\a", "C:\\x\\b"]
+        self.assertTrue(control.win_acl_verify_many(yollar, owner=True, runner=sahte))
+        self.assertEqual(len(cagrilar), 1)  # N yol tek surec
+        argv, kw = cagrilar[0]
+        self.assertEqual(json.loads(kw["input"]), yollar)  # yollar stdin JSON'da
+        script = control.base64.b64decode(argv[argv.index("-EncodedCommand") + 1]).decode("utf-16le")
+        for y in yollar:
+            self.assertNotIn(y, script)  # yol script metnine gomulmez
+        self.assertIn("GetOwner", script)  # owner=True sahiplik sinamasini ekler
+        self.assertFalse(control.win_acl_verify_many(yollar, runner=lambda *a, **k: type("R", (), {"returncode": 1})()))
+        def hata(*a, **k):
+            raise subprocess.TimeoutExpired(a[0], 15)
+        self.assertFalse(control.win_acl_verify_many(yollar, runner=hata))  # zaman asimi fail-closed
+
+    # 18) D-250 R12: receipts() Windows dalinda scan basina tek toplu cagri, kume ayni, owner=True; red -> fail-closed
+    def test_r12_receipts_toplu(self):
+        cagrilar = []
+        def sahte_many(yollar, owner=False, runner=None):
+            cagrilar.append((list(yollar), owner))
+            return True
+        jid = "0" * 64
+        klasor = Path(self.tokens.name) / "pilot-closures" / jid
+        klasor.mkdir(parents=True)
+        (klasor / "makbuz.x").write_bytes(b"x")
+        def nt(many):
+            return (patch.object(control, "_is_nt", return_value=True),
+                    patch.object(control, "win_acl_verify_many", side_effect=many),
+                    patch.object(control, "protect_directory", return_value=None))
+        p1, p2, p3 = nt(sahte_many)
+        with p1, p2, p3:
+            pilot.receipts(jid, proof=None)
+        self.assertEqual(len(cagrilar), 1)  # scan basina en cok 1 dogrulama sorgusu
+        yollar, owner = cagrilar[0]
+        self.assertTrue(owner)  # sahiplik sinamasi dusmez (O-1b)
+        beklenen = {str(klasor.parent), str(klasor), str(klasor / "makbuz.x")}  # O-1a: kume = eski per-path kumesi
+        self.assertEqual(set(yollar), beklenen)
+        p1, p2, p3 = nt(lambda *a, **k: False)
+        with p1, p2, p3, self.assertRaises(ValueError):
+            pilot.receipts(jid, proof=None)  # ACL reddi fail-closed
+
+    # 19) D-250 R13 (windows CI): gercek ACL uzerinde tekli/toplu esdegerlilik
+    def test_r13_gercek_esdegerlik(self):
+        if os.name != "nt":
+            return  # gercek ACL olcumu yalniz windows CI job'unda (posix'te runner yok)
+        with tempfile.TemporaryDirectory() as d:
+            control.protect_directory(d)
+            self.assertEqual(control._win_acl_verify(d, owner=True), control.win_acl_verify_many([d], owner=True))
+            self.assertTrue(control.win_acl_verify_many([d], owner=True))
+            self.assertEqual(control._win_acl_verify(d, owner=False), control.win_acl_verify_many([d], owner=False))
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] != ["--self-test"]:

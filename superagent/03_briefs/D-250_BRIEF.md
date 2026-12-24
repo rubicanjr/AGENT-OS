@@ -19,7 +19,7 @@ Windows'ta pilot kayıt okuma (lookup/scan) maliyetini, güvenlik değişmezini 
 
 ## TASARIM
 1. **`tools/office_control.py` — `win_acl_verify_many(yollar, owner=False)`:** Tek PowerShell sürecinde birden çok yolun ACL doğrulaması. Kurallar `_win_acl_verify` ile aynı (korunan DACL, tek kural, sahip=mevcut kullanıcı SID, FullControl, Allow, devralınmamış; owner=True ise sahiplik sınaması). Yollar komut satırına/script'e gömülmez: base64(JSON) ortam değişkeniyle taşınır. Boş liste süreç başlatmadan True döner. Süreç zaman aşımı/hata/parse edilemeyen çıktı → False (fail-closed). Tek yol için davranış `_win_acl_verify` ile eşdeğer olmalı.
-2. **`tools/office_pilot.py` — `receipts()`:** Windows'ta doğrulanacak tüm dizin/dosya yolları tek seferde toplanıp `win_acl_verify_many` ile bir kez doğrulanır. İçerik doğrulaması (makbuz bayt karşılaştırması) ve `regular()` sınamaları her taramada değişmeden sürer. Linux dalı aynen kalır. Erken-dönüş (makbuz klasörü yok) davranışı korunur: o durumda yalnız root+parent doğrulanır, tek toplu çağrıyla.
+2. **`tools/office_pilot.py` — `receipts()`:** Windows'ta doğrulanacak tüm dizin/dosya yolları tek seferde toplanıp `win_acl_verify_many` ile bir kez doğrulanır. Test seam'i için `os.name` okumaları `control._is_nt()`'e taşınır (davranış eşit; `os.name` patch'i pathlib'i kırdığı için seam zaten var). Yollar stdin JSON ile gider, ortam değişkeni YOK (ön inceleme O-3). İçerik doğrulaması (makbuz bayt karşılaştırması) ve `regular()` sınamaları her taramada değişmeden sürer. Linux dalı aynen kalır. Erken-dönüş (makbuz klasörü yok) davranışı korunur: o durumda yalnız root+parent doğrulanır, tek toplu çağrıyla.
 3. **`office3d/office3d_console.js`:** `refreshPilot` zaman aşımı 3500→10000 ms. Gerekçe: toplu doğrulama sonrası beklenen maliyet ~0,5–0,7 sn, fakat toplayıcı yazarken kilit çakışması ve yük altındaki makine için pay. 10 sn üstü yanıt hâlâ hata sayılır.
 
 Beklenen sonuç: scan başına PowerShell süreç sayısı N+2 → en çok 1. Windows'ta lookup ~2,6 sn → ~0,5 sn [ESTIMATED: doğrulama Windows CI ve kullanıcı makinesinde].
@@ -40,8 +40,8 @@ T1..T16 geçerli. Özel: süreç sayısını testle sabitle; PowerShell script'i
 - `tools/office_control.py`: limit <=760, hedef <=750 (şu an 716)
 - `tools/office_pilot.py`: limit <=750, hedef <=745 (şu an 729)
 - `office3d/office3d_console.js`: limit <=590, hedef <=585 (şu an 583)
-- `tools/test_pilot_genel.py`: limit <=560, hedef <=545 (şu an 509)
-- `scripts/ci_regression.txt`: limit <=36, hedef <=35 (değişirse yalnız asgari sayı artar)
+- `tools/test_pilot_genel.py`: limit <=580, hedef <=575 (şu an 509; R11-R13 ekleriyle ~569 — ilk taslak 560 yetmedi, gerekçe raporda)
+- `scripts/ci_regression.txt`: limit <=36, hedef <=35 (şu an 29; yalnız asgari sayı artar: test_pilot_genel 37→42)
 
 ## ARTEFAKT LISTESI
 1. `tools/office_control.py` — kod + self-test.

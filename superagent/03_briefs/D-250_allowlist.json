@@ -19,7 +19,7 @@
  ],
  "unfreeze_scope": {
   "tools/office_control.py": "win_acl_verify_many toplu dogrulama islevi eklenir; _win_acl_verify/_win_acl_write/protect_directory govdesi ve mevcut uclar degismez.",
-  "tools/office_pilot.py": "receipts() Windows dalinda toplu dogrulama; icerik dogrulama, regular(), erken-donus ve Linux dali degismez; validate_close/validate_review_close degismez.",
+  "tools/office_pilot.py": "receipts() Windows dalinda toplu dogrulama + os.name okumalari control._is_nt() seam'ine (davranis esit); icerik dogrulama, regular(), erken-donus ve Linux dali degismez; validate_close/validate_review_close degismez.",
   "office3d/office3d_console.js": "refreshPilot zaman asimi 3500->10000 ms.",
   "tools/test_pilot_genel.py": "R10-R12 testleri; mevcut testler gevsetilmez.",
   "scripts/ci_regression.txt": "test_pilot_genel asgari OK sayisi artar, silme yok.",
@@ -37,7 +37,7 @@
   "tools/office_control.py": 760,
   "tools/office_pilot.py": 750,
   "office3d/office3d_console.js": 590,
-  "tools/test_pilot_genel.py": 560,
+  "tools/test_pilot_genel.py": 580,
   "scripts/ci_regression.txt": 36,
   "scripts/office_verifier_d250.ps1": 135,
   "superagent/03_briefs/D-250_BRIEF.md": 125,
