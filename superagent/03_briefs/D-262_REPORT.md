@@ -112,3 +112,9 @@ Bozulmamış eski ve yeni betiğin denetim adları karşılaştırıldı: tek fa
 
 ## TRAP raporu
 T1: allowlist dışı dosya değişmedi. T4: hesaplanan süreler `[ESTIMATED]`. T5: bütün dosyalar limit içinde. T6: Linux sonucu PASS sayılmadı. T9: hiçbir iddia gevşetilmedi; bir testin bekleme ortam değeri değişti, test sayısı 42 ve taban aynı.
+
+## Kapanış: bağımsız inceleme (deepseek, `35cef3a`: yüksek 0, orta 0, düşük 4)
+- O-1 kabul: iki test `ci_regression.txt` döngüsünde aynı işte koşuyor; `tests` listesine eklemek kaldırılan yinelemeyi geri getirir.
+- O-2 kabul: düşen testin ayrıntısının Windows günlüğüne yazılması UNVERIFIED; hata olursa iş kırmızı biter.
+- O-3 kabul: yeniden deneme aralığı yalnız testte 1 sn; ürün değeri 60 sn.
+- O-4: karar satırı bu kapanışta eklendi, limit aşılmadı.
