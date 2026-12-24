@@ -1,116 +1,62 @@
 ## Gercek Durum (kanita bagli)
 
-Incelenen tam SHA: `66ca9285fd0ca0f770d5689d0e080159490c8a5a` (HEAD). Base: `8e057f2037d9f47bd34fb3392750b320a7608191` (istenen base) — ancak base'in kendisi de bu PR zincirinin parcasi (`3bfaca5` -> `8e057f2` -> `66ca928`), yani `8e057f2...HEAD` deltasi yalnizca KAPANIS commit'ini olcer. PR'in tamami `origin/master...HEAD` = 14 dosya, 626 ekleme / 9 silme.
+Incelenen tam SHA: `4d26a3d12c7b859927c94b7a4ce46777f5490c75`. Base: `66ca9285fd0ca0f770d5689d0e080159490c8a5a`.
 
-Olculen gercekler (iddia degil, komut ciktisi):
-- `8e057f2..HEAD` deltasi 7 dosya: `DECISION_LOG.md` (M), `D-250_BRIEF.md` (M), `D-250_INDEPENDENT_REVIEW.md` (A), `D-250_PRE_REVIEW.md` (A), `D-250_REPORT.md` (A), `qa_reports/D-250-review.json` (A), `qa_reports/D-250.json` (A).
-- `scripts/ci_gate.py:211` kapanis kumesi = `{D-NNN_REPORT.md, D-NNN_INDEPENDENT_REVIEW.md, qa/D-NNN.json, qa/D-NNN-verify.jsonl, qa/D-NNN-review.json, DECISION_LOG.md}`. **`D-250_BRIEF.md` ve `D-250_PRE_REVIEW.md` bu kumede YOK.**
-- `scripts/ci_gate.py:265-277` (`contributed`) + `:416-417`: review'dan (`reviewed_sha`) sonra kapanis yolu olmayan her degisiklik DELTA REVIEW ihlalidir. Review kaydi `reviewed_sha = 8e057f2` diyor; HEAD'de BRIEF.md degismis ve PRE_REVIEW.md eklenmis -> **kapi bu PR'i DELTA REVIEW ile FAIL verir** (fail-closed, atlatma degil).
-- `D-250-review.json:12` (`not` alani) "windows CI run URL raporda" diyor; `D-250_REPORT.md:22` ise "windows job run URL: (CI tamamlaninca eklenecek)" — yani review kaydinin KENDI blokaj kosulu (1) kapatilmamis.
-- `report_sha256` dogrulandi: `98192c4266f17390cf53592c9c687961522090d364d143fa32b5fab5588ca590` = `sha256sum D-250_INDEPENDENT_REVIEW.md` (bayt-esit).
-- `reviewer=deepseek` `REVIEWER_REGISTRY.json:6` icinde `kritik: true`, `url_tipi: bos_ya_da_https`; `session_url` https -> desen uyumlu. `reviewer != builder` (deepseek vs devin) saglaniyor.
-- Limitler: `office_control.py` 735/760, `office_pilot.py` 743/750, `office3d_console.js` 583/590, `test_pilot_genel.py` 569/580 — hepsi sinir icinde. `test_pilot_genel` gercek test sayisi 42, `ci_regression.txt:27` asgarisi 42 (siki yonde, kucultme yok).
-- `win_acl_verify_many` (`tools/office_control.py:86-104`) kural metni `_win_acl_verify` (`:79-85`) ile ayni: `AreAccessRulesProtected`, `r.Count -eq 1`, SID esitligi, `FullControl`, `Allow`, `-not IsInherited`; `owner=True` ek sargisi `GetOwner` karsilastirmasi. Yollar stdin JSON (`:102`), script metnine gomulmuyor, `-LiteralPath` (wildcard kapali), `-NoProfile -NonInteractive`, timeout 15, `except (OSError, SubprocessError) -> False`.
-- `receipts()` (`tools/office_pilot.py:182-231`) Windows'ta tek toplu cagri (`:199` erken donus, `:225` icerik oncesi), `owner=True` her iki yerde; icerik dogrulamasi (`:227`) ve `regular()` (`:139-142`, reparse/nlink) korunuyor; Linux dali bayt-esit.
-- Konsol: `office3d/office3d_console.js:322` `AbortSignal.timeout(10000)` (D-250 yorumuyla), diger timeout'lar degismemis.
-- `scripts/office_verifier_d250.ps1` = d249 kopyasi, fark 2 satir (baslik + `$did`); `:10` `github-actions` etiketini reddediyor (yerel sahte PASS kaydi yolu kapali).
+Delta (name-status, olculdu) tam olarak 3 dosya: `superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md` (M), `superagent/04_docs_memory_context/qa_reports/D-250-review.json` (M), `tools/test_pilot_genel.py` (M). Delta disinda kalan hicbir yol bu turda degismedi; `git rev-parse HEAD` = `4d26a3d12c7b859927c94b7a4ce46777f5490c75` (klon basi incelenen commit).
 
-Kapi atlatma, yetki yukseltme, gizli deger sizmasi veya kullanici makinesinde istenmeyen kod kaniti BULUNMADI. Iki ORTA bulgu kayit butunlugu sinifindadir ve ikisi de fail-closed yonde kalir.
+Deltanin TEK kod degisikligi `tools/test_pilot_genel.py:543-544` icinde 2 satir: kume esitligi assert'i `set(yollar) == beklenen` yerine `{realpath(y)} == {realpath(b)}` karsilastirmasina cevrilmis (gerekce: Windows CI temp kokunun 8.3 kisa adli gelmesi). Uretim kodu (`tools/office_control.py`, `tools/office_pilot.py`, `office3d/office3d_console.js`) bu deltada DEGISMEDI; yani ACL toplu dogrulama davranisi, timeout ve konsol degismezi bu turda exposure degisikligi uretmiyor.
+
+Kapi girdileri (`.github/workflows/*`, `scripts/ci_gate.py`, `scripts/ci_protected_paths.txt`, `scripts/ci_verify.*`, `scripts/ci_regression.txt`) bu deltada degismedi. `scripts/ci_regression.txt:27` asgarisi `test_pilot_genel 42`; gercek test metodu sayisi `grep -c "def test_"` = 42 — sifir pay, kucultme yok, sayi degismedi.
+
+Kayit butunlugu (olculdu): `sha256sum superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md` = `72e51a999c00969adbbb36c473ab105359db3cdcbd27918c479c22cb07a836dd`; `D-250-review.json` icindeki `report_sha256` alani bu degerle BAYT-ESIT. Yani review kaydi ile rapor dosyasi ayni agacta tutarli. Onceki turun O-2 sinifi kusuru (kaydin kendi blokaj kosulunu "kapandi" gibi gostermesi) bu turda duzeltilmis: `D-250-review.json` `not` alani artik "ACIK KOSUL: O-250-1 — windows CI job test_r13_gercek_esdegerlik PASS + run URL rapora eklenecek" diyerek kosulu ACIK beyan ediyor (fail-closed yon).
+
+Zincir isleyisi (bulgu degil, olcum): review kaydinin `reviewed_sha` = `66ca9285fd0ca0f770d5689d0e080159490c8a5a`, yani bu deltanin ebeveyni; deltadaki realpath degisikligi henuz bir review kaydi tarafindan kapsanmiyor. Bu, kapanis akisinin ara durumudur (kayit bu raporla birlikte yenilenecek) ve tek basina bulgu sayilmaz; ancak nihai kaydin `reviewed_sha`'si bu agaci kapsamali ve rapor metni realpath degisikligini anmalidir.
+
+Kapi atlatma, yetki yukseltme, gizli deger sizmasi, kullanici makinesinde istenmeyen kod veya kayit sahteciligi kaniti BULUNMADI. Tek bulgu, test assert'inin hafifce gevsetilmesi sinifindadir ve DUSUK'tur.
 
 ## A) Tehdit listesi
 
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi atlatma / fail-open | `tools/office_control.py:100-104` | `returncode==0` sarti; `OSError`/`SubprocessError` -> False; bos liste surecssiz True; `$ErrorActionPreference='Stop'` | `runner` beklenmedik istisna atarsa istisna yukari firlar (sessiz gecis yok, yon fail-closed) — D-1 |
-| Kapinin girdilerini PR yaziyor | `scripts/ci_regression.txt:27` | asgari sayi yalniz ARTAR (37->42), silme yok; kapi listeyi BASE'den okur | Degisiklik yonu guvenli; sayi = gercek test sayisi (42) |
-| Donmus dosya gizli degisimi | `8e057f2..HEAD` name-status | rename/silme yok; `--no-renames`, harf duyarli; journal degismedi | `tools/office_control.py` korunan yol -> review kaydi sart; kayit VAR ama gecersiz (O-1) |
-| Kullanici makinesinde kod | `tools/office_control.py:93-102` | Yollar stdin JSON (script metnine gomulmez), `-LiteralPath`, `-NoProfile -NonInteractive`, timeout 15 | Yeni egress/token yuzeyi yok; `runner` parametresi yalniz test seam'i |
-| Kayit butunlugu (review kaydi) | `qa_reports/D-250-review.json:5,12` | `report_sha256` bayt-esit, `reviewed_sha` ata, `reviewer != builder`, defter deseni | Review sonrasi kapanis-disi degisiklik -> kapi DELTA REVIEW FAIL (O-1); kaydin kendi kosulu kapatilmamis (O-2) |
-| ACL dogrulama zayiflamasi | `tools/office_pilot.py:199,225` | Her taramada dogrulama surer (onbellek yok), icerik dogrulamadan okunmaz, `regular()` korunur | Toplu/tekli esdegerligi Linux CI'da olculmuyor (yalniz windows job + kullanici makinesi) |
-| Path enjeksiyonu | `tools/office_control.py:102` | JSON stdin + `-LiteralPath`; test `test_pilot_genel.py:513-515` script'te yol olmadigini olcer | Yok |
+| Kapi atlatma / fail-open | delta disi (`scripts/ci_gate.py` degismedi) | Kapi BASE'den okunur, fail-closed; bu delta kapi girdilerine dokunmuyor | Yok (bu delta icin) |
+| Kapinin girdilerini PR yaziyor | `scripts/ci_regression.txt:27` (delta disi) | Asgari sayi yalniz artar; bu deltada degismedi, 42 = gercek 42 | Yok |
+| Donmus dosya gizli degisimi | `66ca9285fd0ca0f770d5689d0e080159490c8a5a..4d26a3d12c7b859927c94b7a4ce46777f5490c75` name-status | 3 yol, rename/silme yok, hepsi allowlist `unfrozen` icinde | Yok |
+| Test assert'inin zayiflatilmasi | `tools/test_pilot_genel.py:543-544` | Kume esitligi hala 3 yolu karsilastiriyor; tek surec + `owner=True` iddialari korunuyor | `realpath` normalizasyonu alias (symlink/8.3/kasa) farkini maskeleyebilir — D-1 |
+| Kullanici makinesinde kod | delta disi (`tools/office_control.py` degismedi) | Yollar stdin JSON, `-LiteralPath`, `-NoProfile -NonInteractive`, timeout 15 | Yok (bu delta icin) |
+| Kayit butunlugu | `qa_reports/D-250-review.json:5,8,12` | `report_sha256` bayt-esit (olculdu), `reviewer != builder`, kosul ACIK beyan | `reviewed_sha` bu deltayi henuz kapsamiyor (zincir ara durumu, bulgu degil) |
+| ACL dogrulama zayiflamasi | delta disi (`tools/office_pilot.py` degismedi) | Her taramada dogrulama, onbellek yok | Yok (bu delta icin) |
 | Anim/determinizm | — | Bu deltada anim/pozisyon kodu yok | Uygulanamaz |
 
 ## B) Bulgular
 
-**O-1 · ORTA · `superagent/03_briefs/D-250_BRIEF.md:21` + `superagent/03_briefs/D-250_PRE_REVIEW.md:1` (kapi: `scripts/ci_gate.py:211,265-277,416-417`)**
-Senaryo: Review kaydi `reviewed_sha = 8e057f2` diyor, fakat kapanis commit'i (`66ca928`) review sonrasi IKI kapanis-disi degisiklik getiriyor: BRIEF.md TASARIM maddesi 1 duzeltmesi (D-250-1) ve yeni `D-250_PRE_REVIEW.md`. `closing()` kumesi bunlari icermez; `contributed()` bu yollari ihlal olarak dondurur -> `gate` job'u "review'dan sonra yalniz kapanis yollari degisti" kontrolunde FAIL verir. Yani review kaydi bu agac icin GECERSIZDIR; PR bu haliyle yesil olamaz. Yon fail-closed oldugu icin kapi atlatma degil, kayit butunlugu kusuru.
-Durum: UNVERIFIED (kosulmadi — `ci_gate.py` bu turda kosulmadi; cikarim `closing()`/`contributed()` kodu ve name-status'tan).
-Onerilen duzeltme: (a) BRIEF.md duzeltmesi ve PRE_REVIEW.md review ONCESINE tasinsin (reviewed_sha son hali kapsasin), ya da (b) `closing()` kumesine `D-NNN_BRIEF.md`/`D-NNN_PRE_REVIEW.md` eklenmesi AYRI bir kararla degerlendirilsin (bu, kapanis yuzeyini genisletir — dikkatli yapilmali), ya da (c) kapanis commit'inde bu iki dosya geri alinip duzeltme bir sonraki tura birakilsin. En guvenlisi (a).
-
-**O-2 · ORTA · `superagent/04_docs_memory_context/qa_reports/D-250-review.json:12` vs `superagent/03_briefs/D-250_REPORT.md:22`**
-Senaryo: Review kaydinin `not` alani "O-250-1 kapanisi: ... + windows CI run URL raporda" diyor; `D-250_INDEPENDENT_REVIEW.md:56` ise merge icin "(1) windows job'unda `test_r13_gercek_esdegerlik` PASS + run URL'si raporda" sartini koyuyor. Raporda bu URL yok: `D-250_REPORT.md:22` "windows job run URL: (CI tamamlaninca eklenecek)". Yani review kaydi, kendi blokaj kosulu kapatilmadan "kapanis" olarak sunuluyor; `DECISION_LOG.md` D-250 satiri da "gercek Windows dogrulamasi kullanici makinesinde ... 0,56 sn" diyerek CI kanitini kullanici makinesi olcumuyle ikame ediyor. Bu, beyan-edilen-ile-artefakt uyusmazligidir (kayit butunlugu), guvenlik degismezi ihlali degil.
-Durum: UNVERIFIED (kosulmadi — Windows CI bu turda kosulmadi; R13 `tools/test_pilot_genel.py:549-556` `os.name != "nt"` iken hicbir sey olcmuyor).
-Onerilen duzeltme: Ya windows job run URL'si + `test_r13_gercek_esdegerlik` PASS satiri rapora eklenip review kaydi yenilensin, ya da review kaydinin `not` alanindan "windows CI run URL raporda" ifadesi cikarilip kosul ACIK olarak beyan edilsin (fail-closed: kosul acikken kayit "kapanis" sayilmamali).
-
-**D-1 · DUSUK · `tools/office_control.py:89,103`**
-Senaryo: Docstring "Hata/zaman asimi/parse bozuklugu -> False (fail-closed)" diyor, ancak `except` yalniz `(OSError, subprocess.SubprocessError)`. `runner` beklenmedik bir istisna atarsa (or. `ValueError`) fonksiyon False degil istisna uretir. Guvenlik yonu hala fail-closed (cagiran `require` ile duser), fakat iddia koddan genis.
-Durum: UNVERIFIED (kosulmadi).
-Onerilen duzeltme: Docstring daraltilsin ("surec hatalari ve zaman asimi -> False"); genis `except Exception` yeni sessizlik yuzeyi acar, tercih edilmemeli.
-
-**D-2 · DUSUK · `tools/office_control.py:86`**
-Senaryo: `runner=subprocess.run` varsayilani tanim aninda baglaniyor; `subprocess.run` monkeypatch'i bu varsayilani etkilemez. Test edilebilirlik notu; guvenlik etkisi yok (testler `runner`i acikca geciriyor, `test_pilot_genel.py:503-521`).
-Durum: UNVERIFIED (kosulmadi).
-Onerilen duzeltme: `runner=None` + govdede `runner = runner or subprocess.run` deseni.
-
-**D-3 · DUSUK · `superagent/00_charter/DECISION_LOG.md` D-250 satiri**
-Senaryo: Satir "gercek Windows dogrulamasi kullanici makinesinde: pozitif/negatif/karisik/bos/yok senaryolari dogru, 0,56 sn" ve "test_pilot_genel 42/42, test_office_pilot 42/42, office_control 62/62" diyor; bu olcumlerin komut ciktisi repoda yok (yalniz `D-250_REPORT.md` anlatisi). Sayilar benim olcumumle celismiyor (test sayisi 42 dogrulandi) ama 62/62 ve 42/42 kosulmadi.
-Durum: UNVERIFIED (kosulmadi).
-Onerilen duzeltme: Kapanis satirina olcum kaynagi (CI run URL / komut) eklensin; kullanici makinesi olcumleri `[ESTIMATED]`/kaynak etiketiyle ayrilsin.
+**D-1 · DUSUK · `tools/test_pilot_genel.py:543-544`**
+Senaryo: Kume esitligi assert'i `{realpath(y) for y in yollar} == {realpath(b) for b in beklenen}` bicimine cevrilmis. `realpath` symlink, 8.3 kisa ad ve (Windows'ta) gercek kasa adini cozer. Sonuc: uretim kodu beklenen yollardan birinin ALIAS'ini (or. ayni hedefe isaret eden bir symlink, ya da farkli kasa yazimi) gecirse test yine PASS verir; oysa `-LiteralPath` ile ACL dogrulanan nesne alias'in kendisidir, hedefi degil. Yani test, korumakla yuklu oldugu "kume = eski per-path kumesi" degismeZini artik tam-string duzeyinde degil, cozulmus-hedef duzeyinde olcuyor. Guvenlik yonu: test-only, uretim davranisi degismedi; mevcut uretim yolu `journal_id`'den deterministik kuruldugu icin pratikte alias uretilemez.
+Durum: UNVERIFIED (kosulmadi — testler bu turda kosulmadi; cikarim kod okumasi ve `realpath` semantiginden).
+Onerilen duzeltme: Iki kademeli assert — once tam-string kume esitligi, yalniz Windows'ta ve yalniz 8.3 farki icin `os.path.normcase`/`GetLongPathName` tabanli normalizasyon; ya da `realpath` yerine yalniz kisa-ad cozen dar bir yardimci. En azindan yorumda "alias farki maskelenir" sinirlamasi yazilsin.
 
 ## Kapsam-disi mimari gozlemler (D-24x karar adaylari, PR bulgusu degil)
 
-1. **Review kaydinin kokeni mekanik kanitlanamaz** (`[CAPABILITY_GAP: review_provenance]`, D-220). Allowlist `D-250-review.json` ve `D-250_INDEPENDENT_REVIEW.md`'i `unfrozen` yaparak kaydin BUILDER tarafindan yazilmasina izin veriyor; kapi yalniz `reviewer != builder` + `report_sha256` + `reviewed_sha` ataligini olcer. Pre-existing; bu PR exposure'i artirmiyor. -> D-24x aday: review kaydinin CI tarafindan uretilmesi (`--emit-record` deseninin review'a uygulanmasi).
-2. **Allowlist'i PR'in kendisi yazar.** `unfrozen` kumesi PR beyanidir; kapi "degisen her yol unfrozen'da mi" olcer, "unfrozen listesi mesru mu" olcmez. Pre-existing, bu PR'da genisleme yok. -> D-24x aday: `unfrozen` icin operator onayi ya da kategori tavani.
-3. **Kapanis yolu kumesi dar** (`ci_gate.py:211`): `BRIEF.md`/`PRE_REVIEW.md` kapanis sayilmadigi icin review sonrasi dokuman duzeltmesi DELTA REVIEW tetikliyor (O-1'in kok nedeni). Bu bir tasarim tercihi; genisletme karari D-24x adayi.
-4. **TOCTOU:** toplu dogrulama ile `read_bytes()` arasinda ACL degisebilir; eski tekli akista da ayni pencere vardi, PR bunu BUYUTMUYOR (tek fark: dogrulama toplu, okuma sonra). D-24x adayi: degil.
-5. **`root` dizini Windows'ta hic ACL dogrulanmiyor** (`tools/office_pilot.py:202` kosulu `directory != root`); eski kodda da ayniydi — pre-existing, PR degistirmiyor. D-24x adayi: evet (kucuk, ayri karar).
-6. **Squash-merge sonrasi `reviewed_sha` master tarihinde bulunmaz** — yapisal sonuc, bulgu degil. Zincir ara kayitlari (`D-250_PRE_REVIEW.md` reviewed_sha `3bfaca5`, icinde "win_acl_verify_many repoda HIC YOK") durenksiz ara durumdur; nihai kayit kapanis commit'inde son tur raporuyla degisir.
+1. **Test assert'lerini ayni PR zayiflatabilir.** `tools/test_pilot_genel.py` allowlist `unfrozen` icinde; kapi "test sayisi azalmadi" olcer (`ci_regression.txt` asgarisi) ama "assert gucu azalmadi" olcmez. Bu deltada sayi sabit (42) kaldigi icin kapi gormez. Pre-existing; bu PR exposure'i artirmiyor (yalniz 2 satir normalizasyon). -> D-24x aday: test dosyalari icin ayri kategori tavani ya da assert-diff denetimi.
+2. **`[CAPABILITY_GAP: review_provenance]`** (D-220): review kaydinin kokeni mekanik kanitlanamaz; `report_sha256` yalniz tutarlilik olcer. Bu turda kayit/rapor bayt-esit cikti, yani tutarlilik korunuyor. Pre-existing. -> D-24x aday: review kaydinin CI tarafindan uretilmesi.
+3. **`[CAPABILITY_GAP: branch_protection_yok]`**: master'da pre-existing; bu delta workflow/kapi dosyalarina dokunmuyor, exposure artmiyor.
+4. **Squash-merge sonrasi `reviewed_sha` master tarihinde bulunmaz** — yapisal sonuc, bulgu degil. Zincirdeki ara kayitlarin (on inceleme / kod incelemesi turlari) eski SHA tasimasi durenksiz ara durumdur; nihai kayit kapanis commit'inde son tur raporuyla degisir.
+5. **`realpath` normalizasyonunun gerekcesi (8.3 kisa ad) dogrulanabilir bir olcumdur** ancak bu turda Windows CI kosulmadi; gerekce metni `[ESTIMATED]` degil "olculdu" diyor ve olcum ciktisi repoda yok. Kucuk kayit disiplini notu; bulgu degil.
 
 ## C) Sonuc
 
-YUKSEK: 0 ORTA: 2 DUSUK: 3
+YUKSEK: 0 ORTA: 0 DUSUK: 1
 
-Incelenen tam SHA: `66ca9285fd0ca0f770d5689d0e080159490c8a5a` (base `8e057f2037d9f47bd34fb3392750b320a7608191`; zincir `3bfaca5` -> `8e057f2` -> `66ca928`).
-Onceki tur sayimlari: yuksek=0 orta=1 dusuk=3 (final inceleme `8e057f2`); on-inceleme turu: yuksek=0 orta=3 dusuk=4 (`3bfaca5`). O-1/O-1a/O-1b/O-3 maddeleri kodda karsilanmis (kume esitligi `test_pilot_genel.py:542-543`, `owner=True` `office_pilot.py:199,225`, stdin JSON `office_control.py:102`).
+Incelenen tam SHA: `4d26a3d12c7b859927c94b7a4ce46777f5490c75` (base `66ca9285fd0ca0f770d5689d0e080159490c8a5a`).
+onceki sayimlar: yuksek=0 orta=2 dusuk=3 (kayitli onceki tur, `66ca9285fd0ca0f770d5689d0e080159490c8a5a` agaci). Bu turda onceki iki orta madde kapandi: O-1 (kapanis-disi degisiklik) bu deltada yalniz kapanis artefaktlarina dokunuldugu icin ortadan kalkti; O-2 (kaydin kosulu kapali gostermesi) `D-250-review.json` `not` alaninda kosul ACIK beyan edilerek giderildi.
 
-Merge tavsiyesi: **YUKSEK bulgu yok; ancak bu haliyle merge ONERILMEZ.** Gerekce: O-1 nedeniyle `gate` job'u DELTA REVIEW ile FAIL verecek (review kaydi bu agac icin gecersiz), O-2 nedeniyle review kaydi kendi blokaj kosulu kapatilmadan kapanis sayilmis. Kosullar: (1) BRIEF.md duzeltmesi + PRE_REVIEW.md review ONCESINE tasinsin (reviewed_sha son agaci kapsasin) ya da bu iki dosya kapanis commit'inden cikarilsin; (2) windows job run URL'si + `test_r13_gercek_esdegerlik` PASS satiri rapora eklensin, aksi halde review kaydinin `not` alani kosulu ACIK gostersin; (3) D-1 docstring daraltmasi (bloklayici degil). Merge kullanicinindir (C-1).
+Merge tavsiyesi: **YUKSEK/ORTA bulgu yok; bloklayici engel yok.** Kosullar (bloklayici degil): (1) nihai review kaydinin `reviewed_sha`'si bu agaci (`4d26a3d12c7b859927c94b7a4ce46777f5490c75`) kapsamali ve rapor metni `tools/test_pilot_genel.py:543-544` realpath degisikligini anmali; (2) `D-250-review.json` icindeki ACIK KOSUL (windows CI `test_r13_gercek_esdegerlik` PASS + run URL) merge oncesi kapatilmali ya da acik kalacaksa operator bunu bilerek kabul etmeli; (3) D-1 duzeltmesi sonraki tura birakilabilir. Merge kullanicinindir (C-1).
 
 ## D) KANIT
 
-komut: git log --oneline -8 | exit: 0
-komut: git rev-parse HEAD | exit: 0
-komut: git diff --name-status 8e057f2037d9f47bd34fb3392750b320a7608191..HEAD | exit: 0
-komut: sha256sum superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md superagent/03_briefs/D-250_PRE_REVIEW.md | exit: 0
-komut: git diff --stat origin/master...HEAD | exit: 0
-komut: grep -n "run URL\|run_url\|CI tamamlan\|R13" superagent/03_briefs/D-250_REPORT.md superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md | exit: 0
-komut: grep -n "win_acl_verify_many" -A 22 tools/office_control.py | exit: 0
-komut: grep -n "test_pilot_genel" scripts/ci_regression.txt | exit: 0
-komut: grep -n "def _win_acl_verify" -A 14 tools/office_control.py | exit: 0
-komut: grep -n "def receipts" -A 40 tools/office_pilot.py | exit: 0
-komut: grep -n "CLOSE\|kapanis\|closure\|delta" scripts/ci_gate.py | head -30 | exit: 0
-komut: sed -n '222,250p' tools/office_pilot.py | exit: 0
-komut: git show 8e057f2 -- tools/office_pilot.py | exit: 0
-komut: wc -l tools/office_control.py tools/office_pilot.py office3d/office3d_console.js tools/test_pilot_genel.py | exit: 0
-komut: grep -n "def private_path" -A 18 tools/office_control.py | exit: 0
-komut: grep -n "_is_nt" -A 3 tools/office_control.py | head -20 | exit: 0
-komut: grep -n "def test_r1[123]\|def test_r1[0-3]" -A 18 tools/test_pilot_genel.py | exit: 0
-komut: grep -c "def test_" tools/test_pilot_genel.py | exit: 0
-komut: git diff --no-index --stat scripts/office_verifier_d249.ps1 scripts/office_verifier_d250.ps1 | exit: 1
-komut: grep -n "deepseek" -A 6 scripts/REVIEWER_REGISTRY.json | exit: 2
-komut: grep -n "BRIEFS\|qa_reports\|KAPANIS\|kapanis_yollari\|def _closure" scripts/ci_gate.py | head -25 | exit: 0
-komut: git ls-files | grep -i "REVIEWER_REGISTRY" | exit: 0
-komut: sed -n '205,220p' scripts/ci_gate.py | exit: 0
-komut: grep -n "deepseek" -A 8 superagent/00_charter/REVIEWER_REGISTRY.json | exit: 0
-komut: git diff --no-index scripts/office_verifier_d249.ps1 scripts/office_verifier_d250.ps1 | exit: 1
-komut: grep -n "github-actions\|VerifierActor\|did =" scripts/office_verifier_d250.ps1 | head | exit: 0
-komut: grep -n "AbortSignal.timeout" office3d/office3d_console.js | exit: 0
-komut: git diff 8e057f2..HEAD -- superagent/03_briefs/D-250_BRIEF.md | head -14 | exit: 0
-komut: git show 8e057f2 -- tools/office_control.py | exit: 0
-komut: sed -n '542,548p' tools/test_pilot_genel.py | exit: 0
-komut: sed -n '260,285p' scripts/ci_gate.py | exit: 0
-komut: grep -n "def regular" -A 8 tools/office_pilot.py | exit: 0
-komut: git diff --name-only 8e057f2..HEAD | exit: 0
-komut: git diff 8e057f2..HEAD -- scripts/ci_regression.txt | exit: 0
+komut: git rev-parse HEAD && git diff --name-status 66ca9285fd0ca0f770d5689d0e080159490c8a5a..4d26a3d12c7b859927c94b7a4ce46777f5490c75 | exit: 0
+komut: sha256sum superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md && git show 66ca9285fd0ca0f770d5689d0e080159490c8a5a:superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md | sha256sum | exit: 0
+komut: sed -n '525,560p' tools/test_pilot_genel.py | exit: 0
+komut: grep -c "def test_" tools/test_pilot_genel.py && grep -n "test_pilot_genel" scripts/ci_regression.txt && grep -n "realpath" tools/test_pilot_genel.py tools/office_pilot.py | head -20 | exit: 0
 
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
 builder_model: devin/swe-2.1

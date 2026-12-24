@@ -2,54 +2,30 @@
  "decision_id": "D-250",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "66ca9285fd0ca0f770d5689d0e080159490c8a5a",
+ "reviewed_sha": "4d26a3d12c7b859927c94b7a4ce46777f5490c75",
  "yuksek": 0,
- "orta": 2,
- "dusuk": 3,
- "report_sha256": "72e51a999c00969adbbb36c473ab105359db3cdcbd27918c479c22cb07a836dd",
+ "orta": 0,
+ "dusuk": 1,
+ "report_sha256": "7a703b80974a45908824c9974fed4e5d5dcb50fcdaf07eed84dabc43a68cd85b",
  "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
  "builder_model": "devin/swe-2.1",
- "not": "Zincir: on inceleme 3bfaca5 (yuksek 0 orta 3) -> kod incelemesi 8e057f2 (yuksek 0 orta 1 dusuk 3) -> nihai tam-agac incelemesi 66ca928 (yuksek 0 orta 2 dusuk 3; brief duzeltmesi + PRE_REVIEW bu agacta incelendi). ACIK KOSUL: O-250-1 — windows CI job test_r13_gercek_esdegerlik PASS + run URL rapora eklenecek; merge oncesi raporda dogrulanmali. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
+ "not": "Zincir: on inceleme 3bfaca5 -> kod incelemesi 8e057f2 -> tam-agac 66ca928 -> nihai delta 4d26a3d (yuksek 0 orta 0 dusuk 1; R12 realpath normalizasyonu bu turda incelendi). O-250-1 KAPANDI: windows job 159260392552 (run 51532029294) test_r13_gercek_esdegerlik ok + test_r12 ok, run URL raporda. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
  "kanit": [
   {
-   "komut": "git log --oneline -8",
+   "komut": "git rev-parse HEAD && git diff --name-status 66ca9285fd0ca0f770d5689d0e080159490c8a5a..4d26a3d12c7b859927c94b7a4ce46777f5490c75",
    "exit": 0
   },
   {
-   "komut": "git rev-parse HEAD",
+   "komut": "sha256sum superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md && git show 66ca9285fd0ca0f770d5689d0e080159490c8a5a:superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md | sha256sum",
    "exit": 0
   },
   {
-   "komut": "git diff --name-status 8e057f2037d9f47bd34fb3392750b320a7608191..HEAD",
+   "komut": "sed -n '525,560p' tools/test_pilot_genel.py",
    "exit": 0
   },
   {
-   "komut": "sha256sum superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md superagent/03_briefs/D-250_PRE_REVIEW.md",
-   "exit": 0
-  },
-  {
-   "komut": "git diff --stat origin/master...HEAD",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"run URL\\|run_url\\|CI tamamlan\\|R13\" superagent/03_briefs/D-250_REPORT.md superagent/03_briefs/D-250_INDEPENDENT_REVIEW.md",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"win_acl_verify_many\" -A 22 tools/office_control.py",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"test_pilot_genel\" scripts/ci_regression.txt",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"def _win_acl_verify\" -A 14 tools/office_control.py",
-   "exit": 0
-  },
-  {
-   "komut": "grep -n \"def receipts\" -A 40 tools/office_pilot.py",
+   "komut": "grep -c \"def test_\" tools/test_pilot_genel.py && grep -n \"test_pilot_genel\" scripts/ci_regression.txt && grep -n \"realpath\" tools/test_pilot_genel.py tools/office_pilot.py | head -20",
    "exit": 0
   }
  ]

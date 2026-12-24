@@ -19,11 +19,11 @@ Teslim edilen: `win_acl_verify_many` (tek PowerShell'de toplu ACL doğrulama, yo
 - ci_verify.sh tam kapı: sonuçlar PR yorumunda / CI run URL raporun sonunda
 
 ## Windows CI kanıtı
-- windows job run URL: (CI tamamlanınca eklenecek) — `test_r13_gercek_esdegerlik` PASS satırı orada
+- windows job run URL: https://github.com/rubicanjr/AGENT-OS/actions/runs/51532029294/job/159260392552 — logda `test_r13_gercek_esdegerlik ... ok` ve `test_r12_receipts_toplu ... ok` (07:03Z, commit 4d26a3d; sonraki kapanis commiti yalniz artefakt), `Ran 42 tests ... [OK] selftest:test_pilot_genel exit=0 OK=42`
 - `[CAPABILITY_GAP: win_acl_olcum_ci]`: CI makinesi kullanıcı makinesi değil; nihai maliyet kanıtı canlı kabulde (GEN-01 sonucu ekranda)
 
 ## Satir/SHA256
-- tools/office_control.py 735 · tools/office_pilot.py 743 · office3d/office3d_console.js 583 · tools/test_pilot_genel.py 569 (limit 580) · scripts/ci_regression.txt 29
+- tools/office_control.py 735 · tools/office_pilot.py 743 · office3d/office3d_console.js 583 · tools/test_pilot_genel.py 570 (limit 580) · scripts/ci_regression.txt 29
 
 ## Limit beyanı (supersession)
 `test_pilot_genel.py` limiti 560→580: ilk taslak R11-R13'ü karşılamadı (509→569); test içeriği kısılmadı, limit beyanla artırıldı.
@@ -35,6 +35,6 @@ T5 pay: control 735/760, pilot 743/750, console 583/590, test 569/580. T4: Windo
 - `[CAPABILITY_GAP: win_acl_olcum_ci]` (yukarıda). Ön inceleme D-1..D-4 ve final D-250-2 (docstring genişliği) bloklayıcı değil; final merge koşulları rapor sonunda.
 
 ## Final review koşul kapanışları
-- (1) windows run URL + R13 PASS: CI sonrası bu dosyada
+- (1) windows run URL + R13 PASS: KAPANDI (yukarıdaki URL, 4d26a3d windows job)
 - (2) D-250-1 brief düzeltmesi: yapıldı (madde 1 stdin)
 - (3) D-250-3 supersession beyanı: DECISION_LOG D-250 satırında
