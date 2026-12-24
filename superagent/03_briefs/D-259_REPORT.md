@@ -6,7 +6,7 @@ Taban `a0370d30db274c24d509c0ef4bef2a92e7332cbe`. Bütün ölçümler yerel Linu
 `python scripts\ofis_guncelle.py --geri` ofisi kayıtlı önceki sürüme, `--guncele-don` güncel sürüme geçirir. `master` oynamaz. Engel varsa hiçbir şey değişmez ve çıkış 1 olur.
 
 ## Testler
-- `ofis_guncelle.py --self-test`: 36/36. Var olan 24 test değişmedi; 12 yeni test (R1-R11, R9 iki parça).
+- `ofis_guncelle.py --self-test`: 36/36 (P-2 ve P-4 sonrası 41/41, en alttaki bölüm). Var olan 24 test değişmedi; 12 yeni test (R1-R11, R9 iki parça).
 - Yeni testler eski ürün koduyla: 10/11 düşüyor. R4 (günlük aynı kalır) düşmez, çünkü eski kod hiçbir işlem yapmaz.
 - Yeni koddaki 9 denetim tek tek bozuldu; 9'unu da testler yakaladı.
 
@@ -29,10 +29,10 @@ Taban `a0370d30db274c24d509c0ef4bef2a92e7332cbe`. Bütün ölçümler yerel Linu
 ## Dosyalar
 | Dosya | Satır | SHA256 |
 |---|---|---|
-| `scripts/ofis_guncelle.py` | 415 | `3190fb87f5219dcaefeb8891dd4847c4ca4e06da6b936d0c20d65f097c2c395a` |
+| `scripts/ofis_guncelle.py` | 495 | `163dc52068b1e1a05bf415b5a9e00eacde2ad54fd5bfcbcf254b225060bb577b` |
 | `scripts/office_verifier_d259.ps1` | 121 | `60f6880a52c4ec9c3d6eb0b34c92065b7742564e0dc8eb44ec55cf355270c114` |
-| `superagent/03_briefs/D-259_BRIEF.md` | 82 | `a775c67c618be108c31bb52063d54bb62c90176f6baaa81bf26b5c84018cf777` |
-| `superagent/03_briefs/D-259_allowlist.json` | 43 | `cb479515c5915205a9bfe7e60d92002fce9faa7c74e484053421a7df6a440aed` |
+| `superagent/03_briefs/D-259_BRIEF.md` | 93 | `a9755cb5529bac64f964bc6b27d289a321a318c3b28064d21ffff87676d40896` |
+| `superagent/03_briefs/D-259_allowlist.json` | 43 | `6dbbe239db97d40b88639c8d9c7e0f1405ed7ee4532e0e76f968bb62c813cdf1` |
 | `superagent/04_docs_memory_context/qa_reports/D-259.json` | 12 | `4f8b8ea1f8e5839b9fa80f5caccd2591f47643649afa53ed7bbfca32f1448192` |
 
 Raporun kendi SHA256 değeri yazılmadı.
@@ -65,3 +65,36 @@ T1 donmuş dosyaya yazılmadı · T4 ölçülmeyenler işaretli · T5 limit pay�
 ## Kapanıştan sonra: ara sıra düşen test düzeltildi
 Birleşik ağaçta R6 ve R7 ara sıra düştü. Ölçülen neden: `iz()` `.git` altındaki bütün `*.lock` dosyalarını sayar; Git'in fetch sonrası arka plan bakımı `.git/objects/maintenance.lock` dosyasını kısa süre açar. Komutun kendisi doğru yanıt vermişti ve bu yola bakmaz. Test depolarında arka plan bakımı kapatıldı (`kur()`); ürün kodu değişmedi. Linux'ta dörderli paralel 120 koşunun 120'si 36/36.
 Delta inceleme (`300d4f4`): yüksek 0, orta 0, düşük 2. İnceleyici 120 koşuyu tekrarlamadı; tek koşusu 36/36 geçti.
+
+## Kapanıştan sonra: canlı prova bulguları P-2 ve P-4 (taban `c35ec30`)
+Bu bölümdeki değişiklik için delta inceleme YAPILMADI. Ölçümler Linux'tadır; Windows `UNVERIFIED`.
+
+**P-2 düzeltildi.** `--geri`, bitişi doğrulanmamış ya da durumu okunamayan kart varken hiçbir şeyi değiştirmeden çıkış 1 verir ve nedeni yazar. Kart durumunu `office_pilot.locked()` okur; ayrıştırma kopyalanmadı.
+
+| Durum | `--geri` | `--guncele-don` |
+|---|---|---|
+| Kart gönderiliyor, çalışıyor ya da bitişi belirsiz | Durur | Geçer |
+| Sonucu gelmiş ya da kapatılmış kart | Geçer | Geçer |
+| Günlük bozuk, kilitli ya da silinmiş ama görev kaydı duruyor | Durur | Geçer |
+| Pilot ayarı, klasörü ya da günlüğü hiç yok | Geçer, dosya oluşturmaz | Geçer |
+
+- `--guncele-don` engellenmedi: engel, operatörü kapanış kapısı daha zayıf olan eski sürümde tutardı.
+- Günlük bayt olarak değişmez. `office_pilot` kilit almak için dosyayı okuma-yazma kipinde açar, ama bu yolda yazmaz. Yazabilen tek adım olan eşitleme kapatılır.
+- Kilit başka süreçte takılıysa komut 120 saniye bekler, sonra durur (ölçüldü: 120,2 sn).
+- **Bedeli:** Güncel sürüm kartı kapatamayacak kadar bozuksa `--geri` de çalışmaz. Atlatma anahtarı eklenmedi; karar operatöründür.
+
+**P-4: yalnız metin eklendi.** Açılışın yeni `stable`'a geçmesi normal güncellemedir. `--guncele-don` bunu ve bu sürümde kalmanın yolunu önceden yazar. Yan etki: açılış güncellemesinden sonra kayıtlı önceki sürüm değişir; `--geri` artık ilk dönülen sürüme değil, `--guncele-don` ile dönülen sürüme gider. Ekran bunu da yazar.
+
+**Testler**
+- Self-test 41/41: eski 36 test değişmedi, R12-R16 eklendi.
+- Eski `gecis()` ile R12, R13 ve R16 düşer. R14 ve R15 düşmez; aşırı engellemeye karşı korumadır.
+- Yeni koddaki 7 denetim tek tek bozuldu, 7'si de yakalandı.
+- 40 sıralı ve dörderli paralel 60 koşunun 100'ü de geçti.
+- Kod #114'ün ucundaki (`31e03e5`) `tools/` ve `scripts/` ile de 41/41 geçti.
+- Gerçek kod ağacının klonunda komut satırıyla gidiş dönüş denendi: açık kartta durdu, kart kapatılınca geçti ve döndü.
+- `guncelle()` değişmedi.
+
+**Limit:** `ofis_guncelle.py` 420'den 520'ye çıktı (dosya 495 satır).
+
+**DECISION_LOG önerisi (uygulanmadı):** var olan D-259 satırında `self-test 24 -> 36` yerine şu yazılsın:
+`acik ya da okunamayan gorev karti varken --geri gecmez, --guncele-don gecer (P-2) · --guncele-don acilistaki yeni surumu onceden yazar (P-4) · self-test 24 -> 41`. Delta inceleme sonucu da eklenmeli.

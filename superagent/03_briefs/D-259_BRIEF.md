@@ -22,6 +22,10 @@ Kötü bir güncellemeden sonra ofis, kayıtlı önceki sürümle açılsın; is
 - `--geri`: önceki sürüme ayrık HEAD ile geçer. `master` oynamaz, geçmiş yazılmaz, `reset --hard` kullanılmaz.
 - `--guncele-don`: `master`'a geri geçer. Ağ kullanmaz.
 - **Yarım durum:** Kilit dosyası, bitmemiş merge/rebase ya da `HEAD`'den farklı index varsa ikisi de önce bunu söyler ve çıkış 1 verir. Kilit silinmez, onarım yapılmaz. Denetim diğer her şeyden önce koşar.
+- **Açık kart (P-2):** `--geri`, bitişi doğrulanmamış ya da durumu okunamayan görev kartı varken geçmez. Durum `office_pilot.locked()` ile okunur; açık kart ölçüsü oradaki "meşgul" kuralıdır (`UNCERTAIN` ya da `pending`). Okuma ayrı süreçtedir, 120 sn'de bitmezse geçilmez. Günlüğe yazılmaz, eşitleme kapatılır.
+- **Günlük yoksa:** `agentos.pilot` ayarı ya da klasörü yoksa kart yoktur, geçilir. Klasör var, günlük yoksa geride görev kaydı (`.claim`) ya da kapanış kaydı kalmadıysa geçilir, kaldıysa geçilmez. Dosya oluşturulmaz.
+- **`--guncele-don` kartlara bakmaz:** Engellenseydi operatör, kapanış kapısı daha zayıf olan eski sürümde kalırdı. Eski kod yeni günlüğü okuyamazsa hiç dönemezdi. Güncele dönmek kapıyı geri getirir.
+- **Yeni sürüm (P-4):** Geri dönüşteyken `stable` ilerlediyse açılış yeni sürüme geçer. Bu normal güncellemedir; `--guncele-don` bunu önceden yazar.
 - Geçişten sonra durum yeniden ölçülür; yarım kaldıysa "tamam" yazılmaz.
 - Önceki sürümde bu komut yoksa ekrana dönüş için `git switch master` yazılır.
 - İkisi de geçişten önce şunları denetler; biri sağlanmazsa hiçbir şey değişmez, çıkış 1:
@@ -39,7 +43,7 @@ Allowlist dışındaki her dosya. Özellikle pilot, kontrol ve konsol dosyaları
 TRAP-T1 – TRAP-T6 geçerlidir. Ek: `--force`, `-f`, `reset`, `clean`, `checkout -- <dosya>` kullanılmaz.
 
 ## LIMIT + HEDEF
-`ofis_guncelle.py` bugün 300 satır; limit 420, hedef 410. Taslaktaki 390, R10 ve yarım durum denetimi eklenmeden önce yazılmıştı. Diğer sınırlar allowlist'tedir.
+`ofis_guncelle.py` D-259'dan önce 300 satırdı; limit 520 (dosya 495). P-2 ve P-4 öncesinde limit 420 idi; artış okuma işlevi ve R12-R16 içindir. Taslaktaki 390, R10 ve yarım durum denetimi eklenmeden önce yazılmıştı. Diğer sınırlar allowlist'tedir.
 
 ## ARTEFAKT LISTESI
 1. `scripts/ofis_guncelle.py`
@@ -64,12 +68,19 @@ Var olan `--self-test` içine eklenir; CI onu iki işletim sisteminde zaten koş
 - R8: portlardan biri açık → çıkış 1.
 - R9: komut iki kez çalışır → ikinci kez değişiklik yok.
 - R10: `HEAD.lock`, `master.lock` veya `index.lock` varken ya da index `HEAD`'den farklıyken iki komut da çıkış 1 verir; hiçbir şey değişmez, kilit durur.
+- R12: gönderilen, çalışan ya da bitişi belirsiz kart → `--geri` çıkış 1, günlük aynı.
+- R13: bozuk günlük, silinmiş günlük ama duran görev kaydı, geçersiz ayar → `--geri` çıkış 1.
+- R14: günlük hiç yok → `--geri` geçer, dosya oluşmaz.
+- R15: sonucu gelmiş kart `--geri`'yi, açık kart `--guncele-don`'u engellemez.
+- R16: geri dönüşteyken `stable` ilerlerse `--guncele-don` bunu önceden yazar.
 - Var olan testler değişmeden geçer.
 
 ## CAPABILITY GAPS
 - `[CAPABILITY_GAP: eski_surum_gunluk_uyumu]` Eski kodun yeni günlüğü okuyabildiği bu komutla kanıtlanmaz.
 - `[CAPABILITY_GAP: windows_canli]` Gerçek gidiş dönüş canlı denemede ölçülür.
 - `[CAPABILITY_GAP: yarim_durum_onarimi]` Yarım durumu düzelten komut yok; bu karar yalnız durur ve söyler.
+- `[CAPABILITY_GAP: eski_surumde_acilan_kart]` Eski sürümdeyken açılan kart, eski kodun kapanış kuralına bağlıdır.
+- `[CAPABILITY_GAP: elle_gecis]` Elle `git switch` kart denetiminden geçmez.
 - `[CAPABILITY_GAP: tek_adim]` Yalnız bir önceki kayıtlı sürüme dönülür.
 
 ## REDDEDILENLER

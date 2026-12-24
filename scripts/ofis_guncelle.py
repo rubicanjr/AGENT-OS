@@ -7,8 +7,9 @@ Gelen commit'leri ve degisen dosyalari EKRANA yazar; onceki surumu refs/ofis/onc
 Veto: `git config --local agentos.guncelleme off` -> guncelleme yapilmaz.
 Cikis: 0 = guncel / atlandi, 10 = guncellendi, 1 = guncellenemedi (ofis mevcut surumle acilir).
 D-259: --geri onceki surume, --guncele-don guncel surume gecer (0 = tamam / zaten orada, 1 = gecilmedi). Kilit silmez, onarmaz.
+--geri, acik ya da okunamayan gorev karti varken gecmez; --guncele-don kartlara bakmaz (eski surumde takilip kalinmasin).
 """
-import argparse, os, re, shutil, socket, stat, subprocess, sys, tempfile
+import argparse, json, os, re, shutil, socket, stat, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNTIME = "office_events.jsonl"
@@ -161,6 +162,42 @@ def yarim_durum(repo):
     return "%d dosya kayitli surumle ayni degil (ornek: %s)" % (len(fark), temiz(fark[0])) if fark else None
 
 
+KART_OKU = """import sys
+sys.path.insert(0, sys.argv[1])
+import office_stream
+office_stream.ROOT = sys.argv[2]
+import office_pilot as p
+with p.locked() as (_, (kartlar, _, _)):
+    print(" ".join(sorted(k for k, c in kartlar.items() if c["verification"] in p.UNCERTAIN | {"pending"})))
+"""
+
+
+def acik_kart(repo):
+    """Bitisi dogrulanmamis kart varsa ya da kartlar okunamiyorsa nedeni, yoksa None. Gunluge yazmaz.
+    Ayri surec: gunluk kilidi takilirsa sure dolar ve gecis yapilmaz."""
+    repo = os.path.abspath(repo)
+    rc, ayar = git(repo, "config", "--local", "--list", "-z")
+    if rc != 0: return "gorev gunlugu ayari okunamadi"
+    pilot = [x.partition("\n")[2].strip() for x in ayar.split("\0") if x.partition("\n")[0] == "agentos.pilot"][-1:]
+    if pilot and not re.fullmatch(r"\.d209-[a-z0-9_-]+", pilot[0]): return "gorev gunlugu ayari gecersiz (agentos.pilot)"
+    # klasor hic yoksa kart da yoktur (yeni kurulum); klasor var, gunluk yoksa karari office_pilot verir
+    yollar = [os.path.join(repo, x, "pilot.jsonl") for x in pilot if os.path.lexists(os.path.join(repo, x))]
+    if os.environ.get("AGENT_OS_OFFICE_STREAM"): yollar.append(os.environ["AGENT_OS_OFFICE_STREAM"])
+    for yol in yollar:
+        env = {k: v for k, v in os.environ.items() if k != "AGENT_OS_PILOT_SYNC"}  # esitleme gunluge yazar
+        try:
+            p = subprocess.run([sys.executable, "-B", "-c", KART_OKU, os.path.join(ROOT, "tools"), repo], stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, env=dict(env, AGENT_OS_OFFICE_STREAM=yol), timeout=120)
+        except (OSError, subprocess.SubprocessError):
+            p = None
+        if p is None or p.returncode != 0: return "gorev kartlarinin durumu okunamadi (%s)" % temiz("/".join(os.path.normpath(yol).split(os.sep)[-2:]))
+        acik = p.stdout.decode("ascii", "replace").split()
+        if acik:
+            return ("bitisi dogrulanmamis gorev karti var (%s); onceki surum bu karti dogrulamadan kapatabilir. "
+                    "OFIS_AC ile acin, gorevi dogrulayip karti kapatin, OFIS_KAPAT'tan sonra yeniden deneyin" % ", ".join(acik))
+    return None
+
+
 def gecis(repo, geri, portlar=None, out=print):
     """D-259: ayrik HEAD ile onceki surume gecer ya da master'a doner. master oynamaz; her engelde hicbir sey degismez, cikis 1."""
     def dur(neden):
@@ -192,6 +229,8 @@ def gecis(repo, geri, portlar=None, out=print):
     rc, ek = git(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", simdi, hedef)
     cak = yerel_cakisma(repo, simdi, [y for y in ek.split("\0") if y]) if rc == 0 else "?"
     if cak: return dur("yerel bir dosyanin ustune yazilacakti (%s)" % temiz(cak))
+    neden = acik_kart(repo) if geri else None
+    if neden: return dur(neden)
     rc, _ = git(repo, *(["switch", "--quiet", "--detach", hedef] if geri else ["switch", "--quiet", "master"]), timeout=900)
     neden = yarim_durum(repo)
     son = git(repo, "rev-parse", "HEAD")[1]
@@ -203,6 +242,8 @@ def gecis(repo, geri, portlar=None, out=print):
     if geri:
         var = "--guncele-don" in git(repo, "show", hedef + ":scripts/ofis_guncelle.py")[1]
         out("Bu surumde guncelleme kapali. Guncele donmek icin once OFIS_KAPAT, sonra: " + ("python scripts\\ofis_guncelle.py --guncele-don" if var else "git switch master"))
+    else:
+        out("Not: guncelleme aciksa OFIS_AC acilista daha yeni surum varsa ona gecer; o zaman --geri %s surumune doner. Bu surumde kalmak icin OFIS_AC'tan once: git config --local agentos.guncelleme off" % hedef[:7])
     return 0
 
 
@@ -218,6 +259,8 @@ def _rmtree(path):
 def self_test():
     tmp = tempfile.mkdtemp(prefix="_guncelle_tmp_", dir=ROOT)
     res = []
+    eski = {k: os.environ.pop(k, None) for k in ("AGENT_OS_OFFICE_STREAM", "AGENT_OS_TOKEN_DIR", "AGENT_OS_PILOT_SYNC")}
+    os.environ["AGENT_OS_TOKEN_DIR"] = os.path.join(tmp, "jeton")  # gercek kapanis kayitlarina bakilmaz
 
     def t(name, ok):
         res.append(bool(ok)); print(("[OK]   " if ok else "[FAIL] ") + name, flush=True)
@@ -383,9 +426,46 @@ def self_test():
             g(w, "read-tree", once if geri else yeni); r10.append(ret(w, geri, "ayni degil")); g(w, "read-tree", "HEAD")
             gecis(w, True, [], sus)  # ikinci tur eski surumde kosar
         t("R10 yarim guncelleme: HEAD / master / index kilidi ya da index HEAD'den farkli -> iki komut da cikis 1, hicbir sey degismez, kilit durur", r10 == [True] * 8)
+        def gorev(w, *adimlar):
+            """Sahte GEN karti: gunluk satirlarini urunun append_card'i yazar; ag yok."""
+            g(w, "config", "--local", "agentos.pilot", ".d209-pilot"); d = os.path.join(w, ".d209-pilot"); os.makedirs(d, exist_ok=True)
+            kod = KART_OKU.split("with ")[0] + """
+import json
+with p.locked(create=True) as (h, _):
+    sha = "a" * 40; (p.journal().parent / "GEN-01.claim").write_bytes(sha.encode() + b"\\n")
+    for rol, durum, sonuc in json.loads(sys.argv[3]):
+        sid = None if durum == "SCHEDULED" else "devin-" + "0" * 32
+        p.append_card(h, dict(task_id="GEN-01", source_sha=sha, session_id=sid, files=[], report="b" * 64, server=p.GENEL_SERIT, state=durum, verification=sonuc), rol)
+"""
+            yol = os.path.join(d, "pilot.jsonl")
+            subprocess.run([sys.executable, "-B", "-c", kod, os.path.join(ROOT, "tools"), w, json.dumps(adimlar)], check=True, env=dict(os.environ, AGENT_OS_OFFICE_STREAM=yol))
+            return yol
+        bas = [("SYSTEM", "SCHEDULED", "pending"), ("BUILDER", "IN_PROGRESS", "pending")]
+        def oku(yol):
+            with open(yol, "rb") as f: return f.read()
+        r12 = []
+        for i, adim in enumerate((bas[:1], bas, bas + [("SYSTEM", "ON_HOLD", "builder_stopped")])):
+            w, once, yeni = d259("k%d" % i); yol = gorev(w, *adim); a = oku(yol); r12.append(ret(w, True, "GEN-01") and oku(yol) == a)
+        t("R12 acik kart (gonderiliyor / calisiyor / bitisi belirsiz) -> --geri cikis 1, gunluk ayni", r12 == [True] * 3)
+        yaz(w, ".d209-pilot/pilot.jsonl", a.decode() + '{"seq": 9'); r13 = [ret(w, True, "okunamadi")]
+        os.remove(yol); r13.append(ret(w, True, "okunamadi") and not os.path.exists(yol))
+        g(w, "config", "--local", "agentos.pilot", "../x"); r13.append(ret(w, True, "gecersiz"))
+        t("R13 bozuk gunluk / gunluk silinmis ama gorev kaydi duruyor / gecersiz ayar -> --geri cikis 1", r13 == [True] * 3)
+        w, once, yeni = d259("k3"); g(w, "config", "--local", "agentos.pilot", ".d209-pilot"); d = os.path.join(w, ".d209-pilot")
+        r14 = [gecis(w, True, [], sus) == 0 and not os.path.exists(d)]; gecis(w, False, [], sus); os.makedirs(d)
+        t("R14 gunluk hic yok (klasorsuz / bos klasor) -> --geri gecer, dosya olusturmaz", r14 + [gecis(w, True, [], sus) == 0 and os.listdir(d) == []] == [True] * 2)
+        w, once, yeni = d259("k4"); gorev(w, *(bas + [("VERIFIER", "WAITING_DECISION", "operator_review")]))
+        r15 = [gecis(w, True, [], sus) == 0 and g(w, "rev-parse", "HEAD") == once]; _rmtree(os.path.join(w, ".d209-pilot")); yol = gorev(w, *bas); a = oku(yol)
+        r15.append(gecis(w, False, [], sus) == 0 and g(w, "rev-parse", "HEAD") == yeni and oku(yol) == a)
+        t("R15 sonucu gelmis kart --geri'yi, acik kart --guncele-don'u engellemez", r15 == [True] * 2)
+        up, w = kur("k5"); ilk = ilerlet(up); guncelle(w, out=sus); gecis(w, True, [], sus); yaz(up, "tools/a.py", "a = 3\n"); g(up, "add", "-A"); g(up, "commit", "-q", "-m", "ucuncu")
+        g(up, "push", "-q", "origin", "HEAD:master", "HEAD:stable"); log = []; rc = gecis(w, False, [], log.append)
+        t("R16 geri donusteyken stable ilerledi: --guncele-don bunu onceden soyler, acilis yeni surume gecer, onceki surum degisir", rc == 0 and g(w, "rev-parse", "HEAD") == ilk
+          and "agentos.guncelleme off" in log[-1] and guncelle(w, out=sus) == 10 and g(w, "rev-parse", "HEAD") == g(up, "rev-parse", "HEAD") and g(w, "rev-parse", "refs/ofis/onceki") == ilk)
     except Exception as e:
         t("self-test istisnasi: %r" % (e,), False)
     finally:
+        os.environ.pop("AGENT_OS_TOKEN_DIR"); os.environ.update({k: v for k, v in eski.items() if v is not None})
         _rmtree(tmp)
     t("U12 gecici dizin silindi", not os.path.exists(tmp))
     ok = all(res)
