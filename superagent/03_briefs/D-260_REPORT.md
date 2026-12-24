@@ -76,3 +76,8 @@ Yama D-255 dalına (`8e18bf6`) çakışmasız uygulandı. `ci_protected_paths.tx
 | D-4 claim sonrası istisnada metin silinir | Kabul: önceki davranışla aynı, bu karar değiştirmez |
 
 Yeniden koşu (Linux): `test_pilot_tekrar` 11, `genel` 42, `kurtarma` 30, `inceleme` 16, `durum` 13; hepsi geçti.
+
+## Kapanış: delta inceleme (deepseek, `834edd8`: yüksek 0, orta 0, düşük 3)
+- D-260-D1 kabul: iki süreç ilk dizini aynı anda açarsa kısa bir süre dizinin kendi ACL'si uygulanmamış olabilir. Windows'ta ölçülmedi (UNVERIFIED).
+- D-260-D2 kabul: reddedilen gönderim boş bir dizin bırakabilir; günlük ve kart değişmez.
+- D-260-D3: O-2 kısmen kapandı. Dizin ve ACL kilitten önce hazırlanır, tek dosya yazımı kilit içinde kalır.
