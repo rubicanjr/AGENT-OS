@@ -54,6 +54,7 @@ sub "office3d_d256_test" node scripts/office3d_d256_test.mjs   # D-256: yazma po
 # D-254: Durdur dugmesi; ayni konsolu olcen D-213 testi de burada kosar
 sub "office3d_d213_test" node scripts/office3d_d213_test.mjs
 sub "office3d_d254_test" node scripts/office3d_d254_test.mjs
+sub "office3d_d277_test" node scripts/office3d_d277_test.mjs   # D-277: pilot_busy aciklamasi, yuruyusten sonra ayakta varis
 sub "office3d_d264_test" node scripts/office3d_d264_test.mjs   # D-264: dugme sirasi, belirsiz gonderim metni
 sub "office3d_d267_test" node scripts/office3d_d267_test.mjs   # D-267: gizli deger reddinin ekrandaki metni
 sub "review_precheck --self-test" "$PY" scripts/review_precheck.py --self-test # D-167: surec onleyici araclar (salt okur)

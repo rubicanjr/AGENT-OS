@@ -221,12 +221,14 @@ function setOnline(on, forget = false) {   // forget: yetki reddi; gorev de unut
   ui.dot.textContent = on ? "KONSOL ONLINE" : "KONSOL OFFLINE · Güncel değil";
 }
 const tail = (t) => String(t || "").split("\n").slice(-TAIL_MAX).join("\n") || "(bos)";
+// D-277: pilot_busy claim yazilmadan ve saglayici cagrilmadan doner; gonderilmedigi kesindir
+const MESGUL = "Gönderilmedi: açık bir görev kartı var ya da kart onay sırasında değişti. Açık kartı bitirip kapatın, sonra yeniden gönderin.";
 function render(code, body) {
   const lines = ["HTTP " + code];
   if (body && body.kind) lines.push("kind=" + body.kind + "  exit=" + body.exit);
   if (body && body.denied) lines.push("denied=true  (gate DENY — commit calistirilmadi)");
   if (body && body.error) lines.push("error=" + body.error);
-  lines.push("", tail(body && body.tail));
+  lines.push("", tail(body?.tail || (body?.error === "pilot_busy" && MESGUL)));
   ui.out.textContent = lines.join("\n");
   ui.out.className = body && body.denied ? "deny" : "";
 }

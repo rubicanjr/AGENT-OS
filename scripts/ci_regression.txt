@@ -32,7 +32,7 @@ test_pilot_kurtarma 30
 test_pilot_durdur 23
 test_pilot_iz 11
 test_pilot_kilit 15
-test_pilot_durum 13
+test_pilot_durum 14
 test_office_pilot 42
 test_pairing_store 23
 redaction 49
