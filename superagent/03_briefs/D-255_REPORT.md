@@ -62,7 +62,7 @@ Brief "v2 → v3 FARKLARI" bölümündedir. Kod dışı iki sonuç: konsola 2 ye
 
 ## DECISION_LOG satır önerisi (yamada YOK)
 ```
-| **D-255** | 2026-12-24 · secili pilot kartinda "Calisma durumu": sure, son basarili okuma, okuma hatasi ve bekleme nedeni; yalniz bilgi, karta yazmaz, yeni ag cagrisi yok; okuma bilgisi surec belleginde; durdurma surerken "ofisi kapat" onerilmez · LIMIT SUPERSESSION: D-210_PILOT 130->145, DECISION_LOG 358->370, ci_regression 36->38, ci_protected_paths 50->54, office3d_d213_test 320->340 · gercek Chrome + gercek Control + sahte saglayici (Linux); Windows ve gercek saglayici olculmedi · bagimsiz inceleme: <SONUC> |
+| **D-255** | 2026-12-24 · secili pilot kartinda "Calisma durumu": sure, son basarili okuma, okuma hatasi ve bekleme nedeni; yalniz bilgi, karta yazmaz, yeni ag cagrisi yok; okuma bilgisi surec belleginde; durdurma surerken "ofisi kapat" onerilmez · LIMIT SUPERSESSION: D-210_PILOT 150->165, DECISION_LOG 358->370, ci_regression 36->38, ci_protected_paths 50->54, office3d_d213_test 320->340 · gercek Chrome + gercek Control + sahte saglayici (Linux); Windows ve gercek saglayici olculmedi · bagimsiz inceleme: <SONUC> |
 ```
 
 ## TRAP raporu
@@ -70,3 +70,7 @@ T1: `office_pilot.py`, `office_pilot_durdur.py` ve `ci_verify.sh` değişmedi. T
 
 ## Açık gap'ler
 Brief'teki CAPABILITY GAPS listesi geçerlidir.
+
+## Ana oturum eki: güncel tabana taşıma
+Dal, D-258'i de içeren D-254 dalına (`358eb9b`, PR #114) taşındı. `ci_regression.txt` ve `ci_protected_paths.txt` çakışmasında iki tarafın satırları korundu; ürün kodu yamadaki gibidir. `D-210_PILOT.md` iki kararın bölümlerini taşıdığı için 150 satırdır, limiti 145 yerine 165 oldu. Yukarıdaki tabloda bu üç dosyanın satır ve SHA değerleri eski tabana aittir.
+Yeniden koşu (Linux): `test_pilot_durum` 13, `durdur` 23, `kurtarma` 30, `kilit` 15, `genel` 42, `office_pilot` 42, `inceleme` 16, `pairing_store` 23; konsol `d213` 73, `d223` 18, `d248` 39, `d254` 51, `d257` 42; hepsi geçti.

@@ -137,12 +137,12 @@ T1-T16 (`TRAP_LIST.md`). T4: 120/420/60 ölçüm gibi yazılmaz. T9: mevcut test
 | `scripts/ci_regression.txt` | 32 | 33 | 38 |
 | `scripts/ci_protected_paths.txt` | 45 | 47 | 54 |
 | `scripts/office_verifier_d255.ps1` | yeni | 121 | 135 |
-| `D-210_PILOT.md` | 123 | 136 | 145 |
+| `D-210_PILOT.md` | 123 | 150 | 165 |
 | `DECISION_LOG.md` | 355 | 355 | 370 |
 
 Modül limiti v2'deki 150'den 180'e çıktı: 23 bekleme nedeni ve 7 hata metni ayrı satırlardadır, kısaltılmadı.
 
-**LIMIT SUPERSESSION:** `D-210_PILOT.md` 130→145, `DECISION_LOG.md` 358→370, `ci_regression.txt` 36→38, `ci_protected_paths.txt` 50→54, `office3d_d213_test.mjs` 320→340; DECISION_LOG satırında beyan edilir. `office_pilot.py`'ye satır eklenmez, 850 limiti değişmez.
+**LIMIT SUPERSESSION:** `D-210_PILOT.md` 150→165, `DECISION_LOG.md` 358→370, `ci_regression.txt` 36→38, `ci_protected_paths.txt` 50→54, `office3d_d213_test.mjs` 320→340; DECISION_LOG satırında beyan edilir. `office_pilot.py`'ye satır eklenmez, 850 limiti değişmez.
 
 ## ARTEFAKT LISTESI
 1. `tools/office_pilot_durum.py` — yeni modül.
