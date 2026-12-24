@@ -1,0 +1,48 @@
+{
+ "decision_id": "D-268",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "6ac7efc033e3b3474ccd4567e1e4a745bdcc1d57",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 1,
+ "report_sha256": "fcc0a819f70c3538fdfa9317c02be17fb76100c1cdcc8fb75d7d4025eaee2b2f",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Delta. Ilk tur f803f56: yuksek 0 orta 1 dusuk 3.",
+ "kanit": [
+  {
+   "komut": "git diff --name-status f803f561f63395c494845992c04c8ed7aca7edbf..HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --stat f803f561f63395c494845992c04c8ed7aca7edbf..HEAD && wc -l scripts/ci_regression.txt tools/redaction.py scripts/office_verifier_d268.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n -i \"limit\" scripts/office_verifier_d268.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n -i \"supersession\\|ci_regression\\|43\" superagent/03_briefs/D-268_REPORT.md superagent/00_charter/DECISION_LOG.md",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '20,55p' scripts/office_verifier_d268.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"D-268\" superagent/00_charter/DECISION_LOG.md superagent/03_briefs/D-268_REPORT.md",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --numstat f803f561f63395c494845992c04c8ed7aca7edbf..HEAD -- scripts/ci_regression.txt tools/redaction.py",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum superagent/03_briefs/D-268_allowlist.json",
+   "exit": 0
+  }
+ ]
+}

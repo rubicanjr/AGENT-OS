@@ -46,10 +46,10 @@ Kapanışta, inceleme sonucu eklenerek yazılır. Dosyaya yazılmadı.
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
 | `tools/redaction.py` | 256/270 | `ce81553740683a186b93b895e24cbea1b87723c39b86570bb9296730414b6b33` |
-| `scripts/ci_regression.txt` | 35/38 | `5d659946ff51b309f5556ef0da7fabb00627fd65338c4c8742048e5348e4c70a` |
+| `scripts/ci_regression.txt` | 40/38 | `5e3d0b78697fe0522a999c4e5d9dbf2442ad07296febcd5d3d02ba3f5a01bd65` |
 | `scripts/office_verifier_d268.ps1` | 121/135 | `57a7405caccd873fa47b752bf7bae7483c455fe21a8980eaad8e43619c982d62` |
 | `superagent/03_briefs/D-268_BRIEF.md` | 65/140 | `03571a43bde4fa7d16205e7f19b795580aa1d35d3b92c8c540fdc5a3eccad90a` |
-| `superagent/03_briefs/D-268_allowlist.json` | 47/80 | `8f72d94026dcccea6307435b3df36c7bfa20371a3c4aa01acea02584f7997d54` |
+| `superagent/03_briefs/D-268_allowlist.json` | 47/80 | `f6b7d8c8dadbe385cef202c6b0555198528ce3d745baaef77e40b4f983baf101` |
 | `superagent/04_docs_memory_context/qa_reports/D-268.json` | 16/32 | `b242efa0a97b312cd9f3e6fe5d080ce47852312e26dd775e9d0b3a9014c32b89` |
 
 ## TRAP raporu
@@ -57,3 +57,9 @@ T1 dondurulmuş dosyaya yazılmadı · T4 yalnız koşulan ölçümler yazıldı
 
 ## Açık kalanlar
 Brief'teki gap'ler. Depoya commit, push, PR, verify kaydı ve denetim YAPILMADI.
+
+## Kapanış: bağımsız inceleme (deepseek; ilk tur `f803f56`: yüksek 0, orta 1, düşük 3; delta `6ac7efc`: yüksek 0, orta 1, düşük 1)
+- İlk tur O-1 düzeltildi: `ci_regression.txt` birleşik dalda 40 satırdır. LIMIT SUPERSESSION: 38->43; pay sonraki iki karar içindir. Delta O-1 bu beyanla kapandı.
+- D-1 ölçüldü: `jwt_` önekli ve başlığında ikinci `eyJ` olan JWT'de başlığın ilk parçası açık kalır; içerik ve imza kapanır. Kabul: başlık anahtar taşımaz.
+- D-2 beyanlı: `eyJ` ile başlayan, noktayla ayrılmış rastgele metin de yakalanır ve konsolda reddedilir.
+- D-3 kabul: `agent_runner` ve `compaction_policy` ortak kalıbı kullanır; JWT'ye özel testleri yoktur.
