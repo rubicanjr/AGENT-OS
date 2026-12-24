@@ -80,7 +80,10 @@ const closeButton = mk("button", "run", "Sağlayıcı kaydıyla kapat");
 closeButton.type = "button";
 closeButton.hidden = true;
 ui.closePilot = closeButton;
-let closureTarget;
+const acceptButton = mk("button", "run", "Kabul"), rejectButton = mk("button", "run", "Ret");
+for (const rb of [acceptButton, rejectButton]) { rb.type = "button"; rb.hidden = true; }
+let closureTarget, reviewState = null, detailKey = "", detailFailed = false;
+function hideReview() { reviewState = null; acceptButton.hidden = rejectButton.hidden = true; }
 function hideClose() {
   closureTarget = null;
   closeButton.hidden = true;
@@ -205,6 +208,8 @@ function intentBody(kind, did) {
 let pilotTask = "", autoPilotId = "", readVersion = 0;
 function clearPilot() {
   hideClose();
+  hideReview();
+  detailKey = "";
   readVersion++;
   pilotTask = "";
   ui.pilot.hidden = true;
@@ -230,14 +235,19 @@ function showPilot(card, target) {
   const genel = card.server === "genel-serit-v1";
   const fc = typeof card.files_changed === "number" ? card.files_changed : -1;
   const fcUyari = fc > 0 ? "  READ-ONLY IHLALI — " + fc + " dosya değişmiş" : "  (builder beyanı — doğrulanmadı)";
+  const revLen = genel && card.verification === "operator_review" && card.state === "WAITING_DECISION" && target?.event_sha256;
+  const okunur = genel && target?.event_sha256 && (revLen || /^closed_(accepted|rejected)$/.test(card.verification));
+  if (okunur) fetchDetail(card, target); else hideReview();
+  if (!revLen) acceptButton.hidden = rejectButton.hidden = true;
+  const det = reviewState && reviewState.task === card.task_id ? reviewState : null;
   const lines = genel ? [
-    "GENEL ŞERİT · " + card.task_id + " · " + card.state + " · OPERATOR İNCELEMESİ (zincir dışı — kapanış töreni yok)",
+    "GENEL ŞERİT · " + card.task_id + " · " + card.state + " · " + card.verification,
     "Kaynak SHA  " + card.source_sha,
+    "Kaynak commit CI  " + (det && det.ci ? "ubuntu " + det.ci.ubuntu + " · windows " + det.ci.windows : !okunur ? "sonuç bekleniyor" : detailFailed ? "okunamadı" : "getiriliyor…"),
     "Builder  " + (card.session_id || "Oturum doğrulanmadı"),
-    "Doğrulama  " + card.verification + " (kriptografik değil — çıktıyı builder oturumunda inceleyin)",
-    "Builder özeti  builder oturumunda (metin journal'a yazılmaz — yalnız sha256: " + (typeof card.summary_sha256 === "string" ? card.summary_sha256 : "henüz yok").slice(0, 12) + "…)",
     "Değişen dosya  " + (fc >= 0 ? String(fc) : "?") + fcUyari,
-    "Sonuç: builder oturumunda (Devin arayüzü) — journal'a model metni yazılmaz"
+    "Builder özeti (" + (det && det.summary ? "sha256 doğrulandı" : "henüz yok") + ")",
+    det && det.summary ? det.summary : "(sonuç burada görünecek — metin journal'a yazılmaz)"
   ] : [
     "D-205 · " + card.task_id + " · " + card.state,
     "Kaynak SHA  " + card.source_sha,
@@ -250,9 +260,59 @@ function showPilot(card, target) {
     lines.push("", file.path, "Belge L" + file.doc_lines.join(", ") + " · Kaynak L" + file.source_line);
   }
   ui.pilot.textContent = lines.join("\n");
-  ui.pilot.append(closeButton);
+  if (det?.summary && !card.closure && revLen) { acceptButton.hidden = rejectButton.hidden = false; }
+  ui.pilot.append(closeButton, acceptButton, rejectButton);
   ui.pilot.hidden = false;
 }
+async function fetchDetail(card, target) {
+  const key = card.task_id + ":" + target.event_sha256;
+  if (detailKey === key) return;
+  detailKey = key;
+  detailFailed = false;
+  // Okunamazsa 30 sn sonra yeniden denenir; 5 sn'lik kart yoklamasi bu istegi gecersiz kilmaz.
+  const failed = () => {
+    if (detailKey !== key) return;
+    detailFailed = true;
+    setTimeout(() => { if (detailKey === key && detailFailed) detailKey = ""; }, 30000);
+  };
+  try {
+    const r = await call("/pilot", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ task_id: card.task_id, detail: true }), signal: AbortSignal.timeout(40000) });
+    if (detailKey !== key) return;
+    if (r.code === 200 && r.body?.summary && r.body.detail_nonce) {
+      reviewState = { task: card.task_id, summary: r.body.summary, ci: r.body.ci || null,
+        nonce: r.body.detail_nonce, journal_id: target.journal_id, event_seq: target.event_seq,
+        event_sha256: target.event_sha256, source_sha: card.source_sha, summary_sha256: r.body.summary_sha256 };
+    } else failed();
+    refreshPilot();
+  } catch { failed(); }
+}
+async function reviewPilot(outcome) {
+  const st = reviewState;
+  if (!st || st.task !== pilotTask || !session || !badge.online || badge.stale) return;
+  const version = invalidate();
+  const body = { kind: "pilot", mode: "review", decision_id: "D-209", task_id: st.task,
+    source_sha: st.source_sha, journal_id: st.journal_id, event_seq: st.event_seq, event_sha256: st.event_sha256,
+    summary_sha256: st.summary_sha256, outcome, detail_nonce: st.nonce };
+  const ozet = st.summary.length > 900 ? st.summary.slice(0, 900) + "…" : st.summary;
+  if (!window.confirm("Özet:\n" + ozet + "\n\nKarar: " + outcome.toUpperCase() + " — devam?")) return;
+  const valid = () => current(version) && reviewState === st && pilotTask === st.task;
+  try {
+    let r = await call("/intent", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body) });
+    if (!valid()) return;
+    if (r.body?.needs_confirm) {
+      if (!window.confirm("Kapanış kaydedilsin mi? (" + outcome + ")") || !valid()) return;
+      r = await confirmed(body, r.body.approval);
+    }
+    if (!current(version)) return;
+    hideReview(); detailKey = ""; readVersion++;
+    if (r.code === 200) { clearPilot(); pilotTask = st.task; refreshPilot(); }
+    render(r.code, r.body);
+  } catch { if (current(version)) offline(); }
+}
+acceptButton.addEventListener("click", () => reviewPilot("accepted"));
+rejectButton.addEventListener("click", () => reviewPilot("rejected"));
 async function refreshPilot() {
   if (!pilotTask || !session || !badge.online) return;
   const version = ++readVersion;
@@ -283,7 +343,8 @@ async function post(kind, did, version) {
     // Polling may have completed the task while its retry awaited confirmation.
     if (kind === "pilot" && !body.task_id) return;
     const detail = kind === "emit" ? [body.role, body.action, body.status].join(" ") : body.message;
-    const label = kind === "pilot" ? "D-205 temiz Windows dosyalarını Builder ile çıkar" : kind;
+    const label = kind !== "pilot" ? kind : /^GEN-/.test(body.task_id)
+      ? "Genel görevi Builder'a gönder: " + body.task_text : "D-205 temiz Windows dosyalarını Builder ile çıkar";
     const prompt = [label, did, body.task_id, detail].filter(Boolean).join(" · ");
     if (!window.confirm(prompt + " — Onaylıyor musunuz?")) return;
     if (!current(version)) return;
@@ -363,7 +424,9 @@ export async function checkIntents() {
       session = "";
       ui.warn.textContent = ERR[r.code];
     }
-    setOnline(ok); return ok ? r.body : null;
+    setOnline(ok);
+    if (ok && !ui.btns.children.length) buildButtons(r.body.kinds);  // ilk baglanti zaman asimina ugradiysa
+    return ok ? r.body : null;
   } catch { badge.lastCode = 0; setOnline(false); return null; }
 }
 export async function pair(ticket) {
@@ -399,7 +462,7 @@ export function selectTask(row) {
   showTask(selection.textContent);
   document.dispatchEvent?.(new CustomEvent("office-selection", { detail: selected }));
   clearPilot();
-  if (row?.[2] === "D-209" && row[1].startsWith("D205-")) {
+  if (row?.[2] === "D-209" && /^(D205|GEN)-/.test(row[1])) {
     pilotTask = row[1];
     refreshPilot();
   }
@@ -423,7 +486,7 @@ function updateTasks(board) {
   }
   if (selected) {
     const latest = rows.find(row => row[1] === selected[1] &&
-      row[2] === selected[2] && row[3] === selected[3]);
+      row[2] === selected[2] && (row[3] === selected[3] || row[2] === "D-209"));  // pilot karti rol degistirerek ilerler
     if (JSON.stringify(latest) !== JSON.stringify(selected)) selectTask(latest);
     else {
       selected = latest;
@@ -502,6 +565,10 @@ ui.did.addEventListener("input", () => {
   ui.warn.textContent = !did || DID_RE.test(did) ? "" : "beklenen bicim: D-000";
 });
 for (const field of [ui.msg, ui.eRole, ui.eAct, ui.eSt]) field.addEventListener("input", invalidate);
+setInterval(() => {  // GEN kimligi yaziliyken dugme D-205 demez
+  const b = ui.btns.querySelector('[data-kind="pilot"]');
+  if (b) b.textContent = /^GEN-/.test(ui.eTask.value.trim()) ? "Genel görevi gönder" : "D-205 dosyalarını çıkar";
+}, 500);
 bindChat({ authHeaders, badge, confirmed, current, invalidate, onInvalidate, consoleUI: ui });
 function launch() {
   const fragment = globalThis.location?.hash || "";
