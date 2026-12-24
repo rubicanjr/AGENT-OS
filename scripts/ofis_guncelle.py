@@ -153,7 +153,7 @@ def yarim_durum(repo):
         kilit = [os.path.join(d, x) for x in os.listdir(d) if x.endswith(".lock")]
         kilit += [os.path.join(k, x) for k, _, ds in os.walk(os.path.join(d, "refs")) for x in ds if x.endswith(".lock")]
         if kilit: return "git kilidi duruyor (%s)" % ", ".join(sorted(os.path.relpath(k, d).replace(os.sep, "/") for k in kilit))
-        for x in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"):
+        for x in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG", "sequencer", "rebase-merge", "rebase-apply"):
             if os.path.lexists(os.path.join(d, x)): return "bitmemis git islemi var (%s)" % x
     rc, fark = git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", "HEAD")
     fark = [x for x in fark.split("\0") if x]
@@ -197,7 +197,8 @@ def gecis(repo, geri, portlar=None, out=print):
     son = git(repo, "rev-parse", "HEAD")[1]
     if neden or (rc == 0 and son != hedef):
         out("HATA: gecis YARIDA KALDI (%s). Ofisi acmayin; komutu yinelemeyin, once bu durum incelenmeli." % (neden or "beklenen surume ulasilmadi")); return 1
-    if rc: return dur("git gecisi kabul etmedi") if son == simdi else 1
+    if rc and son == simdi: return dur("git gecisi kabul etmedi")
+    if rc: out("HATA: gecis sonucu belirsiz (simdiki surum %s). Ofisi acmayin, once bu durum incelenmeli." % son[:7]); return 1
     out("tamam: %s -> %s. Simdi OFIS_AC calistirin." % (simdi[:7], hedef[:7]))
     if geri:
         var = "--guncele-don" in git(repo, "show", hedef + ":scripts/ofis_guncelle.py")[1]
@@ -366,6 +367,14 @@ def self_test():
         w, once, yeni = d259("g4")
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0)); s.listen(1); t("R8 ofis portu acik -> cikis 1", ret(w, True, "OFIS_KAPAT", portlar=[s.getsockname()[1]]))
+        gercek, log = globals()["git"], []
+        def takildi(repo, *args, **kw):
+            r = gercek(repo, *args, **kw); return (1, "") if args[0] == "switch" else r
+        globals()["git"] = takildi
+        try: rc = gecis(w, True, [], log.append)
+        finally: globals()["git"] = gercek
+        t("R11 gecis bitti ama git hata dondurdu: sessiz kalmaz, cikis 1", rc == 1 and len(log) == 1 and "belirsiz" in log[0] and once[:7] in log[0])
+        gecis(w, False, [], sus)
         r10 = []
         for geri in (True, False):
             for kilit in ("HEAD.lock", "refs/heads/master.lock", "index.lock"):

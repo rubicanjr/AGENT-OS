@@ -6,7 +6,7 @@ Taban `a0370d30db274c24d509c0ef4bef2a92e7332cbe`. Bütün ölçümler yerel Linu
 `python scripts\ofis_guncelle.py --geri` ofisi kayıtlı önceki sürüme, `--guncele-don` güncel sürüme geçirir. `master` oynamaz. Engel varsa hiçbir şey değişmez ve çıkış 1 olur.
 
 ## Testler
-- `ofis_guncelle.py --self-test`: 35/35. Var olan 24 test değişmedi; 11 yeni test (R1-R10, R9 iki parça).
+- `ofis_guncelle.py --self-test`: 36/36. Var olan 24 test değişmedi; 12 yeni test (R1-R11, R9 iki parça).
 - Yeni testler eski ürün koduyla: 10/11 düşüyor. R4 (günlük aynı kalır) düşmez, çünkü eski kod hiçbir işlem yapmaz.
 - Yeni koddaki 9 denetim tek tek bozuldu; 9'unu da testler yakaladı.
 
@@ -29,7 +29,7 @@ Taban `a0370d30db274c24d509c0ef4bef2a92e7332cbe`. Bütün ölçümler yerel Linu
 ## Dosyalar
 | Dosya | Satır | SHA256 |
 |---|---|---|
-| `scripts/ofis_guncelle.py` | 405 | `3b61156a30de6986705332edcde861b93ae75b2f2cfd2d0ac959c9d1a09dd7e6` |
+| `scripts/ofis_guncelle.py` | 414 | `3e3e872098caed26e16b2a677522075bb0a1cf88057c43597c4ef38388a15a4f` |
 | `scripts/office_verifier_d259.ps1` | 121 | `60f6880a52c4ec9c3d6eb0b34c92065b7742564e0dc8eb44ec55cf355270c114` |
 | `superagent/03_briefs/D-259_BRIEF.md` | 82 | `a775c67c618be108c31bb52063d54bb62c90176f6baaa81bf26b5c84018cf777` |
 | `superagent/03_briefs/D-259_allowlist.json` | 43 | `cb479515c5915205a9bfe7e60d92002fce9faa7c74e484053421a7df6a440aed` |
@@ -44,7 +44,14 @@ Raporun kendi SHA256 değeri yazılmadı.
 - Bağımsız inceleme YAPILMADI. Korunan yol olduğu için PR kapısı inceleme kaydı gelene kadar kırmızı kalır.
 
 ## DECISION_LOG satır önerisi (yamada yok)
-| **D-259** | 2026-12-24 · ofisi onceki surume dondurme: `ofis_guncelle.py --geri` ayrik HEAD ile `refs/ofis/onceki`ye, `--guncele-don` `master`a gecer; `master` oynamaz, `reset --hard` yok · git kilidi, bitmemis islem ya da HEAD'den farkli index varsa hicbir sey degismez, cikis 1 · kilit silme ve onarim YOK · self-test 24 -> 35 · Windows `UNVERIFIED` |
+| **D-259** | 2026-12-24 · ofisi onceki surume dondurme: `ofis_guncelle.py --geri` ayrik HEAD ile `refs/ofis/onceki`ye, `--guncele-don` `master`a gecer; `master` oynamaz, `reset --hard` yok · git kilidi, bitmemis islem ya da HEAD'den farkli index varsa hicbir sey degismez, cikis 1 · kilit silme ve onarim YOK · self-test 24 -> 36 · Windows `UNVERIFIED` |
 
 ## TRAP raporu
 T1 donmuş dosyaya yazılmadı · T4 ölçülmeyenler işaretli · T5 limit payı bırakıldı · T6 verify kaydı yok. Commit, push, PR, merge, verify ve denetim yapılmadı.
+
+## İlk bağımsız inceleme (deepseek, `075072a`: yüksek 0, orta 2, düşük 4)
+- O-1 reddedildi: `office_events.jsonl` iki sürüm arasında farklı olamaz. `ci_gate.py:250` PR'da değişmesini engeller; dosya `master`'da en son 2026-11-22'de (`5225235`) değişti. Daha eski bir sürüme bu komutla dönülmez. Fark olsaydı git geçişi reddeder, dosya kaybı olmaz.
+- O-2 düzeltildi: git hata döndürür ama sürüm değişmişse komut artık açık mesaj yazar (R11; düzeltme olmadan düşer).
+- O-3 düzeltildi: `BISECT_LOG` ve `sequencer` da bitmemiş işlem sayılır.
+- O-4 kabul edilen sınır: ofis yalnız sabit üç portla açılır (`ofis_servis.SERVISLER`).
+- O-5 reddedildi: `ofis_guncelle --self-test` iki CI işinde zaten koşar; verifier listesine eklemek aynı testi ikinci kez koşar. O-6 beyan edilmiş sınır.
