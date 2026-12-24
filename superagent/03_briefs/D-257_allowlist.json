@@ -1,0 +1,52 @@
+{
+ "decision": "D-257",
+ "unfrozen": [
+  "office3d/office3d_console.js",
+  "scripts/office3d_d257_test.mjs",
+  "scripts/ci_verify.sh",
+  "scripts/office_verifier_d257.ps1",
+  "superagent/03_briefs/D-257_BRIEF.md",
+  "superagent/03_briefs/D-257_allowlist.json",
+  "superagent/03_briefs/D-257_REPORT.md",
+  "superagent/03_briefs/D-257_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-257.json",
+  "superagent/04_docs_memory_context/qa_reports/D-257-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "office3d/office3d_console.js": "Yalniz: setOnline, fail, checkIntents'te tek arguman, clearPilot, syncBoard sonunda resumePilot; yeni suspendPilot, resumePilot, onBoard ve okuma iptali; fetchDetail, fetchInspect ve refreshPilot'ta iptal sinyali ve epoch denetimi. Sure degerleri, invalidate ve /intent istekleri degismez.",
+  "scripts/office3d_d257_test.mjs": "Yeni konsol testi; ag yok.",
+  "scripts/ci_verify.sh": "Yalniz office3d_d257_test sub satiri ve aciklamasi; mevcut denetim silinmez.",
+  "scripts/office_verifier_d257.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-257_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-257_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-257_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-257_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-257.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-257-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-257 satiri; LIMIT SUPERSESSION beyani dahil."
+ },
+ "limits": {
+  "office3d/office3d_console.js": 690,
+  "scripts/office3d_d257_test.mjs": 200,
+  "scripts/ci_verify.sh": 90,
+  "scripts/office_verifier_d257.ps1": 135,
+  "superagent/03_briefs/D-257_BRIEF.md": 200,
+  "superagent/03_briefs/D-257_allowlist.json": 110,
+  "superagent/03_briefs/D-257_REPORT.md": 110,
+  "superagent/03_briefs/D-257_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-257.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-257-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 358
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_control",
+  "office_view",
+  "cors_H18_H23",
+  "journal_sha_unchanged",
+  "test_pilot_inceleme"
+ ]
+}
