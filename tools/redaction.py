@@ -57,7 +57,7 @@ _GIRIS_AD = re.compile(r"(?i)" + _KEY.replace("(?:pass[_-]?word", r"(?:parola(?:
                        + r"\s{0,4}[:=]\s{0,4})" + r"(?=(\\?[\"'])?" + _REF + r"(?:(?<=[\"'])([^\r\n\"']{6,200})|([^\s;&\"'`|),]{6,200})))")
 # deger gibi duran ama olmayan: sayi, tarih, algoritma adi, kart kimligi, yer tutucu, SABIT_AD, dosya yolu, ozellik erisimi, authToken/token2
 _GIRIS_DUZ = re.compile(r"(?:[~≤≥+]?(?:\d{1,3}(?:[.,]\d{3})+|\d{1,7}(?:/\w+)?)|\d{4}-\d\d-\d\d(?:T[\d:.]+Z?)?|\d{1,7}[kKmM]?-\d{1,7}[kKmM]?"
-                        r"|(?i:sha|md|base|utf|oauth|argon|pbkdf|aes|[rhep]s|ed|pkcs|k8s|bytes|v)-?\d+[a-z]{0,3}(?:[.-][\w.-]*)?|(?:GEN|D205|D|INC)-[\w-]+"
+                        r"|(?i:sha|md|base|utf|oauth|argon|pbkdf|aes|[rhep]s|ed|pkcs|k8s|bytes|v)-?\d+[a-z]{0,3}(?:[.-][\w.-]*)?|(?:GEN-[A-Za-z0-9_-]*\d[A-Za-z0-9_-]*|D205(?:-[A-Za-z0-9]{4,16})?|D-\d{3}|INC-\d{1,3})"
                         r"|[xX*.]{3,}[\w-]*|your[_-][\w-]+|[A-Z]{2,}(?:_[A-Z0-9]+)+|https?://\S*|(?:[\w.-]{1,60}/){1,12}[\w.-]{1,60}\.[a-z0-9]{1,5}"
                         r"|(?:[A-Za-z_]\w{0,40}\.){1,6}[A-Za-z_]\w{0,40}|[a-z]{0,20}(?:[Tt]oken|[Pp]assword|[Ss]ecret|[Kk]ey)\d{0,2})(?![\w@!#$%^*+?/=-])")
 # yalniz "ad: deger" duz yazisinda: "Windows-11", "TEST-01", "PR#114", "v1/secrets", "round2"
@@ -228,6 +228,7 @@ def _d269():
     ok.append(("G3 maskeleme ve has_secret degismedi", all(has_secret(t) for t in ad) and not has_secret("password=Uydurma7") and mask_strict("api_key: Uydurma7") == "api_key: Uydurma7"))
     t0 = time.perf_counter()
     for u in ("token=", "token: ", "\"token\":\"", "token: a/", "token: a.", "token: 1-", "token: a1-a1-", "desk-Aa", "şifre: 1,111", "token: aB", "a_"): giris_gizli(u * (200000 // len(u)))
+    for u in ("a1-", "1,", "a/", "a."): giris_gizli("token: " + u * 1900)  # O-2: yaklasik 7,6 KB (MAXBODY) secimli kotu girdi
     sure = time.perf_counter() - t0
     ok.append(("B4 200 KB zorlayici konsol girdileri 15 sn altinda (%.1f)" % sure, sure < 15))
     return ok

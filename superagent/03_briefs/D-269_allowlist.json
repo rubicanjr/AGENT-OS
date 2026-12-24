@@ -48,6 +48,7 @@
  ],
  "tests": [
   "redaction",
-  "journal_sha_unchanged"
+  "journal_sha_unchanged",
+  "test_gizli_girdi"
  ]
 }
