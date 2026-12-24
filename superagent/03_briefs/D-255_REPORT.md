@@ -84,3 +84,9 @@ Yeniden koşu (Linux): `test_pilot_durum` 13, `durdur` 23, `kurtarma` 30, `kilit
 | O-4 yeni test verifier `tests` listesinde değil | Kabul: test `ci_regression.txt` ile iki işte de koşar; ikinci koşu `windows` süresini uzatır |
 | O-5 tablo eski tabana ait | Yukarıdaki tablo ilk teslimin ölçümüdür; güncel satır sayıları için ekleri esas alın |
 | O-6 `izle` yeniden çağrılırsa başlangıç sıfırlanır | Kabul: yeni okuma döngüsü yeni başlangıçtır |
+
+## Kapanış: delta inceleme (deepseek, `2e0d1b0`: yüksek 0, orta 0, düşük 3)
+- O-1'in kapandığını inceleyici testle doğruladı.
+- D-1 kabul: günlük okuması çok büyük günlükte pahalılaşır; Windows ölçümü canlı denemeye kaldı.
+- D-2 kabul: D-254 alan adları değişirse yeni metin sessizce düşer. Bu PR, D-254'ün üstündedir ve R5'in son adımı gerçek `/pilot` yolunu kullanır.
+- D-3 kabul: ilk tablo ilk teslimin ölçümüdür.

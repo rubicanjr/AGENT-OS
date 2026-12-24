@@ -1,0 +1,32 @@
+{
+ "decision_id": "D-255",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "2e0d1b03a3dc71b63011537f3112a3a240f95caa",
+ "yuksek": 0,
+ "orta": 0,
+ "dusuk": 3,
+ "report_sha256": "e4c17f3d6a277417e03b0feeabc8c5ea01b8fbb8579eb92ceff6ca4867607de1",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Delta inceleme; onceki turun O-1 bulgusu duzeltildi, O-2 olculup kabul edildi. Kararlar D-255_REPORT.md icinde.",
+ "kanit": [
+  {
+   "komut": "git diff --stat 8e18bf6 HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 8e18bf6 HEAD -- tools/office_pilot_durum.py tools/office_control.py tools/office_pilot_kurtarma.py office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 8e18bf6 HEAD -- tools/test_pilot_durum.py superagent/03_briefs/D-255_REPORT.md superagent/10_operations_runbooks/D-210_PILOT.md",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/test_pilot_durum.py --self-test",
+   "exit": 0
+  }
+ ]
+}
