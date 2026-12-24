@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-256",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "c54b4039a71b9970715c324f80d039c25203051b",
+ "yuksek": 0,
+ "orta": 0,
+ "dusuk": 5,
+ "report_sha256": "6625c57d1ba627884a3077a2a7e6de07c728a6674dafd9afc0705a11beb5506b",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Zincir: 864c59f 0/2/5; delta c54b403 0/0/5. Kalan dusukler gorsel/kapsam notu, D-256_REPORT.md. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD && git log --oneline -3",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum office3d/office3d_layout.js scripts/office3d_d256_test.mjs scripts/ci_verify.sh scripts/office_verifier_d256.ps1 superagent/03_briefs/D-256_BRIEF.md superagent/03_briefs/D-256_allowlist.json superagent/04_docs_memory_context/qa_reports/D-256.json && wc -l office3d/office3d_layout.js script",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '110,175p' office3d/office3d_layout.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^export\\|export function\\|export const\" office3d/office3d_anim.js | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,60p' office3d/office3d_layout.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"weights\" office3d/office3d_layout.js",
+   "exit": 0
+  },
+  {
+   "komut": "git show ea83bb7 --stat",
+   "exit": 0
+  },
+  {
+   "komut": "git show ea83bb7 -- scripts/office3d_d256_test.mjs | head -100",
+   "exit": 0
+  },
+  {
+   "komut": "diff scripts/office_verifier_d251.ps1 scripts/office_verifier_d256.ps1",
+   "exit": 1
+  },
+  {
+   "komut": "ls tools/office_view.py scripts/office_view.py scripts/verifier_copy_check.py",
+   "exit": 2
+  },
+  {
+   "komut": "ls -l superagent/03_briefs/D-256_INDEPENDENT_REVIEW.md superagent/04_docs_memory_context/qa_reports/D-256-review.json superagent/04_docs_memory_context/qa_reports/D-256-verify.jsonl",
+   "exit": 2
+  },
+  {
+   "komut": "grep -n \"frozen-only\\|allowlist\\|add_argument\" scripts/ci_gate.py | head -40",
+   "exit": 0
+  }
+ ]
+}
