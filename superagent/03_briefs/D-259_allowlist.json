@@ -1,0 +1,43 @@
+{
+  "decision": "D-259",
+  "operator_only": [],
+  "unfrozen": [
+    "scripts/ofis_guncelle.py",
+    "scripts/office_verifier_d259.ps1",
+    "superagent/03_briefs/D-259_BRIEF.md",
+    "superagent/03_briefs/D-259_allowlist.json",
+    "superagent/03_briefs/D-259_REPORT.md",
+    "superagent/03_briefs/D-259_INDEPENDENT_REVIEW.md",
+    "superagent/04_docs_memory_context/qa_reports/D-259.json",
+    "superagent/04_docs_memory_context/qa_reports/D-259-review.json",
+    "superagent/00_charter/DECISION_LOG.md"
+  ],
+  "unfreeze_scope": {
+    "scripts/ofis_guncelle.py": "Yalniz --geri, --guncele-don ve self-test vakalari; guncelle() davranisi degismez.",
+    "scripts/office_verifier_d259.ps1": "D-139 sablonu, yalniz karar kimligi.",
+    "superagent/03_briefs/D-259_BRIEF.md": "Karar ve testler.",
+    "superagent/03_briefs/D-259_allowlist.json": "Kapsam ve sinirlar.",
+    "superagent/03_briefs/D-259_REPORT.md": "Olcum ve gap kaydi.",
+    "superagent/03_briefs/D-259_INDEPENDENT_REVIEW.md": "Bagimsiz inceleyicinin degismemis ciktisi.",
+    "superagent/04_docs_memory_context/qa_reports/D-259.json": "Oz degerlendirme.",
+    "superagent/04_docs_memory_context/qa_reports/D-259-review.json": "Inceleme kaydi.",
+    "superagent/00_charter/DECISION_LOG.md": "Yalniz sona karar satiri."
+  },
+  "limits": {
+    "scripts/ofis_guncelle.py": 420,
+    "scripts/office_verifier_d259.ps1": 135,
+    "superagent/03_briefs/D-259_BRIEF.md": 130,
+    "superagent/03_briefs/D-259_allowlist.json": 80,
+    "superagent/03_briefs/D-259_REPORT.md": 120,
+    "superagent/03_briefs/D-259_INDEPENDENT_REVIEW.md": 400,
+    "superagent/04_docs_memory_context/qa_reports/D-259.json": 32,
+    "superagent/04_docs_memory_context/qa_reports/D-259-review.json": 110
+  },
+  "frozen": [
+    "* (unfrozen disindaki tum yollar)"
+  ],
+  "tests": [
+    "office_view",
+    "journal_sha_unchanged"
+  ]
+}
