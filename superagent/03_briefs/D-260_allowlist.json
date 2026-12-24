@@ -49,10 +49,7 @@
   "* (unfrozen disindaki tum yollar)"
  ],
  "tests": [
-  "test_pilot_tekrar",
   "test_pilot_inceleme",
-  "test_pilot_kurtarma",
-  "test_pilot_durdur",
   "office_control",
   "office_view",
   "journal_sha_unchanged"

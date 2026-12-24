@@ -63,3 +63,4 @@ Brief'teki dört gap geçerlidir.
 
 ## Ana oturum eki: D-255 üzerine taşıma
 Yama D-255 dalına (`8e18bf6`) çakışmasız uygulandı. `ci_protected_paths.txt` limiti 54, `ci_regression.txt` limiti 38 (D-255 ile aynı). Yeniden koşu (Linux): `test_pilot_tekrar` 11, `durum` 13, `durdur` 23, `kurtarma` 30, `kilit` 15, `genel` 42, `office_pilot` 42, `inceleme` 16, `pairing_store` 23; konsol `d213` 73, `d254` 51, `d257` 42; hepsi geçti.
+`tests` listesinden `test_pilot_tekrar`, `test_pilot_kurtarma` ve `test_pilot_durdur` çıkarıldı: üçü aynı işte `ci_regression.txt` ile zaten koşar, ikinci koşu `windows` işini 25 dakika sınırına yaklaştırır (D-254'te ölçüldü).
