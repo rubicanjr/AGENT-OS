@@ -27,7 +27,7 @@
  },
  "limits": {
   "tools/agent_loop.py": 400,
-  "scripts/ci_regression.txt": 38,
+  "scripts/ci_regression.txt": 41,
   "scripts/office_verifier_d266.ps1": 135,
   "superagent/03_briefs/D-266_BRIEF.md": 140,
   "superagent/03_briefs/D-266_allowlist.json": 80,
@@ -35,7 +35,7 @@
   "superagent/03_briefs/D-266_INDEPENDENT_REVIEW.md": 400,
   "superagent/04_docs_memory_context/qa_reports/D-266.json": 32,
   "superagent/04_docs_memory_context/qa_reports/D-266-review.json": 110,
-  "superagent/00_charter/DECISION_LOG.md": 366
+  "superagent/00_charter/DECISION_LOG.md": 370
  },
  "frozen": [
   "* (unfrozen disindaki tum yollar)"
