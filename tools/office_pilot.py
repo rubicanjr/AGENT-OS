@@ -118,6 +118,9 @@ ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError, AttributeError
 class Busy(BlockingIOError):
     pass
 
+class Conflict(ValueError):
+    """D-260: gorev kimligi baska bir metinle kullanilmis."""
+
 def journal_id():
     return sha256(os.path.normcase(str(journal())).encode()).hexdigest()
 
@@ -736,13 +739,16 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
             or re.search(r"-{2,}8<|>8-{2,}", re.sub(r"[\s​‌‍﻿]+", "", text))  # D-234 O-3/D-2: normalize ayirac injection reddi (acilis+kapanis)
             or type(acu) is not int or not 1 <= acu <= ACU_TAVAN):
         raise ValueError("bad_general_submission")
-    if not card_for(task):
-        metin_yaz(journal_id(), task, text)  # claim'den once, journal kilidinin disinda
+    yazan = []
+    def soru():  # D-260: journal kilidi icinde, claim'den hemen once; yalniz kimligi ilk alan yazar
+        yazan.append(task)
+        metin_yaz(journal_id(), task, text)
     try:
         return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha,
-                       lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved)
+                       lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved, soru)
     except BaseException:
-        metin_sil(journal_id(), task)  # gonderilmeyen gorevin metni diskte kalmaz
+        if yazan:
+            metin_sil(journal_id(), task)  # gonderilmeyen gorevin metni diskte kalmaz
         raise
 
 def oturum_kullanildi(sid):
@@ -768,10 +774,12 @@ def _izleyici_hatasi():
         with suppress(Exception):
             print("pilot kurtarma: izleyici baslatilamadi", file=sys.stderr, flush=True)
 
-def _gonder(task, rapor, sha_al, govde, fetch, approved):
+def _gonder(task, rapor, sha_al, govde, fetch, approved, once=lambda: None):
     """Genel serit ortak govdesi: rezervasyon, claim, gonderim."""
     with locked(create=True) as (handle, (cards, _, window)):
         if task in cards:
+            if cards[task]["report"] != rapor:
+                raise Conflict("task_text_conflict")
             return cards[task]
         if window[2] or (approved is not None and approved != window):
             raise Busy("pilot_busy")
@@ -779,6 +787,7 @@ def _gonder(task, rapor, sha_al, govde, fetch, approved):
         card = dict(task_id=task, source_sha=sha, session_id=None, files=[],
                     report=rapor, server=GENEL_SERIT)
         claim = journal().parent / (task + ".claim")
+        once()
         with claim.open("x", encoding="ascii") as reservation:
             reservation.write(sha + "\n")
             reservation.flush()
