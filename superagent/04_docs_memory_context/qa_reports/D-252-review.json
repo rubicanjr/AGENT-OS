@@ -2,42 +2,38 @@
  "decision_id": "D-252",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "be0dcfba1a07cff8b204c258770a4a764ce3b987",
+ "reviewed_sha": "e367fd4a558c335ef51ae596b0211941a7db60d5",
  "yuksek": 0,
  "orta": 2,
- "dusuk": 4,
- "report_sha256": "37dcc908401baa863a2bfb2248bb76208033b93cb026cee23e664df870743118",
+ "dusuk": 5,
+ "report_sha256": "bd157e1bd32a065cbf1b06f816488772ef03e0e8f5cfdea8d273563b52a4951a",
  "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
  "builder_model": "devin/swe-2.1",
- "not": "On inceleme (D-252_PRE_REVIEW.md) yuksek 0 orta 5 dusuk 4; bulgularin durumu D-252_REPORT.md'de. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
+ "not": "Zincir: on inceleme (D-252_PRE_REVIEW.md) 0/5/4; be0dcfb 0/2/4 (rapor a3d583f commit'inde); delta e367fd4 0/2/5, urun kodu be0dcfb ile ayni. Bulgularin durumu D-252_REPORT.md'de. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
  "kanit": [
   {
-   "komut": "git rev-parse HEAD",
+   "komut": "git diff be0dcfba1a07cff8b204c258770a4a764ce3b987 HEAD --stat",
    "exit": 0
   },
   {
-   "komut": "grep -n \"^def \\|^KOTA\\|^SESSION\\|^TASK_GEN\\|^UNCERTAIN\" tools/office_pilot.py",
+   "komut": "git diff be0dcfba1a07cff8b204c258770a4a764ce3b987 HEAD -- tools scripts",
    "exit": 0
   },
   {
-   "komut": "sed -n '430,445p;548,645p' tools/office_pilot.py",
+   "komut": "grep -n \"acl_sahte\\|def setUp\\|def yeni\\|addCleanup\\|protect_directory\\|_win_acl_write\" tools/test_pilot_kurtarma.py",
    "exit": 0
   },
   {
-   "komut": "sed -n '730,850p' tools/office_pilot.py",
+   "komut": "grep -n \"def test_\" tools/test_pilot_kurtarma.py",
    "exit": 0
   },
   {
-   "komut": "grep -n \"main(\\|--serve\\|baslat\" tools/test_office_control.py tools/office_control.py | head -30",
+   "komut": "grep -n \"review\\|reviewed_sha\\|kapanis\\|CLOSING\\|delta\" scripts/ci_gate.py | head -60",
    "exit": 0
   },
   {
-   "komut": "sed -n '33,60p' tools/office_pilot.py",
-   "exit": 0
-  },
-  {
-   "komut": "grep -c \"def test_\" tools/test_pilot_kurtarma.py; grep -n \"def test_\" tools/test_pilot_kurtarma.py | head -40",
+   "komut": "grep -n \"protect_directory\\|_win_acl_write\" tools/office_control.py tools/office_pilot.py tools/office_pilot_kurtarma.py tools/test_pilot_kurtarma.py",
    "exit": 0
   },
   {
@@ -45,19 +41,39 @@
    "exit": 0
   },
   {
-   "komut": "grep -n \"regresyon\\|regression\\|asgari\\|count\" scripts/ci_gate.py | head -30",
+   "komut": "sed -n '480,500p' scripts/ci_gate.py",
    "exit": 0
   },
   {
-   "komut": "wc -l tools/office_pilot.py tools/office_pilot_kurtarma.py tools/test_pilot_kurtarma.py tools/office_control.py scripts/ci_regression.txt scripts/ci_protected_paths.txt superagent/10_operations_runbooks/D-210_PILOT.md superagent/00_charter/DECISION_LOG.md",
+   "komut": "grep -n \"ci_regression\\|regresyon\\|self-test\\|Sub \" scripts/ci_verify.ps1 | head -40",
    "exit": 0
   },
   {
-   "komut": "sed -n '277,302p;430,441p' tools/office_pilot.py",
+   "komut": "git diff be0dcfba1a07cff8b204c258770a4a764ce3b987 HEAD -- superagent/03_briefs/D-252_BRIEF.md superagent/03_briefs/D-252_allowlist.json",
    "exit": 0
   },
   {
-   "komut": "grep -n \"D-252\" superagent/00_charter/DECISION_LOG.md; grep -rn \"completed\" superagent/03_briefs/D-252_BRIEF.md | head -5; ls tools/office_view.py tools/office_control.py",
+   "komut": "grep -n \"reviewed_sha\\|yuksek\\|reviewer\\|builder\\|report_sha256\" superagent/04_docs_memory_context/qa_reports/D-252-review.json",
+   "exit": 0
+  },
+  {
+   "komut": "git rev-parse HEAD; grep -n \"_is_nt\\|def protect_directory\" tools/office_control.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '200,230p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"allowlist\\|al_ok\\|al =\" scripts/ci_gate.py | head -25",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def require\\|raise OSError\\|raise PermissionError\" tools/office_pilot.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '30,60p' tools/office_pilot_kurtarma.py",
    "exit": 0
   }
  ]
