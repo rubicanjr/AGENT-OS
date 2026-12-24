@@ -62,3 +62,9 @@ T1 donmus dosyaya yazilmadi · T4 sentetik olcum acikca belirtildi · T5 limit p
 - D-3: `sleeveEdges` sifir kol yuksekliginde acikca `null` doner.
 - D-4: uretilmeyen `D-256_PRE_REVIEW.md` allowlist'ten cikti. D-5: brief ifadesi duzeltildi.
 - D-1, D-2 acik (gorsel/okunurluk): donus ekseni yaklasik; davranis gercek modelde olculdu, degistirilmedi.
+
+## Delta inceleme (deepseek): yuksek 0, orta 0, dusuk 5
+- D-1, D-2: yaklasik eksen ve iki boyutlu uzaklik. Kabul; gercek modelde sonuc olculdu.
+- D-6: node testi yalniz ubuntu isinde kosar. Kabul; D-248 ile ayni desen.
+- D-7: kalkistaki el sicramasi raporlanir, esigi yok. Kabul; tabanda da vardi.
+- D-8: gercek modelde tek tek kenarlar 11,77 kata kadar uzuyor (koltuk alti). KABUL EDILEN KUSUR; hedef butunuyle karsilanmadi.
