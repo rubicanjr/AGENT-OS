@@ -33,6 +33,8 @@ tools/test_office_pilot.py
 tools/test_pilot_genel.py
 tools/office_pilot_review.py
 tools/test_pilot_inceleme.py
+tools/office_pilot_kurtarma.py
+tools/test_pilot_kurtarma.py
 tools/workflow_pin_check.py
 tools/office_pilot_sync.py
 tools/office_pilot_cloud.py
