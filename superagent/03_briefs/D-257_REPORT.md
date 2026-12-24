@@ -53,7 +53,7 @@ Taban: `D-257.patch` uygulanmış `70faf98`, brief ve allowlist `superagent/03_b
 
 **D-3 dayanağı:** `scripts/ci_regression.txt:27` (`test_pilot_genel`) ve `:29` (`test_office_pilot`) `scripts/ci_verify.ps1:35-40` döngüsünde koşar; `scripts/ci_verify.ps1:59-60` ikisini bir kez daha koşar. `office_verifier_d257.ps1:65` allowlist `tests` listesini ayrıca koştuğu için listede kalsalardı üçüncü kez koşacaklardı.
 
-**Limitler:** konsol 674/690 (önce 675), test 183/200 (önce 150), `ci_verify.sh` 81/90 (önce 85). Bunlar DECISION_LOG satırında beyan edilmeli.
+**Limitler:** konsol 674/690 (önce 675), test 183/200 (önce 150), `ci_verify.sh` 82/90 (önce 85). Bunlar DECISION_LOG satırında beyan edilmeli.
 
 ## Windows neden olcumu
 2026-12-24, operator PC (Windows 11, Py 3.11.9), gecici klon, sahte veri: temel 30 ms; pilot.LOCK 2 sn 31 ms; pairing.lock 2 sn 2003 ms; 4 es zamanli /pilot 29 ms; 40 bos baglanti 29 ms; 4 is parcacigi surekli Python hesabi 1427 ms; tek tek GIL tutan cagrilar en cok 20 ms.
@@ -71,3 +71,10 @@ Kod yazan oturumun olcumu; bagimsiz degildir. Pano verisi ve 403 test duzeninden
 - Eski panoda kart bekledi; panodan kalkan gorev ve 403 sonrasi kart donmedi.
 - Donusten sonra Kabul yeni nonce ile tek kapanis satiri yazdi.
 - `[CAPABILITY_GAP: iptal_gunluk_gurultusu]` birakilan istek Control gunlugune `BrokenPipeError` dokumu yazar.
+
+## Kapanis: delta inceleme (deepseek, `6051e05`: yuksek 0, orta 1, dusuk 2)
+
+- O-1 (yedek yol test edilmiyor) kabul edilen sinir. Olcum: `AbortSignal.any` silinerek `office3d_d257_test.mjs` kosuldu, pass=35 fail=7. Dusen 7 denetimin hepsi istek iptali; kart, nonce ve 401/403 denetimleri gecti. Bu motorlarda R7 (en cok 1 acik istek) saglanmaz, istek kendi sure sinirinda biter. Kalici test eklenmedi.
+- D-1 duzeltme: O-2 reddinin dogru gerekcesi, eski inceleme yanitinin `inspectKey`/`pilotEpoch` denetimiyle dusmesi ve `fetchDetail` basindaki `abortReads()` cagrisidir.
+- D-2: `ci_verify.sh` 82 satir.
+- Windows'ta ve gercek saglayiciyla olculmedi: [CAPABILITY_GAP: d257_windows_tarayici].
