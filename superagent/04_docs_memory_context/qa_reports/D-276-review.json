@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-276",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "1dcbabda987a59b81f93922e5433b3d4048071f2",
+ "yuksek": 0,
+ "orta": 0,
+ "dusuk": 4,
+ "report_sha256": "497da55b9ca5e9ea6667be77dc8b739232e742661d92edc80281147685bcb664",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Iki tur inceleme; orta duzeltildi.",
+ "kanit": [
+  {
+   "komut": "grep -n \"\" office3d/office3d_console.js | sed -n '500,530p'",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"ci_protected_paths\\|ci_regression\\|protected\" scripts/ci_gate.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '78,100p' tools/redaction.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def karar\" -A14 tools/office_pilot_review.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"function intentBody\" -A18 office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -c \"import sys;sys.path.insert(0,'tools');import redaction as r;t=['parola: Kirmizi9 kedi masada','password=Kirmizi9 kedi masada','sifre: abc def','token: x y','parola: kedisever'];print([(x,r.giris_gizli(x),r.mask_ekran(x)) for x in t])\"",
+   "exit": 0
+  },
+  {
+   "komut": "diff scripts/office_verifier_d139.ps1 scripts/office_verifier_d276.ps1 | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"status\" tools/office_control.py | grep -in \"emit\\|bos\\|empty\\|require\" | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^import\\|^from\" tools/office_pilot.py | head -14",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"PY=\\|cd \\|self-test\" scripts/ci_verify.sh | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"task: \\|task = \\|ui = {\" office3d/office3d_console.js | head -8",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/redaction.py tools/office_pilot.py tools/office_pilot_review.py office3d/office3d_console.js office3d/office3d_chat.js tools/test_gizli_ekran.py scripts/office3d_d276_test.mjs scripts/ci_verify.sh scripts/ci_regression.txt scripts/ci_protected_paths.txt scripts/office_verifier_d276.ps1",
+   "exit": 0
+  }
+ ]
+}

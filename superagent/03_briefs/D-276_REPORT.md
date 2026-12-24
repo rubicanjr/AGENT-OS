@@ -82,3 +82,9 @@ Brief'teki maddeler geçerlidir.
 - **D-1 sonucu:** operatör ret sonrası durum alanına `OK` yazmalıdır; boş durumla gönderim kabul edilmez.
 - **D-4 ölçümü:** `password=Kirmizi9 kedi masada` ilk kelimeyi kapatır. `parola: Kirmizi9 kedi masada` D-269 düz yazı kuralına girer, hiç kapanmaz. Tırnaklı değer bütün kapanır.
 - Bilerek konan 15 hata ölçümü ilk yama içindir; ekten sonra yinelenmedi.
+
+## Kapanış: bağımsız inceleme (deepseek, 2 tur; son: `1dcbabd` yüksek 0, orta 0, düşük 4)
+- İlk tur O-1 (kimlik alanında seçili kart varken değer kalması) tek satırla kapandı; delta doğruladı.
+- D-1..D-4 kabul: fail-closed kozmetik/kenar durum (placeholder, None-tip koruması, pilot kind temizlik kapsamı, brief cümle darlığı); kayıt ya da sızıntı etkisi yok.
+- Beyanlı ORTA sınır: `parola: değer ek-kelime` yazımı hiç maskelenmiyor (D-269 düz-yazı kuralı); brief'te gap.
+- Windows ve gerçek sağlayıcı: UNVERIFIED.
