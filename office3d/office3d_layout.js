@@ -54,16 +54,49 @@ function findHand({ parts, height: h, floor, center }, side) {
   return new THREE.Vector3(center + x * side, y, z);
 }
 
+// D-256: along the arm (shoulder 0, hand 1) each bone takes over from the previous one. The two groups meet at the elbow.
+const KNOTS = [0.12, 0.27, 0.42, 0.62, 0.76, 0.88], SLICES = 24;
+
+/* Below the armpit the empty space between sleeve and shirt separates them. Per height slice: distance from the arm line to the
+   middle of that space. Slices without one (above the armpit) reuse the nearest value; null when the model has no space at all. */
+function sleeveEdges({ parts, height: h, center }, side, arm) {
+  const { shoulder, hand } = arm, top = shoulder.y, span = top - hand.y, slices = Array.from({ length: SLICES }, () => []);
+  for (const { points } of parts)
+    for (let i = 0; i < points.length; i += 3) {
+      const t = (top - points[i + 1]) / span, ax = (points[i] - center) * side;
+      if (ax > 0 && t >= 0 && t < 1) slices[Math.floor(t * SLICES)].push(Math.abs(shoulder.x - center) + t * (Math.abs(hand.x - center) - Math.abs(shoulder.x - center)) - ax);
+    }
+  const edges = slices.map((list) => {
+    const inner = list.filter((d) => d > 0.012 * h && d < 0.13 * h).sort((a, b) => a - b);
+    let best = 0.01 * h, at = null;
+    for (let i = 1; i < inner.length; i++) if (inner[i] - inner[i - 1] > best) { best = inner[i] - inner[i - 1]; at = (inner[i] + inner[i - 1]) / 2; }
+    return at;
+  });
+  const open = edges.map((d, i) => d === null ? -1 : i).filter((i) => i >= 0);
+  if (!open.length) return null;
+  // The further a slice is from open space, the wider the blend, so the armpit stretches over many vertices instead of one row.
+  return edges.map((_, i) => {
+    const near = open.reduce((a, b) => Math.abs(b - i) < Math.abs(a - i) ? b : a);
+    return { d: edges[near], half: Math.min(0.045, 0.002 + 0.024 * Math.abs(near - i)) * h };
+  });
+}
+
 function weigh(weights, x, y, joints, h) {
   const { hip, knee, arms, center, floor } = joints;
   const side = x < center ? 0 : 1, arm = arms[side], ax = Math.abs(x - center);
   const line = Math.abs(arm.shoulder.x - center) + THREE.MathUtils.clamp(
     (arm.shoulder.y - y) / Math.max(0.05 * h, arm.shoulder.y - arm.hand.y), 0, 1.2) *
     (Math.abs(arm.hand.x - center) - Math.abs(arm.shoulder.x - center));
-  const inArm = smooth(line - 0.055 * h, line - 0.03 * h, ax) *
+  let from = 0.055 * h, to = 0.03 * h;
+  if (arm.edges) {
+    const at = THREE.MathUtils.clamp((arm.shoulder.y - y) / (arm.shoulder.y - arm.hand.y) * SLICES - 0.5, 0, SLICES - 1), i = Math.floor(at);
+    const a = arm.edges[i], b = arm.edges[Math.min(i + 1, SLICES - 1)], edge = THREE.MathUtils.lerp(a.d, b.d, at - i);
+    const half = THREE.MathUtils.lerp(a.half, b.half, at - i);
+    from = edge + half; to = edge - half;
+  }
+  const inArm = smooth(line - from, line - to, ax) *
     smooth(arm.hand.y - 0.12 * h, arm.hand.y - 0.09 * h, y) * (1 - smooth(arm.shoulder.y + 0.03 * h, arm.shoulder.y + 0.06 * h, y));
   const along = (Math.hypot(x - arm.shoulder.x, y - arm.shoulder.y)) / arm.shoulder.distanceTo(arm.hand);
-  const fore = smooth(0.46, 0.6, along);
   const leg = 1 - smooth(hip - 0.05 * h, hip + 0.03 * h, y), rest = 1 - inArm;
   const shin = 1 - smooth(knee - 0.035 * h, knee + 0.035 * h, y);
   const right = smooth(center - 0.02 * h, center + 0.02 * h, x);
@@ -75,8 +108,11 @@ function weigh(weights, x, y, joints, h) {
   weights[3] = rest * leg * (1 - right) * shin;
   weights[4] = rest * leg * right * (1 - shin);
   weights[5] = rest * leg * right * shin;
-  weights[6 + side * 2] = inArm * (1 - fore);
-  weights[7 + side * 2] = inArm * fore;
+  let k = 0;
+  while (k < 5 && along > KNOTS[k + 1]) k++;
+  const next = k < 5 ? smooth(KNOTS[k], KNOTS[k + 1], along) : 0, first = 6 + side * 6;
+  weights[first + k] = inArm * (1 - next);
+  if (k < 5) weights[first + k + 1] = inArm * next;
 }
 
 /* Builds a skeleton for a rigid standing GLB. Nothing in the scene changes unless it returns a result. */
@@ -89,7 +125,11 @@ export function buildSkin(actor, rig) {
   if (!hands[0] || !hands[1]) return null;
   const arms = hands.map((hand, i) => ({ hand, shoulder: new THREE.Vector3(center + (i ? 1 : -1) * 0.115 * h, floor + 0.81 * h, hand.z * 0.3) }));
   if (arms.some((arm) => arm.shoulder.distanceTo(arm.hand) < 0.2 * h)) return null;
-  for (const arm of arms) arm.elbow = arm.shoulder.clone().lerp(arm.hand, 0.53);
+  arms.forEach((arm, i) => {
+    arm.elbow = arm.shoulder.clone().lerp(arm.hand, 0.53);
+    arm.axis = arm.hand.clone().sub(arm.shoulder).normalize();
+    arm.edges = sleeveEdges(body, i ? 1 : -1, arm);
+  });
 
   const bone = (parent, x, y, z) => {
     const b = new THREE.Bone();
@@ -104,8 +144,10 @@ export function buildSkin(actor, rig) {
     return [thigh, bone(thigh, center + side * 0.055 * h, knee, 0)];
   });
   const limbs = arms.map(({ shoulder, elbow }) => {
-    const upper = bone(torso, ...shoulder.toArray());
-    return [upper, bone(upper, ...elbow.toArray())];
+    // The extra bones only roll around the arm, so a turned palm is spread over the whole sleeve.
+    const upper = bone(torso, ...shoulder.toArray()), fore = bone(upper, ...elbow.toArray());
+    const roll = (parent) => bone(parent, ...parent.userData.at.toArray());
+    return [upper, roll(upper), roll(upper), fore, roll(fore), roll(fore)];
   });
   const bones = [hips, torso, ...legs.flat(), ...limbs.flat()];
   const joints = { hip, knee, arms, center, floor }, weights = new Float32Array(bones.length);
@@ -169,31 +211,34 @@ function syncSkin(rig, avatar, { hips, torso, legs, limbs, arms, hip, knee }) {
   legs[1][0].rotation.x = rig.thighR.rotation.x; legs[1][1].rotation.x = rig.kneeR.rotation.x;
   const typing = !walking && rig.state === "IN_PROGRESS" && rig.mover.pose === "sit" ? sit : 0;
   [[rig.shoulderL, rig.elbowL], [rig.shoulderR, rig.elbowR]].forEach(([shoulder, elbow], i) => {
-    const [upper, fore] = limbs[i], arm = arms[i];
+    const [upper, , , fore] = limbs[i], arm = arms[i];
     const out = i ? 1 : -1, hang = Math.atan2((arm.hand.x - arm.shoulder.x) * out, arm.shoulder.y - arm.hand.y);
     // The models stand with spread arms: let them hang, then swing.
     upper.quaternion.setFromAxisAngle(X, typing ? 0 : shoulder.rotation.x)
       .multiply(Q().setFromAxisAngle(Z, -out * Math.max(0, hang - 0.16)));
     fore.quaternion.setFromAxisAngle(X, typing ? 0 : elbow.rotation.x);
+    for (const k of [1, 2, 4, 5]) limbs[i][k].quaternion.identity();
     if (!typing) return;
     const a = arm.elbow.clone().sub(arm.shoulder), b = arm.hand.clone().sub(arm.elbow), la = a.length(), lb = b.length();
     const seatDrop = hip - knee, tap = (elbow.rotation.x - TYPE_EL * typing) * 0.12;
-    const goal = new THREE.Vector3(hips.userData.at.x + (i ? 0.13 : -0.13), DESK_H + 0.04 - tap + seatDrop, SEAT_BACK - 0.08).sub(arm.shoulder);
+    const goal = new THREE.Vector3(hips.userData.at.x + (i ? 0.13 : -0.13), DESK_H + 0.06 - tap + seatDrop, SEAT_BACK - 0.08).sub(arm.shoulder);
     const reach = THREE.MathUtils.clamp(goal.length(), Math.abs(la - lb) + 1e-3, la + lb - 1e-3), dir = goal.clone().normalize();
     // The elbow points outward and slightly down, which keeps the forearm above the desk top.
     const pole = new THREE.Vector3(out * 0.9, -0.44, 0), down = pole.addScaledVector(dir, -pole.dot(dir)).normalize();
     const cos = (la * la + reach * reach - lb * lb) / (2 * la * reach), sin = Math.sqrt(Math.max(0, 1 - cos * cos));
     const upperDir = dir.clone().multiplyScalar(cos).addScaledVector(down, sin);
     const foreDir = dir.clone().multiplyScalar(reach).addScaledVector(upperDir, -la).normalize();
-    const q1 = Q().setFromUnitVectors(a.normalize(), upperDir), q2 = Q().setFromUnitVectors(b.normalize(), foreDir);
-    // Turn the palm (forward at rest) down around the forearm; the upper arm takes 40 % so the sleeve does not wring.
-    const palm = Z.clone().applyQuaternion(q2).projectOnPlane(foreDir).normalize();
+    // The elbow only bends. The palm (forward at rest) turns down through the thumb-up side, a fifth of the way per bone.
+    const q1 = Q().setFromUnitVectors(a.normalize(), upperDir), bend = Q().setFromUnitVectors(b.normalize(), foreDir.clone().applyQuaternion(q1.clone().invert()));
+    const palm = Z.clone().applyQuaternion(bend).applyQuaternion(q1).projectOnPlane(foreDir).normalize();
     const floorward = new THREE.Vector3(0, -1, 0).projectOnPlane(foreDir).normalize();
-    const twist = Math.atan2(palm.clone().cross(floorward).dot(foreDir), palm.dot(floorward));
-    q2.premultiply(Q().setFromAxisAngle(foreDir, twist));
-    q1.premultiply(Q().setFromAxisAngle(upperDir, twist * 0.4));
+    const twist = Math.atan2(palm.clone().cross(floorward).dot(foreDir), palm.dot(floorward)) * out;
+    const turn = (twist < -Math.PI / 2 ? twist + 2 * Math.PI : twist) * out * typing;
     upper.quaternion.slerp(q1, typing);
-    fore.quaternion.slerp(q1.clone().invert().multiply(q2), typing);
+    fore.quaternion.slerp(bend, typing);
+    const roll = (share) => Q().setFromAxisAngle(arm.axis, turn * share);
+    fore.quaternion.multiply(roll(0.6));
+    [[1, 0.2], [2, 0.4], [4, 0.2], [5, 0.4]].forEach(([k, share]) => limbs[i][k].quaternion.copy(roll(share)));
   });
 }
 
