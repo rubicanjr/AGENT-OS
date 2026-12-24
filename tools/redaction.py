@@ -66,6 +66,27 @@ def mask_phone(text, mark="[PII_REDACTED]"):
     return _PHONE.sub(lambda m: mark, str(text if text is not None else ""))
 
 
+_KEYNAME = re.compile(r"(?i)" + _KEY + r")\Z")
+_REFVAL = re.compile(r"(?i)" + _REF + r"[\s\S]")
+
+
+def mask_value(v, key="", keep=()):
+    """D-265: diske yazilacak deger. Yalniz metin maskelenir; sayi, bool, None ve yapi aynen. Metin JSON ise icine girilir.
+    keep: yalniz EN DIS sozlukte dokunulmayan alanlar (geri okunan yol listesi gibi). Girdi degismez."""
+    if v is None or isinstance(v, (bool, int, float)): return v
+    if isinstance(v, dict): return {k if isinstance(k, (int, float, bool, type(None))) else mask_email(mask_strict(k)): x if k in keep else mask_value(x, str(k)) for k, x in v.items()}
+    if isinstance(v, (list, tuple)): return [mask_value(x, key) for x in v]
+    s = str(v)
+    if _KEYNAME.match(key) and len(s) >= 4 and _REFVAL.match(s): return "[ENV:REDACTED]"
+    if s.lstrip()[:1] in ("{", "["):
+        try:
+            d = json.loads(s)
+            m = mask_value(d, key, keep)
+            return s if m == d else json.dumps(m, ensure_ascii=False)
+        except (ValueError, RecursionError): pass  # JSON degil ya da cok derin: duz metin gibi maskelenir
+    return mask_phone(mask_email(mask_secrets(s)))
+
+
 # D-261 oncesi alti modulun kaliplari (7bfe484), SABIT: yeni kalip bunlardan dar olamaz.
 ESKI_CRED = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
 ESKI_CRED2 = re.compile(r"(?i)\b(password|passwd|secret|token|api[_-]?key)\s*[:=]\s*\S+")
@@ -164,6 +185,14 @@ def self_test():
     ok.append(("P2 telefon", all("[PII_REDACTED]" in mask_phone(t) and not re.search(r"\d{2}", mask_phone(t))
                                  for t in ("+90 532 000 11 22", "0532 000 1122", "(212) 555-0100", "5320001122", "05320001122", "+905320001122"))))
     ok.append(("B1 bos girdi", mask_secrets(None) == "" and not has_secret("") and mask_email(None) == ""))
+    ham = {"password": d, "api_key": "$API_KEY", "n": 5320001122, "ok": True, "x": None, "l": ["a@b.co", 1.5], "yol": ["a@b.co"], "ic": {"yol": ["a@b.co"]}}
+    m1, m2 = mask_value(ham, keep=("yol",)), json.loads(mask_value(json.dumps(ham), keep=("yol",)))
+    ok.append(("V1 yapi: alan adi, sayi, keep; JSON metni ayni sonuc; girdi degismez", m1 == m2 == dict(ham, password="[ENV:REDACTED]", l=["[PII_REDACTED]", 1.5], ic={"yol": ["[PII_REDACTED]"]})
+               and ham["password"] == d))
+    duz = '{ "tests": {"passed": 5},  "sha": "%s", "id": "GEN-20261224-0001" }' % sha
+    ok.append(("V2 gizli deger yoksa metin bayt-ayni; ikinci gecis degistirmez", mask_value(duz) == duz and mask_value(m1, keep=("yol",)) == m1))
+    derin = [mask_value("[" * n + '"api_key=%s"' % d + "]" * n) for n in (3, 600, 900, 5000)]
+    ok.append(("V3 cok derin JSON metni hata vermez, yine maskelenir", all(d not in x and "REDACTED" in x for x in derin)))
     ok += _eski_karsilastirma()
     t0 = time.perf_counter()
     for t in ("a" * 100000, "a_" * 50000, "a://" * 25000, "a://:" * 20000, "-----BEGIN %s-----" % cert * 3000, "a@" * 50000, "1 " * 50000,

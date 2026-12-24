@@ -10,10 +10,10 @@ memory_recall 17
 memory 16
 skill_lint 12
 agent_packager 25
-incident_log 15
+incident_log 17
 independent_audit 10
 fleet 25
-approvals 31
+approvals 36
 teslim_plan 22
 yerel_kapi 25
 eval_task_runner 15
@@ -30,5 +30,5 @@ test_pilot_kurtarma 30
 test_pilot_kilit 15
 test_office_pilot 42
 test_pairing_store 23
-redaction 37
+redaction 40
 privacy_log 10

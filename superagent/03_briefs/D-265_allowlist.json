@@ -1,0 +1,56 @@
+{
+ "decision": "D-265",
+ "operator_only": [],
+ "unfrozen": [
+  "tools/redaction.py",
+  "tools/incident_log.py",
+  "tools/approvals.py",
+  "tools/test_approvals.py",
+  "scripts/ci_regression.txt",
+  "scripts/office_verifier_d265.ps1",
+  "superagent/03_briefs/D-265_BRIEF.md",
+  "superagent/03_briefs/D-265_allowlist.json",
+  "superagent/03_briefs/D-265_REPORT.md",
+  "superagent/03_briefs/D-265_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-265.json",
+  "superagent/04_docs_memory_context/qa_reports/D-265-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/redaction.py": "mask_value ve V1-V3; mevcut kaliplar degismez.",
+  "tools/incident_log.py": "Yeni satirda dort serbest metin alani maskelenir; I16, I17.",
+  "tools/approvals.py": "Checkpoint yazilirken messages maskelenir; onay ve okuma mantigi degismez.",
+  "tools/test_approvals.py": "D265-1..D265-5 eklenir.",
+  "scripts/ci_regression.txt": "Uc asgari sayi artar, azalma yok.",
+  "scripts/office_verifier_d265.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-265_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-265_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-265_REPORT.md": "Olcum, oneri ve gap kaydi.",
+  "superagent/03_briefs/D-265_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-265.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-265-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-265 satiri."
+ },
+ "limits": {
+  "tools/redaction.py": 225,
+  "tools/incident_log.py": 170,
+  "tools/approvals.py": 330,
+  "tools/test_approvals.py": 200,
+  "scripts/ci_regression.txt": 38,
+  "scripts/office_verifier_d265.ps1": 135,
+  "superagent/03_briefs/D-265_BRIEF.md": 140,
+  "superagent/03_briefs/D-265_allowlist.json": 80,
+  "superagent/03_briefs/D-265_REPORT.md": 130,
+  "superagent/03_briefs/D-265_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-265.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-265-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 366
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "incident_log",
+  "journal_sha_unchanged"
+ ]
+}
