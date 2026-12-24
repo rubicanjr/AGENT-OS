@@ -72,13 +72,13 @@ Kapanışta, inceleme sonucu eklenerek yazılır. Dosyaya yazılmadı.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/redaction.py` | 302/320 | `a779e99f5e00124e4e97d6767f53ecd990f7d8c000fae7a643157c2eb903b9c8` |
+| `tools/redaction.py` | 303/320 | `7031a001849a21708bef3da24a4b7ba7e718fee27e717b309733527d917ed32f` |
 | `tools/office_control.py` | 790/800 | `3b3e6dbbb3abac039f3b2612495bce7ce31e059cbc2fd37692e0dc141f9227da` |
 | `tools/test_gizli_girdi.py` | 196/215 | `4430444e215834ec58fc5f101bf27524feccce68b08d0aa1dddcfce336312f5c` |
 | `scripts/ci_regression.txt` | 40/43 | `1a6a5bb45b5d534c39b59a21b34fbb3941fe2d2d588504b544d8a3780e11083a` |
 | `scripts/office_verifier_d269.ps1` | 121/135 | `9c4285a5663d0c2f70135fe475dd368e3323559851ae2d693c495dda1d2000df` |
 | `superagent/03_briefs/D-269_BRIEF.md` | 80/140 | `61da7f023e0adc7891e469dc983019420d28e33a0e7c3b315d06ab2afd3b4095` |
-| `superagent/03_briefs/D-269_allowlist.json` | 53/80 | `1343fb25c87a0270919b1ebf9ce22eb8a35f4e3dcea603512a62a9400f221f0a` |
+| `superagent/03_briefs/D-269_allowlist.json` | 54/80 | `19f34a966ee44bc4b07e5f09891fa47d3a01da5d319a809d3274d869aa45bdfe` |
 | `superagent/04_docs_memory_context/qa_reports/D-269.json` | 16/32 | `6f1cac8562de9d7b7313fc8d1af3e4302f17485423d9f2e9b7d9d3c00c9e0cfa` |
 
 ## TRAP raporu
@@ -86,3 +86,9 @@ T1 dondurulmuş dosyaya yazılmadı · T4 yalnız koşulan ölçümler yazıldı
 
 ## Açık kalanlar
 Brief'teki gap'ler. Depoya commit, push, PR, verify kaydı ve denetim YAPILMADI.
+
+## Kapanış: bağımsız inceleme (deepseek; ilk tur `4d0429a`: yüksek 0, orta 2, düşük 4; delta `60e1ea1`: yüksek 0, orta 0, düşük 2)
+- İlk tur O-1, O-2 ve D-1 düzeltildi; delta hepsini KAPANDI saydı. O-1: `token: D-gizliDeger123` artık reddedilir, `token: D-125` geçer.
+- D-2/D-3 kabul (yalnız yanlış ret, sızma yok): `token: D205-abc` ve `token: INC-1234` reddedilir; gerçek kimlikler bu biçimde değildir.
+- D-2..D-4 (ilk tur) kabul: `_KEY.replace` kırılganlığı G1 ile korunur; `=`/`:` ayracı farkı ve `_GIRIS_SK` sabit listesi beyanlı yanlış-ret sınıfındadır.
+- Windows, gerçek tarayıcı ve canlı HTTP yolu: UNVERIFIED.

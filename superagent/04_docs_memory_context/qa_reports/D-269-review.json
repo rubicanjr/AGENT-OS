@@ -1,0 +1,52 @@
+{
+ "decision_id": "D-269",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "60e1ea1dd83d0f5ff53c7dcdc8304380ec64a033",
+ "yuksek": 0,
+ "orta": 0,
+ "dusuk": 2,
+ "report_sha256": "506679a60b31b0b9882f63813825f970c016d1b83fecc6c737a1f8c6eb284832",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Delta. Ilk tur 4d0429a: yuksek 0 orta 2 dusuk 4; O-1/O-2/D-1 duzeltildi.",
+ "kanit": [
+  {
+   "komut": "git diff --name-status 4d0429aad077f16859bd14acacc77d755ce88964..60e1ea1dd83d0f5ff53c7dcdc8304380ec64a033",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 4d0429aad077f16859bd14acacc77d755ce88964..60e1ea1dd83d0f5ff53c7dcdc8304380ec64a033 -- tools/redaction.py tools/test_gizli_girdi.py scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"_GIRIS_DUZ\\|def giris_gizli\" tools/redaction.py",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/redaction.py --self-test",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"tests\\|test_gizli_girdi\\|redaction\\|allowlist\" scripts/office_verifier_d269.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/test_gizli_girdi.py --self-test",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '60,90p' scripts/office_verifier_d269.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "PYTHONPATH=tools python3 -c \"print([(t, __import__('redaction').giris_gizli(t)) for t in ['token: D-gizliDeger123','api_key: INC-gizliDeger99','token: D-125','token: GEN-01','token: GEN-AB','token: D205-abc','token: INC-1234']])\"",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"D-125\\|GEN-01\\|INC-\\|D205\" tools/test_gizli_girdi.py tools/redaction.py",
+   "exit": 0
+  }
+ ]
+}
