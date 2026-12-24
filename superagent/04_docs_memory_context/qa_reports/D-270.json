@@ -12,5 +12,5 @@
   "trap_raporu": 5
  },
  "total": 38,
- "not": "limit_pay 3: limit supersession var. office_control.py 4 satir degisti (O-1, beyanli). Ilk surum incelendi (yuksek 0 orta 2 dusuk 4); duzeltmenin delta incelemesi YAPILMADI. CI, Windows ve gercek tarayici olculmedi."
+ "not": "limit_pay 3: limit supersession var. office_control.py 4 satir degisti (beyanli). Ilk surum incelendi (yuksek 0 orta 2 dusuk 4); ikinci surumun delta incelemesi orta 1 dusuk 4 buldu; bu ucuncu surumun delta incelemesi YAPILMADI. CI, Windows ve gercek tarayici olculmedi."
 }

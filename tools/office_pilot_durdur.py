@@ -18,13 +18,17 @@ SOKET, SURE, KONTROL, ARA, PENCERE, GOVDE = 15, 90, 3, 2, 900, 262144
 KAPANIS = 5  # sn; kapanis okumasinin soket siniri, konsol yaniti bekler
 RET = {"kayit_yok": "Kart kapatılmadı: bu görevin günlük kaydı bulunamadı, oturum denetlenemedi. not_created seçmeyin; "
                     "D-210 kılavuzundaki 'Günlük kaydı yok' adımlarını izleyin.",
-       "kart_degisti": "Kart kapatılmadı: denetim sürerken kart değişti. Kartı yeniden seçip güncel durumuna bakın."}
+       "kart_degisti": "Kart kapatılmadı: denetim sürerken kart değişti. Kartı yeniden seçip güncel durumuna bakın.",
+       "denetim_yok": "Kart kapatılmadı: bu istekte oturum sağlayıcıdan denetlenmedi. Kartı yeniden seçip bir kez daha deneyin.",
+       "durdurma_suruyor": "Kart kapatılmadı: bu oturum için durdurma sürüyor. Durdurma bitince kartı yeniden seçip deneyin.",
+       "bitis_gorulmedi": "Kart kapatılmadı: ofis bu oturumun bittiğini görmedi. Sağlayıcıda bittiğini gördüyseniz kartı yeniden seçip "
+                          "bunu beyan ederek kapatın."}
 ALANLAR = {"mode", "journal_id", "event_seq", "event_sha256", "source_sha"}
 BEYAN, BEYAN_VAKA = "saglayicida_goruldu", "durdur-beyan-"
 BITIS = ("exit", "error")
 DURUMLAR = {"new", "claimed", "running", "resuming", "suspended", *BITIS}
 AYRINTI = {"working", "waiting_for_user", "waiting_for_approval", "finished", "inactivity", "user_request", "error", *pilot.KOTA}
-KILIT = threading.Lock()
+KILIT, OKUMA = threading.Lock(), threading.local()  # OKUMA.hata: bu is parcacigindaki son okumanin istisna tipi
 SURUYOR, DENEME, SONUC = set(), {}, {}  # surec bellegi: oturumlar, oturum basina deneme, gorev basina sonuc (yoksa diskteki izden)
 ACILIS, ILK = stream._now(), {}  # surecin acilisi; gorev basina ilk olay zamani (degismez, bir kez okunur)
 
@@ -39,7 +43,8 @@ def onekli(sid):
 
 def istek(method, sid, sure=SOKET):
     """(HTTP kodu, govde). (None, None): sure doldu, yanit yok, yarim, bozuk ya da siniri asti. DELETE govdesi okunmaz.
-    GET, api() gibi karttaki kimligi oldugu gibi gonderir; DELETE belgedeki `devin-` onekli bicimi kullanir."""
+    GET, api() gibi karttaki kimligi oldugu gibi gonderir; DELETE belgedeki `devin-` onekli bicimi kullanir.
+    Yutulan istisnanin yalniz tip adi OKUMA.hata'ya yazilir."""
     if method not in ("GET", "DELETE"):
         raise ValueError("method")
     if not pilot.SESSION.fullmatch(sid):
@@ -58,7 +63,8 @@ def istek(method, sid, sure=SOKET):
         ham = yanit.read(GOVDE + 1)
         data = json.loads(ham) if len(ham) <= GOVDE else None
         return (200, data) if isinstance(data, dict) else (None, None)
-    except (OSError, http.client.HTTPException, ValueError, RecursionError):
+    except (OSError, http.client.HTTPException, ValueError, RecursionError) as e:
+        OKUMA.hata = type(e).__name__
         return None, None
     finally:
         conn.close()
@@ -296,6 +302,7 @@ def kimlik_denetlenir(card):
 def bitis_oku(task, sid):
     """Yazilan oturumu bir kez okur. "": bitmis. Kurulus, kimlik, acilis zamani ve bitis tutmazsa ya da okunamazsa neden doner."""
     kod, data, an, neden = None, {}, None, "dogrulanamadi"
+    OKUMA.hata = ""
     try:
         ilk = next((e.ts for e in pilot.events() if e.task_id == task), None)
         if ilk is None:
@@ -307,10 +314,11 @@ def bitis_oku(task, sid):
             an = zaman(data.get("created_at"), ilk, ilk)
             if bizim(dict(session_id=sid), data) and an in ("sn", "ms") and data.get("status") in BITIS:
                 neden = ""
-    except Exception:
-        pass
-    yaz(": %s kapanis denetimi: get=%s durum=%s zaman=%s %s" % (
-        task, kod or "yok", sozcuk(data.get("status"), DURUMLAR), an or "yok", neden or "bitmis"))
+    except Exception as e:
+        OKUMA.hata = type(e).__name__
+    yaz(": %s kapanis denetimi: get=%s durum=%s zaman=%s %s%s" % (
+        task, kod or "yok", sozcuk(data.get("status"), DURUMLAR), an or "yok", neden or "bitmis",
+        " istisna=" + OKUMA.hata if OKUMA.hata else ""))
     return neden
 
 
@@ -331,20 +339,20 @@ def denetle(body):
 
 def engel(body, denetim):
     """Kapanis kapisi, pilot.LOCK altinda ve agsiz; ret nedeni ya da False. Durdurma surerken her zaman; bitisi gorulmeyen ya da
-    onceki surecten kalan kartta beyan yoksa kapali. D-270: denetim yoksa ya da kart o arada degistiyse de kapali; beyan yerine gecmez."""
+    onceki surecten kalan kartta beyan yoksa kapali. D-270: denetim yoksa ya da kart o arada degistiyse de kapali; beyan yerine gecmez.
+    Degismeyen kartta saglayicinin dogruladigi bitis yeter: durdurma izi ve onceki surec artik beyan istemez."""
     with KILIT:
         s, surer = dict(kayit(body["task_id"])), body["provider_session_id"] in SURUYOR
     if surer:
-        return True
+        return "durdurma_suruyor"
     kart = pilot.lookup(body["task_id"])[:2]
     if denetim or denetlenir(body, kart[0]):
-        if not denetim or denetim[0] != kart:
-            return "kart_degisti"
-        if denetim[1]:
-            return denetim[1]
+        if not denetim:
+            return "denetim_yok"
+        return "kart_degisti" if denetim[0] != kart else denetim[1] or False
     if s.get("bitti") or "bitis" in body:
         return False
-    return bool(s.get("gonderildi")) or onceki_surec(kart[0])
+    return "bitis_gorulmedi" if s.get("gonderildi") or onceki_surec(kart[0]) else False
 
 
 def ret_alani(neden):

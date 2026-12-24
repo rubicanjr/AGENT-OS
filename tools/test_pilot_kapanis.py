@@ -1,4 +1,4 @@
-"""D-270 sozlesme testleri (E1-E12): kimligi yazilmamis kartta kapanis. Offline; saglayici sahte, butun degerler uydurma."""
+"""D-270 sozlesme testleri (E1-E15): kimligi yazilmamis kartta kapanis. Offline; saglayici sahte, butun degerler uydurma."""
 import os, sys, threading, unittest
 from unittest.mock import patch
 
@@ -150,7 +150,11 @@ class KapanisTests(unittest.TestCase):
                 self.kimliksiz()
                 self.s.durum = BITTI
                 self.s.once = lambda y: self.s.istekler.count(y) == adim and durdur.SURUYOR.add(SID)
-                self.assertEqual(self.kapat(sid=SID), 409)
+                govde = ortak.close_body("GEN-01", "terminated", SID)
+                kod, y = self.iste(govde)
+                if adim == 2:
+                    kod, y = self.iste(govde, y["approval"])
+                self.assertEqual((kod, y), (409, dict(error="closure_conflict", tail=durdur.RET["durdurma_suruyor"])))
                 self.assertEqual(pilot.card_for("GEN-01")["verification"], "submission_uncertain")
             with self.subTest(durum="kart kapandi", adim=adim):
                 self.kimliksiz()
@@ -164,7 +168,7 @@ class KapanisTests(unittest.TestCase):
                 self.assertEqual((kod, y), (409, dict(error="closure_conflict", tail=durdur.RET["kart_degisti"])))
                 self.assertEqual(pilot.card_for("GEN-01")["verification"], "closed_not_created")
         self.kimliksiz()  # ilk fazda denetlenmemis kart, kilit altinda denetim isterse kapanmaz
-        self.assertEqual(durdur.engel(ortak.close_body("GEN-01", "terminated", SID), None), "kart_degisti")
+        self.assertEqual(durdur.engel(ortak.close_body("GEN-01", "terminated", SID), None), "denetim_yok")
     def test_e12_gunluk_kaydi_yok(self):
         self.kimliksiz()
         self.s.durum = BITTI
@@ -179,6 +183,63 @@ class KapanisTests(unittest.TestCase):
         self.assertEqual(self.iste(govde), (409, dict(error="closure_conflict")))
         self.s.durum = BITTI  # kayit yeniden okununca ayni kart kapanir
         self.assertEqual(self.yanit()[:2], (200, "closed_terminated"))
+
+    def izli(self, durum=BITTI):
+        """Durdurma gonderildi, bitisi gorulmedi, izleyici session_mismatch yazdi, servis yeniden acildi."""
+        self.yeni()
+        self.s.kesinti.update({("GET", n): OSError("x") for n in (2, 3, 4)})
+        self.assertTrue(self.dur()["gonderildi"])
+        self.surdur(son=lambda session: dict(cevap("exit", None, None)(session), session_id=SID_2))
+        self.unut()
+        self.s.durum = durum
+        self.s.kesinti.clear()
+        self.s.istekler.clear()
+        with durdur.KILIT:
+            self.assertTrue(durdur.kayit("GEN-01")["gonderildi"])
+    def test_e13_durdurma_izi_dogrulanmis_bitisi_engellemez(self):
+        self.izli()
+        self.assertEqual((self.yanit(), self.s.istekler), ((200, "closed_terminated", True), ["GET"] * 2))
+        self.izli(("running", "working", None))
+        self.assertEqual(self.yanit(), (409, "session_mismatch", False))
+        self.izli()  # dogrulanan bitis, o arada degisen kartin yerine gecmez
+        govde = ortak.close_body("GEN-01", "terminated", SID)
+        denetim = durdur.denetle(govde)
+        self.assertEqual((denetim[1], durdur.engel(govde, denetim)), ("", False))
+        self.assertEqual(durdur.engel(govde, ((dict(denetim[0][0], state="DONE"), denetim[0][1]), "")), "kart_degisti")
+        self.yeni()  # onceki surecten kalan kart: ayni kural
+        self.surdur(son=lambda session: dict(cevap("exit", None, None)(session), session_id=SID_2))
+        self.s.durum = BITTI
+        with patch.object(durdur, "ACILIS", "2999-01-01T00:00:00Z"):
+            self.assertTrue(durdur.onceki_surec(pilot.card_for("GEN-01")))
+            self.assertEqual(self.yanit(), (200, "closed_terminated", True))
+    def test_e14_bitisi_gorulmeyen_kimlikli_kart(self):
+        """Denetim kapsami disi: D-254 kurali ayni, yalniz ret nedeni yazilir."""
+        self.yeni()
+        self.s.kesinti.update({("GET", n): OSError("x") for n in (2, 3, 4)})
+        self.dur()
+        self.surdur(son=cevap("suspended", "user_request", None))
+        self.s.istekler.clear()
+        self.assertEqual(self.iste(ortak.close_body("GEN-01", "terminated", SID)),
+                         (409, dict(error="closure_conflict", tail=durdur.RET["bitis_gorulmedi"])))
+        self.assertEqual(self.s.istekler, [])
+        self.assertEqual(self.kapat(bitis=durdur.BEYAN), 200)
+    def test_e15_istisna_tipi_gunlukte(self):
+        def satir():
+            return [x for x in self.stderr.getvalue().splitlines() if "kapanis denetimi" in x][-1]
+        for hata, ad in ((TimeoutError(SID + taban.ANAHTAR), "TimeoutError"), (ConnectionResetError("x"), "ConnectionResetError"),
+                         (b"{", "JSONDecodeError")):
+            with self.subTest(ad=ad):
+                self.kimliksiz()
+                self.s.kesinti[("GET", 1)] = hata
+                self.assertEqual(self.kapat(sid=SID), 409)
+                self.assertTrue(satir().endswith("dogrulanamadi istisna=" + ad), satir())
+        self.kimliksiz()
+        with patch.dict(os.environ, DEVIN_API_KEY=""):
+            self.assertEqual(self.kapat(sid=SID), 409)
+        self.assertTrue(satir().endswith("istisna=PermissionError"))
+        self.assertEqual(self.kapat(sid=SID), 409)  # istisna yoksa alan yazilmaz
+        self.assertTrue(satir().endswith("dogrulanamadi"))
+        self.assertFalse(SID in self.stderr.getvalue() or taban.ANAHTAR in self.stderr.getvalue())
 
 
 if __name__ == "__main__":
