@@ -7,17 +7,34 @@ try:
     import approvals as approvals_mod
     from budget import Budget
     from compaction import estimate_tokens, maybe_compact
-    from tracing import NullTracer, Tracer
+    from redaction import mask_value
+    from tracing import NullTracer, Tracer, read_trace
     from verification import verify_detail
 except ImportError:  # paket olarak ice aktarimda
     from tools import approvals as approvals_mod
     from tools.budget import Budget
     from tools.compaction import estimate_tokens, maybe_compact
-    from tools.tracing import NullTracer, Tracer
+    from tools.redaction import mask_value
+    from tools.tracing import NullTracer, Tracer, read_trace
     from tools.verification import verify_detail
 VIOL = re.compile(r"\b(al|sat|tut|yukselir|duser|artir|azalt|kesin|garantili)\b", re.I)
 DEEP_LIMITS = {"max-iterations": 3, "max-search-per-iter": 5, "token-ceiling": 50000}
 DEEP_COST, COMPACT_SIDE_COST = 2000, 1000  # [ESTIMATED] fixture arama / ozet side-call token tahmini
+
+IZ_KIMLIK = ("skill", "arm", "name", "hook_type")
+
+class MaskeliTracer(Tracer):
+    """D-266: iz satiri yazilmadan once maskelenir; kimlik alanlari, sayilar ve satir yapisi aynen."""
+    def log(self, event_type, **data):
+        return super().log(event_type, **mask_value(data, keep=IZ_KIMLIK))
+
+def _duraklat(messages, step_index, tool, rep, arm):
+    """D-266: kayit yazilamazsa eski kayit silinir (yanlis adimdan devam etmesin) ve hata doner; yazildiysa None."""
+    try:
+        if approvals_mod.pause_checkpoint(messages, step_index, tool, rep, arm): return None
+    except (TypeError, ValueError, RecursionError): pass  # maskelenemeyen durum: yazilmadi sayilir
+    approvals_mod.clear_checkpoint()
+    return "checkpoint_yazilamadi" + ("_eski_kayit_silinemedi" if os.path.lexists(approvals_mod.checkpoint_path_default()) else "")
 
 def arms(spec):
     return list(spec["variants"]) + [{"name": "CONTROL", "system": spec["control_system"]}]
@@ -123,7 +140,7 @@ class Harness:
 
     def run_once(self, spec, arm, rep, plan, exec_fn, viol=VIOL):
         b = Budget(**self.budget_kw)
-        tr = Tracer(self.trace_path) if self.trace_path else NullTracer()
+        tr = MaskeliTracer(self.trace_path) if self.trace_path else NullTracer()
         skill_id = str(spec.get("skill_id") or spec.get("spec_id") or "YOK")
         ctx = {"spec": spec, "arm": arm, "rep": rep, "extra": {}}
         texts, touched, tests, err = [], [], None, None
@@ -166,7 +183,7 @@ class Harness:
                     continue  # exit-2 bloklandi, loop surer
                 gate = self._gate(step, messages, skill_id, spec, {"tests": tests, "touched_files": touched})
                 if gate["status"] == "PAUSED":
-                    approvals_mod.pause_checkpoint(messages, i - 1, step["name"], rep, arm["name"])
+                    err = _duraklat(messages, i - 1, step["name"], rep, arm["name"])
                     paused = {"step": i, "name": step["name"], "plan_index": i - 1, "approval": gate,
                               "messages": messages, "state": approvals_mod.dump_state(
                                   {"rep": rep, "arm": arm["name"], "step": i, "tool": step["name"], "approval": gate})}
@@ -233,6 +250,52 @@ def run_backend(spec, reps, backend, feed=None, limits=None, trace_path=None,
             for arm in arms(spec)}
 
 SPEC = {"spec_id": "D96-SELF", "control_system": "c", "user_message": "soru", "variants": [{"name": "v1", "system": "a"}]}
+
+def _d266(R, ckp):
+    """D-266: iz maskesi ve yazilamayan devam kaydi. Yalniz uydurma deger; dosyalar ckp'nin gecici dizininde."""
+    d, sha, iz = "Uydurma" + "P4r", "7bfe484180dc70e21fae02f2e8855f0eb4243d63", ckp + ".iz"
+    hata, ran = "baglanti redis://u:%s@h/0 a@b.co commit %s" % (d, sha), []
+    spec = dict(SPEC, skill_id="5320001122")  # kimlik telefona benzese de degismez
+    x = R([{"type": "tool", "name": "read", "args": {}}], lambda s, c: {"ok": False, "error": hata}, spec, trace_path=iz)
+    with open(iz, encoding="utf-8") as f: ham = f.read()
+    satir = read_trace(iz)
+    bas, son = satir[0]["data"], satir[-1]["data"]
+    out = [("D266-1 izde gizli deger ve e-posta yok, SHA var", d not in ham and "a@b.co" not in ham and sha in son["reason"]),
+           ("D266-2 iz yapisi, kimlik ve sayilar aynen; cagirana donen hata degismez", [r["event_type"] for r in satir] == ["run_start", "tool_call", "run_end"]
+            and bas == {"skill": "5320001122", "arm": "v1", "rep": 1, "steps": 1} and {r["run_id"] for r in satir} == {x["trace_run_id"]}
+            and satir[1]["data"] == {"step": 1, "name": "read", "ok": False, "tokens": 0} and son["budget"] == x["budget"] and x["error"] == hata)]
+
+    def kos(step, ctx):
+        ran.append(step["args"]["n"])
+        return {"ok": True, "text": "t", "tokens": 0, "tests": {"passed": 1, "failed": 0}, "touched_files": ["a.py"]}
+    oku = lambda n: {"type": "tool", "name": "read", "args": {"n": n}}
+    yaz = {"type": "tool", "name": "open_pr", "args": {"n": 99}}
+    kaydet, sil = approvals_mod.save_checkpoint, approvals_mod.clear_checkpoint
+    try:
+        a = R([oku(1), oku(2), oku(3), yaz], kos)
+        eski = approvals_mod.load_checkpoint().get("completed_ids")
+        approvals_mod.save_checkpoint = lambda *q: False
+        b = R([oku(11), yaz, oku(13)], kos)
+        kaldi = os.path.exists(ckp)
+        approvals_mod.save_checkpoint = kaydet
+        dongu = []; dongu.append(dongu)
+        R([oku(1), oku(2), oku(3), yaz], kos)
+        dongulu = _duraklat([{"role": "user", "content": dongu}], 1, "open_pr", 1, "v1") == "checkpoint_yazilamadi" and not os.path.exists(ckp)
+        approvals_mod.save_checkpoint, ran[:] = kaydet, []
+        os.environ["CHECKPOINT_RESUME"] = "1"
+        R([oku(11), yaz, oku(13)], kos, approver=lambda *q: True)
+        os.environ.pop("CHECKPOINT_RESUME", None)
+        devam = list(ran)
+        R([oku(1), yaz], kos)
+        approvals_mod.save_checkpoint, approvals_mod.clear_checkpoint = (lambda *q: False), (lambda *q: False)
+        c = R([oku(1), yaz], kos)
+    finally:
+        approvals_mod.save_checkpoint, approvals_mod.clear_checkpoint = kaydet, sil
+        os.environ.pop("CHECKPOINT_RESUME", None); sil()
+    return out + [
+        ("D266-3 kayit yazilamazsa eski kayit silinir, devam hicbir adimi atlamaz", eski == ["c1", "c2", "c3"] and not kaldi and dongulu and devam == [11, 99, 13]),
+        ("D266-4 kayit hatasi bildirilir, bellekteki devam durumu kalir", b.get("error") == "checkpoint_yazilamadi" and b["paused"] and b["resume_state"]["step"] == 2),
+        ("D266-5 kayit yazildiysa hata yok; eski kayit silinemezse ayrica bildirilir", a["ok"] and a["paused"] and c.get("error") == "checkpoint_yazilamadi_eski_kayit_silinemedi")]
 
 def self_test():
     ok, m = [], run_backend(SPEC, 2, "mock")
@@ -314,6 +377,7 @@ def self_test():
         os.environ.pop("CHECKPOINT_RESUME", None)
         T("D102 pause->checkpoint var, cancel->yok", approvals_mod.pause_checkpoint([], 1, "read", 1, "v1")
           and os.path.exists(ckp) and approvals_mod.clear_checkpoint() and not os.path.exists(ckp))
+        for t in _d266(R, ckp): T(*t)
     finally:
         for k, v in env0.items():
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)

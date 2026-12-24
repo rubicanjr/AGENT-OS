@@ -32,3 +32,4 @@ test_office_pilot 42
 test_pairing_store 23
 redaction 40
 privacy_log 10
+agent_loop 26
