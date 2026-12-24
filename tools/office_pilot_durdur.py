@@ -21,7 +21,7 @@ BITIS = ("exit", "error")
 DURUMLAR = {"new", "claimed", "running", "resuming", "suspended", *BITIS}
 AYRINTI = {"working", "waiting_for_user", "waiting_for_approval", "finished", "inactivity", "user_request", "error", *pilot.KOTA}
 KILIT = threading.Lock()
-SURUYOR, DENEME, SONUC = set(), {}, {}  # yalniz surec bellegi: oturumlar, oturum basina deneme, gorev basina sonuc
+SURUYOR, DENEME, SONUC = set(), {}, {}  # surec bellegi: oturumlar, oturum basina deneme, gorev basina sonuc (yoksa diskteki izden)
 ACILIS, ILK = stream._now(), {}  # surecin acilisi; gorev basina ilk olay zamani (degismez, bir kez okunur)
 
 
@@ -100,6 +100,37 @@ def sonuc_var(card, data):
         return False
 
 
+def iz_yolu(task):
+    import office_control as control
+    return control.token_dir() / "pilot-durdur" / pilot.journal_id() / task
+
+
+def iz_birak(task):
+    """D-264: DELETE'ten hemen once, gunluk disinda kalici iz. En iyi caba: yazilamamasi durdurmayi engellemez."""
+    try:
+        with suppress(FileExistsError), iz_yolu(task).open("x", encoding="ascii") as f:
+            f.write(stream._now() + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+    except Exception:
+        yaz(": %s iz_yazilamadi" % task)
+
+
+def kayit(task):
+    """KILIT altinda cagrilir. Bellek bossa (servis yeniden acildi) izin varligi yeter; icerigi okunmaz."""
+    if not task:
+        return {}  # D-205 ve inceleme kartinin incelemesi olmaz
+    if task not in SONUC:
+        try:
+            iz_yolu(task).lstat()
+        except FileNotFoundError:
+            return {}
+        except OSError:
+            pass  # okunamayan iz yok sayilmaz
+        SONUC[task] = dict(durum="belirsiz", gonderildi=True, bitti=False, cikti=False)
+    return SONUC[task]
+
+
 def ayarla(s, **alan):
     with KILIT:
         s.update(alan)
@@ -140,8 +171,9 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
     except Exception as exc:
         raise ValueError("pilot_unavailable") from exc  # 503; saglayiciya istek gitmedi
     with KILIT:
-        s = SONUC[task] = dict(SONUC.get(task) or dict(gonderildi=False, bitti=False, cikti=False))
+        s = SONUC[task] = dict(kayit(task) or dict(gonderildi=False, bitti=False, cikti=False))
         s.update(durum="belirsiz" if s["gonderildi"] else "ulasilamadi")
+    pilot.metin_dizini(iz_yolu(task))  # ilk seferde Windows ACL sureci; okumalardan once
     olcum, data = dict.fromkeys(("del", "get", "zaman")), {}
 
     def oku():
@@ -166,6 +198,7 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
         ayarla(s, bitti=False, cikti=False)
         if son_an - saat() < SOKET:
             return
+        iz_birak(task)
         ayarla(s, gonderildi=True, durum="belirsiz")
         sil = olcum["del"] = istek("DELETE", sid, son_an - saat())[0]
         if sil in (401, 403):
@@ -213,7 +246,7 @@ def onceki_surec(card):
 def gorunum(card):
     """Ekran degeri her okumada guncel karttan turer. Durdurma yoksa None. Kapanmis kart verilmez."""
     with KILIT:
-        s, surer = dict(SONUC.get(card["task_id"]) or {}), card["session_id"] in SURUYOR
+        s, surer = dict(kayit(card["task_id"])), card["session_id"] in SURUYOR
     karar = card["verification"]
     if not (s or surer):
         if not onceki_surec(card):
@@ -240,7 +273,7 @@ def alanlar(card):
         return {}
     stop = gorunum(card)
     with KILIT:
-        inceleme = dict(SONUC.get(review.kimlik(card["task_id"])) or {})
+        inceleme = dict(kayit(review.kimlik(card["task_id"])))
     return dict({"stop": stop} if stop else {}, **({"stop_review": True} if inceleme.get("gonderildi") else {}))
 
 
@@ -253,7 +286,7 @@ def vaka_uygun(body):
 def engel(body):
     """Kapanis kapisi: durdurma surerken her zaman; bitisi gorulmeyen ya da onceki surecten kalan kartta beyan yoksa kapali."""
     with KILIT:
-        s, surer = dict(SONUC.get(body["task_id"]) or {}), body["provider_session_id"] in SURUYOR
+        s, surer = dict(kayit(body["task_id"])), body["provider_session_id"] in SURUYOR
     if surer or s.get("bitti") or "bitis" in body:
         return surer
     return bool(s.get("gonderildi")) or onceki_surec(pilot.card_for(body["task_id"]))

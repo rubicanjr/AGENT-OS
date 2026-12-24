@@ -3,6 +3,7 @@ import { bindChat, showTask } from "./office3d_chat.js";
 const CTL = "http://127.0.0.1:8767", BRIDGE = "http://127.0.0.1:8765";
 const DID_RE = /^D-[0-9]{3}$/, TAIL_MAX = 40;
 const ERR = { 0: "KONSOL OFFLINE — sunucu erisilemez", 401: "Oturum geçersiz. OFIS_AC ile yeniden açın.", 403: "ORIGIN REDDEDILDI" };
+const BELIRSIZ = "Gönderildi mi bilinmiyor. Yeniden göndermeyin; karta ve sağlayıcı ekranına bakın.";   // D-264: sunucudaki metinle ayni
 let session = "", gateAllowed = false, revision = 0;
 let rows = [], selected = null;
 const invalidators = new Set();
@@ -384,9 +385,9 @@ function showPilot(card, target) {
   for (const file of card.files) {
     lines.push("", file.path, "Belge L" + file.doc_lines.join(", ") + " · Kaynak L" + file.source_line);
   }
-  ui.pilot.textContent = lines.join("\n");
+  ui.pilot.textContent = lines.join("\n") + "\n";   // D-264: dugmeler kendi satirinda; metin uzunlugu yatay yerlerini degistirmez
   if (det?.summary && !card.closure && revLen) { acceptButton.hidden = rejectButton.hidden = false; }
-  ui.pilot.append(closeButton, stopButton, inspectButton, acceptButton, rejectButton);
+  ui.pilot.append(acceptButton, rejectButton, inspectButton, stopButton, closeButton);   // gec gelen dugme sona eklenir
   ui.pilot.hidden = false;
 }
 async function fetchDetail(card, target) {
@@ -519,7 +520,10 @@ async function post(kind, did, version) {
     const prompt = [label, did, body.task_id, detail].filter(Boolean).join(" · ");
     if (!window.confirm(prompt + " — Onaylıyor musunuz?")) return;
     if (!current(version)) return;
-    r = await confirmed(body, r.body.approval);
+    // Yanit gelmezse ya da ekran bu arada degisirse de yazilir: sonuc sessizce kaybolmaz.
+    const not = metin => { if (kind === "pilot") ui.warn.textContent = body.task_id + " · " + metin; };
+    try { r = await confirmed(body, r.body.approval); } catch (hata) { not(BELIRSIZ); throw hata; }
+    if (r.code >= 500) not(r.body?.tail || BELIRSIZ);
     if (!current(version)) return;
   }
   if (kind === "pilot" && r.code === 503) hideClose();
