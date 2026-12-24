@@ -73,6 +73,20 @@ Okuma veya teyit tutarsızsa **başlatmayı ve kapanışı durdur**. Günlük, r
 değiştirmeden operatöre aktar. Yarım yazı veya tek taraflı teyit için elle olay ekleme.
 Kayıt silme ve otomatik onarım uygulanmaz. Tutarsızlık çözümü ayrı inceleme gerektirir.
 
+### Kilit teşhisi ve kaydı tamamlama (D-258)
+
+Araç yalnız iki kilidi açar: günlük satırı olmayan rezervasyon ve satırı olmayan tam kapanış teyidi.
+Dosya silmez, taşımaz, ağ kullanmaz, görev göndermez. Servis açıkken de çalışır; önce OFIS_KAPAT önerilir.
+
+1. Repo kökünde `python tools/office_pilot_kilit.py` çalıştır. Hiçbir şey yazmaz; nedeni, eklenecek kaydı
+   ve ONAY SHA değerini gösterir. Çıkış 0 kilit yok, 1 kurtarılabilir, 3 reddedildi.
+2. Görev kimliği ve önerilen kayıt doğruysa `python tools/office_pilot_kilit.py --kurtar` komutunu
+   ekrandaki ONAY SHA ile çalıştır. Durum değiştiyse yazmaz (onay_eski); 1. adıma dön.
+3. Rezervasyon kartı ON_HOLD/submission_uncertain olur. **Oturum açılmış olabilir.** Sağlayıcıda görev
+   kimliğini ara, sonra yukarıdaki kapanış kurallarıyla kapat. Teyitte karar aynen kayda geçer.
+4. REDDEDILDI çıkarsa dosyalara dokunma, çıktıyı aktar. Yarım günlük satırı ve yarım teyit bu araçla
+   açılmaz. Bulut eşitlemesi kullanılıyorsa aracı eşitleme ayarı olmayan pencerede çalıştırma.
+
 - Pilot günlüğü repo kökü altında .d209-* dizinindeki pilot.jsonl, rezervasyon aynı dizinde görev.claim.
 - Teyit yolu token_dir()/pilot-closures/{journal_id}/{task_id}-{event_seq}.json.
   AGENT_OS_TOKEN_DIR varsa onu, yoksa LOCALAPPDATA veya kullanıcı evindeki agent_os dizinini kullanır.
