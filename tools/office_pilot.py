@@ -185,33 +185,47 @@ def receipts(jid, proof=None):
     require(Path(stream.ROOT).resolve() not in (root.resolve(), *root.resolve().parents))
     require(root.is_absolute() and root.resolve() == root)
     folder = root / "pilot-closures" / jid
+    nt_yollar = []  # D-250: Windows'ta ACL dogrulamasi tek toplu PowerShell'de (scan basina en cok 1 ek surec; O-1: kume ayni)
     for directory in (root, folder.parent, folder):
         if proof and not directory.exists():
             directory.mkdir(mode=0o700, exist_ok=True)
-            if os.name == "nt" and directory != root:
+            if control._is_nt() and directory != root:
                 control.protect_directory(directory)
         try:
             info = directory.lstat()
         except FileNotFoundError:
             require(not proof)
+            if control._is_nt():
+                require(control.win_acl_verify_many(nt_yollar, owner=True))  # var olan dogrulanmadan donulmez
             return {}
         require(stat.S_ISDIR(info.st_mode) and not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
-        if directory != root or os.name != "nt":
-            control.private_path(directory, info, 0o700)
+        if directory != root or not control._is_nt():
+            if control._is_nt():
+                nt_yollar.append(str(directory))
+            else:
+                control.private_path(directory, info, 0o700)
     if proof:
         path = folder / receipt(proof)
-        if os.name == "nt":
+        if control._is_nt():
             require(control._win_acl_write(str(path), canonical(proof).decode(), owner=True))
         else:
             with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as out:
                 out.write(canonical(proof))
                 out.flush()
                 os.fsync(out.fileno())
-    found = {}
+    found, dosyalar = {}, []
     for path in folder.iterdir():
         regular(path)
-        control.private_path(path, path.lstat(), 0o600)
-        found[path.name] = path.read_bytes()
+        if control._is_nt():
+            nt_yollar.append(str(path))
+            dosyalar.append(path)
+        else:
+            control.private_path(path, path.lstat(), 0o600)
+            found[path.name] = path.read_bytes()
+    if control._is_nt():
+        require(control.win_acl_verify_many(nt_yollar, owner=True))  # icerik, dogrulama gecmeden okunmaz
+        for path in dosyalar:
+            found[path.name] = path.read_bytes()
     if proof:
         require(found[receipt(proof)] == canonical(proof))
     return found

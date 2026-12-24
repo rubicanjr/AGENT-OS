@@ -319,7 +319,7 @@ async function refreshPilot() {
   try {
     const r = await call("/pilot", {
       method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
-      body: JSON.stringify({ task_id: pilotTask }), signal: AbortSignal.timeout(3500)
+      body: JSON.stringify({ task_id: pilotTask }), signal: AbortSignal.timeout(10000)  // D-250: Windows ACL dogrulama maliyeti + kilit payi
     });
     if (version !== readVersion) return;
     if (r.code !== 200 || r.body?.card?.task_id !== pilotTask) throw new Error();

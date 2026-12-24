@@ -83,6 +83,25 @@ def _win_acl_verify(yol, owner=False):
           "if(" + check + "$a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited){exit 0};exit 1")
     env, enc = dict(os.environ, AGENT_OS_ACL_PATH=yol), base64.b64encode(ps.encode("utf-16le")).decode("ascii")
     return subprocess.run([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc], capture_output=True, env=env, timeout=15).returncode == 0
+def win_acl_verify_many(yollar, owner=False, runner=subprocess.run):
+    """D-250: birden cok yolun ACL dogrulamasi TEK PowerShell surecinde; kural kumesi _win_acl_verify ile ayni
+    (owner=True ise sahiplik de). Bos liste surecssiz True. Yollar script metnine GOMULMEZ — JSON olarak stdin'den gider
+    (O-3: ortam blogu siniri + miras sizintisi yok). Hata/zaman asimi/parse bozuklugu -> False (fail-closed)."""
+    if not yollar:
+        return True
+    check = "$a.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -eq $sid.Value -and " if owner else ""
+    ps = ("$ErrorActionPreference='Stop';$sid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User;"
+          "$liste=[Console]::In.ReadToEnd() | ConvertFrom-Json;"
+          "foreach($p in $liste){"
+          "$a=Get-Acl -LiteralPath $p;$r=@($a.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]));"
+          "if(-not(" + check + "$a.AreAccessRulesProtected -and $r.Count -eq 1 -and $r[0].IdentityReference.Value -eq $sid.Value -and $r[0].FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl -and $r[0].AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and -not $r[0].IsInherited)){exit 1}}"
+          "exit 0")
+    enc = base64.b64encode(ps.encode("utf-16le")).decode("ascii")
+    try:
+        return runner([_ps(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc],
+                      input=json.dumps([str(y) for y in yollar]), text=True, capture_output=True, timeout=15).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
 def _win_acl_write(yol, tok, owner=False):
     assign = "$acl.SetOwner($sid);" if owner else ""
     # Token stdin'den gelir (komut satirina/script'e yazilmaz). DACL, yazilan baytlar ONCESI ayni acik $fs handle'i uzerinden dogrulanir.
