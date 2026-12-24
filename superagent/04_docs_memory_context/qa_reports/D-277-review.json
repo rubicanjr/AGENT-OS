@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-277",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "270a700df0ac291c391276f2e416a725577124e3",
+ "yuksek": 0,
+ "orta": 0,
+ "dusuk": 5,
+ "report_sha256": "42759a45be1609815a641806c2b81aad76b73f4f0717506ba1f8c82a69fa73d4",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Iki tur; orta duzeltildi.",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '218,236p' office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -rn \"pilot_busy\" tools/ office3d/ scripts/ --include=*.py --include=*.js --include=*.mjs",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '770,845p' tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '355,380p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '290,315p' tools/office_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"Busy\\|window\" tools/office_pilot.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"render(\\|pilot_busy\\|warn(\" office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"window\\[2\\]\\|window = \\|window=\" tools/office_pilot.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '450,462p;480,490p;530,540p' office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def locked\" -A 22 tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"Durdurma yapılmadı\" -B 10 office3d/office3d_console.js",
+   "exit": 0
+  }
+ ]
+}

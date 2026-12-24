@@ -58,11 +58,11 @@ Komut: `node ek277.mjs ...`; her `requestAnimationFrame` karesinde mover durumu 
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `office3d/office3d_console.js` | 761/780 | `49b9a0c353c32c0b4c68f83b3826050a0e223e593defcbfeb43fdb2226b67fdd` |
+| `office3d/office3d_console.js` | 761/780 | `9366dac8addba2a33c4a187e01305786702dc62dbd5967514186050a4be71012` |
 | `office3d/office3d_anim.js` | 241/260 | `b933467dd1ed41974cc3c1e96b45a641e950c92734c8db8dbed0ef36798c179a` |
 | `tools/office_pilot_durum.py` | 161/180 | `536bcd3a4c500ca0bd36526b3e8fe78ac9ef08a3746f7b606a2302a3d228eedc` |
 | `tools/test_pilot_durum.py` | 314/350 | `8815d819488cbb34d677e0ab488822d21b6ffc9d723c55f69e81eae858844742` |
-| `scripts/office3d_d277_test.mjs` | 61/80 | `fda4bb2a3b568ccbfc18bb64a5576154c1b4701eb6c5027a67fef539a63a4114` |
+| `scripts/office3d_d277_test.mjs` | 61/80 | `f3d937426fe3456ce062570d6913cd4f08db4606c0b21107bbfd24ff84515405` |
 | `scripts/ci_verify.sh` | 88/90 | `6dff1609aba6474703bf70e13260f19a5e4ee9b1282b27be35b95e9e750ae2fe` |
 | `scripts/ci_regression.txt` | 40/43 | `0a1c55c09f419ed8f22683bca3475094a3e3fe027c9ae80b87c824f87cac7e29` |
 | `scripts/office_verifier_d277.ps1` | 121/135 | `f1b52d8780221a761d2bc7407e20caa068a7147a761d1f5e23edfc0368e7ee5a` |
@@ -80,3 +80,9 @@ T1: allowlist dışı dosya değişmedi. T4: ölçülmeyen sayı yok. T5: en dar
 
 ## Açık gap'ler
 Brief'teki dört madde geçerlidir.
+
+## Kapanış: bağımsız inceleme (deepseek, 2 tur; son `270a700` yüksek 0, orta 0, düşük 5)
+- İlk tur O-1 (yanıltıcı yönerge: operatör uçuştaki kartı kapatabilirdi) metin düzeltmesiyle kapandı; delta doğruladı.
+- O-1..O-5 (delta) kabul: metin kesinliği, test pin kapsamı, verifier şablonu — fail-closed, güvenlik etkisi yok; `mesgul_nedeni` sunucu ayrımı ayrı karar adayı.
+- Y-6 ölçümü: uygulama kare atlamıyordu, prova çekimi seyrekti; asıl bulunan gerçek hata (BUILDER boşluğa oturup iki kez kalkıyordu) düzeltildi.
+- Windows: UNVERIFIED.
