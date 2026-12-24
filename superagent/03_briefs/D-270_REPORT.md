@@ -98,3 +98,9 @@ T1: allowlist dışı dosya değişmedi. T4: ölçülmeyen sayı yok. T5: en dar
 
 ## Açık gap'ler
 Brief'teki altı gap geçerlidir.
+
+## Kapanış: bağımsız inceleme (deepseek, 3 tur; son: `8e47e56` yüksek 0, orta 1, düşük 4)
+- O-1 gerekçeli kabul: bulgunun önkoşulu kodda yok. `office_control.py:449-465` (`_pre`): oturumlu istekte `pairing.active(session)` yanlışsa gövde okunmadan 401; `denetle`'ye yalnız canlı, eşleşmiş oturum ulaşır. Kalan etki: yetkili operatör oturumunun kapanış denemesi başına bir GET; sınır operatörün kendi tıklaması. Düşük olarak kabul.
+- D-1..D-4 kabul: tanı yanıltması ve test darlığı; hepsi fail-closed, kayıt/gizli değer etkisi yok.
+- İlk tur O-1/O-2 (kilit altında ağ, StopIteration) ve ikinci tur O-1 (doğrulanmış bitiş dead-end'i) düzeltmelerle kapandı.
+- Windows ve gerçek sağlayıcı: UNVERIFIED.

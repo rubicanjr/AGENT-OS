@@ -1,0 +1,48 @@
+{
+ "decision_id": "D-270",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "8e47e5602d4c42c52e6c8301605858111cd0b184",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 4,
+ "report_sha256": "0ac3de3ba95d08719c0b78a3cbd92d74e88561a8c8504b07a1189938b69b420c",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Uc tur inceleme; iki orta duzeltildi.",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --stat d-269-ad-deger...HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '290,365p' tools/office_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '320,345p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def lookup\\|def zaman\\|def bizim\\|def sozcuk\\|def events\\|UNCERTAIN\" tools/office_pilot.py tools/office_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '140,175p' office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '80,110p;160,175p' tools/office_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"provider_session_id\" tools/office_pilot.py | head -30",
+   "exit": 0
+  }
+ ]
+}
