@@ -33,7 +33,7 @@ Kapanışta, inceleme sonucu eklenerek yazılır. Dosyaya yazılmadı.
 | `scripts/ci_regression.txt` | 35/38 | `d82e41aa8ce5684cd25fa650e5d7c8eb175f96c8dfc24512f4b83a25cd92dee1` |
 | `scripts/office_verifier_d266.ps1` | 121/135 | `239c58d472fe35c4c963a4a6fb3c8aa71802027b3ab24f2b1d6dc298259db32b` |
 | `superagent/03_briefs/D-266_BRIEF.md` | 79/140 | `a3a51ca64f31d3eaf2719a1ca4f1c8605f2eabe0377425348ad3c39c4b261d34` |
-| `superagent/03_briefs/D-266_allowlist.json` | 47/80 | `c6b19b9eb0f76e800d3c7e201b9618fe622083790cc79263317dc88a8870c3ee` |
+| `superagent/03_briefs/D-266_allowlist.json` | 47/80 | `0f6a39ebd680955aa089d93913c23a71694176e66eaa6394a36ff44c55043366` |
 | `superagent/04_docs_memory_context/qa_reports/D-266.json` | 16/32 | `8823c0602803f6bb3277cdca32302f8863bda9d113c5750c21ef57be6b3056b0` |
 
 ## TRAP raporu
@@ -53,3 +53,6 @@ Delta inceleme (`84879b0`: yüksek 0, orta 3, düşük 4)
 - Paralel 200 koşuda 2 kez "trace dosyasi yazildi" düştü: D-96'dan beri sabit geçici dosya adı paylaşılır. CI seri koşar; değiştirilmedi.
 - O-1 bu kayıtla kapandı. O-2: D-265 dosyaları D-265 merge edilince farktan çıkar; PR ondan sonra açılır.
 - İlk turun O-2'si açık sınır olarak kalır: `paused: true` ile `ok: false` birlikte dönebilir.
+
+Sınır güncellemesi (delta `e0afe8f`: yüksek 0, orta 1, düşük 1)
+- LIMIT SUPERSESSION: ci_regression 38->41, DECISION_LOG 366->370. Dallar sırayla birleşince ortak listeler uzuyor; eski sınır verifier'ı düşürüyordu. Pay: 1-3 satır.
