@@ -1,0 +1,69 @@
+{
+ "decision": "D-251",
+ "operator_only": [],
+ "unfrozen": [
+  "tools/office_pilot.py",
+  "tools/office_pilot_review.py",
+  "tools/office_control.py",
+  "office3d/office3d_console.js",
+  "tools/test_pilot_inceleme.py",
+  "scripts/ci_regression.txt",
+  "scripts/ci_protected_paths.txt",
+  "scripts/office_verifier_d251.ps1",
+  "superagent/03_briefs/D-251_BRIEF.md",
+  "superagent/03_briefs/D-251_allowlist.json",
+  "superagent/03_briefs/D-251_PRE_REVIEW.md",
+  "superagent/03_briefs/D-251_REPORT.md",
+  "superagent/03_briefs/D-251_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-251.json",
+  "superagent/04_docs_memory_context/qa_reports/D-251-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/office_pilot.py": "submit_general GEN-R- onekini reddeder, soru metnini repo disina yazar, ortak govde _gonder'e ayrilir; scan/transition/evaluate/genel_terminal/detail/close_*/receipts/submit degismez.",
+  "tools/office_pilot_review.py": "Yeni: inceleme gonderimi, bag ve sonuc okuma.",
+  "tools/office_control.py": "pilot intent'e inspect modu ve /pilot review okumasi; diger uclar degismez.",
+  "office3d/office3d_console.js": "Inceleme satiri, Incelet dugmesi, yoklama.",
+  "tools/test_pilot_inceleme.py": "Yeni testler I1-I10.",
+  "scripts/ci_regression.txt": "test_pilot_inceleme satiri eklenir, silme yok.",
+  "scripts/ci_protected_paths.txt": "Yeni modul ve testi eklenir, silme yok.",
+  "scripts/office_verifier_d251.ps1": "D-250 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-251_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-251_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-251_PRE_REVIEW.md": "Bagimsiz on inceleme, ozgun bayt.",
+  "superagent/03_briefs/D-251_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-251_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-251.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-251-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-251 satiri."
+ },
+ "limits": {
+  "tools/office_pilot.py": 770,
+  "tools/office_pilot_review.py": 170,
+  "tools/office_control.py": 760,
+  "office3d/office3d_console.js": 650,
+  "tools/test_pilot_inceleme.py": 330,
+  "scripts/ci_regression.txt": 36,
+  "scripts/ci_protected_paths.txt": 60,
+  "scripts/office_verifier_d251.ps1": 135,
+  "superagent/03_briefs/D-251_BRIEF.md": 140,
+  "superagent/03_briefs/D-251_allowlist.json": 110,
+  "superagent/03_briefs/D-251_PRE_REVIEW.md": 400,
+  "superagent/03_briefs/D-251_REPORT.md": 90,
+  "superagent/03_briefs/D-251_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-251.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-251-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 350
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_control",
+  "office_view",
+  "journal_sha_unchanged",
+  "test_pilot_genel",
+  "test_office_pilot",
+  "test_pilot_inceleme"
+ ]
+}
