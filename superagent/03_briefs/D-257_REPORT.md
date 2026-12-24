@@ -30,7 +30,7 @@ Tablo ve hüküm brief'in KANIT bölümünde, ham çıktı `neden_olcum_linux.tx
 - D-254'ün "Kartı yeniden seçin" metinleri gereksizleşir; brief §3'teki kopma tablosu D-257 birleşince güncellenmeli.
 
 ## DECISION_LOG için önerilen satır (yamada yok; PR #109 aynı dosyaya ekliyor)
-`| **D-257** | 2026-12-24 · konsol: tek /intents zaman asimi secili pilot kartini unutturmaz; kart baglanti donunce sunucudan yeniden okunur, bekleyen onay ve nonce gecersiz kalir, 401/403 ve secim degisikliginde donmez · office3d_d257_test 23 (eski kodda 10 dusuyor) · LIMIT SUPERSESSION: console 650->675, ci_verify.sh 80->85 · gap: windows_kok_neden_olculmedi | OPERATÖR | D-257 CLOSED_WITH_GAPS |`
+`| **D-257** | 2026-12-24 · konsol: tek /intents zaman asimi secili pilot kartini unutturmaz; kart baglanti donunce sunucudan yeniden okunur, bekleyen onay ve nonce gecersiz kalir, 401/403 ve secim degisikliginde donmez · office3d_d257_test 42 (eski kodda 22 dusuyor) · LIMIT SUPERSESSION: console 650->690, ci_verify.sh 80->90 · gap: windows_kok_neden_dogrulanmadi | OPERATÖR | D-257 CLOSED_WITH_GAPS |`
 
 ## Ana oturumun ekleri (yamadan sonra)
 - M4 canlı ağ kaydında 1501 ms'lik `/intents` sırasında açık `/pilot` isteği en çok 2'ydi. Bu kayıt tarayıcı bağlantı sınırı adayını desteklemiyor; Windows'taki neden açık.
@@ -38,3 +38,23 @@ Tablo ve hüküm brief'in KANIT bölümünde, ham çıktı `neden_olcum_linux.tx
 
 ## Kalan riskler
 Brief'in CAPABILITY GAPS bölümü. En önemlisi: kopmanın Windows'taki nedeni doğrulanmadı, kopma yine yaşanabilir.
+
+## Inceleme sonrasi ek yama (66b840a incelemesi: yuksek 0, orta 2, dusuk 4)
+Taban: `D-257.patch` uygulanmış `70faf98`, brief ve allowlist `superagent/03_briefs/` altında, allowlist `tests` listesinden iki modül çıkarılmış. Commit, push, PR YOK. Yalnız Linux, Node 24, sahte ağ; gerçek tarayıcı bu ek için yeniden koşulmadı.
+
+| Bulgu | Düzeltme | Denetim |
+|---|---|---|
+| O-1 | Kopmada, seçimde ve kart olayı değişince süren `/pilot` okumaları iptal edilir; `/intent` edilmez | 6 kopma-dönüşte en çok 1 açık istek |
+| O-2 | `D-257_PRE_REVIEW.md` allowlist'in üç bölümünden ve brief listesinden çıktı | — |
+| D-1 | `setOnline(false, true)`: unutma niyeti argümanda, sıraya bağlı değil | niyet 403 denetimi; argüman kaldırılınca düşüyor |
+| D-2 | Eski panoda kart bekler; görülüp kaybolan görev dönmez; panoya düşmemiş yeni görev döner | 7 denetim |
+| D-3 | Aşağıda | — |
+| D-4 | `ci_verify.sh` limiti 90; brief'te sürüm tablosu | eski kod 20/22, ilk yama 32/10, ek 42/0 (geçen/düşen) |
+
+**D-3 dayanağı:** `scripts/ci_regression.txt:27` (`test_pilot_genel`) ve `:29` (`test_office_pilot`) `scripts/ci_verify.ps1:35-40` döngüsünde koşar; `scripts/ci_verify.ps1:59-60` ikisini bir kez daha koşar. `office_verifier_d257.ps1:65` allowlist `tests` listesini ayrıca koştuğu için listede kalsalardı üçüncü kez koşacaklardı.
+
+**Limitler:** konsol 674/690 (önce 675), test 183/200 (önce 150), `ci_verify.sh` 81/90 (önce 85). Bunlar DECISION_LOG satırında beyan edilmeli.
+
+## Windows neden olcumu
+2026-12-24, operator PC (Windows 11, Py 3.11.9), gecici klon, sahte veri: temel 30 ms; pilot.LOCK 2 sn 31 ms; pairing.lock 2 sn 2003 ms; 4 es zamanli /pilot 29 ms; 40 bos baglanti 29 ms; 4 is parcacigi surekli Python hesabi 1427 ms; tek tek GIL tutan cagrilar en cok 20 ms.
+Yorum: baglanti sayisi ve pilot.LOCK elendi; surec ici yogun Python hesabi (GIL) en yakin aday, canli anda dogrulanmadi.
