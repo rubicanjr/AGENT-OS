@@ -93,3 +93,10 @@ T1: allowlist dışı dosya değişmedi. T4: ölçülmeyen sayı yok. T5: en dar
 
 ## Açık gap'ler
 Brief'teki altı gap geçerlidir.
+
+## Kapanış: bağımsız inceleme (deepseek, `2f49149`: yüksek 0, orta 2, düşük 5)
+- O-1 kabul: durdurma kilidi altındaki iz okuması kart başına 0,18 ms sürdü (Linux, 500 okuma); Windows süresi UNVERIFIED. Geçersiz günlük yolu bu okumadan önce de hata verir.
+- O-2 kabul: yeni testler `ci_regression.txt` ve `ci_verify.sh` ile koşar; verifier'a eklemek aynı testi iki kez koşturur (D-262).
+- D-1 açık: iz dosyaları temizlenmez; durdurulan görev başına bir küçük dosya kalır.
+- D-2, D-4 kabul: fazla uyarı yönündedir, durdurmayı ya da kapanışı atlatmaz.
+- D-3 beyanlı; D-5 Windows'ta canlı ölçülecek.
