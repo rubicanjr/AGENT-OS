@@ -18,10 +18,11 @@ Aynı deneme D-253, D-254 ve D-255'in canlı kabul adımlarının bir bölümün
 
 ## Başlama koşulları (hepsi)
 1. D-253, D-254, D-255 ve geri dönüş komutu merge edilmiş; son commit'in CI'ı yeşil. Bu tabanda dördü de yoktur.
-2. Ofis bu commit'te çalışıyor. Geri dönülecek sürüm de D-252, D-253, D-254 ve D-255'i içeriyor; daha eski sürüm yeni günlüğü okuyamayabilir (`UNVERIFIED`). Gerekirse yalnız belge değiştiren bir sonraki sürüm beklenir.
+2. Ofis bu commit'te çalışıyor. Geri dönülecek sürüm de D-252, D-253, D-254 ve D-255'i içeriyor; daha eski sürümde Durdur ve kapanış kapısı yoktur, ona dönülmez. Provada `7bfe484` D-254 günlüğünü Linux'ta okudu; D-253 günlüğü ve Windows `UNVERIFIED`. Gerekirse yalnız belge değiştiren bir sonraki sürüm beklenir.
 3. `pilot-state` dalında silme ve force push engelli.
 4. Günlük taşıma D-253 adımlarıyla yapılmış; yerel ve bulut günlüğünün SHA256 değeri aynı; açık kart yok.
 5. Ücretli ek kullanım kapalı ve kota yeterli. Görülemiyorsa deneme başlamaz.
+6. Deneme boyunca merge yapılmaz; `stable` ilerlerse güncele dönüş başka bir SHA'ya gider ve 10. adım ölçülemez.
 
 ## Bütçe
 İki görev, her biri en çok 1 ACU: **2 ACU**. Görev 2 bilgisayar kapanmadan biterse yalnız o görev bir kez yinelenir. **Mutlak üst sınır 3 ACU, ek ödeme 0 USD.** İnceleme görevi açılmaz. Gerçek tüketim sağlayıcı ekranından okunur; okunamazsa "bilinmiyor" yazılır.
@@ -45,14 +46,14 @@ Diğer adımları, operatör makinesine erişim onayı alan ajan yürütür. Aja
 | 2 | Klasik görünümde ekran kaydı açılır; BUILDER 10 sn beklerken çekilir | Video | Anahtar veya oturum bağlantısı görünmez |
 | 3 | Görev 1 gönderilir: uzun süren salt okunur sayım | Kart, sağlayıcı oturumu | 1 oturum; BUILDER yürür, oturur, yazar |
 | 4 | Aynı görev kimliği aynı metinle yeniden gönderilir | Kart, oturum listesi | Var olan kart döner; oturum sayısı 1 kalır |
-| 5 | O2: ağ kesilir. Kesikken başka kimlikle bir görev denenir | Ekran, oturum listesi | Yeni oturum 0; son okuma eski görünür |
+| 5 | O2: ağ kesilir. Kesikken başka kimlikle bir görev denenir. Ret açık karttan (`pilot_busy`) gelir, ağ davranışını göstermez | Ekran, oturum listesi | Yeni oturum 0; son okuma eski görünür |
 | 6 | Ağ gelir; 2 dakika beklenir | Kart | Görev 1 aynı oturumdan okunur; ağsız denenen görev kendiliğinden gönderilmez |
-| 7 | "Durdur" ile Görev 1 durdurulur; BUILDER'ın kalkışı çekilir | Servis günlüğü, sağlayıcı ekranı, video | Yalnız bu oturum biter; okunan bitiş `exit` veya `error` |
+| 7 | "Durdur" ile Görev 1 durdurulur; BUILDER'ın kalkışı çekilir. Yanıt gelene kadar (en çok 90 sn) `OFIS_KAPAT` çalıştırılmaz | Servis günlüğü, sağlayıcı ekranı, video | Yalnız bu oturum biter; okunan bitiş `exit` veya `error` |
 | 8 | Kart ekranın istediği yolla kapatılır, video biter | Kart | Açık kart 0 |
-| 9 | Geri dönüş komutu çalışır, ofis eski sürümle açılır | İki SHA, doktor çıktısı, günlük SHA256 | Beklenen eski SHA; üç servis sağlıklı; günlük değişmedi |
-| 10 | Güncel sürüme dönülür, ofis açılır | Aynı kayıtlar | 1. adımdaki SHA; üç servis sağlıklı; günlük değişmedi |
+| 9 | Açık kart 0 doğrulanır, `OFIS_KAPAT`; geri dönüş komutu çalışır, ofis eski sürümle açılır | İki SHA, doktor çıktısı, günlük SHA256 | Beklenen eski SHA; üç servis sağlıklı; günlük değişmedi |
+| 10 | `OFIS_KAPAT`; güncel sürüme dönülür, ofis açılır | Aynı kayıtlar | 1. adımdaki SHA; üç servis sağlıklı; günlük değişmedi |
 | 11 | Görev 2 gönderilir; O3 uygulanır | Kapanma ve açılma saati, bulut commit saati | Sonuç bilgisayar kapalıyken yazılır; elle tetikleme 0 |
-| 12 | Ofis açılınca pano okunur, kart karara bağlanır | Kart, iki günlük SHA256 | 90 sn içinde görünür; tek oturum; günlükler eşit |
+| 12 | Ofis açılınca pano okunur; düğmeler görününce 5 sn beklenir, kart karara bağlanır. "1 ACU harcar" penceresi çıkarsa İptal | Kart, iki günlük SHA256 | 90 sn içinde görünür; tek oturum; günlükler eşit |
 | 13 | O4 | Kabul satırı | Operatör kararı |
 
 Görev 2, 7. adım yanlış sonuç verirse hiç gönderilmez; bu yüzden durdurma önce denenir.
@@ -83,3 +84,8 @@ Bu deneme, madde 8'in önerilen 10 görevlik ölçüm penceresinden **önce** ya
 
 ## Kayıt
 Sonuç `PILOT_MADDE7_KABUL.md` sonuna ek olarak yazılır; eski metin değişmez. Her satırda commit, saat, görev kimliği ve sonuç bulunur. Yüzde yalnız operatör kabulünden sonra değişir.
+
+## Prova (2026-12-24, Linux, sahte sağlayıcı)
+3-10. adımların ölçülebilen koşulları geçti: tek oturum, tek gönderme isteği, tek durdurma isteği; geri ve ileri geçişte günlük SHA256 değeri değişmedi. 11-12. adımlar (D-253), Windows, gerçek sağlayıcı ve BUILDER'ın hareketleri ölçülmedi.
+
+Çıkan beş bulgu (4 orta, 1 düşük) D-259 ve D-264'te ele alınır. **Bu ikisi merge edilmeden deneme başlamaz.**
