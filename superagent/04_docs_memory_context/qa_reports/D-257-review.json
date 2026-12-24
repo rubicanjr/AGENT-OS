@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-257",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "6051e05d01124635e2f3e4a9e2629065d8b01cbf",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 2,
+ "report_sha256": "054f0ef177ee60796f1e80e42a609b4fb989a90f12a0eb834b6375edfcb38c2a",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Delta inceleme; O-1 olculup kabul edilen sinir olarak rapora yazildi, D-1/D-2 rapor metninde duzeltildi.",
+ "kanit": [
+  {
+   "komut": "git log --oneline -3 && git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"readSignal\\|abortReads\\|pilotEpoch\\|function showPilot\\|fetchInspect\\|fetchDetail\\|refreshPilot\\|resumePilot\\|suspendPilot\" office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '210,300p' office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '400,420p' office3d/office3d_console.js && grep -n \"d256\\|d257\" scripts/ci_verify.sh",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '305,360p' office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"reviewState\" office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l office3d/office3d_console.js scripts/office3d_d257_test.mjs scripts/ci_verify.sh scripts/office_verifier_d257.ps1 superagent/03_briefs/D-257_BRIEF.md superagent/03_briefs/D-257_allowlist.json superagent/03_briefs/D-257_REPORT.md",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '600,640p' office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "diff scripts/office_verifier_d257.ps1 scripts/office_verifier_d256.ps1 | head -20; grep -c \"^sub \" scripts/ci_verify.sh",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"showPilot(\\|let rows\\|rows =\" office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"AbortSignal\" scripts/office3d_d257_test.mjs",
+   "exit": 1
+  },
+  {
+   "komut": "grep -c \"check(\" scripts/office3d_d257_test.mjs",
+   "exit": 0
+  }
+ ]
+}
