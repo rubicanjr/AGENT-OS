@@ -42,7 +42,7 @@ Serbest metin: `symptom`, `root_cause`, `fix`, `prevention_rule`. Diğer alanlar
 1. `redaction.mask_value`: sözlük ve listeye girer; sayı, `bool`, `None` ve yapı aynen kalır. Alan adı `password`, `token` gibiyse metin değer tümüyle kapanır. JSON taşıyan metnin içine girilir ve sonuç geçerli JSON kalır. Değişiklik yoksa metin bayt-aynıdır.
 2. `incident_log._satir`: yalnız dört serbest metin alanını maskeler. Sınıf, ham belirti metninden bulunur; maskeleme sınıflandırmayı etkilemez.
 3. `approvals._maskeli`: yalnız `messages` içini maskeler. `role`, `name`, `tool_call_id`, araç çağrısı `id`/`type` ve araç mesajının `touched_files` listesi aynen kalır. Bellekteki mesajlar değişmez.
-4. Maskelenemeyen durum (döngülü yapı) diske yazılmaz; `save_checkpoint` `False` döner, önceki dosya kalır.
+4. Maskelenemeyen durum (döngülü yapı) diske yazılmaz ve hata çağırana çıkar (önceki davranış gibi); önceki dosya kalır.
 5. Eski satırlar yerinde kalır (append-only). `activate` eski bir satırı kopyalarsa kopya maskelidir.
 
 ## DONDURULMUS
@@ -81,7 +81,7 @@ T1–T16 (`TRAP_LIST.md`) geçerli. T6: verify kaydı yazılmadı. T9: mevcut te
 - [CAPABILITY_GAP: gunluk_maskeleme] Ofis günlüğü ve konsol girişi; öneri raporda.
 - [CAPABILITY_GAP: tracing_maskeleme] Öneri raporda.
 - [CAPABILITY_GAP: eski_kayitlar] Önceden yazılmış satırlar temizlenmez. `checkpoint.json` tek dosyadır, sonraki duraklamada üzerine yazılır.
-- [CAPABILITY_GAP: ham_kalan_alanlar] `touched_files` yolunda, araç adında, `rep`/`arm` alanında ya da kimlik alanlarında duran gizli değer maskelenmez.
+- [CAPABILITY_GAP: ham_kalan_alanlar] Araç mesajının en dış `touched_files` yolunda, araç adında, `rep`/`arm` alanında ya da kimlik alanlarında duran gizli değer maskelenmez.
 - [CAPABILITY_GAP: sayisal_deger] JSON'da sayı olarak duran gizli değer (`"token": 123456789012`) maskelenmez.
 - [CAPABILITY_GAP: ayni_ada_dusen_alan] Alan adı e-posta olan iki kayıt aynı maskeye düşerse biri kaybolur; yalnız serbest metin, karar alanı değil.
 - [CAPABILITY_GAP: onaylayan_adi] `--activate` komutundaki onaylayan adı `OPS_PLAYBOOK.md` satırına maskesiz yazılır; kimlik alanıdır, kapsam dışı.

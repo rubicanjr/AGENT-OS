@@ -46,7 +46,7 @@
 Kapanışta, inceleme sonucu eklenerek yazılır. Dosyaya yazılmadı.
 
 ```
-| **D-265** | 2026-12-24 · olay ve devam kayitlari yazilirken maskelenir (`redaction.mask_value`): `incidents.jsonl` icinde yalniz dort serbest metin alani, `checkpoint.json` icinde yalniz mesajlar; kimlik, yol, SHA, sayi ve eski satirlar aynen · maskelenemeyen durum yazilmaz · LIMIT SUPERSESSION: redaction 200->225 · acik: ofis gunlugu ve konsol girisi (oneri: giriste ret), tracing (oneri: agent_loop'ta maskeleme, K5 degismez), `touched_files` icindeki deger, sayi olarak duran deger, Windows · bagimsiz inceleme: <inceleyici> `<sha>` yuksek <n> orta <n> dusuk <n> |
+| **D-265** | 2026-12-24 · olay ve devam kayitlari yazilirken maskelenir (`redaction.mask_value`): `incidents.jsonl` icinde yalniz dort serbest metin alani, `checkpoint.json` icinde yalniz mesajlar; kimlik, yol, SHA, sayi ve eski satirlar aynen · maskelenemeyen durum yazilmaz, hata cagirana cikar · LIMIT SUPERSESSION: redaction 200->225 · acik: ofis gunlugu ve konsol girisi (oneri: giriste ret), tracing (oneri: agent_loop'ta maskeleme, K5 degismez), `touched_files` icindeki deger, sayi olarak duran deger, Windows · bagimsiz inceleme: <inceleyici> `<sha>` yuksek <n> orta <n> dusuk <n> |
 ```
 
 ## Satır / SHA256

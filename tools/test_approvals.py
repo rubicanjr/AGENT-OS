@@ -42,7 +42,7 @@ def _d265():
         beklenen = approvals.output_from_messages(msgs)
         dongu = []; dongu.append(dongu)
         try: red = approvals.save_checkpoint(None, {"messages": [{"role": "user", "content": dongu}]})
-        except ValueError: red = None
+        except (ValueError, RecursionError): red = "hata"
         with open(os.environ["CHECKPOINT_PATH"], encoding="utf-8") as f: ayni = f.read() == ham
         return [
             ("D265-1 checkpoint'te gizli deger ve e-posta yok, SHA var", yazildi and d not in ham and "a@b.co" not in ham and ham.count(sha) == 2),
@@ -50,7 +50,7 @@ def _d265():
             ("D265-3 kimlik ve yapi aynen", ck["step"] == 2 and ck["tool"] == "open_pr" and ck["completed_ids"] == ["c1", "c2"] and ck["messages"][2]["tool_calls"][0]["id"] == "c1"
              and [m["role"] for m in ck["messages"]] == [m["role"] for m in msgs] and ck["messages"][3]["tool_call_id"] == "c1"),
             ("D265-4 bellekteki mesajlar degismez", json.dumps(msgs) == once),
-            ("D265-5 maskelenemeyen durum yazilmaz, onceki dosya kalir", red is False and ayni)]
+            ("D265-5 maskelenemeyen durum sessiz gecmez, onceki dosya kalir", red == "hata" and ayni)]
     finally:
         for k, v in env0.items(): os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
         shutil.rmtree(dz, ignore_errors=True)

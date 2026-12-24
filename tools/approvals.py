@@ -106,7 +106,7 @@ def _maskeli(state):
     return dict(state, messages=[mesaj(m) for m in state["messages"]]) if isinstance(state, dict) and state.get("messages") else state
 
 def save_checkpoint(path, state):
-    """0600, symlink reddi, atomik replace. Maskelenemeyen durum yazilmaz (False)."""
+    """0600, symlink reddi, atomik replace. Maskelenemeyen durum yazilmaz, hata cagirana cikar."""
     path = path or checkpoint_path_default()
     if os.path.islink(path):
         return False
@@ -118,7 +118,7 @@ def save_checkpoint(path, state):
             f.flush(); os.fsync(f.fileno())
         os.replace(path + ".tmp", path); os.chmod(path, 0o600)
         return True
-    except (OSError, TypeError, ValueError, RecursionError):
+    except OSError:
         return False
 
 def load_checkpoint(path=None): return _json_read(path or checkpoint_path_default())
