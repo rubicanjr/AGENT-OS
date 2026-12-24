@@ -176,7 +176,8 @@ class KurtarmaTests(unittest.TestCase):
         return control.run_intent("pilot", dict(govde, confirm=True, approval=ilk["approval"]),
                                   pairing=self.pairing, session=self.session)[0]
     def kapat_ve_yeni_gorev(self, task, sonuc, sid=None):
-        self.assertEqual(self.niyet(ortak.close_body(task, sonuc, sid)), 200)
+        with patch.object(control.durdur, "istek", ortak.bitmis):  # D-270: kimliksiz kartta yazilan kimlik okunur
+            self.assertEqual(self.niyet(ortak.close_body(task, sonuc, sid)), 200)
         self.assertEqual(self.gonder("GEN-YENI", "devin-" + "9" * 32)["state"], "IN_PROGRESS")
     def inceleme_ana(self):
         self.yeni()

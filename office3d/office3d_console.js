@@ -99,8 +99,20 @@ async function closePilot() {
   if (!target || !session || !badge.online || badge.stale || conflicts.has(target.card.task_id)) return;
   const version = invalidate();
   const card = target.card, beyan = target.stop?.adim === "saglayici";
-  const outcome = window.prompt("Sağlayıcı kaydındaki kesin sonuç: terminated veya not_created");
-  if (!["terminated", "not_created"].includes(outcome)) return;
+  // D-270: kimliksiz kartta oturum hala calisiyor olabilir; terminated'i sunucu saglayicidan denetler
+  const denetli = !card.session_id || card.verification === "session_mismatch";
+  const risk = !denetli ? "" : "DİKKAT: " + (card.session_id ? "Sağlayıcı bu kart için başka bir oturum kimliği bildirdi. " :
+    "Bu kartta oturum kimliği yok. ") + "Sağlayıcıda oturum açılmış ve hâlâ çalışıyor olabilir. " +
+    "Çalışırken kapatırsanız yeni görev onunla birlikte çalışır ve ikisi de ücretlidir.";
+  const outcome = window.prompt((risk ? risk + "\nÖnce sağlayıcı ekranında " + card.task_id + " görevini arayın.\n" +
+    "terminated: oturumu buldunuz ve bitti; " + (card.session_id ? "ofis karttaki kimliği" : "kimliğini yazarsınız, ofis") + " sağlayıcıdan denetler.\n" +
+    (card.session_id ? "not_created: bu kartta kullanılamaz; kimlik yazılı.\n\n"
+      : "not_created: sağlayıcı oturumun açılmadığını doğruladı. Listede bulamamak bunu kanıtlamaz.\n\n") : "") +
+    "Sağlayıcı kaydındaki kesin sonuç: terminated veya not_created");
+  if (!["terminated", "not_created"].includes(outcome)) {
+    if (outcome) ui.warn.textContent = "Yanıt tanınmadı; terminated veya not_created yazın. Kart kapatılmadı.";
+    return;
+  }
   const sid = outcome === "terminated" ? card.session_id || window.prompt("Kanıttaki oturum kimliği") : null;
   if (outcome === "terminated" ? !sid : card.session_id) {
     ui.warn.textContent = "Oturum ve sonuç uyuşmuyor";
@@ -121,7 +133,7 @@ async function closePilot() {
     ...(beyan ? { bitis: "saglayicida_goruldu" } : {}) };
   const summary = [card.task_id, card.source_sha, "Olay " + event_seq, event_sha256, outcome,
     sid || "Oturum oluşmadı", reference, ...(beyan ? ["Ofis bu oturumun bittiğini doğrulayamadı. " +
-      "Oturum çalışıyorsa yeni görev onunla birlikte çalışır."] : [])].join("\n");
+      "Oturum çalışıyorsa yeni görev onunla birlikte çalışır."] : []), ...(risk ? [risk] : [])].join("\n");
   if (!window.confirm(summary + "\nBu denemeye ait kesin sağlayıcı kaydını doğruladınız mı?")) return;
   const valid = () => current(version) && closureTarget?.event_sha256 === event_sha256 && pilotTask === card.task_id;
   if (!valid()) return;
@@ -134,6 +146,9 @@ async function closePilot() {
       r = await confirmed(body, r.body.approval);
     }
     if (!current(version)) return;
+    if (r.code === 409 && denetli && outcome === "terminated") ui.warn.textContent = card.task_id + " · " + (r.body?.tail || "Kart kapatılmadı: " +
+      "bu oturumun bittiği sağlayıcıdan doğrulanamadı. Oturum sürüyor, kimlik bu göreve ait değil ya da sağlayıcıya ulaşılamıyor " +
+      "olabilir. Sağlayıcı ekranında bitirin, sonra yeniden deneyin.");
     hideClose();
     readVersion++;
     if (r.code === 200) showPilot(r.body.card);

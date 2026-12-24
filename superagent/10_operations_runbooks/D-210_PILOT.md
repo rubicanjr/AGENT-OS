@@ -24,7 +24,13 @@ Uyarılar yalnız servis günlüğündedir (%LOCALAPPDATA%\agent_os\logs), konso
 
 1. **Belirsiz kart:** Oturum açılmış olabilir. Sağlayıcıda görev kimliğini aramadan not_created seçme.
    Kartta oturum kimliği varsa önce Durdur'u dene; yoksa oturumu sağlayıcıdan sonlandır. Sonra terminated
-   ve oturum kimliğiyle kapat.
+   ve oturum kimliğiyle kapat. Kartta kimlik yoksa ofis yazdığın oturumu kapatmadan önce sağlayıcıdan okur (D-270):
+   oturum bitmemişse, kimlik bu göreve ait değilse ya da sağlayıcıya ulaşılamıyorsa kart açık kalır.
+   not_created denetlenmez; yanlış seçilirse yeni görev çalışan oturumla birlikte çalışır.
+   **Günlük kaydı yok** yanıtı gelirse kart terminated ile kapanmaz; tekrar tekrar deneme. Sırayla:
+   (a) Sağlayıcıda oturumu bul ve bitir. (b) OFIS_KAPAT, sonra OFIS_AC çalıştır, kartı yeniden seç, bir kez daha dene.
+   (c) Yanıt aynıysa dur: günlüğü elle düzenleme, not_created seçme. Görev kimliğini ve servis günlüğündeki
+   "kapanis denetimi" satırını incelemeye ver. Bu durumda ofisten kapatma yolu yoktur.
 2. **uzun_suruyor:** Sağlayıcıda görevi bul. Çalışıyorsa bekle, takıldıysa kartta Durdur'a bas; düğme çalışmazsa
    sağlayıcıdan sonlandır. Kart
    builder_stopped olunca kapat; operator_review olursa sonucun yarım kalmış olabileceğini bilerek incele.

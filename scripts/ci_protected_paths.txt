@@ -44,6 +44,7 @@ tools/office_pilot_kilit.py
 tools/test_pilot_kilit.py
 tools/office_pilot_durum.py
 tools/test_pilot_durum.py
+tools/test_pilot_kapanis.py
 tools/workflow_pin_check.py
 tools/office_pilot_sync.py
 tools/office_pilot_cloud.py

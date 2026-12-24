@@ -15,6 +15,10 @@ import office_pilot_sync as sync
 import office_stream as stream
 
 SOKET, SURE, KONTROL, ARA, PENCERE, GOVDE = 15, 90, 3, 2, 900, 262144
+KAPANIS = 5  # sn; kapanis okumasinin soket siniri, konsol yaniti bekler
+RET = {"kayit_yok": "Kart kapatılmadı: bu görevin günlük kaydı bulunamadı, oturum denetlenemedi. not_created seçmeyin; "
+                    "D-210 kılavuzundaki 'Günlük kaydı yok' adımlarını izleyin.",
+       "kart_degisti": "Kart kapatılmadı: denetim sürerken kart değişti. Kartı yeniden seçip güncel durumuna bakın."}
 ALANLAR = {"mode", "journal_id", "event_seq", "event_sha256", "source_sha"}
 BEYAN, BEYAN_VAKA = "saglayicida_goruldu", "durdur-beyan-"
 BITIS = ("exit", "error")
@@ -283,13 +287,68 @@ def vaka_uygun(body):
     return vaka.startswith(BEYAN_VAKA + body["task_id"]) if "bitis" in body else not vaka.startswith(BEYAN_VAKA)
 
 
-def engel(body):
-    """Kapanis kapisi: durdurma surerken her zaman; bitisi gorulmeyen ya da onceki surecten kalan kartta beyan yoksa kapali."""
+def kimlik_denetlenir(card):
+    """D-270: kimligi hic yazilmamis ya da saglayicinin baska kimlikle yanitladigi belirsiz kart."""
+    return bool(card) and card["verification"] in pilot.UNCERTAIN and (
+        not card["session_id"] or card["verification"] == "session_mismatch")
+
+
+def bitis_oku(task, sid):
+    """Yazilan oturumu bir kez okur. "": bitmis. Kurulus, kimlik, acilis zamani ve bitis tutmazsa ya da okunamazsa neden doner."""
+    kod, data, an, neden = None, {}, None, "dogrulanamadi"
+    try:
+        ilk = next((e.ts for e in pilot.events() if e.task_id == task), None)
+        if ilk is None:
+            neden = "kayit_yok"
+        else:
+            ilk = calendar.timegm(time.strptime(ilk, "%Y-%m-%dT%H:%M:%SZ"))
+            kod, yanit = istek("GET", onekli(sid), KAPANIS)
+            data = yanit or {}
+            an = zaman(data.get("created_at"), ilk, ilk)
+            if bizim(dict(session_id=sid), data) and an in ("sn", "ms") and data.get("status") in BITIS:
+                neden = ""
+    except Exception:
+        pass
+    yaz(": %s kapanis denetimi: get=%s durum=%s zaman=%s %s" % (
+        task, kod or "yok", sozcuk(data.get("status"), DURUMLAR), an or "yok", neden or "bitmis"))
+    return neden
+
+
+def denetlenir(body, card):
+    sid = body["provider_session_id"]
+    return body["outcome"] == "terminated" and bool(sid) and kimlik_denetlenir(card) and card["session_id"] in (None, sid)
+
+
+def denetle(body):
+    """D-270 ilk faz, pilot.LOCK DISINDA cagrilir: (okunan kart ve hedef, neden). Denetim gerekmiyorsa None."""
+    kart = pilot.lookup(body["task_id"])[:2]
+    if body["outcome"] == "terminated" and not kart[0]:
+        return kart, "kayit_yok"
+    with KILIT:
+        surer = body["provider_session_id"] in SURUYOR
+    return None if surer or not denetlenir(body, kart[0]) else (kart, bitis_oku(body["task_id"], body["provider_session_id"]))
+
+
+def engel(body, denetim):
+    """Kapanis kapisi, pilot.LOCK altinda ve agsiz; ret nedeni ya da False. Durdurma surerken her zaman; bitisi gorulmeyen ya da
+    onceki surecten kalan kartta beyan yoksa kapali. D-270: denetim yoksa ya da kart o arada degistiyse de kapali; beyan yerine gecmez."""
     with KILIT:
         s, surer = dict(kayit(body["task_id"])), body["provider_session_id"] in SURUYOR
-    if surer or s.get("bitti") or "bitis" in body:
-        return surer
-    return bool(s.get("gonderildi")) or onceki_surec(pilot.card_for(body["task_id"]))
+    if surer:
+        return True
+    kart = pilot.lookup(body["task_id"])[:2]
+    if denetim or denetlenir(body, kart[0]):
+        if not denetim or denetim[0] != kart:
+            return "kart_degisti"
+        if denetim[1]:
+            return denetim[1]
+    if s.get("bitti") or "bitis" in body:
+        return False
+    return bool(s.get("gonderildi")) or onceki_surec(kart[0])
+
+
+def ret_alani(neden):
+    return {"tail": RET[neden]} if neden in RET else {}
 
 
 def niyet(body, session, pairing):

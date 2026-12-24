@@ -1,0 +1,16 @@
+{
+ "decision": "D-270",
+ "builder": "devin",
+ "kriterler": {
+  "brief_uyumu": 5,
+  "test_kapsami": 5,
+  "fail_closed": 5,
+  "olcum_durustlugu": 5,
+  "limit_pay": 3,
+  "dokuman_tutarlilik": 5,
+  "gap_beyani": 5,
+  "trap_raporu": 5
+ },
+ "total": 38,
+ "not": "limit_pay 3: limit supersession var. office_control.py 4 satir degisti (O-1, beyanli). Ilk surum incelendi (yuksek 0 orta 2 dusuk 4); duzeltmenin delta incelemesi YAPILMADI. CI, Windows ve gercek tarayici olculmedi."
+}

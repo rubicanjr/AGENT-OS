@@ -327,10 +327,12 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                 return durdur.niyet(body, session, pairing)
             if inspecting and not pilot_review.hazir(task_id):  # onay yanmadan once
                 return reject("bad_pilot")
+            denetim = durdur.denetle(body) if closing else None  # D-270: saglayici, kilit alinmadan once okunur
             with pilot.LOCK:
-                if closing and durdur.engel(body):
+                neden = closing and durdur.engel(body, denetim)
+                if neden:
                     pairing.authorize(session, {}, False)
-                    return 409, {"error": "closure_conflict"}
+                    return 409, {"error": "closure_conflict", **durdur.ret_alani(neden)}
                 proof = body.get("approval")
                 approval = pairing.authorize(session, body, True)
                 if approval and approval[0] != 200:

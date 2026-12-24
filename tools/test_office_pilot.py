@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from email.message import Message
@@ -33,6 +34,10 @@ def paired():
 
 def intent(task, **extra):
     return dict(kind="pilot", decision_id="D-209", task_id=task, **extra)
+
+def bitmis(method, sid, sure=None):
+    """D-270: saglayici, yazilan kimligi bitmis oturum olarak dogrular."""
+    return 200, dict(org_id=control.durdur.kurulus(), session_id=sid, created_at=time.time(), status="exit")
 
 def confirm(call, body):
     return dict(body, confirm=True, approval=call(body)[1]["approval"])
@@ -111,6 +116,9 @@ class PilotTests(unittest.TestCase):
         env.start()
         os.environ[control.TDIR_ENV] = str(Path(self.tokens.name).resolve())
         self.addCleanup(env.stop)
+        saglayici = patch.object(control.durdur, "istek", bitmis)
+        saglayici.start()
+        self.addCleanup(saglayici.stop)
         self.task = "D205-OK"
         self.sha = evidence.source_sha()
         self.sid = "devin-" + "0" * 32
