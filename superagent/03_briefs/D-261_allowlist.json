@@ -1,0 +1,71 @@
+{
+ "decision": "D-261",
+ "operator_only": [],
+ "unfrozen": [
+  "tools/redaction.py",
+  "tools/agent_runner.py",
+  "tools/memory.py",
+  "tools/memory_recall.py",
+  "tools/privacy_log.py",
+  "tools/fleet.py",
+  "tools/compaction_policy.py",
+  "tools/test_agent_runner.py",
+  "scripts/ci_regression.txt",
+  "scripts/ci_protected_paths.txt",
+  "scripts/office_verifier_d261.ps1",
+  "superagent/03_briefs/D-261_BRIEF.md",
+  "superagent/03_briefs/D-261_allowlist.json",
+  "superagent/03_briefs/D-261_REPORT.md",
+  "superagent/03_briefs/D-261_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-261.json",
+  "superagent/04_docs_memory_context/qa_reports/D-261-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/redaction.py": "Yeni ortak maskeleme kaliplari ve testleri; dosya, ag, durum yok.",
+  "tools/agent_runner.py": "Ortak kalip; saglayiciya giden metin maskelenir.",
+  "tools/memory.py": "Ortak kalip; etiketler maskelenir; T2c.",
+  "tools/memory_recall.py": "Ortak kalip; e-posta, telefon, source; M17.",
+  "tools/privacy_log.py": "Ortak kalip; yeni test.",
+  "tools/fleet.py": "Ortak kalip; F13b.",
+  "tools/compaction_policy.py": "Ortak kalip; C15b, C15c.",
+  "tools/test_agent_runner.py": "R15, R16, R17 eklenir.",
+  "scripts/ci_regression.txt": "redaction ve privacy_log eklenir; asgari sayilar artar, azalma yok.",
+  "scripts/ci_protected_paths.txt": "tools/redaction.py eklenir, silme yok.",
+  "scripts/office_verifier_d261.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-261_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-261_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-261_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-261_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-261.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-261-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-261 satiri."
+ },
+ "limits": {
+  "tools/redaction.py": 200,
+  "tools/agent_runner.py": 295,
+  "tools/memory.py": 220,
+  "tools/memory_recall.py": 220,
+  "tools/privacy_log.py": 155,
+  "tools/fleet.py": 520,
+  "tools/compaction_policy.py": 200,
+  "tools/test_agent_runner.py": 185,
+  "scripts/ci_regression.txt": 38,
+  "scripts/ci_protected_paths.txt": 48,
+  "scripts/office_verifier_d261.ps1": 135,
+  "superagent/03_briefs/D-261_BRIEF.md": 190,
+  "superagent/03_briefs/D-261_allowlist.json": 90,
+  "superagent/03_briefs/D-261_REPORT.md": 130,
+  "superagent/03_briefs/D-261_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-261.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-261-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 366
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "redaction",
+  "journal_sha_unchanged"
+ ]
+}

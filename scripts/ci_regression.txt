@@ -5,14 +5,14 @@ office_dispatch 29
 role_gate 15
 office_bridge 27
 office_view 12
-compaction_policy 18
-memory_recall 16
-memory 15
+compaction_policy 20
+memory_recall 17
+memory 16
 skill_lint 12
 agent_packager 25
 incident_log 15
 independent_audit 10
-fleet 16
+fleet 25
 approvals 31
 teslim_plan 22
 yerel_kapi 25
@@ -22,7 +22,7 @@ review_prep 66
 office_health 65
 structured_output 32
 office_pairing 24
-test_agent_runner 13
+test_agent_runner 25
 workflow_pin_check 3
 test_pilot_genel 42
 test_pilot_tekrar 11
@@ -34,3 +34,5 @@ test_pilot_kilit 15
 test_pilot_durum 13
 test_office_pilot 42
 test_pairing_store 23
+redaction 37
+privacy_log 10

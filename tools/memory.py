@@ -2,7 +2,11 @@
 # memory.py - D-99 Memory Layer + D-101 provenance gate. Yalniz stdlib.
 # load() her run basinda, save() append-only, clear() SESSION_ONLY siler.
 # G5: PII/credential redaction. G9: UNVERIFIED ayri dosyaya, asla otomatik yuklenmez.
-import os, re, shutil, sys, tempfile, time
+import os, shutil, sys, tempfile, time
+try:
+    from redaction import mask_email, mask_phone, mask_secrets
+except ImportError:  # paket olarak ice aktarimda
+    from tools.redaction import mask_email, mask_phone, mask_secrets
 
 DEFAULT_PATH = os.environ.get("MEMORY_PATH", "MEMORY.md")
 UNVERIFIED_NAME = "UNVERIFIED_CLAIMS.md"
@@ -13,9 +17,6 @@ TIERS = ("T1", "T2", "T3", "UNVERIFIED")
 PROV_FIELDS = ("source_type", "source_id", "trust_tier", "verified")
 MAX_LESSON = 500
 MAX_INJECT = 6000  # [ESTIMATED] enjeksiyon tavani; asimda kirpilir ve isaretlenir
-CRED = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
-EML = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]{2,}")
-PHONE = re.compile(r"(?<!\d)(?:\+?\d{1,3}[ -]?)?\(?\d{3}\)?[ -]?\d{3}[ -]?\d{2,4}(?!\d)")
 UNVERIFIED_HEADER = (
     "# UNVERIFIED_CLAIMS - Dogrulanmamis Iddialar\n"
     "Scope: UNVERIFIED_ONLY (otomatik YUKLENMEZ; insan incelemesine acik)\n"
@@ -29,9 +30,7 @@ def now():
 
 def redact(text):
     # G5: credential -> [ENV:REDACTED], PII -> [PII_REDACTED]; sozdizimsel tarama
-    text = CRED.sub("[ENV:REDACTED]", str(text or ""))
-    text = EML.sub("[PII_REDACTED]", text)
-    return PHONE.sub("[PII_REDACTED]", text)
+    return mask_phone(mask_email(mask_secrets(text or "")))
 
 
 def strip_session(body):
@@ -97,7 +96,7 @@ class MemoryLayer:
             redact(provenance["source_type"]), redact(provenance["source_id"]),
             provenance["trust_tier"], provenance["verified"])
         line = "- [%s] %s | %s%s\n" % (now(), text, prov,
-                                       (" " + " ".join("#" + str(t) for t in tags)) if tags else "")
+                                       (" " + " ".join("#" + redact(t) for t in tags)) if tags else "")
         if provenance["verified"] is not True or provenance["trust_tier"] not in ("T1", "T2"):
             target = self.unverified_path()
             body = self._read(target)
@@ -165,6 +164,10 @@ def self_test():
     m.save("mail a@b.co token sk-ABCD1234EFGH dersi", provenance=T2)
     raw = m._read()
     ok.append(("T2 save PII/credential redaction", "[PII_REDACTED]" in raw and "[ENV:REDACTED]" in raw))
+    m.save("db postgres://u:Uydurma%s@db.local/x api_key=Uydurma%s commit 7bfe484180dc70e21fae02f2e8855f0eb4243d63 GEN-20261224-0001" % ("P4r", "K3y"), tags=["x@y.co"], provenance=T2); raw = m._read()
+    ok.append(("T2c D-261 baglanti cumlesi, atama ve etiket maskeli; SHA ve gorev kimligi aynen",
+               not any(s in raw for s in ("UydurmaP4r", "UydurmaK3y", "x@y.co"))
+               and "7bfe484180dc70e21fae02f2e8855f0eb4243d63 GEN-20261224-0001" in raw))
     ok.append(("T2b append-only eski satir korunur", "eski ders" in raw and raw.count("\n- [") >= 1))
     ok.append(("T3 session_only yazilir",
                m.save("gecici not", scope="session_only", provenance=T2)["status"] == "WRITTEN"

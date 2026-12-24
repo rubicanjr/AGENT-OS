@@ -4,14 +4,14 @@
 import json, os, re, sys, time, urllib.error, urllib.request
 try:
     from memory import MemoryLayer
+    from redaction import has_email, has_secret, mask_email, mask_secrets, mask_strict
     from structured_output import error_message, issue, repair_decision, validate_response
 except ImportError:  # paket olarak ice aktarimda
     from tools.memory import MemoryLayer
+    from tools.redaction import has_email, has_secret, mask_email, mask_secrets, mask_strict
     from tools.structured_output import error_message, issue, repair_decision, validate_response
 BANNED = ["İşte sonuç", "Iste sonuc", "Umarım yardımcı", "Umarim yardimci", "Bir yapay zeka modeli olarak",
           "Adım adım düşünelim", "Adim adim dusunelim", "Umarım bu yardımcı olur"]
-CRED = re.compile(r"(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|AKIA[0-9A-Z]{12,})")
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]{2,}")
 REQUIRED = ("agent_id", "version", "schema_version", "system_prompt", "guardrails",
             "tools", "memory_config", "privacy_contract", "ui_config", "metadata")
 EXIT, BACKENDS, LIVE_ENV, RETRY_CODES, RETRY_BACKOFF = {"exit", "quit", "cikis", "çıkış", "q"}, ("mock", "respan", "deep"), "AGENT_OS_LIVE", (429, 504), 1.0
@@ -23,9 +23,9 @@ ENV_MODEL = {"respan": ("RESPAN_MODEL", "gpt-6.2-sol:free"), "deep": ("DEEP_MODE
 def guardrail_check(text, pkg=None):
     # G-F10 v1: yasak ifade + credential sizintisi + PII; ret nedeni listesi doner
     t, hits = str(text or ""), [b for b in BANNED if b.lower() in str(text or "").lower()]
-    if CRED.search(t):
+    if has_secret(t):
         hits.append("credential_leak")
-    if ((pkg or {}).get("privacy_contract") or {}).get("pii_redaction") and EMAIL.search(t):
+    if ((pkg or {}).get("privacy_contract") or {}).get("pii_redaction") and has_email(t):
         hits.append("pii_unredacted")
     return hits
 
@@ -36,7 +36,7 @@ def scrub(text):
     for k in [os.environ.get(n) or "" for n in ENV_KEY.values()]:
         if len(k) >= 8:
             s = re.sub("|".join(re.escape(k[i:i + 8]) for i in range(len(k) - 7)), "[ENV:REDACTED]", s)
-    return CRED.sub("[ENV:REDACTED]", s)
+    return mask_strict(s)  # dar: JSON yanitinin alan degerini bozmaz
 
 
 def live_allowed():
@@ -101,6 +101,11 @@ class Runner:
         return {"selected": rt.get("default", "unknown"), "fallback": list(rt.get("fallback") or []),
                 "backend": backend, "model": model_name(backend), "binding": binding}
 
+    def _outbound(self, text, genis=True):
+        # D-261: giden metin maskelenir; sistem metni dar (sema ornegi bozulmaz); e-posta yalniz pii_redaction isterse
+        s = mask_secrets(scrub(text)) if genis else scrub(text)
+        return mask_email(s) if ((self.package or {}).get("privacy_contract") or {}).get("pii_redaction") else s
+
     def _call(self, backend, user_message):
         # G5: anahtar yalniz env; argv/log/trace/row'a yazilmaz
         key = os.environ.get(ENV_KEY[backend]) or ""
@@ -108,7 +113,7 @@ class Runner:
             return {"ok": False, "error": "NO_CREDENTIAL"}
         env, default = ENV_BASE[backend]
         body = json.dumps({"model": model_name(backend), "messages": [
-            {"role": "system", "content": self.context()}, {"role": "user", "content": str(user_message)}]}).encode("utf-8")
+            {"role": "system", "content": self._outbound(self.context(), genis=False)}, {"role": "user", "content": self._outbound(user_message)}]}).encode("utf-8")
         for attempt in (0, 1):
             req = urllib.request.Request((os.environ.get(env) or default).rstrip("/") + "/chat/completions", data=body,
                                          headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
