@@ -222,7 +222,7 @@ function setOnline(on, forget = false) {   // forget: yetki reddi; gorev de unut
 }
 const tail = (t) => String(t || "").split("\n").slice(-TAIL_MAX).join("\n") || "(bos)";
 // D-277: pilot_busy claim yazilmadan ve saglayici cagrilmadan doner; gonderilmedigi kesindir
-const MESGUL = "Gönderilmedi: açık bir görev kartı var ya da kart onay sırasında değişti. Açık kartı bitirip kapatın, sonra yeniden gönderin.";
+const MESGUL = "Gönderilmedi: başka bir istek işleniyor ya da kart onay sırasında değişti. Birkaç saniye bekleyip yeniden gönderin; yine olmazsa açık kartı kontrol edin.";
 function render(code, body) {
   const lines = ["HTTP " + code];
   if (body && body.kind) lines.push("kind=" + body.kind + "  exit=" + body.exit);
