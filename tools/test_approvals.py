@@ -23,6 +23,39 @@ def _slow(tc):
     return {"ok": True, "text": tc.get("name"), "tokens": 0}
 
 
+def _d265():
+    """D-265: checkpoint'e yazilan serbest metin maskeli; devam karari veren alanlar ve bellekteki mesajlar aynen."""
+    approvals = sys.modules.get("approvals") or sys.modules["tools.approvals"]
+    d, sha = "Uydurma" + "P4r", "7bfe484180dc70e21fae02f2e8855f0eb4243d63"
+    yol = ["tools/a.py", "C:\\x\\token=1a2b.md", "superagent/kisi@ornek.co/b.md"]
+    iz = json.dumps({"tests": {"passed": 5, "failed": 0}, "touched_files": yol, "sha": sha, "log": "db redis://u:%s@h/0" % d, "password": d}, indent=1)
+    msgs = [{"role": "system", "content": "token: %s1" % d}, {"role": "user", "content": "yaz a@b.co, commit " + sha},
+            {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "read", "arguments": '{"api_key": "%s"}' % d}}]},
+            {"role": "tool", "tool_call_id": "c1", "name": "read", "content": iz}, {"role": "tool", "content": {"secret": d, "touched_files": ["z.py"]}}]
+    once, dz = json.dumps(msgs), tempfile.mkdtemp(prefix="d265_ck_")
+    env0 = {k: os.environ.get(k) for k in ("CHECKPOINT_PATH", "CHECKPOINT_RESUME")}
+    os.environ.update(CHECKPOINT_PATH=os.path.join(dz, "checkpoint.json"), CHECKPOINT_RESUME="1")
+    try:
+        yazildi = approvals.pause_checkpoint(msgs, 2, "open_pr", 1, "v1")
+        with open(os.environ["CHECKPOINT_PATH"], encoding="utf-8") as f: ham = f.read()
+        ck, (ids, devam) = json.loads(ham), approvals.resume_existing(1, "v1")
+        beklenen = approvals.output_from_messages(msgs)
+        dongu = []; dongu.append(dongu)
+        try: red = approvals.save_checkpoint(None, {"messages": [{"role": "user", "content": dongu}]})
+        except (ValueError, RecursionError): red = "hata"
+        with open(os.environ["CHECKPOINT_PATH"], encoding="utf-8") as f: ayni = f.read() == ham
+        return [
+            ("D265-1 checkpoint'te gizli deger ve e-posta yok, SHA var", yazildi and d not in ham and "a@b.co" not in ham and ham.count(sha) == 2),
+            ("D265-2 devam bilgisi aynen: adim, test izi, dosya yollari", ids == {1, 2} and devam["tests"] == beklenen["tests"] and devam["touched_files"] == beklenen["touched_files"] == yol + ["z.py"]),
+            ("D265-3 kimlik ve yapi aynen", ck["step"] == 2 and ck["tool"] == "open_pr" and ck["completed_ids"] == ["c1", "c2"] and ck["messages"][2]["tool_calls"][0]["id"] == "c1"
+             and [m["role"] for m in ck["messages"]] == [m["role"] for m in msgs] and ck["messages"][3]["tool_call_id"] == "c1"),
+            ("D265-4 bellekteki mesajlar degismez", json.dumps(msgs) == once),
+            ("D265-5 maskelenemeyen durum sessiz gecmez, onceki dosya kalir", red == "hata" and ayni)]
+    finally:
+        for k, v in env0.items(): os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+        shutil.rmtree(dz, ignore_errors=True)
+
+
 def _d168():
     """D-168 kabul testleri: Abort / oturum onbellegi / sahte test izi araci CALISTIRMAZ.
     Harness kosulari sayacli sahte yurutucu kullanir; checkpoint gecici dizine yazilir ve silinir (T7)."""
@@ -146,7 +179,7 @@ def self_test():
          permission_class(["read_only", "write"]) == "write" and [c["name"] for c in t17[1]] == ["read_file"]),
         ("Test18 canli arac opt-in kapali",
          off["status"] == "DENIED" and on["status"] == "ALLOWED" and http["reason"] == "https_only"),
-    ] + _d168()
+    ] + _d168() + _d265()
     for name, passed in ok:
         print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(p for _, p in ok) else 1

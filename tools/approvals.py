@@ -6,8 +6,10 @@
 import fnmatch, json, os, sys
 from concurrent.futures import ThreadPoolExecutor
 try:
+    from redaction import mask_value
     from verification import verify_detail
 except ImportError:  # paket olarak ice aktarimda
+    from tools.redaction import mask_value
     from tools.verification import verify_detail
 _RAW = {"read_file": (0, 1, 1), "edit_file": (0, 1, 0), "run_tests": (0, 1, 0),
         "web_search": (0, 1, 1), "web_extractor": (0, 1, 1), "open_pr": (1, 0, 0),
@@ -92,12 +94,24 @@ def checkpoint_path_default():
     return os.environ.get("CHECKPOINT_PATH") or os.path.join(
         os.path.dirname(os.path.abspath(__file__)), CHECKPOINT_NAME)
 
+def _maskeli(state):
+    # D-265: yalniz messages icindeki serbest metin; devam karari veren alanlar (step, completed_ids, rep, arm, touched_files) aynen
+    def mesaj(m):
+        if not isinstance(m, dict): return mask_value(m)
+        out = {k: v if k in ("role", "name", "tool_call_id") else mask_value(v, k) for k, v in m.items() if k not in ("content", "tool_calls")}
+        if "content" in m: out["content"] = mask_value(m["content"], keep=("touched_files",) if m.get("role") == "tool" else ())
+        if "tool_calls" in m: out["tool_calls"] = [
+            dict(mask_value(c), **{k: c[k] for k in ("id", "type") if k in c}) if isinstance(c, dict) else mask_value(c) for c in m["tool_calls"] or []]
+        return out
+    return dict(state, messages=[mesaj(m) for m in state["messages"]]) if isinstance(state, dict) and state.get("messages") else state
+
 def save_checkpoint(path, state):
-    """0600, symlink reddi, atomik replace."""
+    """0600, symlink reddi, atomik replace. Maskelenemeyen durum yazilmaz, hata cagirana cikar."""
     path = path or checkpoint_path_default()
     if os.path.islink(path):
         return False
     try:
+        state = _maskeli(state)
         fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(state, f, ensure_ascii=False, sort_keys=True, default=str)

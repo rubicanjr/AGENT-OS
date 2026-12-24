@@ -2,7 +2,8 @@
 # incident_log.py - D-112/113 incident-learn loop. Yalniz stdlib; LLM cagrisi yok.
 # record -> classify -> bump -> promote -> activate -> brief_header. Append-only guard.
 import json, os, shutil, sys, tempfile, time
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from redaction import mask_value
 INCIDENTS = os.path.join(HERE, "incidents.jsonl")
 PLAYBOOK = os.path.join(os.path.dirname(HERE), "superagent", "00_charter", "OPS_PLAYBOOK.md")
 REGISTRY, UNKNOWN, RULE, GAP = os.path.join(HERE, "models_registry.json"), "INC-00", "RULE-", "[CAPABILITY_GAP: model_access_unverified]"
@@ -30,6 +31,9 @@ def _read(p):
 def _append(p, line):
     with open(p, "a", encoding="utf-8") as f: f.write(line)
 def _load(p): return [r for r in (json.loads(l) if l.strip() else None for l in _read(p).splitlines()) if isinstance(r, dict)]
+def _satir(rec):  # D-265: yalniz serbest metin maskelenir; kimlik, sayi, durum ve eski satirlar aynen
+    rec.update({k: mask_value(rec[k]) for k in ("symptom", "root_cause", "fix", "prevention_rule") if k in rec})
+    return json.dumps({k: rec.get(k, "") for k in FIELDS}, ensure_ascii=False) + "\n"
 def write_guard(mode="a"):
     # append-only sozlesmesi: 'a'/'ab' disindaki mod (w/x/r+) reddedilir
     return {"status": "ALLOWED", "mode": mode} if mode in ("a", "ab") else {"status": "REJECTED", "reason": "append_only_violation", "mode": mode}
@@ -48,7 +52,7 @@ def record(symptom, decision_ref="", surface="tool", class_id=None, root_cause="
            "root_cause": root_cause, "fix": fix, "prevention_rule": prevention_rule or TAX[cid][2],
            "recurrence_count": recurrence(cid, path) + 1, "status": "OPEN"}
     if write_guard()["status"] != "ALLOWED": return {"status": "REJECTED", "reason": "append_only", "record": None}
-    _append(path, json.dumps({k: rec[k] for k in FIELDS}, ensure_ascii=False) + "\n")
+    _append(path, _satir(rec))
     return {"status": "WRITTEN", "reason": None, "record": rec}
 def promote(cid, playbook=None):
     # idempotent: ayni class icin tek DRAFT satiri
@@ -76,7 +80,7 @@ def activate(rule_id, approved_by, playbook=None, incidents=None):
         src = next((r for r in reversed(rows) if r.get("class_id") == cid), None)
         if src:
             rec = dict(src, status="ACTIVE", ts=_now())
-            _append(inc, json.dumps({k: rec.get(k, "") for k in FIELDS}, ensure_ascii=False) + "\n")
+            _append(inc, _satir(rec))
     return {"status": st, "reason": None, "rule_id": rid}
 def _rules(playbook=None):
     # {rule_id: {class_id, prevention, active}} - PROMOTE/ACTIVATE satirlarindan turetilir
@@ -136,7 +140,10 @@ def self_test():
                and any(r.get("class_id") == "INC-01" and r.get("status") == "ACTIVE" for r in _load(inc))))
     if promote("INC-09", pb): activate(RULE + "INC-09", "kullanici", pb, inc)
     ok.append(("I8 requires_payment=true -> routing uyari", "ROUTING UYARI" in brief_header(pb, reg, inc) and "gpt-6-luna" in brief_header(pb, reg, inc)))
-    before = _read(inc)
+    p2, sir = os.path.join(base, "i2.jsonl"), "Uydurma" + "P4r"; eski = json.dumps(dict({k: "" for k in FIELDS}, class_id="INC-05", status="OPEN", symptom="password=" + sir, prevention_rule="api_key=" + sir)) + "\n"; _append(p2, eski)
+    r = record("cwd db redis://u:%s@h/0" % sir, "D-265", class_id=None, root_cause="yaz a@b.co", fix='{"secret": "%s"}' % sir, prevention_rule="token: %s1" % sir, path=p2)["record"]; activate("INC-05", "kullanici", pb, p2); g = _read(p2); ok.append(("I16 D-265 yeni satirlar maskeli, eski satir bayt-ayni, sinif ham metinden", g.startswith(eski) and sir not in g[len(eski):] and "a@b.co" not in g
+               and len(_load(p2)) == 3 and r["class_id"] == "INC-01" and r["decision_ref"] == "D-265" and r["recurrence_count"] == 1))
+    before = _read(inc); ok.append(("I17 D-265 sinif tablosu metinleri maskeden aynen gecer", all(mask_value(v[2]) == v[2] for v in TAX.values())))
     ok.append(("I7 rewrite/silme reddi", write_guard()["status"] == "ALLOWED" and write_guard("w")["status"] == "REJECTED"
                and delete_guard(inc)["status"] == "REJECTED" and _read(inc) == before))
     import skill_lint
