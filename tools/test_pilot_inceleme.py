@@ -47,7 +47,7 @@ class IncelemeTests(unittest.TestCase):
                   patch.dict(os.environ, {stream.ENV: str(self.path), "DEVIN_API_KEY": "", "DEVIN_ORG_ID": "",
                                           "AGENT_OS_PILOT_QUOTA_ONLY": "",
                                           control.TDIR_ENV: str(Path(tokens.name).resolve())}),
-                  patch.object(pilot.threading, "Thread"),
+                  patch.object(pilot, "threading"),  # genel Thread DEGIL: Windows subprocess kendi okuyucusunu acar
                   patch.object(pilot, "remote_master_sha", side_effect=lambda: self.master)):
             p.start()
             self.addCleanup(p.stop)
