@@ -62,9 +62,15 @@ _GIRIS_DUZ = re.compile(r"(?:[~≤≥+]?(?:\d{1,3}(?:[.,]\d{3})+|\d{1,7}(?:/\w+)
                         r"|(?:[A-Za-z_]\w{0,40}\.){1,6}[A-Za-z_]\w{0,40}|[a-z]{0,20}(?:[Tt]oken|[Pp]assword|[Ss]ecret|[Kk]ey)\d{0,2})(?![\w@!#$%^*+?/=-])")
 # yalniz "ad: deger" duz yazisinda: "Windows-11", "TEST-01", "PR#114", "v1/secrets", "round2"
 _GIRIS_YAZI = re.compile(r"(?:[A-Z]?[^\W\dA-Z_]{2,}\d|(?=\D*(?:\d{1,3}\D+)*(?:\d{1,3})?\Z)(?:[A-Z]?[^\W\dA-Z_]+|[A-Z]{1,8}|[A-Za-z]\d|\d{1,3})(?:[-_/#](?:[A-Z]?[^\W\dA-Z_]+|[A-Z]{1,8}|[A-Za-z]\d|\d{1,3})){1,8})[.:]?\Z")
+_TIRNAKLI, _YALIN = re.compile(r"[^\r\n\"']*"), re.compile(r"[^\s;&\"'`|]*")  # D-276: kapatilan degerin sonu; 200 karakterden uzun deger de tam kapanir
 _GIRIS_GUC = re.compile(r"\d|\w[!@#*+?]|[a-z][A-Z]\w*?[a-z][A-Z]")  # rakam, isaret ya da iki ic buyuk harf (JavaScript, OneDrive degil)
 # "desk-Setup2024": bilinen sozcuk + Buyuk harfle baslayan ad (en cok 19 karakter, sonda en cok 4 rakam + 1 harf)
 _GIRIS_SK = re.compile(r"(?<![A-Za-z0-9])((?:[Dd][eiu]|[MmTt]a|[Rr]i|[Kk]io|[Ss]ubta|[Aa]steri)sk)-(?=(?![A-Za-z0-9]{20})(?:[A-Z][a-z]{2,}){1,3}\d{0,4}[a-z]?(?![A-Za-z0-9]))")
+
+
+def _ad_deger(m):
+    v = m.group(3) or m.group(4)
+    return bool(_GIRIS_GUC.search(v) and not _GIRIS_DUZ.match(v) and not (m.group(4) and m.group(1).rstrip().endswith(":") and _GIRIS_YAZI.match(v)))
 
 
 def giris_gizli(text):
@@ -72,8 +78,7 @@ def giris_gizli(text):
     s = str(text if text is not None else "")
     if has_secret(_GIRIS_SK.sub(r"\1_", s)): return True
     for m in _GIRIS_AD.finditer(s):
-        v = m.group(3) or m.group(4)
-        if _GIRIS_GUC.search(v) and not _GIRIS_DUZ.match(v) and not (m.group(4) and m.group(1).rstrip().endswith(":") and _GIRIS_YAZI.match(v)): return True
+        if _ad_deger(m): return True
     return False
 
 
@@ -81,6 +86,17 @@ def mask_secrets(text, mark="[ENV:REDACTED]"):
     """Genis: dar kume + adi parola/anahtar/token olan alanlar. Yazma yollari ve kullanici mesaji icin."""
     s = _QUOTED.sub(lambda m: m.group(1) + m.group(2) + mark + m.group(2), mask_strict(text, mark))
     return _COLON.sub(lambda m: m.group(1) + mark, _ASSIGN.sub(lambda m: m.group(1) + mark, s))
+
+
+def mask_ekran(text, mark="[ENV:REDACTED]"):
+    """D-276 yalniz ekrana giden kopya: genis kume + konsolun reddettigi ad=deger (parola, sifre...). Ham metin ve SHA256 cagiranda kalir."""
+    s, son, parca = mask_secrets(text, mark), 0, []
+    for m in _GIRIS_AD.finditer(s):
+        bas = m.start(3) if m.group(3) else m.start(4)
+        if bas < son or not _ad_deger(m): continue
+        parca += [s[son:bas], mark]
+        son = (_TIRNAKLI if m.group(3) else _YALIN).match(s, bas).end()
+    return "".join(parca) + s[son:]
 
 
 def mask_email(text, mark="[PII_REDACTED]"):

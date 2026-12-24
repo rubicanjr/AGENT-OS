@@ -37,6 +37,7 @@ tools/test_pilot_inceleme.py
 tools/office_pilot_kurtarma.py
 tools/test_pilot_kurtarma.py
 tools/test_gizli_girdi.py
+tools/test_gizli_ekran.py
 tools/office_pilot_durdur.py
 tools/test_pilot_durdur.py
 tools/test_pilot_iz.py

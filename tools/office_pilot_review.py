@@ -98,7 +98,7 @@ def karar(ozet):
 
 
 def sonuc(task, fetch=pilot.api):
-    """Yanit anahtarlari TAM: {durum, karar, gerekce, oturum}. Bag ya da SHA tutmazsa sonuc gosterilmez."""
+    """Yanit anahtarlari TAM: {durum, karar, gerekce, oturum} (+ maskeli: D-276). Bag ya da SHA tutmazsa sonuc gosterilmez."""
     rid = kimlik(task)
     with pilot.locked() as (_, (cards, _, window)):
         ana, inc = cards.get(task), cards.get(rid) if rid else None
@@ -114,4 +114,5 @@ def sonuc(task, fetch=pilot.api):
     if inc["verification"] not in ("operator_review", "closed_accepted"):
         return dict(yanit, durum="alinamadi")
     verdict, gerekce = karar(ozet_oku(inc, fetch))
-    return dict(yanit, durum="bitti", karar=verdict, gerekce=gerekce)
+    kopya = pilot.ekran(gerekce)
+    return dict(yanit, durum="bitti", karar=verdict, gerekce=kopya, **({"maskeli": True} if kopya != gerekce else {}))

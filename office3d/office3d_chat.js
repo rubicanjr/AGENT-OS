@@ -45,9 +45,11 @@ const context = mk("div", "chat-hint");
 ui.log.parentElement?.insertBefore(context, ui.log);
 export function showTask(text) { context.textContent = text; }
 function push(cls, txt) {
-  ui.log.append(mk("div", "chat-msg " + cls, txt));
+  const node = mk("div", "chat-msg " + cls, txt);
+  ui.log.append(node);
   while (ui.log.children.length > MAXMSG) ui.log.firstChild.remove();
   ui.log.scrollTop = ui.log.scrollHeight;
+  return node;
 }
 const tail = (t) => String(t || "").split("\n").slice(-TAIL_MAX).join("\n");
 let pendingCard = null;
@@ -59,7 +61,7 @@ export function bindChat(controller) {
   });
   ui.input.addEventListener("input", () => invalidate());
 }
-async function postChat(body, version) {
+async function postChat(body, version, balloon) {
   if (badge.stale) { push("chat-sys", "Güncel değil · görev verisi bekleniyor"); return; }
   // Control lets an explicit decision in the text override the form default.
   const option = consoleUI.task.selectedOptions?.[0];
@@ -80,6 +82,8 @@ async function postChat(body, version) {
     });
     r = { code: res.status, body: await res.json() };
   } catch { if (current(version)) push("chat-sys", "KONSOL OFFLINE"); return; }
+  // D-276: reddedilen deger balonda kalmaz; ekran bu arada degisse de silinir
+  if (balloon && r.body?.error === "message_contains_secret") balloon.textContent = "(mesaj silindi: anahtar veya parola biçimli değer vardı)";
   if (!current(version)) return;
   const b = r.body || {};
   if (b.clarify) { push("chat-sys", "netleştirme: " + b.clarify); return; }
@@ -131,9 +135,9 @@ function sendCurrent() {
   const text = ui.input.value.trim();
   if (!text) return;
   ui.input.value = "";
-  push("chat-user", text);
+  const balloon = push("chat-user", text);
   postChat({ kind: "chat", text, task_id: consoleUI.task.value,
-             decision_id: consoleUI.did.value.trim() }, invalidate());
+             decision_id: consoleUI.did.value.trim() }, invalidate(), balloon);
 }
 ui.send.addEventListener("click", sendCurrent);
 ui.input.addEventListener("keydown", (e) => { if (e.key === "Enter") sendCurrent(); });

@@ -15,6 +15,7 @@ from pathlib import Path
 import d205_evidence as evidence
 import office_pilot_sync as sync
 import office_stream as stream
+from redaction import mask_ekran
 
 DECISION = "D-209"
 TASK = re.compile(r"D205-[A-Z0-9][A-Z0-9_-]{0,17}")
@@ -504,9 +505,14 @@ def ci_check_runs(sha, openconn=None):
     CI_CACHE[sha] = (now, sonuc)
     return dict(sonuc)
 
+def ekran(metin):
+    """D-276: ekrana giden kopya. Ham metin yalniz bellekte; SHA256 ve kart baglari ham metinden hesaplanir."""
+    anahtar = os.environ.get("DEVIN_API_KEY") or ""
+    return mask_ekran(metin.replace(anahtar, "[ENV:REDACTED]") if len(anahtar) >= 8 else metin)
+
 def detail(task, fetch=api, ci=ci_check_runs):
     """D-249 M4: yalniz GEN + operator_review/closed_* karti icin sonuc. Yanit anahtarlari TAM:
-    {summary, summary_sha256, ci, detail_nonce} ya da hata. Saglayici ham cevabi asla donmez (r1 O-3)."""
+    {summary, summary_sha256, ci, detail_nonce} (+ maskeli: D-276, yalniz deger kapatildiysa) ya da hata. Saglayici ham cevabi asla donmez (r1 O-3)."""
     card, target, _ = lookup(task)
     require(card and TASK_GEN.fullmatch(card["task_id"]) and target and "summary_sha256" in card)
     require(card["verification"] in ("operator_review", "closed_accepted", "closed_rejected"))
@@ -516,8 +522,9 @@ def detail(task, fetch=api, ci=ci_check_runs):
     ozet = output.get("summary") if isinstance(output, dict) else None
     if not isinstance(ozet, str) or sha256(ozet.encode("utf8")).hexdigest() != card["summary_sha256"]:
         return {"error": "summary_mismatch"}
-    return {"summary": ozet, "summary_sha256": card["summary_sha256"], "ci": ci(card["source_sha"]),
-            "detail_nonce": issue_nonce(task, target["event_sha256"])}
+    kopya = ekran(ozet)
+    return {"summary": kopya, "summary_sha256": card["summary_sha256"], "ci": ci(card["source_sha"]),
+            "detail_nonce": issue_nonce(task, target["event_sha256"]), **({"maskeli": True} if kopya != ozet else {})}
 
 def close_task_review(body, confirmed):
     """D-249 M5: operator kabul/ret — yalniz GEN + WAITING_DECISION/operator_review. Ayri kapali sema (Y-1)."""

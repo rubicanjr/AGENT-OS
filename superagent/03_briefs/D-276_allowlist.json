@@ -1,0 +1,71 @@
+{
+ "decision": "D-276",
+ "operator_only": [],
+ "unfrozen": [
+  "tools/redaction.py",
+  "tools/office_pilot.py",
+  "tools/office_pilot_review.py",
+  "office3d/office3d_console.js",
+  "office3d/office3d_chat.js",
+  "tools/test_gizli_ekran.py",
+  "scripts/office3d_d276_test.mjs",
+  "scripts/ci_verify.sh",
+  "scripts/ci_regression.txt",
+  "scripts/ci_protected_paths.txt",
+  "scripts/office_verifier_d276.ps1",
+  "superagent/03_briefs/D-276_BRIEF.md",
+  "superagent/03_briefs/D-276_allowlist.json",
+  "superagent/03_briefs/D-276_REPORT.md",
+  "superagent/03_briefs/D-276_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-276.json",
+  "superagent/04_docs_memory_context/qa_reports/D-276-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/redaction.py": "mask_ekran, _ad_deger (giris_gizli'den ayrildi, davranis ayni) ve iki sinir ifadesi; yeni gizli deger kalibi yok.",
+  "tools/office_pilot.py": "Yalniz mask_ekran importu, ekran() ve detail() yaniti; SHA256 karsilastirmasi ham metinde kalir.",
+  "tools/office_pilot_review.py": "Yalniz sonuc() icinde gerekcenin ekran kopyasi.",
+  "office3d/office3d_console.js": "Maskeli bildirimi (kart, inceleme, karar penceresi) ve clearRejected.",
+  "office3d/office3d_chat.js": "Reddedilen balonun silinmesi.",
+  "tools/test_gizli_ekran.py": "Yeni cevrimdisi testler E1-E7; degerler uydurma.",
+  "scripts/office3d_d276_test.mjs": "Yeni ekran testleri Y1-Y7, M1-M3.",
+  "scripts/ci_verify.sh": "Yalniz office3d_d276_test satiri.",
+  "scripts/ci_regression.txt": "Yalniz test_gizli_ekran 7 satiri; silme ve azaltma yok.",
+  "scripts/ci_protected_paths.txt": "Yalniz yeni test dosyasi; silme yok.",
+  "scripts/office_verifier_d276.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-276_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-276_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-276_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-276_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-276.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-276-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-276 satiri."
+ },
+ "limits": {
+  "tools/redaction.py": 330,
+  "tools/office_pilot.py": 880,
+  "tools/office_pilot_review.py": 170,
+  "office3d/office3d_console.js": 780,
+  "office3d/office3d_chat.js": 150,
+  "tools/test_gizli_ekran.py": 140,
+  "scripts/office3d_d276_test.mjs": 90,
+  "scripts/ci_verify.sh": 90,
+  "scripts/ci_regression.txt": 43,
+  "scripts/ci_protected_paths.txt": 56,
+  "scripts/office_verifier_d276.ps1": 135,
+  "superagent/03_briefs/D-276_BRIEF.md": 140,
+  "superagent/03_briefs/D-276_allowlist.json": 80,
+  "superagent/03_briefs/D-276_REPORT.md": 160,
+  "superagent/03_briefs/D-276_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-276.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-276-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 372
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_stream",
+  "journal_sha_unchanged"
+ ]
+}

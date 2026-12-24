@@ -4,6 +4,7 @@ const CTL = "http://127.0.0.1:8767", BRIDGE = "http://127.0.0.1:8765";
 const DID_RE = /^D-[0-9]{3}$/, TAIL_MAX = 40;
 const ERR = { 0: "KONSOL OFFLINE — sunucu erisilemez", 401: "Oturum geçersiz. OFIS_AC ile yeniden açın.", 403: "ORIGIN REDDEDILDI" };
 const BELIRSIZ = "Gönderildi mi bilinmiyor. Yeniden göndermeyin; karta ve sağlayıcı ekranına bakın.";   // D-264: sunucudaki metinle ayni
+const MASKELI = " · gizli değer maskelendi";   // D-276: sunucu yalniz ekran kopyasini maskeler, SHA256 ham metnindir
 let session = "", gateAllowed = false, revision = 0;
 let rows = [], selected = null;
 const invalidators = new Set();
@@ -366,9 +367,9 @@ function showPilot(card, target) {
     "Kaynak commit CI  " + (det && det.ci ? "ubuntu " + det.ci.ubuntu + " · windows " + det.ci.windows : !okunur ? "sonuç bekleniyor" : detailFailed ? "okunamadı" : "getiriliyor…"),
     "Builder  " + (card.session_id || "Oturum doğrulanmadı"),
     "Değişen dosya  " + (fc >= 0 ? String(fc) : "?") + fcUyari,
-    "Builder özeti (" + (det && det.summary ? "sha256 doğrulandı" : "henüz yok") + ")",
+    "Builder özeti (" + (det && det.summary ? "sha256 doğrulandı" : "henüz yok") + ")" + (det?.maskeli ? MASKELI : ""),
     det && det.summary ? det.summary : "(sonuç burada görünecek — metin journal'a yazılmaz)",
-    ...(ins ? ["", "İnceleme (ayrı Devin oturumu, bağımsız değil)  " + inspectText(ins)] : []),
+    ...(ins ? ["", "İnceleme (ayrı Devin oturumu, bağımsız değil)  " + inspectText(ins) + (ins.maskeli ? MASKELI : "")] : []),
     ...(ins?.durum === "bitti" ? [ins.gerekce || "(gerekçe yazılmadı)"] : [])
   ] : [
     "D-205 · " + card.task_id + " · " + card.state,
@@ -408,7 +409,7 @@ async function fetchDetail(card, target) {
       body: JSON.stringify({ task_id: card.task_id, detail: true }), signal: readSignal(40000) });
     if (!mine()) return;
     if (r.code === 200 && r.body?.summary && r.body.detail_nonce) {
-      reviewState = { task: card.task_id, summary: r.body.summary, ci: r.body.ci || null,
+      reviewState = { task: card.task_id, summary: r.body.summary, maskeli: r.body.maskeli === true, ci: r.body.ci || null,
         nonce: r.body.detail_nonce, journal_id: target.journal_id, event_seq: target.event_seq,
         event_sha256: target.event_sha256, source_sha: card.source_sha, summary_sha256: r.body.summary_sha256 };
     } else failed();
@@ -467,7 +468,7 @@ async function reviewPilot(outcome) {
     summary_sha256: st.summary_sha256, outcome, detail_nonce: st.nonce };
   const ozet = st.summary.length > 900 ? st.summary.slice(0, 900) + "…" : st.summary;
   const ins = inspectState ? "\n\nİnceleme: " + inspectText(inspectState) : "";
-  if (!window.confirm("Özet:\n" + ozet + ins + "\n\nKarar: " + outcome.toUpperCase() + " — devam?")) return;
+  if (!window.confirm("Özet" + (st.maskeli ? MASKELI : "") + ":\n" + ozet + ins + "\n\nKarar: " + outcome.toUpperCase() + " — devam?")) return;
   const valid = () => current(version) && reviewState === st && pilotTask === st.task;
   try {
     let r = await call("/intent", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
@@ -503,12 +504,22 @@ async function refreshPilot() {
     ui.pilot.hidden = false;
   }
 }
+// D-276: sunucu hangi alanin gizli deger tasidigini soylemez; istekteki serbest alanlarin hepsi silinir. Sonradan yazilan metin kalir.
+function clearRejected(kind, sent) {
+  for (const [key, field] of { pilot: [["task_text", ui.gText]], commit: [["message", ui.msg]],
+    emit: [["task_id", ui.eTask], ["role", ui.eRole], ["action", ui.eAct], ["status", ui.eSt]] }[kind] || [])
+    if (sent[key] && field.value.includes(sent[key]) && !(selected && field === ui.eTask))   // secili kartin kimligi panodan gelir
+      field.value = field === ui.eSt ? "OK" : field === ui.eRole ? selected?.[3] || "" : "";
+  ui.warn.textContent = "Gizli değer alandan silindi";
+}
 async function post(kind, did, version) {
+  const first = intentBody(kind, did);
   let r = await call("/intent", {
     method: "POST",
     headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
     body: JSON.stringify(intentBody(kind, did))
   });
+  if (r.body?.error === "message_contains_secret") clearRejected(kind, first);
   if (!current(version)) return;
   if (r.body?.needs_confirm) {
     const body = intentBody(kind, did);
