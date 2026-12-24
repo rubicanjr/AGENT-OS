@@ -1,0 +1,48 @@
+{
+ "decision_id": "D-250",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "8e057f2037d9f47bd34fb3392750b320a7608191",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 3,
+ "report_sha256": "98192c4266f17390cf53592c9c687961522090d364d143fa32b5fab5588ca590",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Delta zinciri: on inceleme 3bfaca5 (yuksek 0 orta 3 dusuk 4) -> final 8e057f2 (yuksek 0 orta 1 dusuk 3). O-250-1 kapanisi: gercek Windows dogrulamasi kullanici makinesinde olculdu (rapor) + windows CI run URL raporda. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
+ "kanit": [
+  {
+   "komut": "git diff --name-status 3bfaca520a411298307d2db797019b26ef8b6bf6..8e057f2037d9f47bd34fb3392750b320a7608191",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -3 8e057f2037d9f47bd34fb3392750b320a7608191 && git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"_is_nt\\|def private_path\" -A 10 tools/office_control.py | head -50",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^import\\|^from\" tools/office_control.py tools/test_pilot_genel.py tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"control\" tools/office_pilot.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"D-250\" superagent/00_charter/DECISION_LOG.md | tail -4",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/office_control.py tools/office_pilot.py office3d/office3d_console.js tools/test_pilot_genel.py scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "grep -c \"def test_\" tools/test_pilot_genel.py && grep -n \"ci_regression\" scripts/ci_verify.sh | head -5",
+   "exit": 0
+  }
+ ]
+}

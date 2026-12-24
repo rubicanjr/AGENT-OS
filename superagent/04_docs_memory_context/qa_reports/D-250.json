@@ -1,0 +1,10 @@
+{
+ "decision": "D-250",
+ "builder": "devin",
+ "kriterler": {
+  "brief_uyumu": 5, "test_kapsami": 5, "fail_closed": 5, "olcum_durustlugu": 5,
+  "limit_pay": 3, "dokuman_tutarlilik": 3, "gap_beyani": 5, "trap_raporu": 5
+ },
+ "total": 36,
+ "not": "limit_pay 3: test limiti supersession ile artirildi (beyanli). dokuman 3: D-250-1 duzeltmesi review sonrasi yapildi. dogruluk icin bagimsiz review var (deepseek, yuksek 0)."
+}
