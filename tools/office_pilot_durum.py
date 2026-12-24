@@ -125,6 +125,8 @@ def _okuma(card, kart_yasi, stop):
     metin = HATA[hata] if hata else k.get("durum") or "İlk okuma bekleniyor"
     if stop and stop.get("durum") == "suruyor":
         metin = "Durdurma sürüyor; ofisi kapatmayın"  # D-254: kapatmak DELETE sonucunu kaybettirir
+    elif sessiz > DURDU and stop and (stop.get("gonderildi") or stop.get("bitti")):
+        metin = "Okuma durdu; önce Durdurma satırına bakın"  # durdurma sonucu yalniz bellekte; kapatma onerilmez
     elif sessiz > DURDU:
         metin = "Okuma durdu; OFIS_KAPAT, sonra OFIS_AC"
     elif sessiz > GECIKTI and hata not in ("yetki", "hiz"):

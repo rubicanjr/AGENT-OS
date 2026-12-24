@@ -175,7 +175,9 @@ class DurumTests(unittest.TestCase):
                 self.assertEqual(self.son(stop=stop), metin)
         self.an += 421
         self.assertEqual(self.son(stop=dict(bos, durum="suruyor")), "Durum  Durdurma sürüyor; ofisi kapatmayın")
-        self.assertEqual(self.son(stop=dict(bos, durum="belirsiz", gonderildi=True)), DURDU)
+        for ek in (dict(gonderildi=True), dict(bitti=True)):
+            self.assertEqual(self.son(stop=dict(bos, durum="belirsiz", **ek)), "Durum  Okuma durdu; önce Durdurma satırına bakın")
+        self.assertEqual(self.son(stop=bos), DURDU)
         durdur.SURUYOR.add(SID)  # gercek /pilot yolu stop alanini iletir
         yanit = self.istemci()(dict(task_id="GEN-01"))[1]
         self.assertEqual((yanit["stop"]["durum"], yanit["calisma"][2]), ("suruyor", "Durum  Durdurma sürüyor; ofisi kapatmayın"))

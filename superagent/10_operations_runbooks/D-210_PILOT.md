@@ -73,7 +73,7 @@ Yalnız bilgi verir; kartı değiştirmez, düğmeleri açıp kapatmaz. Son okum
 | Ekranda | Yapılacak |
 |---|---|
 | Okuma gecikti | Bekle; ofis kendisi yeniden dener |
-| Okuma durdu | OFIS_KAPAT, sonra OFIS_AC. Kart aynı oturumdan toplanır, yeni oturum açılmaz |
+| Okuma durdu | "önce Durdurma satırına bakın" yazıyorsa onu uygula. Yoksa OFIS_KAPAT, sonra OFIS_AC. Kart aynı oturumdan toplanır, yeni oturum açılmaz |
 | Anahtarın yetkisi yok, ayar eksik | Anahtarı veya ayarı düzelt, sonra OFIS_KAPAT ve OFIS_AC |
 | Durdurma sürüyor; ofisi kapatmayın | En çok 90 saniye bekle, sonra Durdurma satırını izle |
 | Beklenenden uzun sürüyor | Sağlayıcı ekranında görevi bul; takıldıysa Durdur |

@@ -85,6 +85,7 @@ D-252'ye bu iş için eklenen `baslat(fetch=None)` parametresi kullanılmaz: `ma
 | ≤120 sn | Görev açılıyor / çalışıyor / sürdürülüyor, "Oturum yanıt verdi, sonuç işleniyor", hata metni ya da "İlk okuma bekleniyor" |
 | 121-420 sn | "Okuma gecikti; ofis kendisi yeniden dener". Son hata `yetki` veya `hiz` ise o hatanın metni kalır |
 | >420 sn | "Okuma durdu; OFIS_KAPAT, sonra OFIS_AC" |
+| >420 sn, durdurma istendi veya bitiş görüldü | "Okuma durdu; önce Durdurma satırına bakın" |
 
 Durdurma sürüyorsa bu tablo yerine "Durdurma sürüyor; ofisi kapatmayın" yazılır.
 
