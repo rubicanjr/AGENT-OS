@@ -59,3 +59,11 @@ T1 dondurulmuş dosyaya yazılmadı · T4 yalnız koşulan ölçümler yazıldı
 - Brief'teki gap'ler: kişi adı, `tracing.py`, ofis günlüğü, konsol `emit`, `incidents.jsonl`, `checkpoint.json`, sistem metninde ad=değer.
 - `superagent/00_charter/MEMORY_RECALL.md` satır ve test sayısı (218, M16) eskidi; kapsam dışı.
 - DECISION_LOG satırı kapanışta yazılır; LIMIT SUPERSESSION (`agent_runner.py` 285→295, `ci_regression.txt` 36→38, `DECISION_LOG.md` 362→366) orada beyan edilir.
+
+## Kapanış: delta inceleme (deepseek, `f90b27b`: yüksek 0, orta 0, düşük 4)
+Bir önceki deneme hiçbir komut koşmadığı için kayda alınmadı; onun "node-sk- açık kalır", "süre patlar" ve "desk- bozulur" iddiaları ölçüldü, üçü de yanlıştı (100 KB üstü on zorlayıcı girdi en çok 0,19 sn).
+
+- D-1 beyan: geniş maskeleme 1-7 haneli sayısal değeri (`api_key=1234567`) atlar; önceki kalıplar da yakalamıyordu.
+- D-2 kabul: dokuz sözcük istisnası beyanlı; yeni sözcük eklemek E1 karşılaştırmasını yeniden koşmayı gerektirir.
+- D-3 kabul: beyanlı istisnaları süzen kod testin içindedir; inceleyici örnekleri ayrıca denedi.
+- D-4 kabul: kullanıcı mesajındaki meşru `password=` örneği de maskelenir (UNVERIFIED: yanıt kalitesine etkisi).

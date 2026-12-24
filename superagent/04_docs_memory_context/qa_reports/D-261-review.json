@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-261",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "f90b27b9563180c067a17f8de7bb59361a494056",
+ "yuksek": 0,
+ "orta": 0,
+ "dusuk": 4,
+ "report_sha256": "1e13e8fe57558efeae3068f189d7fc768dca2da94dbe46b57713949f3b625dcf",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Ilk tur 6209b84: yuksek 1 orta 5 dusuk 4. Ara deneme (d261-r2) hic komut kosmadigi icin gecersiz sayildi, kayda alinmadi.",
+ "kanit": [
+  {
+   "komut": "git diff --stat 6209b84 HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/redaction.py --self-test",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l tools/redaction.py tools/agent_runner.py tools/memory.py tools/memory_recall.py tools/privacy_log.py tools/fleet.py tools/compaction_policy.py tools/test_agent_runner.py scripts/ci_regression.txt scripts/ci_protected_paths.txt scripts/office_verifier_d261.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/fleet.py --self-test",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/test_agent_runner.py --self-test",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '25,55p' tools/privacy_log.py",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -c \"import sys;sys.path.insert(0,'tools');import redaction as r;print([r.mask_strict(t) for t in ('node-sk-abcdefgh','code-sk-abcdefgh','desk-abcdefgh','token=1234567','token=12345678')])\"",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/redaction.py --self-test | grep -c '^\\[OK\\]'",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n 'regression' -A8 scripts/ci_verify.sh | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -c \"import sys;sys.path.insert(0,'tools');import redaction as r;print([r.mask_secrets(t) for t in ('api_key=1234567','api_key=12345678','password=1234567','token=1234567')])\"",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/privacy_log.py --self-test | grep -c '\\[OK\\]'; grep -n 'agent_runner' scripts/ci_protected_paths.txt",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -c \"import sys;sys.path.insert(0,'tools');import redaction as r;print([(t,r.mask_strict(t),bool(r.ESKI_CRED.search(t))) for t in ('sk-abcdefgh','sk-abc12345','sk-ABCDEFGH','desk-abcdefgh','sk-proj-abcdefgh')])\"",
+   "exit": 0
+  }
+ ]
+}
