@@ -70,3 +70,9 @@ Brief'teki gap listesi geçerlidir. Yeni: `[CAPABILITY_GAP: onekli_delete_olculm
 - D-1: inceleyici de pratikte ulaşılamaz diyor; sonuç kapalı kalma yönündedir.
 - D-2 kabul: `durdur-beyan-GEN-02` numarası `GEN-0` kapanışında da geçer (ölçüldü). Kapanış kapısını açmaz; kapıyı `bitis` beyanı açar, numara yalnız kayıttaki etikettir.
 - D-3 kabul: en çok 1,5 sn, dolan onay yeniden istenir. D-4: damga biçimi `stream._now` ile sabittir. D-5: yazım farkı; `sonuc_hazir` metni yazılamadığını zaten söyler.
+
+## Kapanış: ikinci delta (deepseek, `161fd69`: yüksek 0, orta 2, düşük 3)
+D-258 (PR #112) ile birleştirme için yapıldı; ürün kodu `f2065eb` ile aynıdır. `D-210_PILOT.md` limiti 130'dan 150'ye çıktı.
+- İnceleyici özetinde orta 2 yazıyor, gövdede tek orta bulgu (O-1) var; kayıt özet sayısını taşır.
+- O-1 kabul edilen sınır: kılavuzun D-252 bölümü `builder_stopped` kartını "kapat" diye anlatır, bitişi görülmeyen kartta 409'un nedeni aynı dosyanın durdurma bölümü 3. adımındadır. Ekran da doğru düğmeyi gösterir. Çapraz atıf sonraki kılavuz değişikliğinde eklenir.
+- O-2 önceki turda kabul edildi. O-3, DECISION_LOG'a eklenen "D-254 delta" satırıyla kapandı. O-5 izlenir.
