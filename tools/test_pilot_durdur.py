@@ -1,4 +1,4 @@
-"""D-254 durdurma sozlesme testleri (R1-R16). Offline: HTTPS katmani durum tutan sahte saglayicidir; gercek oturum yok."""
+"""D-254 durdurma sozlesme testleri (R1-R21). Offline: HTTPS katmani durum tutan sahte saglayicidir; gercek oturum yok."""
 import http.client, json, os, sys, threading, time, unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -22,7 +22,7 @@ class Saglayici:
     """GET oturumu verir, DELETE `sonra` durumuna gecirir. `kesinti[(yontem, sira)]`: istisna, HTTP kodu ya da ham govde."""
     def __init__(self):
         self.durum, self.sonra, self.del_kod, self.org = CALISIR, ("exit", None, None), 200, ORG
-        self.acilis, self.kimlik, self.kesinti, self.istekler, self.okunan = time.time(), None, {}, [], []
+        self.acilis, self.kimlik, self.kesinti, self.istekler, self.okunan, self.yollar = time.time(), None, {}, [], [], []
         self.once = lambda yontem: None
     def nesne(self, sid):
         status, detail, cikti = self.durum
@@ -34,7 +34,8 @@ class Saglayici:
     def request(self, yontem, yol, govde, basliklar):
         assert yontem in ("GET", "DELETE") and govde is None and basliklar == {"Authorization": "Bearer " + ANAHTAR}
         kok, sid = yol.rsplit("/", 1)
-        assert kok == f"/v3/organizations/{ORG}/sessions" and sid.startswith("devin-")
+        assert kok == f"/v3/organizations/{ORG}/sessions" and (yontem == "GET" or sid.startswith("devin-"))
+        self.yollar.append((yontem, sid))
         self.istekler.append(yontem)
         self.once(yontem)
         olay = self.kesinti.get((yontem, self.istekler.count(yontem)))
@@ -76,14 +77,14 @@ class DurdurTests(unittest.TestCase):
         self.s = Saglayici()
     def unut(self):
         """Servis yeniden acildi: durdurma bellegi bos."""
-        for bellek in (durdur.SURUYOR, durdur.DENEME, durdur.SONUC):
+        for bellek in (durdur.SURUYOR, durdur.DENEME, durdur.SONUC, durdur.ILK):
             bellek.clear()
-    def yeni(self, task="GEN-01"):
+    def yeni(self, task="GEN-01", sid=SID):
         self.temiz()
         if task.startswith("GEN-R-"):
             self.gonder()
             self.surdur()
-        return self.gonder(task, SID_R if task.startswith("GEN-R-") else SID)
+        return self.gonder(task, SID_R if task.startswith("GEN-R-") else sid)
     def govde(self, task="GEN-01", **ek):
         card, kayit, _ = pilot.lookup(task)
         return dict(ortak.intent(task, mode="stop", source_sha=card["source_sha"],
@@ -104,7 +105,8 @@ class DurdurTests(unittest.TestCase):
         self.assertEqual((stop["durum"], stop["adim"], {k: stop[k] for k in ek}), (durum, adim, ek))
     def kapat(self, task="GEN-01", oturum=None, sid=None, **ek):
         """Iki asamali kapanis; ilk ret kodu ya da son kod."""
-        govde = dict(ortak.close_body(task, "terminated", sid or pilot.card_for(task)["session_id"]), **ek)
+        vaka = dict(evidence_ref="durdur-beyan-" + task) if "bitis" in ek else {}
+        govde = dict(ortak.close_body(task, "terminated", sid or pilot.card_for(task)["session_id"]), **{**vaka, **ek})
         govde.pop("summary_sha256", None)  # konsol da gondermez; kalirsa 400 olur ve 409 olculmez
         kod, yanit = self.iste(govde, oturum=oturum)
         return self.iste(govde, yanit["approval"], oturum)[0] if kod == 200 else kod
@@ -166,13 +168,13 @@ class DurdurTests(unittest.TestCase):
             with self.subTest(delete=kod):
                 self.yeni()
                 self.s.del_kod = kod
-                self.bekle_(self.dur(), "yetki_yok" if kod < 404 else "belirsiz", "saglayici", gonderildi=True)
+                self.bekle_(self.dur(), "yetki_yok" if kod < 404 else "hiz_siniri" if kod == 429 else "belirsiz", "saglayici", gonderildi=True)
                 self.assertEqual((self.s.sil(), self.s.istekler.count("GET")), (1, 1 if kod < 404 else 4))
                 self.yeni()  # ayni kod, ama oturum gercekte bitti
                 self.s.kesinti[("DELETE", 1)] = kod
                 self.s.once = lambda y: y == "DELETE" and setattr(self.s, "durum", ("exit", None, None))
                 self.assertEqual(self.dur()["durum"], "yetki_yok" if kod < 404 else "durduruldu")
-        for kod, durum in ((401, "yetki_yok"), (403, "yetki_yok"), (404, "bulunamadi"), (429, "ulasilamadi"), (500, "ulasilamadi")):
+        for kod, durum in ((401, "yetki_yok"), (403, "yetki_yok"), (404, "bulunamadi"), (429, "hiz_siniri"), (500, "ulasilamadi")):
             self.yeni()
             self.s.kesinti[("GET", 1)] = kod
             self.bekle_(self.dur(), durum, "saglayici", gonderildi=False)
@@ -373,7 +375,7 @@ class DurdurTests(unittest.TestCase):
                 raise OSError("gunluk")
             return asil(create)
         with patch.object(pilot, "locked", bozulur):
-            self.bekle_(self.dur(), "durduruldu", "bekle", bitti=True)
+            self.bekle_(self.dur(), "durduruldu", "bekle", bitti=True, yazilamadi=True)
         self.assertEqual((self.karar(), self.s.istekler), (SURUYOR, ["GET", "DELETE", "GET"]))
         self.assertEqual(durdur.SURUYOR, set())
         yarim = (http.client.IncompleteRead(b"x"), http.client.BadStatusLine("x"), b'{"bozuk', b"[1]", b"\xff", b"[" * 9999)
@@ -457,9 +459,9 @@ class DurdurTests(unittest.TestCase):
         self.surdur(son=cevap(*uyur))
         for deger in (True, None, "", "evet", durdur.BEYAN + " "):
             self.assertEqual(self.kapat(bitis=deger), 400)
-        beyanli = dict(ortak.close_body("GEN-01", "terminated", SID), bitis=durdur.BEYAN)
+        beyanli = dict(ortak.close_body("GEN-01", "terminated", SID), bitis=durdur.BEYAN, evidence_ref="durdur-beyan-GEN-01-a")
         onay = self.onay(beyanli)
-        self.assertEqual(self.iste({k: v for k, v in beyanli.items() if k != "bitis"}, onay)[0], 409)  # onay beyana baglidir
+        self.assertEqual(self.iste({k: v for k, v in dict(beyanli, evidence_ref="case-1").items() if k != "bitis"}, onay)[0], 409)  # onay beyana baglidir
         with patch.object(durdur, "SURUYOR", {SID}):
             self.assertEqual(self.kapat(bitis=durdur.BEYAN), 409)
         self.assertEqual(self.kapat(bitis=durdur.BEYAN), 200)
@@ -467,7 +469,7 @@ class DurdurTests(unittest.TestCase):
         self.assertEqual(self.gonder("GEN-YENI", "devin-" + "9" * 32)["state"], "IN_PROGRESS")
         kapili()
         self.surdur(son=cevap(*uyur))
-        self.unut()  # bellek sifir: bugunku kural
+        self.unut()  # bellek sifir ama surec ayni: gorev bu surecte acildi (yeniden acilis R21'de)
         self.assertEqual(self.kapat(), 200)
         self.yeni()
         self.surdur(son=cevap(*uyur))
@@ -486,6 +488,111 @@ class DurdurTests(unittest.TestCase):
         self.s.durum = ("exit", None, CIKTI)
         self.dur("GEN-R-01")
         self.assertEqual(durdur.alanlar(pilot.card_for("GEN-01")), {})  # DELETE gitmediyse sonuc yarim degildir
+    def test_r17_gunluk_okunamazsa_istek_yok(self):
+        self.yeni()
+        govde, asil = self.govde(), pilot.events
+        for olaylar in (OSError("x"), ValueError("x"), IndexError("x"), RecursionError("x"), AssertionError("x"),
+                        lambda: [], lambda: [SimpleNamespace(task_id="GEN-01", ts="dun")], lambda: [SimpleNamespace(task_id="GEN-01", ts=None)]):
+            with self.subTest(olaylar=str(olaylar)[:20]), patch.object(pilot, "events", side_effect=olaylar):
+                self.assertEqual(self.iste(govde, self.onay(govde)), (503, {"error": "pilot_unavailable"}))
+                self.assertEqual((self.s.istekler, durdur.SURUYOR, durdur.SONUC), ([], set(), {}))
+        self.assertIs(pilot.events, asil)
+        self.bekle_(self.dur(), "durduruldu", "kapat")
+    def test_r18_karta_yazilamayan_sonuc_soylenir(self):
+        self.acl_sahte()
+        for hata in (AssertionError("beklenmedik"), OSError("x"), None):
+            with self.subTest(hata=repr(hata)):
+                self.yeni()
+                with patch.object(pilot, "evaluate", side_effect=hata, return_value=False):
+                    self.bekle_(self.dur(), "durduruldu", "bekle", yazilamadi=True)
+                self.assertEqual((self.karar(), self.uyari("GEN-01 durduruldu karta_yazilamadi")), (SURUYOR, 1))
+                self.surdur(son=cevap("exit", None, None))  # izleyici sonra yazinca uyari kalkar
+                self.bekle_(durdur.gorunum(pilot.card_for("GEN-01")), "durduruldu", "kapat", yazilamadi=False)
+        self.yeni()  # beklenen yaris: izleyici once yazdi, durdurmanin yazimi reddedildi
+        asil = pilot.evaluate
+        def once_izleyici(card, data):
+            asil(dict(card), data)
+            return asil(card, data)
+        with patch.object(pilot, "evaluate", once_izleyici):
+            self.bekle_(self.dur(), "durduruldu", "kapat", yazilamadi=False)
+        self.assertEqual((self.satir(), self.uyari("karta_yazilamadi")), (["SCHEDULED", "IN_PROGRESS", "ON_HOLD"], 0))
+        self.yeni()  # yeniden deneme yazabilirse uyari kalkar
+        with patch.object(pilot, "evaluate", side_effect=AssertionError):
+            self.dur()
+        self.s.kesinti[("GET", self.s.istekler.count("GET") + 1)] = OSError("x")
+        self.assertTrue(self.dur()["yazilamadi"])  # okunamayan deneme uyariyi silmez
+        self.bekle_(self.dur(), "durduruldu", "kapat", yazilamadi=False)
+        self.assertEqual(self.s.sil(), 1)
+    def test_r19_get_karttaki_delete_onekli_kimlik(self):
+        for sid in (SID, SID[6:]):
+            self.yeni(sid=sid)
+            self.bekle_(self.dur(), "durduruldu", "kapat")
+            self.assertEqual((self.s.yollar, self.karar()), ([("GET", sid), ("DELETE", SID), ("GET", sid)], DURDU))
+            self.yeni(sid=sid)  # saglayici obur bicimde donerse de ayni oturumdur
+            self.s.kimlik = SID[6:] if sid == SID else SID
+            self.bekle_(self.dur(), "durduruldu", "kapat")
+    def test_r20_sure_ve_kilit(self):
+        self.yeni()
+        for sure in (0, -1, -0.001):
+            self.assertEqual((durdur.istek("GET", SID, sure), durdur.istek("DELETE", SID, sure)), ((None, None),) * 2)
+        self.assertEqual(self.s.istekler, [])
+        ihlal = []
+        class Tur(type):
+            def __instancecheck__(cls, nesne):
+                return isinstance(nesne, dict)
+        class Izle(dict, metaclass=Tur):  # modulun `dict`i yerine: sonuc kaydina her yazim kilit altinda olmali
+            fromkeys = staticmethod(dict.fromkeys)
+            def __setitem__(self, k, v):
+                ihlal.extend([k] if "gonderildi" in self else [])
+                dict.__setitem__(self, k, v)
+            def update(self, *a, **k):
+                if "gonderildi" in self and not durdur.KILIT.locked():
+                    ihlal.append(k)
+                dict.update(self, *a, **k)
+        with patch.object(durdur, "dict", Izle, create=True):
+            self.bekle_(self.dur(), "durduruldu", "kapat")
+        self.assertIs(type(durdur.SONUC["GEN-01"]), Izle)
+        self.assertEqual(ihlal, [])
+    def test_r21_beyanin_izi_ve_yeniden_acilis(self):
+        uyur = ("suspended", "user_request", None)
+        self.yeni()
+        self.surdur(son=cevap(*uyur))
+        for ek in (dict(bitis=durdur.BEYAN, evidence_ref="case-1"), dict(bitis=durdur.BEYAN, evidence_ref="durdur-GEN-01"),
+                   dict(bitis=durdur.BEYAN, evidence_ref="durdur-beyan-GEN-02"), dict(evidence_ref="durdur-beyan-GEN-01")):
+            self.assertEqual(self.kapat(**ek), 400, ek)
+        self.assertEqual(self.kapat(bitis=durdur.BEYAN), 200)
+        self.assertEqual(pilot.card_for("GEN-01")["closure"]["evidence_ref"], "durdur-beyan-GEN-01")
+        for once in (True, False):  # izleyici karti yeniden acilistan once ya da sonra bitirir
+            def yeniden():
+                self.yeni()
+                self.s.sonra = uyur
+                self.dur()
+                if once:
+                    self.surdur(son=cevap(*uyur))
+                self.unut()
+                if not once:
+                    self.surdur(son=cevap(*uyur))
+            with patch.object(durdur, "ACILIS", "9999"):
+                yeniden()
+                self.bekle_(durdur.alanlar(pilot.card_for("GEN-01"))["stop"], "acilis_oncesi", "saglayici", gonderildi=False)
+                self.assertEqual(self.kapat(), 409)
+                self.s.kesinti[("GET", self.s.istekler.count("GET") + 1)] = OSError("x")
+                self.bekle_(self.dur(), "ulasilamadi", "saglayici")
+                self.assertEqual(self.kapat(), 409)  # okunamayan deneme kapiyi acmaz
+                self.s.durum = ("exit", None, None)
+                self.bekle_(self.dur(), "zaten_bitmis", "kapat")
+                self.assertEqual((self.kapat(), self.s.sil()), (200, 1))
+                yeniden()
+                self.assertEqual(self.kapat(bitis=durdur.BEYAN), 200)
+        with patch.object(durdur, "ACILIS", "9999"):
+            self.yeni()
+            self.assertEqual(durdur.alanlar(pilot.card_for("GEN-01")), {})  # calisan kart degismez
+            self.surdur()
+            self.assertEqual((durdur.alanlar(pilot.card_for("GEN-01")), self.karar_ver()), ({}, 200))  # Kabul/Ret degismez
+            self.temiz()
+            self.yarim("GEN-01", "SCHEDULED")
+            self.assertEqual((self.acilis(), durdur.alanlar(pilot.card_for("GEN-01"))), (kur.BELIRSIZ, {}))
+            self.kapat_ve_yeni_gorev("GEN-01", "terminated", SID)  # kimliksiz kart dugmeyle durdurulmus olamaz
 
 
 if __name__ == "__main__":

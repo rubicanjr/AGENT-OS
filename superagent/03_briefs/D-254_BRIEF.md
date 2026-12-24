@@ -1,6 +1,6 @@
 # D-254 — Karttan operatör onaylı "Durdur" (L4 acil durdurma)
 
-> **4. sürüm · kodla birlikte.** Taban: `master` @ `4976c7efdf8b45bbd1d320776603363196b25ee8` (PR #109 / D-252 merge edildi) + D-257 yaması ve eki (merge edilmedi, bağımsız incelemede). 3. sürümün tasarımı değişmedi; koddan çıkan netleştirmeler §9'dadır. Kod commit edilmedi; bağımsız kod incelemesi, CI ve canlı deneme YAPILMADI.
+> **5. sürüm · bağımsız inceleme bulguları işlendi (§10).** Taban: `master` @ `4976c7efdf8b45bbd1d320776603363196b25ee8` (PR #109 / D-252 merge edildi) + D-257 yaması ve eki (merge edilmedi, bağımsız incelemede). 3. sürümün tasarımı değişmedi; koddan çıkan netleştirmeler §9'dadır. Kod commit edilmedi; §10 değişiklikleri için delta inceleme, CI ve canlı deneme YAPILMADI.
 
 ## KARAR ID
 D-254 · Çalışan pilot oturumunu karttan, operatör onayıyla sonlandırma. `4976c7e` DECISION_LOG'unda D-254 satırı yok (yeniden kontrol edildi).
@@ -28,7 +28,7 @@ Kaynaklar: [Terminate Session](https://docs.devin.ai/api-reference/v3/sessions/d
 | B-1 | Çağrı: `DELETE /v3/organizations/{org_id}/sessions/{devin_id}`; isteğe bağlı `archive`, varsayılan `false` | Gövdesiz tek istek |
 | B-2 | Çağıran, oturumu kendisi açtıysa **ya da** oturumda `session.configure` izni varsa **ya da** kuruluşta `ManageOrgSessions` yetkisi varsa yeterlidir | Oturumu açan aynı anahtar için ek yetki gerekmez. Anahtarın kullanıcısı değiştiyse 403 beklenir |
 | B-3 | Sonlandırılan oturum **sürdürülemez**; kayıt görüntülenebilir | Geri alınamaz; iki aşamalı onay zorunlu |
-| B-4 | `devin_id`, `devin-` önekiyle verilir | Önek kartta yoksa istekte eklenir |
+| B-4 | `devin_id`, `devin-` önekiyle verilir | Önek kartta yoksa DELETE'te eklenir; GET §9 N-5 |
 | B-5 | 200 yanıtı oturum nesnesidir, ama `structured_output` ve `status_detail` yalnız get/list uçlarında doludur | Sonuç DELETE yanıtından okunmaz; ayrıca GET yapılır |
 | B-6 | Hata kodları: 401, 403, 404, 409, 410, 422, 429 | Kodların bu uçtaki özel anlamı belgede yok |
 | B-7 | `created_at` zorunlu alandır | Yanlış oturum denetiminde kullanılır |
@@ -118,6 +118,8 @@ Eşitleme sahte işlevlerle denendi; bulut tetiği deneme sürümünde yok. Mevc
 | `durduruldu`, `zaten_bitmis` | Bitiş GET ile görüldü | Oturum sonlandı / zaten bitmişti |
 | `sonuc_hazir` | Geçerli sonuç var, karta yazılamadı | Durdurma isteği gönderilmedi |
 | `istek_kabul`, `belirsiz` | DELETE denendi, bitiş görülmedi | Bitiş doğrulanamadı |
+| `hiz_siniri` | Sağlayıcı 429 verdi | Bir süre bekleyip yeniden deneyin |
+| `acilis_oncesi` | Belirsiz kart, servis açılmadan önce başlamış | Durdurma geçmişi bilinmiyor |
 | `ulasilamadi`, `bulunamadi`, `ayar_eksik`, `yetki_yok`, `kimlik_uyusmuyor` | Durdurulmadı | Nedeniyle |
 
 | `adim` | Koşul | Operatöre söylenen |
@@ -129,9 +131,9 @@ Eşitleme sahte işlevlerle denendi; bulut tetiği deneme sürümünde yok. Mevc
 | `saglayici` | Bitiş görülmedi | Kart durumu değişse de sağlayıcı ekranında bittiğini görmeden kapatma |
 | `yok` | `sonuc_gecersiz` | İşlem yok; bu kart yeni görevi engellemez |
 
-Alanlar 200 yanıtındaki `stop` nesnesindedir: `durum`, `adim`, `gonderildi`, `bitti`, `cikti`. Yeni hata kodu eklenmez (K-10).
+Alanlar 200 yanıtındaki `stop` nesnesindedir: `durum`, `adim`, `gonderildi`, `bitti`, `cikti`, `yazilamadi`. Yeni hata kodu eklenmez (K-10).
 
-**Kapanış kapısı — `engel(task)`:** DELETE denenmiş ve bitiş görülmemişse, kart `builder_stopped` olsa da "Sağlayıcı kaydıyla kapat" isteği sunucuda 409 alır. Kapı, "Durdur"a yeniden basılınca ilk GET `exit` veya `error` gösterirse açılır; oturum bitmişse yeni DELETE gönderilmez. Kapı Kabul/Ret'i ve hiç durdurulmamış kartları etkilemez.
+**Kapanış kapısı — `engel(task)`:** DELETE denenmiş ve bitiş görülmemişse, kart `builder_stopped` olsa da "Sağlayıcı kaydıyla kapat" isteği sunucuda 409 alır. Kapı, "Durdur"a yeniden basılınca ilk GET `exit` veya `error` gösterirse açılır; oturum bitmişse yeni DELETE gönderilmez. Kapı Kabul/Ret'i ve bu serviste başlayıp hiç durdurulmamış kartları etkilemez. Servis açılmadan önce başlamış belirsiz kartta kapı baştan kapalıdır (§10, O-2).
 
 **Kapının ikinci çıkışı — operatör beyanı.** Sağlayıcı bitişi `exit` veya `error` dışında bir değerle gösterir ya da okunamazsa ofisi yeniden başlatmak gerekmez:
 - Kart belirsiz `ON_HOLD` ve `adim` `saglayici` iken kapatma düğmesinin adı "Sağlayıcıda bittiğini gördüm, kapat" olur. Onay metnine "Ofis bu oturumun bittiğini doğrulayamadı. Oturum çalışıyorsa yeni görev onunla birlikte çalışır." eklenir.
@@ -141,7 +143,7 @@ Alanlar 200 yanıtındaki `stop` nesnesindedir: `durum`, `adim`, `gonderildi`, `
 - **Sınırı:** kart hâlâ `IN_PROGRESS` ise beyan da kapatmaz. Sağlayıcı `running` göstermeyi sürdürürse kart kapanmaz, yeni görev 409 alır ve ofisi yeniden açmak da bunu değiştirmez (`calisiyor_gorunen_kart`).
 
 ### 2. `tools/office_control.py`
-`run_intent` içine `mode: "stop"`, kapanış öncesine `engel`, `/pilot` yanıtına `stop` ve `stop_review` alanları. Kapatma alanlarına isteğe bağlı `bitis` eklenir. Ölçülen fark 13 ekleme, 4 silme (752 → 761 satır). Alanlar yalnız durdurma varsa gelir; diğer modlar değişmez.
+`run_intent` içine `mode: "stop"`, kapanış öncesine `engel`, `/pilot` yanıtına `stop` ve `stop_review` alanları. Kapatma alanlarına isteğe bağlı `bitis` eklenir. 752 → 762 satır. Alanlar yalnız durdurma varsa gelir; diğer modlar değişmez.
 
 ### 3. `office3d/office3d_console.js`
 - "Durdur" yalnız hedef bilgisi güncel, oturumu bilinen, bitişi görülmemiş `IN_PROGRESS` veya belirsiz `ON_HOLD` kartta görünür. Düğme **ilk istekten önce** kapanır.
@@ -180,7 +182,7 @@ Sahte tarayıcıda ölçüldü. Onay penceresi açıkken yoklamanın zaman aşı
 ### 5. D-252 ile bağ
 - D-252 izleyicisi değişmez. Durdurma ile izleyici aynı `evaluate`/`record` yolunu kullanır.
 - D-252 kılavuzundaki "sağlayıcı ekranından sonlandır" adımına önce "Durdur"u dene satırı eklenir. Sağlayıcı ekranı yedek yol olarak kalır.
-- `office_control.py` 752 satırdı, 761 oldu; D-252'nin 760 sınırı 775 olur.
+- `office_control.py` 752 satırdı, 762 oldu; D-252'nin 760 sınırı 775 olur.
 - D-252 kılavuzunun 1, 2 ve 8. adımlarında "Durdur" ilk yol, sağlayıcı ekranı yedek yol olur.
 - Kapanış kapısı `close_task` işlevini değiştirmez; denetim `office_control.py` içindedir.
 
@@ -218,10 +220,29 @@ HTTP kodu üç haneli sayı veya `yok`; `durum` ve `ayrinti` belge listesinden, 
 | N-2 | `suruyor` için `adim` tanımlı değildi | `bekle`; o sırada iki düğme de görünmez |
 | N-3 | Kapanmış kartta `stop` alanı tanımlı değildi | Kart kapanınca `stop` ve `stop_review` gelmez |
 | N-4 | Ret için hata değeri adlandırılmamıştı | Hedef ve kapı reddi `closure_conflict`, süren durdurma `pilot_busy`, eski onay `approval_expired`. Üçü de mevcut değerlerdir (K-10) |
-| N-5 | "Önek kartta yoksa istekte eklenir" | Hem GET hem DELETE'te eklenir. Mevcut `api()` GET'i öneksiz gönderir ve canlıda böyle çalıştı; önekli GET bizim anahtarla ölçülmedi. Çalışmazsa DELETE gönderilmez |
-| N-6 | Günlük ilk GET'ten önce okunamazsa ne olacağı yazılmamıştı | 503, sağlayıcıya istek yok |
+| N-5 | "Önek kartta yoksa istekte eklenir" | Yalnız DELETE'te eklenir. GET, canlıda çalışan `api()` gibi karttaki kimliği olduğu gibi gönderir. Yanıtta iki biçim eşit sayılır. Önekli DELETE gerçek sağlayıcıda ölçülmedi |
+| N-6 | Günlük ilk GET'ten önce okunamazsa ne olacağı yazılmamıştı | 503, sağlayıcıya istek yok. Hata türünden bağımsızdır; kartın olayı veya zamanı bulunamazsa da geçerlidir |
 | N-7 | Eşitleme açıkken hazır sonuç DELETE'ten önce görülürse | `sonuc_hazir`; DELETE yok, yerel yazım yok, bulut bir kez tetiklenir |
 | N-8 | Kapatma penceresindeki vaka numarası | Durdurulmuş kartta `durdur-<görev>` veya `durdur-beyan-<görev>` önceden yazılı gelir; operatör değiştirebilir |
+
+### 10. Bağımsız inceleme bulguları (5. sürüm)
+| Bulgu | Karar | Ne yapıldı |
+|---|---|---|
+| O-1 | Kabul, düzeltildi | `bitis` beyanı varsa vaka numarası `durdur-beyan-<görev>` ile başlamalı, yoksa bu önek kullanılamaz; aksi 400. Şema aynı. `provider_verified` D-209'dan beri her kapanışta operatör beyanıdır, mekanik kanıt değildir |
+| O-2 | Kabul, genişletildi | Servis açılmadan önce başlamış, oturumu bilinen her belirsiz kartta beyan ya da GET ile görülen bitiş zorunlu. Yalnız açılıştan önce `builder_stopped` olan karta bakmak yetmezdi: izleyici kartı açılıştan sonra da bitirebilir. Bedeli: hiç durdurulmamış eski belirsiz kart da bu adımı ister |
+| O-3a | Kısmen kabul, düzeltildi | `OSError`, `ValueError` ve `strptime` hatası zaten 503 veriyordu. Açık olanlar: `ERRORS` dışındaki istisna, olay bulunamaması ve boş zaman |
+| O-3b | Kabul, düzeltildi | Yazım sonrası kart yeniden okunur; hâlâ bekliyorsa `stop.yazilamadi`. `durum` değişmez, çünkü oturumun bittiği doğrudur |
+| D-1, D-3 | Kabul, düzeltildi | Sonuç yazımları kilit altında; süre bittiyse istek yok |
+| D-4 | Kabul, düzeltildi | N-5 |
+| D-2 | Ret | Kayıtları kart kapanınca silmek, durdurulmuş incelemenin asıl karttaki uyarısını (`stop_review`) kaybettirir. Kayıt küçüktür, yalnız onaylı durdurmayla oluşur ve servis kapanınca silinir |
+| D-5 | Kabul, kod yok | Testler sahte sağlayıcı ve sahte tarayıcıyla koşar; gerçek ölçüm canlı kabuldedir |
+| D-6 | Kabul, kod yok | `office3d_d213_test` ağ ve tarayıcı kullanmaz; yerelde art arda 10 koşuda geçti. CI'daki kararlılığı ölçülmedi |
+| Tarayıcı-1 | Kabul, düzeltildi | Onay penceresi sayfayı durdurur. Tamam'dan sonra `/intents` yeniden okunur (en çok 1,5 sn), sonra `valid()` bakılır; okunamazsa durdurma gönderilmez ve ekran söyler. Denetim ile istek arasındaki kopma yine mümkündür |
+| Tarayıcı-2 | Kabul, düzeltildi | 429 ayrı durumdur (`hiz_siniri`): bekleyip yeniden dene. 401/403: anahtarı ve yetkisini denetle |
+
+**Aynı desen, değiştirilmedi:** Kapat, Kabul/Ret, İncelet ve `run` da onay penceresinden sonra bağlantıyı yeniden okumadan istek gönderir. Kapat, Kabul/Ret ve İncelet pencereden sonra yalnız eski `valid()` sonucuna bakar. `[CAPABILITY_GAP: onay_penceresi_diger_dugmeler]`
+
+Eşitleme açıkken bulut tetiğinin başarısı ölçülemez: `sync.dispatch` hatayı kendi içinde yutar. O durumda `yazilamadi` yazılmaz.
 
 ## TEHDİTLER
 | # | Tehdit | Önlem | Test |
@@ -261,19 +282,19 @@ T1–T16 geçerli (`superagent/00_charter/TRAP_LIST.md`). Bu işe özel:
 
 | Dosya | Taban | Ölçülen | Limit |
 |---|---:|---:|---:|
-| `tools/office_pilot_durdur.py` | yeni | 243 | 255 |
-| `tools/test_pilot_durdur.py` | yeni | 498 | 520 |
-| `tools/office_control.py` | 752 | 761 | 775 |
-| `office3d/office3d_console.js` | 674 | 745 | 760 |
-| `scripts/office3d_d254_test.mjs` | yeni | 153 | 175 |
+| `tools/office_pilot_durdur.py` | yeni | 290 | 300 |
+| `tools/test_pilot_durdur.py` | yeni | 605 | 630 |
+| `tools/office_control.py` | 752 | 762 | 775 |
+| `office3d/office3d_console.js` | 674 | 754 | 760 |
+| `scripts/office3d_d254_test.mjs` | yeni | 177 | 190 |
 | `scripts/ci_verify.sh` | 81 | 84 | 90 |
 | `scripts/ci_regression.txt` | 31 | 32 | 36 |
 | `scripts/ci_protected_paths.txt` | 43 | 45 | 50 |
 | `superagent/10_operations_runbooks/D-210_PILOT.md` | 93 | 119 | 130 |
 | `superagent/00_charter/DECISION_LOG.md` | 353 | 354 (satır PR'da eklenir) | 358 |
 
-- **Konsol:** 674 + 71 = 745. D-255 kendi planında 6 satır ekler; ortak tavan 760'ta 15 satır kalır.
-- **Test dosyası limiti 450 → 520:** 450 bir tahmindi, ölçülen 498. Kısaltmak için test silinmedi.
+- **Konsol:** 674 + 80 = 754. D-255 kendi planında 6 satır ekler; o zaman ortak tavan 760 tam dolar, pay kalmaz.
+- **Limit artışı (5. sürüm):** modül 255 → 300, test 520 → 630, konsol testi 175 → 190. Üçü de yeni dosyadır, başka allowlist etkilenmez. Neden: §10 düzeltmeleri ve R17-R21. Kısaltmak için test veya denetim silinmedi.
 - **LIMIT SUPERSESSION**, DECISION_LOG'da beyan edilir (`limit_scan.py --yeni-limit` ölçümü; daha düşük limit taşıyan bütün allowlist'ler):
   - `office3d_console.js` → 760: D-126, 129, 135, 139, 145, 151, 208, 209, 210, 213, 231, 249, 250, 251 (en yükseği D-251: 650).
   - `office_control.py` → 775: D-126, 129, 135, 139, 145, 202, 208, 209, 210, 231, 233, 238, 242, 243, 244, 245, 249, 250, 252 (en yükseği D-250 ve D-252: 760).
@@ -289,7 +310,7 @@ T1–T16 geçerli (`superagent/00_charter/TRAP_LIST.md`). Bu işe özel:
 2. `tools/test_pilot_durdur.py` — çevrimdışı testler, `--self-test`.
 3. `tools/office_control.py` — `stop` modu.
 4. `office3d/office3d_console.js` — düğme, onay, sonuç ve inceleme uyarısı.
-5. `scripts/ci_regression.txt` — yalnız `test_pilot_durdur 18` satırı (R6 ve R9 ikişer teste bölündü). `scripts/ci_verify.sh` — `office3d_d213_test` ve `office3d_d254_test` için birer `sub` satırı ve bir açıklama satırı. `scripts/office3d_d254_test.mjs` — konsol testi.
+5. `scripts/ci_regression.txt` — yalnız `test_pilot_durdur 23` satırı (R6 ve R9 ikişer teste bölündü). `scripts/ci_verify.sh` — `office3d_d213_test` ve `office3d_d254_test` için birer `sub` satırı ve bir açıklama satırı. `scripts/office3d_d254_test.mjs` — konsol testi.
 6. `scripts/ci_protected_paths.txt` — iki yeni dosya.
 7. `scripts/office_verifier_d254.ps1` — `office_verifier_d139.ps1` kopyası, yalnız kimlik.
 8. `superagent/10_operations_runbooks/D-210_PILOT.md` — §7'deki adımlar.
@@ -323,7 +344,7 @@ Hepsi durum tutan sahte sağlayıcıyla koşar; ağ kapalıdır.
 - R1: D205, GEN ve GEN-R-01 `IN_PROGRESS`, çıktı yok → `durduruldu`/`kapat`, `builder_stopped`; kapatma kabul edilir, kart kendiliğinden kapanmaz. GEN-R'de asıl kart kabul edilebilir.
 - R2: DELETE uygulandı, yanıt kayboldu (`OSError`, `BadStatusLine`) → `durduruldu`, DELETE 1.
 - R3: DELETE ulaşmadı → `belirsiz`, kart aynı, DELETE 1; ikinci onayla durdurulur. Ek durum: servis DELETE'ten hemen sonra kapanır → D-252 taraması kartı `builder_stopped` yapar.
-- R4: DELETE 200 ama durum canlı, tanınmayan, okunamıyor veya `suspended` (`user_request`, `inactivity`, kota) → `istek_kabul`/`saglayici`; "durduruldu" ve "kapat" 0 kez. DELETE öncesi aynı üç `suspended` → DELETE gönderilir. 401/403 → `yetki_yok`; 404/409/410/422/429/500 → sonucu GET belirler.
+- R4: DELETE 200 ama durum canlı, tanınmayan, okunamıyor veya `suspended` (`user_request`, `inactivity`, kota) → `istek_kabul`/`saglayici`; "durduruldu" ve "kapat" 0 kez. DELETE öncesi aynı üç `suspended` → DELETE gönderilir. 401/403 → `yetki_yok`; 404/409/410/422/500 → sonucu GET belirler; 429 da öyledir, bitiş görülmezse `hiz_siniri`.
 - R5: Geçerli sonuç DELETE öncesinde hazır (`exit`, `running/finished`, `suspended/inactivity`) → DELETE 0, `sonuc_geldi`. Çalışan oturumda geçersiz çıktı → DELETE gönderilir, bitince `builder_stopped`. GEN, GEN-R, D205.
 - R6: **D-252 kuralı:** DELETE sonrası `exit` + geçerli çıktı → GEN ve GEN-R `sonuc_geldi`/`karar`, D205 `incele`; `kapat` önerilmez ve kapatma isteği reddedilir. Çıktısız → `builder_stopped`/`kapat` ve kapatma kabul edilir. DELETE sonrası `running/finished` + çıktı → `sonuc_geldi`, `bitti` yanlış. Gerçek `surdur` ile eşzamanlı 40 deneme → tek bitiş satırı, doğru `adim`. İzleyici sonradan yazarsa `adim` güncellenir. İzleyici `pin_mismatch` yazarsa `sonuc_gecersiz`.
 - R7: Gövdede oturum kimliği veya fazla alan → 400. `journal_id`, `event_seq`, `event_sha256` **`targets` kaydından** farklı, `source_sha` **karttan** farklı, `event_seq` `True` → her biri ayrı denemede 409. Eksik alan → 400. Test, üç alanın kartta bulunmadığını ve `targets`'ta bulunduğunu da doğrular; hedef kaydı bozulursa denetim atlanmaz. Sağlayıcı çağrısı 0.
@@ -334,15 +355,21 @@ Hepsi durum tutan sahte sağlayıcıyla koşar; ağ kapalıdır.
 - R12: `istek` POST'u reddeder; anahtar yoksa `ayar_eksik`; kota onayı yokken durdurma çalışır. Günlükte anahtar, kimlik ve hata metni yok; bilinmeyen değer yalnız `taninmadi`.
 - R13: Eşitleme açık, çıktılı ve çıktısız → yerel yazım ve push 0, `bulut`; kapanış önerilmez. Bulut yazınca `adim` karta göre değişir. Tetik 1.
 - R14: Belirsiz `ON_HOLD`, oturum çalışıyor → durdurulur, `terminated` ile kapanır, yeni görev kabul edilir.
-- R15: Kapanış kapısı: DELETE sonrası `suspended`, izleyici `builder_stopped` yazar → kapatma 409, iki oturumdan da. Yeniden "Durdur" ve GET `exit` → DELETE eklenmez, kapatma 200. Süreç belleği sıfırlanınca bugünkü kapanış kuralı geçerlidir. Hiç durdurulmamış kart etkilenmez. Beyan: alan yok 409, başka değer veya `true` 400, durdurma sürerken 409, doğru değer 200; kapanış kaydının alanları değişmez ve yeni görev kabul edilir. Kart `IN_PROGRESS` ise beyanla da 409.
+- R15: Kapanış kapısı: DELETE sonrası `suspended`, izleyici `builder_stopped` yazar → kapatma 409, iki oturumdan da. Yeniden "Durdur" ve GET `exit` → DELETE eklenmez, kapatma 200. Süreç belleği sıfırlanınca ve görev bu süreçte açılmışsa bugünkü kapanış kuralı geçerlidir (yeniden açılış R21). Hiç durdurulmamış kart etkilenmez. Beyan: alan yok 409, başka değer veya `true` 400, durdurma sürerken 409, doğru değer 200; kapanış kaydının alanları değişmez ve yeni görev kabul edilir. Kart `IN_PROGRESS` ise beyanla da 409.
 - R16: Durdurulan GEN-R + geçerli çıktı → `/pilot` ana kartta `stop_review`; Kabul ve Ret çalışır. Yeniden denemede uyarı kaybolmaz.
+- R17: Günlük okunamaz, boş veya zamanı bozuk → 503, sağlayıcı çağrısı 0, bellekte sonuç yok.
+- R18: `evaluate` beklenmedik istisna atar ya da kartı yazmaz → `yazilamadi` doğru, günlükte `karta_yazilamadi`. İzleyici önce yazdıysa sessiz. Kart sonradan yazılınca uyarı kalkar.
+- R19: Önekli ve öneksiz kart kimliği → GET karttaki biçim, DELETE önekli; yanıtta öbür biçim kabul edilir.
+- R20: Süre 0 veya negatif → istek yok. Sonuç kaydına kilitsiz yazım 0.
+- R21: Beyan ile vaka öneki uyuşmuyorsa 400. Yeniden açılıştan sonra, izleyici kartı önce ya da sonra bitirse de beyansız kapatma 409; okunamayan deneme kapıyı açmaz; GET `exit` veya beyan açar. Çalışan, `operator_review` ve oturum kimliği olmayan kart etkilenmez.
 - J1 (konsol): 10 kart durumunda "Durdur" ve "kapat" düğmesi ile metin doğru; `operator_review`'da Kabul/Ret açık, kapat kapalı.
 - J2 (konsol): İstek sürerken satır değişir, başka kart seçilir, pano kesilir, yoklama gelir → sonuç dördünde de görünür. Çift tıklama tek istek; kopan istek yinelenmez.
+- J2 ek (konsol): Onay penceresi açıkken bağlantı kesilir ya da `/intents` asılı kalır → onaylı istek 0, ekran söyler. Bağlantı dönünce yeni onayla tek istek gider.
 - J3 (konsol): Ana kartta inceleme uyarısı.
 - J4 (konsol): `/intents` bir kez zaman aşımına uğrar (D-257 kodu üstünde). Onaydan önce → istek 0 ve "gönderilmedi". İstek sürerken → sonuç uyarı satırında kalır; kart yeniden seçilince sonuç kartta. Test kartın silinmesini **şart koşmaz**; D-257'den önce de sonra da geçmelidir.
-- J5 (konsol): `saglayici` adımında düğme adı, uyarı metni ve `bitis` alanı; `kapat` adımında alan yok.
+- J5 (konsol): `saglayici` adımında düğme adı, uyarı metni ve `bitis` alanı; `kapat` adımında alan yok. Vaka öneki beyanla uyuşmazsa istek gitmez ve nedeni yazılır.
 - Allowlist `tests`: `ci_verify.ps1`'in zaten koştuğu `test_office_pilot` ve `test_pilot_genel` yazılmaz (Windows işi 25 dk sınırındadır).
-- Çok satırlı tablo testlerinde (R4, R5, R6, R8, R11, R9'un yeniden açılış kısmı) Windows ACL adımı sahtedir; diğer 11 test gerçek ACL yolunu koşar.
+- Çok satırlı tablo testlerinde (R4, R5, R6, R8, R11, R9'un yeniden açılış kısmı) Windows ACL adımı sahtedir; R18 da sahtedir; diğer 15 test gerçek ACL yolunu koşar.
 - Regresyon: `office_control` ≥43, `test_pilot_genel` 42, `test_pilot_inceleme` 16, `test_office_pilot` 42, `test_pilot_kurtarma` 30; test dosyaları değiştirilmeden. `office3d_d213_test` bugün CI'da koşmuyor; D-254 onu `ci_verify.sh`'e bağlar, böylece şart ubuntu işinde ölçülür (Windows işinde node testi yok). `node --check office3d/office3d_console.js` çıkış 0.
 
 **Canlı kabul (merge sonrası, operatörün ayrı onayıyla; en çok 2 GEN görevi, her biri 1 ACU sınırlı).**
@@ -352,14 +379,15 @@ Hepsi durum tutan sahte sağlayıcıyla koşar; ağ kapalıdır.
 
 ## CAPABILITY GAPS
 - `[CAPABILITY_GAP: sonlanma_durumu_olculmedi]` — sonlanan oturumun API durumu belgede yok. Beklenen değer gelmezse sistem "durduruldu" demez, `istek_kabul` der.
-- `[CAPABILITY_GAP: durdurma_izi_yok]` — durdurmanın düğmeden geldiği günlükte ayrılmaz. Ekrandaki sonuç, inceleme uyarısı ve kapanış kapısı yalnız bellektedir; servis yeniden açılınca silinir.
+- `[CAPABILITY_GAP: durdurma_izi_yok]` — durdurmanın düğmeden geldiği günlükte ayrılmaz. Ekrandaki sonuç, inceleme uyarısı ve kapanış kapısı yalnız bellektedir; servis yeniden açılınca silinir. Açılıştan önce başlamış belirsiz kartta kapı yine kapalıdır (§10, O-2), ama kartın durdurulup durdurulmadığı bilinmez.
 - `[CAPABILITY_GAP: iki_servis]` — ikinci bir servis süreci "tek DELETE" ve kapanış kapısının dışındadır.
 - `[CAPABILITY_GAP: calisiyor_gorunen_kart]` — sağlayıcı DELETE'ten sonra `running` göstermeyi sürdürürse kart `IN_PROGRESS` kalır; beyan, yeniden başlatma veya kılavuz adımı kartı kapatamaz, yeni görev 409 alır. Olasılığı UNVERIFIED; canlı kabulde görülürse ayrı karar gerekir.
-- `[CAPABILITY_GAP: bitis_beyani_dogrulanmaz]` — operatör beyanı mekanik doğrulanmaz ve günlükte yalnız vaka numarasıyla ayrılır.
-- `[CAPABILITY_GAP: onekli_get_olculmedi]` — N-5; canlı kabulde ilk GET sonucu kaydedilir.
+- `[CAPABILITY_GAP: bitis_beyani_dogrulanmaz]` — operatör beyanı mekanik doğrulanmaz. Günlükte yalnız vaka numarasıyla ayrılır; sunucu bu öneki zorunlu tutar (§10, O-1).
+- `[CAPABILITY_GAP: onekli_delete_olculmedi]` — N-5; DELETE biçimi yalnız belgeden alındı, canlı kabulde yanıt kodu kaydedilir.
 - `[CAPABILITY_GAP: durdurulmamis_suspended_kart]` — D-252 izleyicisi uyuyan oturumu `builder_stopped` yapar; "Durdur" hiç kullanılmadıysa kapanış bugünkü gibi yalnız operatör beyanına dayanır.
 - `[CAPABILITY_GAP: toplam_sure]` — soket sınırı toplam süreyi sınırlamaz; parça parça gelen yanıt 90 sn'yi aşabilir.
-- `[CAPABILITY_GAP: izleyici_onek_farki]` — D-252 izleyicisi `devin-` öneki farkını `session_mismatch` sayar; bu iş onu değiştirmez.
+- `[CAPABILITY_GAP: izleyici_onek_farki]` — D-252 izleyicisi `devin-` öneki farkını `session_mismatch` sayar (`office_pilot.py` :585, eski kod); bu iş onu değiştirmez.
+- `[CAPABILITY_GAP: onay_penceresi_diger_dugmeler]` — §10; ayrı karar ister.
 - `[CAPABILITY_GAP: oturumsuz_kart_durdurulamaz]` — gönderim anında kimlik yoksa durdurma sağlayıcı ekranından yapılır.
 - `[CAPABILITY_GAP: ara_cikti_ayirt_edilemez]` — durdurulan oturumun geçerli biçimli çıktısı yarım olabilir; sistem yalnız uyarır.
 - `[CAPABILITY_GAP: ofis_kapaliyken_durdurma]` — servis kapalı, günlük bozuk veya anahtar yoksa düğme çalışmaz.

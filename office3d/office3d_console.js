@@ -108,6 +108,11 @@ async function closePilot() {
   const reference = window.prompt("Sağlayıcı kanıtının vaka numarası (sır veya URL girmeyin)",
     target.stop ? (beyan ? "durdur-beyan-" : "durdur-") + card.task_id : "");
   if (!reference || !current(version)) return;
+  if (reference.startsWith("durdur-beyan-" + (beyan ? card.task_id : "")) !== beyan) {
+    ui.warn.textContent = beyan ? "Vaka numarası durdur-beyan-" + card.task_id + " ile başlamalı; kart kapatılmadı."
+      : "durdur-beyan- yalnız bitişi ofisin görmediği kapanışta kullanılır; kart kapatılmadı.";
+    return;
+  }
   const { journal_id, event_seq, event_sha256 } = target;
   const body = { kind: "pilot", mode: "close", decision_id: "D-209", task_id: card.task_id,
     source_sha: card.source_sha, journal_id, event_seq, event_sha256, outcome,
@@ -148,15 +153,19 @@ function stopText(stop) {
     sonuc_hazir: "Geçerli sonuç var ama karta yazılamadı." + (stop.gonderildi ? "" : " Durdurma isteği gönderilmedi."),
     istek_kabul: "Sağlayıcı isteği aldı.", belirsiz: "Durdurma isteğinin sonucu belirsiz.",
     ulasilamadi: "Durdurulmadı: sağlayıcıya ulaşılamadı.", bulunamadi: "Durdurulmadı: oturum sağlayıcıda bulunamadı.",
-    ayar_eksik: "Durdurulmadı: anahtar veya kuruluş ayarı eksik.", yetki_yok: "Durdurulmadı: anahtarın yetkisi yok.",
+    ayar_eksik: "Durdurulmadı: anahtar veya kuruluş ayarı eksik.", yetki_yok: "Durdurulmadı: sağlayıcı izin vermedi (401/403). Anahtarı ve yetkisini denetleyin.",
+    hiz_siniri: (stop.gonderildi ? "Durdurma isteğinin sonucu belirsiz" : "Durdurulmadı") +
+      ": sağlayıcının istek sınırı aşıldı (429). Bir süre bekleyip yeniden deneyin.",
+    acilis_oncesi: "geçmişi bilinmiyor: görev, ofis son kez açılmadan önce başladı. Durdur'a basarsanız bitiş sağlayıcıdan okunur.",
     kimlik_uyusmuyor: "Durdurulmadı: sağlayıcı kaydı kartla uyuşmuyor." }[stop.durum] || "Sonuç okunamadı.";
+  const yazim = stop.yazilamadi && stop.durum !== "sonuc_hazir" ? " Sonuç karta yazılamadı; servis günlüğüne bakın." : "";
   const adim = {
     kapat: "Sonraki adım: Sağlayıcı kaydıyla kapat.", karar: "Sonraki adım: Kabul veya Ret.",
     incele: "Yalnız teslim edilen satırlar doğrulandı; görev tamamlanmış sayılmaz.",
     bekle: stop.durum === "suruyor" ? "" : "Kart henüz güncellenmedi; güncellenince gösterdiği adımı izleyin.",
     bulut: "Kart bulutta güncellenecek; o zamana kadar kapatmayın.",
     saglayici: "Sağlayıcı ekranında bittiğini görmeden kapatmayın.", yok: "Bu kart yeni görevi engellemez." }[stop.adim] || "";
-  return ("Durdurma  " + metin + (stop.durum === "suruyor" ? "" : kuyruk) + " " + adim).trim();
+  return ("Durdurma  " + metin + (stop.durum === "suruyor" ? "" : yazim + kuyruk) + " " + adim).trim();
 }
 async function stopPilot() {
   const target = stopTarget, task = target?.card.task_id;
@@ -175,7 +184,7 @@ async function stopPilot() {
       body: JSON.stringify(body) });
     if (r.code === 200 && r.body?.needs_confirm && valid()) {
       if (!window.confirm(soru)) note = "Durdurma gönderilmedi; onay verilmedi.";
-      else if (valid()) {
+      else if (await checkIntents() && valid()) {   // onay penceresi sayfayi durdurur; o sirada kopan baglanti simdi gorulur
         sent = true;
         ui.warn.textContent = task + " · Durdurma sürüyor…";
         r = await confirmed(body, r.body.approval);

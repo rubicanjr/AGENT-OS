@@ -12,15 +12,17 @@ from contextlib import suppress
 import office_pilot as pilot
 import office_pilot_review as review
 import office_pilot_sync as sync
+import office_stream as stream
 
 SOKET, SURE, KONTROL, ARA, PENCERE, GOVDE = 15, 90, 3, 2, 900, 262144
 ALANLAR = {"mode", "journal_id", "event_seq", "event_sha256", "source_sha"}
-BEYAN = "saglayicida_goruldu"
+BEYAN, BEYAN_VAKA = "saglayicida_goruldu", "durdur-beyan-"
 BITIS = ("exit", "error")
 DURUMLAR = {"new", "claimed", "running", "resuming", "suspended", *BITIS}
 AYRINTI = {"working", "waiting_for_user", "waiting_for_approval", "finished", "inactivity", "user_request", "error", *pilot.KOTA}
 KILIT = threading.Lock()
 SURUYOR, DENEME, SONUC = set(), {}, {}  # yalniz surec bellegi: oturumlar, oturum basina deneme, gorev basina sonuc
+ACILIS, ILK = stream._now(), {}  # surecin acilisi; gorev basina ilk olay zamani (degismez, bir kez okunur)
 
 
 def kurulus():
@@ -32,7 +34,8 @@ def onekli(sid):
 
 
 def istek(method, sid, sure=SOKET):
-    """(HTTP kodu, govde). (None, None): yanit yok, yarim, bozuk ya da siniri asti. DELETE govdesi okunmaz."""
+    """(HTTP kodu, govde). (None, None): sure doldu, yanit yok, yarim, bozuk ya da siniri asti. DELETE govdesi okunmaz.
+    GET, api() gibi karttaki kimligi oldugu gibi gonderir; DELETE belgedeki `devin-` onekli bicimi kullanir."""
     if method not in ("GET", "DELETE"):
         raise ValueError("method")
     if not pilot.SESSION.fullmatch(sid):
@@ -40,9 +43,11 @@ def istek(method, sid, sure=SOKET):
     key = os.environ.get("DEVIN_API_KEY")
     if not re.fullmatch(r"org-[a-f0-9]{32}", kurulus()) or not key:
         raise PermissionError("api_unavailable")
+    if sure <= 0:
+        return None, None
     conn = http.client.HTTPSConnection("api.devin.ai", timeout=max(1, min(SOKET, sure)))
     try:
-        conn.request(method, f"/v3/organizations/{kurulus()}/sessions/{onekli(sid)}", None, {"Authorization": "Bearer " + key})
+        conn.request(method, f"/v3/organizations/{kurulus()}/sessions/{sid if method == 'GET' else onekli(sid)}", None, {"Authorization": "Bearer " + key})
         yanit = conn.getresponse()
         if method == "DELETE" or yanit.status != 200:
             return yanit.status, None
@@ -95,15 +100,26 @@ def sonuc_var(card, data):
         return False
 
 
-def isle(card, data):
-    """Karti mevcut evaluate yolu yazar. Esitleme acikken yerel yazim yok, bulut bir kez tetiklenir."""
+def ayarla(s, **alan):
+    with KILIT:
+        s.update(alan)
+
+
+def isle(card, data, s):
+    """Karti mevcut evaluate yolu yazar. Esitleme acikken yerel yazim yok, bulut bir kez tetiklenir.
+    Izleyici once yazdiysa hata beklenir ve sessizdir; kart hala bekliyorsa `yazilamadi` bunu ekrana tasir."""
     if card["verification"] != "pending":
         return
-    with suppress(Exception):  # izleyici once yazmis ya da gunluk okunamiyor olabilir; gorunum guncel karttan turer
+    kaldi = True
+    with suppress(Exception):
         if sync.enabled():
             sync.dispatch()
+            kaldi = False
         else:
-            pilot.evaluate(dict(card), dict(data, session_id=card["session_id"]))
+            with suppress(Exception):
+                pilot.evaluate(dict(card), dict(data, session_id=card["session_id"]))
+            kaldi = pilot.card_for(card["task_id"])["verification"] == "pending"
+    ayarla(s, yazilamadi=kaldi)
 
 
 def sozcuk(deger, bilinen):
@@ -118,10 +134,14 @@ def yaz(metin):
 def uygula(card, saat=time.monotonic, bekle=time.sleep):
     """En cok bir DELETE. Sonuc yalniz GET'ten okunur; `gonderildi` ve `bitti` sonraki denemelerde korunur."""
     task, sid, son_an = card["task_id"], card["session_id"], saat() + SURE
-    anlar = [calendar.timegm(time.strptime(e.ts, "%Y-%m-%dT%H:%M:%SZ")) for e in pilot.events() if e.task_id == task][:2]
+    try:
+        anlar = [calendar.timegm(time.strptime(e.ts, "%Y-%m-%dT%H:%M:%SZ")) for e in pilot.events() if e.task_id == task][:2]
+        pilot.require(anlar)
+    except Exception as exc:
+        raise ValueError("pilot_unavailable") from exc  # 503; saglayiciya istek gitmedi
     with KILIT:
         s = SONUC[task] = dict(SONUC.get(task) or dict(gonderildi=False, bitti=False, cikti=False))
-        s["durum"] = "belirsiz" if s["gonderildi"] else "ulasilamadi"
+        s.update(durum="belirsiz" if s["gonderildi"] else "ulasilamadi")
     olcum, data = dict.fromkeys(("del", "get", "zaman")), {}
 
     def oku():
@@ -131,26 +151,30 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
     try:
         ilk = oku()
         if ilk is None:
-            s["durum"] = {401: "yetki_yok", 403: "yetki_yok", 404: "bulunamadi"}.get(olcum["get"], s["durum"])
+            ayarla(s, durum={401: "yetki_yok", 403: "yetki_yok", 404: "bulunamadi", 429: "hiz_siniri"}.get(olcum["get"], s["durum"]))
             return
         data = ilk
         olcum["zaman"] = zaman(data.get("created_at"), anlar[0], anlar[-1])
         if not bizim(card, data) or olcum["zaman"] not in ("sn", "ms"):
-            s["durum"] = "kimlik_uyusmuyor"
+            ayarla(s, durum="kimlik_uyusmuyor")
             return
-        s["bitti"], s["cikti"] = data.get("status") in BITIS, sonuc_var(card, data)
-        if s["bitti"] or s["cikti"]:
-            s["durum"] = "sonuc_hazir" if s["cikti"] else "durduruldu" if s["gonderildi"] else "zaten_bitmis"
-            return isle(card, data)
+        bitti, cikti = data.get("status") in BITIS, sonuc_var(card, data)
+        if bitti or cikti:
+            ayarla(s, bitti=bitti, cikti=cikti,
+                   durum="sonuc_hazir" if cikti else "durduruldu" if s["gonderildi"] else "zaten_bitmis")
+            return isle(card, data, s)
+        ayarla(s, bitti=False, cikti=False)
         if son_an - saat() < SOKET:
             return
-        s["gonderildi"], s["durum"] = True, "belirsiz"
+        ayarla(s, gonderildi=True, durum="belirsiz")
         sil = olcum["del"] = istek("DELETE", sid, son_an - saat())[0]
         if sil in (401, 403):
-            s["durum"] = "yetki_yok"
+            ayarla(s, durum="yetki_yok")
             return
         if sil is not None and 200 <= sil < 300:
-            s["durum"] = "istek_kabul"
+            ayarla(s, durum="istek_kabul")
+        elif sil == 429:
+            ayarla(s, durum="hiz_siniri")
         for tur in range(KONTROL):
             if tur:
                 bekle(ARA)
@@ -159,14 +183,14 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
             yeni = oku()
             if yeni is not None and bizim(card, yeni):
                 data = yeni
-                s["bitti"], s["cikti"] = data.get("status") in BITIS, sonuc_var(card, data)
-                if s["bitti"]:
-                    s["durum"] = "durduruldu"
+                bitti = data.get("status") in BITIS
+                ayarla(s, bitti=bitti, cikti=sonuc_var(card, data), durum="durduruldu" if bitti else s["durum"])
+                if bitti:
                     break
         if s["bitti"] or s["cikti"]:
-            isle(card, data)
+            isle(card, data, s)
     except PermissionError:
-        s["durum"] = "ayar_eksik"
+        ayarla(s, durum="ayar_eksik")
     except Exception:
         pass  # durum son bilinen haliyle kalir; DELETE denendiyse `gonderildi` bunu soyler
     finally:
@@ -175,13 +199,26 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
             sozcuk(data.get("status_detail"), AYRINTI), olcum["zaman"] or "yok"))
 
 
+def onceki_surec(card):
+    """O-2: gorevi bu surecten once acilmis belirsiz kart. Eski surec DELETE gondermis olabilir ve bellek silinmistir."""
+    if not card or card["verification"] not in pilot.UNCERTAIN or not card["session_id"]:
+        return False
+    task = card["task_id"]
+    if task not in ILK:
+        for e in pilot.events():
+            ILK.setdefault(e.task_id, e.ts)
+    return ILK[task] < ACILIS
+
+
 def gorunum(card):
     """Ekran degeri her okumada guncel karttan turer. Durdurma yoksa None. Kapanmis kart verilmez."""
     with KILIT:
         s, surer = dict(SONUC.get(card["task_id"]) or {}), card["session_id"] in SURUYOR
     karar = card["verification"]
     if not (s or surer):
-        return None
+        if not onceki_surec(card):
+            return None
+        s = {"durum": "acilis_oncesi"}
     durum, bitti = s.get("durum"), bool(s.get("bitti"))
     if surer:
         durum, adim = "suruyor", "bekle"
@@ -193,23 +230,33 @@ def gorunum(card):
         adim = "saglayici"
     else:
         adim = "kapat" if card["state"] == "ON_HOLD" else "bulut" if sync.enabled() else "bekle"
-    return dict(durum=durum, adim=adim, gonderildi=bool(s.get("gonderildi")), bitti=bitti, cikti=bool(s.get("cikti")))
+    return dict(durum=durum, adim=adim, gonderildi=bool(s.get("gonderildi")), bitti=bitti, cikti=bool(s.get("cikti")),
+                yazilamadi=karar == "pending" and bool(s.get("yazilamadi")))
 
 
 def alanlar(card):
     """/pilot yanitina eklenir; durdurma yoksa bos. stop_review: bu gorevin incelemesi durdurulmustu."""
     if not card or card.get("closure"):
         return {}
-    stop, inceleme = gorunum(card), SONUC.get(review.kimlik(card["task_id"])) or {}
+    stop = gorunum(card)
+    with KILIT:
+        inceleme = dict(SONUC.get(review.kimlik(card["task_id"])) or {})
     return dict({"stop": stop} if stop else {}, **({"stop_review": True} if inceleme.get("gonderildi") else {}))
 
 
+def vaka_uygun(body):
+    """O-1: kayitta ayri alan yok; beyanli kapanis yalniz vaka numarasindan taninir, bu yuzden onek iki yonde de zorunlu."""
+    vaka = body["evidence_ref"]
+    return vaka.startswith(BEYAN_VAKA + body["task_id"]) if "bitis" in body else not vaka.startswith(BEYAN_VAKA)
+
+
 def engel(body):
-    """Kapanis kapisi: durdurma surerken her zaman, bitisi gorulmeyen durdurmada operator beyani yoksa kapali."""
+    """Kapanis kapisi: durdurma surerken her zaman; bitisi gorulmeyen ya da onceki surecten kalan kartta beyan yoksa kapali."""
     with KILIT:
-        s = SONUC.get(body["task_id"]) or {}
-        return body["provider_session_id"] in SURUYOR or bool(
-            s.get("gonderildi") and not s["bitti"] and "bitis" not in body)
+        s, surer = dict(SONUC.get(body["task_id"]) or {}), body["provider_session_id"] in SURUYOR
+    if surer or s.get("bitti") or "bitis" in body:
+        return surer
+    return bool(s.get("gonderildi")) or onceki_surec(pilot.card_for(body["task_id"]))
 
 
 def niyet(body, session, pairing):
@@ -239,5 +286,5 @@ def niyet(body, session, pairing):
         yeni = pilot.card_for(task)
         card = card if yeni.get("closure") else yeni  # bu arada kapandiysa durdurulan kart gosterilir
     stop = gorunum(card)
-    yaz(": %s %s" % (task, stop["durum"]))
+    yaz(": %s %s%s" % (task, stop["durum"], " karta_yazilamadi" if stop["yazilamadi"] else ""))
     return 200, {"kind": "pilot", "exit": int(card["state"] == "ON_HOLD"), "card": card, "stop": stop}

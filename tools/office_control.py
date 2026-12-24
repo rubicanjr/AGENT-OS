@@ -293,7 +293,8 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
         if (reviewing and not genel) or (inspecting and not pilot_review.kimlik(task_id)):
             return reject("bad_pilot")
         try:
-            if closing and (not pilot.valid_proof(body) or body.get("bitis", durdur.BEYAN) != durdur.BEYAN):
+            if closing and (not pilot.valid_proof(body) or body.get("bitis", durdur.BEYAN) != durdur.BEYAN
+                            or not durdur.vaka_uygun(body)):
                 return reject("bad_pilot")
             if reviewing and not pilot.valid_review_proof(dict(body, approval="x" * 32)):
                 return reject("bad_pilot")

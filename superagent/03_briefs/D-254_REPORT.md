@@ -1,25 +1,25 @@
 # D-254 RAPOR — karttan operatör onaylı "Durdur"
 
 ## Gerçek Durum (kanıta bağlı)
-Kod ve testler yama olarak hazır. Commit, verify, bağımsız kod incelemesi, CI ve merge YAPILMADI. Gerçek DELETE gönderilmedi, gerçek oturum sonlandırılmadı.
+Kod ve testler yama olarak hazır; bağımsız inceleme (yüksek 0, orta 3, düşük 6) ve gerçek tarayıcı denemesinin iki bulgusu `D-254-ek.patch` ile işlendi. BUILDER commit, verify ve merge YAPMADI. Ek için delta inceleme, CI ve gerçek tarayıcıda yineleme YAPILMADI. Gerçek DELETE gönderilmedi, gerçek oturum sonlandırılmadı.
 Taban: `master` `4976c7efdf8b45bbd1d320776603363196b25ee8` + D-257 yaması ve eki (merge edilmedi). D-257 değişirse konsol yeniden ölçülür.
 
 ## Ölçümler (Linux, sahte sağlayıcı)
 | Test | Sonuç |
 |---|---|
-| `test_pilot_durdur` (yeni, R1-R16) | 18/18, üç kez üst üste |
-| `office3d_d254_test` (yeni, J1-J5) | 40/40; eski konsolda 35 denetim düşüyor, çıkış 1 |
+| `test_pilot_durdur` (yeni, R1-R21) | 23/23, üç kez üst üste; ekten önceki modülde R17-R21 düşüyor |
+| `office3d_d254_test` (yeni, J1-J5) | 51/51; ekten önceki konsolda 10 denetim düşüyor, çıkış 1 |
 | `test_office_pilot`, `test_pilot_genel`, `test_pilot_inceleme`, `test_pilot_kurtarma`, `test_pairing_store` | 42, 42, 16, 30, 23; hepsi geçti, dosyalar değişmedi |
 | `office_control`, CORS | 62 OK, çıkış 0 |
 | `office3d_d213`, `d223`, `d248`, `d257` | 57, 18, 39, 42; hepsi geçti |
 | `scripts/ci_verify.sh` | Tek FAIL: "calisma agaci temiz"; yama commit edilmediği için beklenir. Kapı adımının PASS'i anlamlı değildir: HEAD ile master aynı |
 
-Koda bilerek konan 34 hatanın 32'sinde testler ilk koşuda düştü. Kaçan ikisi için konsol testine iki denetim eklendi; ikisi de artık yakalanıyor.
+Ek modülüne bilerek konan 19 hatanın 18'i yakalandı. Kaçan biri ekrana yansımıyor: `yazilamadi` yalnız bekleyen kartta gösterildiği için iç değerin fazladan doğru olması sonucu değiştirmez.
 Yarış testi: gerçek `surdur` ile 40 eşzamanlı deneme, her birinde tek bitiş satırı ve en çok bir DELETE.
 
 ## Ölçülmeyenler
 - Windows (testler, PowerShell verifier'ı, 25 dk sınırındaki süre) ve gerçek tarayıcı.
-- Gerçek sağlayıcı: DELETE yanıtı, sonlanan oturumun `status` değeri, anahtarın yetkisi, `devin-` önekli GET.
+- Gerçek sağlayıcı: DELETE yanıtı, sonlanan oturumun `status` değeri, anahtarın yetkisi, `devin-` önekli DELETE. GET artık canlıda çalışan `api()` biçimini kullanıyor.
 - PR karar kapısı ve `-DryRun`: commit gerekir. İnceleme kaydı ve raporu eklenene kadar ikisi de kırmızı kalır.
 - Gerçek eşitleme (yalnız sahte işlevlerle denendi).
 
@@ -27,26 +27,32 @@ Yarış testi: gerçek `surdur` ile 40 eşzamanlı deneme, her birinde tek biti�
 | Konu | Yer | Ne yapıldı |
 |---|---|---|
 | Kopmada kart silinir, sonra geri gelmez (K-17, §3) | `office3d_console.js` `suspendPilot`, `resumePilot` | D-257 ile artık doğru değil; tablo güncellendi, D-257 davranışına dokunulmadı |
-| `ci_regression` satırı 16 | `scripts/ci_regression.txt` | 18: R6 ve R9 ikişer test |
-| Test dosyası limiti 450 | allowlist | 520; 450 tahmindi, test silinmedi |
-| `office_control.py` 12 ekleme, 3 silme | `run_intent`, `do_POST` | 13 ekleme, 4 silme |
+| `ci_regression` satırı 16 | `scripts/ci_regression.txt` | 23: R6 ve R9 ikişer test, R17-R21 yeni |
+| Limitler | allowlist | Modül 300, Python testi 630, konsol testi 190, brief 450; gerekçe brief LIMIT bölümünde, test silinmedi |
+| `office_control.py` 12 ekleme, 3 silme | `run_intent`, `do_POST` | 762 satır |
 | `ci_verify.sh` limiti 85 | allowlist | 90 (görev talimatı) |
 | `D-254_PRE_REVIEW.md` ve CI'da zaten koşan iki test | allowlist | Çıkarıldı (görev talimatı) |
 | Brief'in tanımlamadığı sekiz nokta | brief §9, N-1..N-8 | Kodda seçilen davranış yazıldı; inceleyicinin bakması gerekir |
 
+## Ek: bulgu sonuçları
+Karar ve gerekçeler brief §10'dadır. Mevcut testlerde değişen beklentiler (hepsi istenen davranış değişikliğinden):
+- R4: 429 artık `ulasilamadi`/`belirsiz` değil `hiz_siniri`.
+- R15: beyanlı kapanış `durdur-beyan-` vaka numarası taşır. "Onay beyana bağlıdır" denetimi, 400 yerine yine 409'u ölçmesi için olağan vaka numarasıyla kurulur.
+- Sahte sağlayıcı GET'te öneksiz kimliği kabul eder; hangi biçimin gönderildiğini R19 birebir ölçer.
+
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot_durdur.py` | 243/255 | `ca1da3fdce85f8e4b664329b5254016ff464909f267d6d2bb1ec1af0b12ad85e` |
-| `tools/test_pilot_durdur.py` | 498/520 | `6f902dfd62b263a7d7f4194a09f61920ed803a5ec01dc74cecd65b88a432d1c0` |
-| `tools/office_control.py` | 761/775 | `171a6d489ffc7ab844b488f7848894bbc091a1910646e33a18ce44a6dd6eba06` |
-| `office3d/office3d_console.js` | 745/760 | `2a86ce3c75648afcf6d637be47020a91ec297fb687b58bc284a59f1bcd16221b` |
-| `scripts/office3d_d254_test.mjs` | 153/175 | `0b5d612bee2ce6937b389a5094a43b703fdae172dc2213bc9af5a6851c0b7dcd` |
+| `tools/office_pilot_durdur.py` | 290/300 | `d076e3ba273d92f42cd9ef7fada99acd535c1bbab31b641f0073d73122ea886f` |
+| `tools/test_pilot_durdur.py` | 605/630 | `ff220f664f4c52fe95bfcbb349534b4ce2bc533434c2338c979417d156db636c` |
+| `tools/office_control.py` | 762/775 | `1525f5e65230ad9bc2e911c2340f5c3cf4b69179b9e9b607bcd855e51bb577df` |
+| `office3d/office3d_console.js` | 754/760 | `733a5a29e2e17c5ef2b311e4dab72f0549d90644283bba0824e779407c5f23be` |
+| `scripts/office3d_d254_test.mjs` | 177/190 | `6601f0f111c7afd7c26b5900d41d096b1d8be250c631bea93986cd69d97893a0` |
 | `scripts/ci_verify.sh` | 84/90 | `1488a241af9a65b872b939906aaf53c2a1e43ddc426e5e92f43e17ccd6a75f27` |
-| `scripts/ci_regression.txt` | 32/36 | `5941d2191c737c7cc4d893926db43fa8645d8aef3733477621c68cbce6e6a2e2` |
+| `scripts/ci_regression.txt` | 32/36 | `a726da11974a5a10c5f5dedb449a2d3f9cc1158d5d23148e4b164ae779ad9bf0` |
 | `scripts/ci_protected_paths.txt` | 45/50 | `a0975d37aa0e8179ee6bf2a8a447d3b2112a3a3a0f7bac1ab61f7bc45e019bb4` |
 | `scripts/office_verifier_d254.ps1` | 121/135 | `48f262c5c4d6127cf74d7506a5ecd6fb3bd799814ba64d3b59148ccdf732ce90` |
-| `superagent/10_operations_runbooks/D-210_PILOT.md` | 119/130 | `e8944907bc73a06a8c60f7330cf8fe91be54604793b4167c8538e845983a3136` |
+| `superagent/10_operations_runbooks/D-210_PILOT.md` | 123/130 | `dada01a2cb1612afd4eec0656b77b8bed8eba7d25fc6a01d82c7ed3181e8e8cc` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
 ```
@@ -54,7 +60,7 @@ Yarış testi: gerçek `surdur` ile 40 eşzamanlı deneme, her birinde tek biti�
 ```
 
 ## TRAP raporu
-T1: `office_pilot.py` ve `evaluate` değişmedi. T4: `exit` varsayımı ve süreler ölçüm gibi yazılmadı. T5: konsolda 15 satır pay kaldı. T6: verify kaydı yazılmadı, Linux sonucu PASS sayılmadı. T7: gerçek oturum sonlandırılmadı. T9: mevcut test dosyaları değişmedi.
+T1: `office_pilot.py` ve `evaluate` değişmedi. T4: `exit` varsayımı ve süreler ölçüm gibi yazılmadı. T5: konsolda 6 satır pay kaldı; D-255 planladığı 6 satırı eklerse pay biter. T6: verify kaydı yazılmadı, Linux sonucu PASS sayılmadı. T7: gerçek oturum sonlandırılmadı. T9: mevcut test dosyaları değişmedi.
 
 ## Açık gap'ler
-Brief'teki gap listesi geçerlidir. Yeni: `[CAPABILITY_GAP: onekli_get_olculmedi]`. Kapanan: `kart_silinince_ilerleme_yok`.
+Brief'teki gap listesi geçerlidir. Yeni: `[CAPABILITY_GAP: onekli_delete_olculmedi]`, `[CAPABILITY_GAP: onay_penceresi_diger_dugmeler]`. Kapanan: `kart_silinince_ilerleme_yok`.

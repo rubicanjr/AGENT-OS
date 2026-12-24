@@ -15,13 +15,13 @@ class Element {
   remove() {}
 }
 const made = [], asked = [], prompted = [];
-let answer = () => true;
+let answer = () => true, vakaNo = "";
 globalThis.document = Object.assign(new Element(), { body: new Element(), head: new Element(),
   createElement: () => { const node = new Element(); made.push(node); return node; }, getElementById: () => null });
 globalThis.CustomEvent = class { constructor(type, { detail }) { this.type = type; this.detail = detail; } };
 globalThis.setInterval = () => {};
 globalThis.window = { confirm: text => { asked.push(text); return answer(text); },
-  prompt: (text, hint) => { prompted.push(hint); return text.includes("vaka") ? hint || "case-7" : "terminated"; } };
+  prompt: (text, hint) => { prompted.push(hint); return text.includes("vaka") ? vakaNo || hint || "case-7" : "terminated"; } };
 const { syncBoard, selectTask, ui, pair, checkIntents } = await import("../office3d/office3d_console.js");
 const button = label => made.find(node => node.textContent === label) || { hidden: true, listeners: { click() {} } };
 const stop = button("Durdur"), accept = button("Kabul"), reject = button("Ret"), close = ui.closePilot;
@@ -41,6 +41,7 @@ function card(task_id, state = "IN_PROGRESS", verification = "pending", ek = {})
 globalThis.fetch = async (url, init) => {
   if (url.endsWith("/pair")) return reply({ session: "fixture" });
   if (url.endsWith("/intents")) {
+    if (health === "asili") return new Promise((_, ret) => init.signal.addEventListener("abort", () => ret(init.signal.reason)));
     if (!health) throw Error("timeout");
     return reply({ kinds: [] });
   }
@@ -83,6 +84,13 @@ for (const [ad, state, verification, st, durdur, kapat, karar, metin] of [
   ["bitis gorulmedi, calisiyor", "IN_PROGRESS", "pending", durum("belirsiz", "saglayici"), true, null, false, "görmeden kapatmayın"],
   ["sonuc geldi", "WAITING_DECISION", "operator_review", durum("sonuc_geldi", "karar", { bitti: true }), false, null, true, "yarım olabilir"],
   ["bulut bekleniyor", "IN_PROGRESS", "pending", durum("durduruldu", "bulut", { bitti: true }), false, null, false, "bulutta güncellenecek"],
+  ["karta yazilamadi", "IN_PROGRESS", "pending", durum("durduruldu", "bekle", { bitti: true, yazilamadi: true }), false, null, false,
+    "Oturum sonlandı. Sonuç karta yazılamadı"],
+  ["onceki surecten kalan", "ON_HOLD", "builder_stopped", durum("acilis_oncesi", "saglayici", { gonderildi: false }), true, BEYAN, false, "geçmişi bilinmiyor"],
+  ["yetki yok", "IN_PROGRESS", "pending", durum("yetki_yok", "saglayici", { gonderildi: false }), true, null, false, "Anahtarı ve yetkisini denetleyin"],
+  ["hiz siniri, istek gitmedi", "IN_PROGRESS", "pending", durum("hiz_siniri", "saglayici", { gonderildi: false }), true, null, false,
+    "Durdurulmadı: sağlayıcının istek sınırı aşıldı (429). Bir süre bekleyip yeniden deneyin"],
+  ["hiz siniri, istek gitti", "IN_PROGRESS", "pending", durum("hiz_siniri", "saglayici"), true, null, false, "sonucu belirsiz: sağlayıcının istek sınırı"],
   ["gecersiz cikti", "ON_HOLD", "pin_mismatch", durum("sonuc_gecersiz", "yok"), false, null, false, "yeni görevi engellemez"]]) {
   await open("GEN-02", state, verification, st ? { stop: st } : {});
   check("J1 " + ad, stop.hidden === !durdur && close.hidden === !kapat && (!kapat || close.textContent === kapat)
@@ -111,6 +119,16 @@ await open("GEN-02"); answer = () => false; await click(stop);
 check("J2 onay verilmezse istek yok, dugme geri gelir", intents.length === 1 && warn().includes("gönderilmedi") && !stop.hidden);
 await open("GEN-02"); answer = () => { syncBoard(null); return true; }; await click(stop);
 check("J2 onay penceresi acikken pano kesilirse istek gitmez", intents.length === 1 && warn().includes("Durdurma gönderilmedi"));
+
+await open("GEN-02"); answer = () => { health = 0; return true; }; await click(stop);
+check("J2 onay penceresi acikken baglanti kesilirse istek gitmez", intents.length === 1 && asked.length === 1
+  && warn().includes("Durdurma gönderilmedi; kart veya bağlantı değişti"));
+await poll(200); await open("GEN-02"); health = "asili"; checkIntents();   // yanit beklerken pencere acilir; sayfa gercekten durur
+answer = () => { const son = Date.now() + 1700; while (Date.now() < son); return true; };
+await click(stop); await new Promise(r => setTimeout(r, 1700)); await flush();
+check("J2 pencere sirasinda asili kalan /intents: istek gitmez", intents.length === 1 && asked.length === 1 && warn().includes("Durdurma gönderilmedi"));
+await poll(200); await open("GEN-02"); await click(stop);
+check("J2 baglanti donunce yeni onayla tek istek gider", intents.length === 2 && asked.length === 1 && warn().includes("Oturum sonlandı"));
 
 const kesinti = {
   "satir degisir": () => board(card("GEN-02", "ON_HOLD", "builder_stopped")),
@@ -147,6 +165,12 @@ check("J5 beyan: alan, uyari ve vaka numarasi", intents.length === 2 && intents.
   && asked.every(s => s.includes("Oturum çalışıyorsa yeni görev onunla birlikte çalışır")));
 await open("GEN-02", "ON_HOLD", "builder_stopped", { stop: durum("durduruldu", "kapat", { bitti: true }) }); await click(close);
 check("J5 bitis goruldu: beyan alani yok", intents.length === 2 && intents.every(b => !("bitis" in b) && b.evidence_ref === "durdur-GEN-02"));
+for (const [st, vaka, uyari] of [[durum("istek_kabul", "saglayici"), "case-7", "ile başlamalı"],
+  [durum("istek_kabul", "saglayici"), "durdur-beyan-GEN-03", "ile başlamalı"], [null, "durdur-beyan-GEN-02", "yalnız bitişi"]]) {
+  await open("GEN-02", "ON_HOLD", "builder_stopped", st ? { stop: st } : {});
+  vakaNo = vaka; await click(close); vakaNo = "";
+  check("J5 vaka numarasi beyanla uyusmazsa istek yok: " + vaka, intents.length === 0 && warn().includes(uyari) && !close.hidden);
+}
 await open("GEN-02", "ON_HOLD", "builder_stopped"); await click(close);
 check("J5 durdurulmamis kart: kapanis eskisi gibi", intents.length === 2 && intents.every(b => !("bitis" in b)) && !asked[0]?.includes("doğrulayamadı"));
 console.log("[SUMMARY] pass=" + passed + " fail=" + failed);

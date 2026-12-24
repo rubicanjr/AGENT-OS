@@ -53,13 +53,17 @@ Durdurma geri alınamaz ve kartı kendiliğinden kapatmaz. OFIS_KAPAT bulut otur
 | Yalnız teslim edilen satırlar doğrulandı | D205 kartı; görev tamamlanmış sayılmaz |
 | Kart henüz güncellenmedi, bulutta güncellenecek | Bekle; kart güncellenince yeni adımı izle |
 | Sağlayıcı ekranında bittiğini görmeden kapatmayın | Aşağıdaki 3. adım |
+| Sonuç karta yazılamadı | Kart eski durumunda kalmış olabilir; servis günlüğüne bak, kart güncellenmeden kapatma |
 
 3. Bitiş görülmediyse sağlayıcı ekranını aç. builder_stopped tek başına bitiş kanıtı değildir.
    Oturum bitmişse **Sağlayıcıda bittiğini gördüm, kapat**; vaka numarası durdur-beyan-GÖREV.
    Bitmemişse kapatma; yeniden Durdur'a bas veya sağlayıcı ekranından sonlandır.
    Kart kapanana kadar yeni görev gönderilemez. Kart IN_PROGRESS kalırsa ofisi yeniden açmak yardımcı olmaz.
-4. Durdurulan incelemenin (GEN-R-) kararını dayanak alma ve yeniden isteyemeyeceğini bil. Durdurma sonucu ve
-   uyarılar yalnız açık servisin belleğindedir; servis yeniden açılınca silinir.
+   Vaka numarası durdur-beyan-GÖREV ile başlamazsa kapanış reddedilir. Kayıttaki provider_verified her kapanışta
+   operatörün beyanıdır; durdur-beyan- öneki, bitişi ofisin göremediğini gösterir.
+4. Durdurulan incelemenin (GEN-R-) kararını dayanak alma ve yeniden isteyemeyeceğini bil. Durdurma sonucu ve bu
+   uyarı yalnız açık servisin belleğindedir; servis yeniden açılınca silinir. Açılıştan önce başlamış belirsiz kart
+   bu yüzden doğrudan kapanmaz: Durdur'a bas (oturum bitmişse yalnız okur) ya da 3. adımdaki beyanla kapat.
 5. Ofis veya günlük açılmıyorsa ya da kartta oturum kimliği yoksa sağlayıcı ekranından sonlandır.
 
 ## Hangi kart kapanabilir?
