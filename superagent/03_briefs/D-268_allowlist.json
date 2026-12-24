@@ -27,7 +27,7 @@
  },
  "limits": {
   "tools/redaction.py": 270,
-  "scripts/ci_regression.txt": 38,
+  "scripts/ci_regression.txt": 43,
   "scripts/office_verifier_d268.ps1": 135,
   "superagent/03_briefs/D-268_BRIEF.md": 140,
   "superagent/03_briefs/D-268_allowlist.json": 80,
