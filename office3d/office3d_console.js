@@ -141,8 +141,10 @@ document.addEventListener("office-board", event => syncBoard(event.detail));
 document.addEventListener("office-view", invalidate);
 function setOnline(on) {
   if (!on && badge.online) invalidate();
-  if (!on) clearPilot();
+  const back = on && !badge.online;
+  if (!on) suspendPilot();
   badge.online = on;
+  if (back) resumePilot();
   const warning = document.getElementById("controlWarning");
   if (warning) warning.textContent = on ? "" : "Konsol çevrimdışı · Güncel değil";
   ui.dot.className = "ctl-dot" + (on ? " on" : "");
@@ -160,7 +162,7 @@ function render(code, body) {
 }
 function fail(code) {
   ui.out.className = "deny"; ui.out.textContent = ERR[code] || ("KONSOL HATASI — HTTP " + code);
-  if (code === 401 || code === 403) setOnline(false);
+  if (code === 401 || code === 403) { setOnline(false); clearPilot(); }   // yetki reddinde kart kendiliginden donmez
 }
 function offline() { checkIntents(); fail(0); }   // rozet yalniz /intents sonucundan; POST hatasi rozeti dogrudan DEGISTIRMEZ
 async function call(path, init) {
@@ -209,7 +211,10 @@ function intentBody(kind, did) {
   return b;
 }
 let pilotTask = "", autoPilotId = "", readVersion = 0;
+let resumeTask = "", pilotEpoch = 0;   // D-257: kopmada yalniz gorev kimligi saklanir; epoch eski yanitlari dusurur
 function clearPilot() {
+  resumeTask = "";
+  pilotEpoch++;
   hideClose();
   hideReview();
   detailKey = "";
@@ -218,6 +223,19 @@ function clearPilot() {
   pilotTask = "";
   ui.pilot.hidden = true;
   ui.pilot.textContent = "";
+}
+function suspendPilot() {
+  const task = session ? pilotTask || resumeTask : "";
+  clearPilot();
+  if (!task) return;
+  resumeTask = task;
+  ui.pilot.textContent = task + " · Bağlantı kesildi; kart bağlantı dönünce yeniden okunur";
+  ui.pilot.hidden = false;
+}
+function resumePilot() {
+  if (!pilotTask) pilotTask = resumeTask;
+  resumeTask = "";
+  refreshPilot();
 }
 function showPilot(card, target) {
   if (!card || card.task_id !== pilotTask) return;
@@ -279,16 +297,17 @@ async function fetchDetail(card, target) {
   if (detailKey === key) return;
   detailKey = key;
   detailFailed = false;
+  const epoch = pilotEpoch, mine = () => detailKey === key && pilotEpoch === epoch;
   // Okunamazsa 30 sn sonra yeniden denenir; 5 sn'lik kart yoklamasi bu istegi gecersiz kilmaz.
   const failed = () => {
-    if (detailKey !== key) return;
+    if (!mine()) return;
     detailFailed = true;
-    setTimeout(() => { if (detailKey === key && detailFailed) detailKey = ""; }, 30000);
+    setTimeout(() => { if (mine() && detailFailed) detailKey = ""; }, 30000);
   };
   try {
     const r = await call("/pilot", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
       body: JSON.stringify({ task_id: card.task_id, detail: true }), signal: AbortSignal.timeout(40000) });
-    if (detailKey !== key) return;
+    if (!mine()) return;
     if (r.code === 200 && r.body?.summary && r.body.detail_nonce) {
       reviewState = { task: card.task_id, summary: r.body.summary, ci: r.body.ci || null,
         nonce: r.body.detail_nonce, journal_id: target.journal_id, event_seq: target.event_seq,
@@ -308,13 +327,14 @@ async function fetchInspect(card, target) {
   if (inspectKey !== key) { inspectKey = key; inspectState = null; inspectAt = 0; }
   if (["yok", "istenemez", "alinamadi", "bitti"].includes(inspectState?.durum) || Date.now() - inspectAt < 10000) return;
   inspectAt = Date.now();
+  const epoch = pilotEpoch;
   let next = { durum: "okunamadi" };
   try {
     const r = await call("/pilot", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
       body: JSON.stringify({ task_id: card.task_id, review: true }), signal: AbortSignal.timeout(40000) });
     if (r.code === 200 && r.body?.durum) next = r.body;
   } catch { /* okunamadi olarak kalir, yeniden denenir */ }
-  if (inspectKey !== key) return;
+  if (inspectKey !== key || pilotEpoch !== epoch) return;
   inspectState = next;
   refreshPilot();
 }

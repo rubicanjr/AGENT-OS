@@ -48,6 +48,8 @@ sub "office3d_astar_test" node scripts/office3d_astar_test.mjs
 sub "office3d_d223_test" node --import ./scripts/_three_register.mjs scripts/office3d_d223_test.mjs
 # D-248: GLB iskeleti (sentetik mesh; gercek GLB Git disinda)
 sub "office3d_d248_test" node scripts/office3d_d248_test.mjs
+# D-257: gecici kopmada secili kart korunur, onay ve nonce gecersizlesir
+sub "office3d_d257_test" node scripts/office3d_d257_test.mjs
 sub "review_precheck --self-test" "$PY" scripts/review_precheck.py --self-test # D-167: surec onleyici araclar (salt okur)
 sub "limit_scan --self-test" "$PY" scripts/limit_scan.py --self-test
 sub "verifier_copy_check --self-test" "$PY" scripts/verifier_copy_check.py --self-test
