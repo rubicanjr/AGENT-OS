@@ -31,6 +31,6 @@ Sinir: ayrinti karti canli olarak yalniz WAITING_DECISION durumunda okundu; dige
 
 ## Acik kalanlar
 
-- M4 KISMI: ozet, kaynak SHA ve kaynak commit CI'i `4c6bff4` ile normal ofiste ayni kartta gorundu. Olcutun istedigi inceleme sonucu kartta yok; gorunen CI gorevin ciktisina degil kaynak commit'e aittir.
+- M4 sonradan kabul edildi: `MVP_M4_KABUL.md`. Bu kayit tarihindeki durum KISMI: ozet, kaynak SHA ve kaynak commit CI'i `4c6bff4` ile normal ofiste ayni kartta gorundu. Olcutun istedigi inceleme sonucu kartta yok; gorunen CI gorevin ciktisina degil kaynak commit'e aittir.
 - Ret yolu operator makinesinde canli denenmedi; otomatik testlerde ve sahte saglayicili tarayici denemesinde gecti.
 - [CAPABILITY_GAP: sayfa_yenileme_kapsam_disi] yalniz F5 konsolu dusurur; `OFIS_AC` ile yeniden acinca sonuc geri gelir (`4c6bff4` ile olculdu).
