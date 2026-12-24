@@ -64,3 +64,4 @@ T1 donmuş dosyaya yazılmadı · T4 ölçülmeyenler işaretli · T5 limit pay�
 
 ## Kapanıştan sonra: ara sıra düşen test düzeltildi
 Birleşik ağaçta R6 ve R7 ara sıra düştü. Ölçülen neden: `iz()` `.git` altındaki bütün `*.lock` dosyalarını sayar; Git'in fetch sonrası arka plan bakımı `.git/objects/maintenance.lock` dosyasını kısa süre açar. Komutun kendisi doğru yanıt vermişti ve bu yola bakmaz. Test depolarında arka plan bakımı kapatıldı (`kur()`); ürün kodu değişmedi. Linux'ta dörderli paralel 120 koşunun 120'si 36/36.
+Delta inceleme (`300d4f4`): yüksek 0, orta 0, düşük 2. İnceleyici 120 koşuyu tekrarlamadı; tek koşusu 36/36 geçti.
