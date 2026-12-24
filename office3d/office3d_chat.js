@@ -83,7 +83,7 @@ async function postChat(body, version) {
   if (!current(version)) return;
   const b = r.body || {};
   if (b.clarify) { push("chat-sys", "netleştirme: " + b.clarify); return; }
-  if (b.error) { push("chat-sys", "hata: " + b.error); return; }
+  if (b.error) { push("chat-sys", b.error === "message_contains_secret" && b.tail ? b.tail : "hata: " + b.error); return; }
   if (body.task_id && b.needs_confirm && b.decision_id !== body.decision_id) {
     push("chat-sys", "Görev ve onay kararı eşleşmiyor");
     return;

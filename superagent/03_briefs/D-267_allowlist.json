@@ -1,0 +1,61 @@
+{
+ "decision": "D-267",
+ "unfrozen": [
+  "tools/office_control.py",
+  "office3d/office3d_chat.js",
+  "tools/test_gizli_girdi.py",
+  "scripts/office3d_d267_test.mjs",
+  "scripts/ci_verify.sh",
+  "scripts/ci_regression.txt",
+  "scripts/ci_protected_paths.txt",
+  "scripts/office_verifier_d267.ps1",
+  "superagent/03_briefs/D-267_BRIEF.md",
+  "superagent/03_briefs/D-267_allowlist.json",
+  "superagent/03_briefs/D-267_REPORT.md",
+  "superagent/03_briefs/D-267_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-267.json",
+  "superagent/04_docs_memory_context/qa_reports/D-267-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/office_control.py": "Yalniz has_secret importu, GIZLI metni, _gizli ve run_intent basindaki ret; diger kontrol ve hata kodlari degismez.",
+  "office3d/office3d_chat.js": "Yalniz message_contains_secret yanitinda sunucu metninin gosterilmesi.",
+  "tools/test_gizli_girdi.py": "Yeni cevrimdisi testler S1-S8; degerler uydurma.",
+  "scripts/office3d_d267_test.mjs": "Yeni ekran testleri K1-K3.",
+  "scripts/ci_verify.sh": "Yalniz office3d_d267_test satiri.",
+  "scripts/ci_regression.txt": "Yalniz test_gizli_girdi 8 satiri; silme ve azaltma yok.",
+  "scripts/ci_protected_paths.txt": "Yalniz yeni test dosyasi; silme yok.",
+  "scripts/office_verifier_d267.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-267_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-267_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-267_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-267_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-267.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-267-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-267 satiri; LIMIT SUPERSESSION beyani dahil."
+ },
+ "limits": {
+  "tools/office_control.py": 800,
+  "office3d/office3d_chat.js": 150,
+  "tools/test_gizli_girdi.py": 200,
+  "scripts/office3d_d267_test.mjs": 60,
+  "scripts/ci_verify.sh": 90,
+  "scripts/ci_regression.txt": 42,
+  "scripts/ci_protected_paths.txt": 56,
+  "scripts/office_verifier_d267.ps1": 135,
+  "superagent/03_briefs/D-267_BRIEF.md": 130,
+  "superagent/03_briefs/D-267_allowlist.json": 80,
+  "superagent/03_briefs/D-267_REPORT.md": 140,
+  "superagent/03_briefs/D-267_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-267.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-267-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 370
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_stream",
+  "journal_sha_unchanged"
+ ]
+}

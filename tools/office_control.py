@@ -13,6 +13,7 @@ import office_pairing
 import office_pilot as pilot
 import office_pilot_durdur as durdur
 import office_pilot_review as pilot_review
+from redaction import has_secret
 try: import office_pilot_durum as durum  # D-255: yalniz ekran bilgisi; yuklenemezse /pilot onsuz calisir
 except Exception: durum = None
 from contextlib import nullcontext
@@ -61,6 +62,7 @@ ERROR_GUIDANCE = {
 GONDERIM = {"kesin": "Gönderilmedi: sağlayıcıya istek gitmedi. Bağlantıyı denetleyin; aynı görev numarasıyla yeniden gönderebilirsiniz.",
             "onaysiz": "Bu istek gönderilmedi. Görev kaydı okunamadığı için daha önce gönderildi mi bilinmiyor.",
             "bilinmiyor": "Gönderildi mi bilinmiyor. Yeniden göndermeyin; karta ve sağlayıcı ekranına bakın."}
+GIZLI = "İstek işlenmedi: girilen metinde anahtar veya parola biçimli bir değer var. Değeri metinden çıkarın. Gerçek bir anahtarsa iptal edip yenileyin."
 GIT_STEP_GUIDANCE = ("git_step_failed", "Git adimi tamamlanamadi: depo durumunu yerelde olcun; tail alaninda komut ciktisi var.")
 
 def _guide(obj):
@@ -258,6 +260,17 @@ def _persist(tok, path=None):
             raise
         return True
     except (OSError, subprocess.SubprocessError) as e: print("[WARN] token dosyasi guvenli yazilamadi: %s" % e, file=sys.stderr); return False
+def _gizli(body):
+    """D-267: istekteki herhangi bir metin anahtar bicimli mi ya da servisin bildigi anahtari iceriyor mu.
+    approval ve detail_nonce sunucunun urettigi rastgele degerlerdir; tesadufen anahtara benzeyebilir, taranmaz."""
+    bilinen = [x for x in (TOKEN, os.environ.get("DEVIN_API_KEY")) if x and len(x) >= 8]
+    yigin = [v for k, v in body.items() if k not in ("approval", "detail_nonce")]
+    while yigin:
+        v = yigin.pop()
+        if isinstance(v, dict): yigin += [*v, *v.values()]
+        elif isinstance(v, list): yigin += v
+        elif isinstance(v, str) and (has_secret(v) or any(x in v for x in bilinen)): return True
+    return False
 def run_intent(kind, body, deps=None, pairing=None, session=None):
     d = deps or {}
     body = body.copy()
@@ -265,6 +278,8 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
         if session:
             pairing.authorize(session, {}, False)
         return 400, {"error": reason}
+    if _gizli(body):  # kayit, onay ve alt surecten once; deger hicbir yanita konmaz
+        return 400, dict(reject("message_contains_secret")[1], tail=GIZLI)
 
     if kind == "pilot":
         if not session or not pilot.available():
