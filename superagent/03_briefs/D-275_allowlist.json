@@ -1,0 +1,47 @@
+{
+ "decision": "D-275",
+ "operator_only": [],
+ "unfrozen": [
+  "tools/fleet.py",
+  "scripts/ci_regression.txt",
+  "scripts/office_verifier_d275.ps1",
+  "superagent/03_briefs/D-275_BRIEF.md",
+  "superagent/03_briefs/D-275_allowlist.json",
+  "superagent/03_briefs/D-275_REPORT.md",
+  "superagent/03_briefs/D-275_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-275.json",
+  "superagent/04_docs_memory_context/qa_reports/D-275-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/fleet.py": "output_digest, accept ozet denetimi, MAX_ATTEMPTS, F25-F30; uc eski test girdisi ozetle degisir, kosullar ayni.",
+  "scripts/ci_regression.txt": "fleet 25->31; azalma yok.",
+  "scripts/office_verifier_d275.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-275_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-275_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-275_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-275_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-275.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-275-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-275 satiri."
+ },
+ "limits": {
+  "tools/fleet.py": 560,
+  "scripts/ci_regression.txt": 43,
+  "scripts/office_verifier_d275.ps1": 135,
+  "superagent/03_briefs/D-275_BRIEF.md": 140,
+  "superagent/03_briefs/D-275_allowlist.json": 80,
+  "superagent/03_briefs/D-275_REPORT.md": 130,
+  "superagent/03_briefs/D-275_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-275.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-275-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 376
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "fleet",
+  "journal_sha_unchanged"
+ ]
+}

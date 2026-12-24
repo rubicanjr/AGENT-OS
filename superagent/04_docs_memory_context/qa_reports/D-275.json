@@ -1,0 +1,16 @@
+{
+ "decision": "D-275",
+ "builder": "devin",
+ "kriterler": {
+  "brief_uyumu": 5,
+  "test_kapsami": 5,
+  "fail_closed": 5,
+  "olcum_durustlugu": 5,
+  "limit_pay": 5,
+  "dokuman_tutarlilik": 3,
+  "gap_beyani": 5,
+  "trap_raporu": 5
+ },
+ "total": 38,
+ "not": "dokuman_tutarlilik 3: FLEET_CONTRACT.md guncellenmedi, DECISION_LOG satiri yalniz oneri. Bagimsiz inceleme yok; Windows UNVERIFIED."
+}

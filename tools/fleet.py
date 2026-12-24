@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # fleet.py - D-109 filo katmani: coordinator + worker sozlesmesi + worktree izolasyonu + CDC lite. Yalniz stdlib.
 # Kural: task durumu KAYDEDILMEZ, kalici olgulardan TURETILIR; stale dispatch done RED; group adres YASAK.
-import contextlib, io, json, os, re, subprocess, sys, time
+import contextlib, hashlib, io, json, os, re, subprocess, sys, time
 try:
     from redaction import mask_secrets
 except ImportError:  # paket olarak ice aktarimda
@@ -12,6 +12,7 @@ TRANSITIONS = {"pending": {"ready"}, "ready": {"dispatched", "blocked"}, "dispat
                "blocked": {"ready", "failed"}, "completed": set(), "failed": set()}
 GROUP = re.compile(r"^@(all|idle|claude|codex|worktree:)")
 MAX_DEPTH, ACTIVITY_WINDOW = 4, 300
+MAX_ATTEMPTS = 3  # D-275: 1 ilk + 2 onarim (MASTER_FABRIKA.MD.txt:919); sonrasi operatore
 
 def check_transition(cur, new):
     if new not in TRANSITIONS.get(cur, set()):  # fail-closed: tanimsiz gecis reddi
@@ -37,6 +38,14 @@ def branch_name(session_id, prompt, pushed=False):
 def git_status(path, runner=None):
     run = runner or (lambda cmd: subprocess.run(cmd, capture_output=True, text=True, timeout=30))
     return (run(["git", "status", "--porcelain", "--", path]).stdout or "").strip()
+
+def output_digest(dosyalar):
+    """D-275: teslim edilen yol + icerik kumesinin SHA256'si (sira bagimsiz). Icerik str/bytes degilse None."""
+    try:
+        oz = {y: hashlib.sha256(i.encode("utf-8") if isinstance(i, str) else memoryview(i)).hexdigest() for y, i in dosyalar.items()}
+        return hashlib.sha256(json.dumps(oz, sort_keys=True).encode("ascii")).hexdigest() if oz else None
+    except (AttributeError, TypeError, ValueError):
+        return None
 
 def termination_guardrails(facts, now=None):
     # AO L964: uc kosul BIRLIKTE saglanmadan terminasyon yok
@@ -100,10 +109,13 @@ class Fleet:
         dfs(kok)
         return eksik, dongu
 
+    def attempts(self, tid):
+        return sum(f["kind"] == "dispatched" for f in self.facts[tid])
+
     def explain(self, tid):
         # ret nedeni okuma/atama cagrisinda gozlenebilir: eksik onkosul kimlikleri ve dongu dugumleri
         eksik, dongu = self._grafik(tid)
-        return {"task_id": tid, "status": self.status(tid), "eksik": eksik, "dongu": dongu}
+        return {"task_id": tid, "status": self.status(tid), "eksik": eksik, "dongu": dongu, "deneme": self.attempts(tid)}
 
     def status(self, tid):
         # F11: status kaydedilmez; yalniz kalici olgulardan turetilir
@@ -136,12 +148,13 @@ class Fleet:
 
     def dispatch(self, tid, worker, parent_dispatch=None, atama=None):
         cur = self.status(tid)
-        if cur == "failed":
+        if cur == "failed" and self.attempts(tid) < MAX_ATTEMPTS:
             cur = "ready"  # D-197: basarisiz deneme terminal degil; yeniden atama yeni deneme/dispatch uretir
         if cur != "ready":
             ex = self.explain(tid)
             neden = cur + (" eksik:" + ",".join(ex["eksik"]) if ex["eksik"] else "") \
-                          + (" dongu:" + ",".join(ex["dongu"]) if ex["dongu"] else "")
+                          + (" dongu:" + ",".join(ex["dongu"]) if ex["dongu"] else "") \
+                          + (" deneme_siniri:%d/%d" % (ex["deneme"], MAX_ATTEMPTS) if cur == "failed" else "")
             raise ValueError("dispatch reddedildi: task durumu %s" % neden)
         depth = self._depth(parent_dispatch) + 1
         if depth > MAX_DEPTH:
@@ -216,6 +229,8 @@ class Fleet:
             return ret("test_mismatch")
         if not callable(test_fn):
             return ret("test_fn_missing")
+        if output_rev != output_digest(dosyalar):  # D-275: beyan edilen ozet teslim edilen baytlara ait olmali
+            return ret("output_rev_mismatch")
         def kosu(ds):
             try:
                 return bool(test_fn(dict(ds or {})))
@@ -280,7 +295,7 @@ def fleet_demo(root=None):
     cikti = {"src/demo.py": "def demo(v):\n    return apply(v, strict=True)\n"}
     taban = {"src/demo.py": "def demo(v):\n    return apply(v)\n"}
     kabul = f.accept(task["task_id"], d["dispatch_id"], verifier="V-demo", base_rev="B-demo",
-                     output_rev="R-demo", dosyalar=dict(cikti), test_id="T-demo", test_sha="demo0",
+                     output_rev=output_digest(cikti), dosyalar=dict(cikti), test_id="T-demo", test_sha="demo0",
                      test_fn=lambda ds: "strict=True" in ds.get("src/demo.py", ""), taban_dosyalar=dict(taban))
     msg = f.check()
     return {"run": run["run_id"], "task": task["task_id"], "dispatch": d["dispatch_id"],
@@ -380,7 +395,7 @@ def self_test():
         dd = g.dispatch(a["task_id"], "w1", atama=dict(AT))
         return g, a, b, dd
     def kab(g, a, dd, **boz):
-        arg = dict(verifier="V-1", base_rev="B1", output_rev="R-9", dosyalar=dict(CIK),
+        arg = dict(verifier="V-1", base_rev="B1", output_rev=output_digest(boz.get("dosyalar", CIK)) or "R-9", dosyalar=dict(CIK),
                    test_id="T-x", test_sha="ab12", test_fn=gt, taban_dosyalar=dict(TAB))
         arg.update(boz)
         return g.accept(a["task_id"], dd["dispatch_id"], **arg)
@@ -425,7 +440,7 @@ def self_test():
         rr = kab(gx, ax, dx, **boz)
         r4ok = r4ok and rr.get("ok") is False and not [e for e in gx.events if e["type"] == "task.succeeded"] and batama(gx, bx) == 0
     gy, ay, by, dy = kur()
-    rr = gy.accept("T-9999", dy["dispatch_id"], verifier="V-1", base_rev="B1", output_rev="R-9",
+    rr = gy.accept("T-9999", dy["dispatch_id"], verifier="V-1", base_rev="B1", output_rev=output_digest(CIK),
                    dosyalar=dict(CIK), test_id="T-x", test_sha="ab12", test_fn=gt, taban_dosyalar=dict(TAB))
     r4ok = r4ok and rr.get("ok") is False
     gz, az, bz, dz = kur()
@@ -454,7 +469,7 @@ def self_test():
         for tid, yap in ((c["task_id"], kc), (dd2["task_id"], kd)):
             if yap:
                 dxx = g.dispatch(tid, "w", atama=dict(AT))
-                assert g.accept(tid, dxx["dispatch_id"], verifier="V-1", base_rev="B1", output_rev="R-X",
+                assert g.accept(tid, dxx["dispatch_id"], verifier="V-1", base_rev="B1", output_rev=output_digest(CIK),
                                 dosyalar=dict(CIK), test_id="T-x", test_sha="ab12", test_fn=gt,
                                 taban_dosyalar=dict(TAB)).get("ok") is True
         n = 0
@@ -476,6 +491,44 @@ def self_test():
     dw = gw.dispatch(tw["task_id"], "w")
     gw.send("worker_done", "coord", task_id=tw["task_id"], dispatch_id=dw["dispatch_id"], outcome="succeeded")
     ok.append(("F24 dosyasiz demo akisi tamamlanamaz (T9 dogru bekleme)", gw.status(tw["task_id"]) != "completed"))
+    # ---- D-275 cikti ozeti ve deneme siniri ----
+    nedenler = {}
+    for ad, boz in bozumlar:
+        gx, ax, bx, dx = kur()
+        nedenler[ad] = kab(gx, ax, dx, **boz).get("reason")
+    ok.append(("F25 D-275 her bozum kendi nedeniyle RED (ozet denetimi digerlerini golgelemez)", nedenler == {
+        "verifier": "verifier_mismatch", "base": "base_mismatch", "bos_cikti": "output_rev_missing", "bos_dosya": "empty_delivery",
+        "izin_disi": "path_out_of_scope", "test_sha": "test_mismatch", "test_id": "test_mismatch", "sahte_test": "taban_kirmizi_degil",
+        "yesil_olmayan": "cikti_yesil_degil"}))
+    go, ao, bo, dd0 = kur()
+    kosum = []
+    say = lambda ds: kosum.append(1) or gt(ds)
+    yanlis = [output_digest(TAB), "R-9", output_digest(CIK).upper(), output_digest({"src/y.py": CIK["src/x.py"]}), 5]
+    redler = [kab(go, ao, dd0, output_rev=y, test_fn=say).get("reason") for y in yanlis]
+    redler += [kab(go, ao, dd0, dosyalar={"src/x.py": i}, output_rev=y, test_fn=say).get("reason") for i, y in ((None, "x"), (7, "x"), ("\ud800", "x"))]
+    izsiz = not [e for e in go.events if e["type"] == "task.succeeded"] and not [x for x in go.facts[ao["task_id"]] if x["kind"] == "accepted"]
+    ok.append(("F26 D-275 yanlis ozet RED: kabul izi yok, test kosmaz, B atanmaz", set(redler) == {"output_rev_mismatch"} and izsiz and not kosum
+               and go.status(ao["task_id"]) == "dispatched" and batama(go, bo) == 0))
+    ok.append(("F27 D-275 ayni denemede dogru ozet sonra kabul edilir", kab(go, ao, dd0).get("ok") is True and batama(go, bo) == 1))
+    iki = {"b": "2", "a": b"1"}
+    ok.append(("F28 D-275 ozet sira bagimsiz, yol ve icerige bagli", output_digest(iki) == output_digest({"a": "1", "b": "2"})
+               and len({output_digest(x) for x in (iki, {"a": "2", "b": "1"}, {"a": "12"}, {"a": "1", "b": "2", "c": ""})}) == 4 and output_digest({}) is None))
+    gs = Fleet(); gs.create_run("s")
+    ts = gs.create_task("s"); cs = gs.create_task("c", deps=[ts["task_id"]]); diger = gs.create_task("diger")
+    for _ in range(MAX_ATTEMPTS):
+        ds_ = gs.dispatch(ts["task_id"], "w", atama=dict(AT))
+        gs.send("worker_done", "coord", task_id=ts["task_id"], dispatch_id=ds_["dispatch_id"], outcome="failed")
+    once, hata = gs.seq, ""
+    try: gs.dispatch(ts["task_id"], "w")
+    except ValueError as e: hata = str(e)
+    ok.append(("F29 D-275 4. deneme RED: acik neden, iz yok, bagli gorev kapali, diger gorev ilerler", MAX_ATTEMPTS == 3 and "deneme_siniri:3/3" in hata
+               and gs.seq == once and gs.explain(ts["task_id"])["deneme"] == 3 and gs.status(ts["task_id"]) == "failed"
+               and batama(gs, cs) == 0 and gs.dispatch(diger["task_id"], "w")["ok"]))
+    gu3, au3, bu3, du3 = kur()
+    for _ in range(MAX_ATTEMPTS - 1):
+        gu3.send("worker_done", "coord", task_id=au3["task_id"], dispatch_id=du3["dispatch_id"], outcome="failed")
+        du3 = gu3.dispatch(au3["task_id"], "w1", atama=dict(AT))
+    ok.append(("F30 D-275 3. deneme kabul edilebilir (sinir bir erken degil)", kab(gu3, au3, du3).get("ok") is True and batama(gu3, bu3) == 1))
     for name, passed in ok:
         print(("[OK]  " if passed else "[FAIL] ") + name)
     return 0 if all(p for _, p in ok) else 1

@@ -13,7 +13,7 @@ skill_lint 12
 agent_packager 25
 incident_log 17
 independent_audit 10
-fleet 25
+fleet 31
 approvals 36
 teslim_plan 22
 yerel_kapi 25
