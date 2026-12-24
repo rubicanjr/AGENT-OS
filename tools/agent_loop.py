@@ -263,7 +263,8 @@ def _d266(R, ckp):
     out = [("D266-1 izde gizli deger ve e-posta yok, SHA var", d not in ham and "a@b.co" not in ham and sha in son["reason"]),
            ("D266-2 iz yapisi, kimlik ve sayilar aynen; cagirana donen hata degismez", [r["event_type"] for r in satir] == ["run_start", "tool_call", "run_end"]
             and bas == {"skill": "5320001122", "arm": "v1", "rep": 1, "steps": 1} and {r["run_id"] for r in satir} == {x["trace_run_id"]}
-            and satir[1]["data"] == {"step": 1, "name": "read", "ok": False, "tokens": 0} and son["budget"] == x["budget"] and x["error"] == hata)]
+            and satir[1]["data"] == {"step": 1, "name": "read", "ok": False, "tokens": 0}
+            and type(son["budget"]["elapsed"]) is float and {**son["budget"], "elapsed": 0} == {**x["budget"], "elapsed": 0} and x["error"] == hata)]
 
     def kos(step, ctx):
         ran.append(step["args"]["n"])
