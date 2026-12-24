@@ -1,0 +1,70 @@
+{
+ "decision": "D-252",
+ "operator_only": [],
+ "unfrozen": [
+  "tools/office_pilot_kurtarma.py",
+  "tools/test_pilot_kurtarma.py",
+  "tools/office_control.py",
+  "tools/office_pilot.py",
+  "scripts/ci_regression.txt",
+  "scripts/ci_protected_paths.txt",
+  "scripts/office_verifier_d252.ps1",
+  "superagent/10_operations_runbooks/D-210_PILOT.md",
+  "superagent/03_briefs/D-252_BRIEF.md",
+  "superagent/03_briefs/D-252_allowlist.json",
+  "superagent/03_briefs/D-252_PRE_REVIEW.md",
+  "superagent/03_briefs/D-252_REPORT.md",
+  "superagent/03_briefs/D-252_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-252.json",
+  "superagent/04_docs_memory_context/qa_reports/D-252-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/office_pilot_kurtarma.py": "Yeni modul: baslat(fetch=None), bekci(), surdur(); hata siniflari ve bitis notu; POST yolu yok.",
+  "tools/test_pilot_kurtarma.py": "Yeni cevrimdisi testler R1-R24.",
+  "tools/office_control.py": "Yalniz main(): kurtarma.baslat() cagrisi ve yukleme hatasinda sabit uyari.",
+  "tools/office_pilot.py": "Yalniz: (a) _izle, _surdur, _izleyici_hatasi ve iki cagri satiri; (b) api() hatasina kod alani; (c) erken_bitti, cikti_gecerli, evaluate basindaki tek kural; ayri kota yamasinda KOTA ve D-230 yorumu. collect, genel_terminal, record, transition, scan, matches ve istek govdeleri degismez.",
+  "scripts/ci_regression.txt": "test_pilot_kurtarma 30 satiri eklenir, silme ve azaltma yok.",
+  "scripts/ci_protected_paths.txt": "Iki yeni pilot dosyasi eklenir, silme yok.",
+  "scripts/office_verifier_d252.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/10_operations_runbooks/D-210_PILOT.md": "Madde 3 ve sekiz operator adimi.",
+  "superagent/03_briefs/D-252_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-252_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-252_PRE_REVIEW.md": "Bagimsiz on inceleme, ozgun bayt.",
+  "superagent/03_briefs/D-252_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-252_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-252.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-252-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-252 satiri; office_pilot 815->850 ve DECISION_LOG 355->358 LIMIT SUPERSESSION ve D-230 kota siniri SUPERSESSION beyani dahil."
+ },
+ "limits": {
+  "tools/office_pilot_kurtarma.py": 190,
+  "tools/test_pilot_kurtarma.py": 640,
+  "tools/office_control.py": 760,
+  "tools/office_pilot.py": 850,
+  "scripts/ci_regression.txt": 36,
+  "scripts/ci_protected_paths.txt": 45,
+  "scripts/office_verifier_d252.ps1": 135,
+  "superagent/10_operations_runbooks/D-210_PILOT.md": 100,
+  "superagent/03_briefs/D-252_BRIEF.md": 390,
+  "superagent/03_briefs/D-252_allowlist.json": 110,
+  "superagent/03_briefs/D-252_PRE_REVIEW.md": 400,
+  "superagent/03_briefs/D-252_REPORT.md": 110,
+  "superagent/03_briefs/D-252_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-252.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-252-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 358
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_control",
+  "office_view",
+  "journal_sha_unchanged",
+  "test_pilot_genel",
+  "test_pilot_inceleme",
+  "test_office_pilot",
+  "test_pilot_kurtarma"
+ ]
+}
