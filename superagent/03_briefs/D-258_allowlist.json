@@ -1,0 +1,59 @@
+{
+ "decision": "D-258",
+ "operator_only": [],
+ "unfrozen": [
+  "tools/office_pilot_kilit.py",
+  "tools/test_pilot_kilit.py",
+  "scripts/ci_regression.txt",
+  "scripts/ci_protected_paths.txt",
+  "scripts/office_verifier_d258.ps1",
+  "superagent/10_operations_runbooks/D-210_PILOT.md",
+  "superagent/03_briefs/D-258_BRIEF.md",
+  "superagent/03_briefs/D-258_allowlist.json",
+  "superagent/03_briefs/D-258_PRE_REVIEW.md",
+  "superagent/03_briefs/D-258_REPORT.md",
+  "superagent/03_briefs/D-258_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-258.json",
+  "superagent/04_docs_memory_context/qa_reports/D-258-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/office_pilot_kilit.py": "Yeni arac: varsayilan salt teshis, --kurtar ile onaya bagli kayit tamamlama; ag, silme ve tasima yok.",
+  "tools/test_pilot_kilit.py": "Yeni cevrimdisi testler K1-K15.",
+  "scripts/ci_regression.txt": "test_pilot_kilit 15 satiri eklenir, silme ve azaltma yok.",
+  "scripts/ci_protected_paths.txt": "Iki yeni dosya eklenir, silme yok.",
+  "scripts/office_verifier_d258.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/10_operations_runbooks/D-210_PILOT.md": "Yalniz 503 bolumune kilit teshisi alt basligi; D-252 limiti 100 icin LIMIT SUPERSESSION.",
+  "superagent/03_briefs/D-258_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-258_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-258_PRE_REVIEW.md": "Bagimsiz on inceleme, ozgun bayt.",
+  "superagent/03_briefs/D-258_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-258_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-258.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-258-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-258 satiri; 358->362 ve kilavuz 100->125 LIMIT SUPERSESSION beyani."
+ },
+ "limits": {
+  "tools/office_pilot_kilit.py": 340,
+  "tools/test_pilot_kilit.py": 380,
+  "scripts/ci_regression.txt": 36,
+  "scripts/ci_protected_paths.txt": 48,
+  "scripts/office_verifier_d258.ps1": 135,
+  "superagent/10_operations_runbooks/D-210_PILOT.md": 125,
+  "superagent/03_briefs/D-258_BRIEF.md": 260,
+  "superagent/03_briefs/D-258_allowlist.json": 90,
+  "superagent/03_briefs/D-258_PRE_REVIEW.md": 400,
+  "superagent/03_briefs/D-258_REPORT.md": 130,
+  "superagent/03_briefs/D-258_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-258.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-258-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 362
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_stream",
+  "journal_sha_unchanged"
+ ]
+}
