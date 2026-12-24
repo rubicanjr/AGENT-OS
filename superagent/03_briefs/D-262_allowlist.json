@@ -1,0 +1,47 @@
+{
+ "decision": "D-262",
+ "operator_only": [],
+ "unfrozen": [
+  "scripts/ci_verify.ps1",
+  "tools/test_office_pilot.py",
+  "scripts/office_verifier_d262.ps1",
+  "superagent/03_briefs/D-262_BRIEF.md",
+  "superagent/03_briefs/D-262_allowlist.json",
+  "superagent/03_briefs/D-262_REPORT.md",
+  "superagent/03_briefs/D-262_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-262.json",
+  "superagent/04_docs_memory_context/qa_reports/D-262-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "scripts/ci_verify.ps1": "Sondaki iki yinelenen Sub satiri (test_office_pilot, test_pilot_genel) kalkar; dongude dusen modulun ayrintisi yazilir. Baska denetim, taban ve cikis kodu degismez.",
+  "tools/test_office_pilot.py": "Yalniz test_sync_roundtrip_cloud: ortam degeri PILOT_COLLECT_INTERVAL=1. Iddia ve test sayisi degismez.",
+  "scripts/office_verifier_d262.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-262_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-262_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-262_REPORT.md": "Olcum, secenek ve gap kaydi.",
+  "superagent/03_briefs/D-262_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-262.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-262-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-262 satiri; LIMIT SUPERSESSION beyani."
+ },
+ "limits": {
+  "scripts/ci_verify.ps1": 90,
+  "tools/test_office_pilot.py": 920,
+  "scripts/office_verifier_d262.ps1": 135,
+  "superagent/03_briefs/D-262_BRIEF.md": 130,
+  "superagent/03_briefs/D-262_allowlist.json": 70,
+  "superagent/03_briefs/D-262_REPORT.md": 150,
+  "superagent/03_briefs/D-262_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-262.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-262-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 376
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_stream",
+  "journal_sha_unchanged"
+ ]
+}

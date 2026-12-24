@@ -284,7 +284,8 @@ class PilotTests(unittest.TestCase):
         def fake_api(body=None, session=None):
             return dict(session_id=session, status="running", status_detail="waiting_for_user",
                         structured_output=self.payload)
-        with patch.object(pilot, "api", fake_api), patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+        with patch.object(pilot, "api", fake_api), patch.dict(os.environ, {
+                "GITHUB_ACTIONS": "true", "PILOT_COLLECT_INTERVAL": "1"}):
             self.assertEqual(cloud.main(), 0)
         pushed2 = self.remote_journal(remote)
         self.assertIn(b"WAITING_DECISION", pushed2)
