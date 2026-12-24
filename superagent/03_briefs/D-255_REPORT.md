@@ -74,3 +74,13 @@ Brief'teki CAPABILITY GAPS listesi geçerlidir.
 ## Ana oturum eki: güncel tabana taşıma
 Dal, D-258'i de içeren D-254 dalına (`358eb9b`, PR #114) taşındı. `ci_regression.txt` ve `ci_protected_paths.txt` çakışmasında iki tarafın satırları korundu; ürün kodu yamadaki gibidir. `D-210_PILOT.md` iki kararın bölümlerini taşıdığı için 150 satırdır, limiti 145 yerine 165 oldu. Yukarıdaki tabloda bu üç dosyanın satır ve SHA değerleri eski tabana aittir.
 Yeniden koşu (Linux): `test_pilot_durum` 13, `durdur` 23, `kurtarma` 30, `kilit` 15, `genel` 42, `office_pilot` 42, `inceleme` 16, `pairing_store` 23; konsol `d213` 73, `d223` 18, `d248` 39, `d254` 51, `d257` 42; hepsi geçti.
+
+## Bağımsız inceleme (`8e18bf6`: yüksek 0, orta 2, düşük 4) sonrası
+| Bulgu | Karar |
+|---|---|
+| O-1 durdurma istenmişken okuma durursa "OFIS_KAPAT" öneriyordu | Düzeltildi: "Okuma durdu; önce Durdurma satırına bakın". Durdurma istenmediyse eski öneri kalır |
+| O-2 her yoklamada günlüğün tamamı okunuyor | Ölçüldü, değiştirilmedi. `_zamanlar` medyanı (Linux, sentetik günlük): 10.000 satır 11 ms, 50.000 satır 65 ms. Windows UNVERIFIED |
+| O-3 bozuk satırda süre "bilinmiyor" | Kabul: tahmini süre yazmaktan güvenli |
+| O-4 yeni test verifier `tests` listesinde değil | Kabul: test `ci_regression.txt` ile iki işte de koşar; ikinci koşu `windows` süresini uzatır |
+| O-5 tablo eski tabana ait | Yukarıdaki tablo ilk teslimin ölçümüdür; güncel satır sayıları için ekleri esas alın |
+| O-6 `izle` yeniden çağrılırsa başlangıç sıfırlanır | Kabul: yeni okuma döngüsü yeni başlangıçtır |
