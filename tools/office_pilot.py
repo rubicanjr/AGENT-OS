@@ -677,9 +677,9 @@ def metin_yaz(jid, task, text):
                 directory.mkdir(mode=0o700)
                 if control._is_nt():
                     control.protect_directory(directory)
-        for eski in path.parent.iterdir():
+        for eski in path.parent.glob("*.json"):
             if eski == path or time.time() - eski.lstat().st_mtime > 30 * 86400:
-                eski.unlink()
+                eski.unlink(missing_ok=True)
         veri = json.dumps(text)  # ASCII: Windows stdin kod sayfasi metni bozamaz
         if control._is_nt():
             require(control._win_acl_write(str(path), veri, owner=True))
@@ -716,8 +716,12 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
         raise ValueError("bad_general_submission")
     if not card_for(task):
         metin_yaz(journal_id(), task, text)  # claim'den once, journal kilidinin disinda
-    return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha,
-                   lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved)
+    try:
+        return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha,
+                       lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved)
+    except BaseException:
+        metin_sil(journal_id(), task)  # gonderilmeyen gorevin metni diskte kalmaz
+        raise
 
 def oturum_kullanildi(sid):
     """Tekrarlanan oturum kimligi journal'a YAZILMADAN yakalanir; yazilsaydi scan butun kaydi reddederdi."""

@@ -147,6 +147,22 @@ class IncelemeTests(unittest.TestCase):
                 patch.object(Path, "mkdir", side_effect=OSError):
             self.assertEqual(pilot.submit_general("GEN-01", SORU, 1, fetch=self.sag)["state"], "IN_PROGRESS")
 
+    def test_i5c_reddedilen_gonderimin_metni_kalmaz(self):
+        pilot.submit_general("GEN-01", SORU, 1, fetch=self.sag)  # suruyor: pilot mesgul
+        with self.assertRaises(pilot.Busy):
+            pilot.submit_general("GEN-02", "ikinci soru", 1, fetch=self.sag)
+        self.assertFalse(pilot.metin_yolu(pilot.journal_id(), "GEN-02").exists())
+        self.assertTrue(pilot.metin_yolu(pilot.journal_id(), "GEN-01").exists())
+
+    def test_i5d_eski_metin_silinir(self):
+        self.ana()
+        eski = pilot.metin_yolu(pilot.journal_id(), "GEN-01")
+        os.utime(eski, (1, 1))
+        (eski.parent / "yabanci").mkdir()  # temizlik yalniz kendi dosyalarina dokunur, yazimi engellemez
+        pilot.submit_general("GEN-02", SORU, 1, fetch=lambda body: dict(session_id=INC_SID))
+        self.assertFalse(eski.exists())
+        self.assertIsNotNone(pilot.metin_oku(pilot.journal_id(), pilot.card_for("GEN-02")))
+
     def test_i6_tek_inceleme(self):
         self.ana()
         ilk = review.submit("GEN-01", self.sag)

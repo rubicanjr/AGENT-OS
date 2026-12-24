@@ -25,6 +25,6 @@ office_pairing 24
 test_agent_runner 13
 workflow_pin_check 3
 test_pilot_genel 42
-test_pilot_inceleme 14
+test_pilot_inceleme 16
 test_office_pilot 42
 test_pairing_store 23
