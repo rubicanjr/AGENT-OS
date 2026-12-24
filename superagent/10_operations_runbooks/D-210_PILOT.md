@@ -12,9 +12,29 @@ Bu çalışma sırasında gerçek API çağrısı yapılmadı.
 2. Aynı işletim sistemi kullanıcısıyla D-208 üzerinden eşleş. D-209 kartını seç.
    Görev, kaynak SHA, oturum ve son durumu oku. Aynı kimlikte yeniden başlatma mevcut kartı getirir.
    Farklı kimlikte 409 pilot_busy alırsan açık görevlerin tümünü gözden geçir.
-3. SCHEDULED veya IN_PROGRESS bekleme noktasıdır. Kesintide otomatik yeniden gönderim ve
-   operatör kapanışı yoktur. İşleyen yazarı ve sağlayıcı kaydını incele. İlerlemiyorsa dur ve
-   operatöre bildir. Bir işlemin sonlanması sağlayıcı oturumunun sonlandığını kanıtlamaz.
+3. SCHEDULED veya IN_PROGRESS bekleme noktasıdır. Otomatik yeniden gönderim yoktur; bekleyen kart
+   operatörce kapatılamaz. D-252'den itibaren açık servis bekleyen kartları tarar: oturumu bilinen
+   IN_PROGRESS kart aynı oturumdan toplanır, 90 saniye ilerlemeyen SCHEDULED kart
+   ON_HOLD/submission_uncertain olur. Ağ hatası kartı bitirmez. Bir işlemin sonlanması
+   sağlayıcı oturumunun sonlandığını kanıtlamaz.
+
+## Kurtarma uyarıları (D-252)
+
+Uyarılar yalnız servis günlüğündedir (%LOCALAPPDATA%\agent_os\logs), konsolda görünmez.
+
+1. **Belirsiz kart:** Oturum açılmış olabilir. Sağlayıcıda görev kimliğini aramadan not_created seçme.
+   Oturum varsa sağlayıcıdan sonlandır, terminated ve oturum kimliğiyle kapat.
+2. **uzun_suruyor:** Sağlayıcıda görevi bul. Çalışıyorsa bekle, takıldıysa oradan sonlandır. Kart
+   builder_stopped olunca kapat; operator_review olursa sonucun yarım kalmış olabileceğini bilerek incele.
+3. **ayar_eksik:** Ayarı düzelt, OFIS_KAPAT, sonra OFIS_AC çalıştır. Yalnız OFIS_AC açık servisin
+   ortamını yenilemez.
+4. **OFIS_AC "ESKI kodla calisiyor" derse:** Yeni görev vermeden o süreci kapat.
+5. **yetki_yok:** Anahtarın bitiş tarihini denetle. 24 saat içinde yenile, OFIS_KAPAT, sonra OFIS_AC çalıştır.
+6. **cikti_kartta_degil:** Sonucu sağlayıcı ekranından oku, sonra kartı kapat.
+7. **oturum_erken_bitmis_olabilir:** D205 kartı verified olsa bile yalnız teslim edilen satırlar
+   doğrulanmıştır, görev tamamlanmış sayılmaz. Sağlayıcıda oturumun nasıl bittiğine bak.
+8. **Aynı uyarı her gün geliyorsa:** Ağ veya ayar sorunu sürüyor. Kart kendiliğinden bitmez; sorunu
+   düzelt ya da oturumu sağlayıcı ekranından sonlandır.
 
 ## Hangi kart kapanabilir?
 

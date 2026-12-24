@@ -742,6 +742,8 @@ def main(argv):
         print("HATA: token dosyasi guvenli yazilamadi — servis BASLATILMADI (fail-closed)", file=sys.stderr); return 1
     srv = make_server(port, store_key=office_pairing.load_store_key(office_pairing.store_key_path(), _persist, _private_file))
     print("control: http://%s:%d" % (HOST, srv.server_address[1]))
+    try: import office_pilot_kurtarma; office_pilot_kurtarma.baslat()  # D-252: yalniz main(); testlerin make_server'i baslatmaz
+    except Exception: print("pilot kurtarma: bekci baslatilamadi", file=sys.stderr)  # servis yine acilir
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     finally: srv.server_close()
