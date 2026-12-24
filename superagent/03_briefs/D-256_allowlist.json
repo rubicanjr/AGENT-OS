@@ -9,7 +9,6 @@
     "superagent/03_briefs/D-256_BRIEF.md",
     "superagent/03_briefs/D-256_allowlist.json",
     "superagent/03_briefs/D-256_REPORT.md",
-    "superagent/03_briefs/D-256_PRE_REVIEW.md",
     "superagent/03_briefs/D-256_INDEPENDENT_REVIEW.md",
     "superagent/04_docs_memory_context/qa_reports/D-256.json",
     "superagent/04_docs_memory_context/qa_reports/D-256-review.json",
@@ -23,7 +22,6 @@
     "superagent/03_briefs/D-256_BRIEF.md": "Karar, tasarim, tehditler ve testler.",
     "superagent/03_briefs/D-256_allowlist.json": "Yazma kapsami ve sinirlar.",
     "superagent/03_briefs/D-256_REPORT.md": "Fark, olcumler ve gap kaydi.",
-    "superagent/03_briefs/D-256_PRE_REVIEW.md": "Bagimsiz on incelemenin ozgun baytlari.",
     "superagent/03_briefs/D-256_INDEPENDENT_REVIEW.md": "Bagimsiz aday incelemesinin ozgun baytlari.",
     "superagent/04_docs_memory_context/qa_reports/D-256.json": "Builder oz degerlendirmesi.",
     "superagent/04_docs_memory_context/qa_reports/D-256-review.json": "Inceleme kaydi.",
@@ -37,7 +35,6 @@
     "superagent/03_briefs/D-256_BRIEF.md": 130,
     "superagent/03_briefs/D-256_allowlist.json": 80,
     "superagent/03_briefs/D-256_REPORT.md": 120,
-    "superagent/03_briefs/D-256_PRE_REVIEW.md": 400,
     "superagent/03_briefs/D-256_INDEPENDENT_REVIEW.md": 400,
     "superagent/04_docs_memory_context/qa_reports/D-256.json": 32,
     "superagent/04_docs_memory_context/qa_reports/D-256-review.json": 60

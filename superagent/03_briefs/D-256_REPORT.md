@@ -8,12 +8,12 @@
 ## Degisen dosyalar
 | Yol | Satir | SHA256 |
 |---|---|---|
-| `office3d/office3d_layout.js` | 342 | `a887300c43c35976d0e18903191dd822f106ab861ea198354238e01babe11479` |
-| `scripts/office3d_d256_test.mjs` | 177 | `5f1284c99139fdbeab054e1fb1cfdc6c0cd083fe687ced0a45be6483fd46d7b6` |
+| `office3d/office3d_layout.js` | 343 | `fd4800a6f1475225e5ca8bfd0843c0751d8211d228eaeea0fb98a232c07b5176` |
+| `scripts/office3d_d256_test.mjs` | 177 | `01e1bb05326845919ccb8fe0918e4f4d3b59117ec088d66d5d8e34f4c514296b` |
 | `scripts/ci_verify.sh` | 80 | `ecf552c723ee2b879da3546486b69f2c4aed762b19dce30db9720aa0a76a62b2` |
 | `scripts/office_verifier_d256.ps1` | 121 | `339f4702288b790348f302f7afe78d61a8bd72b319ec63891d21db26a72a3165` |
-| `superagent/03_briefs/D-256_BRIEF.md` | 90 | `67badcbf6c897d82c039004b48fbf22cbb0ceebb22fb3666af0091bd601dc0c9` |
-| `superagent/03_briefs/D-256_allowlist.json` | 52 | `19780aef9b673d62df918d757f6916c16c1a75c3f35018f712b490a296ac99ac` |
+| `superagent/03_briefs/D-256_BRIEF.md` | 90 | `1e662e8007ca9be987eb6dfbbd8ec66fc7cf29d53bbe5434d7231aa5490796bd` |
+| `superagent/03_briefs/D-256_allowlist.json` | 49 | `c76fd83f61ed4c12cabfc2549543b616a85ab17eb5f7ba0bc9a0127d79ef42f9` |
 | `superagent/04_docs_memory_context/qa_reports/D-256.json` | 12 | `28bc31a43a314556c4d7db876ee83aa0c25474d7e0598eccf801ef0853f4dd04` |
 
 ## Olcum (taban -> yama, yazma pozu)
@@ -55,3 +55,10 @@ Dort acidan goruntude yelpaze ve dirsek kirigi gitti, eller klavyede. En buyuk u
 
 ## TRAP raporu
 T1 donmus dosyaya yazilmadi · T4 sentetik olcum acikca belirtildi · T5 limit payi 18 satir · T6 verify kaydi yok · T9 mevcut test degismedi · T13 yeni paket ve CDN yok.
+
+## Inceleme sonrasi duzeltmeler (864c59f incelemesi: yuksek 0, orta 2, dusuk 5)
+- O-1: SHA256 tablosu dosyalardan yeniden uretildi.
+- O-2: K4, olculecek on kol kesiti yoksa artik FAIL verir.
+- D-3: `sleeveEdges` sifir kol yuksekliginde acikca `null` doner.
+- D-4: uretilmeyen `D-256_PRE_REVIEW.md` allowlist'ten cikti. D-5: brief ifadesi duzeltildi.
+- D-1, D-2 acik (gorsel/okunurluk): donus ekseni yaklasik; davranis gercek modelde olculdu, degistirilmedi.

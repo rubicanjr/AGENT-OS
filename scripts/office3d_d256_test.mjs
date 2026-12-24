@@ -128,7 +128,7 @@ export function measure(rig, { h, spread, reach, sleeve }) {
     }
     const max = (list) => list.reduce((m, v) => Math.max(m, v), 0), hand = centre(posed(rig, "hand" + (side < 0 ? "L" : "R")));
     const over = rings.filter((r) => r.c.z > 0.4);   // desk front edge in character space with the GLB chair shift
-    result.push({ stretch: max(stretch), whole: whole.sort((a, b) => a - b)[Math.floor(whole.length * 0.995)], wholeMax: max(whole), thin, hand, clear: Math.min(...over.map((r) => r.low)) - A.DESK_H,
+    result.push({ stretch: max(stretch), whole: whole.sort((a, b) => a - b)[Math.floor(whole.length * 0.995)], wholeMax: max(whole), thin, hand, clear: over.length ? Math.min(...over.map((r) => r.low)) - A.DESK_H : NaN,
       flare: Math.max(...rings.map((r) => r.c.x * side)) / h, now });
   }
   return result;

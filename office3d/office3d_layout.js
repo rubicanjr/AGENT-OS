@@ -61,6 +61,7 @@ const KNOTS = [0.12, 0.27, 0.42, 0.62, 0.76, 0.88], SLICES = 24;
    middle of that space. Slices without one (above the armpit) reuse the nearest value; null when the model has no space at all. */
 function sleeveEdges({ parts, height: h, center }, side, arm) {
   const { shoulder, hand } = arm, top = shoulder.y, span = top - hand.y, slices = Array.from({ length: SLICES }, () => []);
+  if (!(span > 1e-6)) return null;
   for (const { points } of parts)
     for (let i = 0; i < points.length; i += 3) {
       const t = (top - points[i + 1]) / span, ax = (points[i] - center) * side;

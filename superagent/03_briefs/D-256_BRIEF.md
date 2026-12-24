@@ -53,7 +53,7 @@ Sınırlar `D-256_allowlist.json` içindedir. `office3d_layout.js` limiti 310 ->
 1. `office3d/office3d_layout.js` · kol sınırı, kol kemikleri, yazma pozu
 2. `scripts/office3d_d256_test.mjs` · yeni test
 3. `scripts/ci_verify.sh` · tek test satırı
-4. `scripts/office_verifier_d256.ps1` · D-139 kopyası
+4. `scripts/office_verifier_d256.ps1` · D-251 doğrulayıcısının (D-139 şablonu) kopyası
 5. `superagent/03_briefs/D-256_BRIEF.md`
 6. `superagent/03_briefs/D-256_allowlist.json`
 7. `superagent/03_briefs/D-256_REPORT.md`
