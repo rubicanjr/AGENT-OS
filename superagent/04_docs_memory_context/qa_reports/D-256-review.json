@@ -51,14 +51,6 @@
   {
    "komut": "ls tools/office_view.py scripts/office_view.py scripts/verifier_copy_check.py",
    "exit": 2
-  },
-  {
-   "komut": "ls -l superagent/03_briefs/D-256_INDEPENDENT_REVIEW.md superagent/04_docs_memory_context/qa_reports/D-256-review.json superagent/04_docs_memory_context/qa_reports/D-256-verify.jsonl",
-   "exit": 2
-  },
-  {
-   "komut": "grep -n \"frozen-only\\|allowlist\\|add_argument\" scripts/ci_gate.py | head -40",
-   "exit": 0
   }
  ]
 }
