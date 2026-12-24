@@ -18,7 +18,7 @@
  "unfreeze_scope": {
   "tools/office_pilot.py": "Yalniz Conflict sinifi, _gonder icinde kimlik/metin denetimi ve soru kaydinin yazildigi yer, submit_general; izleyici, durum, sema ve transition degismez.",
   "tools/office_control.py": "Yalniz Conflict -> 409 task_text_conflict, hata tablosu satiri ve C-serisi donmus kod kumesi; /pilot, kimlik ve onay akisi degismez.",
-  "tools/test_pilot_tekrar.py": "Yeni cevrimdisi testler R1-R10; saglayici sahte.",
+  "tools/test_pilot_tekrar.py": "Yeni cevrimdisi testler R1-R11; saglayici sahte.",
   "scripts/ci_regression.txt": "Yalniz test_pilot_tekrar 10 satiri eklenir; silme ve azaltma yok.",
   "scripts/ci_protected_paths.txt": "Yalniz yeni test dosyasi eklenir; silme yok.",
   "scripts/office_verifier_d260.ps1": "D-139 sablonu, yalniz karar kimligi.",

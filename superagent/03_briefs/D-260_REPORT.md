@@ -39,14 +39,14 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 851/870 | `cfa0076d4a0034336252e9d4b88b8a9a2dcf030f11c981d5c92810ab2e5865d8` |
-| `tools/office_control.py` | 765/775 | `58b6424e57b8cf7f8a426c4fe06902840286f2df37b002b20da938d2b39e1381` |
+| `tools/office_pilot.py` | 858/870 | `4285dddfdc0c63669e62be9d685537e02ae499628570e4a03294acc520905f19` |
+| `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
 | `tools/test_pilot_tekrar.py` | 264/280 | `7995ec3261dcb4a4526ce3505dff0abaf8dcb28eb7f2ef2b64c64523e4b1da50` |
-| `scripts/ci_regression.txt` | 34/36 | `498c00e006eb0ce4f3d8d3e423aeea373d529e8ea457b23c9d77cc42823af92d` |
-| `scripts/ci_protected_paths.txt` | 48/50 | `38df11048eeedc6ccf6385b936273aa61ab55648a01ac32a0322309716ce918c` |
+| `scripts/ci_regression.txt` | 35/38 | `0218db1b2f4a600e7c58b0c80e4948caa49cdf6ab74585942340ffcc83f59f44` |
+| `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
 | `superagent/03_briefs/D-260_BRIEF.md` | 73/130 | `01c5582a231eaec3e825dc9810c55d4afeea4bbf42f9a639e0ef550fdcd2846e` |
-| `superagent/03_briefs/D-260_allowlist.json` | 60/80 | `9f9231e33d826d43e6eb865fd842824873f92e681dec3164ce87d56541b9c593` |
+| `superagent/03_briefs/D-260_allowlist.json` | 57/80 | `b74bcc07b60ae167d5925f3d513a839a2f7df841e4e914896ed92c1dc1a7c829` |
 | `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `d794d6a93834c547e7c0757e64afeacae13b2478540e6dd77104957c0aeac3aa` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
@@ -64,3 +64,15 @@ Brief'teki dört gap geçerlidir.
 ## Ana oturum eki: D-255 üzerine taşıma
 Yama D-255 dalına (`8e18bf6`) çakışmasız uygulandı. `ci_protected_paths.txt` limiti 54, `ci_regression.txt` limiti 38 (D-255 ile aynı). Yeniden koşu (Linux): `test_pilot_tekrar` 11, `durum` 13, `durdur` 23, `kurtarma` 30, `kilit` 15, `genel` 42, `office_pilot` 42, `inceleme` 16, `pairing_store` 23; konsol `d213` 73, `d254` 51, `d257` 42; hepsi geçti.
 `tests` listesinden `test_pilot_tekrar`, `test_pilot_kurtarma` ve `test_pilot_durdur` çıkarıldı: üçü aynı işte `ci_regression.txt` ile zaten koşar, ikinci koşu `windows` işini 25 dakika sınırına yaklaştırır (D-254'te ölçüldü).
+
+## Bağımsız inceleme (`4ad5ed4`: yüksek 0, orta 2, düşük 4) sonrası
+| Bulgu | Karar |
+|---|---|
+| O-1 satır/SHA tablosu eski | Tablo bu teslimden yeniden üretildi |
+| O-2 dizin ve ACL işlemi günlük kilidi içinde | Düzeltildi: dizinler ve ilk açılıştaki ACL süreçleri kilitten önce hazırlanır (`metin_dizini`). Kilit içinde yalnız tek dosya yazımı kalır; bunun Windows süresi UNVERIFIED |
+| D-1 inceleme kartında "yeni numara verin" yanıltıcı olabilir | Kabul: dar bir yarışta oluşur, görev gönderilmez, veri kaybı yok |
+| D-2 sahipsiz metin yeni yazımı engeller | Geçerli değil: `metin_yaz` aynı adlı eski dosyayı yazmadan önce siler; 30 günden eskiler de silinir |
+| D-3 kapsam metni R1-R10 | R1-R11 olarak düzeltildi |
+| D-4 claim sonrası istisnada metin silinir | Kabul: önceki davranışla aynı, bu karar değiştirmez |
+
+Yeniden koşu (Linux): `test_pilot_tekrar` 11, `genel` 42, `kurtarma` 30, `inceleme` 16, `durum` 13; hepsi geçti.

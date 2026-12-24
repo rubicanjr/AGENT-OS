@@ -692,16 +692,22 @@ def metin_yolu(jid, task):
     import office_control as control
     return control.token_dir() / "pilot-metin" / jid / (task + ".json")
 
-def metin_yaz(jid, task, text):
-    """D-251: soru metni repo DISINDA, makbuzlarla ayni ACL'li yazimla. En iyi caba: hata gorevi etkilemez."""
+def metin_dizini(path):
+    """Dizin ilk kez acilirken Windows'ta ACL sureci kosar; submit_general bunu journal kilidinden once yapar."""
     import office_control as control
-    path = metin_yolu(jid, task)
-    try:
+    with suppress(*ERRORS):
         for directory in (path.parents[2], path.parents[1], path.parent):
             if not directory.exists():
                 directory.mkdir(mode=0o700)
                 if control._is_nt():
                     control.protect_directory(directory)
+
+def metin_yaz(jid, task, text):
+    """D-251: soru metni repo DISINDA, makbuzlarla ayni ACL'li yazimla. En iyi caba: hata gorevi etkilemez."""
+    import office_control as control
+    path = metin_yolu(jid, task)
+    metin_dizini(path)
+    try:
         for eski in path.parent.glob("*.json"):
             if eski == path or time.time() - eski.lstat().st_mtime > 30 * 86400:
                 eski.unlink(missing_ok=True)
@@ -740,6 +746,7 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
             or type(acu) is not int or not 1 <= acu <= ACU_TAVAN):
         raise ValueError("bad_general_submission")
     yazan = []
+    metin_dizini(metin_yolu(journal_id(), task))
     def soru():  # D-260: journal kilidi icinde, claim'den hemen once; yalniz kimligi ilk alan yazar
         yazan.append(task)
         metin_yaz(journal_id(), task, text)
