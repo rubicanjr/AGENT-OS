@@ -22,6 +22,7 @@ TASK = re.compile(r"D205-[A-Z0-9][A-Z0-9_-]{0,17}")
 # yalniz sha256 ozeti `report` alaninda; `server` alani serit markeridir.
 TASK_GEN = re.compile(r"GEN-[A-Z0-9][A-Z0-9_-]{0,17}")
 GENEL_SERIT = "genel-serit-v1"
+INCELEME_ONEK = "GEN-R-"  # D-251: inceleme gorevlerine ayrilmis; operator dogrudan gonderemez
 TEXT_LIMIT = 2000
 ACU_TAVAN = 3
 SESSION = re.compile(r"(?:devin-)?[a-f0-9]{32}")
@@ -662,23 +663,81 @@ modified — the operator declared this read-only; if you changed none, return 0
     return {"prompt": prompt, "max_acu_limit": acu,
             "memory_enabled": False, "structured_output_schema": schema_genel()}
 
+def metin_yolu(jid, task):
+    import office_control as control
+    return control.token_dir() / "pilot-metin" / jid / (task + ".json")
+
+def metin_yaz(jid, task, text):
+    """D-251: soru metni repo DISINDA, makbuzlarla ayni ACL'li yazimla. En iyi caba: hata gorevi etkilemez."""
+    import office_control as control
+    path = metin_yolu(jid, task)
+    try:
+        for directory in (path.parents[2], path.parents[1], path.parent):
+            if not directory.exists():
+                directory.mkdir(mode=0o700)
+                if control._is_nt():
+                    control.protect_directory(directory)
+        for eski in path.parent.glob("*.json"):
+            if eski == path or time.time() - eski.lstat().st_mtime > 30 * 86400:
+                eski.unlink(missing_ok=True)
+        veri = json.dumps(text)  # ASCII: Windows stdin kod sayfasi metni bozamaz
+        if control._is_nt():
+            require(control._win_acl_write(str(path), veri, owner=True))
+        else:
+            with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="ascii") as out:
+                out.write(veri)
+    except ERRORS:
+        pass
+
+def metin_oku(jid, card):
+    """Metin yoksa ya da karttaki sha256 ile tutmuyorsa None."""
+    path = metin_yolu(jid, card["task_id"])
+    try:
+        regular(path)
+        text = json.loads(path.read_text(encoding="ascii"))
+        return text if sha256(text.encode("utf8")).hexdigest() == card["report"] else None
+    except ERRORS:
+        return None
+
+def metin_sil(jid, task):
+    try:
+        metin_yolu(jid, task).unlink()
+    except OSError:
+        pass
+
 def submit_general(task, text, acu, fetch=api, *, approved=None):
     """D-231 genel serit submissioni. submit() ile ayni rezervasyon/busy/claim disiplini;
     farklar: metin uzunluk+karakter sinirlari kontrol duzleminde enforce edilmis varsayilir,
     burada fail-closed yeniden olculur; report=text sha256, server=serit markeri."""
-    if (not isinstance(task, str) or not TASK_GEN.fullmatch(task)
+    if (not isinstance(task, str) or not TASK_GEN.fullmatch(task) or task.startswith(INCELEME_ONEK)
             or not isinstance(text, str) or not 0 < len(text) <= TEXT_LIMIT
             or re.search(r"-{2,}8<|>8-{2,}", re.sub(r"[\s​‌‍﻿]+", "", text))  # D-234 O-3/D-2: normalize ayirac injection reddi (acilis+kapanis)
             or type(acu) is not int or not 1 <= acu <= ACU_TAVAN):
         raise ValueError("bad_general_submission")
+    if not card_for(task):
+        metin_yaz(journal_id(), task, text)  # claim'den once, journal kilidinin disinda
+    try:
+        return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha,
+                       lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved)
+    except BaseException:
+        metin_sil(journal_id(), task)  # gonderilmeyen gorevin metni diskte kalmaz
+        raise
+
+def oturum_kullanildi(sid):
+    """Tekrarlanan oturum kimligi journal'a YAZILMADAN yakalanir; yazilsaydi scan butun kaydi reddederdi."""
+    with locked() as (_, (cards, _, _)):
+        return any(sid in (c["session_id"], c.get("closure", {}).get("provider_session_id")) for c in cards.values())
+
+def _gonder(task, rapor, sha_al, govde, fetch, approved):
+    """Genel serit ortak govdesi: rezervasyon, claim, gonderim."""
     with locked(create=True) as (handle, (cards, _, window)):
         if task in cards:
             return cards[task]
         if window[2] or (approved is not None and approved != window):
             raise Busy("pilot_busy")
-        sha = remote_master_sha()  # D-235 r3 O-3: claim yazimindan ONCE, hata claim'siz fail-closed
+        sha = sha_al()  # D-235 r3 O-3: claim yazimindan ONCE, hata claim'siz fail-closed
         card = dict(task_id=task, source_sha=sha, session_id=None, files=[],
-                    report=sha256(text.encode("utf8")).hexdigest(), server=GENEL_SERIT)
+                    report=rapor, server=GENEL_SERIT)
         claim = journal().parent / (task + ".claim")
         with claim.open("x", encoding="ascii") as reservation:
             reservation.write(sha + "\n")
@@ -687,9 +746,9 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
         card.update(state="SCHEDULED", verification="pending")
         append_card(handle, card, "SYSTEM")
     try:
-        response = fetch(body=request_body_genel(task, text, acu, sha=sha))
+        response = fetch(body=govde(sha))
         sid = response.get("session_id")
-        if not isinstance(sid, str) or not SESSION.fullmatch(sid):
+        if not isinstance(sid, str) or not SESSION.fullmatch(sid) or oturum_kullanildi(sid):
             record(card, "ON_HOLD", "missing_session")
         else:
             card["session_id"] = sid

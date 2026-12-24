@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-251",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "fb34f32e562b95f12b0a7101f42c51ca965d34d5",
+ "yuksek": 0,
+ "orta": 5,
+ "dusuk": 6,
+ "report_sha256": "bdd9d0a801a49341f1e4858d2589b4a98181368993d725507b22d7a2a080a068",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Zincir: on inceleme ffa2acd -> 7744c0f -> tam agac 1decfbc -> tam agac fb34f32 (Windows test duzeltmesi). Bulgularin durumu D-251_REPORT.md'de. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --stat 1decfbc..HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 1decfbc..HEAD -- tools/test_pilot_inceleme.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def protect_directory\\|def _win_acl_write\\|def _win_acl_verify\\|def private_path\\|def token_dir\\|def _is_nt\" tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '77,140p' tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "python3 tools/test_pilot_inceleme.py --self-test",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^ERRORS\\|^def regular\\|^def require\\|^def metin_yaz\\|^def metin_oku\\|^def metin_sil\\|^def submit_general\\|^def oturum_kullanildi\\|^def _gonder\\|metin_yaz(\\|metin_sil(\\|oturum_kullanildi(\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sha256sum superagent/03_briefs/D-251_INDEPENDENT_REVIEW.md",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def locked\\|def regular\\|def journal_id\\|def card_for\\|def canonical\\|def lookup\" -A 6 tools/office_pilot.py | head -70",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"reviewed_sha\\|KAPANIS\\|kapanis\\|delta\\|CLOSING\" scripts/ci_gate.py | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"threading\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def closing_paths\\|KAPANIS\\|def _closing\\|closing =\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  }
+ ]
+}

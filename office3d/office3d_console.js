@@ -82,6 +82,9 @@ closeButton.hidden = true;
 ui.closePilot = closeButton;
 const acceptButton = mk("button", "run", "Kabul"), rejectButton = mk("button", "run", "Ret");
 for (const rb of [acceptButton, rejectButton]) { rb.type = "button"; rb.hidden = true; }
+const inspectButton = mk("button", "run", "İncelet (en çok 1 ACU)");
+inspectButton.type = "button"; inspectButton.hidden = true;
+let inspectState = null, inspectKey = "", inspectAt = 0;   // D-251: ayri oturumun inceleme sonucu
 let closureTarget, reviewState = null, detailKey = "", detailFailed = false;
 function hideReview() { reviewState = null; acceptButton.hidden = rejectButton.hidden = true; }
 function hideClose() {
@@ -210,6 +213,7 @@ function clearPilot() {
   hideClose();
   hideReview();
   detailKey = "";
+  inspectState = null; inspectKey = ""; inspectAt = 0; inspectButton.hidden = true;
   readVersion++;
   pilotTask = "";
   ui.pilot.hidden = true;
@@ -240,6 +244,10 @@ function showPilot(card, target) {
   if (okunur) fetchDetail(card, target); else hideReview();
   if (!revLen) acceptButton.hidden = rejectButton.hidden = true;
   const det = reviewState && reviewState.task === card.task_id ? reviewState : null;
+  const inceleme = card.task_id.startsWith("GEN-R-");
+  if (det && !inceleme) fetchInspect(card, target);
+  const ins = det && !inceleme && inspectKey.startsWith(card.task_id + ":") ? inspectState || { durum: "getiriliyor" } : null;
+  inspectButton.hidden = !(revLen && ins?.durum === "yok");
   const lines = genel ? [
     "GENEL ŞERİT · " + card.task_id + " · " + card.state + " · " + card.verification,
     "Kaynak SHA  " + card.source_sha,
@@ -247,7 +255,9 @@ function showPilot(card, target) {
     "Builder  " + (card.session_id || "Oturum doğrulanmadı"),
     "Değişen dosya  " + (fc >= 0 ? String(fc) : "?") + fcUyari,
     "Builder özeti (" + (det && det.summary ? "sha256 doğrulandı" : "henüz yok") + ")",
-    det && det.summary ? det.summary : "(sonuç burada görünecek — metin journal'a yazılmaz)"
+    det && det.summary ? det.summary : "(sonuç burada görünecek — metin journal'a yazılmaz)",
+    ...(ins ? ["", "İnceleme (ayrı Devin oturumu, bağımsız değil)  " + inspectText(ins)] : []),
+    ...(ins?.durum === "bitti" ? [ins.gerekce || "(gerekçe yazılmadı)"] : [])
   ] : [
     "D-205 · " + card.task_id + " · " + card.state,
     "Kaynak SHA  " + card.source_sha,
@@ -261,7 +271,7 @@ function showPilot(card, target) {
   }
   ui.pilot.textContent = lines.join("\n");
   if (det?.summary && !card.closure && revLen) { acceptButton.hidden = rejectButton.hidden = false; }
-  ui.pilot.append(closeButton, acceptButton, rejectButton);
+  ui.pilot.append(closeButton, inspectButton, acceptButton, rejectButton);
   ui.pilot.hidden = false;
 }
 async function fetchDetail(card, target) {
@@ -287,6 +297,48 @@ async function fetchDetail(card, target) {
     refreshPilot();
   } catch { failed(); }
 }
+function inspectText(ins) {
+  return { yok: "yapılmadı", istenemez: "bu görev için istenemez", suruyor: "sürüyor…", alinamadi: "sonuç alınamadı",
+    getiriliyor: "getiriliyor…", okunamadi: "okunamadı",
+    bitti: { dogru: "DOĞRU", yanlis: "YANLIŞ", belirsiz: "BELİRSİZ" }[ins.karar] || "BELİRSİZ" }[ins.durum] || "okunamadı";
+}
+async function fetchInspect(card, target) {
+  // Kesin sonuctan sonra yoklama durur; surerken ve hata halinde en sik 10 sn'de bir.
+  const key = card.task_id + ":" + target.event_sha256;
+  if (inspectKey !== key) { inspectKey = key; inspectState = null; inspectAt = 0; }
+  if (["yok", "istenemez", "alinamadi", "bitti"].includes(inspectState?.durum) || Date.now() - inspectAt < 10000) return;
+  inspectAt = Date.now();
+  let next = { durum: "okunamadi" };
+  try {
+    const r = await call("/pilot", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ task_id: card.task_id, review: true }), signal: AbortSignal.timeout(40000) });
+    if (r.code === 200 && r.body?.durum) next = r.body;
+  } catch { /* okunamadi olarak kalir, yeniden denenir */ }
+  if (inspectKey !== key) return;
+  inspectState = next;
+  refreshPilot();
+}
+async function inspectPilot() {
+  const task = pilotTask;
+  if (!reviewState || reviewState.task !== task || !session || !badge.online || badge.stale) return;
+  const version = invalidate();
+  const body = { kind: "pilot", mode: "inspect", decision_id: "D-209", task_id: task };
+  const valid = () => current(version) && pilotTask === task;
+  try {
+    let r = await call("/intent", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body) });
+    if (!valid()) return;
+    if (r.body?.needs_confirm) {
+      if (!window.confirm(task + " sonucu ayrı bir Devin oturumunda incelensin mi? En çok 1 ACU harcar.") || !valid()) return;
+      r = await confirmed(body, r.body.approval);
+    }
+    if (!current(version)) return;
+    inspectState = null; inspectAt = 0;
+    render(r.code, r.body);
+    refreshPilot();
+  } catch { if (current(version)) offline(); }
+}
+inspectButton.addEventListener("click", inspectPilot);
 async function reviewPilot(outcome) {
   const st = reviewState;
   if (!st || st.task !== pilotTask || !session || !badge.online || badge.stale) return;
@@ -295,7 +347,8 @@ async function reviewPilot(outcome) {
     source_sha: st.source_sha, journal_id: st.journal_id, event_seq: st.event_seq, event_sha256: st.event_sha256,
     summary_sha256: st.summary_sha256, outcome, detail_nonce: st.nonce };
   const ozet = st.summary.length > 900 ? st.summary.slice(0, 900) + "…" : st.summary;
-  if (!window.confirm("Özet:\n" + ozet + "\n\nKarar: " + outcome.toUpperCase() + " — devam?")) return;
+  const ins = inspectState ? "\n\nİnceleme: " + inspectText(inspectState) : "";
+  if (!window.confirm("Özet:\n" + ozet + ins + "\n\nKarar: " + outcome.toUpperCase() + " — devam?")) return;
   const valid = () => current(version) && reviewState === st && pilotTask === st.task;
   try {
     let r = await call("/intent", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
