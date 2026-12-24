@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-275",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "d5d858435e0fa112e9843f169ffb1be8362d4dc8",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 2,
+ "report_sha256": "cbe422efa70f0baf1b5fa6054d3aca7801d3d8b31d442bc5a483dbe8907dd0f7",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Tek tur.",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD && git diff --stat d-269-ad-deger...HEAD && git diff --name-status --no-renames d-269-ad-deger...HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -B tools/fleet.py --self-test; echo \"EXIT=$?\"",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -B -c \"import sys;sys.path.insert(0,'tools');import fleet;print(fleet.output_digest({'a':'1','b':'2'})==fleet.output_digest({'b':'2','a':'1'}));print(fleet.output_digest({}));print(fleet.output_digest({'a':5}));print(fleet.output_digest({'a':'1'})!=fleet.output_digest({'a':'2'}))\"",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -B -c \"import sys;sys.path.insert(0,'tools');import fleet;g=fleet.Fleet();g.create_run('r');t=g.create_task('t');d=g.dispatch(t['task_id'],'w');CIK={'x.py':'v=1'};print('bad',g.accept(t['task_id'],d['dispatch_id'],verifier='V',base_rev='B',output_rev='R-9',dosyalar=dict(CIK),test_id='T',test",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"AT = \\|def accept\\|def dispatch\\|atama\" tools/fleet.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -B -c \"import sys;sys.path.insert(0,'tools');import fleet;g=fleet.Fleet();g.create_run('r');t=g.create_task('t');d=g.dispatch(t['task_id'],'w');print('d',d.get('ok'));print('st',g.status(t['task_id']))\"",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -B -c \"import sys;sys.path.insert(0,'tools');import fleet;AT={'base_rev':'B1','izinli_yollar':['x.py'],'test_id':'T-x','test_sha':'ab12','dogrulayici':'V-1'};g=fleet.Fleet();g.create_run('r');t=g.create_task('t');d=g.dispatch(t['task_id'],'w',atama=dict(AT));C={'x.py':'v=1'};k=lambda **o:g.a",
+   "exit": 0
+  },
+  {
+   "komut": "python3 -B -c \"import sys;sys.path.insert(0,'tools');import fleet;AT={'base_rev':'B1','izinli_yollar':['x.py'],'test_id':'T-x','test_sha':'ab12','dogrulayici':'V-1'};g=fleet.Fleet();g.create_run('r');t=g.create_task('t');n=0",
+   "exit": 2
+  },
+  {
+   "komut": "python3 -B -c \"import sys;sys.path.insert(0,'tools');import fleet;g=fleet.Fleet();g.create_run('r');t=g.create_task('t');exec('for i in range(4):\\n d=g.dispatch(t[\\\"task_id\\\"],\\\"w\\\")\\n g.send(\\\"worker_done\\\",\\\"coord\\\",task_id=t[\\\"task_id\\\"],dispatch_id=d[\\\"dispatch_id\\\"],outcome=\\\"failed\\\")')\"",
+   "exit": 1
+  },
+  {
+   "komut": "sed -n '196,262p' tools/fleet.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -rn \"\\.accept(\" --include=*.py . | grep -v \"def accept\" | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"frozen-only\\|add_argument\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  }
+ ]
+}

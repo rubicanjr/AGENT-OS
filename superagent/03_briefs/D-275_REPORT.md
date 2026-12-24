@@ -46,3 +46,9 @@ T1 dondurulmuş dosyaya yazılmadı · T4 yalnız koşulan ölçümler yazıldı
 
 ## Açık kalanlar
 Brief'teki gap'ler. Depoya commit, push, PR, verify kaydı ve denetim YAPILMADI.
+
+## Kapanış: bağımsız inceleme (deepseek `d5d8584`: yüksek 0, orta 1, düşük 2)
+- O-1 kabul: özet denetimi kendi kendine tutarlılık ölçer; baytların kaynağı kanıtlanmaz. Eski davranışta hiç denetim yoktu, PR ekliyor. `[CAPABILITY_GAP: kotu_niyetli_dogrulayici]` olarak beyanlı; işçi-worktree bağı ayrı karar.
+- D-1 kabul: `output_digest` docstring'i tam değil.
+- D-2 kabul: deneme bütçesi her atamayla tükeniyor; brief "en çok 3 kez atanır" ifadesiyle tutarlı.
+- Windows: UNVERIFIED.
