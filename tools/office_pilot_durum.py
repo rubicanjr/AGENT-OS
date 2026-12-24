@@ -17,7 +17,7 @@ YANIT = "Oturum yanıt verdi, sonuç işleniyor"
 HATA = {
     "ag": "Sağlayıcıya ulaşılamıyor; ofis kendisi yeniden dener",
     "red": "Sağlayıcı isteği reddetti; ofis kendisi yeniden dener",
-    "yetki": "Anahtarın yetkisi yok; anahtarı denetleyin",
+    "yetki": "Anahtarın yetkisi yok; anahtarı denetleyin. Ofis 5 dk arayla yeniden dener; anahtarı değiştirdiyseniz OFIS_KAPAT, sonra OFIS_AC",  # servis anahtari yalniz acilista alir
     "yok": "Oturum sağlayıcıda bulunamadı; ofis kendisi yeniden dener",
     "hiz": "Sağlayıcının istek sınırı aşıldı; ofis bekleyip yeniden dener",
     "bozuk": "Sağlayıcının yanıtı okunamadı; ofis kendisi yeniden dener",
