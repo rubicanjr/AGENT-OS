@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-258",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "b2c3d471e3644e597f8493c386c35680645e36f3",
+ "yuksek": 0,
+ "orta": 3,
+ "dusuk": 4,
+ "report_sha256": "3d15809ca678889c7d5b31305ede34b8e74c5fb9cd9bd3f76fcccebf8c458ba8",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Son inceleme 0/3/4. O-2 (canli POST penceresi) kosulan denemede dogrulanmadi; ayrinti D-258_REPORT.md. BUILDER kaydi operator yetkisiyle commit eder (D-220).",
+ "kanit": [
+  {
+   "komut": "grep -n \"def \\(scan\\|locked\\|append_card\\|receipts\\|journal_id\\|metin_yolu\\|card_for\\|lookup\\|close_task\\|close_task_review\\|issue_nonce\\|journal\\|regular\\|lock_file\\|require\\)\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"ENV\\|ROOT\\|def _now\\|TRANS\\|def sha16\\|def bag\" tools/office_stream.py tools/office_pilot_review.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 380,470p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 180,240p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^ERRORS\\|ERRORS =\\|def _gonder\\|def submit\" -A 6 tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def emit\" -A 22 tools/office_stream.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 771,806p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def push\\|def enabled\\|def pull\" -A 12 tools/office_pilot_sync.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 302,375p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def append\" -A 30 tools/office_stream.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def validate_close\\|def validate_review_close\\|def matches\" -A 16 tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l scripts/ci_regression.txt scripts/ci_protected_paths.txt superagent/10_operations_runbooks/D-210_PILOT.md tools/office_pilot_kilit.py tools/test_pilot_kilit.py scripts/office_verifier_d258.ps1 superagent/03_briefs/D-258_BRIEF.md superagent/03_briefs/D-258_allowlist.json",
+   "exit": 0
+  }
+ ]
+}
