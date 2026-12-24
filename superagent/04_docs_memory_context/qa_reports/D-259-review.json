@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-259",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "d16e096abad8bf7ca34a61d22327435f4b275345",
+ "yuksek": 0,
+ "orta": 0,
+ "dusuk": 4,
+ "report_sha256": "75b7c35d118ca179342004104ed51570cc9997c01e955333a31b4d1e22369dac",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Delta inceleme; onceki turun O-2/O-3 bulgulari duzeltildi, kararlar D-259_REPORT.md icinde.",
+ "kanit": [
+  {
+   "komut": "git diff 075072a HEAD -- scripts/ofis_guncelle.py",
+   "exit": 0
+  },
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"ofis_guncelle\" scripts/ci_verify.sh scripts/ci_verify.ps1 scripts/ci_regression.txt",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -5 -- office_events.jsonl",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"office_events\\|journal\\|RUNTIME\" scripts/ci_gate.py | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "python3 scripts/ofis_guncelle.py --self-test",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '240,260p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"DECISION_LOG\\|append_only\" scripts/ci_gate.py | head -20",
+   "exit": 0
+  },
+  {
+   "komut": "wc -l scripts/ofis_guncelle.py scripts/office_verifier_d259.ps1; grep -n \"ofis_guncelle\" scripts/ci_regression.txt",
+   "exit": 1
+  },
+  {
+   "komut": "grep -n \"frozen-only\\|frozen_only\" scripts/ci_gate.py | head -10",
+   "exit": 0
+  },
+  {
+   "komut": "ls tools/office_view.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def git\" -A6 scripts/ofis_guncelle.py",
+   "exit": 0
+  }
+ ]
+}

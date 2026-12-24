@@ -41,7 +41,7 @@ Raporun kendi SHA256 değeri yazılmadı.
 - `[CAPABILITY_GAP: windows_canli]` Windows'ta geçiş, kilit ve kesinti davranışı ölçülmedi.
 - `[CAPABILITY_GAP: eski_surum_gunluk_uyumu]` Eski kodun yeni günlüğü okuduğu ölçülmedi.
 - `[CAPABILITY_GAP: yarim_durum_onarimi]` Onarım komutu yok.
-- Bağımsız inceleme YAPILMADI. Korunan yol olduğu için PR kapısı inceleme kaydı gelene kadar kırmızı kalır.
+- Bağımsız inceleme yapıldı (yüksek 0); aşağıda.
 
 ## DECISION_LOG satır önerisi (yamada yok)
 | **D-259** | 2026-12-24 · ofisi onceki surume dondurme: `ofis_guncelle.py --geri` ayrik HEAD ile `refs/ofis/onceki`ye, `--guncele-don` `master`a gecer; `master` oynamaz, `reset --hard` yok · git kilidi, bitmemis islem ya da HEAD'den farkli index varsa hicbir sey degismez, cikis 1 · kilit silme ve onarim YOK · self-test 24 -> 36 · Windows `UNVERIFIED` |
@@ -55,3 +55,9 @@ T1 donmuş dosyaya yazılmadı · T4 ölçülmeyenler işaretli · T5 limit pay�
 - O-3 düzeltildi: `BISECT_LOG` ve `sequencer` da bitmemiş işlem sayılır.
 - O-4 kabul edilen sınır: ofis yalnız sabit üç portla açılır (`ofis_servis.SERVISLER`).
 - O-5 reddedildi: `ofis_guncelle --self-test` iki CI işinde zaten koşar; verifier listesine eklemek aynı testi ikinci kez koşar. O-6 beyan edilmiş sınır.
+
+## Kapanış: delta inceleme (deepseek, `d16e096`: yüksek 0, orta 0, düşük 4)
+- D1 kabul: SHA okunamazsa mesajda sürüm boş kalır, davranış güvenlidir.
+- D2 kabul edilen sınır: `refs/ofis/onceki` silinmişse `--guncele-don` da reddeder; çıkış yolu `git switch master`. Bu ref'i yalnız güncelleme yazar.
+- D3 önceki turda kabul edildi. D4 beklenen akış.
+- Windows'taki gerçek gidiş dönüş ve eski sürümün yeni günlüğü okuması canlı denemede ölçülecek.
