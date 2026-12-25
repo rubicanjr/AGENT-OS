@@ -1,7 +1,7 @@
 # D-277 RAPOR — pilot_busy metni, yetki beklemesi, masadan kalkış
 
 ## Gerçek Durum (kanıta bağlı)
-Kod ve testler yama olarak hazır. Bağımsız inceleme, push, PR, verify kaydı ve merge YAPILMADI. Commit yalnız atılacak yerel klonlarda atıldı. Ölçümler Linux'ta, gerçek Chrome ve sahte sağlayıcıyla yapıldı; Windows UNVERIFIED.
+PR #123 açık; bağımsız inceleme `d8c166b` için yapıldı. Verify kaydı ve merge YAPILMADI. Ölçümler Linux'ta, gerçek Chrome ve sahte sağlayıcıyla yapıldı; Windows UNVERIFIED.
 
 ## Y-4: pilot_busy
 Komut: `node ek277.mjs E277 eski` (taban) ve `node ek277.mjs Y277 yeni` (yama). Açık kart varken ikinci görev gönderildi.
@@ -11,7 +11,7 @@ Komut: `node ek277.mjs E277 eski` (taban) ve `node ek277.mjs Y277 yeni` (yama). 
 | Taban | `HTTP 409 / error=pilot_busy / (bos)` | 1 |
 | D-277 | `HTTP 409 / error=pilot_busy / Gönderilmedi: açık kalmış bir kart var, başka bir istek işleniyor ya da kart onay sırasında değişti. Önce açık karta bakın; hâlâ çalışıyorsa bitmesini bekleyin. Oturumun bitmesi yetmeyebilir: kart sonuçlanmadan yeni görev gönderilemez.` | 1 |
 
-"Gönderilmedi" kesindir: `Busy`, claim yazılmadan ve sağlayıcı çağrılmadan yükselir (`office_pilot.py:791-792, 832-833`).
+"Gönderilmedi" kesindir: `Busy`, claim yazılmadan ve sağlayıcı çağrılmadan yükselir (`office_pilot.py:777, 813`).
 
 ## Y-5: 401/403 beklemesi
 Komut: `node ek277c.mjs E277 eski` ve `node ek277c.mjs Y277 yeni uzun`.
@@ -75,7 +75,7 @@ Komut: `node ek277.mjs ...`; her `requestAnimationFrame` karesinde mover durumu 
 | `superagent/03_briefs/D-277_allowlist.json` | 62/80 | `97d108747be6b169cbde979bd5573250169cba7735b3f76932e2ba0d32d9f342` |
 | `superagent/04_docs_memory_context/qa_reports/D-277.json` | 16/32 | `834700657db349a0fcbca23b9689e49147776b199c1d0e4e0e2b5d4ebf840732` |
 
-## DECISION_LOG satır önerisi (yamada YOK)
+## DECISION_LOG satır önerisi (ilk taslak; güncel satır DECISION_LOG'da)
 ```
 | **D-277** | 2026-12-24 · konsol `pilot_busy` reddini aciklar (gonderilmedi, acik karta bakin); 401/403 satiri 5 dk araligi, 24 saat tavani ve anahtar degisince OFIS_KAPAT/OFIS_AC adimini yazar; `office_control.py` ve bekleme suresi degismedi · kalkis karesi atlanmiyor (olculdu: 3 kare, 451 ms; prova cekimi 2,5 sn araliktaydi); varista `posePrev` "stand": karakter bosluga oturup ikinci kez kalkmaz · acik: GLB sahnesi, seyrek cekim, Windows, resmi node, hint tekillestirme; bagimsiz inceleme: <SONUC> |
 ```
@@ -102,4 +102,8 @@ Brief'teki dört madde geçerlidir. Ek açık gap'ler: sunucu `hint` ile konsol 
 
 ## PR #123 bulgusu (Devin Review, `82c6ab6`)
 - Metin "bitmesini bekleyin, sonra yeniden gönderin" diyordu. `result_timeout` gibi sonucu alınamayan kart oturum bitince de ON_HOLD/belirsiz kalır; `office_pilot.py:368` kartın durumuna bakar ve yeni gönderim aynı 409'u alır. Metin bunu söyler; kart kapatmayı önermez (ilk tur O-1 korunur).
-- B1 artık metnin tamamını pinler; O-3 kapandı. Bu değişiklik delta inceleme ister; yukarıdaki inceleme bunu kapsamaz.
+- B1 artık metnin tamamını pinler; O-3 kapandı.
+
+## Son inceleme (deepseek, `d8c166b`: yüksek 0, orta 1, düşük 3)
+- O-1 (kayıt eski kodu kapsıyordu) bu incelemenin kaydıyla kapandı. D-2'nin rapor kısmı düzeltildi; brief'teki eski satır numaraları (`791-792`, `832-833`) açık, güncel yerler `777` ve `813`.
+- D-1 (verifier `tests` davranış testlerini saymıyor) ve D-3 (`pilot_busy` metni inceleme yolunda da görünebilir) açık takip maddesidir.

@@ -2,15 +2,15 @@
  "decision_id": "D-277",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "501c20eea95c2804714a981e73ce12dfc60eeed6",
+ "reviewed_sha": "d8c166b8895ab9d326176c67d6faf76252f90dff",
  "yuksek": 0,
  "orta": 1,
  "dusuk": 3,
- "report_sha256": "c43ab570f26a76bcb9714d98ebd62836aa46f0e144f3fdf5d528374cfd184070",
+ "report_sha256": "a10fbb85fd22a304207c639fef5c6f28364b4edffa266f7980c4f1de9e357ba0",
  "session_url": "https://app.devin.ai/sessions/353cf9d791c04387a86554516a0d0706",
  "reviewer_model": "deepseek-v4.1-flash-free @ 100milionseek.top",
  "builder_model": "devin/swe-2.1",
- "not": "Incelemeyi BUILDER (Devin) baslatti ve kaydi o commit etti (D-220); koken makineyle kanitlanmaz. Ilk rapor kapinin bicim denetiminden gecmedi (sayim satiri iki kez, kisaltilmis komutlar); ayni inceleyiciden bulgu ve hukum degistirilmeden yeniden yazmasi istendi. Iki metin de dokumde (depoda degil), dokum SHA256 4fed7f97a87a32e8705adcd9d94279e7105879356f91e5cc4331f9aca6df82d3. O-1 (eski kayit) bu kayitla kapanir.",
+ "not": "Incelemeyi BUILDER (Devin) baslatti ve kaydi o commit etti (D-220); koken makineyle kanitlanmaz. Onceki kayit 501c20e icindi; PR #123 bulgusu duzeltildikten sonra d8c166b bastan incelendi. O-1 (kayit eski kodu kapsiyor) bu kayitla kapanir; rapor bunu acikca kabul eder. Dokum depoda degil, SHA256 49bb9172bb0edb80ee6773a96598f9f050d96f369924281eb40acc132d3e8311.",
  "kanit": [
   {
    "komut": "git rev-parse HEAD",
@@ -21,8 +21,24 @@
    "exit": 0
   },
   {
+   "komut": "git diff --name-status 65afb9cb36bcc66029eb393a45913fcdecd09c72...d8c166b8895ab9d326176c67d6faf76252f90dff",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --name-status 501c20eea95c2804714a981e73ce12dfc60eeed6 d8c166b8895ab9d326176c67d6faf76252f90dff",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --no-renames --name-status 65afb9cb36bcc66029eb393a45913fcdecd09c72 d8c166b8895ab9d326176c67d6faf76252f90dff",
+   "exit": 0
+  },
+  {
    "komut": "grep -n \"D-277\" superagent/00_charter/DECISION_LOG.md",
-   "exit": 1
+   "exit": 0
+  },
+  {
+   "komut": "grep -rn \"pilot_busy\" tools/ scripts/ office3d/",
+   "exit": 0
   },
   {
    "komut": "python3 tools/test_pilot_durum.py --self-test",
@@ -31,30 +47,6 @@
   {
    "komut": "git diff --no-index scripts/office_verifier_d139.ps1 scripts/office_verifier_d277.ps1",
    "exit": 1
-  },
-  {
-   "komut": "node scripts/office3d_d277_test.mjs",
-   "exit": 127
-  },
-  {
-   "komut": "git rev-parse --verify 270a700df0ac291c391276f2e416a725577124e3^{commit}",
-   "exit": 128
-  },
-  {
-   "komut": "git log --oneline -5",
-   "exit": 0
-  },
-  {
-   "komut": "git show --no-patch --format='%H%nparents=%P' 501c20eea95c2804714a981e73ce12dfc60eeed6",
-   "exit": 0
-  },
-  {
-   "komut": "git diff --name-status 65afb9cb36bcc66029eb393a45913fcdecd09c72 501c20eea95c2804714a981e73ce12dfc60eeed6",
-   "exit": 0
-  },
-  {
-   "komut": "git log --all --oneline -- superagent/03_briefs/D-277_INDEPENDENT_REVIEW.md",
-   "exit": 0
   }
  ]
 }
