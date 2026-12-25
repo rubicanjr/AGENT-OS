@@ -27,7 +27,7 @@ class DurumTests(unittest.TestCase):
     del ad
     def setUp(self):
         K.setUp(self)
-        if "r10" not in self._testMethodName:  # gercek ACL yolu yalniz R10'da: Windows CI suresi dar
+        if not any(r in self._testMethodName for r in ("r07", "r10")):  # gercek ACL: R07 kapanis makbuzu dogrular, R10 gonderir; digerlerinde Windows CI suresi dar
             self.acl_sahte()
         self.an, self.duvar = 10000.0, None  # monotonic ve (istenirse) duvar saati
         saat = SimpleNamespace(monotonic=lambda: self.an, time=lambda: self.duvar or time.time(), strptime=time.strptime)
