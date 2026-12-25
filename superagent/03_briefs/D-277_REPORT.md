@@ -95,3 +95,7 @@ Brief'teki dört madde geçerlidir. Ek açık gap'ler: sunucu `hint` ile konsol 
 ## Merge öncesi düzeltme (2026-12-25)
 - Ret, açık kalmış kart (`access_denied`, `missing_session`, `result_timeout` gibi) yüzünden de gelir; "birkaç saniye bekleyin" bu durumda yanlış yönlendiriyordu. Metin üç nedeni de yazar ve önce karta baktırır. Kart kapatmayı önermez (O-1 korunur).
 - B1 beklentisi yeni metne genişletildi; eski metinde düşer. `office3d_d277_test` 14/14. Bu değişiklik bağımsız delta inceleme bekler.
+
+## Tam inceleme (deepseek, `501c20e`: yüksek 0, orta 1, düşük 3)
+- O-1 kapandı: eski kayıt ve rapor bu incelemeninkiyle değişti.
+- O-2 (verifier `tests` davranış testlerini saymıyor), O-3 (B1 metnin tamamını pinlemiyor), O-4 (`pilot_busy` durdurma yolundan da gelebilir) açık takip maddeleridir; bu kararda kod değişmedi.

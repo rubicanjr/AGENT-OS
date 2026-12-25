@@ -1,74 +1,69 @@
-# D-277 DELTA BAGIMSIZ INCELEME (270a700)
+```text
+Gercek Durum (kanita bagli)
 
-## Gercek Durum (kanita bagli)
-- Incelenen HEAD: 270a700df0ac291c391276f2e416a725577124e3 (git rev-parse HEAD ile olculdu).
-- Delta kapsami: `git diff d-269-ad-deger...270a700` icindeki 12 dosya; hepsi D-277_allowlist.json `unfrozen` listesinde. Allowlist disi yol, rename, silme, harf varyanti YOK (diff --stat ile olculdu).
-- Yeni metin `office3d/office3d_console.js:225` (MESGUL) ve `:231` (render icinde `body?.tail || (body?.error === "pilot_busy" && MESGUL)`) konumunda; sunucu metni varsa sunucu metni kazanir.
-- Sunucu tarafi `pilot_busy` kaynaklari olculdu: `tools/office_pilot.py:791-792` ve `:832-833` — `if window[2] or (approved is not None and approved != window): raise Busy("pilot_busy")`. Her iki satir da `sha_al()`/claim yazimi ve `fetch(...)` cagrisindan ONCE calisir; yani "Gönderilmedi" ifadesi bu iki yol icin DOGRU (dosya:satir ile olculdu).
-- `tools/office_control.py:371` `except pilot.Busy: return 409, {"error": "pilot_busy"}` — uc gonderim yolunu (inspect/genel/submit) ayni sekilde esler.
-- Durdur yolu `pilot_busy` alsa da render()'a DUSMUYOR: `office3d/office3d_console.js:197` kendi metnini (`"Durdurma yapılmadı; HTTP " + r.code + " " + r.body?.error`) yazar. Yani yeni MESGUL Durdur ekranina sizmaz (olculdu).
-- Incelet yolu render() kullaniyor (`office3d/office3d_console.js:458`), dolayisiyla MESGUL orada da gorunur; "Gönderilmedi" ifadesi inceleme istegi icin de anlamli.
-- Test degisikligi: `scripts/office3d_d277_test.mjs:36` B1 artik `"Gönderilmedi: başka bir istek işleniyor"` + `"bekleyip yeniden gönderin"` + `!(bos)` ve `giden === 2` (istek yinelenmiyor) olcuyor. Eski kodda MESGUL olmadigi icin B1 eski kodda DUSER; olcum gevsetilmedi, yalniz metin beklentisi guncellendi.
-- Kapi tarafi delta'da DEGISMEDI: `scripts/ci_gate.py`, `scripts/ci_protected_paths.txt`, `.github/workflows/*` diff'te yok. `scripts/ci_regression.txt` 13->14 (artis, kucultme yok). `scripts/ci_verify.sh:57` yalniz bir test satiri ekliyor.
-- Kayit butunlugu: delta'da `*-verify.jsonl`, `D-277-review.json`, `office_events.jsonl` degisikligi YOK; sahte/yeniden yazilmis kayit gorulmedi.
-- Kosulmayanlar: Windows, gercek saglayici, GLB sahnesi, `pilot_review.submit` icinin Busy'yi gonderimden once mi attigi — UNVERIFIED (kosulmadi).
+Incelenen tam SHA: 501c20eea95c2804714a981e73ce12dfc60eeed6
+Base: 65afb9cb36bcc66029eb393a45913fcdecd09c72
+reviewer_model: deepseek-v4.1-flash ailesi, (deepseek-v4.1-flash-free @ 100milionseek.top / deepseek-ai/deepseek-v4.1-flash-1214 @ api.eu.munito.ai; tur basina hangisinin yanitladigi transcript kaydinda)
+builder_model: devin/swe-2.1
+
+Olculen kapsam: git diff --no-renames --name-status base...head = 14 dosya, hepsi D-277_allowlist.json unfrozen listesinde; M/A disi rename, silme, harf varyanti yok. Degisen dosyalar:
+office3d/office3d_anim.js, office3d/office3d_console.js, tools/office_pilot_durum.py, tools/test_pilot_durum.py, scripts/office3d_d277_test.mjs, scripts/ci_verify.sh, scripts/ci_regression.txt, scripts/office_verifier_d277.ps1,
+superagent/03_briefs/D-277_{BRIEF,REPORT,INDEPENDENT_REVIEW}.md, superagent/03_briefs/D-277_allowlist.json, superagent/04_docs_memory_context/qa_reports/D-277.json, D-277-review.json.
+D-277 disi kod tasinmamis; ofis kontrol/ag/token/workflow dosyalarinda degisiklik yok.
+Olculen ifadeler: SINIR["yetki"]=(288,300) -> 288*300=86400 sn=24 saat, 300 sn=5 dk; metin ve test R12 ile uyumlu (test_pilot_durum exit 0, 14 test). ci_verify.sh'e eklenen `node scripts/office3d_d277_test.mjs` dosyasi mevcut; ci_regression 13->14 (artis, azalma yok).
+Kapi durumu: DECISION_LOG.md'de D-277 satiri YOK (grep exit 1); PR'daki D-277-review.json reviewed_sha=270a700 bu repoda cozulmuyor (git rev-parse exit 128). Bu iki nedenle gate fail-closed kirmizidir; merge oncesi kapanis kaydi ve bu head'e ait taze review sart.
 
 ## A) Tehdit listesi
 | Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Kapi atlatma / fail-open | scripts/ci_verify.sh:57, scripts/office_verifier_d277.ps1:1-121 | Kapi BASE'deki ci_gate.py ile kosar; verifier `--frozen-only` + `-DryRun`; bos cikti+exit0 fail-open'u FAIL sayar (ps1:78-84) | Delta'da kapi kodu degismedi; risk artmadi |
-| Kapinin girdilerini PR'in yazmasi | D-277_allowlist.json, ci_regression.txt | Regresyon listesi kuculemez (13->14); frozen olcumu allowlist disi her yolu reddeder | Allowlist kendi kapsamini beyan ediyor (bilinen, D-139) |
-| Donmus dosyanin gizli degisimi | tum diff | `--no-renames`, harf duyarli; diff'te yalniz allowlist yollari | Yok (olculdu) |
-| Kullanici makinesinde istenmeyen kod | office3d/office3d_console.js:225-231, tools/office_pilot_durum.py:20 | Yalniz sabit metin; token/subprocess/egress/CORS/otomatik guncelleme degisikligi yok | Yok |
-| Kayit sahteciligi | qa_reports/, DECISION_LOG.md | Append-only sema; delta'da verify/review/journal dosyasi eklenmedi | Kapanis kayitlari henuz yok (bulgu degil) |
-| Yaniltici yonerge (kullaniciyi yanlis isleme yonlendirme) | office3d/office3d_console.js:225 | Metin iki nedeni de kapsiyor; "yine olmazsa açık kartı kontrol edin" geri cekilme cumlesi var; claim `x` modu ile mukerrer gonderim imkansiz (office_pilot.py:806, 838) | "Birkaç saniye" uçuştaki uzun saglayici cagrisi icin kisa olabilir (O-1) |
-| Anim determinizm / FK tutarliligi | office3d/office3d_anim.js:119 | Poz yalniz `step(m, dt)` tick'inden turetiliyor; `posePrev="stand"` varista idempotent atama; A1/A2/A3 testleri 60 ve 10 kare/sn'de olcuyor | GLB sahnesi UNVERIFIED (beyanli gap) |
+| Kapi/verifier fail-open | scripts/ci_verify.sh:57; scripts/office_verifier_d277.ps1:1-121 | verifier sablon kopyasi; bos cikti+exit0 FAIL; -DryRun kayit yazmaz; base ci_gate.py degismedi | Windows/PS dry-run bu VM'de kosulmadi: UNVERIFIED |
+| Kapinin girdilerini PR'in yazmasi | D-277_allowlist.json; ci_regression.txt | regresyon tabani base/trust ile karsilastirilir; allowlist disi her yol reddedilir | allowlist tests listesi degisen testleri kapsamiyor: O-2 |
+| Donmus dosyanin gizli degisimi | tum diff | --no-renames, harf duyarli, casefold cakisma kontrolu | Olculen ihlal yok |
+| Kullanici makinesinde kod | office3d_console.js:223-230; office3d_anim.js:119 | yalniz sabit metin/posePrev; token, subprocess, CORS, egress, otomatik guncelleme yok | Anim/test davranisi node yoklugundan UNVERIFIED |
+| Kayit butunlugu | qa_reports/D-277-review.json:5; D-277_INDEPENDENT_REVIEW.md:4; DECISION_LOG.md | review kaydi gate'te reviewed_sha cozumlenmeli ve head'in atasi olmali; append-only kontrolleri | Eski review kaydi bu head'i kapsamiyor: O-1; DECISION_LOG satiri eksik, kapi kirmizi |
+| Workflow / tedarik zinciri | .github/workflows/verify.yml (diff yok) | action pin'leri mevcut; gate job PR kodu kosmaz; token yalniz gate/promote | Delta yok; risk artmadi |
+| Metin dogrulugu / yonlendirme | office3d_console.js:223-230; office_pilot.py:777,813; office_pilot_durdur.py:272 | "Gonderilmedi" claim/fetch oncesi Busy icin dogru; Durdur kendi notunu kullanir | Genel pilot_busy kapsami / test pin eksigi: O-3, O-4 |
 
 ## B) Bulgular
+O-1 · ORTA · superagent/04_docs_memory_context/qa_reports/D-277-review.json:5; superagent/03_briefs/D-277_INDEPENDENT_REVIEW.md:4
+Senaryo: PR diff'i, eski head'e ait D-277-review.json ve D-277_INDEPENDENT_REVIEW.md'yi yeni dosya olarak ekliyor; kayit reviewed_sha=270a700df0ac291c391276f2e416a725577124e3 diyor. Bu SHA bu repoda cozulmuyor (git rev-parse --verify exit 128), head 501c20e'nin atasi degil. Gate check_review bu nedenle FAIL verir; merge edilirse yanlis "bagimsiz review yapildi" izlenimi kalir. Kayit sahteciligi kanitlanmadi; fail-closed oldugu icin YUKSEK yapilmadi.
+Duzeltme: eski review artefaktlari bu PR'dan cikarilmali/degistirilmeli; bu inceleme tamamlandiktan sonra yeni D-277-review.json + ozgun D-277_INDEPENDENT_REVIEW.md, reviewed_sha=501c20e (veya kapanis commit'i) ve report_sha256 esit olacak sekilde eklenmeli; gate yesil olmadan merge edilmemeli.
 
-O-1 · DUSUK · office3d/office3d_console.js:225
-Senaryo: `window[2]` (uçuştaki istek) nedeniyle gelen 409'da metin "Birkaç saniye bekleyip yeniden gönderin" diyor; saglayici cagrisi saniyeler degil dakikalar surebilir (D-252 bekleme tasarimi 300 sn). Kullanici birkac kez bosuna dener. Guvenlik etkisi yok: claim dosyasi `x` modu ile acildigi ve kart varsa mevcut kart dondugu icin (`office_pilot.py:786-790, 806`) mukerrer gonderim olusmaz; metnin ikinci cumlesi ("yine olmazsa açık kartı kontrol edin") dogru geri cekilmeyi veriyor.
-Onerilen duzeltme: "Birkaç saniye" yerine "Kisa bir sure" ya da "istek bitene kadar" ifadesi; ya da sunucunun `pilot_busy` ile birlikte neden ayrimi (`in_flight` / `approval_changed`) dondurmesi (beyanli `mesgul_nedeni` gap'inin kapatilmasi).
+O-2 · DUSUK · superagent/03_briefs/D-277_allowlist.json:57-60
+Senaryo: allowlist `tests` listesi yalniz ["office_stream","journal_sha_unchanged"]; degisen davranisin testleri (`test_pilot_durum`, `office3d_d277_test`) verifier dry-run'inda kosulmuyor, yalniz ci_verify.sh ubuntu job'unda kosuyor. Verifier "self-test gecti" kaydi bu PR'in davranis testlerini kapsamaz; ileride verifier-only bir kosuda bu testler atlanabilir.
+Duzeltme: allowlist tests listesine `test_pilot_durum` ve `office3d_d277_test` (veya ilgili modul test adlarini) ekleyin; sablon genelinde ayri karar.
 
-O-2 · DUSUK · scripts/office3d_d277_test.mjs:36
-Senaryo: B1 yalniz metnin ilk nedenini ("başka bir istek işleniyor") ve "bekleyip yeniden gönderin" parcasini pinliyor; ikinci neden ("kart onay sırasında değişti") ve "açık kartı kontrol edin" geri cekilme cumlesi test edilmiyor. Metin ileride yarim kalacak sekilde degistirilse B1 yine gecer. Olcum gevsetilmedi (eski kodda B1 duser), ama kapsam eksik.
-Onerilen duzeltme: B1'e `m.includes("kart onay sırasında değişti")` ve `m.includes("açık kartı kontrol edin")` eklenmesi.
+O-3 · DUSUK · scripts/office3d_d277_test.mjs:36
+Senaryo: B1 "Gönderilmedi: açık kalmış bir kart var", "başka bir istek işleniyor", "kart onay sırasında değişti", "Önce açık karta bakın", "bitmesini bekleyin" parcalarini pinliyor; "hâlâ çalışıyorsa" ve "sonra yeniden gönderin" ve tam cumle sonu pinlenmiyor. Metin yarim kalacak sekilde degistirilse B1 yine gecebilir. Olcum gevsetilmedi (eski kodda B1 duser), fakat kapsam eksik.
+Duzeltme: B1'de MESGUL'un tamamini ya da kalan parcalari da `includes` ile dogrulayin.
 
-O-3 · DUSUK · tools/office_control.py:365-371 (davranis UNVERIFIED)
-Senaryo: "Gönderilmedi" iddiasi `pilot_review.submit` (Incelet) yolunun da Busy'yi gonderimden once atmasi halinde dogru. `_gonder` (office_pilot.py:791) ve `submit` (:832) icin bu sira olculdu; `pilot_review.submit` icinin sirasi bu turda olculmedi (UNVERIFIED - kosulmadi). Eger orada Busy gonderimden sonra atilirsa ekran yanlislikla "Gönderilmedi" der.
-Onerilen duzeltme: `pilot_review.submit` icinde Busy'nin claim/fetch oncesi atildigini bir testle sabitlemek (test_office_pilot.py:684 bu yolu kismen kapsiyor).
-
-O-4 · DUSUK · superagent/03_briefs/D-277_allowlist.json:57-60
-Senaryo: Verifier'in `tests` listesi yalniz `office_stream` + `journal_sha_unchanged`; degisen davranisin testleri (`test_pilot_durum`, `office3d_d277_test`) verifier olcumunde YOK, yalniz ci_verify.sh'ta kosuyor. Bu D-139 sablonunun bilinen deseni (diger D-NNN allowlist'lerinde de ayni), delta'da exposure artisi degil; ancak verifier'in "self-test'ler gecti" kaydi bu PR'in testlerini kapsamiyor.
-Onerilen duzeltme: allowlist `tests` listesine degisen modulun test adini eklemek (sablon genelinde, ayri karar).
-
-O-5 · DUSUK · tools/test_pilot_durum.py:126-128
-Senaryo: `dk = kurtarma.SINIR["yetki"][1] // 60` tam sayi bolmesi; SINIR 300 degil de 350 olursa dk=5 kalir ve "5 dk arayla" metni gecer, gercek bekleme 5,83 dk olur. SINIR["yetki"] degeri bu turda olculmedi (UNVERIFIED - kosulmadi).
-Onerilen duzeltme: metni tam sayi dakikaya yuvarlayan bir yardimciya baglamak ya da testte `SINIR["yetki"][1] % 60 == 0` da dogrulamak.
-
-## Kapsam-disi mimari gozlemler (D-24x karar adayi, sayima DAHIL DEGIL)
-- G-1: `pilot_busy` tek bir hata kodu; sunucu nedeni (uçuştaki istek / onay penceresi degisimi / Durdur kilidi) ayirmiyor. Istemci metni bu yuzden iki nedeni tek cumlede birlestirmek zorunda. Beyanli `[CAPABILITY_GAP: mesgul_nedeni]` bunu dogru beyan ediyor; kapatma icin sunucu tarafinda neden alani gerekir (D-24x adayi).
-- G-2: `office_verifier_dNNN.ps1` sablon kopyasi oldugu icin her kararda ayni `tests` listesi boslugu (O-4) tekrar ediyor; sablon seviyesinde duzeltme D-24x adayi.
-- G-3: `DECISION_LOG.md` allowlist'te ama diff'te yok; karar ID'si base DECISION_LOG'da kayitli olmadigi icin `gate` job'u bu PR'da kirmizi kalacak. Kapanis kaydi eksikligi oldugu icin bulgu sayilmadi (talimat geregi), yalniz zincir isleyisinin olcumu olarak not edildi.
+O-4 · DUSUK · office3d/office3d_console.js:224-230; tools/office_pilot_durdur.py:272
+Senaryo: render() her `body.error === "pilot_busy"` icin "Gönderilmedi" yazar. `office_pilot.submit/_gonder` icin Busy claim/fetch oncesi (office_pilot.py:777,813) dogru; ancak `office_pilot_durdur.py:272` de `pilot_busy` donduruyor (Durdurma suruyor). Durdur UI kendi notunu kullaniyor (olculdu), fakat baska bir cagri yolu bu 409'u render()'a dusururse metin yanlis "Gönderilmedi" der. Bu diger yollar UNVERIFIED (kosulmadi).
+Duzeltme: sunucu pilot_busy ile neden alanini ayirsin (mesgul_nedeni) veya render mesaji yalniz submit kaynakli pilot_busy'ye baglansin; Durdur yolunun render'a dusmedigini testle sabitleyin.
 
 ## C) Sonuc
-YUKSEK: 0 ORTA: 0 DUSUK: 5
-Incelenen tam SHA: 270a700df0ac291c391276f2e416a725577124e3
-Merge tavsiyesi: Delta odaginda YUKSEK/ORTA bulgu yok; yeni MESGUL metni sunucudaki iki `pilot_busy` nedenini de dogru kapsiyor, "Gönderilmedi" iddiasi claim/fetch sirasina uygun, Durdur ekranina sizmiyor ve B1 testi olcumu gevsetmiyor. D-1/D-2 gerekceli kabulune katiliyorum. Ancak merge icin once kapanis kayitlari (DECISION_LOG satiri, D-277-review.json + INDEPENDENT_REVIEW.md) ve `gate` job'unun yesili gerekir; bunlar yokken merge YOK. O-1..O-5 kapanis turunda ya da ayri D-24x kararinda ele alinabilir; hicbiri merge blokaji degil.
+YUKSEK: 0 ORTA: 1 DUSUK: 3
+Incelenen tam SHA: 501c20eea95c2804714a981e73ce12dfc60eeed6
+BIR KEZ: YUKSEK: 0 ORTA: 1 DUSUK: 3
 
-## D) KANIT
-komut: git rev-parse HEAD | exit: 0
-komut: sed -n '218,236p' office3d/office3d_console.js | exit: 0
-komut: grep -rn "pilot_busy" tools/ office3d/ scripts/ --include=*.py --include=*.js --include=*.mjs | exit: 0
-komut: sed -n '770,845p' tools/office_pilot.py | exit: 0
-komut: sed -n '355,380p' tools/office_control.py | exit: 0
-komut: sed -n '290,315p' tools/office_pilot_durdur.py | exit: 0
-komut: grep -n "Busy\|window" tools/office_pilot.py | head -40 | exit: 0
-komut: grep -n "render(\|pilot_busy\|warn(" office3d/office3d_console.js | exit: 0
-komut: grep -n "window\[2\]\|window = \|window=" tools/office_pilot.py | head -20 | exit: 0
-komut: sed -n '450,462p;480,490p;530,540p' office3d/office3d_console.js | exit: 0
-komut: grep -n "def locked" -A 22 tools/office_pilot.py | exit: 0
-komut: grep -n "Durdurma yapılmadı" -B 10 office3d/office3d_console.js | exit: 0
+Kosulan komutlar ve cikis kodlari (en az 3):
+- git rev-parse HEAD -> 501c20eea95c2804714a981e73ce12dfc60eeed6, exit 0
+- git diff --no-renames --name-status 65afb9c...501c20e -> 14 dosya (M/A), exit 0
+- python3 tools/test_pilot_durum.py --self-test -> Ran 14 tests OK, exit 0
+- grep -n "D-277" superagent/00_charter/DECISION_LOG.md -> esleme yok, exit 1
+- git rev-parse --verify 270a700df0ac291c391276f2e416a725577124e3^{commit} -> fatal, exit 128
+- node scripts/office3d_d277_test.mjs -> node: not found, exit 127
+- sha256sum ... (D-277 dosyalari) -> rapor tablosundaki SHA256'lar esit, exit 0
+- wc -l ... (limit kontrolu) -> tum dosyalar allowlist limitleri altinda, exit 0
+- git diff --no-index scripts/office_verifier_d139.ps1 scripts/office_verifier_d277.ps1 -> D-139->D-277 farki, exit 1
 
-reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
-builder_model: devin/swe-2.1
+UNVERIFIED listesi:
+- scripts/office3d_d277_test.mjs B1-B4, A1-A3 (node yok; exit 127) — UNVERIFIED (kosulmadi)
+- Windows PowerShell 5.1 verifier dry-run / office_verifier_d277.ps1 parse — UNVERIFIED (kosulmadi)
+- Gercek Chrome/GLB sahnesi, canli saglayici, UI etkilesim ve gorsel animasyon — UNVERIFIED (kosulmadi)
+- Tam `bash scripts/ci_verify.sh` (node yok) — UNVERIFIED (kosulmadi)
+- `render()`'a dusen baska `pilot_busy` cagri yollari (Durdur disinda) — UNVERIFIED (kosulmadi)
+- `verifier_copy_check.py` calistirilmadi (arac reddetti) — UNVERIFIED (kosulmadi)
+
+Merge tavsiyesi: HEMEN MERGE YOK. Bagimsiz inceleme raporu ve kaydi bu head (501c20e) icin tazelenmeden, DECISION_LOG D-277 kapanis satiri eklenmeden ve gate uc job (ubuntu/windows/gate) yesil olmadan merge edilmemeli. O-1 ORTA kapanis oncesi duzeltilmeli; O-2/O-3/O-4 takip maddesi olarak kapatilabilir.
+```
