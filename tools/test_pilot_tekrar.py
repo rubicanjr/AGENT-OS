@@ -252,12 +252,13 @@ class TekrarTests(unittest.TestCase):
         self.assertEqual(self.post, 1)
 
     def test_r12_soru_dizini_yarisi_ve_izin_hatasi(self):
-        """Baska istek dizini once acarsa kalan dizinler yine acilir; izni ayarlanamayan dizin diskte kalmaz."""
+        """Baska istek dizini once acarsa ya da izin ayarlanamazsa kalan dizinler yine acilir; soru kaybolmaz."""
         yol, asil, korunan = self.sayac.parent / "yaris" / "a" / "b" / "GEN-01.json", Path.mkdir, []
         with patch.object(control, "_is_nt", return_value=True), \
-                patch.object(control, "protect_directory", side_effect=subprocess.TimeoutExpired("acl", 15)):
+                patch.object(control, "protect_directory", side_effect=subprocess.TimeoutExpired("acl", 15)) as izin:
             pilot.metin_dizini(yol)
-        self.assertFalse(yol.parents[2].exists())
+        self.assertEqual((yol.parent.is_dir(), izin.call_count), (True, 3))
+        yol = yol.parents[2].with_name("yaris2") / "a" / "b" / yol.name
         def once_baskasi(dizin, *a, **k):
             return asil(dizin, *a, **k) if dizin != yol.parents[2] else (asil(dizin), asil(dizin))
         with patch.object(control, "_is_nt", return_value=True), patch.object(Path, "exists", return_value=False), \

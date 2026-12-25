@@ -39,13 +39,13 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 864/870 | `8439c5e9cd9c91bf5c7d10a3f91681f605898df58547f914ffeafb19533a10f6` |
+| `tools/office_pilot.py` | 857/870 | `01c7e7b35950f49e880fe27137d5f36520e7a4ffa4e09cf0bb48a183a9a3b911` |
 | `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
-| `tools/test_pilot_tekrar.py` | 278/280 | `3797ec25887aa63f6e7b6e7fe5c3edd494ad9e89303eccebd3afe6f07ee6eefd` |
+| `tools/test_pilot_tekrar.py` | 279/280 | `de6be84db8a909145f5795afc5a4e6f2a7810f01d7d782ca6d71d28a6fa058da` |
 | `scripts/ci_regression.txt` | 35/38 | `fc95b8e4ff6b7c7d2e4c3e191eff94339259d29c8a253db828c81f7b635c79a4` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
-| `superagent/03_briefs/D-260_BRIEF.md` | 74/130 | `eb5ed3a94a04b480076470a52ae477ea8a2f8aa14fcf7f5359996386e033171e` |
+| `superagent/03_briefs/D-260_BRIEF.md` | 74/130 | `f598728d2cb07cacb0cf86dfc844e6db575679241cf21dae76088678b913228e` |
 | `superagent/03_briefs/D-260_allowlist.json` | 57/80 | `6be4670d9b8a7211142d8dc7ea4e405ee3ef0b6af930b9d4e3ee807efb0dd3ce` |
 | `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `d794d6a93834c547e7c0757e64afeacae13b2478540e6dd77104957c0aeac3aa` |
 
@@ -87,7 +87,7 @@ Yeniden koşu (Linux): `test_pilot_tekrar` 11, `genel` 42, `kurtarma` 30, `incel
 |---|---|
 | Y-1 kapı kodu PR head'inden okunabilir | Bu depoda koşul oluşmuyor: `git ls-tree origin/master scripts/ci_gate.py` = `24c5a90`; `verify.yml:66` önce onu okur. BOOTSTRAP dalı dosya `master`'dan silinirse çalışır; bu PR iki dosyaya da dokunmaz |
 | Y-2 inceleme kaydını BUILDER ekler | Doğru ve açık: `review_provenance` gap'i (D-220). Kod ile kapanmaz; güven çapası operatörün merge kararıdır |
-| Y-3 soru dizininin ACL'si | Düzeltildi: izni ayarlanamayan dizin silinir ve sonraki istek yeniden açar; dizini başka istek açtıysa kalan dizinler yine hazırlanır. R12 eklendi, eski kodda düşer. Dizin açılışı ile ACL arasındaki kısa süre kalır; dosyanın kendi ACL'si vardır. Windows UNVERIFIED |
+| Y-3 soru dizininin ACL'si | Kısmen: dizini başka istek açtıysa ya da izin ayarlanamazsa kalan dizinler yine hazırlanır, soru kaybolmaz; R12 eski kodda düşer. İzni ayarlanamayan dizin üst klasörün iznini devralır; soru dosyası içeriği yazılmadan önce kendi ACL'sini alır (`_win_acl_write`). İlk düzeltme (`43fcf4f`) böyle dizini siliyordu; Devin Review bunun soruyu kaybettirebildiğini buldu, geri alındı. Windows UNVERIFIED |
 | O-1 reddedilen istek boş dizin bırakır | Kabul: günlük başına tek dizin, veri yok |
 | O-2 D1'in şiddeti | Y-3 ile ele alındı |
 | D-1 ikinci `metin_dizini` çağrısı | Kabul: dizin arada silinirse yeniden açar |

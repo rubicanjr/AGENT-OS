@@ -695,18 +695,11 @@ def metin_yolu(jid, task):
 def metin_dizini(path):
     """Dizin ilk kez acilirken Windows'ta ACL sureci kosar; submit_general bunu journal kilidinden once yapar."""
     import office_control as control
-    with suppress(*ERRORS):
-        for directory in (path.parents[2], path.parents[1], path.parent):
-            try:
-                directory.mkdir(mode=0o700)
-            except FileExistsError:
-                continue  # baska istek acti; izni acan istek ayarlar
-            try:
-                if control._is_nt():
-                    control.protect_directory(directory)
-            except BaseException:
-                directory.rmdir()  # izni ayarlanamayan dizin kalmaz; sonraki istek yeniden acar
-                raise
+    for directory in (path.parents[2], path.parents[1], path.parent):
+        with suppress(*ERRORS):  # dizin basina: dizin varsa ya da izin ayarlanamazsa kalanlar yine acilir; dosyanin kendi ACL'si var
+            directory.mkdir(mode=0o700)
+            if control._is_nt():
+                control.protect_directory(directory)
 
 def metin_yaz(jid, task, text):
     """D-251: soru metni repo DISINDA, makbuzlarla ayni ACL'li yazimla. En iyi caba: hata gorevi etkilemez."""
