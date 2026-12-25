@@ -67,7 +67,7 @@ Komut: `node ek277.mjs ...`; her `requestAnimationFrame` karesinde mover durumu 
 | `scripts/ci_regression.txt` | 42/43 | `8292ece8d36b182a93f06d0803d39ba09aaac3985a67f6022818c26dc42c1d69` |
 | `scripts/office_verifier_d277.ps1` | 121/135 | `f1b52d8780221a761d2bc7407e20caa068a7147a761d1f5e23edfc0368e7ee5a` |
 | `superagent/03_briefs/D-277_BRIEF.md` | 56/140 | `c6808c143c51e767287afaf37714522f045cbb17699df18d8330e0b432c7dd54` |
-| `superagent/03_briefs/D-277_allowlist.json` | 62/80 | `7bd170f5b86e05cac328a85f5b71e0f858d74c667d7de1b46952f27c6324494e` |
+| `superagent/03_briefs/D-277_allowlist.json` | 62/80 | `97d108747be6b169cbde979bd5573250169cba7735b3f76932e2ba0d32d9f342` |
 | `superagent/04_docs_memory_context/qa_reports/D-277.json` | 16/32 | `54161454decb64d79f88eb3e76d7ca7d01b99a0ee7e9f8ec8facee0798818623` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
