@@ -396,11 +396,11 @@ def self_test():
             return rc == 1 and iz(w) == a and "Hicbir sey degistirilmedi" in log[-1] and sozcuk in log[-1]
         w, once, yeni = d259("g1"); yaz(w, RUNTIME, '{"e":2}\n'); log = []; sus = lambda *_: None
         t("R1 --geri: HEAD onceki surum, master yerinde, eski surumde komut yoksa git switch master yazar", gecis(w, True, [], log.append) == 0
-          and g(w, "rev-parse", "HEAD") == once and g(w, "rev-parse", "master") == yeni and iz(w)[3] == b"a = 1\n" and "git switch master" in log[-1])
+          and g(w, "rev-parse", "HEAD") == once and g(w, "rev-parse", "master") == yeni and iz(w)[3].replace(b"\r\n", b"\n") == b"a = 1\n" and "git switch master" in log[-1])
         t("R2 geri donusten sonra acilis guncellemesi yapilmaz", guncelle(w, out=sus) == 0 and g(w, "rev-parse", "HEAD") == once)
         a = iz(w); t("R9a --geri ikinci kez: degisiklik yok", gecis(w, True, [], sus) == 0 and iz(w) == a)
         gun = iz(w)[4]; t("R3 --guncele-don: master, ayni SHA", gecis(w, False, [], sus) == 0 and g(w, "rev-parse", "--abbrev-ref", "HEAD") == "master"
-          and g(w, "rev-parse", "HEAD") == yeni and iz(w)[3] == b"a = 2\n")
+          and g(w, "rev-parse", "HEAD") == yeni and iz(w)[3].replace(b"\r\n", b"\n") == b"a = 2\n")
         t("R4 yerel gorev gunlugu iki yonde ayni", gun == iz(w)[4] == b'{"e":2}\n')
         a = iz(w); t("R9b --guncele-don ikinci kez: degisiklik yok", gecis(w, False, [], sus) == 0 and iz(w) == a)
         yaz(w, "docs/x.md", "yerel\n"); t("R5 izlenen dosya kirli -> cikis 1", ret(w, True, "docs/x.md"))

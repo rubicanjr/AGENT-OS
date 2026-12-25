@@ -29,7 +29,7 @@ Taban `a0370d30db274c24d509c0ef4bef2a92e7332cbe`. Bütün ölçümler yerel Linu
 ## Dosyalar
 | Dosya | Satır | SHA256 |
 |---|---|---|
-| `scripts/ofis_guncelle.py` | 495 | `163dc52068b1e1a05bf415b5a9e00eacde2ad54fd5bfcbcf254b225060bb577b` |
+| `scripts/ofis_guncelle.py` | 495 | `a6b88c4cfbda4947d35297a330ab7fa97dca57063bfd9be102f9a965fea01f39` |
 | `scripts/office_verifier_d259.ps1` | 121 | `60f6880a52c4ec9c3d6eb0b34c92065b7742564e0dc8eb44ec55cf355270c114` |
 | `superagent/03_briefs/D-259_BRIEF.md` | 93 | `a9755cb5529bac64f964bc6b27d289a321a318c3b28064d21ffff87676d40896` |
 | `superagent/03_briefs/D-259_allowlist.json` | 43 | `6dbbe239db97d40b88639c8d9c7e0f1405ed7ee4532e0e76f968bb62c813cdf1` |
@@ -105,3 +105,8 @@ Bu bölümdeki değişiklik için delta inceleme YAPILMADI. Ölçümler Linux'ta
 - D-4 bulgu değil: `ci_verify.sh:38` ve `ci_verify.ps1:49` bu self-test'i koşar; `tools/office_view.py` vardır.
 - D-5 beyan: sonucu gelmiş, kararı bekleyen kart `--geri`'yi engellemez ve eski sürümde eski kurallarla kapanır.
 - Açık operatör kararı: güncel sürüm kartı kapatamayacak kadar bozulursa `--geri` de durur; atlatma anahtarı yoktur.
+
+## Windows CI düzeltmesi (2026-12-25)
+- İlk windows koşusunda R1 ve R3 düştü (39/41): test `a = 1\n` baytını bekliyordu, Windows'ta git dosyayı CRLF ile yazdı. Linux'ta `core.autocrlf=true` ile aynı iki hata üretildi.
+- Yalnız R1 ve R3 karşılaştırması satır sonunu eşitler; ürün kodu değişmedi. `core.autocrlf` açık ve kapalıyken 41/41.
+- Bilinen açık yarış: `OFIS_AC` güncelleme indirirken `--geri` çalışırsa yeni sürüm ayrık HEAD'e yazılır ve `--guncele-don` durur; çıkış `git switch master`. Düzeltme `guncelle()` ister, bu kararın kapsamı dışındadır.
