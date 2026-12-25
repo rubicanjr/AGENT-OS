@@ -749,9 +749,11 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
     def soru():  # D-260: journal kilidi icinde, claim'den hemen once; yalniz kimligi ilk alan yazar
         yazan.append(task)
         metin_yaz(journal_id(), task, text)
+    def govde(sha):
+        yazan.clear()  # kart artik gunlukte: sonraki hata sorusunu silmez
+        return request_body_genel(task, text, acu, sha=sha)
     try:
-        return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha,
-                       lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved, soru)
+        return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha, govde, fetch, approved, soru)
     except BaseException:
         if yazan:
             metin_sil(journal_id(), task)  # gonderilmeyen gorevin metni diskte kalmaz

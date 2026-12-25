@@ -58,6 +58,7 @@ Allowlist'teki `unfrozen` yolları.
 - R10: D-258 ile kurtarılan kart, metni bilinen ve bilinmeyen.
 - R11: soru dosyası yok; günlük özeti bozuk.
 - R12: soru dizini yarışı ya da izin hatası; kalan dizinler yine açılır.
+- R13: günlüğe yazılan görevin sorusu sonraki hatada silinmez; başka görevlerin taze sorusu korunur.
 
 ## CAPABILITY GAPS
 - `[CAPABILITY_GAP: acu_farki]` ACU kartta tutulmaz. Aynı metin farklı ACU ile gelirse var olan kart döner; bugün üst sınır 1 olduğu için etkisi yok.
