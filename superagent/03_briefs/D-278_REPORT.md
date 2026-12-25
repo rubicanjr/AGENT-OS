@@ -11,8 +11,8 @@ Yalnız kural metni değişti; ürün kodu, CI ve karar kapısı değişmedi. FU
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `AGENTS.md` | 138/145 | `032acbe7930cd0fde135594df807c4303004eb18af7a9d35efdc1dd4fb5d2e69` |
-| `superagent/00_charter/ROLE_SEPARATION.md` | 103/115 | `597e898231e41352c05eba6d63fc591b269271c94e507c560c62e100e8478658` |
+| `AGENTS.md` | 138/145 | `d44af1b83b9662e485799569e3ecc538431cbafa411a82b05ffb7ebd8a6e74f3` |
+| `superagent/00_charter/ROLE_SEPARATION.md` | 103/115 | `8971440841fed14fc457a81a9088584de0430e320236bb9d321b639c356b7315` |
 | `scripts/office_verifier_d278.ps1` | 121/135 | `73ccf1730de99b43107ceb0721982d12d4eac143acbd9d8d40c5f11aee6e0941` |
 | `superagent/03_briefs/D-278_BRIEF.md` | 50/90 | `b79fe18daf1334b75a28402ea46f02c017e639361a02c4820fa7cda6097a779a` |
 | `superagent/03_briefs/D-278_allowlist.json` | 48/60 | `c5b665690ab6b38afb928c039e2dd5ef45138bd692da7d557b1f447421dc2e7b` |

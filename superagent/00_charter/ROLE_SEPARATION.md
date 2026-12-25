@@ -65,7 +65,7 @@ Bulut akisinda (Devin + GitHub) roller su sekilde atanir. §1-§7 yerel `role_ga
 1. Asagidaki merge kosullari 1-5 PR'in SON commit'inde saglanir; merge edilen SHA, olculen SHA'dir.
 2. Bagimsiz review kaydi gecerlidir, `yuksek=0`; PR'da acik review bulgusu yoktur.
 3. Durma kosulu (`AGENTS.md` §1b) ya da suphe varsa merge edilmez, kullaniciya donulur.
-4. Listeye yeni karar ajan tarafindan eklenemez; her ekleme ayri operator karari ve kullanicinin merge'udur. Bu kurali getiren D-278 PR'i listede degildir; yalniz o PR icin operator ayri ve acik merge talimati verdi, ayni kosullar ona da uygulanir.
+4. Listeye yeni karar ajan tarafindan eklenemez; her ekleme ayri operator karari ve kullanicinin merge'udur. Tek ek: bu kurali getiren D-278 PR'ini da, operatorun ayri ve acik talimatiyla (2026-12-25), bir kerelik ve ayni kosullarla Devin merge eder; bu belgede ve `AGENTS.md`'de "C-3 listesi" bu PR'i da kapsar.
 5. Yetki, liste bitince ya da operator geri aldigini yazinca biter; geri alma icin PR gerekmez.
 
 | Rol | Kim | Kanit |
