@@ -39,14 +39,14 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 858/870 | `4285dddfdc0c63669e62be9d685537e02ae499628570e4a03294acc520905f19` |
+| `tools/office_pilot.py` | 864/870 | `8439c5e9cd9c91bf5c7d10a3f91681f605898df58547f914ffeafb19533a10f6` |
 | `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
-| `tools/test_pilot_tekrar.py` | 264/280 | `7995ec3261dcb4a4526ce3505dff0abaf8dcb28eb7f2ef2b64c64523e4b1da50` |
-| `scripts/ci_regression.txt` | 35/38 | `0218db1b2f4a600e7c58b0c80e4948caa49cdf6ab74585942340ffcc83f59f44` |
+| `tools/test_pilot_tekrar.py` | 278/280 | `3797ec25887aa63f6e7b6e7fe5c3edd494ad9e89303eccebd3afe6f07ee6eefd` |
+| `scripts/ci_regression.txt` | 35/38 | `fc95b8e4ff6b7c7d2e4c3e191eff94339259d29c8a253db828c81f7b635c79a4` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
-| `superagent/03_briefs/D-260_BRIEF.md` | 73/130 | `01c5582a231eaec3e825dc9810c55d4afeea4bbf42f9a639e0ef550fdcd2846e` |
-| `superagent/03_briefs/D-260_allowlist.json` | 57/80 | `b74bcc07b60ae167d5925f3d513a839a2f7df841e4e914896ed92c1dc1a7c829` |
+| `superagent/03_briefs/D-260_BRIEF.md` | 74/130 | `eb5ed3a94a04b480076470a52ae477ea8a2f8aa14fcf7f5359996386e033171e` |
+| `superagent/03_briefs/D-260_allowlist.json` | 57/80 | `6be4670d9b8a7211142d8dc7ea4e405ee3ef0b6af930b9d4e3ee807efb0dd3ce` |
 | `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `d794d6a93834c547e7c0757e64afeacae13b2478540e6dd77104957c0aeac3aa` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
@@ -81,3 +81,15 @@ Yeniden koşu (Linux): `test_pilot_tekrar` 11, `genel` 42, `kurtarma` 30, `incel
 - D-260-D1 kabul: iki süreç ilk dizini aynı anda açarsa kısa bir süre dizinin kendi ACL'si uygulanmamış olabilir. Windows'ta ölçülmedi (UNVERIFIED).
 - D-260-D2 kabul: reddedilen gönderim boş bir dizin bırakabilir; günlük ve kart değişmez.
 - D-260-D3: O-2 kısmen kapandı. Dizin ve ACL kilitten önce hazırlanır, tek dosya yazımı kilit içinde kalır.
+
+## İkinci tam inceleme (deepseek, `d31ba58`: yüksek 2, orta 2, düşük 6) sonrası
+| Bulgu | Karar |
+|---|---|
+| Y-1 kapı kodu PR head'inden okunabilir | Bu depoda koşul oluşmuyor: `git ls-tree origin/master scripts/ci_gate.py` = `24c5a90`; `verify.yml:66` önce onu okur. BOOTSTRAP dalı dosya `master`'dan silinirse çalışır; bu PR iki dosyaya da dokunmaz |
+| Y-2 inceleme kaydını BUILDER ekler | Doğru ve açık: `review_provenance` gap'i (D-220). Kod ile kapanmaz; güven çapası operatörün merge kararıdır |
+| Y-3 soru dizininin ACL'si | Düzeltildi: izni ayarlanamayan dizin silinir ve sonraki istek yeniden açar; dizini başka istek açtıysa kalan dizinler yine hazırlanır. R12 eklendi, eski kodda düşer. Dizin açılışı ile ACL arasındaki kısa süre kalır; dosyanın kendi ACL'si vardır. Windows UNVERIFIED |
+| O-1 reddedilen istek boş dizin bırakır | Kabul: günlük başına tek dizin, veri yok |
+| O-2 D1'in şiddeti | Y-3 ile ele alındı |
+| D-1 ikinci `metin_dizini` çağrısı | Kabul: dizin arada silinirse yeniden açar |
+
+`master` (`cc824d7`) dala birleştirildi. Yeniden koşu (Linux): `tekrar` 12, `office_pilot` 42, `genel` 42, `kurtarma` 30, `kilit` 15, `durdur` 23, `durum` 13, `inceleme` 16, `office_control` 62; hepsi geçti. Delta inceleme gerekir.
