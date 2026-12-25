@@ -9,7 +9,7 @@ Komut: `node ek277.mjs E277 eski` (taban) ve `node ek277.mjs Y277 yeni` (yama). 
 | | Ekran çıktısı | Sağlayıcı POST |
 |---|---|---:|
 | Taban | `HTTP 409 / error=pilot_busy / (bos)` | 1 |
-| D-277 | `HTTP 409 / error=pilot_busy / Gönderilmedi: açık bir görev kartı var ya da kart onay sırasında değişti. Açık kartı bitirip kapatın, sonra yeniden gönderin.` | 1 |
+| D-277 | `HTTP 409 / error=pilot_busy / Gönderilmedi: açık kalmış bir kart var, başka bir istek işleniyor ya da kart onay sırasında değişti. Önce açık karta bakın; hâlâ çalışıyorsa bitmesini bekleyin, sonra yeniden gönderin.` | 1 |
 
 "Gönderilmedi" kesindir: `Busy`, claim yazılmadan ve sağlayıcı çağrılmadan yükselir (`office_pilot.py:791-792, 832-833`).
 
@@ -58,11 +58,11 @@ Komut: `node ek277.mjs ...`; her `requestAnimationFrame` karesinde mover durumu 
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `office3d/office3d_console.js` | 761/780 | `9366dac8addba2a33c4a187e01305786702dc62dbd5967514186050a4be71012` |
+| `office3d/office3d_console.js` | 761/780 | `738398d21b96a1d08e5cff62c39c47d44a36d80e6bfaf7e783c580521f46cc24` |
 | `office3d/office3d_anim.js` | 241/260 | `b933467dd1ed41974cc3c1e96b45a641e950c92734c8db8dbed0ef36798c179a` |
 | `tools/office_pilot_durum.py` | 161/180 | `536bcd3a4c500ca0bd36526b3e8fe78ac9ef08a3746f7b606a2302a3d228eedc` |
 | `tools/test_pilot_durum.py` | 314/350 | `8815d819488cbb34d677e0ab488822d21b6ffc9d723c55f69e81eae858844742` |
-| `scripts/office3d_d277_test.mjs` | 61/80 | `f3d937426fe3456ce062570d6913cd4f08db4606c0b21107bbfd24ff84515405` |
+| `scripts/office3d_d277_test.mjs` | 61/80 | `95ad64cd6f4cbfed0f2ac62748065581d8bb641e97306fdd9f463cb65fa036f6` |
 | `scripts/ci_verify.sh` | 88/90 | `6dff1609aba6474703bf70e13260f19a5e4ee9b1282b27be35b95e9e750ae2fe` |
 | `scripts/ci_regression.txt` | 40/43 | `0a1c55c09f419ed8f22683bca3475094a3e3fe027c9ae80b87c824f87cac7e29` |
 | `scripts/office_verifier_d277.ps1` | 121/135 | `f1b52d8780221a761d2bc7407e20caa068a7147a761d1f5e23edfc0368e7ee5a` |
@@ -72,7 +72,7 @@ Komut: `node ek277.mjs ...`; her `requestAnimationFrame` karesinde mover durumu 
 
 ## DECISION_LOG satır önerisi (yamada YOK)
 ```
-| **D-277** | 2026-12-24 · konsol `pilot_busy` reddini aciklar (gonderilmedi, acik karti kapatin); 401/403 satiri 5 dk araligi ve anahtar degisince OFIS_KAPAT/OFIS_AC adimini yazar; `office_control.py` ve bekleme suresi degismedi · kalkis karesi atlanmiyor (olculdu: 3 kare, 451 ms; prova cekimi 2,5 sn araliktaydi); varista `posePrev` "stand": karakter bosluga oturup ikinci kez kalkmaz · LIMIT SUPERSESSION: office3d_console 770->780 · acik: GLB sahnesi, seyrek cekim, Windows · bagimsiz inceleme: <SONUC> |
+| **D-277** | 2026-12-24 · konsol `pilot_busy` reddini aciklar (gonderilmedi, acik karta bakin); 401/403 satiri 5 dk araligi ve anahtar degisince OFIS_KAPAT/OFIS_AC adimini yazar; `office_control.py` ve bekleme suresi degismedi · kalkis karesi atlanmiyor (olculdu: 3 kare, 451 ms; prova cekimi 2,5 sn araliktaydi); varista `posePrev` "stand": karakter bosluga oturup ikinci kez kalkmaz · LIMIT SUPERSESSION: office3d_console 770->780 · acik: GLB sahnesi, seyrek cekim, Windows · bagimsiz inceleme: <SONUC> |
 ```
 
 ## TRAP raporu
@@ -86,3 +86,7 @@ Brief'teki dört madde geçerlidir.
 - O-1..O-5 (delta) kabul: metin kesinliği, test pin kapsamı, verifier şablonu — fail-closed, güvenlik etkisi yok; `mesgul_nedeni` sunucu ayrımı ayrı karar adayı.
 - Y-6 ölçümü: uygulama kare atlamıyordu, prova çekimi seyrekti; asıl bulunan gerçek hata (BUILDER boşluğa oturup iki kez kalkıyordu) düzeltildi.
 - Windows: UNVERIFIED.
+
+## Merge öncesi düzeltme (2026-12-25)
+- Ret, açık kalmış kart (`access_denied`, `missing_session`, `result_timeout` gibi) yüzünden de gelir; "birkaç saniye bekleyin" bu durumda yanlış yönlendiriyordu. Metin üç nedeni de yazar ve önce karta baktırır. Kart kapatmayı önermez (O-1 korunur).
+- B1 beklentisi yeni metne genişletildi; eski metinde düşer. `office3d_d277_test` 14/14. Bu değişiklik bağımsız delta inceleme bekler.
