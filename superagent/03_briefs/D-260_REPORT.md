@@ -39,14 +39,14 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 874/880 | `5b52db719f703efd0888c2857feab8e5e1c65e3ff28aeac9aaea5fd04cc2e24e` |
+| `tools/office_pilot.py` | 874/880 | `810de8695334c668db61d9c290ef14a9ce1371109a4ce3a7e5e88728488617d1` |
 | `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
 | `tools/test_pilot_tekrar.py` | 345/360 | `af0e6b415ea80aa83d6b3bee15e181193aa0a19952b1d9731c61890c19daacae` |
-| `scripts/ci_regression.txt` | 35/38 | `c06e59f9739654aba29b6d59d5c3765b3096100f439e810ea8d95233cb8410db` |
+| `scripts/ci_regression.txt` | 35/38 | `32fd3f9d4fd4d094e0cb8bf1e24e76886e733606484e128779efeb89532d3701` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
 | `superagent/03_briefs/D-260_BRIEF.md` | 76/130 | `e8022f4e141a03d5ace403bc0a815f958aa82cfd4393c25c1ff7e526158db612` |
-| `superagent/03_briefs/D-260_allowlist.json` | 62/80 | `306bb16cdb31c4b83771b96f7b96eb9fee392e529b7a49efef95a8942b036b3f` |
+| `superagent/03_briefs/D-260_allowlist.json` | 62/80 | `d9e348e0f6347f955e268c0c1e73e099edd5f2b90ff9c926dd9542248d1c9159` |
 | `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `aafa0e98a7748ee730a06b908d3b5d69dadf265a578fe1ae4d64ecbc3490c91a` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
@@ -123,3 +123,6 @@ LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).
 - O-1: kök klasörü biz açıp iznini kuramazsak metin yazılmaz, sonraki görev yeniden dener (R19). Servis arada yeniden açılırsa kök "var olan" sayılır (açık); alt klasörler kendi iznini yine alır. R12 beklentisi kökü de içerecek biçimde sıkılaştı.
 - O-2: soru kaydı yazılamazsa görev gider, konsola görev kimliğiyle uyarı düşer; metin yazılmaz (R18).
 - D-1, D-2 düzeltildi. D-3 kabul: reddedilen istek boş soru klasörü bırakabilir. LIMIT SUPERSESSION: `test_pilot_tekrar.py` 345->360. Windows UNVERIFIED.
+
+- `master` (D-277, `56b7d3e`) birleştirildi: tek çakışma DECISION_LOG'daydı, iki tarafın satırları da duruyor. İzin kurulamadıysa soru kaydı ayrıca okunmaz. LIMIT SUPERSESSION: `DECISION_LOG.md` 370->375.
+- Kabul: iki istek aynı anda bekleyen köke gelirse izin iki kez ayarlanabilir; yalnız bizim açtığımız kök için ve aynı izinle.

@@ -762,7 +762,7 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
         if hazir:
             yazan.append(task)
             metin_yaz(journal_id(), task, text, koru=False)
-        if metin_oku(journal_id(), dict(task_id=task, report=sha256(text.encode("utf8")).hexdigest())) is None:
+        if not hazir or metin_oku(journal_id(), dict(task_id=task, report=sha256(text.encode("utf8")).hexdigest())) is None:
             with suppress(Exception):
                 print("pilot: soru kaydi yazilamadi, %s icin ayri inceleme istenemez" % task, file=sys.stderr, flush=True)
     try:
