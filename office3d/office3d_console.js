@@ -523,7 +523,7 @@ async function post(kind, did, version) {
     // Yanit gelmezse ya da ekran bu arada degisirse de yazilir: sonuc sessizce kaybolmaz.
     const not = metin => { if (kind === "pilot") ui.warn.textContent = body.task_id + " · " + metin; };
     try { r = await confirmed(body, r.body.approval); } catch (hata) { not(BELIRSIZ); throw hata; }
-    if (r.code >= 500) not(r.body?.tail || BELIRSIZ);
+    if (r.code >= 500 || !r.body) not(r.body?.tail || BELIRSIZ);
     if (!current(version)) return;
   }
   if (kind === "pilot" && r.code === 503) hideClose();

@@ -69,10 +69,10 @@ Windows (iz klasörünün izin ayarı süresi, yazı tipiyle düğme genişlikle
 | `tools/office_pilot_durdur.py` | 323/335 | `efc8bafd421f13bf229ab0266cbb455d9336ad9af220bc0b6294cb41ebd9c419` |
 | `tools/office_pilot.py` | 862/870 | `eb611bc88304a554f87da37440336af9bf39190831e6ae7fb43c6165e95f96f3` |
 | `tools/office_control.py` | 775/785 | `9f2ff64dca3077ba04ed8fc8cc6ffb10f7117bef0700c59b36305ad3e087a9b2` |
-| `office3d/office3d_console.js` | 759/770 | `47fb5d590fb9f66e72ac974731f6dd075593b68e5d2f13d71d3d3819ce2cff84` |
+| `office3d/office3d_console.js` | 759/770 | `5a78620cea11d269f59972a16beaa86ca224d7c95c95092f6f8421f09ed0fcd4` |
 | `tools/test_pilot_iz.py` | 185/240 | `779bb99b6570431b94486878905a5dd689f4e6df2f91372f9faa281e7f56a639` |
 | `tools/test_pilot_durdur.py` | 611/630 | `692d88af23ba90a635e26e62e5a5d5aa352a5dc9b6b32e19aa0e8a14d6da17d4` |
-| `scripts/office3d_d264_test.mjs` | 77/120 | `f1883773feceb2dfc3a4312ae81fcddc4c09f3fa30cdc61b7f2f55be714f65eb` |
+| `scripts/office3d_d264_test.mjs` | 80/120 | `738ea9d6a8f17193e26bd2a1118facab6572897ee7b97be622cc92460c4367b0` |
 | `scripts/ci_verify.sh` | 86/90 | `65d55efb4d4a1576e21800d363956e4653e1775ace3135fdb2778e9f43b5b86b` |
 | `scripts/ci_regression.txt` | 36/38 | `4dfdcd5ac0bf07e1f4edf01404992b22909dfca1a83e1c7aadffdd5f0890840a` |
 | `scripts/ci_protected_paths.txt` | 51/54 | `af6d4d10345bd179a9f4c333e12d142aa026a3c63d36c55461b0dfc8d2620b80` |
@@ -100,3 +100,6 @@ Brief'teki altı gap geçerlidir.
 - D-1 açık: iz dosyaları temizlenmez; durdurulan görev başına bir küçük dosya kalır.
 - D-2, D-4 kabul: fazla uyarı yönündedir, durdurmayı ya da kapanışı atlatmaz.
 - D-3 beyanlı; D-5 Windows'ta canlı ölçülecek.
+
+## İnceleme sonrası düzeltme (2026-12-25, Devin Review)
+- Onaylanan gönderimin HTTP 200 gövdesi okunamazsa ekran uyarı vermiyordu. Artık "Gönderildi mi bilinmiyor" yazar. B8 düzeltmesiz kodda düşer; `office3d_d264_test` 13/13.

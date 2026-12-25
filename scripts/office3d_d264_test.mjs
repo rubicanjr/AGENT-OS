@@ -73,5 +73,8 @@ check("B6 409 metni degismez", w === "");
 onaysiz = reply({ error: "pilot_unavailable", tail: "Bu istek gönderilmedi." }, 503);
 w = await yolla(() => { throw Error("cagrilmamali"); });
 check("B7 onaydan onceki hata cikti alaninda", istek === 1 && ui.out.textContent.includes("Bu istek gönderilmedi."));
+onaysiz = null;
+w = await yolla(() => reply(null));
+check("B8 govdesi okunamayan 200: bilinmiyor", w.startsWith("GEN-02 · " + BILINMIYOR) && istek === 2);
 console.log(`D-264 PASS ${passed} FAIL ${failed}`);
 process.exit(failed ? 1 : 0);
