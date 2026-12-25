@@ -36,7 +36,7 @@
   "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-277 satiri."
  },
  "limits": {
-  "office3d/office3d_console.js": 780,
+  "office3d/office3d_console.js": 790,
   "office3d/office3d_anim.js": 260,
   "tools/office_pilot_durum.py": 180,
   "tools/test_pilot_durum.py": 350,
@@ -50,7 +50,7 @@
   "superagent/03_briefs/D-277_INDEPENDENT_REVIEW.md": 400,
   "superagent/04_docs_memory_context/qa_reports/D-277.json": 32,
   "superagent/04_docs_memory_context/qa_reports/D-277-review.json": 110,
-  "superagent/00_charter/DECISION_LOG.md": 372
+  "superagent/00_charter/DECISION_LOG.md": 374
  },
  "frozen": [
   "* (unfrozen disindaki tum yollar)"
