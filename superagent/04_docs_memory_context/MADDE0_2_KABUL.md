@@ -28,3 +28,35 @@ Olcumler (2026-12-22):
   kanban panosunda canli goruldu (WAITING_DECISION/ON_HOLD sutunlari dogru kartlarla)
 Kismi gap: karakter-duzeyi davranis eslemesi (hangi karakter hangi gorevde animasyon degistirir)
 ayrintili video olcumu yapilmadi — madde 5 kapsaminda degerlendirilir. Sonuc: TAMAM sayilabilir.
+
+---
+
+## Ek (2026-12-24) — Madde 0 ve 2 için SHA'lı kanıt
+
+Taban: `master` `70faf989b827b9dfb93e0d6161211626c236ca47`. Yazan: Devin (BUILDER); bağımsız ölçüm değildir.
+Yukarıdaki metin değiştirilmedi. Bu ek yeni ölçüm ya da yeni operatör kabulü değildir; depoda zaten bulunan kayıtları bağlar.
+
+### Madde 0
+
+| Koşul | Sürüm | Kayıt |
+|---|---|---|
+| Kısayol ve Bridge açılışı | `af03c293691463cfc6cd6808f75d46d308ffb059` | `MADDE3_4_KABUL.md` satır 10: servisler kapalıyken `OFIS_AC.lnk`, BRIDGE ONLINE |
+| `AGENT-OS-MAIN` üzerinden günlük kullanım | `316e9ff582b6a5fce67134178eb794ae9a4fbefd` (görev), `4c6bff4c415ac645f5c2f963cf07e003a87ae318` (kapanış) | `MVP_M2_M5_KABUL.md` satır 4, 9 ve 10: normal `OFIS_AC` açılışından gerçek görev GEN-01 |
+
+### Madde 2
+
+Operatör kabulü `e76b3901d51f3dc8486cd11dd21d809e0cb69dd5` adayı içindir (`superagent/03_briefs/D-205_INDEPENDENT_REVIEW.md` satır 10).
+Windows ölçümleri `superagent/03_briefs/D-205_REPORT.md` satır 25-32'de iki ayrı koşu olarak yazılıdır:
+
+| Koşu | Sürüm | Raporda yazan sonuç | Sonuç dosyasının SHA256 değeri |
+|---|---|---|---|
+| `kabul2` | Yerel aday `7036d77`; bu commit depoda yok. Rapor, ürün dosyalarının `fd30b46` ile aynı olduğunu yazıyordu | 11/11 GLB; BUILDER dört durumda dört konumda, diğer dört rol sabit; kart ve pano eşleşti | `6338aa6f46c54c6ea6f3c328b55959009f7085bd424f68dcabd5773ce90a5754` |
+| `pr-bc4d2d3` | `bc4d2d32aee5b6410ea2cf4637f2afe3f3c54938` | 14/14 yerel dosya, kısayol ve dört durum geçti | `e16fbedb7f5dee10e02d281f99c50b0ed284fb1237b24401f2c3e8507a800d05` |
+
+- `fd30b46` ile `bc4d2d3` arasında tek ürün farkı bilgi kartının durum satırıdır (`office3d.js`, `renderCard`). Karakter hareketi kodu aynıdır.
+- `office3d.js`, `office3d_layout.js`, `index.html` ve `serve.py`, `bc4d2d3` ile `e76b390` arasında aynı Git blob'larıdır.
+- Yukarıdaki "Kismi gap" notu D-205 raporunu hesaba katmıyor: hangi karakterin hareket ettiği orada konumla ölçülmüş. Animasyon videosu madde 5'in ölçütüdür.
+
+**Ham sonuç görüldü (2026-12-24).** Ana Devin oturumu operatörün arşivindeki iki dosyayı yalnız okudu; dosya özetleri tablodaki SHA256 değerleriyle aynı. İçerik raporla uyumlu: BUILDER dört durumda dört ayrı konumda, diğer dört rol sabit. Bu okuma bağımsız ölçüm değildir.
+
+**Sınır.** `office3d/` o günden beri değişti. Bu kanıt D-205 sürümüne aittir; karakter eşlemesi `70faf98` sürümünde yeniden ölçülmedi.
