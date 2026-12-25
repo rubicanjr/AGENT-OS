@@ -1,4 +1,4 @@
-"""D-260 sozlesme testleri (R1-R11): ayni gorev kimligi, farkli metin. Offline; saglayici sahte, gercek oturum yok."""
+"""D-260 sozlesme testleri (R1-R13): ayni gorev kimligi, farkli metin. Offline; saglayici sahte, gercek oturum yok."""
 import contextlib, http.client, io, json, os, re, secrets, subprocess, sys, tempfile, threading, time, unittest
 from functools import partial
 from pathlib import Path
@@ -250,6 +250,40 @@ class TekrarTests(unittest.TestCase):
         for metin in (SORU, BASKA):
             self.assertEqual(control.run_intent("pilot", govde(metin), pairing=self.pairing, session=self.session)[0], 503)
         self.assertEqual(self.post, 1)
+
+    def test_r12_soru_dizini_yarisi_ve_izin_hatasi(self):
+        """Baska istek dizini once acarsa ya da izin ayarlanamazsa kalan dizinler yine acilir; soru kaybolmaz."""
+        yol, asil, korunan = self.sayac.parent / "yaris" / "a" / "b" / "GEN-01.json", Path.mkdir, []
+        with patch.object(control, "_is_nt", return_value=True), \
+                patch.object(control, "protect_directory", side_effect=subprocess.TimeoutExpired("acl", 15)) as izin:
+            pilot.metin_dizini(yol)
+        self.assertEqual((yol.parent.is_dir(), izin.call_count), (True, 3))
+        yol = yol.parents[2].with_name("yaris2") / "a" / "b" / yol.name
+        def once_baskasi(dizin, *a, **k):
+            return asil(dizin, *a, **k) if dizin != yol.parents[2] else (asil(dizin), asil(dizin))
+        with patch.object(control, "_is_nt", return_value=True), patch.object(Path, "exists", return_value=False), \
+                patch.object(control, "protect_directory", side_effect=korunan.append), patch.object(Path, "mkdir", once_baskasi):
+            pilot.metin_dizini(yol)
+        self.assertEqual((yol.parent.is_dir(), korunan), (True, [yol.parents[1], yol.parent]))
+
+    def test_r13_gunluge_yazilan_gorevin_sorusu_silinmez(self):
+        """Gonderimden sonraki gunluk hatasi soruyu silmez; yeni gorev baska gorevlerin taze sorusuna dokunmaz."""
+        asil, cagri = pilot.append_card, []
+        def ilk_yazim(*a):
+            cagri.append(a)
+            if len(cagri) > 1:
+                raise ValueError("sync_push_failed")
+            return asil(*a)
+        with patch.object(pilot, "append_card", ilk_yazim), self.assertRaises(ValueError):
+            self.gonder()
+        self.assertEqual((pilot.card_for("GEN-01")["state"], self.post, self.okunan()), ("SCHEDULED", 1, SORU))
+        eski = self.metin("GEN-02")
+        for yas, kalir in ((29, True), (31, False)):
+            eski.write_text("{}", "ascii")
+            os.utime(eski, (time.time() - yas * 86400,) * 2)
+            with patch.object(control, "_is_nt", return_value=True), patch.object(control, "_win_acl_write", return_value=True) as yaz:
+                pilot.metin_yaz(pilot.journal_id(), "GEN-03", SORU)
+            self.assertEqual((eski.exists(), yaz.call_args.kwargs), (kalir, {"owner": True}))
 
 
 if __name__ == "__main__":

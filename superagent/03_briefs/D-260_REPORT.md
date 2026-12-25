@@ -1,13 +1,13 @@
 # D-260 RAPOR — aynı görev kimliği farklı metinle gelirse açık ret
 
 ## Gerçek Durum (kanıta bağlı)
-Kod ve testler yama olarak hazır. Bağımsız inceleme, commit, verify kaydı ve merge YAPILMADI. Bütün ölçümler Linux'ta ve sahte sağlayıcıyla yapıldı.
+İlk teslimde kod ve testler yama olarak hazırdı; sonraki commit ve incelemeler aşağıdaki bölümlerdedir. Verify kaydı YAZILMADI. Bütün ölçümler Linux'ta ve sahte sağlayıcıyla yapıldı.
 Taban: `7405d09b634c594b49725dc3e50b4918e1b9f79f` + `taban-7405d09-D257-D254.patch`.
 
 ## Ölçümler
 | Ölçüm | Sonuç |
 |---|---|
-| `test_pilot_tekrar` (yeni, R1-R11) | 11/11, beş kez üst üste |
+| `test_pilot_tekrar` (yeni, R1-R13) | 13/13 (ilk teslimde R1-R11, beş kez üst üste) |
 | Aynı test eski kodda | 7/11 düşüyor: R2, R3, R4, R5, R9, R10, R11 |
 | Bilerek konan hatalar | 11'in 11'i yakalandı |
 | `test_office_pilot`, `test_pilot_genel`, `test_pilot_inceleme`, `test_pilot_kurtarma`, `test_pilot_durdur`, `test_pilot_kilit` | 42, 42, 16, 30, 23, 15; hepsi geçti, dosyalar değişmedi |
@@ -39,14 +39,14 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 858/870 | `4285dddfdc0c63669e62be9d685537e02ae499628570e4a03294acc520905f19` |
+| `tools/office_pilot.py` | 859/870 | `b47648472cb6079f449a46acd0d5c6494a9284b7bd217678289c2e5220eb19b5` |
 | `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
-| `tools/test_pilot_tekrar.py` | 264/280 | `7995ec3261dcb4a4526ce3505dff0abaf8dcb28eb7f2ef2b64c64523e4b1da50` |
-| `scripts/ci_regression.txt` | 35/38 | `0218db1b2f4a600e7c58b0c80e4948caa49cdf6ab74585942340ffcc83f59f44` |
+| `tools/test_pilot_tekrar.py` | 298/300 | `a91d31cf2d89b9c0aacd539638efa637c659bf20191cbd0b599c2708e1065b5a` |
+| `scripts/ci_regression.txt` | 35/38 | `52948e9a97083047de61be820fd1b59fa2c7f0731615421b46cb10bcfa4652f2` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
-| `superagent/03_briefs/D-260_BRIEF.md` | 73/130 | `01c5582a231eaec3e825dc9810c55d4afeea4bbf42f9a639e0ef550fdcd2846e` |
-| `superagent/03_briefs/D-260_allowlist.json` | 57/80 | `b74bcc07b60ae167d5925f3d513a839a2f7df841e4e914896ed92c1dc1a7c829` |
+| `superagent/03_briefs/D-260_BRIEF.md` | 75/130 | `7db850d480db73fae7eac22cdcb4a52f9dc249282bca2f6bb27f4ae6e947dd6e` |
+| `superagent/03_briefs/D-260_allowlist.json` | 57/80 | `dcf6d727df528c4996054cc8777eb9cdeca9a2e816a929062ae008343c84a370` |
 | `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `d794d6a93834c547e7c0757e64afeacae13b2478540e6dd77104957c0aeac3aa` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
@@ -73,7 +73,7 @@ Yama D-255 dalına (`8e18bf6`) çakışmasız uygulandı. `ci_protected_paths.tx
 | D-1 inceleme kartında "yeni numara verin" yanıltıcı olabilir | Kabul: dar bir yarışta oluşur, görev gönderilmez, veri kaybı yok |
 | D-2 sahipsiz metin yeni yazımı engeller | Geçerli değil: `metin_yaz` aynı adlı eski dosyayı yazmadan önce siler; 30 günden eskiler de silinir |
 | D-3 kapsam metni R1-R10 | R1-R11 olarak düzeltildi |
-| D-4 claim sonrası istisnada metin silinir | Kabul: önceki davranışla aynı, bu karar değiştirmez |
+| D-4 claim sonrası istisnada metin silinir | Düzeltildi: kart günlüğe yazıldıktan sonra soru silinmez. Önce "kabul" denmişti; gönderimden sonraki günlük hatası (`sync_push_failed`) gönderilmiş görevin sorusunu siliyordu. R13 eski kodda düşer |
 
 Yeniden koşu (Linux): `test_pilot_tekrar` 11, `genel` 42, `kurtarma` 30, `inceleme` 16, `durum` 13; hepsi geçti.
 
@@ -81,3 +81,28 @@ Yeniden koşu (Linux): `test_pilot_tekrar` 11, `genel` 42, `kurtarma` 30, `incel
 - D-260-D1 kabul: iki süreç ilk dizini aynı anda açarsa kısa bir süre dizinin kendi ACL'si uygulanmamış olabilir. Windows'ta ölçülmedi (UNVERIFIED).
 - D-260-D2 kabul: reddedilen gönderim boş bir dizin bırakabilir; günlük ve kart değişmez.
 - D-260-D3: O-2 kısmen kapandı. Dizin ve ACL kilitten önce hazırlanır, tek dosya yazımı kilit içinde kalır.
+
+## İkinci tam inceleme (deepseek, `d31ba58`: yüksek 2, orta 2, düşük 6) sonrası
+| Bulgu | Karar |
+|---|---|
+| Y-1 kapı kodu PR head'inden okunabilir | Bu depoda koşul oluşmuyor: `git ls-tree origin/master scripts/ci_gate.py` = `24c5a90`; `verify.yml:66` önce onu okur. BOOTSTRAP dalı dosya `master`'dan silinirse çalışır; bu PR iki dosyaya da dokunmaz |
+| Y-2 inceleme kaydını BUILDER ekler | Doğru ve açık: `review_provenance` gap'i (D-220). Kod ile kapanmaz; güven çapası operatörün merge kararıdır |
+| Y-3 soru dizininin ACL'si | Kısmen: dizini başka istek açtıysa ya da izin ayarlanamazsa kalan dizinler yine hazırlanır, soru kaybolmaz; R12 eski kodda düşer. İzni ayarlanamayan dizin üst klasörün iznini devralır; soru dosyası içeriği yazılmadan önce kendi ACL'sini alır (`_win_acl_write`). İlk düzeltme (`43fcf4f`) böyle dizini siliyordu; Devin Review bunun soruyu kaybettirebildiğini buldu, geri alındı. Windows UNVERIFIED |
+| O-1 reddedilen istek boş dizin bırakır | Kabul: günlük başına tek dizin, veri yok |
+| O-2 D1'in şiddeti | Y-3 ile ele alındı |
+| FULL_SECURE ön incelemesi | **Kodlamadan önceki bağımsız ön inceleme YAPILMADI** ve geriye dönük tamamlanamaz; bağımsız incelemeler biten kodu kapsar. Operatör kararı Devin'e devretti (2026-12-25): yüksek 0 ve üç CI işi yeşil koşuluyla kabul |
+| D-1 ikinci `metin_dizini` çağrısı | Kabul: dizin arada silinirse yeniden açar |
+
+`master` (`cc824d7`) dala birleştirildi. Yeniden koşu (Linux): `tekrar` 13, `office_pilot` 42, `genel` 42, `kurtarma` 30, `kilit` 15, `durdur` 23, `durum` 13, `inceleme` 16, `office_control` 62; hepsi geçti. Delta inceleme gerekir.
+
+## Üçüncü tam inceleme (deepseek, `c5ea568`: yüksek 1, orta 2, düşük 3) sonrası
+| Bulgu | Karar |
+|---|---|
+| Y-1 inceleme kaydının kökeni | Açık: `review_provenance` gap'i. Depodaki eski kayıt `834edd8` içindir ve köken alanları zayıftır; yeni kayıt modeli, servisi ve inceleme dökümünün SHA256'sını yazacak. Kaydı yine BUILDER ekler |
+| O-1 kayıt eski SHA'yı gösteriyor | Doğru: nihai commit'in incelemesiyle değişir; o zamana kadar kapı kırmızıdır |
+| O-2 yarışı kaybeden istek dizin ACL'sini kurmaz | Kabul: dosya kendi ACL'siyle açılır. Her gönderimde ACL kurmak Windows'ta her çağrıda PowerShell süreci demektir. Dizinde görev adları miras izinle listelenebilir; UNVERIFIED |
+| D-1 boş dizin | Kabul |
+| D-2, D-3 eski metinler | Rapor ve allowlist düzeltildi; DECISION_LOG satırı inceleme kaydıyla güncellenir |
+
+Ayrıca ön sınamada bulundu: gönderimden sonraki günlük hatası soruyu siliyordu. Düzeltildi (R13).
+LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).

@@ -695,12 +695,11 @@ def metin_yolu(jid, task):
 def metin_dizini(path):
     """Dizin ilk kez acilirken Windows'ta ACL sureci kosar; submit_general bunu journal kilidinden once yapar."""
     import office_control as control
-    with suppress(*ERRORS):
-        for directory in (path.parents[2], path.parents[1], path.parent):
-            if not directory.exists():
-                directory.mkdir(mode=0o700)
-                if control._is_nt():
-                    control.protect_directory(directory)
+    for directory in (path.parents[2], path.parents[1], path.parent):
+        with suppress(*ERRORS):  # dizin basina: dizin varsa ya da izin ayarlanamazsa kalanlar yine acilir; dosyanin kendi ACL'si var
+            directory.mkdir(mode=0o700)
+            if control._is_nt():
+                control.protect_directory(directory)
 
 def metin_yaz(jid, task, text):
     """D-251: soru metni repo DISINDA, makbuzlarla ayni ACL'li yazimla. En iyi caba: hata gorevi etkilemez."""
@@ -750,9 +749,11 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
     def soru():  # D-260: journal kilidi icinde, claim'den hemen once; yalniz kimligi ilk alan yazar
         yazan.append(task)
         metin_yaz(journal_id(), task, text)
+    def govde(sha):
+        yazan.clear()  # kart artik gunlukte: sonraki hata sorusunu silmez
+        return request_body_genel(task, text, acu, sha=sha)
     try:
-        return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha,
-                       lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved, soru)
+        return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha, govde, fetch, approved, soru)
     except BaseException:
         if yazan:
             metin_sil(journal_id(), task)  # gonderilmeyen gorevin metni diskte kalmaz

@@ -95,3 +95,10 @@ Yeniden koşu (Linux): `test_pilot_durum` 13, `durdur` 23, `kurtarma` 30, `kilit
 - `windows` işi `test_r07_sure`'de düştü (503): test ACL yazımını sahteliyor, kapanış makbuzu ise ACL'i gerçekten doğruluyor. Ürün kodu hatası değil.
 - R7 artık R10 gibi gerçek ACL yolunda koşar; hiçbir doğrulama gevşetilmedi. Hata Linux'ta sahte ACL doğrulayıcıyla üretildi, düzeltmeden sonra 13 testin hepsi geçti. Gerçek Windows sonucu CI'dadır.
 - `tools/test_pilot_durum.py` son hali: 299/350, `e22a188eb79f8987d2d4fd1a47a87690a6740905dc507a36205ebf540c97b0b7`. Test dosyası değiştiği için delta inceleme gerekir.
+
+## Bağımsız inceleme `5b4bc85` (yüksek 0, orta 2, düşük 5): BUILDER yanıtı
+- O-1 KAPANDI: yeni `reviewed_sha` son kod commit'idir. O-2 KABUL (D-220): `[CAPABILITY_GAP: review_provenance]`; güven çapası operatörün merge kararıdır.
+- D-1 KABUL (ölçüm yukarıda). D-2: kayıt kökeni, okuma maliyeti ve Windows kalemleri bu bölümle beyan edildi.
+- D-3 ÖLÇÜLDÜ: token dizini testte geçici dizine yönlenir (`tools/test_pilot_kurtarma.py:89`). D-4 KABUL: eski tablo tarihseldir, güncel sayılar inceleme raporundadır.
+- D-5 ÖLÇÜLDÜ: `scripts/ci_verify.sh:55` `office3d_d213_test.mjs` koşar; Windows betiğinde koşmaz.
+- Karar satırına bu inceleme eklenmedi: incelemeden sonra satır değiştirmek kapıda yeni delta inceleme ister. Güncel sayılar `D-255-review.json` içindedir.
