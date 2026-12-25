@@ -58,16 +58,16 @@ Komut: `node ek277.mjs ...`; her `requestAnimationFrame` karesinde mover durumu 
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `office3d/office3d_console.js` | 761/780 | `738398d21b96a1d08e5cff62c39c47d44a36d80e6bfaf7e783c580521f46cc24` |
+| `office3d/office3d_console.js` | 787/790 | `37091a19042ddfd93a51d470671bba48755381c45a13e79e3469ea378647905f` |
 | `office3d/office3d_anim.js` | 241/260 | `b933467dd1ed41974cc3c1e96b45a641e950c92734c8db8dbed0ef36798c179a` |
 | `tools/office_pilot_durum.py` | 161/180 | `536bcd3a4c500ca0bd36526b3e8fe78ac9ef08a3746f7b606a2302a3d228eedc` |
-| `tools/test_pilot_durum.py` | 314/350 | `8815d819488cbb34d677e0ab488822d21b6ffc9d723c55f69e81eae858844742` |
+| `tools/test_pilot_durum.py` | 315/350 | `4a34d6d5c09151cd189f493b22c89bda51727ffc0d7a39b09e036880809df3a8` |
 | `scripts/office3d_d277_test.mjs` | 61/80 | `95ad64cd6f4cbfed0f2ac62748065581d8bb641e97306fdd9f463cb65fa036f6` |
-| `scripts/ci_verify.sh` | 88/90 | `6dff1609aba6474703bf70e13260f19a5e4ee9b1282b27be35b95e9e750ae2fe` |
-| `scripts/ci_regression.txt` | 40/43 | `0a1c55c09f419ed8f22683bca3475094a3e3fe027c9ae80b87c824f87cac7e29` |
+| `scripts/ci_verify.sh` | 90/90 | `2d254477ca6fc10e216b2ee37944ac7545d96389f040631abbde7bd53d46273d` |
+| `scripts/ci_regression.txt` | 42/43 | `8292ece8d36b182a93f06d0803d39ba09aaac3985a67f6022818c26dc42c1d69` |
 | `scripts/office_verifier_d277.ps1` | 121/135 | `f1b52d8780221a761d2bc7407e20caa068a7147a761d1f5e23edfc0368e7ee5a` |
 | `superagent/03_briefs/D-277_BRIEF.md` | 56/140 | `c6808c143c51e767287afaf37714522f045cbb17699df18d8330e0b432c7dd54` |
-| `superagent/03_briefs/D-277_allowlist.json` | 62/80 | `693c17f6f316ab192f5c485b91ed00c6395bec850dab6dd8101a91b665c9c58e` |
+| `superagent/03_briefs/D-277_allowlist.json` | 62/80 | `7bd170f5b86e05cac328a85f5b71e0f858d74c667d7de1b46952f27c6324494e` |
 | `superagent/04_docs_memory_context/qa_reports/D-277.json` | 16/32 | `54161454decb64d79f88eb3e76d7ca7d01b99a0ee7e9f8ec8facee0798818623` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
