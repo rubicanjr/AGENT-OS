@@ -6,18 +6,14 @@
  "yuksek": 0,
  "orta": 1,
  "dusuk": 3,
- "report_sha256": "0a68d76ea0f08e667b4ef493cb9d4f9092769989fc3532ccde2e30f5a2a2b06e",
+ "report_sha256": "c43ab570f26a76bcb9714d98ebd62836aa46f0e144f3fdf5d528374cfd184070",
  "session_url": "https://app.devin.ai/sessions/353cf9d791c04387a86554516a0d0706",
  "reviewer_model": "deepseek-v4.1-flash-free @ 100milionseek.top",
  "builder_model": "devin/swe-2.1",
- "not": "Incelemeyi BUILDER (Devin) baslatti ve kaydi o commit etti (D-220); koken makineyle kanitlanmaz. Dokum transcript.jsonl SHA256 57a4e9411b59d6f3321487174cbc16f5d10898da6bba9bad2baba7686cca5956, depoda degil. O-1 (eski kayit) bu kayitla kapanir.",
+ "not": "Incelemeyi BUILDER (Devin) baslatti ve kaydi o commit etti (D-220); koken makineyle kanitlanmaz. Ilk rapor kapinin bicim denetiminden gecmedi (sayim satiri iki kez, kisaltilmis komutlar); ayni inceleyiciden bulgu ve hukum degistirilmeden yeniden yazmasi istendi. Iki metin de dokumde (depoda degil), dokum SHA256 4fed7f97a87a32e8705adcd9d94279e7105879356f91e5cc4331f9aca6df82d3. O-1 (eski kayit) bu kayitla kapanir.",
  "kanit": [
   {
    "komut": "git rev-parse HEAD",
-   "exit": 0
-  },
-  {
-   "komut": "git diff --stat 65afb9cb36bcc66029eb393a45913fcdecd09c72...501c20eea95c2804714a981e73ce12dfc60eeed6",
    "exit": 0
   },
   {
@@ -25,8 +21,24 @@
    "exit": 0
   },
   {
+   "komut": "sha256sum superagent/03_briefs/D-277_INDEPENDENT_REVIEW.md superagent/03_briefs/D-277_REPORT.md office3d/office3d_console.js office3d/office3d_anim.js tools/office_pilot_durum.py tools/test_pilot_durum.py scripts/office3d_d277_test.mjs scripts/ci_verify.sh scripts/ci_regression.txt scripts/office_verifier_d277.ps1 superagent/03_briefs/D-277_BRIEF.md superagent/03_briefs/D-277_allowlist.json superagent/04_docs_memory_context/qa_reports/D-277.json",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"D-277\" superagent/00_charter/DECISION_LOG.md",
+   "exit": 1
+  },
+  {
    "komut": "python3 tools/test_pilot_durum.py --self-test",
    "exit": 0
+  },
+  {
+   "komut": "wc -l office3d/office3d_console.js office3d/office3d_anim.js tools/office_pilot_durum.py tools/test_pilot_durum.py scripts/office3d_d277_test.mjs scripts/ci_verify.sh scripts/ci_regression.txt scripts/office_verifier_d277.ps1 superagent/03_briefs/D-277_BRIEF.md superagent/03_briefs/D-277_allowlist.json superagent/03_briefs/D-277_REPORT.md superagent/03_briefs/D-277_INDEPENDENT_REVIEW.md superagent/04_docs_memory_context/qa_reports/D-277.json superagent/04_docs_memory_context/qa_reports/D-277-review.json superagent/00_charter/DECISION_LOG.md",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --no-index scripts/office_verifier_d139.ps1 scripts/office_verifier_d277.ps1",
+   "exit": 1
   },
   {
    "komut": "node scripts/office3d_d277_test.mjs",
@@ -37,11 +49,19 @@
    "exit": 128
   },
   {
-   "komut": "git diff --no-renames --name-status 65afb9cb36bcc66029eb393a45913fcdecd09c72...501c20eea95c2804714a981e73ce12dfc60eeed6",
+   "komut": "git log --oneline -5",
+   "exit": 0
+  },
+  {
+   "komut": "git show --no-patch --format='%H%nparents=%P' 501c20eea95c2804714a981e73ce12dfc60eeed6",
    "exit": 0
   },
   {
    "komut": "git diff --name-status 65afb9cb36bcc66029eb393a45913fcdecd09c72 501c20eea95c2804714a981e73ce12dfc60eeed6",
+   "exit": 0
+  },
+  {
+   "komut": "git log --all --oneline -- superagent/03_briefs/D-277_INDEPENDENT_REVIEW.md",
    "exit": 0
   }
  ]
