@@ -12,5 +12,5 @@
   "trap_raporu": 5
  },
  "total": 38,
- "not": "limit_pay 3: iki dosyada limit supersession. Bagimsiz inceleme YAPILMADI; CI, Windows ve gercek saglayici olculmedi."
+ "not": "limit_pay 3: iki dosyada limit supersession. Kodlamadan onceki bagimsiz inceleme YAPILMADI; bitmis kodun incelemesi D-260-review.json dosyasindadir. Gercek Windows masaustu ve gercek saglayici olculmedi."
 }

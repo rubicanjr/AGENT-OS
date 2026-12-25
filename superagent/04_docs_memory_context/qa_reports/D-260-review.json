@@ -2,54 +2,70 @@
  "decision_id": "D-260",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "834edd82b1579d415659f49d6553eca4f864f3b6",
- "yuksek": 0,
- "orta": 0,
+ "reviewed_sha": "70366441472366cd9b078cbca06283f783c548ce",
+ "yuksek": 1,
+ "orta": 2,
  "dusuk": 3,
- "report_sha256": "2072187e92a08c04f89b6a859ca3a6befee652caab85863db9f6a066d2ec7978",
- "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
- "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "report_sha256": "d72a2a64990b9929d5e25fe5f789b43cd431aec87ef9ad338314682c6c09a652",
+ "session_url": "",
+ "reviewer_model": "deepseek-v4.1-flash-free (100milionseek.top)",
  "builder_model": "devin/swe-2.1",
- "not": "Ilk tur 4ad5ed4: yuksek 0 orta 2 dusuk 4; bu kayit delta incelemesidir.",
+ "not": "Inceleme 100milionseek.top API'si ile, BUILDER'in baslattigi ayri bir betikle yapildi; Devin oturumu inceleyici degildir. Dokum (transcript.jsonl) SHA256 a7509bbed035d9831b98f85ca6e43246ccca8ed22f071cb41889e83ffc6710e2; dokum depoda degil. Kaydi BUILDER ekledi (D-220); koken mekanik kanitlanmaz.",
  "kanit": [
   {
-   "komut": "git diff 4ad5ed4 HEAD --stat",
+   "komut": "git rev-parse HEAD",
    "exit": 0
   },
   {
-   "komut": "git diff 4ad5ed4 HEAD -- tools/office_pilot.py",
+   "komut": "git status --short",
    "exit": 0
   },
   {
-   "komut": "sha256sum tools/office_pilot.py tools/office_control.py tools/test_pilot_tekrar.py scripts/ci_regression.txt scripts/ci_protected_paths.txt scripts/office_verifier_d260.ps1",
+   "komut": "git diff --stat cc824d7114ec894a5fc11d957cd7669bc4106391...70366441472366cd9b078cbca06283f783c548ce",
    "exit": 0
   },
   {
-   "komut": "sha256sum superagent/03_briefs/D-260_BRIEF.md superagent/03_briefs/D-260_allowlist.json superagent/04_docs_memory_context/qa_reports/D-260.json",
+   "komut": "python3 tools/test_pilot_tekrar.py --self-test",
    "exit": 0
   },
   {
-   "komut": "sed -n 690,730p tools/office_pilot.py",
+   "komut": "python3 scripts/ci_gate.py --self-test",
    "exit": 0
   },
   {
-   "komut": "git diff 4ad5ed4 HEAD -- superagent/03_briefs/D-260_REPORT.md superagent/03_briefs/D-260_allowlist.json",
+   "komut": "python3 tools/office_control.py --self-test",
    "exit": 0
   },
   {
-   "komut": "wc -l tools/office_pilot.py tools/office_control.py tools/test_pilot_tekrar.py scripts/ci_regression.txt scripts/ci_protected_paths.txt scripts/office_verifier_d260.ps1 superagent/03_briefs/D-260_BRIEF.md superagent/03_briefs/D-260_allowlist.json superagent/04_docs_memory_context/qa_reports/D-260.js",
+   "komut": "python3 tools/test_pilot_inceleme.py --self-test",
    "exit": 0
   },
   {
-   "komut": "grep -n \"def protect_directory\\|def _win_acl_write\\|def token_dir\" tools/office_control.py",
+   "komut": "python3 tools/test_pilot_kurtarma.py --self-test",
    "exit": 0
   },
   {
-   "komut": "grep -n \"suppress\" tools/office_pilot.py | head -5",
+   "komut": "python3 tools/office_view.py --self-test",
    "exit": 0
   },
   {
-   "komut": "git rev-parse HEAD && git status --short | head -5",
+   "komut": "git diff --stat 834edd82b1579d415659f49d6553eca4f864f3b6 HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git merge-base --is-ancestor 834edd82b1579d415659f49d6553eca4f864f3b6 HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff --no-index scripts/office_verifier_d139.ps1 scripts/office_verifier_d260.ps1",
+   "exit": 1
+  },
+  {
+   "komut": "git cat-file -e origin/master:scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "git diff 834edd82b1579d415659f49d6553eca4f864f3b6 HEAD --name-status",
    "exit": 0
   }
  ]

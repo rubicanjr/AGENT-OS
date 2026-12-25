@@ -47,7 +47,7 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
 | `superagent/03_briefs/D-260_BRIEF.md` | 75/130 | `7db850d480db73fae7eac22cdcb4a52f9dc249282bca2f6bb27f4ae6e947dd6e` |
 | `superagent/03_briefs/D-260_allowlist.json` | 57/80 | `dcf6d727df528c4996054cc8777eb9cdeca9a2e816a929062ae008343c84a370` |
-| `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `d794d6a93834c547e7c0757e64afeacae13b2478540e6dd77104957c0aeac3aa` |
+| `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `eece664c49d030332260b67e9467710d2ecdc850622cde85596c197fcf4f5a19` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
 ```
@@ -106,3 +106,8 @@ Yeniden koşu (Linux): `test_pilot_tekrar` 11, `genel` 42, `kurtarma` 30, `incel
 
 Ayrıca ön sınamada bulundu: gönderimden sonraki günlük hatası soruyu siliyordu. Düzeltildi (R13).
 LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).
+
+## Dördüncü tam inceleme (deepseek, `7036644`: yüksek 1, orta 2, düşük 3) sonrası
+- Y-1 açık: eski kayıt bu incelemenin kaydıyla, yüksek 1 olduğu gibi değiştirildi; servis, model ve döküm SHA256'sı yazıldı. Kökeni makineyle kanıtlanmaz.
+- O-1: kayıt artık `7036644`'ü gösterir. O-2, D-1, D-3: önceki kararlar geçerlidir. D-2: QA notu düzeltildi; `c5ea568` incelemesinin raporu depoda yoktur.
+- Bilinen sınır (düşük): eşitleme düşer ve günlük geri kesilemezse kart kalır, sorusu silinir; görev henüz gönderilmemiştir.
