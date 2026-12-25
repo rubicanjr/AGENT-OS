@@ -37,6 +37,15 @@ def sinif(exc):
     return None if isinstance(exc, http.client.HTTPException) else "bozuk"
 
 
+def _izlenen(sid, fetch):
+    """D-255: okuma zamanini bellege not eder. Yuklenemezse ham fetch doner; toplama durmaz."""
+    try:
+        import office_pilot_durum
+        return office_pilot_durum.izle(sid, fetch, sinif)
+    except Exception:
+        return fetch
+
+
 def surdur(card, fetch, pause=time.sleep, saat=time.monotonic):
     sid = card.get("session_id")
     if card["verification"] != "pending" or not isinstance(sid, str) or not pilot.SESSION.fullmatch(sid):
@@ -46,7 +55,7 @@ def surdur(card, fetch, pause=time.sleep, saat=time.monotonic):
             return
         IZLENEN.add(sid)
     try:
-        _dongu(dict(card), sid, saat(), fetch, pause, saat)
+        _dongu(dict(card), sid, saat(), _izlenen(sid, fetch), pause, saat)
     finally:
         with KILIT:
             IZLENEN.discard(sid)
