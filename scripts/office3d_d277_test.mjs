@@ -33,7 +33,7 @@ await pair("fixture");
 syncBoard({ valid: [], waiting: [], conflicts: new Set() });
 const gonder = async () => { ui.eTask.value = "GEN-02"; ui.gText.value = "say"; await run("pilot"); return ui.out.textContent; };
 const m = await gonder();
-check("B1 pilot_busy: gonderilmedigi ve sonraki adim yazilir", m.includes("error=pilot_busy") && ["Gönderilmedi: açık kalmış bir kart var", "başka bir istek işleniyor", "kart onay sırasında değişti", "Önce açık karta bakın", "bitmesini bekleyin"].every(x => m.includes(x)) && !m.includes("(bos)"));
+check("B1 pilot_busy: gonderilmedigi ve sonraki adim yazilir", m.includes("error=pilot_busy") && m.endsWith("Gönderilmedi: açık kalmış bir kart var, başka bir istek işleniyor ya da kart onay sırasında değişti. Önce açık karta bakın; hâlâ çalışıyorsa bitmesini bekleyin. Oturumun bitmesi yetmeyebilir: kart sonuçlanmadan yeni görev gönderilemez.") && !m.includes("(bos)"));
 check("B2 istek yinelenmez, gorev metni durur", giden === 2 && sorular.length === 1 && ui.gText.value === "say");
 ret = { error: "pilot_busy", tail: "sunucu metni" };
 check("B3 sunucu metni varsa o gosterilir", (await gonder()).endsWith("sunucu metni"));

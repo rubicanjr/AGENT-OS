@@ -9,7 +9,7 @@ Komut: `node ek277.mjs E277 eski` (taban) ve `node ek277.mjs Y277 yeni` (yama). 
 | | Ekran çıktısı | Sağlayıcı POST |
 |---|---|---:|
 | Taban | `HTTP 409 / error=pilot_busy / (bos)` | 1 |
-| D-277 | `HTTP 409 / error=pilot_busy / Gönderilmedi: açık kalmış bir kart var, başka bir istek işleniyor ya da kart onay sırasında değişti. Önce açık karta bakın; hâlâ çalışıyorsa bitmesini bekleyin, sonra yeniden gönderin.` | 1 |
+| D-277 | `HTTP 409 / error=pilot_busy / Gönderilmedi: açık kalmış bir kart var, başka bir istek işleniyor ya da kart onay sırasında değişti. Önce açık karta bakın; hâlâ çalışıyorsa bitmesini bekleyin. Oturumun bitmesi yetmeyebilir: kart sonuçlanmadan yeni görev gönderilemez.` | 1 |
 
 "Gönderilmedi" kesindir: `Busy`, claim yazılmadan ve sağlayıcı çağrılmadan yükselir (`office_pilot.py:791-792, 832-833`).
 
@@ -63,11 +63,11 @@ Komut: `node ek277.mjs ...`; her `requestAnimationFrame` karesinde mover durumu 
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `office3d/office3d_console.js` | 757/790 | `eed0dad1fcc639e29fd38fbc786ebb6aee0b035633e51027bc66c1d339a4b29e` |
+| `office3d/office3d_console.js` | 757/790 | `b46f8596d76be3efd78d4c09c94cb531019785a0a80de8bbf2615f9ade2cc22b` |
 | `office3d/office3d_anim.js` | 241/260 | `b933467dd1ed41974cc3c1e96b45a641e950c92734c8db8dbed0ef36798c179a` |
 | `tools/office_pilot_durum.py` | 161/180 | `12c7a2231a05072a44b4e3b7090828568d9eec485ec3e633079456893af3a350` |
 | `tools/test_pilot_durum.py` | 317/350 | `5ee6f3c90a0c6b727e452ceaf18637ea4c1a99b321251c174c4128f029dd541c` |
-| `scripts/office3d_d277_test.mjs` | 61/80 | `95ad64cd6f4cbfed0f2ac62748065581d8bb641e97306fdd9f463cb65fa036f6` |
+| `scripts/office3d_d277_test.mjs` | 61/80 | `dd165a7455cd8784d6a0403d285b68d140894219767bfa34e75f76f3652c73dc` |
 | `scripts/ci_verify.sh` | 86/90 | `d498244ff132e13fe1f932830d6427146fefa4e4552848589cb3c7c0be5ebd6c` |
 | `scripts/ci_regression.txt` | 34/43 | `512f1a24a0b007a0dcffe622935d11c83c18f425d263123e7b2c759eaed8dcf1` |
 | `scripts/office_verifier_d277.ps1` | 121/135 | `f1b52d8780221a761d2bc7407e20caa068a7147a761d1f5e23edfc0368e7ee5a` |
@@ -98,4 +98,8 @@ Brief'teki dört madde geçerlidir. Ek açık gap'ler: sunucu `hint` ile konsol 
 
 ## Tam inceleme (deepseek, `501c20e`: yüksek 0, orta 1, düşük 3)
 - O-1 kapandı: eski kayıt ve rapor bu incelemeninkiyle değişti.
-- O-2 (verifier `tests` davranış testlerini saymıyor), O-3 (B1 metnin tamamını pinlemiyor), O-4 (`pilot_busy` durdurma yolundan da gelebilir) açık takip maddeleridir; bu kararda kod değişmedi.
+- O-2 (verifier `tests` davranış testlerini saymıyor), O-4 (`pilot_busy` durdurma yolundan da gelebilir) açık takip maddeleridir; o turda kod değişmedi.
+
+## PR #123 bulgusu (Devin Review, `82c6ab6`)
+- Metin "bitmesini bekleyin, sonra yeniden gönderin" diyordu. `result_timeout` gibi sonucu alınamayan kart oturum bitince de ON_HOLD/belirsiz kalır; `office_pilot.py:368` kartın durumuna bakar ve yeni gönderim aynı 409'u alır. Metin bunu söyler; kart kapatmayı önermez (ilk tur O-1 korunur).
+- B1 artık metnin tamamını pinler; O-3 kapandı. Bu değişiklik delta inceleme ister; yukarıdaki inceleme bunu kapsamaz.
