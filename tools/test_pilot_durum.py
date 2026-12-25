@@ -127,6 +127,7 @@ class DurumTests(unittest.TestCase):
         """D-277: ekrandaki sure kurtarma beklemesiyle ayni; sure dolana kadar metin degismez, sonra okuma kendiliginden donur."""
         dk = kurtarma.SINIR["yetki"][1] // 60
         self.assertIn(f"{dk} dk arayla yeniden dener", durum.HATA["yetki"])
+        self.assertIn("OFIS_KAPAT, sonra OFIS_AC", durum.HATA["yetki"])
         self.gonder()
         for kod in (401, 403):
             self.oku(CALISIYOR)
