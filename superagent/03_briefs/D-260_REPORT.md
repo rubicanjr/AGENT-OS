@@ -7,7 +7,7 @@ Taban: `7405d09b634c594b49725dc3e50b4918e1b9f79f` + `taban-7405d09-D257-D254.pat
 ## Ölçümler
 | Ölçüm | Sonuç |
 |---|---|
-| `test_pilot_tekrar` (yeni, R1-R13) | 13/13 (ilk teslimde R1-R11, beş kez üst üste) |
+| `test_pilot_tekrar` (yeni, R1-R19) | 19/19 (ilk teslimde R1-R11, beş kez üst üste); R14 yalnız Windows'ta ölçer |
 | Aynı test eski kodda | 7/11 düşüyor: R2, R3, R4, R5, R9, R10, R11 |
 | Bilerek konan hatalar | 11'in 11'i yakalandı |
 | `test_office_pilot`, `test_pilot_genel`, `test_pilot_inceleme`, `test_pilot_kurtarma`, `test_pilot_durdur`, `test_pilot_kilit` | 42, 42, 16, 30, 23, 15; hepsi geçti, dosyalar değişmedi |
@@ -39,15 +39,15 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 868/880 | `d47f33aa55f92ce1fce7c5c6078dc160bf381304bc78eba7b0c594ca983ca95a` |
+| `tools/office_pilot.py` | 874/880 | `5b52db719f703efd0888c2857feab8e5e1c65e3ff28aeac9aaea5fd04cc2e24e` |
 | `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
-| `tools/test_pilot_tekrar.py` | 329/345 | `09241ba35bf0ebcd189ad40bd09aa8eccd0563fee3aee642c7f54164b5dd40a4` |
-| `scripts/ci_regression.txt` | 35/38 | `ddc2805400847dc8654668040c654e23dbb54ce1bb0c55f9ffd779a9c5a2c192` |
+| `tools/test_pilot_tekrar.py` | 345/360 | `af0e6b415ea80aa83d6b3bee15e181193aa0a19952b1d9731c61890c19daacae` |
+| `scripts/ci_regression.txt` | 35/38 | `c06e59f9739654aba29b6d59d5c3765b3096100f439e810ea8d95233cb8410db` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
 | `superagent/03_briefs/D-260_BRIEF.md` | 76/130 | `e8022f4e141a03d5ace403bc0a815f958aa82cfd4393c25c1ff7e526158db612` |
-| `superagent/03_briefs/D-260_allowlist.json` | 59/80 | `0f6d1a566155e087f26b19fc4e5b3681463d20d3735a448c6be5155693e348b2` |
-| `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `eece664c49d030332260b67e9467710d2ecdc850622cde85596c197fcf4f5a19` |
+| `superagent/03_briefs/D-260_allowlist.json` | 62/80 | `306bb16cdb31c4b83771b96f7b96eb9fee392e529b7a49efef95a8942b036b3f` |
+| `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `aafa0e98a7748ee730a06b908d3b5d69dadf265a578fe1ae4d64ecbc3490c91a` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
 ```
@@ -117,3 +117,9 @@ LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).
 - D-3, N-1 düzeltildi. D-1 kabul: dizin, günlük kilidini uzatmamak için kilitten önce açılır. LIMIT SUPERSESSION: `test_pilot_tekrar.py` 300->320.
 ## Ön çürütme düzeltmeleri (ORTA-1, DÜŞÜK-1; `d803513` üstü)
 - ORTA-1: `metin_dizini(path, koru=True)` / `metin_yaz(..., koru=False)` ile kilit içinde yalnız `mkdir` koşar, ACL yalnız kilit öncesi denenir (`IZNI_DENENEN` yalnız başarıda). DÜŞÜK-1: `_gonder(..., yazildi=yazan.clear)` `append_card` dönüşünde hemen çağrılır; `append_card` öncesi/sırası (`fsync` dahil) hatalarda dayanıklılık doğrulanmadığından ve `POST=0` olduğundan soru silinir (kart `report` SHA256'sı çatışmayı yine engeller). R15–R16 önce-FAIL/sonra-PASS (16/16), 4/4 mutasyon ve 35/35 regresyon BUILDER ölçümüdür, inceleyici yeniden koşmadı; Windows `UNVERIFIED`. `de162030` incelemesi (yüksek 1, orta 2, düşük 4): Y-1/O-1/D-2 açık, bu head'in kaydı yeni incelemeden sonra yazılır. O-2 kapatıldı (seçenek a): Windows'ta `protect_directory` başarısız olursa `metin_dizini()` `False` döner ve `submit_general` soru metnini diske yazmaz; görev normal gider (`409` karttaki `report` SHA256'sıyla korunur, `office_pilot_review` `'istenemez'` gösterir, sonraki görev ACL'yi yeniden dener). R17 önce-FAIL/sonra-PASS (17/17) + 2/2 mutasyon KILLED; LIMIT SUPERSESSION: `office_pilot` 870→880, `test_pilot_tekrar` 320→345, `D-260_REPORT` 120→135. Gerçek Windows ACL davranışı UNVERIFIED. D-1 beyanlı sınır. D-3/D-4: allowlist (`cors_H18_H23`, R16) ve sayıların kaynağı düzeltildi.
+
+## `31499e5` incelemesi sonrası (yüksek 1, orta 2, düşük 3)
+- Y-1: depodaki kayıt `7036644` içindi. Rapor `D-260_REVIEW_ARSIV_7036644.md` olarak bayt değişmeden ayrıldı, kayıt JSON'u kaldırıldı (git geçmişinde). Yeni kayıt yalnız yeni incelemeden sonra eklenir.
+- O-1: kök klasörü biz açıp iznini kuramazsak metin yazılmaz, sonraki görev yeniden dener (R19). Servis arada yeniden açılırsa kök "var olan" sayılır (açık); alt klasörler kendi iznini yine alır. R12 beklentisi kökü de içerecek biçimde sıkılaştı.
+- O-2: soru kaydı yazılamazsa görev gider, konsola görev kimliğiyle uyarı düşer; metin yazılmaz (R18).
+- D-1, D-2 düzeltildi. D-3 kabul: reddedilen istek boş soru klasörü bırakabilir. LIMIT SUPERSESSION: `test_pilot_tekrar.py` 345->360. Windows UNVERIFIED.

@@ -693,6 +693,7 @@ def metin_yolu(jid, task):
     return control.token_dir() / "pilot-metin" / jid / (task + ".json")
 
 IZNI_DENENEN = set()  # surec basina: baska surecin actigi soru dizininin izni de bir kez basariyla kurulur
+KOK_BEKLER = set()  # bizim actigimiz ama izni kurulamayan ortak kok: var olan yabanci kokten ayrilir, yeniden denenir
 
 def metin_dizini(path, koru=True):
     """Dizin ilk kez acilirken Windows'ta ACL sureci kosar; submit_general bunu journal kilidinden once yapar."""
@@ -703,12 +704,14 @@ def metin_dizini(path, koru=True):
                 directory.mkdir(mode=0o700)
                 kur = True
             except FileExistsError:  # var olan ortak kok (parents[2]) degismez: izni alt dosyalara yayilir
-                kur = directory != path.parents[2] and directory not in IZNI_DENENEN
+                kur = directory in KOK_BEKLER or directory != path.parents[2] and directory not in IZNI_DENENEN
             if kur and koru and control._is_nt():
                 IZNI_DENENEN.discard(directory)
+                KOK_BEKLER.update({directory} & {path.parents[2]})
                 control.protect_directory(directory)
+                KOK_BEKLER.discard(directory)
                 IZNI_DENENEN.add(directory)  # yalniz basarida: hata sonraki gorevde yeniden denenir
-    return not (koru and control._is_nt()) or {path.parents[1], path.parent} <= IZNI_DENENEN
+    return not (koru and control._is_nt()) or ({path.parents[1], path.parent} <= IZNI_DENENEN and path.parents[2] not in KOK_BEKLER)
 
 def metin_yaz(jid, task, text, koru=True):
     """D-251: soru metni repo DISINDA, makbuzlarla ayni ACL'li yazimla. En iyi caba: hata gorevi etkilemez."""
@@ -759,6 +762,9 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
         if hazir:
             yazan.append(task)
             metin_yaz(journal_id(), task, text, koru=False)
+        if metin_oku(journal_id(), dict(task_id=task, report=sha256(text.encode("utf8")).hexdigest())) is None:
+            with suppress(Exception):
+                print("pilot: soru kaydi yazilamadi, %s icin ayri inceleme istenemez" % task, file=sys.stderr, flush=True)
     try:
         return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha,
                        lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved, soru, yazan.clear)

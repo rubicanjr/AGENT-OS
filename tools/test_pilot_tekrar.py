@@ -1,4 +1,4 @@
-"""D-260 sozlesme testleri (R1-R14): ayni gorev kimligi, farkli metin. Offline; saglayici sahte, gercek oturum yok."""
+"""D-260 sozlesme testleri (R1-R19): ayni gorev kimligi, farkli metin. Offline; saglayici sahte, gercek oturum yok."""
 import contextlib, http.client, io, json, os, re, secrets, subprocess, sys, tempfile, threading, time, unittest
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -240,7 +240,7 @@ class TekrarTests(unittest.TestCase):
                 patch.object(control, "protect_directory", side_effect=korunan.append):
             pilot.metin_dizini(yol)
             pilot.metin_dizini(yol)
-        self.assertEqual(korunan, [yol.parents[1], yol.parent])  # basarisiz izin sonraki gorevde bir kez yeniden kurulur
+        self.assertEqual(korunan, [yol.parents[2], yol.parents[1], yol.parent])  # basarisiz izin (kok dahil) sonraki gorevde bir kez yeniden kurulur
         korunan.clear()
         yol = yol.parents[2].with_name("yaris2") / "a" / "b" / yol.name
         def once_baskasi(dizin, *a, **k):
@@ -253,7 +253,7 @@ class TekrarTests(unittest.TestCase):
     def test_r14_gercek_windows_dizin_izni(self):
         """Yalniz windows CI'da olcer: yarisi kaybeden surec, baskasinin izinsiz actigi soru dizinlerini korur."""
         if os.name != "nt":
-            return
+            return print("[NOT] R14 yalniz Windows'ta olcer; burada olcum yapmadan gecti")
         yol = self.sayac.parent.resolve() / "kok" / "a" / "b" / "GEN-01.json"
         yol.parent.mkdir(parents=True)
         self.assertFalse(control._win_acl_verify(str(yol.parent), owner=True))
@@ -316,6 +316,22 @@ class TekrarTests(unittest.TestCase):
             with self.assertRaises(pilot.Conflict): pilot.submit_general("GEN-01", "baska metin", 1)
             self.temiz(); self.assertEqual(self.gonder("GEN-02")["state"], "IN_PROGRESS")
             self.assertEqual((self.metin("GEN-02").exists(), self.okunan("GEN-02")), (True, SORU))
+    def test_r18_kayit_yazilamazsa_gorev_gider_ve_uyari_cikar(self):
+        for ad, sonuc in (("GEN-01", False), ("GEN-02", True)):
+            pilot.IZNI_DENENEN.clear(); hata = io.StringIO()
+            yaz = lambda p, v, owner=True: sonuc and (Path(p).write_text(v, "ascii"), True)[1]
+            with patch.object(control, "_is_nt", return_value=True), patch.object(control, "protect_directory"), patch.object(control, "_win_acl_write", yaz), contextlib.redirect_stderr(hata):
+                self.assertEqual(self.gonder(ad)["state"], "IN_PROGRESS")
+            self.assertEqual(("soru kaydi yazilamadi" in hata.getvalue(), self.okunan(ad), SORU in hata.getvalue()), (not sonuc, SORU if sonuc else None, False))
+            self.temiz()
+    def test_r19_izinsiz_kok_sonraki_gorevde_yeniden_denenir(self):
+        gecici = tempfile.TemporaryDirectory(); self.addCleanup(gecici.cleanup); cagri = []
+        yol = Path(gecici.name) / "yeni" / "pilot-metin" / "j" / "GEN-01.json"
+        def acl(p):
+            cagri.append(p.name)
+            if len(cagri) == 1: raise subprocess.CalledProcessError(1, ["icacls"])
+        with patch.object(control, "_is_nt", return_value=True), patch.object(control, "protect_directory", acl):
+            self.assertEqual((pilot.metin_dizini(yol), pilot.metin_dizini(yol), cagri), (False, True, ["yeni", "pilot-metin", "j", "yeni"]))
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--servis"]:
