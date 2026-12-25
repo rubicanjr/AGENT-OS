@@ -24,7 +24,7 @@
     "superagent/00_charter/DECISION_LOG.md": "Yalniz sona karar satiri."
   },
   "limits": {
-    "scripts/ofis_guncelle.py": 520,
+    "scripts/ofis_guncelle.py": 545,
     "scripts/office_verifier_d259.ps1": 135,
     "superagent/03_briefs/D-259_BRIEF.md": 130,
     "superagent/03_briefs/D-259_allowlist.json": 80,

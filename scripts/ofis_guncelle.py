@@ -208,9 +208,15 @@ def gecis(repo, geri, portlar=None, out=print):
         from ofis_servis import SERVISLER
         portlar = [s[1] for s in SERVISLER]
     from ofis_servis import port_acik
-    acik = [str(p) for p in portlar if port_acik(p)]
-    if acik: return dur("ofis acik (port %s). Once OFIS_KAPAT calistirin" % ", ".join(acik))
-    (r1, simdi), (r2, ana), (r3, onceki) = (git(repo, "rev-parse", "--verify", "--quiet", x + "^{commit}") for x in ("HEAD", "refs/heads/master", "refs/ofis/onceki"))
+    def ofis_acik():
+        acik = [str(p) for p in portlar if port_acik(p)]
+        return "ofis acik (port %s). Once OFIS_KAPAT calistirin" % ", ".join(acik) if acik else None
+    neden = ofis_acik()
+    if neden: return dur(neden)
+    def surum():
+        return [git(repo, "rev-parse", "--verify", "--quiet", x + "^{commit}") for x in ("HEAD", "refs/heads/master", "refs/ofis/onceki")]
+    ilk = surum()
+    (r1, simdi), (r2, ana), (r3, onceki) = ilk
     rc, dal = git(repo, "rev-parse", "--abbrev-ref", "HEAD")
     if r1 or r2 or rc: return dur("surum bilgisi okunamadi")
     if r3 or onceki == ana or git(repo, "merge-base", "--is-ancestor", onceki, ana)[0] != 0:
@@ -230,6 +236,8 @@ def gecis(repo, geri, portlar=None, out=print):
     cak = yerel_cakisma(repo, simdi, [y for y in ek.split("\0") if y]) if rc == 0 else "?"
     if cak: return dur("yerel bir dosyanin ustune yazilacakti (%s)" % temiz(cak))
     neden = acik_kart(repo) if geri else None
+    # kart denetimi 120 sn surebilir: o arada ofis acilmis ya da guncelleme calismis olabilir
+    neden = neden or ofis_acik() or yarim_durum(repo) or (surum() != ilk and "denetim surerken surum degisti; yeniden deneyin")
     if neden: return dur(neden)
     rc, _ = git(repo, *(["switch", "--quiet", "--detach", hedef] if geri else ["switch", "--quiet", "master"]), timeout=900)
     neden = yarim_durum(repo)
@@ -419,6 +427,19 @@ def self_test():
         finally: globals()["git"] = gercek
         t("R11 gecis bitti ama git hata dondurdu: sessiz kalmaz, cikis 1", rc == 1 and len(log) == 1 and "belirsiz" in log[0] and once[:7] in log[0])
         gecis(w, False, [], sus)
+        r17, asil = [], globals()["acik_kart"]
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0)); kapi = s.getsockname()[1]
+            kilit = os.path.join(w, ".git", "index.lock")
+            for olay, sozcuk in ((lambda _: g(w, "update-ref", "refs/ofis/onceki", yeni) and None, "surum degisti"),
+                                 (lambda _: open(kilit, "w").close(), "index.lock"), (lambda _: s.listen(1), "OFIS_KAPAT")):
+                bas = g(w, "rev-parse", "HEAD"); log = []; globals()["acik_kart"] = olay
+                try: rc = gecis(w, True, [kapi], log.append)
+                finally: globals()["acik_kart"] = asil
+                r17.append(rc == 1 and sozcuk in log[-1] and "Hicbir sey degistirilmedi" in log[-1] and g(w, "rev-parse", "HEAD") == bas == yeni)
+                g(w, "update-ref", "refs/ofis/onceki", once)
+                if sozcuk == "index.lock": os.remove(kilit)
+        t("R17 kart denetimi surerken surum degisir / kilit olusur / ofis acilir -> cikis 1, gecis yok", r17 == [True] * 3)
         r10 = []
         for geri in (True, False):
             for kilit in ("HEAD.lock", "refs/heads/master.lock", "index.lock"):
@@ -447,6 +468,14 @@ with p.locked(create=True) as (h, _):
         for i, adim in enumerate((bas[:1], bas, bas + [("SYSTEM", "ON_HOLD", "builder_stopped")])):
             w, once, yeni = d259("k%d" % i); yol = gorev(w, *adim); a = oku(yol); r12.append(ret(w, True, "GEN-01") and oku(yol) == a)
         t("R12 acik kart (gonderiliyor / calisiyor / bitisi belirsiz) -> --geri cikis 1, gunluk ayni", r12 == [True] * 3)
+        kos, ortam = subprocess.run, []
+        def izle(c, **kw):
+            if KART_OKU in c: ortam.append(kw["env"])
+            return kos(c, **kw)
+        os.environ["AGENT_OS_PILOT_SYNC"] = "1"; subprocess.run = izle
+        try: r18 = ret(w, True, "GEN-01") and oku(yol) == a
+        finally: subprocess.run = kos; os.environ.pop("AGENT_OS_PILOT_SYNC")
+        t("R18 esitleme acikken de kart denetimi esitleme kosmaz, gunluk ayni", r18 and len(ortam) == 1 and "AGENT_OS_PILOT_SYNC" not in ortam[0])
         yaz(w, ".d209-pilot/pilot.jsonl", a.decode() + '{"seq": 9'); r13 = [ret(w, True, "okunamadi")]
         os.remove(yol); r13.append(ret(w, True, "okunamadi") and not os.path.exists(yol))
         g(w, "config", "--local", "agentos.pilot", "../x"); r13.append(ret(w, True, "gecersiz"))

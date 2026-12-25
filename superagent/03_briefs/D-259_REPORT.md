@@ -29,10 +29,10 @@ Taban `a0370d30db274c24d509c0ef4bef2a92e7332cbe`. Bütün ölçümler yerel Linu
 ## Dosyalar
 | Dosya | Satır | SHA256 |
 |---|---|---|
-| `scripts/ofis_guncelle.py` | 495 | `a6b88c4cfbda4947d35297a330ab7fa97dca57063bfd9be102f9a965fea01f39` |
+| `scripts/ofis_guncelle.py` | 524 | `ba9d4c6fad7b60872ac2c40f67fc7d47f1d33c60f2ab215f4ddf584d0d3f1c4c` |
 | `scripts/office_verifier_d259.ps1` | 121 | `60f6880a52c4ec9c3d6eb0b34c92065b7742564e0dc8eb44ec55cf355270c114` |
 | `superagent/03_briefs/D-259_BRIEF.md` | 93 | `a9755cb5529bac64f964bc6b27d289a321a318c3b28064d21ffff87676d40896` |
-| `superagent/03_briefs/D-259_allowlist.json` | 43 | `6dbbe239db97d40b88639c8d9c7e0f1405ed7ee4532e0e76f968bb62c813cdf1` |
+| `superagent/03_briefs/D-259_allowlist.json` | 43 | `b75765f3f26716144033a0612e345fca9235da6995e449f87289c71ff874ff48` |
 | `superagent/04_docs_memory_context/qa_reports/D-259.json` | 12 | `4f8b8ea1f8e5839b9fa80f5caccd2591f47643649afa53ed7bbfca32f1448192` |
 
 Raporun kendi SHA256 değeri yazılmadı.
@@ -112,4 +112,6 @@ Bu bölümdeki değişiklik için delta inceleme YAPILMADI. Ölçümler Linux'ta
 - Bilinen açık yarış: `OFIS_AC` güncelleme indirirken `--geri` çalışırsa yeni sürüm ayrık HEAD'e yazılır ve `--guncele-don` durur; çıkış `git switch master`. Düzeltme `guncelle()` ister, bu kararın kapsamı dışındadır.
 
 ## Ayırma: D-260 olmadan tek başına PR (2026-12-25)
-PR #119 dalı D-260'ın kodunu da taşıyordu. Bu dal güncel `master` (`3913d591`) üstünde yalnız D-259 dosyalarını taşır; `scripts/ofis_guncelle.py` PR #119 ucuyla (`04eaf4b`) bayt-aynıdır. Self-test D-260 olmadan 41/41 (Linux). `175a0af` incelemesinden sonraki tek kod farkı iki testin CRLF kabul etmesidir (R1, R3).
+PR #119 dalı D-260'ın kodunu da taşıyordu. Bu dal güncel `master` (`3913d591`) üstünde yalnız D-259 dosyalarını taşır; `scripts/ofis_guncelle.py` `bb376c1`'de PR #119 ucuyla (`04eaf4b`) bayt-aynıydı. Self-test D-260 olmadan 41/41 (Linux). `175a0af` incelemesinden sonraki tek kod farkı iki testin CRLF kabul etmesidir (R1, R3).
+
+İnceleme (deepseek, `bb376c1`): yüksek 0, orta 2, düşük 5. O-2 kabul: kart denetiminden sonra ofis portu, git kilidi ve sürüm bilgisi yeniden ölçülür (R17). O-1 reddedildi: `sync.pull` yalnız `AGENT_OS_PILOT_SYNC=1` iken çalışır (`office_pilot_sync.py:18-19,73-74`), alt süreçten çıkarılır; R18 bunu sabitler. Düşükler kabul edilen sınırdır. Kalan yarış: ölçüm ile `git switch` arasındaki kısa an. Self-test 41 -> 43; dört mutasyon yakalandı. Limit 520 -> 545, dosya 524 satır.
