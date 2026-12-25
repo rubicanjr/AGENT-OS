@@ -101,3 +101,4 @@ Yeniden koşu (Linux): `test_pilot_durum` 13, `durdur` 23, `kurtarma` 30, `kilit
 - D-1 KABUL (ölçüm yukarıda). D-2: kayıt kökeni, okuma maliyeti ve Windows kalemleri bu bölümle beyan edildi.
 - D-3 ÖLÇÜLDÜ: token dizini testte geçici dizine yönlenir (`tools/test_pilot_kurtarma.py:89`). D-4 KABUL: eski tablo tarihseldir, güncel sayılar inceleme raporundadır.
 - D-5 ÖLÇÜLDÜ: `scripts/ci_verify.sh:55` `office3d_d213_test.mjs` koşar; Windows betiğinde koşmaz.
+- Karar satırına bu inceleme eklenmedi: incelemeden sonra satır değiştirmek kapıda yeni delta inceleme ister. Güncel sayılar `D-255-review.json` içindedir.
