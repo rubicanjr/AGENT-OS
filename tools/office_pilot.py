@@ -692,13 +692,20 @@ def metin_yolu(jid, task):
     import office_control as control
     return control.token_dir() / "pilot-metin" / jid / (task + ".json")
 
+IZNI_DENENEN = set()  # surec basina: baska surecin actigi soru dizininin izni de bir kez kurulur
+
 def metin_dizini(path):
     """Dizin ilk kez acilirken Windows'ta ACL sureci kosar; submit_general bunu journal kilidinden once yapar."""
     import office_control as control
     for directory in (path.parents[2], path.parents[1], path.parent):
         with suppress(*ERRORS):  # dizin basina: dizin varsa ya da izin ayarlanamazsa kalanlar yine acilir; dosyanin kendi ACL'si var
-            directory.mkdir(mode=0o700)
-            if control._is_nt():
+            try:
+                directory.mkdir(mode=0o700)
+                kur = True
+            except FileExistsError:  # var olan ortak kok (parents[2]) degismez: izni alt dosyalara yayilir
+                kur = directory != path.parents[2] and directory not in IZNI_DENENEN
+            if kur and control._is_nt():
+                IZNI_DENENEN.add(directory)
                 control.protect_directory(directory)
 
 def metin_yaz(jid, task, text):

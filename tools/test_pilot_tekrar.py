@@ -1,5 +1,6 @@
-"""D-260 sozlesme testleri (R1-R13): ayni gorev kimligi, farkli metin. Offline; saglayici sahte, gercek oturum yok."""
+"""D-260 sozlesme testleri (R1-R14): ayni gorev kimligi, farkli metin. Offline; saglayici sahte, gercek oturum yok."""
 import contextlib, http.client, io, json, os, re, secrets, subprocess, sys, tempfile, threading, time, unittest
+from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
 from unittest.mock import patch
@@ -260,11 +261,25 @@ class TekrarTests(unittest.TestCase):
         self.assertEqual((yol.parent.is_dir(), izin.call_count), (True, 3))
         yol = yol.parents[2].with_name("yaris2") / "a" / "b" / yol.name
         def once_baskasi(dizin, *a, **k):
-            return asil(dizin, *a, **k) if dizin != yol.parents[2] else (asil(dizin), asil(dizin))
+            return asil(dizin, *a, **k) if dizin == yol.parents[1] else (dizin.is_dir() or asil(dizin), asil(dizin))
         with patch.object(control, "_is_nt", return_value=True), patch.object(Path, "exists", return_value=False), \
                 patch.object(control, "protect_directory", side_effect=korunan.append), patch.object(Path, "mkdir", once_baskasi):
             pilot.metin_dizini(yol)
+            pilot.metin_dizini(yol)
         self.assertEqual((yol.parent.is_dir(), korunan), (True, [yol.parents[1], yol.parent]))
+
+    def test_r14_gercek_windows_dizin_izni(self):
+        """Yalniz windows CI'da olcer: yarisi kaybeden surec, baskasinin izinsiz actigi soru dizinlerini korur."""
+        if os.name != "nt":
+            return
+        yol = self.sayac.parent.resolve() / "kok" / "a" / "b" / "GEN-01.json"
+        yol.parent.mkdir(parents=True)
+        self.assertFalse(control._win_acl_verify(str(yol.parent), owner=True))
+        with ThreadPoolExecutor(2) as havuz:
+            list(havuz.map(pilot.metin_dizini, [yol, yol]))
+        self.assertTrue(control.win_acl_verify_many([str(yol.parents[1]), str(yol.parent)], owner=True))
+        self.assertTrue(control._win_acl_write(str(yol), json.dumps(SORU), owner=True))
+        self.assertEqual(json.loads(yol.read_text("ascii")), SORU)
 
     def test_r13_gunluge_yazilan_gorevin_sorusu_silinmez(self):
         """Gonderimden sonraki gunluk hatasi soruyu silmez; yeni gorev baska gorevlerin taze sorusuna dokunmaz."""

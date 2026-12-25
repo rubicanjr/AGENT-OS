@@ -39,14 +39,14 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 859/870 | `b47648472cb6079f449a46acd0d5c6494a9284b7bd217678289c2e5220eb19b5` |
+| `tools/office_pilot.py` | 866/870 | `fc9d0e9fc088afa1eeb56ca1652dc6962fa85f76c7fab932c4f26f05f4e19a82` |
 | `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
-| `tools/test_pilot_tekrar.py` | 298/300 | `a91d31cf2d89b9c0aacd539638efa637c659bf20191cbd0b599c2708e1065b5a` |
-| `scripts/ci_regression.txt` | 35/38 | `52948e9a97083047de61be820fd1b59fa2c7f0731615421b46cb10bcfa4652f2` |
+| `tools/test_pilot_tekrar.py` | 313/320 | `ff40dc74d4b92b6fc8873eab970e641eb4e330e370497332e8d058118a765235` |
+| `scripts/ci_regression.txt` | 35/38 | `de2c383d54dc5968987c85d0b223ac4760432edb8faa9730990790bc050a26ed` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
-| `superagent/03_briefs/D-260_BRIEF.md` | 75/130 | `7db850d480db73fae7eac22cdcb4a52f9dc249282bca2f6bb27f4ae6e947dd6e` |
-| `superagent/03_briefs/D-260_allowlist.json` | 57/80 | `dcf6d727df528c4996054cc8777eb9cdeca9a2e816a929062ae008343c84a370` |
+| `superagent/03_briefs/D-260_BRIEF.md` | 76/130 | `e8022f4e141a03d5ace403bc0a815f958aa82cfd4393c25c1ff7e526158db612` |
+| `superagent/03_briefs/D-260_allowlist.json` | 58/80 | `a953922cfc2d62fae275fda68cda3fb9c30618cc8c131d0695dab4cea0ae20cd` |
 | `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `eece664c49d030332260b67e9467710d2ecdc850622cde85596c197fcf4f5a19` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
@@ -111,3 +111,7 @@ LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).
 - Y-1 açık: eski kayıt bu incelemenin kaydıyla, yüksek 1 olduğu gibi değiştirildi; servis, model ve döküm SHA256'sı yazıldı. Kökeni makineyle kanıtlanmaz.
 - O-1: kayıt artık `7036644`'ü gösterir. O-2, D-1, D-3: önceki kararlar geçerlidir. D-2: QA notu düzeltildi; `c5ea568` incelemesinin raporu depoda yoktur.
 - Bilinen sınır (düşük): eşitleme düşer ve günlük geri kesilemezse kart kalır, sorusu silinir; görev henüz gönderilmemiştir.
+
+## Delta inceleme (deepseek, `00add4f`: yüksek 1, orta 1, düşük 3) sonrası
+- Y-1 açık: inceleyici kapatmadı. O-2 düzeltildi: soru dizininin izni süreç başına bir kez kurulur (R12, R14). R12 eski kodda düşer; R14 yalnız windows CI'da ölçer. İzin kurulamazsa servis yeniden açılana dek denenmez.
+- D-3, N-1 düzeltildi. D-1 kabul: dizin, günlük kilidini uzatmamak için kilitten önce açılır. LIMIT SUPERSESSION: `test_pilot_tekrar.py` 300->320.

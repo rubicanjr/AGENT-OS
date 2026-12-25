@@ -57,7 +57,8 @@ Allowlist'teki `unfrozen` yolları.
 - R9: servis yeniden açılınca.
 - R10: D-258 ile kurtarılan kart, metni bilinen ve bilinmeyen.
 - R11: soru dosyası yok; günlük özeti bozuk.
-- R12: soru dizini yarışı ya da izin hatası; kalan dizinler yine açılır.
+- R12: soru dizini yarışı ya da izin hatası; kalan dizinler yine açılır, başkasının açtığı soru dizininin izni bir kez kurulur.
+- R14: aynı davranış gerçek Windows ACL'siyle; yalnız windows CI'da ölçer.
 - R13: günlüğe yazılan görevin sorusu sonraki hatada silinmez; başka görevlerin taze sorusu korunur.
 
 ## CAPABILITY GAPS
