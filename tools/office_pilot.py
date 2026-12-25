@@ -694,7 +694,7 @@ def metin_yolu(jid, task):
 
 IZNI_DENENEN = set()  # surec basina: baska surecin actigi soru dizininin izni de bir kez basariyla kurulur
 
-def metin_dizini(path):
+def metin_dizini(path, koru=True):
     """Dizin ilk kez acilirken Windows'ta ACL sureci kosar; submit_general bunu journal kilidinden once yapar."""
     import office_control as control
     for directory in (path.parents[2], path.parents[1], path.parent):
@@ -704,15 +704,15 @@ def metin_dizini(path):
                 kur = True
             except FileExistsError:  # var olan ortak kok (parents[2]) degismez: izni alt dosyalara yayilir
                 kur = directory != path.parents[2] and directory not in IZNI_DENENEN
-            if kur and control._is_nt():
+            if kur and koru and control._is_nt():
                 control.protect_directory(directory)
                 IZNI_DENENEN.add(directory)  # yalniz basarida: hata sonraki gorevde yeniden denenir
 
-def metin_yaz(jid, task, text):
+def metin_yaz(jid, task, text, koru=True):
     """D-251: soru metni repo DISINDA, makbuzlarla ayni ACL'li yazimla. En iyi caba: hata gorevi etkilemez."""
     import office_control as control
     path = metin_yolu(jid, task)
-    metin_dizini(path)
+    metin_dizini(path, koru=koru)
     try:
         for eski in path.parent.glob("*.json"):
             if eski == path or time.time() - eski.lstat().st_mtime > 30 * 86400:
@@ -753,14 +753,12 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
         raise ValueError("bad_general_submission")
     yazan = []
     metin_dizini(metin_yolu(journal_id(), task))
-    def soru():  # D-260: journal kilidi icinde, claim'den hemen once; yalniz kimligi ilk alan yazar
+    def soru():  # D-260: journal kilidi icinde, claim'den hemen once; yalniz kimligi ilk alan yazar (ACL kilit oncesi)
         yazan.append(task)
-        metin_yaz(journal_id(), task, text)
-    def govde(sha):
-        yazan.clear()  # kart artik gunlukte: sonraki hata sorusunu silmez
-        return request_body_genel(task, text, acu, sha=sha)
+        metin_yaz(journal_id(), task, text, koru=False)
     try:
-        return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha, govde, fetch, approved, soru)
+        return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha,
+                       lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved, soru, yazan.clear)
     except BaseException:
         if yazan:
             metin_sil(journal_id(), task)  # gonderilmeyen gorevin metni diskte kalmaz
@@ -789,7 +787,7 @@ def _izleyici_hatasi():
         with suppress(Exception):
             print("pilot kurtarma: izleyici baslatilamadi", file=sys.stderr, flush=True)
 
-def _gonder(task, rapor, sha_al, govde, fetch, approved, once=lambda: None):
+def _gonder(task, rapor, sha_al, govde, fetch, approved, once=lambda: None, yazildi=lambda: None):
     """Genel serit ortak govdesi: rezervasyon, claim, gonderim."""
     with locked(create=True) as (handle, (cards, _, window)):
         if task in cards:
@@ -809,6 +807,7 @@ def _gonder(task, rapor, sha_al, govde, fetch, approved, once=lambda: None):
             os.fsync(reservation.fileno())
         card.update(state="SCHEDULED", verification="pending")
         append_card(handle, card, "SYSTEM")
+        yazildi()
     try:
         response = fetch(body=govde(sha))
         sid = response.get("session_id")

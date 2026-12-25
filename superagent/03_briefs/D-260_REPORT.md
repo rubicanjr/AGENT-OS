@@ -39,10 +39,10 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 866/870 | `2e66ca65e030a8032a600b377494fea4622f64e1e44e33e22d932e15f9514559` |
+| `tools/office_pilot.py` | 865/870 | `231e7c41d35e03d20f51f7e028becfd6151a84e0ee38cee85b7f28727cf9de63` |
 | `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
-| `tools/test_pilot_tekrar.py` | 319/320 | `91221ae71af78223c83b24258ad9e1ed72a6cfa31669022577bea1add1d0b845` |
-| `scripts/ci_regression.txt` | 35/38 | `de2c383d54dc5968987c85d0b223ac4760432edb8faa9730990790bc050a26ed` |
+| `tools/test_pilot_tekrar.py` | 318/320 | `cd3147d3486e329716ff3346bbc9b0a1d48b7e5ebb1fb5806adab2bf3e68d9ad` |
+| `scripts/ci_regression.txt` | 35/38 | `b78367379cf3d705e3ae3e03710a0eb89fc70909905ad05fabf71c2568f31088` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
 | `superagent/03_briefs/D-260_BRIEF.md` | 76/130 | `e8022f4e141a03d5ace403bc0a815f958aa82cfd4393c25c1ff7e526158db612` |
@@ -115,3 +115,5 @@ LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).
 ## Delta inceleme (deepseek, `00add4f`: yüksek 1, orta 1, düşük 3) sonrası
 - Y-1 açık: inceleyici kapatmadı. O-2 düzeltildi: soru dizininin izni süreç başına bir kez kurulur (R12, R14). R12 eski kodda düşer; R14 yalnız windows CI'da ölçer. İzin kurulamazsa sonraki görevde yeniden denenir (`968fe67` incelemesi D-2; R12 bunu da ölçer, eski kodda düşer).
 - D-3, N-1 düzeltildi. D-1 kabul: dizin, günlük kilidini uzatmamak için kilitten önce açılır. LIMIT SUPERSESSION: `test_pilot_tekrar.py` 300->320.
+## Ön çürütme düzeltmeleri (ORTA-1, DÜŞÜK-1; `d803513` üstü)
+- ORTA-1: `metin_dizini(path, koru=True)` / `metin_yaz(..., koru=False)` ile kilit içinde yalnız `mkdir` koşar, ACL yalnız kilit öncesi denenir (`IZNI_DENENEN` yalnız başarıda). DÜŞÜK-1: `_gonder(..., yazildi=yazan.clear)` `append_card` dönüşünde hemen çağrılır; `append_card` öncesi/sırası (`fsync` dahil) hatalarda dayanıklılık doğrulanmadığından ve `POST=0` olduğundan soru silinir (kart `report` SHA256'sı çatışmayı yine engeller). R15–R16 önce-FAIL/sonra-PASS (16/16), 4/4 mutasyon KILLED, 35/35 regresyon PASS; Windows `UNVERIFIED`.

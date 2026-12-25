@@ -4,7 +4,6 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
 from unittest.mock import patch
-
 import office_control as control
 import office_pairing
 import office_pilot as pilot
@@ -12,11 +11,8 @@ import office_pilot_kilit as kilit
 import office_pilot_kurtarma as kurtarma
 import test_office_pilot as ortak
 import test_pilot_kurtarma as kur
-
 K, SORU, BASKA = kur.KurtarmaTests, kur.SORU, "baska soru metni"
 MESAJ = "Bu görev numarası başka bir metinle kullanılmış; yeni numara verin."
-
-
 def servis(sayac):
     """Alt surec: gercek HTTP kontrol servisi; sahte saglayiciya giden her POST dosyaya bir satir yazar."""
     def saglayici(body=None, session=None):
@@ -33,12 +29,8 @@ def servis(sayac):
     kurtarma.baslat(saglayici)
     print("PORT", sunucu.server_address[1], flush=True)
     sunucu.serve_forever(0.05)
-
-
 def govde(metin, task="GEN-01", **ek):
     return dict(kind="pilot", decision_id="D-209", task_id=task, task_text=metin, acu=1, **ek)
-
-
 class Servis:
     def __init__(self, sayac):
         self.key = secrets.token_urlsafe()
@@ -70,8 +62,6 @@ class Servis:
         self.p.kill()  # OFIS_KAPAT gibi: temizlik kodu calismaz
         self.p.wait(30)
         self.p.stdout.close()
-
-
 class TekrarTests(unittest.TestCase):
     for ad in ("bellek_sil", "gonder", "yeni", "ilerle", "surdur", "karar", "niyet", "kapat_ve_yeni_gorev", "inceleme_ana"):
         locals()[ad] = getattr(K, ad)
@@ -110,14 +100,12 @@ class TekrarTests(unittest.TestCase):
         once, post = self.iz(), self.post
         self.assertEqual(self.dene(metin, **ek), (409, {"error": "task_text_conflict", "tail": MESAJ}))
         self.assertEqual((self.iz() == once, self.post), (True, post))
-
     def test_r01_ayni_metin_ayni_kart(self):
         self.gonder()
         kart, once = pilot.card_for("GEN-01"), self.iz()
         for ek in ({}, {"acu": 1}):
             self.assertEqual(self.dene(SORU, **ek), (200, {"kind": "pilot", "exit": 0, "card": kart}))
         self.assertEqual((self.iz() == once, self.post, self.okunan()), (True, 1, SORU))
-
     def test_r02_farkli_metin_reddedilir(self):
         self.gonder()
         for metin in (BASKA, SORU + ".", SORU + " ", SORU.upper()):
@@ -127,7 +115,6 @@ class TekrarTests(unittest.TestCase):
         self.assertNotIn(BASKA, self.path.read_text("utf8"))
         rehber = control._guide({"error": "task_text_conflict"})
         self.assertEqual((rehber["next_step"], "yeni numara verin" in rehber["hint"]), ("new_task_id", True))
-
     def yarisma(self, servis_sayisi, metinler, tur):
         """Onaylar once alinir; iki sekmenin onayli istegi ayni anda gider."""
         for _ in range(tur):
@@ -159,15 +146,12 @@ class TekrarTests(unittest.TestCase):
                 else:
                     self.assertEqual((kod, yanit.get("error"), yanit.get("tail")), (409, "task_text_conflict", MESAJ))
             self.assertEqual(self.okunan(), kazanan)
-
     def test_r03_iki_sekme_yarisi(self):
         self.yarisma(1, (SORU, BASKA), 4)
         self.yarisma(1, (SORU, SORU), 1)
-
     def test_r04_iki_servis_sureci_yarisi(self):
         self.yarisma(2, (SORU, BASKA), 3)
         self.yarisma(2, (SORU, SORU), 1)
-
     def test_r05_biten_ve_kapanan_kart(self):
         self.inceleme_ana()  # sonuc hazir, karar bekliyor
         self.ret()
@@ -177,13 +161,11 @@ class TekrarTests(unittest.TestCase):
         self.ret()
         self.kapat_ve_yeni_gorev("GEN-01", "terminated", kur.SID)
         self.ret()  # kapali kart, ustelik baska is suruyor: mesaj yine dogru nedeni soyler
-
     def test_r06_mesgulken_yeni_kimlik(self):
         self.gonder()
         once = self.iz()
         self.assertEqual(self.dene(BASKA, "GEN-02"), (409, {"error": "pilot_busy"}))
         self.assertEqual((self.iz() == once, self.metin("GEN-02").exists(), self.post), (True, False, 1))
-
     def test_r07_soru_kaydi_yazimi(self):
         def saglayici(body=None, session=None):
             self.post += 1
@@ -202,13 +184,11 @@ class TekrarTests(unittest.TestCase):
         with patch.object(pilot, "append_card", side_effect=OSError), self.assertRaises(OSError):
             self.gonder()
         self.assertFalse(self.metin().exists())  # gonderilmeyen gorevin metni kalmaz
-
     def test_r08_inceleme_yinelenir(self):
         self.inceleme_ana()
         self.gonder("GEN-R-01", kur.SID_R)
         kart, once = pilot.card_for("GEN-R-01"), self.iz()
         self.assertEqual((self.gonder("GEN-R-01", kur.SID_2), self.iz() == once), (kart, True))
-
     def test_r09_yeniden_acilis(self):
         s = self.servis_ac()
         kod, ilk = s.gonder(SORU)
@@ -220,7 +200,6 @@ class TekrarTests(unittest.TestCase):
         self.assertEqual((kod, ayni[0], kart(ayni[1])), (200, 200, kart(ilk)))
         self.assertEqual((farkli[0], farkli[1].get("error")), (409, "task_text_conflict"))
         self.assertEqual((self.sayac.read_text().count("POST"), self.okunan()), (1, SORU))
-
     def test_r10_metni_bilinmeyen_kurtarilmis_kart(self):
         """D-258 araci soru dosyasi olmadan kart kurtarir: karsilastirilacak ozet yoktur, her metin reddedilir."""
         for metin_var in (True, False):
@@ -240,7 +219,6 @@ class TekrarTests(unittest.TestCase):
                 self.assertEqual((self.dene(SORU)[0], self.post), (200, 0))
             else:
                 self.ret(SORU)
-
     def test_r11_karsilastirma_kaydi_yoksa_gonderilmez(self):
         self.gonder()
         self.metin().unlink()  # soru dosyasi yok: karsilastirma gunlukteki ozetten yapilir
@@ -251,7 +229,6 @@ class TekrarTests(unittest.TestCase):
         for metin in (SORU, BASKA):
             self.assertEqual(control.run_intent("pilot", govde(metin), pairing=self.pairing, session=self.session)[0], 503)
         self.assertEqual(self.post, 1)
-
     def test_r12_soru_dizini_yarisi_ve_izin_hatasi(self):
         """Baska istek dizini once acarsa ya da izin ayarlanamazsa kalan dizinler yine acilir; soru kaybolmaz."""
         yol, asil, korunan = self.sayac.parent / "yaris" / "a" / "b" / "GEN-01.json", Path.mkdir, []
@@ -273,7 +250,6 @@ class TekrarTests(unittest.TestCase):
             pilot.metin_dizini(yol)
             pilot.metin_dizini(yol)
         self.assertEqual((yol.parent.is_dir(), korunan), (True, [yol.parents[1], yol.parent]))
-
     def test_r14_gercek_windows_dizin_izni(self):
         """Yalniz windows CI'da olcer: yarisi kaybeden surec, baskasinin izinsiz actigi soru dizinlerini korur."""
         if os.name != "nt":
@@ -286,7 +262,6 @@ class TekrarTests(unittest.TestCase):
         self.assertTrue(control.win_acl_verify_many([str(yol.parents[1]), str(yol.parent)], owner=True))
         self.assertTrue(control._win_acl_write(str(yol), json.dumps(SORU), owner=True))
         self.assertEqual(json.loads(yol.read_text("ascii")), SORU)
-
     def test_r13_gunluge_yazilan_gorevin_sorusu_silinmez(self):
         """Gonderimden sonraki gunluk hatasi soruyu silmez; yeni gorev baska gorevlerin taze sorusuna dokunmaz."""
         asil, cagri = pilot.append_card, []
@@ -305,7 +280,31 @@ class TekrarTests(unittest.TestCase):
             with patch.object(control, "_is_nt", return_value=True), patch.object(control, "_win_acl_write", return_value=True) as yaz:
                 pilot.metin_yaz(pilot.journal_id(), "GEN-03", SORU)
             self.assertEqual((eski.exists(), yaz.call_args.kwargs), (kalir, {"owner": True}))
-
+    def test_r15_kilit_icinde_acl_kosmaz(self):
+        pilot.IZNI_DENENEN.clear(); kilitli, cagri, asil = [False], [], pilot.locked
+        @contextlib.contextmanager
+        def izle(create=False):
+            with asil(create=create) as v:
+                kilitli[0] = True
+                try: yield v
+                finally: kilitli[0] = False
+        def acl(p):
+            cagri.append((kilitli[0], p.name))
+            if len(cagri) <= 2: raise subprocess.CalledProcessError(1, ["icacls"])
+        yaz = lambda p, v, owner=True: (Path(p).write_text(v, "ascii"), True)[1]
+        with patch.object(pilot, "locked", izle), patch.object(control, "_is_nt", return_value=True), patch.object(control, "protect_directory", acl), patch.object(control, "_win_acl_write", yaz):
+            self.gonder(); self.assertEqual((any(k for k, _ in cagri), len(cagri), len(pilot.IZNI_DENENEN)), (False, 2, 0))
+            self.temiz(); self.gonder(); self.assertEqual((any(k for k, _ in cagri), len(cagri), len(pilot.IZNI_DENENEN)), (False, 4, 2))
+    def test_r16_append_sonrasi_kilit_cikisi_soruyu_silmez(self):
+        asil = pilot.locked
+        @contextlib.contextmanager
+        def cikista_kes(create=False):
+            with asil(create=create) as v: yield v; raise KeyboardInterrupt("kilit_cikis")
+        with patch.object(pilot, "locked", cikista_kes), self.assertRaises(KeyboardInterrupt): self.gonder()
+        self.assertEqual((pilot.card_for("GEN-01")["state"], self.okunan()), ("SCHEDULED", SORU))
+        self.temiz()
+        with patch.object(pilot, "append_card", side_effect=OSError("fsync_fail")), self.assertRaises(OSError): self.gonder()
+        self.assertFalse(self.metin().exists())
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--servis"]:
