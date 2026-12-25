@@ -66,6 +66,19 @@ Durdurma geri alınamaz ve kartı kendiliğinden kapatmaz. OFIS_KAPAT bulut otur
    bu yüzden doğrudan kapanmaz: Durdur'a bas (oturum bitmişse yalnız okur) ya da 3. adımdaki beyanla kapat.
 5. Ofis veya günlük açılmıyorsa ya da kartta oturum kimliği yoksa sağlayıcı ekranından sonlandır.
 
+## Kartta "Çalışma durumu" (D-255)
+
+Yalnız bilgi verir; kartı değiştirmez, düğmeleri açıp kapatmaz. Son okuma bilgisi servisle birlikte silinir.
+
+| Ekranda | Yapılacak |
+|---|---|
+| Okuma gecikti | Bekle; ofis kendisi yeniden dener |
+| Okuma durdu | "önce Durdurma satırına bakın" yazıyorsa onu uygula. Yoksa OFIS_KAPAT, sonra OFIS_AC. Kart aynı oturumdan toplanır, yeni oturum açılmaz |
+| Anahtarın yetkisi yok, ayar eksik | Anahtarı veya ayarı düzelt, sonra OFIS_KAPAT ve OFIS_AC |
+| Durdurma sürüyor; ofisi kapatmayın | En çok 90 saniye bekle, sonra Durdurma satırını izle |
+| Beklenenden uzun sürüyor | Sağlayıcı ekranında görevi bul; takıldıysa Durdur |
+| Oturum açılmış olabilir | Sağlayıcıda görev kimliğini aramadan kapatma |
+
 ## Hangi kart kapanabilir?
 
 Yalnız ON_HOLD ile submission_uncertain, missing_session, access_denied, result_timeout,

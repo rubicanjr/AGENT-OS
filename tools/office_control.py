@@ -13,6 +13,8 @@ import office_pairing
 import office_pilot as pilot
 import office_pilot_durdur as durdur
 import office_pilot_review as pilot_review
+try: import office_pilot_durum as durum  # D-255: yalniz ekran bilgisi; yuklenemezse /pilot onsuz calisir
+except Exception: durum = None
 from contextlib import nullcontext
 PY, TOKEN = sys.executable, ""; HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
 HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192; DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,24}$")
@@ -479,7 +481,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(503, {"error": "pilot_unavailable"})
             try:
                 card, target, _ = pilot.lookup(task_id)
-                return self._send(200 if card else 404, {"card": card, **(target or {}), **durdur.alanlar(card)})
+                ek = durdur.alanlar(card)
+                return self._send(200 if card else 404, {"card": card, **(target or {}), **ek,
+                    **({"calisma": durum.satirlar(card, target, ek.get("stop"))} if card and durum else {})})
             except pilot.ERRORS:
                 return self._send(503, {"error": "pilot_unavailable"})
         if pair:
