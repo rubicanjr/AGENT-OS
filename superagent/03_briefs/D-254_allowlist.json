@@ -64,8 +64,6 @@
   "office_control",
   "office_view",
   "journal_sha_unchanged",
-  "test_pilot_inceleme",
-  "test_pilot_kurtarma",
-  "test_pilot_durdur"
+  "test_pilot_inceleme"
  ]
 }

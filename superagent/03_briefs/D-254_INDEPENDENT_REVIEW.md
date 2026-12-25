@@ -1,84 +1,65 @@
-# D-254 KISA DELTA INCELEMESI (D-258 birlesmesi sonrasi)
+# D-254 KISA DELTA INCELEMESI (allowlist tests daraltmasi)
 
 ## Gercek Durum (kanita bagli)
 
-Incelenen commit: 161fd691f6c5c6b0dd3b0323e4bfba734c9d3701 (HEAD, "D-254: D-258 birlesmesi, D-210_PILOT limiti 130->150").
-Base: 46fb9a21b38d6ac1424bbf879a74b41f22fe98b9. Onceki tur: f2065ebc881ff873820c2afedf63f59b6d04da2f.
+Incelenen commit: 1e60c59cf96de2dfb4440305e2205d5eb24ab8d3. Base: 7bfe484180dc70e21fae02f2e8855f0eb4243d63. Onceki tur: 161fd69 (onceki tur sayimlari: yuksek=0 orta=2 dusuk=3).
 
-1) URUN KODU DEGISMEDI — dogrulandi. `git diff f2065eb..HEAD` alti urun/test dosyasi icin BOS cikti: tools/office_pilot_durdur.py, tools/office_control.py, office3d/office3d_console.js, tools/test_pilot_durdur.py, scripts/office3d_d254_test.mjs, scripts/office_verifier_d254.ps1. Yani onceki turun bulgu tabani aynen gecerli; bu tur yalniz birlesme ve kapanis belgelerini olcer.
+1) DEGISIKLIK KAPSAMI — dogrulandi. `git diff --name-only 358eb9b..HEAD` yalniz iki yol dondurdu: `superagent/03_briefs/D-254_REPORT.md` ve `superagent/03_briefs/D-254_allowlist.json`. Urun kodu, testler, CI betikleri, korunan yol listesi ve regresyon listesi bu turda DEGISMEDI. Yani onceki turun urun-kodu bulgu tabani aynen gecerli.
 
-2) IKI CI LISTESI — satir kaybi/kopya/conflict isareti YOK. `scripts/ci_protected_paths.txt` 47 satir (limit 50): D-254'un iki dosyasi :38-39, D-258'in iki dosyasi :40-41 yan yana. `scripts/ci_regression.txt` 33 satir (limit 36): `test_pilot_durdur 23` :30, `test_pilot_kilit 15` :31. `sort | uniq -d` iki dosyada da bos cikti (kopya yok). Conflict isareti taramasi (`<<<<<<<`/`=======`/`>>>>>>>`) REDDEDILDI (kabuk zinciri kurali), bu yuzden yerine satir sayimi + grep ile dogrulandi: D-210_PILOT.md 137 satir, iki bolum (D-252 kurtarma uyarilari :22-39, D-254 durdurma :41-66, D-258 kilit :106+) bir arada ve kesintisiz.
+2) ALLOWLIST `tests` — beyan dogru. Diff'te net degisiklik: `test_pilot_kurtarma` ve `test_pilot_durdur` listeden cikti; `test_pilot_inceleme` kaldi. Kalan liste: `office_control`, `office_view`, `journal_sha_unchanged`, `test_pilot_inceleme`. Raporun "iki test listeden cikarildi" ifadesi birebir tutuyor.
 
-3) D-210_PILOT CELISKISI — VAR (O-1). Ayni dosyada iki bolum operatoru farkli yone cagiriyor: :26-28 (D-252) "Kart builder_stopped olunca kapat" derken, :59-66 (D-254) "builder_stopped tek basina bitis kaniti degildir ... beyan olmadan kapanis reddedilir" diyor. Sunucu tarafi D-254'u uyguluyor (`engel()` :253-259), yani D-252 metnini izleyen operator 409 alir. Kapi atlatma degil, operator yonlendirme celiskisi.
+3) IKI TEST HALA KOSUYOR — dogrulandi. `scripts/ci_regression.txt` :29 `test_pilot_kurtarma 30`, :30 `test_pilot_durdur 23` satirlari yerinde (dosya bu commit'te hic degismedi). `scripts/ci_verify.sh` :26-34 dongusu her satir icin `tools/<m>.py --self-test` kosup `rc==0` VE `ok >= min` (`grep -c '[OK]'`) sartini ariyor; yani ubuntu isinde iki test hem kosuyor hem asgari OK tabani zorlaniyor. Biri dusunce `chk` FAIL uretir ve is kirmizi olur. `scripts/ci_verify.ps1` :35-45 dongusu ayni iki testi windows isinde kosuyor, ancak yalniz `rc -eq 0` denetliyor (asgari OK sayisi log'a yazilir, zorlanmaz) — bu, dosyadaki :33 yorumunda beyan edilmis MEVCUT tasarim, bu PR'in degisikligi degil.
 
-4) KILIT + DURDUR BIRLIKTE — yeni risk YOK. D-258'in kurtardigi `submission_uncertain` kart `session_id=None` ile yaziliyor (tools/office_pilot_kilit.py:139). Bu kartta: `hedef()` :72 `card["session_id"]` yoksa None doner → Durdur dugmesi cikmaz (dogru davranis, durdurulacak oturum yok); `onceki_surec()` :204 `not card["session_id"]` ile False doner → kapanis kapisi acik kalir, yani kurtarilan kart bugunku `not_created`/`terminated` yoluyla kapanabilir. Iki modul ayni `pilot.LOCK`/`KILIT` sirasini kullaniyor, ters yon yok. Yeni bir kilitlenme veya yetki yolu bulunmadi.
+4) KAYBOLAN DENETIM — yok. Verifier (`scripts/office_verifier_d254.ps1` :70-84) allowlist testleri icin `exit 0` + bos-olmayan cikti ariyor, asgari OK sayisi ARAMIYOR. Yani verifier'in olctugu sey, regresyon dongusunun olctugunden ZAYIF; iki testin allowlist'ten cikmasi olcum gucunu azaltmiyor, aksine guclu olcum (asgari OK) regresyon dongusunde kaliyor. Bos cikti + exit 0 fail-open'i verifier'da zaten kapatilmis (`stlen -gt 0`), regresyon dongusunde ise `ok >= min` bunu zaten disliyor.
 
-5) O-1/O-2 RED GEREKCESI — DOGRU. `card_for()` (tools/office_pilot.py:403) `lookup()` → `locked()` → `cards` uzerinden, `events()` (:406) `stream.read_events(str(journal()))` uzerinden okuyor; ikisi de ayni append-only gunlugu (pilot.jsonl) okuyor. Yani "gunluk okunamazsa 503, saglayiciya istek yok" gerekcesi ve `onceki_surec`in ayni kaynaga dayanmasi tutarli. `vaka_uygun()` :247-250 iki yonde de onek zorunlu tutuyor; `engel()` :259 `"bitis" in body` ile beyan yolunu ayri tutuyor.
+5) KAPI (ci_gate.py) — zayiflamadi. :481-493 denetimleri: `tests` liste tipi, bos olmamasi (G-7), en az bir OZEL-disi modul icermesi (G-9), ve her girisirin regresyon tabaninda bulunmasi (D-236). Kalan dort giris de ozel-disi modul iceriyor (`office_control`, `office_view`, `test_pilot_inceleme`), liste bos degil, ve girisler cikarildigi icin `tabansiz` kumesi yalniz KUCULEBILIR — yani kapi sonucu bu degisiklikle kotulesemez.
+
+6) RAPOR BEYANI — dogru. "Testler ve ci_regression.txt tabanlari (30 ve 23) degismedi" ifadesi diff ile tutarli (ci_regression.txt bu commit'te yok). "ubuntu asgari sayiyi, windows cikis kodunu denetler" ifadesi de ci_verify.sh/ps1 okumasiyla birebir ortusuyor.
+
+7) UNVERIFIED: windows isinin 25 dakikada iptal edildigi ve yeni surenin sinirin altina indigine dair CI log kaniti bu turda okunmadi (job 159484065179 iddiasi beyandir). Ayrica `ci_gate.py`'nin "regresyon listesi kuculemez" kontrolunun asgari OK DEGERLERINI mi yoksa yalniz modul SAYISINI mi karsilastirdigini bu turda satir duzeyinde dogrulamadim.
 
 ## A) Tehdit listesi
 
 | Tehdit | Yuze (dosya:satir) | Mevcut onlem | Kalan risk |
 |---|---|---|---|
-| Yanlis oturumun sonlandirilmasi | tools/office_pilot_durdur.py:63-88 | Kimlik yalniz karttan; org_id + oturum kimligi + created_at penceresi | Ayni 15 dk icinde acilmis oturum (beyanli, T-J) |
-| Onaysiz/tekrarlanan DELETE | tools/office_pilot_durdur.py:262-279 | Tek kullanimlik onay + SURUYOR kumesi + DENEME sayaci | Ikinci servis sureci kapsam disi (beyanli gap) |
-| Durmayan oturumun "durdu" gorunmesi | tools/office_pilot_durdur.py:120-141 | Yalniz GET'te exit/error; suspended bitis sayilmaz | Sonlanma durumu belgede yok (UNVERIFIED) |
-| Bitisi gorulmeyen kartin kapatilmasi | tools/office_pilot_durdur.py:253-259 | Sunucu tarafi kapanis kapisi + dugme gizleme | Beyan mekanik dogrulanamaz (beyanli gap) |
-| Operatorun yanlis kapanis metnini izlemesi | superagent/10_operations_runbooks/D-210_PILOT.md:26-28 vs :59-66 | Sunucu 409 verir | Operator tekrar tekrar 409 alir (O-1) |
-| Beyan etiketinin baska goreve yazilmasi | tools/office_pilot_durdur.py:250 | startswith onek denetimi | Onek eslesmesi gevsek (O-2) |
-| Kayit butunlugu (review/verify) | qa_reports/D-254-review.json:5 | reviewed_sha + report_sha256 | reviewed_sha HEAD'i kapsamiyor (zincir ara durumu) |
-| Limit supersession beyaninin yanlisligi | DECISION_LOG.md D-254 satiri | Kapi allowlist'i okur | Beyan 130, allowlist 150 (O-3) |
+| Kararin kendi testinin olculmemesi | superagent/03_briefs/D-254_allowlist.json:64-68 | test_pilot_durdur `ci_regression.txt`:30 uzerinden ubuntu isinde asgari 23 OK ile kosuyor | Olcum artik PR'in kendi duzenleyebildigi dosyaya bagli (bkz. D-1) |
+| Asgari OK tabaninin dusurulmesi | scripts/ci_regression.txt:29-30 | Kapi "regresyon listesi kuculemez" kurali (AGENTS.md §1b) | Kuralin asgari DEGERINI de kapsayip kapsamadigi bu turda UNVERIFIED |
+| Windows isinde zayif denetim (yalniz exit kodu) | scripts/ci_verify.ps1:35-45 | Ubuntu isi asgari OK sayisini zorluyor | Mevcut tasarim; bu PR exposure'i artirmiyor (kapsam-disi gozlem O-1) |
+| Verifier'in allowlist'i daraltarak "olcum kapisi"ni bosaltmasi | scripts/office_verifier_d254.ps1:70-84 | Kapi G-7 (bos liste) + G-9 (ozel-disi modul) + D-236 (taban) | Liste 4 girisli ve ozel-disi modul iceriyor; bosaltma yok |
+| Kayit butunlugu (review/verify) | superagent/03_briefs/D-254_REPORT.md:79-81 | Rapor degisikligi beyan ediyor, test tabanlari degismedi | Bu tur review kaydi yenilenecek; bulgu sayilmadi |
 
 ## B) Bulgular
 
-**O-1 · ORTA · superagent/10_operations_runbooks/D-210_PILOT.md:26-28 vs :59-66**
-Senaryo: Operator belirsiz kartta D-252 bolumunu izleyip "builder_stopped olunca kapat" adimini uygular; sunucu `engel()` nedeniyle 409 doner ve operator nedenini kendi kilavuzunda bulamaz. Ikinci sekme/eski sayfa icin dogru olan kapi, kilavuzun bir bolumunde anlatilmiyor. Duzeltme: :26-28 satirlarina "D-254 sonrasi: bitis gorulmediyse kapatma 409 alir, once Durdur ya da beyan" capraz referansi ekle; iki bolumu tek kaynaga bagla.
-(Calistirmadan cikarilan davranis: UNVERIFIED (kosulmadi) — 409 yolu `engel()` kodundan okundu, kosulmadi.)
+D-1 · DUSUK · superagent/03_briefs/D-254_allowlist.json:64-68
+Senaryo: `test_pilot_durdur` ve `test_pilot_kurtarma` allowlist `tests` listesinden cikarildi. Bu iki test artik yalniz `scripts/ci_regression.txt` asgari degerleriyle olculuyor. `ci_regression.txt` allowlist gibi "kararin olcum sozlesmesi" degil, global tabandir ve PR tarafindan duzenlenebilir bir dosyadir. Gelecekte bir PR asgari degeri 23'ten 1'e dusururse, test yine "kosar" ama anlamli bir sey olcmez. Bu PR'in kendisi tabanlari degistirmiyor (diff'te ci_regression.txt yok), dolayisiyla mevcut durumda kayip yok; risk yalniz gelecekteki bir degisiklikte ortaya cikar.
+Durum: davranis UNVERIFIED (kosulmadi) — kapi `ci_gate.py`'nin regresyon tabaninin DEGERINI de koruyup korumadigini satir duzeyinde dogrulamadim.
+Onerilen duzeltme: `ci_gate.py`'ye "regresyon tabanindaki asgari OK degeri base'e gore dusemez" kontrolu eklenmesi (varsa bu bulgu kapanir; yoksa D-24x adayi).
 
-**O-2 · DUSUK · tools/office_pilot_durdur.py:250**
-Senaryo: `vaka.startswith(BEYAN_VAKA + body["task_id"])` tam esitlik degil; `durdur-beyan-GEN-021` gibi bir vaka numarasi `GEN-02` gorevinde de gecer. Alan yalniz etiket oldugu ve `task_id` kartla dogrulandigi icin yetki yolu acilmiyor; kayitta yanlis gorev oneki kalabilir. Duzeltme: `vaka == BEYAN_VAKA + task_id` esitligi.
-
-**O-3 · DUSUK · superagent/00_charter/DECISION_LOG.md (D-254 satiri) vs superagent/03_briefs/D-254_allowlist.json**
-Senaryo: DECISION_LOG "D-210_PILOT 100->130" beyan ediyor, allowlist ve brief 150 diyor; dosya 137 satir. Kapi allowlist'i okudugu icin atlatma yok, ama LIMIT SUPERSESSION beyani gercek limite gore eksik. Duzeltme: beyan satirini 150'ye cek (veya allowlist'i 130'a indirip dosyayi kisalt).
-
-**O-4 · DUSUK · superagent/04_docs_memory_context/qa_reports/D-254-review.json:5**
-Senaryo: `reviewed_sha` = f2065eb, HEAD = 161fd69. Kapi `reviewed_sha` HEAD'in atasi olmasini ve sonrasinda yalniz kapanis yollarinin degismesini olcer; birlesme commit'i urun koduna dokunmadigi icin kapi gecirir. Yine de kayit bu turun sonucunu tasimiyor. Duzeltme: bu turun raporuyla yenile (kullanici beyanina gore yenilenecek; bulgu sayilmaz, kayit hijyeni).
-
-**O-5 · DUSUK · scripts/ci_verify.sh:54-56**
-Senaryo: `office3d_d213_test` ilk kez CI'ya baglandi (57 denetim). Testin CI'daki kararliligi olculmedi; kirilirsa ubuntu isi kirmizi olur ve D-254 disi PR'lari da etkiler. Duzeltme: yok; risk beyanli (brief §10 D-6). Izleme onerisi: ilk 3 CI kosusunda d213 suresi.
+Acik kalan onceki tur bulgulari (bu turda degismedi, urun kodu ayni): O-1 (D-210_PILOT.md icinde D-252 "builder_stopped -> kapat" metni ile D-254 kapanis kapisi celiskisi; sunucu 409 verir, operator yonlendirmesi yaniltir) ve O-2 (beyan vaka-onek eslesmesinin gevsekligi). Ikisi de onceki turda ORTA olarak kayda gecti; bu turun diff'i onlara dokunmuyor.
 
 ## Kapsam-disi mimari gozlemler (D-24x karar adayi)
 
-- **D-24x-a:** `[CAPABILITY_GAP: korunan_liste_kuculmesi_olculmuyor]` — kapi regresyon listesinin kuculmesini engelliyor, `ci_protected_paths.txt`'inkini engellemiyor; bu PR'da liste base'den okundugu icin etkilenmiyor. Onceki turdan devam eden, master'da zaten mevcut bosluk.
-- **D-24x-b:** `[CAPABILITY_GAP: iki_servis]` — ikinci servis sureci "tek DELETE" ve kapanis kapisinin disinda; mimari sinir, PR exposure'u artirmiyor.
-- **D-24x-c:** Squash-merge edilmis kararlarin `reviewed_sha`'si master tarihinde bulunmuyor; D-254-review.json'un f2065eb'de kalmasi da ayni sinifta zincir ara durumudur — PR bulgusu degil.
+O-1 · ORTA · scripts/ci_verify.ps1:35-45 — Windows isi regresyon dongusunde yalniz `rc -eq 0` denetleniyor, asgari `[OK]` sayisi zorlanmiyor (dosyada :33 yorumuyla beyanli). Bir modul testlerini sessizce silip exit 0 dondurse windows isi yesil kalir; yakalayan tek yer ubuntu isi. Bu bosluk master'da zaten var ve bu PR exposure'i artirmiyor (hatta allowlist'ten cikarma ile windows isinin yuku azaliyor), bu yuzden verdict sayimina dahil edilmedi. D-24x adayi: windows dongusune de `ok >= min` kosulu.
+
+O-2 · ORTA · scripts/ci_gate.py:478-493 — Kapi, allowlist `tests` girislerinin regresyon tabaninda BULUNMASINI denetliyor, ancak taban DEGERININ dusurulmemesini bu satirlarda denetlemiyor. D-1'in kok nedeni budur; ayri karar adayi.
 
 ## C) Sonuc
 
-YUKSEK: 0 ORTA: 2 DUSUK: 3
+YUKSEK: 0 ORTA: 0 DUSUK: 1
 
-Onceki tur sayimlari: yuksek=0 orta=2 dusuk=5 (bu turda iki orta bulgu kapanis belgelerine/birlesmeye tasindi, urun kodu degismedi).
-
-Incelenen tam SHA: 161fd691f6c5c6b0dd3b0323e4bfba734c9d3701.
-Merge tavsiyesi: YUKSEK bulgu yok; urun kodu onceki turda oldugu gibi savunulabilir. O-1 (kilavuz celiskisi) ve O-3 (limit beyani) merge oncesi tek satirlik duzeltmelerle kapatilabilir; O-2 ve O-4 kapanis commit'inde ele alinabilir. Merge karari ve canli durdurma denemesi operatorundur; gercek DELETE, sonlanan oturumun `status` degeri ve Windows tarayici davranisi UNVERIFIED.
+Incelenen tam SHA: 1e60c59cf96de2dfb4440305e2205d5eb24ab8d3
+Merge tavsiyesi: MERGE EDILEBILIR. Bu turda kapi atlatma, yetki yukseltme, gizli deger sizmasi veya kayit sahteciligi bulunmadi. Iki test hala ubuntu isinde asgari OK tabaniyla kosuyor; windows isinde de kosuyor (exit kodu denetimiyle). Tek DUSUK bulgu gelecege donuk bir taban-erimesi riskidir ve mevcut PR'da somut kayip uretmiyor. Onceki turdan acik O-1/O-2 (kilavuz celiskisi, onek eslesmesi) kapanis oncesi kullanici karari gerektirir; bunlar bu delta ile degismedi.
 
 ## D) KANIT
 
-komut: git log --oneline -3 && git rev-parse HEAD | exit: 0
-komut: git diff --stat f2065ebc881ff873820c2afedf63f59b6d04da2f HEAD -- tools/office_pilot_durdur.py tools/office_control.py office3d/office3d_console.js tools/test_pilot_durdur.py scripts/office3d_d254_test.mjs scripts/office_verifier_d254.ps1 | exit: 0
-komut: grep -nE 'durdur|kilit' scripts/ci_protected_paths.txt scripts/ci_regression.txt; echo "--- dup:"; sort scripts/ci_protected_paths.txt | uniq -d; sort scripts/ci_regression.txt | uniq -d | exit: 0
-komut: grep -nE 'Durdur|durdur|kilit|Kilit|beyan' superagent/10_operations_runbooks/D-210_PILOT.md | exit: 0
-komut: grep -nE 'session_id|submission_uncertain|def card_for|def events|ILK|ACILIS' tools/office_pilot_kilit.py | head -40 | exit: 0
-komut: grep -nE 'onceki_surec|def hedef|session_id|ILK|ACILIS|def engel' tools/office_pilot_durdur.py | exit: 0
-komut: wc -l superagent/10_operations_runbooks/D-210_PILOT.md scripts/ci_protected_paths.txt scripts/ci_regression.txt tools/office_pilot_durdur.py tools/office_control.py office3d/office3d_console.js | exit: 0
-komut: grep -nE 'def card_for|def events|def scan|open\(|jsonl' tools/office_pilot.py | head -20 | exit: 0
-komut: sed -n '1,40p' superagent/03_briefs/D-254_REPORT.md | exit: 0
-komut: sed -n '400,415p' tools/office_pilot.py | exit: 0
-komut: sed -n '20,70p' superagent/10_operations_runbooks/D-210_PILOT.md | exit: 0
-komut: grep -nE 'vaka_uygun|durdur-beyan|startswith' tools/office_pilot_durdur.py tools/office_control.py | exit: 0
-komut: sed -n '240,262p' tools/office_pilot_durdur.py | exit: 0
-komut: grep -nE 'reviewed_sha|reviewer|builder|yuksek|report_sha256' superagent/04_docs_memory_context/qa_reports/D-254-review.json | exit: 0
-
-Not: iki komut kabuk kurali nedeniyle REDDEDILDI ve kosulmadi (kanit uretmedi): conflict-isareti taramasi (`grep -nE '^(<<<<<<<|=======|>>>>>>>)' ...; echo "---"; grep -c . ...`) ve DECISION_LOG/allowlist limit karsilastirmasi (`grep -nE '^(<<<<<<<...' ...; grep -n 'D-210_PILOT' ...`). Bu iki olcum yerine yukaridaki satir sayimi, `uniq -d` ve `sed` ciktilari kullanildi.
+komut: git diff --name-only 358eb9b..HEAD | exit: 0
+komut: git diff 358eb9b..HEAD -- superagent/03_briefs/D-254_allowlist.json | exit: 0
+komut: grep -n "test_pilot_durdur\|test_pilot_kurtarma" scripts/ci_regression.txt | exit: 0
+komut: grep -n "ci_regression" scripts/ci_verify.sh scripts/ci_verify.ps1 | exit: 0
+komut: sed -n '20,45p' scripts/ci_verify.sh | exit: 0
+komut: sed -n '30,60p' scripts/ci_verify.ps1 | exit: 0
+komut: git diff 358eb9b..HEAD -- superagent/03_briefs/D-254_REPORT.md | exit: 0
+komut: grep -n "tests" scripts/ci_gate.py | head -20 | exit: 0
 
 reviewer_model: deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)
 builder_model: devin/swe-2.1

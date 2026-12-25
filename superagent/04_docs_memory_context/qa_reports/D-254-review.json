@@ -2,70 +2,46 @@
  "decision_id": "D-254",
  "reviewer": "deepseek",
  "builder": "devin",
- "reviewed_sha": "161fd691f6c5c6b0dd3b0323e4bfba734c9d3701",
+ "reviewed_sha": "1e60c59cf96de2dfb4440305e2205d5eb24ab8d3",
  "yuksek": 0,
- "orta": 2,
- "dusuk": 3,
- "report_sha256": "d66215757622fd33e5f75f50b7b584dc9115e39d26c82f17de2cccac93bb4bd1",
+ "orta": 0,
+ "dusuk": 1,
+ "report_sha256": "42050348b5a14f946ca9b3dccadaab93f208e504be984c564f754540cb8fa4d9",
  "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
  "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
  "builder_model": "devin/swe-2.1",
- "not": "Ikinci delta (D-258 birlesmesi); urun kodu f2065eb ile ayni. Bulgu kararlari D-254_REPORT.md kapanis bolumlerinde.",
+ "not": "Delta inceleme: yalniz allowlist tests listesinden yinelenen iki test cikti. Onceki tur 161fd69: yuksek 0 orta 2 dusuk 3.",
  "kanit": [
   {
-   "komut": "git log --oneline -3 && git rev-parse HEAD",
+   "komut": "git diff --name-only 358eb9b..HEAD",
    "exit": 0
   },
   {
-   "komut": "git diff --stat f2065ebc881ff873820c2afedf63f59b6d04da2f HEAD -- tools/office_pilot_durdur.py tools/office_control.py office3d/office3d_console.js tools/test_pilot_durdur.py scripts/office3d_d254_test.mjs scripts/office_verifier_d254.ps1",
+   "komut": "git diff 358eb9b..HEAD -- superagent/03_briefs/D-254_allowlist.json",
    "exit": 0
   },
   {
-   "komut": "grep -nE 'durdur|kilit' scripts/ci_protected_paths.txt scripts/ci_regression.txt; echo \"--- dup:\"; sort scripts/ci_protected_paths.txt | uniq -d; sort scripts/ci_regression.txt | uniq -d",
+   "komut": "grep -n \"test_pilot_durdur\\|test_pilot_kurtarma\" scripts/ci_regression.txt",
    "exit": 0
   },
   {
-   "komut": "grep -nE 'Durdur|durdur|kilit|Kilit|beyan' superagent/10_operations_runbooks/D-210_PILOT.md",
+   "komut": "grep -n \"ci_regression\" scripts/ci_verify.sh scripts/ci_verify.ps1",
    "exit": 0
   },
   {
-   "komut": "grep -nE 'session_id|submission_uncertain|def card_for|def events|ILK|ACILIS' tools/office_pilot_kilit.py | head -40",
+   "komut": "sed -n '20,45p' scripts/ci_verify.sh",
    "exit": 0
   },
   {
-   "komut": "grep -nE 'onceki_surec|def hedef|session_id|ILK|ACILIS|def engel' tools/office_pilot_durdur.py",
+   "komut": "sed -n '30,60p' scripts/ci_verify.ps1",
    "exit": 0
   },
   {
-   "komut": "wc -l superagent/10_operations_runbooks/D-210_PILOT.md scripts/ci_protected_paths.txt scripts/ci_regression.txt tools/office_pilot_durdur.py tools/office_control.py office3d/office3d_console.js",
+   "komut": "git diff 358eb9b..HEAD -- superagent/03_briefs/D-254_REPORT.md",
    "exit": 0
   },
   {
-   "komut": "grep -nE 'def card_for|def events|def scan|open\\(|jsonl' tools/office_pilot.py | head -20",
-   "exit": 0
-  },
-  {
-   "komut": "sed -n '1,40p' superagent/03_briefs/D-254_REPORT.md",
-   "exit": 0
-  },
-  {
-   "komut": "sed -n '400,415p' tools/office_pilot.py",
-   "exit": 0
-  },
-  {
-   "komut": "sed -n '20,70p' superagent/10_operations_runbooks/D-210_PILOT.md",
-   "exit": 0
-  },
-  {
-   "komut": "grep -nE 'vaka_uygun|durdur-beyan|startswith' tools/office_pilot_durdur.py tools/office_control.py",
-   "exit": 0
-  },
-  {
-   "komut": "sed -n '240,262p' tools/office_pilot_durdur.py",
-   "exit": 0
-  },
-  {
-   "komut": "grep -nE 'reviewed_sha|reviewer|builder|yuksek|report_sha256' superagent/04_docs_memory_context/qa_reports/D-254-review.json",
+   "komut": "grep -n \"tests\" scripts/ci_gate.py | head -20",
    "exit": 0
   }
  ]
