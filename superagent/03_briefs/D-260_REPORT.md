@@ -8,8 +8,8 @@ Taban: `7405d09b634c594b49725dc3e50b4918e1b9f79f` + `taban-7405d09-D257-D254.pat
 | Ölçüm | Sonuç |
 |---|---|
 | `test_pilot_tekrar` (yeni, R1-R19) | 19/19 (ilk teslimde R1-R11, beş kez üst üste); R14 yalnız Windows'ta ölçer |
-| Aynı test eski kodda | 7/11 düşüyor: R2, R3, R4, R5, R9, R10, R11 |
-| Bilerek konan hatalar | 11'in 11'i yakalandı |
+| Aynı test eski kodda (ilk teslim, yalnız R1-R11) | 7/11 düşüyor: R2, R3, R4, R5, R9, R10, R11 |
+| Bilerek konan hatalar (ilk teslim, yalnız R1-R11) | 11'in 11'i yakalandı |
 | `test_office_pilot`, `test_pilot_genel`, `test_pilot_inceleme`, `test_pilot_kurtarma`, `test_pilot_durdur`, `test_pilot_kilit` | 42, 42, 16, 30, 23, 15; hepsi geçti, dosyalar değişmedi |
 | `office_control`, CORS | 62 OK; geçti |
 | office3d testleri | Hepsi geçti; konsol dosyası değişmedi |
@@ -45,9 +45,9 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 | `scripts/ci_regression.txt` | 35/38 | `32fd3f9d4fd4d094e0cb8bf1e24e76886e733606484e128779efeb89532d3701` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
-| `superagent/03_briefs/D-260_BRIEF.md` | 76/130 | `e8022f4e141a03d5ace403bc0a815f958aa82cfd4393c25c1ff7e526158db612` |
-| `superagent/03_briefs/D-260_allowlist.json` | 62/80 | `d9e348e0f6347f955e268c0c1e73e099edd5f2b90ff9c926dd9542248d1c9159` |
-| `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `aafa0e98a7748ee730a06b908d3b5d69dadf265a578fe1ae4d64ecbc3490c91a` |
+| `superagent/03_briefs/D-260_BRIEF.md` | 79/130 | `c462be38593c71a4cfb9afcc484d672ddecf128967cd9889bc83af34a30c546b` |
+| `superagent/03_briefs/D-260_allowlist.json` | 65/80 | `7bbb81bad9a232c4201f1063e903598c08e4c65de7cd595d91984e0b45f1ff88` |
+| `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `5a5312e25656a1075b76c929a9973ad7fc0f4b95b65b35a88218725099822dc9` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
 ```
@@ -59,7 +59,7 @@ Satır eklenince `DECISION_LOG.md` 359/370 olur.
 T1: allowlist dışı dosya değişmedi. T4: ölçülmeyen sayı yok. T5: `office_pilot.py` 19, `office_control.py` 10 satır pay. T6: Linux sonucu PASS sayılmadı, commit ve verify kaydı yok. T9: var olan testler değişmedi; `office_control` donmuş hata kodu kümesine yalnız yeni kod eklendi.
 
 ## Açık gap'ler
-Brief'teki dört gap geçerlidir.
+Brief'teki yedi gap geçerlidir.
 
 ## Ana oturum eki: D-255 üzerine taşıma
 Yama D-255 dalına (`8e18bf6`) çakışmasız uygulandı. `ci_protected_paths.txt` limiti 54, `ci_regression.txt` limiti 38 (D-255 ile aynı). Yeniden koşu (Linux): `test_pilot_tekrar` 11, `durum` 13, `durdur` 23, `kurtarma` 30, `kilit` 15, `genel` 42, `office_pilot` 42, `inceleme` 16, `pairing_store` 23; konsol `d213` 73, `d254` 51, `d257` 42; hepsi geçti.
@@ -126,3 +126,25 @@ LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).
 
 - `master` (D-277, `56b7d3e`) birleştirildi: tek çakışma DECISION_LOG'daydı, iki tarafın satırları da duruyor. İzin kurulamadıysa soru kaydı ayrıca okunmaz. LIMIT SUPERSESSION: `DECISION_LOG.md` 370->375.
 - Kabul: iki istek aynı anda bekleyen köke gelirse izin iki kez ayarlanabilir; yalnız bizim açtığımız kök için ve aynı izinle.
+
+## `62f4065` incelemesi sonrası (yüksek 1, orta 2, düşük 3)
+- Y-1 AÇIK: inceleme kaydının kökeni (`review_provenance`). Bu PR'da kodla kapanmaz; BUILDER'ın başlattığı yöntemle yeniden inceleme yapılmaz, karar operatörde.
+- O-1: kod değişmedi. Var olan ortak kökün izni bilerek değiştirilmez; açık sınır brief'e yazıldı (`ortak_kok_izni`). Windows UNVERIFIED.
+- O-2: aşağıdaki tablo eklendi. "Depoda yok" olan raporların sonucu depodan doğrulanamaz.
+- D-1 geçerli değil: `metin_oku` gövdesi `ERRORS` ile sarılıdır, okuma ve çözme hatasında `None` döner.
+- D-2 kabul: brief'e yazıldı (`kismi_gunluk_yazimi`). D-3 düzeltildi.
+- LIMIT SUPERSESSION: `D-260_REPORT.md` 135->170.
+
+## Biten incelemeler (`d31ba58` ve sonrası; hepsi deepseek, BUILDER başlattı)
+| İncelenen | Yüksek/orta/düşük | Rapor SHA256 | Depoda |
+|---|---|---|---|
+| `d31ba58` | 2/2/6 | `9595b44440d0c581b6bd4e686e564ec679435517e00ec49eaa688f4d1952966f` | yok |
+| `c5ea568` | 1/2/3 | `863e1832902d7ddd2e1b3a2cbeb8bf25225ae2f8ff16a3d2dcd002a7a1dd827c` | yok |
+| `7036644` | 1/2/3 | `d72a2a64990b9929d5e25fe5f789b43cd431aec87ef9ad338314682c6c09a652` | `D-260_REVIEW_ARSIV_7036644.md` |
+| `00add4f` | 1/1/3 | `c4dc990cc0feb84f92744a3abc002e257d6301110d3aa4fcb640b8f129a55d2e` | yok |
+| `968fe67` | 1/2/3 | `7865bcd9fb4421d4a6769ffd6449678d3c756759860ae455c0dad24d8487d218` | yok |
+| `de16203` | 1/2/4 | `8d2fda2855ea5c52cd5ff32aac8b38affe1fd901510ab8f0850f5f635e5aa3be` | yok |
+| `31499e5` | 1/2/3 | `aed97f4e511dea817f8eabbbd94491e061246513a116ece74bbe2cac2935802f` | yok |
+| `62f4065` | 1/2/3 | `f106e466b0097e08e90f54fa8392fd9a61778b8d2cad5a499bc6e05fdb0a8776` | `D-260_REVIEW_ARSIV_62f4065.md` |
+
+Daha eski iki incelemeden (`4ad5ed4`, `834edd8`) yalnız `834edd8` raporu git geçmişindedir (`4909998`).

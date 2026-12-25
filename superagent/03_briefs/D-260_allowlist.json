@@ -12,6 +12,7 @@
   "superagent/03_briefs/D-260_REPORT.md",
   "superagent/03_briefs/D-260_INDEPENDENT_REVIEW.md",
   "superagent/03_briefs/D-260_REVIEW_ARSIV_7036644.md",
+  "superagent/03_briefs/D-260_REVIEW_ARSIV_62f4065.md",
   "superagent/04_docs_memory_context/qa_reports/D-260.json",
   "superagent/04_docs_memory_context/qa_reports/D-260-review.json",
   "superagent/00_charter/DECISION_LOG.md"
@@ -28,6 +29,7 @@
   "superagent/03_briefs/D-260_REPORT.md": "Olcum ve gap kaydi.",
   "superagent/03_briefs/D-260_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
   "superagent/03_briefs/D-260_REVIEW_ARSIV_7036644.md": "7036644 incelemesi (yuksek 1), ozgun bayt; tarihce, bu head icin gecerli degil.",
+  "superagent/03_briefs/D-260_REVIEW_ARSIV_62f4065.md": "62f4065 incelemesi (yuksek 1), ozgun bayt; tarihce, gecerli kayit degil.",
   "superagent/04_docs_memory_context/qa_reports/D-260.json": "Builder oz degerlendirmesi.",
   "superagent/04_docs_memory_context/qa_reports/D-260-review.json": "Inceleme kaydi.",
   "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-260 ve D-260 delta satirlari; LIMIT SUPERSESSION beyani dahil."
@@ -41,9 +43,10 @@
   "scripts/office_verifier_d260.ps1": 135,
   "superagent/03_briefs/D-260_BRIEF.md": 130,
   "superagent/03_briefs/D-260_allowlist.json": 80,
-  "superagent/03_briefs/D-260_REPORT.md": 135,
+  "superagent/03_briefs/D-260_REPORT.md": 170,
   "superagent/03_briefs/D-260_INDEPENDENT_REVIEW.md": 400,
   "superagent/03_briefs/D-260_REVIEW_ARSIV_7036644.md": 400,
+  "superagent/03_briefs/D-260_REVIEW_ARSIV_62f4065.md": 400,
   "superagent/04_docs_memory_context/qa_reports/D-260.json": 32,
   "superagent/04_docs_memory_context/qa_reports/D-260-review.json": 110,
   "superagent/00_charter/DECISION_LOG.md": 375

@@ -66,6 +66,9 @@ Allowlist'teki `unfrozen` yolları.
 - `[CAPABILITY_GAP: windows]` Süreç yarışları ve kilit içindeki izin ayarının süresi yalnız CI'da ölçülecek.
 - `[CAPABILITY_GAP: ret_onaydan_sonra]` Ret, onay penceresinden sonra gelir; onay isteğinde kimlik denetimi yok.
 - `[CAPABILITY_GAP: silme_yarisi]` Rezervasyon dosyası hiç açılamazsa, kilit bırakıldıktan sonra yapılan silme aynı kimliği o anda alan başka sekmenin soru kaydını silebilir. Yalnız "İncelet" etkilenir.
+- `[CAPABILITY_GAP: ortak_kok_izni]` Var olan ortak kök klasörün (`token_dir`) izni bu işte denetlenmez ve değiştirilmez: değişiklik alt dosyalara yayılır; `receipts()` da aynı kökü değiştirmez. Soru metninin alt klasörleri ve dosyası kendi iznini alır. Windows'ta kökün kendisi UNVERIFIED.
+- `[CAPABILITY_GAP: kismi_gunluk_yazimi]` Kart günlüğe yazılıp `append_card` hata verirse ve günlük geri kesilemezse kart kalır, soru metni silinir. Görev gönderilmemiştir; yalnız "İncelet" etkilenir. Ölçülmedi.
+- `[CAPABILITY_GAP: review_provenance]` İnceleme kaydının ayrı bir inceleyiciden geldiği makineyle kanıtlanmaz (D-220).
 
 ## REDDEDILENLER
 - Yeni kimliği kendiliğinden üretmek: operatörün bilmediği ikinci iş ve harcama doğurur.
