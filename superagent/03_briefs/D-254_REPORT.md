@@ -76,3 +76,7 @@ D-258 (PR #112) ile birleştirme için yapıldı; ürün kodu `f2065eb` ile ayn�
 - İnceleyici özetinde orta 2 yazıyor, gövdede tek orta bulgu (O-1) var; kayıt özet sayısını taşır.
 - O-1 kabul edilen sınır: kılavuzun D-252 bölümü `builder_stopped` kartını "kapat" diye anlatır, bitişi görülmeyen kartta 409'un nedeni aynı dosyanın durdurma bölümü 3. adımındadır. Ekran da doğru düğmeyi gösterir. Çapraz atıf sonraki kılavuz değişikliğinde eklenir.
 - O-2 önceki turda kabul edildi. O-3, DECISION_LOG'a eklenen "D-254 delta" satırıyla kapandı. O-5 izlenir.
+
+## Kapanıştan sonra: windows işi 25 dakika sınırında iptal oldu
+`358eb9b` üzerinde `windows` işi (job 159484065179) 25 dakikada iptal edildi; o ana kadar yazılan satırlarda FAIL yok. Son yazılan satırdan sonra karar verifier'ı (`-DryRun`) koşuyordu. `test_pilot_kurtarma` (137 sn) ve `test_pilot_durdur` (138 sn) aynı işte `ci_regression.txt` üzerinden zaten bir kez koşmuştu; allowlist `tests` listesi ikisini ikinci kez koşturuyordu. İkisi bu listeden çıkarıldı. Testler ve `ci_regression.txt` tabanları (30 ve 23) değişmedi; `ubuntu` işi asgari sayıyı, `windows` işi çıkış kodunu denetlemeyi sürdürür. Süre sınırı (25 dk) değişmedi. Yeni süre UNVERIFIED, CI ölçecek.
+Bu değişikliğin delta incelemesi (`1e60c59`): yüksek 0, orta 0, düşük 1. Düşük bulgu, `ci_regression.txt` tabanının ileride düşürülebilmesiyle ilgilidir; bu PR tabanı değiştirmez. Önceki turun iki orta bulgusu (kılavuzdaki eski "kapat" metni, beyan önekinin gevşekliği) açık kalır.

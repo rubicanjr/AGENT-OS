@@ -1,0 +1,48 @@
+{
+ "decision": "D-278",
+ "operator_only": [],
+ "unfrozen": [
+  "AGENTS.md",
+  "superagent/00_charter/ROLE_SEPARATION.md",
+  "scripts/office_verifier_d278.ps1",
+  "superagent/03_briefs/D-278_BRIEF.md",
+  "superagent/03_briefs/D-278_allowlist.json",
+  "superagent/03_briefs/D-278_REPORT.md",
+  "superagent/03_briefs/D-278_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-278.json",
+  "superagent/04_docs_memory_context/qa_reports/D-278-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "AGENTS.md": "Yalniz merge yetkisi cumleleri (giris, roller, bolum 1b, bolum 6): D-278 istisnasina atif.",
+  "superagent/00_charter/ROLE_SEPARATION.md": "Yalniz bolum 8: C-3 istisnasi ve onunla celisen C-1 cumleleri.",
+  "scripts/office_verifier_d278.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/03_briefs/D-278_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-278_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-278_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-278_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-278.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-278-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-278 satiri."
+ },
+ "limits": {
+  "AGENTS.md": 145,
+  "superagent/00_charter/ROLE_SEPARATION.md": 115,
+  "scripts/office_verifier_d278.ps1": 135,
+  "superagent/03_briefs/D-278_BRIEF.md": 90,
+  "superagent/03_briefs/D-278_allowlist.json": 60,
+  "superagent/03_briefs/D-278_REPORT.md": 90,
+  "superagent/03_briefs/D-278_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-278.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-278-review.json": 120,
+  "superagent/00_charter/DECISION_LOG.md": 376
+ },
+ "frozen": [
+  "allowlist disindaki her dosya"
+ ],
+ "tests": [
+  "role_gate",
+  "independent_audit",
+  "journal_sha_unchanged"
+ ]
+}

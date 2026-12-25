@@ -90,3 +90,8 @@ Yeniden koşu (Linux): `test_pilot_durum` 13, `durdur` 23, `kurtarma` 30, `kilit
 - D-1 kabul: günlük okuması çok büyük günlükte pahalılaşır; Windows ölçümü canlı denemeye kaldı.
 - D-2 kabul: D-254 alan adları değişirse yeni metin sessizce düşer. Bu PR, D-254'ün üstündedir ve R5'in son adımı gerçek `/pilot` yolunu kullanır.
 - D-3 kabul: ilk tablo ilk teslimin ölçümüdür.
+
+## Windows CI düzeltmesi (PR #116)
+- `windows` işi `test_r07_sure`'de düştü (503): test ACL yazımını sahteliyor, kapanış makbuzu ise ACL'i gerçekten doğruluyor. Ürün kodu hatası değil.
+- R7 artık R10 gibi gerçek ACL yolunda koşar; hiçbir doğrulama gevşetilmedi. Hata Linux'ta sahte ACL doğrulayıcıyla üretildi, düzeltmeden sonra 13 testin hepsi geçti. Gerçek Windows sonucu CI'dadır.
+- `tools/test_pilot_durum.py` son hali: 299/350, `e22a188eb79f8987d2d4fd1a47a87690a6740905dc507a36205ebf540c97b0b7`. Test dosyası değiştiği için delta inceleme gerekir.
