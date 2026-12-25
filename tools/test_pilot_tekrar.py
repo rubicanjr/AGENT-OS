@@ -259,6 +259,12 @@ class TekrarTests(unittest.TestCase):
                 patch.object(control, "protect_directory", side_effect=subprocess.TimeoutExpired("acl", 15)) as izin:
             pilot.metin_dizini(yol)
         self.assertEqual((yol.parent.is_dir(), izin.call_count), (True, 3))
+        with patch.object(control, "_is_nt", return_value=True), \
+                patch.object(control, "protect_directory", side_effect=korunan.append):
+            pilot.metin_dizini(yol)
+            pilot.metin_dizini(yol)
+        self.assertEqual(korunan, [yol.parents[1], yol.parent])  # basarisiz izin sonraki gorevde bir kez yeniden kurulur
+        korunan.clear()
         yol = yol.parents[2].with_name("yaris2") / "a" / "b" / yol.name
         def once_baskasi(dizin, *a, **k):
             return asil(dizin, *a, **k) if dizin == yol.parents[1] else (dizin.is_dir() or asil(dizin), asil(dizin))

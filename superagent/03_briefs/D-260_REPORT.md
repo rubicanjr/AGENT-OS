@@ -39,9 +39,9 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 866/870 | `fc9d0e9fc088afa1eeb56ca1652dc6962fa85f76c7fab932c4f26f05f4e19a82` |
+| `tools/office_pilot.py` | 866/870 | `2e66ca65e030a8032a600b377494fea4622f64e1e44e33e22d932e15f9514559` |
 | `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
-| `tools/test_pilot_tekrar.py` | 313/320 | `ff40dc74d4b92b6fc8873eab970e641eb4e330e370497332e8d058118a765235` |
+| `tools/test_pilot_tekrar.py` | 319/320 | `91221ae71af78223c83b24258ad9e1ed72a6cfa31669022577bea1add1d0b845` |
 | `scripts/ci_regression.txt` | 35/38 | `de2c383d54dc5968987c85d0b223ac4760432edb8faa9730990790bc050a26ed` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
@@ -113,5 +113,5 @@ LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).
 - Bilinen sınır (düşük): eşitleme düşer ve günlük geri kesilemezse kart kalır, sorusu silinir; görev henüz gönderilmemiştir.
 
 ## Delta inceleme (deepseek, `00add4f`: yüksek 1, orta 1, düşük 3) sonrası
-- Y-1 açık: inceleyici kapatmadı. O-2 düzeltildi: soru dizininin izni süreç başına bir kez kurulur (R12, R14). R12 eski kodda düşer; R14 yalnız windows CI'da ölçer. İzin kurulamazsa servis yeniden açılana dek denenmez.
+- Y-1 açık: inceleyici kapatmadı. O-2 düzeltildi: soru dizininin izni süreç başına bir kez kurulur (R12, R14). R12 eski kodda düşer; R14 yalnız windows CI'da ölçer. İzin kurulamazsa sonraki görevde yeniden denenir (`968fe67` incelemesi D-2; R12 bunu da ölçer, eski kodda düşer).
 - D-3, N-1 düzeltildi. D-1 kabul: dizin, günlük kilidini uzatmamak için kilitten önce açılır. LIMIT SUPERSESSION: `test_pilot_tekrar.py` 300->320.
