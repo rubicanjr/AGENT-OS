@@ -1,0 +1,16 @@
+{
+ "decision": "D-260",
+ "builder": "devin",
+ "kriterler": {
+  "brief_uyumu": 5,
+  "test_kapsami": 5,
+  "fail_closed": 5,
+  "olcum_durustlugu": 5,
+  "limit_pay": 3,
+  "dokuman_tutarlilik": 5,
+  "gap_beyani": 5,
+  "trap_raporu": 5
+ },
+ "total": 38,
+ "not": "limit_pay 3: iki dosyada limit supersession. Bagimsiz inceleme YAPILMADI; CI, Windows ve gercek saglayici olculmedi."
+}

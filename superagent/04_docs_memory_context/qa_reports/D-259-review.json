@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-259",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "175a0af0173d2b9d25772cd54ee53358e1bdda1c",
+ "yuksek": 0,
+ "orta": 1,
+ "dusuk": 5,
+ "report_sha256": "cae9f90d344a74afebbd5eb821c6ec5b3b800222dd21412cd9bdde357859c869",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Onceki kayit 300d4f4: yuksek 0 orta 0 dusuk 2; bu kayit prova P-2/P-4 ekini kapsar.",
+ "kanit": [
+  {
+   "komut": "git diff --stat c35ec30 HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git diff c35ec30 HEAD -- scripts/ofis_guncelle.py | head -220",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 145,215p scripts/ofis_guncelle.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def locked\\|def journal\\|UNCERTAIN\\|def append_card\\|def _lock\\|open(\" tools/office_pilot.py | head -60",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 25,60p tools/office_pilot.py; sed -n 360,420p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"AGENT_OS_PILOT_SYNC\\|def sync\\|claim\\|def load\\|def read_cards\" tools/office_pilot.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def stream_path\\|def pull\\|def push\\|AGENT_OS_PILOT_SYNC\\|AGENT_OS_OFFICE_STREAM\" tools/office_stream.py tools/office_pilot.py | head -30",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def lock_file\\|def receipts\\|def regular\\|def scan\" tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 140,200p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 200,240p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def token_dir\" -A 14 tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"def pull\" -A 30 tools/office_sync.py | head -45",
+   "exit": 0
+  }
+ ]
+}
