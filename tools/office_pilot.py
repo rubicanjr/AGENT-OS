@@ -697,10 +697,16 @@ def metin_dizini(path):
     import office_control as control
     with suppress(*ERRORS):
         for directory in (path.parents[2], path.parents[1], path.parent):
-            if not directory.exists():
+            try:
                 directory.mkdir(mode=0o700)
+            except FileExistsError:
+                continue  # baska istek acti; izni acan istek ayarlar
+            try:
                 if control._is_nt():
                     control.protect_directory(directory)
+            except BaseException:
+                directory.rmdir()  # izni ayarlanamayan dizin kalmaz; sonraki istek yeniden acar
+                raise
 
 def metin_yaz(jid, task, text):
     """D-251: soru metni repo DISINDA, makbuzlarla ayni ACL'li yazimla. En iyi caba: hata gorevi etkilemez."""
