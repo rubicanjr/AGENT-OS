@@ -705,8 +705,10 @@ def metin_dizini(path, koru=True):
             except FileExistsError:  # var olan ortak kok (parents[2]) degismez: izni alt dosyalara yayilir
                 kur = directory != path.parents[2] and directory not in IZNI_DENENEN
             if kur and koru and control._is_nt():
+                IZNI_DENENEN.discard(directory)
                 control.protect_directory(directory)
                 IZNI_DENENEN.add(directory)  # yalniz basarida: hata sonraki gorevde yeniden denenir
+    return not (koru and control._is_nt()) or {path.parents[1], path.parent} <= IZNI_DENENEN
 
 def metin_yaz(jid, task, text, koru=True):
     """D-251: soru metni repo DISINDA, makbuzlarla ayni ACL'li yazimla. En iyi caba: hata gorevi etkilemez."""
@@ -752,10 +754,11 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
             or type(acu) is not int or not 1 <= acu <= ACU_TAVAN):
         raise ValueError("bad_general_submission")
     yazan = []
-    metin_dizini(metin_yolu(journal_id(), task))
+    hazir = metin_dizini(metin_yolu(journal_id(), task))
     def soru():  # D-260: journal kilidi icinde, claim'den hemen once; yalniz kimligi ilk alan yazar (ACL kilit oncesi)
-        yazan.append(task)
-        metin_yaz(journal_id(), task, text, koru=False)
+        if hazir:
+            yazan.append(task)
+            metin_yaz(journal_id(), task, text, koru=False)
     try:
         return _gonder(task, sha256(text.encode("utf8")).hexdigest(), remote_master_sha,
                        lambda sha: request_body_genel(task, text, acu, sha=sha), fetch, approved, soru, yazan.clear)

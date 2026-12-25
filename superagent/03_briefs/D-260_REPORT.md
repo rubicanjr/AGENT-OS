@@ -39,14 +39,14 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 865/870 | `231e7c41d35e03d20f51f7e028becfd6151a84e0ee38cee85b7f28727cf9de63` |
+| `tools/office_pilot.py` | 868/880 | `d47f33aa55f92ce1fce7c5c6078dc160bf381304bc78eba7b0c594ca983ca95a` |
 | `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
-| `tools/test_pilot_tekrar.py` | 318/320 | `cd3147d3486e329716ff3346bbc9b0a1d48b7e5ebb1fb5806adab2bf3e68d9ad` |
-| `scripts/ci_regression.txt` | 35/38 | `b78367379cf3d705e3ae3e03710a0eb89fc70909905ad05fabf71c2568f31088` |
+| `tools/test_pilot_tekrar.py` | 329/345 | `09241ba35bf0ebcd189ad40bd09aa8eccd0563fee3aee642c7f54164b5dd40a4` |
+| `scripts/ci_regression.txt` | 35/38 | `ddc2805400847dc8654668040c654e23dbb54ce1bb0c55f9ffd779a9c5a2c192` |
 | `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
 | `superagent/03_briefs/D-260_BRIEF.md` | 76/130 | `e8022f4e141a03d5ace403bc0a815f958aa82cfd4393c25c1ff7e526158db612` |
-| `superagent/03_briefs/D-260_allowlist.json` | 59/80 | `4d7aa2f1255b779fd3d4e383af7c8bfe46d52753334d736dea8a471c6138d670` |
+| `superagent/03_briefs/D-260_allowlist.json` | 59/80 | `0f6d1a566155e087f26b19fc4e5b3681463d20d3735a448c6be5155693e348b2` |
 | `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `eece664c49d030332260b67e9467710d2ecdc850622cde85596c197fcf4f5a19` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
@@ -116,4 +116,4 @@ LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).
 - Y-1 açık: inceleyici kapatmadı. O-2 düzeltildi: soru dizininin izni süreç başına bir kez kurulur (R12, R14). R12 eski kodda düşer; R14 yalnız windows CI'da ölçer. İzin kurulamazsa sonraki görevde yeniden denenir (`968fe67` incelemesi D-2; R12 bunu da ölçer, eski kodda düşer).
 - D-3, N-1 düzeltildi. D-1 kabul: dizin, günlük kilidini uzatmamak için kilitten önce açılır. LIMIT SUPERSESSION: `test_pilot_tekrar.py` 300->320.
 ## Ön çürütme düzeltmeleri (ORTA-1, DÜŞÜK-1; `d803513` üstü)
-- ORTA-1: `metin_dizini(path, koru=True)` / `metin_yaz(..., koru=False)` ile kilit içinde yalnız `mkdir` koşar, ACL yalnız kilit öncesi denenir (`IZNI_DENENEN` yalnız başarıda). DÜŞÜK-1: `_gonder(..., yazildi=yazan.clear)` `append_card` dönüşünde hemen çağrılır; `append_card` öncesi/sırası (`fsync` dahil) hatalarda dayanıklılık doğrulanmadığından ve `POST=0` olduğundan soru silinir (kart `report` SHA256'sı çatışmayı yine engeller). R15–R16 önce-FAIL/sonra-PASS (16/16), 4/4 mutasyon ve 35/35 regresyon BUILDER ölçümüdür, inceleyici yeniden koşmadı; Windows `UNVERIFIED`. `de162030` incelemesi (yüksek 1, orta 2, düşük 4): Y-1/O-1/D-2 açık, bu head'in kaydı yeni incelemeden sonra yazılır. O-2 açık gap: ACL kurulamazsa dizin o görevde miras izinle kalır, soru dosyası kendi ACL'siyle yazılır. D-1 beyanlı sınır. D-3/D-4: allowlist (`cors_H18_H23`, R16) ve sayıların kaynağı düzeltildi.
+- ORTA-1: `metin_dizini(path, koru=True)` / `metin_yaz(..., koru=False)` ile kilit içinde yalnız `mkdir` koşar, ACL yalnız kilit öncesi denenir (`IZNI_DENENEN` yalnız başarıda). DÜŞÜK-1: `_gonder(..., yazildi=yazan.clear)` `append_card` dönüşünde hemen çağrılır; `append_card` öncesi/sırası (`fsync` dahil) hatalarda dayanıklılık doğrulanmadığından ve `POST=0` olduğundan soru silinir (kart `report` SHA256'sı çatışmayı yine engeller). R15–R16 önce-FAIL/sonra-PASS (16/16), 4/4 mutasyon ve 35/35 regresyon BUILDER ölçümüdür, inceleyici yeniden koşmadı; Windows `UNVERIFIED`. `de162030` incelemesi (yüksek 1, orta 2, düşük 4): Y-1/O-1/D-2 açık, bu head'in kaydı yeni incelemeden sonra yazılır. O-2 kapatıldı (seçenek a): Windows'ta `protect_directory` başarısız olursa `metin_dizini()` `False` döner ve `submit_general` soru metnini diske yazmaz; görev normal gider (`409` karttaki `report` SHA256'sıyla korunur, `office_pilot_review` `'istenemez'` gösterir, sonraki görev ACL'yi yeniden dener). R17 önce-FAIL/sonra-PASS (17/17) + 2/2 mutasyon KILLED; LIMIT SUPERSESSION: `office_pilot` 870→880, `test_pilot_tekrar` 320→345, `D-260_REPORT` 120→135. Gerçek Windows ACL davranışı UNVERIFIED. D-1 beyanlı sınır. D-3/D-4: allowlist (`cors_H18_H23`, R16) ve sayıların kaynağı düzeltildi.

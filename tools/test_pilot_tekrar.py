@@ -305,6 +305,17 @@ class TekrarTests(unittest.TestCase):
         self.temiz()
         with patch.object(pilot, "append_card", side_effect=OSError("fsync_fail")), self.assertRaises(OSError): self.gonder()
         self.assertFalse(self.metin().exists())
+    def test_r17_acl_hatasinda_metin_yazilmaz(self):
+        pilot.IZNI_DENENEN.clear(); cagri = []
+        yaz = lambda p, v, owner=True: (Path(p).write_text(v, "ascii"), True)[1]
+        def acl(p):
+            cagri.append(p.name)
+            if len(cagri) <= 2: raise subprocess.CalledProcessError(1, ["icacls"])
+        with patch.object(control, "_is_nt", return_value=True), patch.object(control, "protect_directory", acl), patch.object(control, "_win_acl_write", yaz):
+            self.assertEqual((self.gonder()["state"], self.post, self.metin().exists()), ("IN_PROGRESS", 1, False))
+            with self.assertRaises(pilot.Conflict): pilot.submit_general("GEN-01", "baska metin", 1)
+            self.temiz(); self.assertEqual(self.gonder("GEN-02")["state"], "IN_PROGRESS")
+            self.assertEqual((self.metin("GEN-02").exists(), self.okunan("GEN-02")), (True, SORU))
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--servis"]:
