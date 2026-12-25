@@ -21,19 +21,11 @@
    "exit": 0
   },
   {
-   "komut": "sha256sum superagent/03_briefs/D-277_INDEPENDENT_REVIEW.md superagent/03_briefs/D-277_REPORT.md office3d/office3d_console.js office3d/office3d_anim.js tools/office_pilot_durum.py tools/test_pilot_durum.py scripts/office3d_d277_test.mjs scripts/ci_verify.sh scripts/ci_regression.txt scripts/office_verifier_d277.ps1 superagent/03_briefs/D-277_BRIEF.md superagent/03_briefs/D-277_allowlist.json superagent/04_docs_memory_context/qa_reports/D-277.json",
-   "exit": 0
-  },
-  {
    "komut": "grep -n \"D-277\" superagent/00_charter/DECISION_LOG.md",
    "exit": 1
   },
   {
    "komut": "python3 tools/test_pilot_durum.py --self-test",
-   "exit": 0
-  },
-  {
-   "komut": "wc -l office3d/office3d_console.js office3d/office3d_anim.js tools/office_pilot_durum.py tools/test_pilot_durum.py scripts/office3d_d277_test.mjs scripts/ci_verify.sh scripts/ci_regression.txt scripts/office_verifier_d277.ps1 superagent/03_briefs/D-277_BRIEF.md superagent/03_briefs/D-277_allowlist.json superagent/03_briefs/D-277_REPORT.md superagent/03_briefs/D-277_INDEPENDENT_REVIEW.md superagent/04_docs_memory_context/qa_reports/D-277.json superagent/04_docs_memory_context/qa_reports/D-277-review.json superagent/00_charter/DECISION_LOG.md",
    "exit": 0
   },
   {
