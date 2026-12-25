@@ -1,0 +1,73 @@
+{
+ "decision": "D-264",
+ "unfrozen": [
+  "tools/office_pilot_durdur.py",
+  "tools/office_pilot.py",
+  "tools/office_control.py",
+  "office3d/office3d_console.js",
+  "tools/test_pilot_iz.py",
+  "tools/test_pilot_durdur.py",
+  "scripts/office3d_d264_test.mjs",
+  "scripts/ci_verify.sh",
+  "scripts/ci_regression.txt",
+  "scripts/ci_protected_paths.txt",
+  "scripts/office_verifier_d264.ps1",
+  "superagent/10_operations_runbooks/D-210_PILOT.md",
+  "superagent/03_briefs/D-264_BRIEF.md",
+  "superagent/03_briefs/D-264_allowlist.json",
+  "superagent/03_briefs/D-264_REPORT.md",
+  "superagent/03_briefs/D-264_INDEPENDENT_REVIEW.md",
+  "superagent/04_docs_memory_context/qa_reports/D-264.json",
+  "superagent/04_docs_memory_context/qa_reports/D-264-review.json",
+  "superagent/00_charter/DECISION_LOG.md"
+ ],
+ "unfreeze_scope": {
+  "tools/office_pilot_durdur.py": "Yalniz iz_yolu, iz_birak, kayit ve SONUC okuyan yerlerin kayit'a baglanmasi; DELETE sayisi, kimlik ve sure kurallari degismez.",
+  "tools/office_pilot.py": "Yalniz _gonder icinde sha_al hatasina gonderilmedi isareti; istisna turu ve akis degismez.",
+  "tools/office_control.py": "Yalniz GONDERIM metinleri ve pilot 503 yanitinin tail alani; kod ve error degeri degismez.",
+  "office3d/office3d_console.js": "Yalniz dugme sirasi, metin sonundaki satir sonu ve onaylanan pilot isteginin uyari metni.",
+  "tools/test_pilot_iz.py": "Yeni cevrimdisi testler I1-I6, G1-G5; saglayici sahte.",
+  "tools/test_pilot_durdur.py": "Yalniz izsiz yardimcisi ve R15, R21'de unut -> izsiz; beklenen degerler degismez.",
+  "scripts/office3d_d264_test.mjs": "Yeni konsol testleri Q1-Q5, B1-B7.",
+  "scripts/ci_verify.sh": "Yalniz office3d_d264_test satiri.",
+  "scripts/ci_regression.txt": "Yalniz test_pilot_iz 11 satiri; silme ve azaltma yok.",
+  "scripts/ci_protected_paths.txt": "Yalniz yeni test dosyasi; silme yok.",
+  "scripts/office_verifier_d264.ps1": "D-139 sablonu, yalniz karar kimligi.",
+  "superagent/10_operations_runbooks/D-210_PILOT.md": "Yalniz Durdur bolumu 4. adim: iz yeniden acilista kalir.",
+  "superagent/03_briefs/D-264_BRIEF.md": "Karar ve tasarim.",
+  "superagent/03_briefs/D-264_allowlist.json": "Yazma kapsami.",
+  "superagent/03_briefs/D-264_REPORT.md": "Olcum ve gap kaydi.",
+  "superagent/03_briefs/D-264_INDEPENDENT_REVIEW.md": "Bagimsiz inceleme, ozgun bayt.",
+  "superagent/04_docs_memory_context/qa_reports/D-264.json": "Builder oz degerlendirmesi.",
+  "superagent/04_docs_memory_context/qa_reports/D-264-review.json": "Inceleme kaydi.",
+  "superagent/00_charter/DECISION_LOG.md": "Yalniz sona D-264 satiri; LIMIT SUPERSESSION beyani dahil."
+ },
+ "limits": {
+  "tools/office_pilot_durdur.py": 335,
+  "tools/office_pilot.py": 870,
+  "tools/office_control.py": 785,
+  "office3d/office3d_console.js": 770,
+  "tools/test_pilot_iz.py": 240,
+  "tools/test_pilot_durdur.py": 630,
+  "scripts/office3d_d264_test.mjs": 120,
+  "scripts/ci_verify.sh": 90,
+  "scripts/ci_regression.txt": 38,
+  "scripts/ci_protected_paths.txt": 54,
+  "scripts/office_verifier_d264.ps1": 135,
+  "superagent/10_operations_runbooks/D-210_PILOT.md": 165,
+  "superagent/03_briefs/D-264_BRIEF.md": 130,
+  "superagent/03_briefs/D-264_allowlist.json": 80,
+  "superagent/03_briefs/D-264_REPORT.md": 140,
+  "superagent/03_briefs/D-264_INDEPENDENT_REVIEW.md": 400,
+  "superagent/04_docs_memory_context/qa_reports/D-264.json": 32,
+  "superagent/04_docs_memory_context/qa_reports/D-264-review.json": 110,
+  "superagent/00_charter/DECISION_LOG.md": 370
+ },
+ "frozen": [
+  "* (unfrozen disindaki tum yollar)"
+ ],
+ "tests": [
+  "office_stream",
+  "journal_sha_unchanged"
+ ]
+}

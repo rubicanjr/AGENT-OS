@@ -57,6 +57,10 @@ ERROR_GUIDANCE = {
     "bad_pilot": ("pilot_payload_invalid", "Pilot istegi sozlesme disi: istek bicimi zincir sozlesmesinde tanimli."),
     "decision_mismatch": ("decision_context_mismatch", "Karar kimligi baglamla uyusmuyor: istek kimligi kart kaydiyla eslesmedi."),
 }
+# D-264: "kesin" yalniz _gonder'in claim'den onceki hatasinda; digerlerinde saglayiciya ulasilmis olabilir.
+GONDERIM = {"kesin": "Gönderilmedi: sağlayıcıya istek gitmedi. Bağlantıyı denetleyin; aynı görev numarasıyla yeniden gönderebilirsiniz.",
+            "onaysiz": "Bu istek gönderilmedi. Görev kaydı okunamadığı için daha önce gönderildi mi bilinmiyor.",
+            "bilinmiyor": "Gönderildi mi bilinmiyor. Yeniden göndermeyin; karta ve sağlayıcı ekranına bakın."}
 GIT_STEP_GUIDANCE = ("git_step_failed", "Git adimi tamamlanamadi: depo durumunu yerelde olcun; tail alaninda komut ciktisi var.")
 
 def _guide(obj):
@@ -270,7 +274,7 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
         reviewing = body.get("mode") == "review"
         inspecting = body.get("mode") == "inspect"  # D-251: sonucu ayri oturumda incelet
         stopping = body.get("mode") == "stop"  # D-254: kartin saglayici oturumunu sonlandir
-        genel = isinstance(task_id, str) and pilot.TASK_GEN.fullmatch(task_id) is not None
+        genel, gonderim = isinstance(task_id, str) and pilot.TASK_GEN.fullmatch(task_id) is not None, "onaysiz"
         fields = {"kind", "task_id", "decision_id"}
         if closing:
             fields.update(pilot.CLOSE_FIELDS, {"mode"}, {"bitis"} & set(body))
@@ -341,6 +345,7 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                 if approval:
                     return approval
             if not closing and not reviewing:
+                gonderim = "bilinmiyor"
                 if inspecting:
                     card = pilot_review.submit(task_id, approved=window)
                 elif genel:
@@ -351,8 +356,9 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
             return 409, {"error": "pilot_busy"}
         except pilot.Conflict:
             return 409, {"error": "task_text_conflict", "tail": "Bu görev numarası başka bir metinle kullanılmış; yeni numara verin."}
-        except pilot.ERRORS:
-            return 503, {"error": "pilot_unavailable"}
+        except pilot.ERRORS as exc:
+            tail = GONDERIM["kesin" if getattr(exc, "gonderilmedi", False) else gonderim]
+            return 503, {"error": "pilot_unavailable", **({} if closing or reviewing or stopping or not genel else {"tail": tail})}
         return 200, {"kind": kind, "exit": int(card["state"] == "ON_HOLD"), "card": card}
     if kind not in INTENTS: return reject("kind_not_allowed")
     did = body.get("decision_id", "")

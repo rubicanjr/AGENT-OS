@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-264",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "2f49149503e9aa7ad5c71ae5897cd310cdffa8c4",
+ "yuksek": 0,
+ "orta": 2,
+ "dusuk": 5,
+ "report_sha256": "a7d12e06d84a0bf5194fed631a5c58724a4359b4f4d9224f34c17ec95e5a2e53",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Tek tur.",
+ "kanit": [
+  {
+   "komut": "git diff --stat 490999822a6891c7494b512d8507463b4da7a525...HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -3 HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"metin_dizini\\|def journal_id\\|TASK_GEN\\s*=\\|def token_dir\" tools/office_pilot.py tools/office_control.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 360,420p office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"engel(\\|vaka_uygun(\\|def kapat\\|task_id\" tools/office_control.py | sed -n 1,60p",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"closeButton\\|hideClose\\|stopButton.hidden\\|inspectButton.hidden\" office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"token_dir\\|TDIR_ENV\\|setUp\\|tempfile\" tools/test_pilot_durdur.py | sed -n 1,40p",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"^ERRORS\\|^TASK \\|^TASK=\\|^TASK_GEN\\|def metin_dizini\" -A6 tools/office_pilot.py | sed -n 1,40p",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 118,135p tools/office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"TDIR_ENV\\|def setUp\" -A8 tools/test_pilot_kilit.py | sed -n 1,30p",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n 280,360p office3d/office3d_console.js",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"TDIR_ENV\\|mkdtemp\\|tempfile\" tools/test_pilot_kilit.py tools/test_pilot_durdur.py | head -20",
+   "exit": 0
+  }
+ ]
+}
