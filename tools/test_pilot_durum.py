@@ -126,7 +126,9 @@ class DurumTests(unittest.TestCase):
     def test_r12_yetki_bekleme_suresi(self):
         """D-277: ekrandaki sure kurtarma beklemesiyle ayni; sure dolana kadar metin degismez, sonra okuma kendiliginden donur."""
         dk = kurtarma.SINIR["yetki"][1] // 60
+        tavan_saat = kurtarma.SINIR["yetki"][0] * kurtarma.SINIR["yetki"][1] // 3600
         self.assertIn(f"{dk} dk arayla yeniden dener", durum.HATA["yetki"])
+        self.assertIn(f"{tavan_saat} saat sonra durur", durum.HATA["yetki"])
         self.assertIn("OFIS_KAPAT, sonra OFIS_AC", durum.HATA["yetki"])
         self.gonder()
         for kod in (401, 403):
