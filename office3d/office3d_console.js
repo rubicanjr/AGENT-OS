@@ -377,6 +377,7 @@ function showPilot(card, target) {
     "Doğrulanan dosyalar  " + card.files.length + " / 14",
     card.report, card.server
   ];
+  if (Array.isArray(target?.calisma)) lines.push("", "Çalışma durumu", ...target.calisma);
   if (stop) lines.push("", stopText(stop));
   if (target?.stop_review) lines.push("", "İnceleme durduruldu; karar yarım olabilir, dayanak almayın.");
   if (card.state === "SCHEDULED") lines.push("", "Oturum kimliği henüz bilinmiyor; Durdur kullanılamaz, sağlayıcı ekranına bakın.");

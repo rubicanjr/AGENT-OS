@@ -13,6 +13,8 @@ import office_pairing
 import office_pilot as pilot
 import office_pilot_durdur as durdur
 import office_pilot_review as pilot_review
+try: import office_pilot_durum as durum  # D-255: yalniz ekran bilgisi; yuklenemezse /pilot onsuz calisir
+except Exception: durum = None
 from contextlib import nullcontext
 PY, TOKEN = sys.executable, ""; HOST, PORT, ORIGIN = "127.0.0.1", 8767, "http://127.0.0.1:8899"
 HEALTH_URL, TIMEOUT, TAIL, MAXBODY = "http://127.0.0.1:8765/health", 120, 40, 8192; DID_RE, TASK_RE = re.compile(r"^D-[0-9]{3}$"), re.compile(r"^[A-Za-z0-9_.\-]{1,24}$")
@@ -45,6 +47,7 @@ ERROR_GUIDANCE = {
     "origin_denied": ("origin_not_allowed", "Origin basligi izinli degil: izinli koken servis yapilandirmasinda tanimli."),
     "closure_conflict": ("closure_already_exists", "Bu kart icin kapanis kaydi zaten var: kapanis adimi daha once tamamlanmis."),
     "approval_expired": ("approval_window_passed", "Kapanis onayi dogrulanamadi: onay penceresi dolmus veya istek onay verilen icerikten farkli."),
+    "task_text_conflict": ("new_task_id", "Bu gorev numarasi baska bir metinle kullanilmis; yeni numara verin."),
     "pilot_busy": ("pilot_submission_in_flight", "Zincir mesgul: eszamanli tek islem yurutur ve su anda baska bir istek isleniyor."),
     "pilot_unavailable": ("journal_unreadable", "Zincir kaydi okunamiyor: kayd okunabilirligi ofis_doktor.ps1 ile olculur."),
     "intent_failed": ("intent_internal_error", "Ic hata ayrintisi olay kaydinda tutulur: servis sagligi ofis_doktor.ps1 ile olculur."),
@@ -346,6 +349,8 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
                     card = pilot.submit(task_id, approved=window)
         except pilot.Busy:
             return 409, {"error": "pilot_busy"}
+        except pilot.Conflict:
+            return 409, {"error": "task_text_conflict", "tail": "Bu görev numarası başka bir metinle kullanılmış; yeni numara verin."}
         except pilot.ERRORS:
             return 503, {"error": "pilot_unavailable"}
         return 200, {"kind": kind, "exit": int(card["state"] == "ON_HOLD"), "card": card}
@@ -479,7 +484,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(503, {"error": "pilot_unavailable"})
             try:
                 card, target, _ = pilot.lookup(task_id)
-                return self._send(200 if card else 404, {"card": card, **(target or {}), **durdur.alanlar(card)})
+                ek = durdur.alanlar(card)
+                return self._send(200 if card else 404, {"card": card, **(target or {}), **ek,
+                    **({"calisma": durum.satirlar(card, target, ek.get("stop"))} if card and durum else {})})
             except pilot.ERRORS:
                 return self._send(503, {"error": "pilot_unavailable"})
         if pair:
@@ -722,7 +729,7 @@ def self_test():
         chk("C58 dinamik git_*_failed rehberligi: git_step_failed + govde korunuyor", g42.get("next_step") == "git_step_failed" and g42.get("error") == "git_add_failed" and g42.get("tail") == "x")
         chk("C59 bilinmeyen error dokunulmaz: tablo disi deger ciplak kalir (fail-closed degismez)", _guide({"error": "tabloda_olmayan"}) == {"error": "tabloda_olmayan"})
         chk("C60 basari yanitina dokunulmaz: error'suz govde bayt-ayni gecer", _guide({"kind": "status", "rows": []}) == {"kind": "status", "rows": []})
-        donmus45 = {"unauthorized", "pairing_failed", "not_found", "method_not_allowed", "json_required", "bad_body", "bad_json", "bad_message", "message_contains_secret", "bad_text", "reserved_pilot_task", "bad_task_id", "bad_action", "bad_role", "bad_status", "bad_detail", "module_not_allowed", "isolated_session_required", "invalid_pilot", "origin_denied", "closure_conflict", "approval_expired", "pilot_busy", "pilot_unavailable", "intent_failed", "timeout", "kind_not_allowed", "bad_decision_id", "bad_pilot", "decision_mismatch"}
+        donmus45 = {"unauthorized", "pairing_failed", "not_found", "method_not_allowed", "json_required", "bad_body", "bad_json", "bad_message", "message_contains_secret", "bad_text", "reserved_pilot_task", "bad_task_id", "bad_action", "bad_role", "bad_status", "bad_detail", "module_not_allowed", "isolated_session_required", "invalid_pilot", "origin_denied", "closure_conflict", "approval_expired", "pilot_busy", "task_text_conflict", "pilot_unavailable", "intent_failed", "timeout", "kind_not_allowed", "bad_decision_id", "bad_pilot", "decision_mismatch"}
         ham45 = (ROOT / "tools" / "office_control.py").read_text(encoding="utf-8"); tbl45 = ham45[ham45.index("ERROR_GUIDANCE = {"):ham45.index("GIT_STEP_GUIDANCE")]
         kaynak45 = "\n".join(s for s in ham45.replace(tbl45, "").splitlines() if "donmus45" not in s)
         import re as re45

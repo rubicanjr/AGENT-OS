@@ -31,6 +31,7 @@ tools/approvals.py
 tools/exec_policy.json
 tools/test_office_pilot.py
 tools/test_pilot_genel.py
+tools/test_pilot_tekrar.py
 tools/office_pilot_review.py
 tools/test_pilot_inceleme.py
 tools/office_pilot_kurtarma.py
@@ -39,6 +40,8 @@ tools/office_pilot_durdur.py
 tools/test_pilot_durdur.py
 tools/office_pilot_kilit.py
 tools/test_pilot_kilit.py
+tools/office_pilot_durum.py
+tools/test_pilot_durum.py
 tools/workflow_pin_check.py
 tools/office_pilot_sync.py
 tools/office_pilot_cloud.py

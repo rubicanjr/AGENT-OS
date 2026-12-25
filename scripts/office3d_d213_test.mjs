@@ -287,4 +287,36 @@ timers.delete(early);
 time += 1999;
 early();
 check("early timer rearmed", reads === 3 && timers.size === 1);
+// D-255 R12: "Calisma durumu" yalniz bilgi verir; dugmeler alan varken ve yokken ayni.
+const sent = [];
+let served;
+globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/pair")) return response({ session: "fixture" });
+  if (url.endsWith("/intents")) return response({ kinds: [] });
+  const body = JSON.parse(init.body);
+  if (url.endsWith("/pilot")) return response(body.detail ? { summary: "x", detail_nonce: "n", summary_sha256: "d".repeat(64) }
+    : body.review ? { durum: "yok" } : served);
+  sent.push(body);
+  return response({ needs_confirm: true, approval: "fixture" });
+};
+globalThis.window = { confirm: () => true, prompt: label => label.includes("kesin") ? "terminated" : "case-7" };
+await consoleModule.pair("fixture");
+const lines = ["Süre  5 dk", "Durum  <img src=x onerror=alert(1)>"], shownCard = "\n\nÇalışma durumu\n" + lines.join("\n");
+for (const [id, state, verification] of [["GEN-01", "IN_PROGRESS", "pending"], ["GEN-01", "ON_HOLD", "builder_stopped"],
+  ["GEN-01", "WAITING_DECISION", "operator_review"], ["D205-A1", "IN_PROGRESS", "pending"], ["GEN-R-01", "IN_PROGRESS", "pending"]]) {
+  const row = [state, id, "D-209", "BUILDER", "OK"], seen = [];
+  for (const calisma of [undefined, "metin", null, lines]) {
+    served = { card: { task_id: id, state, verification, source_sha: "a".repeat(40), session_id: "devin-" + "3".repeat(32), files: [],
+      server: id.startsWith("GEN") ? "genel-serit-v1" : "serve.py" }, event_seq: 2, journal_id: "b".repeat(64), event_sha256: "c".repeat(64), calisma };
+    syncBoard(reconcile(snapshot([row]))); selectTask(null); selectTask(row);
+    for (let i = 0; i < 12; i++) await new Promise(resolve => setImmediate(resolve));
+    seen.push([ui.pilot.textContent, ui.pilot.children.map(b => b.textContent + ":" + b.hidden).join()]);
+  }
+  check("R12 bolum ve duz metin " + id + " " + state, seen[3][0].includes(shownCard) && ui.pilot.children.every(b => b.text !== lines[1]));
+  check("R12 alan yok veya bozuk: kart ayni " + id + " " + state, seen[0][0].includes(id) && !seen[0][0].includes("Çalışma durumu")
+    && seen[0][0] === seen[1][0] && seen[0][0] === seen[2][0] && seen[3][0].replace(shownCard, "") === seen[0][0]);
+  check("R12 dugmeler ayni " + id + " " + state, seen[0][1].includes("Durdur:") && seen.every(s => s[1] === seen[0][1]));
+  if (state === "ON_HOLD") await ui.closePilot.listeners.click();
+}
+check("R12 calisma istege geri gonderilmez", sent.length > 0 && sent.every(b => !("calisma" in b)));
 console.log("[SUMMARY] pass=" + passed);
