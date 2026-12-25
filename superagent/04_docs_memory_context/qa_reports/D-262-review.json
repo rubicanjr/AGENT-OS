@@ -1,0 +1,64 @@
+{
+ "decision_id": "D-262",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "35cef3a570ec83b57c2781fd0d3be94380243c15",
+ "yuksek": 0,
+ "orta": 0,
+ "dusuk": 4,
+ "report_sha256": "c9b1219695a0a53dd1746fb915396790600863d1245c9417cf8710e336c53068",
+ "session_url": "https://app.devin.ai/sessions/2d67c87aa6f042699de0723dba890b7b",
+ "reviewer_model": "deepseek-v4.1-flash (inference.freepi.ai, devin reviewbot cok-turlu)",
+ "builder_model": "devin/swe-2.1",
+ "not": "Windows sure kazanci PR kosusunda olculecek.",
+ "kanit": [
+  {
+   "komut": "git diff --stat 31e03e50082c8cdcfb89a7ff5fcfab11793c9123...35cef3a570ec83b57c2781fd0d3be94380243c15",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"test_office_pilot\\|test_pilot_genel\" scripts/ci_regression.txt scripts/ci_verify.ps1 scripts/ci_verify.sh",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,90p' scripts/ci_verify.ps1",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '255,300p' tools/test_office_pilot.py",
+   "exit": 0
+  },
+  {
+   "komut": "diff scripts/office_verifier_d139.ps1 scripts/office_verifier_d262.ps1",
+   "exit": 1
+  },
+  {
+   "komut": "wc -l scripts/ci_verify.ps1 tools/test_office_pilot.py scripts/office_verifier_d262.ps1 superagent/03_briefs/D-262_BRIEF.md superagent/03_briefs/D-262_allowlist.json superagent/03_briefs/D-262_REPORT.md superagent/04_docs_memory_context/qa_reports/D-262.json superagent/00_charter/DECISION_LOG.md",
+   "exit": 0
+  },
+  {
+   "komut": "python3 scripts/verifier_copy_check.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"PILOT_COLLECT_INTERVAL\\|time.sleep\\|2400\\|budget\" tools/office_pilot_cloud.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '50,115p' tools/office_pilot_cloud.py",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"timeout-minutes\\|name:\\|ci_verify\\|ci_regression\\|asgari\\|42\" .github/workflows/verify.yml scripts/ci_verify.sh | head -60",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"G20\\|G21\\|regression\\|asgari\\|ci_regression\" scripts/ci_gate.py | head -40",
+   "exit": 0
+  },
+  {
+   "komut": "grep -n \"tests\\|allowlist\" scripts/ci_gate.py | head -40",
+   "exit": 0
+  }
+ ]
+}
