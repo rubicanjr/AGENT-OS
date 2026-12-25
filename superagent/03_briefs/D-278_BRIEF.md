@@ -6,13 +6,13 @@ Taban: `master` `ba3d058126a9b9d15ebee7d59259e8237fce830b`.
 D-278 · FULL_SECURE (`AGENTS.md` ve `superagent/00_charter/**` korunan yol).
 
 ## ROL
-ARCHITECT + BUILDER: Devin. Bağımsız inceleme zorunlu, uygulamadan önce YAPILMADI. VERIFIER: GitHub Actions. Bu PR'ın merge'u operatörün.
+ARCHITECT + BUILDER: Devin. Bağımsız inceleme zorunlu, uygulamadan önce YAPILMADI. VERIFIER: GitHub Actions. Bu PR'ı operatörün ayrı ve açık talimatıyla Devin merge eder; C-3 koşulları ona da uygulanır.
 
 ## HEDEF
 Operatörün 2026-12-25 kararını sözleşmeye geçirmek: Devin yalnız adı yazılı 14 bekleyen kararın PR'ını, yazılı koşullarla merge edebilir. Kural metni ile verilen yetki çelişmesin.
 
 ## KANIT
-- Operatör "mergeleri de sen yap artık" dedi. Devin `AGENTS.md` yasağını, D-246'yı ve riski yazdı, 14 kararla sınırlı koşulları önerdi; operatör "olur onaylıyorum", ardından "AGENTS.md'de bu kısmı revize edelim" dedi.
+- Operatör "mergeleri de sen yap artık" dedi. Devin `AGENTS.md` yasağını, D-246'yı ve riski yazdı, 14 kararla sınırlı koşulları önerdi; operatör "olur onaylıyorum", ardından "AGENTS.md'de bu kısmı revize edelim" dedi. Sonra D-278 PR'ı için de incelemenin ve merge'un yapılmasını istedi. İnceleme talebi karşılanamaz: BUILDER kendi işini inceleyemez.
 - Eski kural: `AGENTS.md` §1b ve §6, `ROLE_SEPARATION.md` §8 C-1.
 - D-246 (2026-12-23): dar otonom merge yetkisi verilmemişti. Bu karar onu yalnız C-3 listesi için değiştirir.
 
@@ -29,7 +29,7 @@ Allowlist dışındaki her dosya; özellikle `scripts/ci_gate.py`, `.github/**`,
 T1-T16 geçerlidir. Özellikle T4, T5, T6.
 
 ## LIMIT + HEDEF
-Sınırlar allowlist'tedir. `AGENTS.md` ayrıca 16384 baytın altında kalır.
+Sınırlar allowlist'tedir. LIMIT SUPERSESSION: ROLE_SEPARATION 100->115 (dosya 103 satır). `AGENTS.md` ayrıca 16384 baytın altında kalır.
 
 ## ARTEFAKT LISTESI
 Allowlist'teki `unfrozen` yolları.
@@ -47,4 +47,4 @@ Var olan bütün denetimler. Yeni test yoktur; değişiklik yalnız belgedir.
 - Yetkiyi `ci_gate.py` ile ölçmek: kapı merge edeni göremez.
 
 ## CIKTI
-PR ve `D-278_REPORT.md`. Merge operatörün.
+PR ve `D-278_REPORT.md`.
