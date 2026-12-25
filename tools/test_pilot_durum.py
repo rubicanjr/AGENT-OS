@@ -123,6 +123,24 @@ class DurumTests(unittest.TestCase):
         kart = dict(task_id="GEN-01", state="ON_HOLD", verification="yeni_kod", session_id=SID)
         self.assertEqual(durum.satirlar(kart, None), ["Süre  bilinmiyor", "Durum  Bilinmeyen durum"])
 
+    def test_r12_yetki_bekleme_suresi(self):
+        """D-277: ekrandaki sure kurtarma beklemesiyle ayni; sure dolana kadar metin degismez, sonra okuma kendiliginden donur."""
+        dk = kurtarma.SINIR["yetki"][1] // 60
+        tavan_saat = kurtarma.SINIR["yetki"][0] * kurtarma.SINIR["yetki"][1] // 3600
+        self.assertIn(f"{dk} dk arayla yeniden dener", durum.HATA["yetki"])
+        self.assertIn(f"{tavan_saat} saat sonra durur", durum.HATA["yetki"])
+        self.assertIn("OFIS_KAPAT, sonra OFIS_AC", durum.HATA["yetki"])
+        self.gonder()
+        for kod in (401, 403):
+            self.oku(CALISIYOR)
+            self.oku(red(kod))
+            for gecen in (0, 121, dk * 60 - 1):
+                self.an += gecen
+                self.assertEqual(self.son(), "Durum  " + durum.HATA["yetki"], (kod, gecen))
+                self.an -= gecen
+        self.oku(CALISIYOR)
+        self.assertEqual(self.son(), CALISIR)
+
     def test_r05_sessizlik_sinirlari(self):
         self.gonder()
         self.assertEqual(self.calisma()[1:], ["Son başarılı okuma  henüz yok", "Durum  İlk okuma bekleniyor"])  # servis 10000 sn'lik, kart yeni

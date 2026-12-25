@@ -116,7 +116,7 @@ export function step(m, dt) {
     m.x = lerp(m.fx, m.tx, e); m.z = lerp(m.fz, m.tz, e);
   }
   m.walked += Math.max(0, dt);
-  if (m.t >= 1) { m.x = m.tx; m.z = m.tz; m.posing = 0; }   // varis: poz gecisi simdi baslar
+  if (m.t >= 1) { m.x = m.tx; m.z = m.tz; m.posing = 0; m.posePrev = "stand"; }   // varis: poz gecisi simdi, ayaktan baslar (D-277)
   return m.t < 1;
 }
 

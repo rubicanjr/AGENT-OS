@@ -1,0 +1,16 @@
+{
+ "decision": "D-277",
+ "builder": "devin",
+ "kriterler": {
+  "brief_uyumu": 5,
+  "test_kapsami": 5,
+  "fail_closed": 5,
+  "olcum_durustlugu": 5,
+  "limit_pay": 3,
+  "dokuman_tutarlilik": 3,
+  "gap_beyani": 5,
+  "trap_raporu": 5
+ },
+ "total": 36,
+ "not": "limit_pay 3: en dar pay ci_verify.sh 4 satir (86/90), ci_regression.txt 9 satir; limit asimi yok. dokuman_tutarlilik 3: REPORT bu ayrik agaca guncellendi ama DECISION_LOG satiri yalniz oneri. Taze bagimsiz inceleme yok; Windows ve resmi node UNVERIFIED."
+}
