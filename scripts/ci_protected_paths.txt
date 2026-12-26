@@ -37,6 +37,7 @@ tools/office_pilot_kurtarma.py
 tools/test_pilot_kurtarma.py
 tools/office_pilot_durdur.py
 tools/test_pilot_durdur.py
+tools/test_pilot_iz.py
 tools/office_pilot_kilit.py
 tools/test_pilot_kilit.py
 tools/office_pilot_durum.py

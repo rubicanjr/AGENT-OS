@@ -21,7 +21,7 @@ BITIS = ("exit", "error")
 DURUMLAR = {"new", "claimed", "running", "resuming", "suspended", *BITIS}
 AYRINTI = {"working", "waiting_for_user", "waiting_for_approval", "finished", "inactivity", "user_request", "error", *pilot.KOTA}
 KILIT = threading.Lock()
-SURUYOR, DENEME, SONUC = set(), {}, {}  # yalniz surec bellegi: oturumlar, oturum basina deneme, gorev basina sonuc
+SURUYOR, DENEME, SONUC = set(), {}, {}  # surec bellegi: oturumlar, oturum basina deneme, gorev basina sonuc (yoksa diskteki izden)
 ACILIS, ILK = stream._now(), {}  # surecin acilisi; gorev basina ilk olay zamani (degismez, bir kez okunur)
 
 
@@ -100,6 +100,50 @@ def sonuc_var(card, data):
         return False
 
 
+def iz_yolu(task):
+    import office_control as control
+    return control.token_dir() / "pilot-durdur" / pilot.journal_id() / task
+
+
+def iz_dizini(path):  # izni yalniz dizini acan surec kurar; hata durdurmayi engellemez
+    import office_control as control
+    for d in (path.parents[2], path.parents[1], path.parent):
+        with suppress(Exception):
+            d.mkdir(mode=0o700)  # varsa FileExistsError: izne dokunulmaz
+            if control._is_nt():
+                control.protect_directory(d)
+
+
+def iz_birak(task):
+    """D-264: DELETE'ten hemen once, gunluk disinda kalici iz. En iyi caba: yazilamamasi durdurmayi engellemez."""
+    try:
+        with suppress(FileExistsError), iz_yolu(task).open("x", encoding="ascii") as f:
+            f.write(stream._now() + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+    except Exception:
+        yaz(": %s iz_yazilamadi" % task)
+
+
+def kayit(task):
+    """KILIT altinda cagrilir. Bellek bossa (servis yeniden acildi) izin varligi yeter; icerigi okunmaz."""
+    if not task:
+        return {}  # D-205 ve inceleme kartinin incelemesi olmaz
+    if task not in SONUC:
+        try:
+            iz_yolu(task).lstat()
+        except FileNotFoundError:
+            return {}
+        except ValueError:
+            return {}  # journal gecersizse iz de kurulamaz; /pilot 503'e dusmez
+        except OSError:
+            # gecici okuma hatasi: bu cagri yine fail-closed "belirsiz" doner ama SONUC'a yazilmaz;
+            # hata gecince kart surec boyu 409 engeli almaz (D-264 curutme DUSUK-1)
+            return dict(durum="belirsiz", gonderildi=True, bitti=False, cikti=False, gecici=True)
+        SONUC[task] = dict(durum="belirsiz", gonderildi=True, bitti=False, cikti=False)
+    return SONUC[task]
+
+
 def ayarla(s, **alan):
     with KILIT:
         s.update(alan)
@@ -140,8 +184,15 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
     except Exception as exc:
         raise ValueError("pilot_unavailable") from exc  # 503; saglayiciya istek gitmedi
     with KILIT:
-        s = SONUC[task] = dict(SONUC.get(task) or dict(gonderildi=False, bitti=False, cikti=False))
+        k = kayit(task) or dict(gonderildi=False, bitti=False, cikti=False)
+        gecici_mi = bool(k.pop("gecici", False))
+        if gecici_mi:
+            # gecici okuma hatasindan miras 'gonderildi' bu denemeye TASINMAZ: yalniz gercekten gonderilen
+            # DELETE ya da var olan iz kalici olur; deneme erken biterse kart surec boyu belirsiz kalmaz
+            k = dict(gonderildi=False, bitti=False, cikti=False)
+        s = SONUC[task] = dict(k)
         s.update(durum="belirsiz" if s["gonderildi"] else "ulasilamadi")
+    iz_dizini(iz_yolu(task))  # ilk seferde Windows ACL sureci; okumalardan once
     olcum, data = dict.fromkeys(("del", "get", "zaman")), {}
 
     def oku():
@@ -152,25 +203,27 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
         ilk = oku()
         if ilk is None:
             ayarla(s, durum={401: "yetki_yok", 403: "yetki_yok", 404: "bulunamadi", 429: "hiz_siniri"}.get(olcum["get"], s["durum"]))
-            return
+            return dict(s)
         data = ilk
         olcum["zaman"] = zaman(data.get("created_at"), anlar[0], anlar[-1])
         if not bizim(card, data) or olcum["zaman"] not in ("sn", "ms"):
             ayarla(s, durum="kimlik_uyusmuyor")
-            return
+            return dict(s)
         bitti, cikti = data.get("status") in BITIS, sonuc_var(card, data)
         if bitti or cikti:
             ayarla(s, bitti=bitti, cikti=cikti,
                    durum="sonuc_hazir" if cikti else "durduruldu" if s["gonderildi"] else "zaten_bitmis")
-            return isle(card, data, s)
+            isle(card, data, s)
+            return dict(s)
         ayarla(s, bitti=False, cikti=False)
         if son_an - saat() < SOKET:
-            return
+            return dict(s)
+        iz_birak(task)
         ayarla(s, gonderildi=True, durum="belirsiz")
         sil = olcum["del"] = istek("DELETE", sid, son_an - saat())[0]
         if sil in (401, 403):
             ayarla(s, durum="yetki_yok")
-            return
+            return dict(s)
         if sil is not None and 200 <= sil < 300:
             ayarla(s, durum="istek_kabul")
         elif sil == 429:
@@ -194,9 +247,16 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
     except Exception:
         pass  # durum son bilinen haliyle kalir; DELETE denendiyse `gonderildi` bunu soyler
     finally:
+        if gecici_mi and not s.get("gonderildi"):
+            # gecici hata ile baslayan deneme DELETE gondermeden bitti: girdi kalici KALMASIN,
+            # sonraki kayit() diski yeniden okur (iz varsa gonderilmis DELETE unutulmaz, yoksa kart temiz)
+            with KILIT:
+                if SONUC.get(task) is s:
+                    del SONUC[task]
         yaz(" olcum: del=%s get=%s durum=%s ayrinti=%s zaman=%s" % (
             olcum["del"] or "yok", olcum["get"] or "yok", sozcuk(data.get("status"), DURUMLAR),
             sozcuk(data.get("status_detail"), AYRINTI), olcum["zaman"] or "yok"))
+    return dict(s)
 
 
 def onceki_surec(card):
@@ -213,7 +273,7 @@ def onceki_surec(card):
 def gorunum(card):
     """Ekran degeri her okumada guncel karttan turer. Durdurma yoksa None. Kapanmis kart verilmez."""
     with KILIT:
-        s, surer = dict(SONUC.get(card["task_id"]) or {}), card["session_id"] in SURUYOR
+        s, surer = dict(kayit(card["task_id"])), card["session_id"] in SURUYOR
     karar = card["verification"]
     if not (s or surer):
         if not onceki_surec(card):
@@ -239,9 +299,14 @@ def alanlar(card):
     if not card or card.get("closure"):
         return {}
     stop = gorunum(card)
+    rk, rc = review.kimlik(card["task_id"]), None
+    if rk:
+        with suppress(Exception):
+            rc = pilot.card_for(rk)
     with KILIT:
-        inceleme = dict(SONUC.get(review.kimlik(card["task_id"])) or {})
-    return dict({"stop": stop} if stop else {}, **({"stop_review": True} if inceleme.get("gonderildi") else {}))
+        inceleme = dict(kayit(rk))
+        rsurer = bool(rc and rc.get("session_id") in SURUYOR)
+    return dict({"stop": stop} if stop else {}, **({"stop_review": True} if inceleme.get("gonderildi") or rsurer else {}))
 
 
 def vaka_uygun(body):
@@ -253,7 +318,7 @@ def vaka_uygun(body):
 def engel(body):
     """Kapanis kapisi: durdurma surerken her zaman; bitisi gorulmeyen ya da onceki surecten kalan kartta beyan yoksa kapali."""
     with KILIT:
-        s, surer = dict(SONUC.get(body["task_id"]) or {}), body["provider_session_id"] in SURUYOR
+        s, surer = dict(kayit(body["task_id"])), body["provider_session_id"] in SURUYOR
     if surer or s.get("bitti") or "bitis" in body:
         return surer
     return bool(s.get("gonderildi")) or onceki_surec(pilot.card_for(body["task_id"]))
@@ -278,13 +343,13 @@ def niyet(body, session, pairing):
             SURUYOR.add(sid)
             DENEME[sid] = body["deneme"] + 1
     try:
-        uygula(card)
+        deneme = uygula(card) or {}
     finally:
         with KILIT:
             SURUYOR.discard(sid)
     with suppress(Exception):
         yeni = pilot.card_for(task)
-        card = card if yeni.get("closure") else yeni  # bu arada kapandiysa durdurulan kart gosterilir
-    stop = gorunum(card)
+        card = card if (not yeni or yeni.get("closure")) else yeni  # bu arada kapandiysa durdurulan kart gosterilir
+    stop = gorunum(card) or dict(durum=deneme.get("durum") or "ulasilamadi", adim="saglayici", gonderildi=False, bitti=False, cikti=False, yazilamadi=False)
     yaz(": %s %s%s" % (task, stop["durum"], " karta_yazilamadi" if stop["yazilamadi"] else ""))
     return 200, {"kind": "pilot", "exit": int(card["state"] == "ON_HOLD"), "card": card, "stop": stop}
