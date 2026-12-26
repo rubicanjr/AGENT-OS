@@ -68,9 +68,9 @@ Windows (iz klasörünün izin ayarı süresi, yazı tipiyle düğme genişlikle
 |---|---|---|
 | `tools/office_pilot_durdur.py` | 355/355 | `3e29c728fc71ccd1323def6d65c6b4be0dccb785b92855453acd7c078e34d16a` |
 | `tools/office_pilot.py` | 848/855 | `0813c399e9065407dff6f01c3f0bb32a28195d259ab1e1bf8c929ddd6fcd1a15` |
-| `tools/office_control.py` | 774/785 | `5d1560c97cdd7043f9678451403cf1b6fabac582198e564098df62437f5b735b` |
+| `tools/office_control.py` | 775/785 | `eb11b4f7d6a5e42373c4806da8ade49965c914870bfadf08a02a6597f583f1b2` |
 | `office3d/office3d_console.js` | 763/770 | `aed27f857c59dc9660797aae81b5604468cd4b9bc7d13a8e7b55d44934849289` |
-| `tools/test_pilot_iz.py` | 335/335 | `e15bb515754e84bd986748283c5d27ec55eab7ac26150f10a22a3c0a91441813` |
+| `tools/test_pilot_iz.py` | 335/335 | `7385057cc9bf1440d8d4c60fcdc1478f34ed6f88bf469b9be6f5231e9c30c7b0` |
 | `tools/test_pilot_durdur.py` | 612/630 | `aa13c58999dcc87b548b4aec6eb76e2528295629193da850b36772443031c708` |
 | `scripts/office3d_d264_test.mjs` | 90/120 | `7e0800b28907532bace50527577994a12afdbc7a3dfb8158aaef0ca4e7a127e3` |
 | `scripts/ci_verify.sh` | 87/95 | `46a5c8e1ab9986bb9d1a87def248d58c6391e981237fccabe03e35dbe1bf322e` |
@@ -133,7 +133,6 @@ Mutasyon ölçümü: fixsiz ağaçta `test_pilot_iz` FAIL (g6) + ERROR (i7); fix
 Limit beyani (supersession): durdur.py 335->345 (gecici-dusurme blogu), test_pilot_iz.py 240->290 (i9-i12 girdi); paylar 6/12. Digerleri tablodaki gibi.
 ## Dördüncü tur (ORTA-1 + DÜŞÜK-1)
 - ORTA-1 (`office_pilot_durdur.py`): `uygula()` deneme sözlüğünü döner; `niyet()` `gorunum(card)` `None` olduğunda gerçek `durum` ile 200 döner (`SONUC` kalıcı bırakılmaz; diskte iz varsa `gonderildi=True`/`belirsiz` korunur). DÜŞÜK-1: `alanlar()` inceleme oturum kimliğini `SURUYOR` içinde de denetler (`stop_review` düşmez). `I13`/`I14` önce-FAIL/sonra-PASS (`test_pilot_iz` 20/20), 3/3 mutasyon KILLED.
-
 ## Dorduncu tur: son DeepSeek bulgulari (380627d incelemesi)
 - O-1 KANITLA ERISILEMEZ: sahipsiz claim scan'de journal'i okunamaz yapar, istek sha_al'a ulasmaz (G7: 503 "bilinmiyor", sha_al call_count=0); kartli claim'de erken donus sha_al'dan once. Her erisilebilir yolda gonderilmedi=True dogru; savunma kodu olu kod oldugundan ve dosya tam limitte (880/880) oldugundan geri alindi, scan davranisi G7 ile sabitlendi.
 - D-1 KAPANDI: allowlist scope + brief test listesi guncel envanterle esitlendi (I1-I14, G1-G7, Q1-Q5, B1-B8, C1-C2).
@@ -143,3 +142,4 @@ Limit beyani (supersession): durdur.py 335->345 (gecici-dusurme blogu), test_pil
 ## Güncel `master` üzerinde bağımsız aday (2026-12-26)
 - D-264 farkı `master` `56b7d3e` üstüne taşındı; D-259 ve D-260 kodu yok. Tek kod bağı `pilot.metin_dizini` idi (D-260); yerine `office_pilot_durdur.py` içinde `iz_dizini` yazıldı. `task_text_conflict` yanıtı D-260'a aittir, burada yoktur.
 - `office_pilot.py` 848 satır: D-260 olmadan eski 880 limiti gerekmez, 855'e indirildi. FULL_SECURE ön incelemesi YAPILMADI; bu eksik kapanmış sayılmaz.
+- Devin Review (PR #124): geçersiz görev metni 400 alırken ekran "aynı numarayla yeniden gönderebilirsiniz" diyordu; metin değişmeden her deneme yine 400 olur. Artık metni değiştirmeyi söyler (G6; eski kodda düşer).

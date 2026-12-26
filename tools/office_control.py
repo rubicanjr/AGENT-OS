@@ -58,6 +58,7 @@ ERROR_GUIDANCE = {
 }
 # D-264: "kesin" yalniz _gonder'in claim'den onceki hatasinda; digerlerinde saglayiciya ulasilmis olabilir.
 GONDERIM = {"kesin": "Gönderilmedi: sağlayıcıya istek gitmedi. Bağlantıyı denetleyin; aynı görev numarasıyla yeniden gönderebilirsiniz.",
+            "girdi": "Gönderilmedi: görev metni ya da ACU değeri kabul edilmedi, sağlayıcıya istek gitmedi. Metni değiştirin; içinde --8< ya da >8-- ayracı olamaz.",
             "onaysiz": "Bu istek gönderilmedi. Görev kaydı okunamadığı için daha önce gönderildi mi bilinmiyor.",
             "bilinmiyor": "Gönderildi mi bilinmiyor. Yeniden göndermeyin; karta ve sağlayıcı ekranına bakın."}
 GIT_STEP_GUIDANCE = ("git_step_failed", "Git adimi tamamlanamadi: depo durumunu yerelde olcun; tail alaninda komut ciktisi var.")
@@ -355,7 +356,7 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
             return 409, {"error": "pilot_busy"}
         except pilot.ERRORS as exc:
             if str(exc) == "bad_general_submission":
-                return 400, {"error": "bad_general_submission", "tail": GONDERIM["kesin"]}
+                return 400, {"error": "bad_general_submission", "tail": GONDERIM["girdi"]}
             tail = GONDERIM["kesin" if getattr(exc, "gonderilmedi", False) else gonderim]
             return 503, {"error": "pilot_unavailable", **({} if closing or reviewing or stopping or not genel else {"tail": tail})}
         return 200, {"kind": kind, "exit": int(card["state"] == "ON_HOLD"), "card": card}

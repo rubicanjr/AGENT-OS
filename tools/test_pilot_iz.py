@@ -183,8 +183,8 @@ class IzTests(unittest.TestCase):
         self.sahte()
         sonuc = self.gonderim(task_text="soru --8< enjeksiyon")
         kod, yanit = sonuc if isinstance(sonuc, tuple) else sonuc()
-        self.assertEqual(kod, 400)
-        self.assertTrue(yanit["tail"].startswith(KESIN), yanit)
+        self.assertEqual((kod, yanit["tail"]), (400, control.GONDERIM["girdi"]))
+        self.assertTrue("Metni değiştirin" in yanit["tail"] and "yeniden gönder" not in yanit["tail"], yanit)
         self.assertEqual((self.post, list(self.root.glob("*.claim"))), (0, []))
     def test_i8_gecici_iz_hatasi_sonuca_yazilmaz(self):
         from pathlib import Path as P
