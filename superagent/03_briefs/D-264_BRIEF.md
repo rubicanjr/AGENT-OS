@@ -54,7 +54,7 @@ Allowlist dışındaki her dosya; özellikle `scripts/ofis_guncelle.py`, günlü
 T1-T16 geçerlidir. Özellikle T4, T5, T6, T9.
 
 ## LIMIT + HEDEF
-Sınırlar allowlist'tedir. LIMIT SUPERSESSION: `office_pilot_durdur.py` 300->335, `office_control.py` 775->785, `office3d_console.js` 760->770. Neden: iz (33 satır), üç gönderim metni ve gelecek değişikliğe pay.
+Sınırlar allowlist'tedir. LIMIT SUPERSESSION: `office_pilot_durdur.py` 300->355, `office_control.py` 775->785, `office3d_console.js` 760->770; yeni `test_pilot_iz.py` 335. Neden: iz ve geçici okuma hatası, dört gönderim metni ve gelecek değişikliğe pay.
 
 ## ARTEFAKT LISTESI
 Allowlist'teki `unfrozen` yolları.
@@ -67,6 +67,7 @@ Allowlist'teki `unfrozen` yolları.
 - `[CAPABILITY_GAP: windows]` İz klasörünün izin ayarı ilk durdurmada PowerShell çalıştırır; süresi ölçülmedi.
 - `[CAPABILITY_GAP: baska_makine]` İz yalnız durdurmanın yapıldığı bilgisayardadır.
 - `[CAPABILITY_GAP: iz_dizin_izni]` İz klasörü açılıp izni kurulamazsa sonraki durdurmada yeniden denenmez; dosyada yalnız zaman vardır.
+- `[CAPABILITY_GAP: iz_temizligi]` İz dosyaları silinmez; durdurulan görev başına bir küçük dosya kalır.
 - `[CAPABILITY_GAP: eski_surum]` D-264 öncesi durdurmaların izi yoktur; eski metin geçerli kalır.
 - `[CAPABILITY_GAP: sonuc_kalici_degil]` Yalnız deneme kalıcıdır. Bitişi görülmüş durdurma da yeniden açılışta "belirsiz" görünür; Durdur'a basmak bitişi yeniden okur.
 - `[CAPABILITY_GAP: durdur_kapat]` Durdurma bitince Durdur kaybolur ve kapat onun yerine gelir. Kapatma ayrıca iki bilgi ve iki onay ister.

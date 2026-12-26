@@ -355,7 +355,7 @@ def run_intent(kind, body, deps=None, pairing=None, session=None):
         except pilot.Busy:
             return 409, {"error": "pilot_busy"}
         except pilot.ERRORS as exc:
-            if str(exc) == "bad_general_submission":
+            if getattr(exc, "gonderilmedi", False) and str(exc) == "bad_general_submission":
                 return 400, {"error": "bad_general_submission", "tail": GONDERIM["girdi"]}
             tail = GONDERIM["kesin" if getattr(exc, "gonderilmedi", False) else gonderim]
             return 503, {"error": "pilot_unavailable", **({} if closing or reviewing or stopping or not genel else {"tail": tail})}

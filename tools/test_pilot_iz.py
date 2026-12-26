@@ -105,6 +105,10 @@ class IzTests(unittest.TestCase):
         self.bekle_(self.dur(), "durduruldu", "kapat")
         self.assertEqual(self.s.sil(), 1)
         self.assertIn("iz_yazilamadi", self.stderr.getvalue())
+        for son in (("suspended", "user_request", None), ("exit", None, None), ("error", None, None)):  # izsiz yeniden acilis
+            with self.subTest(son=son), patch.object(durdur, "ACILIS", "9999"):
+                self.yarim(son), self.izsiz(), self.surdur(son=cevap(*son)), self.unut()
+                self.assertEqual((self.kapat(), self.s.sil()), (409, 1))  # beyansiz kapanis yine reddedilir
     def test_i4_iz_gunluge_ve_sirra_dokunmaz(self):
         self.yarim(CALISIR)
         once, metin = self.path.read_bytes(), self.iz().read_text("ascii")
@@ -183,9 +187,14 @@ class IzTests(unittest.TestCase):
         self.sahte()
         sonuc = self.gonderim(task_text="soru --8< enjeksiyon")
         kod, yanit = sonuc if isinstance(sonuc, tuple) else sonuc()
-        self.assertEqual((kod, yanit["tail"]), (400, control.GONDERIM["girdi"]))
+        self.assertEqual((kod, yanit["tail"]), (400, "Gönderilmedi: görev metni ya da ACU değeri kabul edilmedi, sağlayıcıya istek gitmedi. "
+                                               "Metni değiştirin; içinde --8< ya da >8-- ayracı olamaz."))
         self.assertTrue("Metni değiştirin" in yanit["tail"] and "yeniden gönder" not in yanit["tail"], yanit)
         self.assertEqual((self.post, list(self.root.glob("*.claim"))), (0, []))
+        with patch.object(pilot, "submit_general", side_effect=ValueError("bad_general_submission")):  # isaretsiz: kesinlik yok
+            kod, yanit = self.gonderim()()
+        self.assertEqual(kod, 503)
+        self.assertTrue(yanit["tail"].startswith(BILINMIYOR), yanit)
     def test_i8_gecici_iz_hatasi_sonuca_yazilmaz(self):
         from pathlib import Path as P
         self.yeni()
@@ -201,21 +210,7 @@ class IzTests(unittest.TestCase):
         self.assertNotIn("GEN-01", durdur.SONUC)  # ama kalici yazilmaz
         self.assertEqual(durdur.kayit("GEN-01"), {})  # hata gecince kart temiz: engel kalmaz
     def test_i9_gecici_hata_denemeyi_kalici_belirsiz_yapmaz(self):
-        from pathlib import Path as P
-        self.yeni()
-        durdur.SONUC.pop("GEN-01", None)
-        gercek, durum = P.lstat, {"bozuk": True}
-        def sahte(kendi, *a, **k):
-            if durum["bozuk"] and "pilot-durdur" in str(kendi):
-                raise OSError("gecici")
-            return gercek(kendi, *a, **k)
-        self.s.once = lambda yontem: (_ for _ in ()).throw(OSError("ag")) if yontem == "GET" else None
-        with patch.object(P, "lstat", sahte):
-            try:
-                self.dur()
-            except Exception:
-                pass
-        self.s.once = lambda yontem: None
+        self._gecici_deneme(iz_var=False)
         ent = durdur.SONUC.get("GEN-01") or {}
         self.assertFalse(ent.get("gonderildi"), ent)  # DELETE hic gitmedi: kalici gonderildi yazilamaz
 
@@ -233,12 +228,9 @@ class IzTests(unittest.TestCase):
             return gercek(kendi, *a, **k)
         self.s.once = lambda yontem: (_ for _ in ()).throw(OSError("ag")) if yontem == "GET" else None
         with patch.object(P, "lstat", sahte):
-            try:
-                self.dur()
-            except Exception:
-                pass
+            self.assertEqual(self.dur()["durum"], "belirsiz")  # iz okunamadikca ekran fail-closed
         self.s.once = lambda yontem: None
-        self.assertEqual(self.s.sil(), 0)  # DELETE hic gitmedi
+        self.assertEqual(self.s.istekler, ["GET"])  # deneme gercekten kostu; DELETE hic gitmedi
 
     def test_i10_iz_varsa_erken_biten_gecici_deneme_unutturmaz(self):
         self._gecici_deneme(iz_var=True)
@@ -293,6 +285,14 @@ class IzTests(unittest.TestCase):
                     kod, yanit = self.iste(govde, onay)
                 self.assertEqual((kod, yanit["stop"]["durum"], yanit["stop"]["gonderildi"]), (200, beklenen, False))
                 self.assertNotIn("GEN-01", durdur.SONUC)
+        self.yeni()  # oturum zaten bitmis + gecici iz hatasi: yanit bitisi yutmaz
+        durdur.SONUC.pop("GEN-01", None)
+        self.s.durum, say["n"] = self.s.sonra, 0
+        govde = self.govde()
+        onay = self.onay(govde)
+        with patch.object(P, "lstat", gecici):
+            stop = self.iste(govde, onay)[1]["stop"]
+        self.assertEqual((stop["durum"], stop["bitti"], stop["gonderildi"], self.s.sil()), ("zaten_bitmis", True, False, 0))
         self.yeni()
         durdur.SONUC.pop("GEN-01", None)
         iz = self.iz()

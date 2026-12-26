@@ -350,6 +350,6 @@ def niyet(body, session, pairing):
     with suppress(Exception):
         yeni = pilot.card_for(task)
         card = card if (not yeni or yeni.get("closure")) else yeni  # bu arada kapandiysa durdurulan kart gosterilir
-    stop = gorunum(card) or dict(durum=deneme.get("durum") or "ulasilamadi", adim="saglayici", gonderildi=False, bitti=False, cikti=False, yazilamadi=False)
+    stop = gorunum(card) or dict(dict.fromkeys(("gonderildi", "bitti", "cikti", "yazilamadi"), False), **dict(deneme, durum=deneme.get("durum") or "ulasilamadi", adim="saglayici"))
     yaz(": %s %s%s" % (task, stop["durum"], " karta_yazilamadi" if stop["yazilamadi"] else ""))
     return 200, {"kind": "pilot", "exit": int(card["state"] == "ON_HOLD"), "card": card, "stop": stop}
