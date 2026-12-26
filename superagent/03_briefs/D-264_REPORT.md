@@ -1,7 +1,7 @@
 # D-264 RAPOR — düğme kayması, durdurma izi, gönderim metni
 
 ## Gerçek Durum (kanıta bağlı)
-Kod ve testler yama olarak hazır. Bağımsız inceleme, commit, verify kaydı ve merge YAPILMADI. Ölçümler Linux'ta ve sahte sağlayıcıyla yapıldı; Windows ölçülmedi.
+Bağımsız inceleme `66d6f92` için tamamlandı: yüksek 0, orta 5, düşük 8 (O-1 açık risk). FULL_SECURE ön incelemesi, verify kaydı ve merge YAPILMADI. Ölçümler Linux'ta ve sahte sağlayıcıyla yapıldı; Windows ölçülmedi.
 İlk ölçüm tabanı: `490999822a6891c7494b512d8507463b4da7a525`. Güncel taban `master` `56b7d3e`; son bölüme bakın.
 
 ## P-1: düğme koordinatları (gerçek Chrome, gerçek Control; piksel, x aralığı)

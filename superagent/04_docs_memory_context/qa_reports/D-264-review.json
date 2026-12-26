@@ -1,0 +1,40 @@
+{
+ "decision_id": "D-264",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "66d6f92837d4dde551eb1e7c8773ff67b017e035",
+ "yuksek": 0,
+ "orta": 5,
+ "dusuk": 8,
+ "report_sha256": "3066e70936d16d417852ae8aefdcf36a994d9f94de0e8c83b7fd518e97074190",
+ "session_url": "https://app.devin.ai/sessions/353cf9d791c04387a86554516a0d0706",
+ "reviewer_model": "deepseek-v4.1-flash",
+ "builder_model": "devin/swe-2.1",
+ "not": "Incelemeyi BUILDER (Devin) baslatti ve kaydi o commit etti (D-220); koken makineyle kanitlanmaz. 16/16 dosya 8 parcada, ardindan butunlesik inceleme. Parca P5'in iki YUKSEK bulgusunu butunlesik inceleme kanitla reddetti. Inceleyici testleri kosmadi. FULL_SECURE on incelemesi YAPILMADI; kabul karari operatorde.",
+ "kanit": [
+  {
+   "komut": "git diff --stat 56b7d3e27b9519a1de73c9ff0e9003f9d807fc1c...66d6f92837d4dde551eb1e7c8773ff67b017e035",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,140p' AGENTS.md",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,200p' superagent/00_charter/ROLE_SEPARATION.md",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,200p' superagent/03_briefs/D-264_allowlist.json",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '1,160p' superagent/03_briefs/D-264_BRIEF.md",
+   "exit": 0
+  },
+  {
+   "komut": "git log --oneline -5 66d6f92837d4dde551eb1e7c8773ff67b017e035",
+   "exit": 0
+  }
+ ]
+}
