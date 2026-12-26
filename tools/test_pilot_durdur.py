@@ -1,5 +1,6 @@
 """D-254 durdurma sozlesme testleri (R1-R21). Offline: HTTPS katmani durum tutan sahte saglayicidir; gercek oturum yok."""
 import http.client, json, os, sys, threading, time, unittest
+from contextlib import suppress
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -79,6 +80,12 @@ class DurdurTests(unittest.TestCase):
         """Servis yeniden acildi: durdurma bellegi bos."""
         for bellek in (durdur.SURUYOR, durdur.DENEME, durdur.SONUC, durdur.ILK):
             bellek.clear()
+    def izsiz(self, task="GEN-01"):
+        """D-264 izi yok: durdurma onceki surumde yapildi ya da iz yazilamadi. Yalniz ilgili gorevin izi silinir;
+        TDIR_ENV disina (gercek token_dir) tasima yok: hedef testlerin gecici dizinindeki tekil iz dosyasidir."""
+        self.unut()
+        with suppress(FileNotFoundError):
+            durdur.iz_yolu(task).unlink()
     def yeni(self, task="GEN-01", sid=SID):
         self.temiz()
         if task.startswith("GEN-R-"):
@@ -469,7 +476,7 @@ class DurdurTests(unittest.TestCase):
         self.assertEqual(self.gonder("GEN-YENI", "devin-" + "9" * 32)["state"], "IN_PROGRESS")
         kapili()
         self.surdur(son=cevap(*uyur))
-        self.unut()  # bellek sifir ama surec ayni: gorev bu surecte acildi (yeniden acilis R21'de)
+        self.izsiz()  # bellek sifir ama surec ayni: gorev bu surecte acildi (yeniden acilis R21'de)
         self.assertEqual(self.kapat(), 200)
         self.yeni()
         self.surdur(son=cevap(*uyur))
@@ -569,7 +576,7 @@ class DurdurTests(unittest.TestCase):
                 self.dur()
                 if once:
                     self.surdur(son=cevap(*uyur))
-                self.unut()
+                self.izsiz()
                 if not once:
                     self.surdur(son=cevap(*uyur))
             with patch.object(durdur, "ACILIS", "9999"):
