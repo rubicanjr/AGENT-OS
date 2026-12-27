@@ -735,7 +735,9 @@ def submit_general(task, text, acu, fetch=api, *, approved=None):
             or not isinstance(text, str) or not 0 < len(text) <= TEXT_LIMIT
             or re.search(r"-{2,}8<|>8-{2,}", re.sub(r"[\s​‌‍﻿]+", "", text))  # D-234 O-3/D-2: normalize ayirac injection reddi (acilis+kapanis)
             or type(acu) is not int or not 1 <= acu <= ACU_TAVAN):
-        raise ValueError("bad_general_submission")
+        x = ValueError("bad_general_submission")
+        x.gonderilmedi = True  # saglayici cagrilmadan reddedildi: gonderilmedigi kesin
+        raise x
     if not card_for(task):
         metin_yaz(journal_id(), task, text)  # claim'den once, journal kilidinin disinda
     try:
@@ -775,7 +777,11 @@ def _gonder(task, rapor, sha_al, govde, fetch, approved):
             return cards[task]
         if window[2] or (approved is not None and approved != window):
             raise Busy("pilot_busy")
-        sha = sha_al()  # D-235 r3 O-3: claim yazimindan ONCE, hata claim'siz fail-closed
+        try:
+            sha = sha_al()  # D-235 r3 O-3: claim yazimindan ONCE, hata claim'siz fail-closed
+        except Exception as exc:
+            exc.gonderilmedi = True  # D-264: kart ve claim yok, saglayici cagrilmadi: gonderilmedigi kesin
+            raise
         card = dict(task_id=task, source_sha=sha, session_id=None, files=[],
                     report=rapor, server=GENEL_SERIT)
         claim = journal().parent / (task + ".claim")
