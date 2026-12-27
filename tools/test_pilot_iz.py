@@ -409,11 +409,11 @@ class IzTests(unittest.TestCase):
         with patch.object(control, "_is_nt", lambda: True), patch.object(control, "protect_directory", koru), \
                 patch.object(control, "win_acl_verify_many", lambda yollar, owner: not yollar), patch.object(durdur, "IZIN", set()):
             self.dur()
-            self.assertEqual(sira, [(kok, 0), (self.iz().parent, 0), (kok, 1), (self.iz().parent, 1)])
+            self.assertEqual(sira, [(kok, 1), (self.iz().parent, 1)])  # yeni dizinde de once DELETE
             self.assertIn("iz_izni_kurulamadi", self.stderr.getvalue())
             ariza[0], sira[:] = False, []
             self.dur()
-            self.assertEqual(sira, [(kok, 2), (self.iz().parent, 2)])  # var olan dizin yalniz DELETE'ten sonra
+            self.assertEqual(sira, [(kok, 2), (self.iz().parent, 2)])
             sira.clear()
             self.dur()
             self.assertEqual((sira, self.s.sil()), ([], 3))  # kurulduysa yeniden PowerShell acilmaz

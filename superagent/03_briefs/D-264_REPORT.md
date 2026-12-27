@@ -66,20 +66,20 @@ Windows (iz klasörünün izin ayarı süresi, yazı tipiyle düğme genişlikle
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot_durdur.py` | 355/355 | `e69cc357d061f8ba0436dd70e65f78cde4be37242a7c9759e0faa9e0e72a8017` |
+| `tools/office_pilot_durdur.py` | 416/440 | `64305485b0a0b3a44199d6cf67f4050ba8fda50809ee7b8ef2c52f777322f1b0` |
 | `tools/office_pilot.py` | 848/855 | `0813c399e9065407dff6f01c3f0bb32a28195d259ab1e1bf8c929ddd6fcd1a15` |
 | `tools/office_control.py` | 775/785 | `ed9d6f6bfaa01e43a58f595c513626f1923772fb89852555cfe2ea5c544e40d5` |
-| `office3d/office3d_console.js` | 763/770 | `aed27f857c59dc9660797aae81b5604468cd4b9bc7d13a8e7b55d44934849289` |
-| `tools/test_pilot_iz.py` | 335/335 | `6f48c985f4eb0fc4a9e4a2cdf4b78ae1c45b946c9080ad71d267611d92396544` |
+| `office3d/office3d_console.js` | 764/770 | `846444aaa276ec06f00ebf3c9069377a01fc9d5c806bcd0ac4cf69e17035098b` |
+| `tools/test_pilot_iz.py` | 440/455 | `aae6a3f589980f98cc4b04b64481d880ebed0a0f4bba13cc41067111f002d666` |
 | `tools/test_pilot_durdur.py` | 612/630 | `aa13c58999dcc87b548b4aec6eb76e2528295629193da850b36772443031c708` |
-| `scripts/office3d_d264_test.mjs` | 90/120 | `7e0800b28907532bace50527577994a12afdbc7a3dfb8158aaef0ca4e7a127e3` |
+| `scripts/office3d_d264_test.mjs` | 96/120 | `98f2b0b7f30c646a325e1279ad2379f33fc0a5b82bb2b855b7bd86aaace6b916` |
 | `scripts/ci_verify.sh` | 87/95 | `46a5c8e1ab9986bb9d1a87def248d58c6391e981237fccabe03e35dbe1bf322e` |
-| `scripts/ci_regression.txt` | 35/45 | `f796823928c8aab612d69602d8ce0aaf749435aea0cf4add1668ef7a7c4e9509` |
+| `scripts/ci_regression.txt` | 35/45 | `5a51157d9dfce818d5e689ba4fbed0e8c5a0bda78a6809c571f77fcace4e5901` |
 | `scripts/ci_protected_paths.txt` | 50/60 | `228f09611f384e183556d0e62572db34f91a30fd139b1d2b9bb5cfd3b45f1e60` |
 | `scripts/office_verifier_d264.ps1` | 121/135 | `78b97d063a0d6eb7b88132a2432bea47e4c5cdff503599aeec37c130f2d78077` |
 | `superagent/10_operations_runbooks/D-210_PILOT.md` | 150/165 | `cdea07cee16b14d2db71b239053cf50aca73db5393540111cbfcfaf2b1f96e62` |
-| `superagent/03_briefs/D-264_BRIEF.md` | 82/130 | `b5a231876a6119a77ea315edcf7982befbad5321c8a77befc298ab600dceb85d` |
-| `superagent/03_briefs/D-264_allowlist.json` | 74/80 | `044eb59c6dc0e5093376877b14ab05c70912e2137311377944d781014382dc4b` |
+| `superagent/03_briefs/D-264_BRIEF.md` | 83/130 | `cc5a9843aaa98b52397d33c6ad8e9282f333e77d407063de197136cca1bb9aa2` |
+| `superagent/03_briefs/D-264_allowlist.json` | 74/80 | `ff1c9bacf1e29f16e714aec7e18cf51cea9cca2123794ffc5fc9eae90309efae` |
 | `superagent/04_docs_memory_context/qa_reports/D-264.json` | 16/32 | `e4fe3945687b471c8811a9efa6d005f168ea24c59fc8d62c20cea7901a04a92e` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
@@ -89,7 +89,7 @@ Windows (iz klasörünün izin ayarı süresi, yazı tipiyle düğme genişlikle
 Satır eklenince `DECISION_LOG.md` 365/375 olur (mevcut 364/375).
 
 ## TRAP raporu
-T1: allowlist dışı dosya değişmedi. T4: ölçülmeyen sayı yok. T5: en dar paylar `ci_verify.sh` 4, `ci_regression.txt` 2 satır. T6: Linux sonucu PASS sayılmadı, commit ve verify kaydı yok. T9: test gevşetilmedi. Açık gap'ler brief'teki sekiz maddedir.
+T1: allowlist dışı dosya değişmedi. T4: ölçülmeyen sayı yok. T5: en dar paylar `ci_verify.sh` 4, `ci_regression.txt` 2 satır. T6: Linux sonucu PASS sayılmadı, commit ve verify kaydı yok. T9: test gevşetilmedi. Açık gap'ler brief'teki dokuz maddedir.
 
 ## Kapanış: bağımsız inceleme (deepseek, `2f49149`: yüksek 0, orta 2, düşük 5)
 - O-1 kabul: durdurma kilidi altındaki iz okuması kart başına 0,18 ms sürdü (Linux, 500 okuma); Windows süresi UNVERIFIED. Geçersiz günlük yolu bu okumadan önce de hata verir.
@@ -153,4 +153,5 @@ Limit beyani (supersession): durdur.py 335->345 (gecici-dusurme blogu), test_pil
 
 - Mutasyon: 9 bozuk sürümün 9'u `test_pilot_iz` ile yakalandı. `test_pilot_iz` 27/27, `test_pilot_durdur` 23/23, `office3d_d264_test` 17/17 (Linux). I19 gerçek Windows iznini yalnız Windows'ta ölçer.
 - Devin Review (deneme PR #8) iki hata buldu, düzeltildi: izsiz ya da okunamayan önceki denemeden sonra gelen red "kesin" görünebiliyordu (I20); tanınmayan red kodu kabul ediliyordu (I16).
+- Bağımsız inceleme (`262a067`, P1.b-1): ilk durdurmada klasör izni `DELETE`'ten önce kuruluyor, isteği Windows'ta geciktirebiliyordu. Artık her durumda sonra kurulur (I18).
 - Kalan: disk hiç yazılamazken ofis de kapanırsa durdurmanın denendiği görünmez (`iz_ve_surec_birlikte_kaybi`). FULL_SECURE ön incelemesi YAPILMADI.

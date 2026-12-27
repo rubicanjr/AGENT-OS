@@ -108,18 +108,13 @@ def iz_yolu(task):
     return control.token_dir() / "pilot-durdur" / pilot.journal_id() / task
 
 
-def iz_dizini(path):  # yeni dizinin izni burada kurulur; var olanin izni durdurmadan SONRA iz_izni ile denetlenir
-    import office_control as control
-    for d in (path.parents[2], path.parents[1], path.parent):
-        with suppress(Exception):
-            d.mkdir(mode=0o700)  # varsa FileExistsError: izne dokunulmaz
-            if control._is_nt():
-                control.protect_directory(d)
-                IZIN.add(d)
+def iz_dizini(path):  # Windows izni DELETE'ten SONRA iz_izni ile kurulur: PowerShell durdurmayi geciktirmez
+    with suppress(Exception):
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
 
 
 def iz_izni(task):
-    """Izni kurulamamis iz dizinini onarir. DELETE'ten sonra cagrilir: PowerShell suresi durdurmayi geciktirmez.
+    """Iz dizinlerinin Windows iznini kurar ya da onarir; yalniz DELETE denemesinden sonra cagrilir.
     Basarisizsa IZIN'e girmez, sonraki durdurmada yeniden denenir. Ortak token dizinine dokunulmaz."""
     import office_control as control
     with suppress(Exception):
@@ -172,7 +167,7 @@ def iz_tamamla(task, s):
     """DELETE oncesi yazilamayan izi sonradan yazar (yalniz zaman: yeniden acilista "belirsiz"). Yazilana kadar ekran uyarir."""
     with suppress(Exception):
         path = iz_yolu(task)
-        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        iz_dizini(path)
         try:
             iz_ekle(path, "x", stream._now() + "\n")
         except FileExistsError:
@@ -250,7 +245,7 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
             k = dict(gonderildi=False, bitti=False, cikti=False)
         s = SONUC[task] = dict(k)
         s.update(durum="belirsiz" if s["gonderildi"] else "ulasilamadi")
-    iz_dizini(iz_yolu(task))  # ilk seferde Windows ACL sureci; okumalardan once
+    iz_dizini(iz_yolu(task))
     olcum, data = dict.fromkeys(("del", "get", "zaman")), {}
 
     def oku():

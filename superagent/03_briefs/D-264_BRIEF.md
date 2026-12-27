@@ -66,8 +66,8 @@ Allowlist'teki `unfrozen` yolları.
 ## CAPABILITY GAPS
 - `[CAPABILITY_GAP: windows]` İz klasörünün izin ayarı ilk durdurmada PowerShell çalıştırır; süresi ölçülmedi.
 - `[CAPABILITY_GAP: baska_makine]` İz yalnız durdurmanın yapıldığı bilgisayardadır.
-- `[CAPABILITY_GAP: iz_dizin_izni]` Var olan iz klasörünün izni süreç başına bir kez, `DELETE`'ten sonra denetlenir ve onarılır; bu, durdurma yanıtını Windows'ta geciktirebilir. Ortak `token_dir` iznine dokunulmaz.
-- `[CAPABILITY_GAP: iz_ve_surec_birlikte_kaybi]` Disk hiç yazılamazken ofis kapanırsa durdurmanın denendiği yeniden açılışta görünmez; o ana kadar ekran uyarır.
+- `[CAPABILITY_GAP: iz_dizin_izni]` İz klasörünün izni, yeni klasörde de, `DELETE`'ten sonra kurulur ve süreç başına bir kez denetlenir. İstek gecikmez; durdurma yanıtı Windows'ta gecikebilir ve o ana kadar klasörde üst klasörün izni geçerlidir. Ortak `token_dir` iznine dokunulmaz.
+- `[CAPABILITY_GAP: iz_ve_surec_birlikte_kaybi]` Disk hiç yazılamazken ofis kapanırsa durdurmanın denendiği yeniden açılışta görünmez; sonraki deneme reddedilirse ekran onu kesin gösterebilir. Kapanana kadar ekran uyarır.
 - `[CAPABILITY_GAP: iz_temizligi]` İz dosyaları silinmez; durdurulan görev başına bir küçük dosya kalır.
 - `[CAPABILITY_GAP: eski_surum]` D-264 öncesi durdurmaların izi yoktur; eski metin geçerli kalır.
 - `[CAPABILITY_GAP: sonuc_kalici_degil]` Yalnız deneme kalıcıdır. Bitişi görülmüş durdurma da yeniden açılışta "belirsiz" görünür; Durdur'a basmak bitişi yeniden okur.
