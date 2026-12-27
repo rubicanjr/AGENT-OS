@@ -154,7 +154,7 @@ Daha eski iki incelemeden (`4ad5ed4`, `834edd8`) yalnız `834edd8` raporu git ge
 - Bağımsız inceleme dosyalarının satır limiti allowlist'ten çıkarıldı (yazma izni duruyor): dosyalar henüz yokken Windows verifier'ı `MISSING` diye kırmızı kalıyor, GitHub'daki inceleme de Windows yeşil olmadan başlamıyordu. Dosyaların içeriğini kapı `D-260-review.json` özetiyle ölçer.
 
 ## GitHub Actions incelemesi (`9ade694`, 2026-12-27)
-[Tek koşu](https://github.com/rubicanjr/AGENT-OS-DENEME/actions/runs/52118284301), 4/4 parça: **yüksek 0, orta 4, düşük 13**. Rapor bayt değişmeden `D-260_INDEPENDENT_REVIEW.md`. Parçalar ayrı değerlendirildi, bütünleşik inceleme yapılmadı. İş akışını BUILDER yazdı; bu yüzden `review_provenance` açığı daraldı ama kapanmadı.
+[Tek koşu](https://github.com/rubicanjr/AGENT-OS-DENEME/actions/runs/52118284301), 4/4 parça: **yüksek 0, orta 4, düşük 13**. Rapor bayt değişmeden `D-260_INDEPENDENT_REVIEW.md`. Parçalar ayrı değerlendirildi, bütünleşik inceleme yapılmadı. **Kapsam eksik:** değişen 13 dosyanın 10'u okundu; `DECISION_LOG.md`, bu rapor ve `D-260.json` iş akışının tasarımı gereği modele gönderilmedi. `REVIEW.md` her dosyanın okunmasını ister; kabul kararı operatörde. İş akışını BUILDER yazdı; bu yüzden `review_provenance` açığı daraldı ama kapanmadı.
 
 BUILDER'ın orta bulgu kontrolü (bağımsız inceleme değildir):
 | Bulgu | Ölçülen |
