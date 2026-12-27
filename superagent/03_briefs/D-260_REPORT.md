@@ -39,14 +39,14 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 ## Satır / SHA256
 | Dosya | Satır/limit | SHA256 |
 |---|---|---|
-| `tools/office_pilot.py` | 874/880 | `810de8695334c668db61d9c290ef14a9ce1371109a4ce3a7e5e88728488617d1` |
-| `tools/office_control.py` | 769/775 | `99aeeab8bb60c871ec8cf8c7b2c690bc315b393a33cc5bf3bd82abb888912bd9` |
+| `tools/office_pilot.py` | 880/880 | `d83749952401af7a2ba3131dfa39456c4dd22387d86b2a138ac4bfc90b9be620` |
+| `tools/office_control.py` | 778/785 | `8ea408ad5f020609f50007a6ca9d1caa4fdde3cc0b3229c3bf06e269c1409b7e` |
 | `tools/test_pilot_tekrar.py` | 345/360 | `af0e6b415ea80aa83d6b3bee15e181193aa0a19952b1d9731c61890c19daacae` |
-| `scripts/ci_regression.txt` | 35/38 | `32fd3f9d4fd4d094e0cb8bf1e24e76886e733606484e128779efeb89532d3701` |
-| `scripts/ci_protected_paths.txt` | 50/54 | `002280ec9f8c62c88200b65b845bdf8f744a4c31bd3b218cb594070b34457251` |
+| `scripts/ci_regression.txt` | 36/38 | `b12ead1a1a9c0afef6613ff20f66e9c8d867b689c765081129efd3f923735efd` |
+| `scripts/ci_protected_paths.txt` | 51/54 | `af6d4d10345bd179a9f4c333e12d142aa026a3c63d36c55461b0dfc8d2620b80` |
 | `scripts/office_verifier_d260.ps1` | 121/135 | `087e0154709680a492a4a489726f6cf34840152cedaeb88c99ecf84666d2ce19` |
 | `superagent/03_briefs/D-260_BRIEF.md` | 79/130 | `c462be38593c71a4cfb9afcc484d672ddecf128967cd9889bc83af34a30c546b` |
-| `superagent/03_briefs/D-260_allowlist.json` | 65/80 | `7bbb81bad9a232c4201f1063e903598c08e4c65de7cd595d91984e0b45f1ff88` |
+| `superagent/03_briefs/D-260_allowlist.json` | 65/80 | `07c20c08fdd28c59595b8563d5c4d433238c6e946e0512980ab407ee30154af1` |
 | `superagent/04_docs_memory_context/qa_reports/D-260.json` | 16/32 | `5a5312e25656a1075b76c929a9973ad7fc0f4b95b65b35a88218725099822dc9` |
 
 ## DECISION_LOG satır önerisi (yamada YOK)
@@ -56,7 +56,7 @@ Soru metni artık günlük kilidi içinde, rezervasyondan hemen önce yazılır.
 Satır eklenince `DECISION_LOG.md` 359/370 olur.
 
 ## TRAP raporu
-T1: allowlist dışı dosya değişmedi. T4: ölçülmeyen sayı yok. T5: `office_pilot.py` 19, `office_control.py` 10 satır pay. T6: Linux sonucu PASS sayılmadı, commit ve verify kaydı yok. T9: var olan testler değişmedi; `office_control` donmuş hata kodu kümesine yalnız yeni kod eklendi.
+T1: allowlist dışı dosya değişmedi. T4: ölçülmeyen sayı yok. T5: `office_pilot.py` 0, `office_control.py` 7 satır pay. T6: Linux sonucu PASS sayılmadı, commit ve verify kaydı yok. T9: var olan testler değişmedi; `office_control` donmuş hata kodu kümesine yalnız yeni kod eklendi.
 
 ## Açık gap'ler
 Brief'teki yedi gap geçerlidir.
@@ -148,3 +148,6 @@ LIMIT SUPERSESSION: `test_pilot_tekrar.py` 280->300 (R13).
 | `62f4065` | 1/2/3 | `f106e466b0097e08e90f54fa8392fd9a61778b8d2cad5a499bc6e05fdb0a8776` | `D-260_REVIEW_ARSIV_62f4065.md` |
 
 Daha eski iki incelemeden (`4ad5ed4`, `834edd8`) yalnız `834edd8` raporu git geçmişindedir (`4909998`).
+
+## D-264 birleşimi (`master` `9df9268`, 2026-12-27)
+- Çakışan üç dosyada iki tarafın değişikliği korundu: 409 `task_text_conflict` yakalaması D-264'ün hata metinlerinden önce gelir; geçersiz metin D-264'teki gibi 400 döner. Donmuş hata kodu kümesi iki yeni kodu da içerir. LIMIT SUPERSESSION: `office_control.py` 775->785.

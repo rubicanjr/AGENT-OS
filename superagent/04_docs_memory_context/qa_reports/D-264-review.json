@@ -1,0 +1,40 @@
+{
+ "decision_id": "D-264",
+ "reviewer": "deepseek",
+ "builder": "devin",
+ "reviewed_sha": "08021600e36c89fce453f835860a558717a63aed",
+ "yuksek": 0,
+ "orta": 7,
+ "dusuk": 8,
+ "report_sha256": "de06adf42085f1c04875f48284051f229496fe489d26c78b2ccaf347236421d8",
+ "session_url": "https://app.devin.ai/sessions/353cf9d791c04387a86554516a0d0706",
+ "reviewer_model": "deepseek-v4.1-flash",
+ "builder_model": "devin/model-olculmedi",
+ "not": "Incelemeyi BUILDER (Devin) baslatti ve kaydi o commit etti (D-220); koken makineyle kanitlanmaz. Inceleme parcali, ardindan butunlesik. Bu, duzeltilmis surumun besinci turudur: 6bc54e2 yuksek 1, 0802160 ilk tur yuksek 2; ikisinde de inceleyici ilgili kodu okuyamamisti. Son turda kod degismedi, yalniz okunamayan bolumler baglama eklendi. Bu turun parca YUKSEK bulgularini butunlesik inceleme kodla reddetti. Inceleyici testleri kosmadi. FULL_SECURE on incelemesi YAPILMADI; kabul karari operatorde.",
+ "kanit": [
+  {
+   "komut": "git rev-parse HEAD",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '62,100p' tools/test_pilot_durdur.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '62,100p' tools/test_pilot_kurtarma.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '90,150p' tools/test_pilot_iz.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '380,430p' scripts/ci_gate.py",
+   "exit": 0
+  },
+  {
+   "komut": "sed -n '260,330p' scripts/ci_gate.py",
+   "exit": 0
+  }
+ ]
+}

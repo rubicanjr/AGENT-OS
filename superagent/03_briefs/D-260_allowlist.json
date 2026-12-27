@@ -36,7 +36,7 @@
  },
  "limits": {
   "tools/office_pilot.py": 880,
-  "tools/office_control.py": 775,
+  "tools/office_control.py": 785,
   "tools/test_pilot_tekrar.py": 360,
   "scripts/ci_regression.txt": 38,
   "scripts/ci_protected_paths.txt": 54,
