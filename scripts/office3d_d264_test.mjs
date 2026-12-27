@@ -86,5 +86,11 @@ check("C1 inceletme kopmasi: bilinmiyor yazilir", (ui.warn.textContent || "").in
 istek = 0; gonder = () => reply({ error: "pilot_unavailable" }, 500); ui.warn.textContent = "";
 insBtn().dispatchEvent({ type: "click" }); await flush();
 check("C2 inceletme 500: bilinmiyor yazilir", (ui.warn.textContent || "").includes(BILINMIYOR));
+// S: kaydi yazilamayan durdurma ekranda uyarir
+const stop = { durum: "istek_kabul", adim: "saglayici", gonderildi: true, bitti: false, cikti: false, yazilamadi: false };
+await sec("IN_PROGRESS", "pending", { stop: { ...stop, iz_yok: true } });
+check("S1 iz yazilamadi uyarisi", ui.pilot.textContent.includes("diske kaydedilemedi"));
+await sec("IN_PROGRESS", "pending", { stop });
+check("S2 iz varken uyari yok", ui.pilot.textContent.includes("Sağlayıcı isteği aldı.") && !ui.pilot.textContent.includes("diske kaydedilemedi"));
 console.log(`D-264 PASS ${passed} FAIL ${failed}`);
 process.exit(failed ? 1 : 0);

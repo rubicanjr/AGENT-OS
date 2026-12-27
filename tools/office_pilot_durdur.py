@@ -4,6 +4,7 @@ import http.client
 import json
 import os
 import re
+import stat
 import sys
 import threading
 import time
@@ -22,6 +23,8 @@ DURUMLAR = {"new", "claimed", "running", "resuming", "suspended", *BITIS}
 AYRINTI = {"working", "waiting_for_user", "waiting_for_approval", "finished", "inactivity", "user_request", "error", *pilot.KOTA}
 KILIT = threading.Lock()
 SURUYOR, DENEME, SONUC = set(), {}, {}  # surec bellegi: oturumlar, oturum basina deneme, gorev basina sonuc (yoksa diskteki izden)
+IZIN = set()  # izni bu surecte kurulmus ya da dogrulanmis iz dizinleri
+RED = re.compile(r"[0-9TZ:-]{20}\n(?:red=\w+\ntekrar\n)*(?:red=(yetki_yok|hiz_siniri)\n)?")  # denenen her DELETE kesin reddedildi
 ACILIS, ILK = stream._now(), {}  # surecin acilisi; gorev basina ilk olay zamani (degismez, bir kez okunur)
 
 
@@ -105,33 +108,87 @@ def iz_yolu(task):
     return control.token_dir() / "pilot-durdur" / pilot.journal_id() / task
 
 
-def iz_dizini(path):  # izni yalniz dizini acan surec kurar; hata durdurmayi engellemez
+def iz_dizini(path):  # yeni dizinin izni burada kurulur; var olanin izni durdurmadan SONRA iz_izni ile denetlenir
     import office_control as control
     for d in (path.parents[2], path.parents[1], path.parent):
         with suppress(Exception):
             d.mkdir(mode=0o700)  # varsa FileExistsError: izne dokunulmaz
             if control._is_nt():
                 control.protect_directory(d)
+                IZIN.add(d)
+
+
+def iz_izni(task):
+    """Izni kurulamamis iz dizinini onarir. DELETE'ten sonra cagrilir: PowerShell suresi durdurmayi geciktirmez.
+    Basarisizsa IZIN'e girmez, sonraki durdurmada yeniden denenir. Ortak token dizinine dokunulmaz."""
+    import office_control as control
+    with suppress(Exception):
+        path = iz_yolu(task)
+        kalan = [d for d in (path.parents[1], path.parent) if d not in IZIN and d.is_dir()] if control._is_nt() else []
+        if control.win_acl_verify_many(kalan, owner=True):
+            return IZIN.update(kalan)
+        for d in kalan:
+            try:
+                control.protect_directory(d)
+                IZIN.add(d)
+            except Exception:
+                yaz(": iz_izni_kurulamadi")
+
+
+def iz_ekle(path, kip, metin):
+    with path.open(kip, encoding="ascii", newline="\n") as f:
+        f.write(metin)
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def iz_oku(path):
+    """Izdeki kesin red durumu; "" = henuz red yok, None = belirsiz, bozuk ya da okunamadi."""
+    with suppress(OSError, ValueError):
+        with path.open("r", encoding="ascii", newline="") as f:
+            m = RED.fullmatch(f.read(4097))
+        return (m[1] or "") if m else None
 
 
 def iz_birak(task):
-    """D-264: DELETE'ten hemen once, gunluk disinda kalici iz. En iyi caba: yazilamamasi durdurmayi engellemez."""
+    """D-264: DELETE'ten hemen once, gunluk disinda kalici iz. En iyi caba: yazilamamasi durdurmayi engellemez.
+    Donus: (iz var, onceki denemelerin hepsi kesin reddedildi ya da onceki deneme yok)."""
     try:
-        with suppress(FileExistsError), iz_yolu(task).open("x", encoding="ascii") as f:
-            f.write(stream._now() + "\n")
-            f.flush()
-            os.fsync(f.fileno())
+        path = iz_yolu(task)
+        try:
+            iz_ekle(path, "x", stream._now() + "\n")
+            return True, True
+        except FileExistsError:
+            red = bool(iz_oku(path))
+            if red:
+                iz_ekle(path, "a", "tekrar\n")  # eski red yeni denemeyi anlatmaz
+            return True, red
     except Exception:
         yaz(": %s iz_yazilamadi" % task)
+        return False, False
+
+
+def iz_tamamla(task, s):
+    """DELETE oncesi yazilamayan izi sonradan yazar (yalniz zaman: yeniden acilista "belirsiz"). Yazilana kadar ekran uyarir."""
+    with suppress(Exception):
+        path = iz_yolu(task)
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        try:
+            iz_ekle(path, "x", stream._now() + "\n")
+        except FileExistsError:
+            if iz_oku(path):
+                iz_ekle(path, "a", "tekrar\n")
+        ayarla(s, iz_yok=False)
 
 
 def kayit(task):
-    """KILIT altinda cagrilir. Bellek bossa (servis yeniden acildi) izin varligi yeter; icerigi okunmaz."""
+    """KILIT altinda cagrilir. Bellek bossa (servis yeniden acildi) izin varligi "gonderildi" demektir;
+    icerik yalniz ekrandaki red nedenini verir, kapanis kapisini degistirmez."""
     if not task:
         return {}  # D-205 ve inceleme kartinin incelemesi olmaz
     if task not in SONUC:
         try:
-            iz_yolu(task).lstat()
+            bilgi = iz_yolu(task).lstat()
         except FileNotFoundError:
             return {}
         except ValueError:
@@ -140,7 +197,8 @@ def kayit(task):
             # gecici okuma hatasi: bu cagri yine fail-closed "belirsiz" doner ama SONUC'a yazilmaz;
             # hata gecince kart surec boyu 409 engeli almaz (D-264 curutme DUSUK-1)
             return dict(durum="belirsiz", gonderildi=True, bitti=False, cikti=False, gecici=True)
-        SONUC[task] = dict(durum="belirsiz", gonderildi=True, bitti=False, cikti=False)
+        red = iz_oku(iz_yolu(task)) if stat.S_ISREG(bilgi.st_mode) else None
+        SONUC[task] = dict(durum=red or "belirsiz", gonderildi=True, bitti=False, cikti=False)
     return SONUC[task]
 
 
@@ -218,9 +276,12 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
         ayarla(s, bitti=False, cikti=False)
         if son_an - saat() < SOKET:
             return dict(s)
-        iz_birak(task)
-        ayarla(s, gonderildi=True, durum="belirsiz")
+        iz_var, ilk_red = iz_birak(task)
+        ayarla(s, gonderildi=True, durum="belirsiz", iz_yok=not iz_var)
         sil = olcum["del"] = istek("DELETE", sid, son_an - saat())[0]
+        if iz_var and ilk_red and sil in (401, 403, 429):
+            with suppress(Exception):  # yazilamazsa yeniden acilista "belirsiz" gorunur
+                iz_ekle(iz_yolu(task), "a", "red=%s\n" % ("hiz_siniri" if sil == 429 else "yetki_yok"))
         if sil in (401, 403):
             ayarla(s, durum="yetki_yok")
             return dict(s)
@@ -273,7 +334,11 @@ def onceki_surec(card):
 def gorunum(card):
     """Ekran degeri her okumada guncel karttan turer. Durdurma yoksa None. Kapanmis kart verilmez."""
     with KILIT:
-        s, surer = dict(kayit(card["task_id"])), card["session_id"] in SURUYOR
+        asil, surer = kayit(card["task_id"]), card["session_id"] in SURUYOR
+        s = dict(asil)
+    if s.get("iz_yok") and not surer:
+        iz_tamamla(card["task_id"], asil)
+        s = dict(asil)
     karar = card["verification"]
     if not (s or surer):
         if not onceki_surec(card):
@@ -290,7 +355,7 @@ def gorunum(card):
         adim = "saglayici"
     else:
         adim = "kapat" if card["state"] == "ON_HOLD" else "bulut" if sync.enabled() else "bekle"
-    return dict(durum=durum, adim=adim, gonderildi=bool(s.get("gonderildi")), bitti=bitti, cikti=bool(s.get("cikti")),
+    return dict({"iz_yok": True} if s.get("iz_yok") else {}, durum=durum, adim=adim, gonderildi=bool(s.get("gonderildi")), bitti=bitti, cikti=bool(s.get("cikti")),
                 yazilamadi=karar == "pending" and bool(s.get("yazilamadi")))
 
 
@@ -347,6 +412,7 @@ def niyet(body, session, pairing):
     finally:
         with KILIT:
             SURUYOR.discard(sid)
+    iz_izni(task)
     with suppress(Exception):
         yeni = pilot.card_for(task)
         card = card if (not yeni or yeni.get("closure")) else yeni  # bu arada kapandiysa durdurulan kart gosterilir

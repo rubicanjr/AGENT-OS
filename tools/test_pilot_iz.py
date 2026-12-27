@@ -324,6 +324,90 @@ class IzTests(unittest.TestCase):
             durdur.SURUYOR.discard(rsid)
             durdur.SONUC.pop(rk, None)
 
+    def test_i15_kesin_red_yeniden_acilista_kalir(self):
+        for kod, ad in ((401, "yetki_yok"), (403, "yetki_yok"), (429, "hiz_siniri")):
+            with self.subTest(kod=kod):
+                self.yeni()
+                self.s.del_kod, self.s.sonra = kod, CALISIR
+                for tur in (1, 2):  # iki deneme de reddedildi
+                    self.assertEqual(self.dur()["durum"], ad)
+                    self.unut()
+                    self.bekle_(self.stop(), ad, "saglayici", gonderildi=True, bitti=False)
+                    self.surdur(son=cevap(*UYUR)) if tur == 2 else None
+                self.assertEqual((self.kapat(), self.s.sil()), (409, 2))  # red bilgisi kapanis kapisini acmaz
+        self.yeni()  # red, sonra yaniti gelmeyen deneme: eski red gosterilmez
+        self.s.del_kod, self.s.sonra = 403, CALISIR
+        self.dur()
+        self.s.kesinti[("DELETE", 2)] = OSError("x")
+        self.dur()
+        self.unut()
+        self.bekle_(self.stop(), "belirsiz", "saglayici", gonderildi=True)
+        self.dur()  # belirsiz denemeden sonraki red, oncekini kesinlestirmez
+        self.unut()
+        self.bekle_(self.stop(), "belirsiz", "saglayici", gonderildi=True)
+    def test_i16_bozuk_iz_belirsizdir(self):
+        self.yarim(CALISIR)
+        for ham in (b"red=yetki_yok\n", b"\xff", b"2026-01-01T00:00:00Z\nred=baska\n", b"2026-01-01T00:00:00Z\nred=yetki_yok\n" * 2, b"x" * 9999):
+            self.iz().write_bytes(ham)
+            self.unut()
+            self.bekle_(self.stop(), "belirsiz", "saglayici", gonderildi=True)
+    def test_i17_yazilamayan_iz_uyarir_ve_sonradan_yazilir(self):
+        self.yeni()
+        self.s.sonra = CALISIR
+        engel = control.token_dir() / "pilot-durdur"
+        engel.write_text("dizin degil")
+        self.assertTrue(self.dur()["iz_yok"])
+        self.assertTrue(self.stop()["iz_yok"])  # ariza surdukce her okumada uyarir
+        self.assertEqual(self.s.sil(), 1)
+        engel.unlink()
+        self.assertNotIn("iz_yok", self.stop())  # ariza gecti: iz yazildi
+        self.unut()
+        self.bekle_(self.stop(), "belirsiz", "saglayici", gonderildi=True)
+        self.yeni()  # redden sonra "tekrar" yazilamadi: eski red kalici kalmaz
+        self.s.del_kod, self.s.sonra = 403, CALISIR
+        self.dur()
+        gercek = durdur.iz_ekle
+        def bozuk(path, kip, metin):
+            if metin == "tekrar\n":
+                raise OSError("disk")
+            return gercek(path, kip, metin)
+        self.s.kesinti[("DELETE", 2)] = OSError("x")
+        with patch.object(durdur, "iz_ekle", bozuk):
+            self.assertTrue(self.dur()["iz_yok"])
+        self.assertNotIn("iz_yok", self.stop())
+        self.unut()
+        self.bekle_(self.stop(), "belirsiz", "saglayici")
+    def test_i18_izin_durdurmadan_sonra_yeniden_denenir(self):
+        self.yeni()
+        self.s.sonra = CALISIR
+        kok, sira, ariza = control.token_dir() / "pilot-durdur", [], [True]
+        def koru(d):
+            sira.append((d, self.s.sil()))
+            if ariza[0]:
+                raise OSError("acl")
+        with patch.object(control, "_is_nt", lambda: True), patch.object(control, "protect_directory", koru), \
+                patch.object(control, "win_acl_verify_many", lambda yollar, owner: not yollar), patch.object(durdur, "IZIN", set()):
+            self.dur()
+            self.assertEqual(sira, [(kok, 0), (self.iz().parent, 0), (kok, 1), (self.iz().parent, 1)])
+            self.assertIn("iz_izni_kurulamadi", self.stderr.getvalue())
+            ariza[0], sira[:] = False, []
+            self.dur()
+            self.assertEqual(sira, [(kok, 2), (self.iz().parent, 2)])  # var olan dizin yalniz DELETE'ten sonra
+            sira.clear()
+            self.dur()
+            self.assertEqual((sira, self.s.sil()), ([], 3))  # kurulduysa yeniden PowerShell acilmaz
+    def test_i19_gercek_dizin_izni_onarilir(self):
+        self.yeni()
+        self.s.del_kod, self.s.sonra = 403, CALISIR
+        self.iz().parent.mkdir(parents=True)  # izni hic kurulmamis dizinler
+        with patch.object(durdur, "IZIN", set()):
+            self.dur()
+            yollar = [self.iz().parents[1], self.iz().parent]
+            self.assertEqual(durdur.IZIN, set(yollar) if os.name == "nt" else set())
+            self.assertTrue(os.name != "nt" or control.win_acl_verify_many(yollar, owner=True))
+        self.unut()
+        self.bekle_(self.stop(), "yetki_yok", "saglayici", gonderildi=True)  # onarim izi okunmaz yapmaz
+
 
 if __name__ == "__main__":
     if sys.argv[1:] != ["--self-test"]:

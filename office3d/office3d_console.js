@@ -160,13 +160,14 @@ function stopText(stop) {
     acilis_oncesi: "geçmişi bilinmiyor: görev, ofis son kez açılmadan önce başladı. Durdur'a basarsanız bitiş sağlayıcıdan okunur.",
     kimlik_uyusmuyor: "Durdurulmadı: sağlayıcı kaydı kartla uyuşmuyor." }[stop.durum] || "Sonuç okunamadı.";
   const yazim = stop.yazilamadi && stop.durum !== "sonuc_hazir" ? " Sonuç karta yazılamadı; servis günlüğüne bakın." : "";
+  const iz = stop.iz_yok ? " Bu durdurma diske kaydedilemedi; ofis kapanırsa bu uyarı kaybolur. Görev numarasını not edin, ofisi kapatmayın." : "";
   const adim = {
     kapat: "Sonraki adım: Sağlayıcı kaydıyla kapat.", karar: "Sonraki adım: Kabul veya Ret.",
     incele: "Yalnız teslim edilen satırlar doğrulandı; görev tamamlanmış sayılmaz.",
     bekle: stop.durum === "suruyor" ? "" : "Kart henüz güncellenmedi; güncellenince gösterdiği adımı izleyin.",
     bulut: "Kart bulutta güncellenecek; o zamana kadar kapatmayın.",
     saglayici: "Sağlayıcı ekranında bittiğini görmeden kapatmayın.", yok: "Bu kart yeni görevi engellemez." }[stop.adim] || "";
-  return ("Durdurma  " + metin + (stop.durum === "suruyor" ? "" : yazim + kuyruk) + " " + adim).trim();
+  return ("Durdurma  " + metin + (stop.durum === "suruyor" ? "" : yazim + kuyruk + iz) + " " + adim).trim();
 }
 async function stopPilot() {
   const target = stopTarget, task = target?.card.task_id;

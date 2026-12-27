@@ -1,7 +1,7 @@
 # D-264 RAPOR — düğme kayması, durdurma izi, gönderim metni
 
 ## Gerçek Durum (kanıta bağlı)
-Bağımsız inceleme `66d6f92` için tamamlandı: yüksek 0, orta 5, düşük 8 (O-1 açık risk). FULL_SECURE ön incelemesi, verify kaydı ve merge YAPILMADI. Ölçümler Linux'ta ve sahte sağlayıcıyla yapıldı; Windows ölçülmedi.
+Bağımsız inceleme `66d6f92` için tamamlandı: yüksek 0, orta 5, düşük 8 (O-1 açık risk). Sonraki kod değişikliği (son bölüm) yeni bağımsız inceleme ister. FULL_SECURE ön incelemesi, verify kaydı ve merge YAPILMADI. Ölçümler Linux'ta ve sahte sağlayıcıyla yapıldı; Windows ölçülmedi.
 İlk ölçüm tabanı: `490999822a6891c7494b512d8507463b4da7a525`. Güncel taban `master` `56b7d3e`; son bölüme bakın.
 
 ## P-1: düğme koordinatları (gerçek Chrome, gerçek Control; piksel, x aralığı)
@@ -143,3 +143,13 @@ Limit beyani (supersession): durdur.py 335->345 (gecici-dusurme blogu), test_pil
 - `office_pilot.py` 848 satır: D-260 olmadan eski 880 limiti gerekmez, 855'e indirildi. FULL_SECURE ön incelemesi YAPILMADI; bu eksik kapanmış sayılmaz.
 - Devin Review (PR #124): geçersiz görev metni 400 alırken ekran "aynı numarayla yeniden gönderebilirsiniz" diyordu; metin değişmeden her deneme yine 400 olur. Artık metni değiştirmeyi söyler (G6; eski kodda düşer).
 - Parçalı inceleme (`9119aca`, 16/16 dosya) sonrası: P2-1 `bad_general_submission` yalnız işaretli hatada 400 olur (G6). P1-6 anlatıldığı gibi erişilemez, ama aynı satırda oturum zaten bitmişken geçici iz okuma hatası `bitti=False` döndürüyordu; düzeltildi (I13). İkisi de eski kodda düşer. P1-1: iz yazılamasa da DELETE gider (brief kararı); izsiz yeniden açılışta `suspended`, `exit`, `error` için kapanış 409 kalır (I3, `onceki_surec`; bu denetim kaldırılınca I3 düşer). P4-2/P4-3: `except: pass` kaldırıldı, G6 metni birebir ölçülür. P6-1..P6-4, P6-6, P6-7: belge ve kapsam metni düzeltildi.
+
+## Telafi incelemesinin üç riski (operatör kararı B, 2026-12-27)
+| Risk | Düzeltme | Test |
+|---|---|---|
+| İz yazılamadı, ekran susuyordu | `iz_yok` uyarısı; kart her okunduğunda iz yeniden yazılır | I17, S1-S2 |
+| Dizin izni bir kez deneniyordu | `iz_izni`: süreç başına denetim, başarısızsa sonraki durdurmada yeniden; `DELETE`'ten sonra | I18, I19 |
+| 401/403/429 yeniden açılışta "belirsiz" oluyordu | Kesin red izde saklanır; belirsiz bir deneme varsa yine "belirsiz" | I15, I16 |
+
+- Mutasyon: 9 bozuk sürümün 9'u `test_pilot_iz` ile yakalandı. `test_pilot_iz` 26/26, `test_pilot_durdur` 23/23, `office3d_d264_test` 17/17 (Linux). I19 gerçek Windows iznini yalnız Windows'ta ölçer.
+- Kalan: disk hiç yazılamazken ofis de kapanırsa durdurmanın denendiği görünmez (`iz_ve_surec_birlikte_kaybi`). FULL_SECURE ön incelemesi YAPILMADI.

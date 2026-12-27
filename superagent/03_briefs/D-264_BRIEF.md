@@ -21,8 +21,8 @@ ARCHITECT + BUILDER: Devin. Bağımsız inceleme zorunlu, uygulamadan önce YAPI
 ## TASARIM
 1. **P-1.** Sıra Kabul, Ret, İncelet, Durdur, kapat. Metnin sonuna satır sonu eklenir; düğmeler son metin satırının uzunluğundan etkilenmez.
 2. **P-3.** `DELETE`'ten hemen önce `<token_dir>/pilot-durdur/<günlük kimliği>/<görev>` dosyası yazılır. Bellek boşsa dosyanın varlığı "istek gitmiş olabilir, bitiş bilinmiyor" demektir. Günlük, şema, eşitleme ve makbuzlar değişmez.
-   - Dosyada yalnız zaman vardır; oturum kimliği ve anahtar yoktur. İçerik okunmaz, bu yüzden yarım yazılmış iz de geçerlidir.
-   - Yazılamazsa durdurma yine gider ve servis günlüğüne `iz_yazilamadi` düşer. Acil durdurma kayıttan önce gelir.
+   - Dosyada yalnız zaman vardır; sağlayıcı kesin reddettiyse `red=yetki_yok` ya da `red=hiz_siniri` satırı da olur; oturum kimliği ve anahtar yoktur. İçerik yalnız ekrandaki nedeni seçer: boş, yarım ya da bozuk iz de "istek gitmiş olabilir" demektir ve kapanış kapısını değiştirmez. Belirsiz denemeden sonra gelen red kesin sayılmaz.
+   - Yazılamazsa durdurma yine gider ve servis günlüğüne `iz_yazilamadi` düşer; ekran uyarır ve kart her okunduğunda iz yeniden yazılmaya çalışılır. Acil durdurma kayıttan önce gelir.
    - Kapanış kapısı (`engel`) izi de sayar; izli kartta beyansız kapanış 409 alır.
 3. **P-5.** Sınır, `_gonder` içindeki rezervasyondur:
 
@@ -54,19 +54,20 @@ Allowlist dışındaki her dosya; özellikle `scripts/ofis_guncelle.py`, günlü
 T1-T16 geçerlidir. Özellikle T4, T5, T6, T9.
 
 ## LIMIT + HEDEF
-Sınırlar allowlist'tedir. LIMIT SUPERSESSION: `office_pilot_durdur.py` 300->355, `office_control.py` 775->785, `office3d_console.js` 760->770; yeni `test_pilot_iz.py` 335. Neden: iz ve geçici okuma hatası, dört gönderim metni ve gelecek değişikliğe pay.
+Sınırlar allowlist'tedir. LIMIT SUPERSESSION: `office_pilot_durdur.py` 300->440, `office_control.py` 775->785, `office3d_console.js` 760->770; yeni `test_pilot_iz.py` 435. Neden: iz ve geçici okuma hatası, dört gönderim metni ve gelecek değişikliğe pay.
 
 ## ARTEFAKT LISTESI
 Allowlist'teki `unfrozen` yolları.
 
 ## SELF-TEST LISTESI
-`tools/test_pilot_iz.py`: I1-I14 (iz kalıcılığı, geçici hata, erken bitiş, inceleme) ve G1-G7 (gönderim kesinliği/belirsizliği; G7 sahipsiz claim'in sha_al yolunu erişilmez kıldığının kanıtı).
-`scripts/office3d_d264_test.mjs`: Q1-Q5 düğme sırası, B1-B8 metinler, C1-C2 inceleme belirsizliği.
+`tools/test_pilot_iz.py`: I1-I19 (iz kalıcılığı, geçici hata, erken bitiş, inceleme, kesin red, sonradan yazma, dizin izni) ve G1-G7 (gönderim kesinliği/belirsizliği; G7 sahipsiz claim'in sha_al yolunu erişilmez kıldığının kanıtı).
+`scripts/office3d_d264_test.mjs`: Q1-Q5 düğme sırası, B1-B8 metinler, C1-C2 inceleme belirsizliği, S1-S2 kaydedilemeyen durdurma uyarısı.
 
 ## CAPABILITY GAPS
 - `[CAPABILITY_GAP: windows]` İz klasörünün izin ayarı ilk durdurmada PowerShell çalıştırır; süresi ölçülmedi.
 - `[CAPABILITY_GAP: baska_makine]` İz yalnız durdurmanın yapıldığı bilgisayardadır.
-- `[CAPABILITY_GAP: iz_dizin_izni]` İz klasörü açılıp izni kurulamazsa sonraki durdurmada yeniden denenmez; dosyada yalnız zaman vardır.
+- `[CAPABILITY_GAP: iz_dizin_izni]` Var olan iz klasörünün izni süreç başına bir kez, `DELETE`'ten sonra denetlenir ve onarılır; bu, durdurma yanıtını Windows'ta geciktirebilir. Ortak `token_dir` iznine dokunulmaz.
+- `[CAPABILITY_GAP: iz_ve_surec_birlikte_kaybi]` Disk hiç yazılamazken ofis kapanırsa durdurmanın denendiği yeniden açılışta görünmez; o ana kadar ekran uyarır.
 - `[CAPABILITY_GAP: iz_temizligi]` İz dosyaları silinmez; durdurulan görev başına bir küçük dosya kalır.
 - `[CAPABILITY_GAP: eski_surum]` D-264 öncesi durdurmaların izi yoktur; eski metin geçerli kalır.
 - `[CAPABILITY_GAP: sonuc_kalici_degil]` Yalnız deneme kalıcıdır. Bitişi görülmüş durdurma da yeniden açılışta "belirsiz" görünür; Durdur'a basmak bitişi yeniden okur.
