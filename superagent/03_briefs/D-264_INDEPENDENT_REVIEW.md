@@ -1,54 +1,48 @@
 ```
 Gercek Durum (kanita bagli)
-Incelenen tam SHA: 66d6f92837d4dde551eb1e7c8773ff67b017e035 | base 56b7d3e27b9519a1de73c9ff0e9003f9d807fc1c | PR #124
-reviewer_model: deepseek-v4.1-flash | builder_model: devin/swe-2.1
-Kapsam: diffstat 16 dosya; kapsam manifesti 16 dosya -> manifest disi/acikta dosya YOK. Inceleme 8 parca, 16 dosya olarak parcali yapildi.
-Kosulan komutlar (birebir, cikis kodu):
-  1) git diff --stat 56b7d3e27b9519a1de73c9ff0e9003f9d807fc1c...66d6f92837d4dde551eb1e7c8773ff67b017e035 -> exit 0 (16 dosya, +989/-30)
-  2) sed -n '1,140p' AGENTS.md -> exit 0
-  3) sed -n '1,200p' superagent/00_charter/ROLE_SEPARATION.md -> exit 0
-  4) sed -n '1,200p' superagent/03_briefs/D-264_allowlist.json -> exit 0
-  5) sed -n '1,160p' superagent/03_briefs/D-264_BRIEF.md -> exit 0
-  6) git log --oneline -5 66d6f92837d4dde551eb1e7c8773ff67b017e035 -> exit 0 (66d6f92, 9119aca, ff3f27a, 56b7d3e)
-Salt-okur; kod degistirilmedi, commit/push/yorum yok, paket kurulmadi, .env/token okunmadi.
+Kapsam: 56b7d3e..0802160 diff (19 dosya); inceleme 13 parca halinde yapildi; tam SHA: 08021600e36c89fce453f835860a558717a63aed
+reviewer_model: deepseek-v4.1-flash | builder_model: devin/model-olculmedi
+FULL_SECURE on incelemesi yapilmadi (beyanli). PR'daki D-264_INDEPENDENT_REVIEW.md / D-264-review.json / DECISION_LOG satiri 66d6f92'ye aittir.
 
-A) TEHDIT LISTESI
-Tehdit | Yuzey (dosya:satir) | Mevcut onlem | Kalan risk
-Kapi atlatma (frozen olcum) | scripts/office_verifier_d264.ps1:45-49 | gate job master ci_gate ile bagimsiz frozen_violations hesaplar (ci_gate.py:455-500); ci_gate.py allowlist unfrozen'da YOK | verifier calisma agacindan olcuyor: savunma derinligi zayif (DUSUK)
-PR'in yazdigi kapi girdileri | D-264_allowlist.json:3-23 (ci_verify/ci_regression/ci_protected) | regresyon tabani base U origin/master (ci_gate.py:457-460); korunan liste BASE'den (AGENTS.md §1b) | allowlist+limitler PR'dan okunuyor (DUSUK)
-Donmus dosya gizli degisimi | diffstat 16 yol | her yol unfrozen'da; gate frozen_violations rename/harf duyarli | yok (dogrulandi)
-Kullanici makinesi: token/path/subprocess | office_pilot_durdur.py:103-127 | iz token_dir altinda, icerik yalniz zaman | iz_yolu yol enjeksiyonu O-2; iz kaliciligi fail-open O-1
-Kayit butunlugu | office_verifier_d264.ps1:100-105 | verify append-only, gate check_record | kayitta SHA/allowlist bagi yok O-4
-Workflow/secret/action pin | degisen 16 dosyada workflow YOK | - | yok
-Capability gap beyanlari | D-264_BRIEF.md:75-84 | 8 gap sayildi = 8 | kodla davranissal dogrulama parcalarda sinirli D-6
+A) TEHDIT TABLOSU
+| Tehdit | Yuzey | Mevcut onlem | Kalan risk |
+| Kapi atlatma (frozen/allowlist) | scripts/ci_gate.py:264-277,410-419; office_verifier_d264.ps1:12-19 | is_ancestor(sha,head)+contributed()==[]+allowlist tasi test regresyon tabaninda | is_closing() tanimi okunmadi: kapanis-yolu istisnasi kod yolunu kapsiyorsa baglama zayif (O-1) |
+| Kapi girdilerini PR yazar | D-264_allowlist.json:2-23,64-74; ci_regression.txt:31; ci_verify.sh:57; ci_protected_paths.txt:40 | tests non-empty + regresyon tabani (ci_gate.py:474-492) | limitler/protected_paths base'e gore karsilastiriliyor mu okunmadi (O-7) |
+| Donmus dosya gizli degisimi | allowlist unfrozen: DECISION_LOG, D-264_INDEPENDENT_REVIEW.md, D-264-review.json, D-264.json, ci_protected_paths.txt | gate append-only journal + review sha/baglam kontrolu | kayit dosyalari PR tarafindan serbest yazilabiliyor (tasarim; gate icerik kontrolune dayanir) |
+| Kullanici makinesinde kod | office_pilot_durdur.py iz_yolu/iz_ekle/iz_izni; office_control.token_dir | iz'ler token_dir altinda; yalniz GET/DELETE | task_id path birlestirmesi + GET yolunda yazma (O-3,O-6) |
+| Kayit butunlugu | durdur.py RED/iz_oku/iz_birak; qa_reports kayitlari | fail-closed "belirsiz" yonu | red kaydi kosullu; 3+ red/tekrar sonrasi iz okunamaz (O-5) |
+| Workflow / tedarik zinciri | PR diff'inde .github yok | pin check regresyonda | bu PR'da degisiklik yok |
+| Capability gap beyanlari | D-264_REPORT.md, D-210_PILOT.md:64-66 | rapor/limit tutarsizliklari acikca yazilmis | SHA tablosu eksik/kismi (D-7) |
 
 B) BULGULAR
-Parca YUKSEK bulgulari (['P5-1', 'P5-2']) icin hukum:
-- P5-1: RET (YUKSEK degil). Kanit: scripts/ci_gate.py D-264_allowlist.json unfrozen listesinde yok (satir 3-23) -> PR onu degistiremez, calisma agacindaki kopya = base; ayrica gate job master ci_gate ile frozen_violations'i kendisi hesaplar (ci_gate.py:455-500). Verifier'in sahte PASS'i tek basina kapi vermez. Kalan: verifier calisma agacindan olcuyor -> DUSUK (savunma derinligi).
-- P5-2: RET (YUKSEK degil). Kanit: ci_verify.ps1 dry-run'i -BaseRef ('origin/' + CI_BASE_REF) ile cagirir (okunan baglam); gate kendi frozen_violations'unu base..head uzerinden hesaplar (ci_gate.py:455-500). Kayit modunda bos BaseRef zayifligi kalir -> DUSUK.
-
-ORTA
-O-1 (P1-1) ORTA tools/office_pilot_durdur.py:119-127,130-146,318-324. iz_birak/iz_dizini hatalari yutuluyor; disk/ACL hatasinda DELETE gitse de iz yok -> yeniden acilista engel() 'gonderildi'yi kaybeder, belirsiz kart kapanis kapisindan gecebilir (fail-open). Duzeltme: iz yazimi basarisizsa iz_yok durumu ayri ve fail-closed. UNVERIFIED (kosulmadi).
-O-2 (P1-2) ORTA tools/office_pilot_durdur.py:103-106. iz_yolu task_id'yi yol bileseni olarak dogrudan ekliyor; '/' veya '..' ile token_dir disina yazma/okuma. task_id kart/journal'dan geliyor; stop yolundaki bicim dogrulamasi bu incelemede gorulmedi. Duzeltme: siki desen + resolve().is_relative_to(token_dir). UNVERIFIED (kosulmadi).
-O-3 (P2.b.a-1) ORTA tools/office_control.py:59-63 + 355-361. GONDERIM['onaysiz'] = "Bu istek gonderilmedi. ... daha once gonderildi mi bilinmiyor" celiskili; 'kesin' ayrimi ad-hoc exc.gonderilmedi niteligine ve str(exc) esitligine dayali. Operator yeniden gonderirse saglayiciya ikinci istek (cift gonderim/maliyet). Duzeltme: ayri istisna tipi + varsayilan "bilinmiyor". UNVERIFIED (kosulmadi).
-O-4 (P5-5) ORTA scripts/office_verifier_d264.ps1:100-105. Verify kaydinda commit/tree/allowlist/test SHA bagi yok; onceki PASS kaydi yeni head icin 'PASS record present' olabilir. Gate check_record govdesi okunamadi -> UNVERIFIED (kosulmadi); SHA bagi yoksa YUKSEK'e yukselir. Duzeltme: HEAD/tree/base/allowlist SHA alanlari zorunlu.
-O-5 (P3-3+P3-1) ORTA office3d/office3d_console.js:~526-538,~452-458,392. post()/inspectPilot() BELIRSIZ yazip hata firlatiyor; run() catch'i offline() cagiriyor, ui.warn'u ezerse "Yeniden gondermeyin" mesaji kaybolur. Gec gelen inspectButton stop/close gorunurken sabit sirada ortada kalir. offline()/CSS okunmadi -> UNVERIFIED (kosulmadi). Duzeltme: BELIRSIZ'i offline() sonrasi kalici alana yaz; inspect'i sona append et.
-
-DUSUK
-D-1 (P6-1/P5-3) DUSUK D-264_allowlist.json:3-74. Kapi girdileri (unfrozen/limit/tests) PR'in kendisi tarafindan yaziliyor; tests bos -> gate'te kapali (ci_gate.py:482-490), limitler icin base hash kontrolu yok. Duzeltme: limit/tests allowlist'ini base'e dondur.
-D-2 (P3-2/P3-4) DUSUK office3d_console.js:390-392. Dugmelerin ayri satira gecmesi .pilot white-space CSS'ine bagli; dugme DOM sirasi kokten degisti (konum kararliligi yok). UNVERIFIED (kosulmadi).
-D-3 (P6-2/P6-3/P6-4) DUSUK D-264_REPORT.md:4,75-80,132-133; qa_reports/D-264.json:4-15. T5 pay iddiasi olcumle uyusmuyor (REPORT 145/145 pay 0); eski limit sayilari guncel tabloyla celisiyor; oz puanlar kanitla uyumsuz.
-D-4 (P4-1/P4-4) DUSUK tools/test_pilot_durdur.py:83-88; scripts/ci_regression.txt:31. izsiz() token_dir'in gecici oldugunu assert etmiyor; asgari [OK] 20 vs 21 test kimligi (1 pay). Test gevsetme yok (beklenen degerler degismedi).
-D-5 (P2.a-2/P2.b.a-2/P2.b.a-3/P2.b.b-2) DUSUK tools/office_control.py:59-63,271,355-361; office_pilot.py:735-740. 'gonderilmedi' bayragi serbest nitelik + metin esitligiyle ayristiriliyor; tail moddan bagimsiz "genel" formatli gorevlere ekleniyor; GONDERIM['kesin'] varligi self-test ile dogrulanmiyor.
-D-6 (P6-5) DUSUK D-264_BRIEF.md:75-84. 8 gap beyan edilmis (sayi=8) ama kodla davranissal karsiligi bu incelemede tek tek olculmedi; FULL_SECURE on inceleme beyanli yapilmadi.
-D-7 (P5-6/P5-7) DUSUK office_verifier_d264.ps1:5-8,46-52,59-61,102. builder/verifier_actor parametreyle disaridan; frozen cagrisi EAP korumasi olmadan; python stderr PS5.1 tuzagi. UNVERIFIED (kosulmadi).
-D-8 (P1-3/P1-4/P1-5) DUSUK office_pilot_durdur.py:108-115,139-144,187-193,221-229,250-257. Iz DELETE oncesi yaziliyor (ayar_eksik/yetki_yok'ta bosuna kalici kilit); gecici OSError'da bellek kaydi sifirlama penceresi; Windows ACL hatasi sessiz.
-
-UNVERIFIED listesi: tum testler (test_pilot_iz, test_pilot_durdur, office3d_d264_test) kosulmadi; ci_gate.check_record govdesi (SHA bagi) okunmadi; offline() ve .pilot CSS kurali okunmadi; Windows ACL/protect_directory davranisi; stop yolunda task_id bicim kurali; ci_regression asgari [OK]=20'in gercek test sayisiyla eslesmesi.
-Kapatilan baska_parca supheleri: P1-2'nin genel serit yolu TASK_GEN ile sinirli (office_pilot.py:735); P5-1/P5-2'nin gate tarafi master ci_gate ile telafi ediliyor (ci_gate.py:455-500); P5-8 ci_regression satiri gate'te base ustkume kontroluyle korunuyor (ci_gate.py:457-460); GONDERIM['kesin'] ofis_control.py:60 taniminda MEVCUT.
+YUKSEK (onceki tur): 0 kabul. Iki iddianin dogrulanmasi:
+- P5-1 / P1.b.a.a-5 / P1.b.b.b-10 (testler gercek token dizinine dokunur): RET. Kanit: tools/test_pilot_durdur.py:68-70 DurdurTests.setUp -> K.setUp (test_pilot_kurtarma.py:69-77) -> self.temiz() -> K.temiz (test_pilot_kurtarma.py:79-83) os.environ.update({control.TDIR_ENV: tempfile...}) ; DurdurTests.temiz (durdur.py:74-77) K.temiz cagirir; test_pilot_iz.py:17-19 setUp'i D'den kopyalar. token_dir (office_control.py:126) TDIR_ENV'i okur. Gercek dizine dokunma yok.
+- P1.b.b.b-11 / P1.b.a.a-6 (ci_gate reviewed_sha head'e baglanmiyor): RET (yapisal). Kanit: ci_gate.py:410-411 "reviewed_sha 40 hane, repoda ve head'in atasi" + ci_gate.py:412-415 contributed(root,base,sha,head,num)==[]; contributed (ci_gate.py:264-277) since..head farkini bloblarla toplar, yalniz is_closing() ve DECISION_LOG append-only istisna. Kalan risk O-1.
+O-1 ORTA | ci_gate.py:264-277,410-419 | is_closing() fonksiyonu okunmadi; kapanis-yolu kumesi kod dosyasi iceriyorsa inceleme sonrasi degisiklik gizlenebilir. UNVERIFIED (okunmadi). Duzeltme: is_closing'i D-264 incelemesinde acik kumeyle dogrula.
+O-2 ORTA | qa_reports/D-264-review.json; D-264_INDEPENDENT_REVIEW.md; DECISION_LOG.md:365 | reviewed_sha=66d6f92, head=0802160; contributed(66d6f92..0802160) kod/test dosyalari icerir -> gate FAIL (fail-closed). Operator bunu onay sanmamali. Duzeltme: kayitlari bu head/raporla guncelle.
+O-3 ORTA | office_pilot_durdur.py:105-108 (iz_yolu) | task dogrudan yol bileseni olarak ekleniyor; path containment/dogrulama bu dosyada yok, ust katman regex'i okunmadi. UNVERIFIED (kosulmadi). Duzeltme: task icin TASK regex'ini iz_yolu icinde de dogrula.
+O-4 ORTA | office3d_console.js:456-458,529-532 | >=500 yanitinda tail dogrulamadan kullaniciya yaziliyor; istemci makine-okur "gonderilmedi" alani kontrol etmiyor. UNVERIFIED (kosulmadi). Duzeltme: 503 govdesine alan ekle, tail metnini ona bagla.
+O-5 ORTA | office_pilot_durdur.py:23 (RED), 144-160 (iz_birak), 168-171, 136-142 (iz_oku) | 401/403/429 red satiri yalniz ilk DELETE'te (taze iz, ilk_red=True) ya da mevcut ize red varken yaziliyor; red'siz mevcut izde sonraki red kaybolur; 3+ red/tekrar dizilimi RED.fullmatch'i kirip iz_oku=None yapar (ekran "belirsiz"). P1.b.a.b-1'deki "pratikte hic yazilamaz" iddiasi kismen yanlis (kod okundu). Duzeltme: red'i kosulsuz append et, RED'i gecmis-gruplu yap.
+O-6 ORTA | office_pilot_durdur.py:162-173 (iz_tamamla), 338-343 (gorunum), 176-184 (kayit) | GET okuma yolu diskte dizin/dosya yaziyor ve ayarla KILIT disinda; es zamanli GET "tekrar" ekleyip kaydi bozabilir, uygula finally'sindeki del SONUC ile yarisa girebilir. UNVERIFIED (kosulmadi). Duzeltme: yazimi uygula sonuna al, KILIT altinda yap.
+O-7 ORTA | D-264_allowlist.json:2-23,64-74; scripts/ci_protected_paths.txt:40; ci_regression.txt:31 | PR kendi unfreeze kapsamini, limitlerini ve korunan yol listesini yaziyor; limitlerin/protected listesinin base'e gore karsi-dogrulamasi okunmadi. UNVERIFIED (kosulmadi).
+D-1 DUSUK | durdur.py:117-131 | iz_izni yalniz DELETE sonrasi, hata yalniz stderr; kalan=kalan=[] iken win_acl_verify_many([]) davranisi varsayim.
+D-2 DUSUK | durdur.py:150-160 | iz_birak istisnayi yutup (False,False) doner, DELETE izsiz gider; kapanis bellek + onceki_surec'e dayanir.
+D-3 DUSUK | durdur.py:110-116 | journal_id ValueError -> {} ; diski gercek iz varken gonderildi=False gorunebilir (fail-open yonu).
+D-4 DUSUK | test_pilot_durdur.py:83-88,479 | izsiz() varsayilan GEN-01; GEN-YENI testinde yanlis iz silinebilir. UNVERIFIED (kosulmadi).
+D-5 DUSUK | D-264_allowlist.json:28 karsisinda office3d_console.js:1-4,449-460 | allowlist kapsami dugme sirasi/uyari metni derken inspectPilot onay yolunun tamami degisiyor (kapsam genis).
+D-6 DUSUK | test_pilot_iz.py:452-455 | --self-test wasSuccessful() ile skip/expectedFailure'yi de kabul eder.
+D-7 DUSUK | D-264_REPORT.md:86-101 | SHA/limit tablosu kismi ve tutarsiz (durdur 416/440 vs BRIEF 440 vs tablo 15 dosyada eksik).
+D-8 DUSUK | ci_gate.py:320-322 | run_check=="skip" modunda PASS kaydinin run/head_sha/conclusion dogrulamasi atlanir ([YEREL]); CI'da callable gh_run varsayimi dogrulanmadi.
 
 C) SONUC
-YUKSEK: 0 ORTA: 5 DUSUK: 8
-Bulgular listesi: O-1..O-5 (5 ORTA), D-1..D-8 (8 DUSUK), teyitli YUKSEK yok.
-Merge tavsiyesi: KOSULLU - FULL_SECURE korunan yoldur; verify kaydi + qa_reports/D-264-review.json + D-264_INDEPENDENT_REVIEW.md + DECISION_LOG satiri eklenip gate (master ci_gate, ubuntu/windows/gate) YESIL olmadan merge edilmesin. O-1 ve O-2 merge oncesi duzeltilmeli ya da acik risk olarak DECISION_LOG'a yazilmali; O-4 (verify kaydinda SHA bagi) gate yesilinde kalici olarak cozulmeli.
+YUKSEK: 0 ORTA: 7 DUSUK: 8
+Kosulan komutlar (6 komut, hepsi exit=0):
+1) git rev-parse HEAD  -> exit=0, cikti 08021600e36c89fce453f835860a558717a63aed
+2) sed -n '62,100p' tools/test_pilot_durdur.py -> exit=0
+3) sed -n '62,100p' tools/test_pilot_kurtarma.py -> exit=0
+4) sed -n '90,150p' tools/test_pilot_iz.py -> exit=0
+5) sed -n '380,430p' scripts/ci_gate.py -> exit=0
+6) sed -n '260,330p' scripts/ci_gate.py -> exit=0
+UNVERIFIED listesi: O-1 (is_closing tanimi okunmadi), O-3 (ust katman task dogrulamasi okunmadi), O-4 (JS calistirilmadi), O-6 (es zamanli yaris kosulmadi), O-7 (limit/protected base karsilastirmasi okunmadi), D-4 (test dongusu okunmadi); ayrica 13 parca sonuclarindaki P1.a.a/P1.b/P2/P3/P4/P5/P6 RUNSIZ iddialari dogrulanmadi.
+Merge tavsiyesi: HENUZ MERGE ETME. Kayitlar 66d6f92'ye ait ve head 0802160; gate bu haliyle fail-closed reddetmelidir. Bu inceleme raporu ve O-1/O-5/O-6 duzeltmeleri/kabulu ile D-264_INDEPENDENT_REVIEW.md, D-264-review.json ve DECISION_LOG satiri 0802160 icin guncellenip gate yesil olculdukten sonra merge uygundur (kodda YUKSEK bulgu yok).
 ```
