@@ -1,0 +1,16 @@
+{
+ "decision": "D-260",
+ "builder": "devin",
+ "kriterler": {
+  "brief_uyumu": 5,
+  "test_kapsami": 5,
+  "fail_closed": 5,
+  "olcum_durustlugu": 5,
+  "limit_pay": 3,
+  "dokuman_tutarlilik": 5,
+  "gap_beyani": 5,
+  "trap_raporu": 5
+ },
+ "total": 38,
+ "not": "limit_pay 3: birden cok dosyada limit supersession (DECISION_LOG D-260 satirlari). Kodlamadan onceki bagimsiz inceleme YAPILMADI; bitmis kodun gecerli incelemesi, D-260-review.json; eski rapor D-260_REVIEW_ARSIV_7036644.md. Gercek Windows masaustu ve gercek saglayici olculmedi."
+}
