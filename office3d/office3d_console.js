@@ -167,7 +167,7 @@ function stopText(stop) {
     bekle: stop.durum === "suruyor" ? "" : "Kart henüz güncellenmedi; güncellenince gösterdiği adımı izleyin.",
     bulut: "Kart bulutta güncellenecek; o zamana kadar kapatmayın.",
     saglayici: "Sağlayıcı ekranında bittiğini görmeden kapatmayın.", yok: "Bu kart yeni görevi engellemez." }[stop.adim] || "";
-  return ("Durdurma  " + metin + (stop.durum === "suruyor" ? "" : yazim + kuyruk + iz) + " " + adim).trim();
+  return ("Durdurma  " + metin + (stop.durum === "suruyor" ? "" : yazim + kuyruk) + iz + " " + adim).trim();
 }
 async function stopPilot() {
   const target = stopTarget, task = target?.card.task_id;

@@ -60,8 +60,8 @@ Sınırlar allowlist'tedir. LIMIT SUPERSESSION: `office_pilot_durdur.py` 300->44
 Allowlist'teki `unfrozen` yolları.
 
 ## SELF-TEST LISTESI
-`tools/test_pilot_iz.py`: I1-I20 (iz kalıcılığı, geçici hata, erken bitiş, inceleme, kesin red, sonradan yazma, dizin izni) ve G1-G7 (gönderim kesinliği/belirsizliği; G7 sahipsiz claim'in sha_al yolunu erişilmez kıldığının kanıtı).
-`scripts/office3d_d264_test.mjs`: Q1-Q5 düğme sırası, B1-B8 metinler, C1-C2 inceleme belirsizliği, S1-S2 kaydedilemeyen durdurma uyarısı.
+`tools/test_pilot_iz.py`: I1-I21 (iz kalıcılığı, geçici hata, erken bitiş, inceleme, kesin red, sonradan yazma, dizin izni) ve G1-G7 (gönderim kesinliği/belirsizliği; G7 sahipsiz claim'in sha_al yolunu erişilmez kıldığının kanıtı).
+`scripts/office3d_d264_test.mjs`: Q1-Q5 düğme sırası, B1-B8 metinler, C1-C2 inceleme belirsizliği, S1-S3 kaydedilemeyen durdurma uyarısı.
 
 ## CAPABILITY GAPS
 - `[CAPABILITY_GAP: windows]` İz klasörünün izin ayarı ilk durdurmada PowerShell çalıştırır; süresi ölçülmedi.

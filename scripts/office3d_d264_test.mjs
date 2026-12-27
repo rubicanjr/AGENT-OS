@@ -92,5 +92,7 @@ await sec("IN_PROGRESS", "pending", { stop: { ...stop, iz_yok: true } });
 check("S1 iz yazilamadi uyarisi", ui.pilot.textContent.includes("diske kaydedilemedi"));
 await sec("IN_PROGRESS", "pending", { stop });
 check("S2 iz varken uyari yok", ui.pilot.textContent.includes("Sağlayıcı isteği aldı.") && !ui.pilot.textContent.includes("diske kaydedilemedi"));
+await sec("IN_PROGRESS", "pending", { stop: { ...stop, durum: "suruyor", adim: "bekle", iz_yok: true } });
+check("S3 durdurma surerken de iz uyarisi", ui.pilot.textContent.includes("sürüyor…") && ui.pilot.textContent.includes("diske kaydedilemedi"));
 console.log(`D-264 PASS ${passed} FAIL ${failed}`);
 process.exit(failed ? 1 : 0);

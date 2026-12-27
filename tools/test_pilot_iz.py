@@ -428,6 +428,21 @@ class IzTests(unittest.TestCase):
             self.assertTrue(os.name != "nt" or control.win_acl_verify_many(yollar, owner=True))
         self.unut()
         self.bekle_(self.stop(), "yetki_yok", "saglayici", gonderildi=True)  # onarim izi okunmaz yapmaz
+    def test_i21_iz_hic_yazilamadan_yeniden_acilis_kapanisi_acmaz(self):
+        for son in (CALISIR, UYUR, ("suspended", "user_request", None), ("exit", None, None), ("error", None, None)):
+            with self.subTest(son=son[:2]):
+                self.yeni()
+                engel = control.token_dir() / "pilot-durdur"
+                engel.write_text("dizin degil")
+                self.s.sonra, self.s.kesinti[("DELETE", 1)] = CALISIR, OSError("x")
+                self.assertTrue(self.dur()["iz_yok"])
+                if son != CALISIR:
+                    self.surdur(son=cevap(*son))
+                self.unut()
+                with patch.object(durdur, "ACILIS", "9999"):
+                    self.assertEqual(self.kapat(), 409)  # ariza suruyor
+                    engel.unlink(), self.unut()  # ariza gecti: iz hic yok, bellek bos
+                    self.assertEqual((durdur.kayit("GEN-01"), self.kapat(), self.s.sil()), ({}, 409, 1))
 
 
 if __name__ == "__main__":
