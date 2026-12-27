@@ -54,13 +54,13 @@ Allowlist dışındaki her dosya; özellikle `scripts/ofis_guncelle.py`, günlü
 T1-T16 geçerlidir. Özellikle T4, T5, T6, T9.
 
 ## LIMIT + HEDEF
-Sınırlar allowlist'tedir. LIMIT SUPERSESSION: `office_pilot_durdur.py` 300->440, `office_control.py` 775->785, `office3d_console.js` 760->770; yeni `test_pilot_iz.py` 435. Neden: iz ve geçici okuma hatası, dört gönderim metni ve gelecek değişikliğe pay.
+Sınırlar allowlist'tedir. LIMIT SUPERSESSION: `office_pilot_durdur.py` 300->440, `office_control.py` 775->785, `office3d_console.js` 760->770; yeni `test_pilot_iz.py` 455. Neden: iz ve geçici okuma hatası, dört gönderim metni ve gelecek değişikliğe pay.
 
 ## ARTEFAKT LISTESI
 Allowlist'teki `unfrozen` yolları.
 
 ## SELF-TEST LISTESI
-`tools/test_pilot_iz.py`: I1-I19 (iz kalıcılığı, geçici hata, erken bitiş, inceleme, kesin red, sonradan yazma, dizin izni) ve G1-G7 (gönderim kesinliği/belirsizliği; G7 sahipsiz claim'in sha_al yolunu erişilmez kıldığının kanıtı).
+`tools/test_pilot_iz.py`: I1-I20 (iz kalıcılığı, geçici hata, erken bitiş, inceleme, kesin red, sonradan yazma, dizin izni) ve G1-G7 (gönderim kesinliği/belirsizliği; G7 sahipsiz claim'in sha_al yolunu erişilmez kıldığının kanıtı).
 `scripts/office3d_d264_test.mjs`: Q1-Q5 düğme sırası, B1-B8 metinler, C1-C2 inceleme belirsizliği, S1-S2 kaydedilemeyen durdurma uyarısı.
 
 ## CAPABILITY GAPS

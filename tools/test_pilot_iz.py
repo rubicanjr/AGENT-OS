@@ -347,7 +347,8 @@ class IzTests(unittest.TestCase):
         self.bekle_(self.stop(), "belirsiz", "saglayici", gonderildi=True)
     def test_i16_bozuk_iz_belirsizdir(self):
         self.yarim(CALISIR)
-        for ham in (b"red=yetki_yok\n", b"\xff", b"2026-01-01T00:00:00Z\nred=baska\n", b"2026-01-01T00:00:00Z\nred=yetki_yok\n" * 2, b"x" * 9999):
+        for ham in (b"red=yetki_yok\n", b"\xff", b"2026-01-01T00:00:00Z\nred=baska\n",
+                    b"2026-01-01T00:00:00Z\nred=baska\ntekrar\nred=yetki_yok\n", b"2026-01-01T00:00:00Z\nred=yetki_yok\n" * 2, b"x" * 9999):
             self.iz().write_bytes(ham)
             self.unut()
             self.bekle_(self.stop(), "belirsiz", "saglayici", gonderildi=True)
@@ -377,6 +378,26 @@ class IzTests(unittest.TestCase):
         self.assertNotIn("iz_yok", self.stop())
         self.unut()
         self.bekle_(self.stop(), "belirsiz", "saglayici")
+    def test_i20_belirsiz_denemeyi_sonraki_red_gizlemez(self):
+        for ariza in ("yazilamadi", "okunamadi"):
+            with self.subTest(ariza=ariza):
+                self.yeni()
+                self.s.sonra = CALISIR
+                if ariza == "yazilamadi":  # ilk denemenin izi yok, yaniti da gelmedi
+                    self.s.kesinti[("DELETE", 1)] = OSError("x")
+                    with patch.object(durdur, "iz_ekle", side_effect=OSError("disk")):
+                        durdur.uygula(pilot.card_for("GEN-01"))
+                    self.s.del_kod = 403
+                    durdur.uygula(pilot.card_for("GEN-01"))
+                else:  # ilk deneme reddedildi; ikinci denemede iz okunamadi ve yanit gelmedi
+                    self.s.del_kod = 403
+                    self.dur()
+                    self.s.kesinti[("DELETE", 2)] = OSError("x")
+                    with patch.object(durdur, "iz_oku", return_value=None):
+                        self.dur()
+                self.assertEqual(self.s.sil(), 2)
+                self.unut()
+                self.bekle_(self.stop(), "belirsiz", "saglayici", gonderildi=True)
     def test_i18_izin_durdurmadan_sonra_yeniden_denenir(self):
         self.yeni()
         self.s.sonra = CALISIR

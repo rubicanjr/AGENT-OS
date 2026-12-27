@@ -24,7 +24,7 @@ AYRINTI = {"working", "waiting_for_user", "waiting_for_approval", "finished", "i
 KILIT = threading.Lock()
 SURUYOR, DENEME, SONUC = set(), {}, {}  # surec bellegi: oturumlar, oturum basina deneme, gorev basina sonuc (yoksa diskteki izden)
 IZIN = set()  # izni bu surecte kurulmus ya da dogrulanmis iz dizinleri
-RED = re.compile(r"[0-9TZ:-]{20}\n(?:red=\w+\ntekrar\n)*(?:red=(yetki_yok|hiz_siniri)\n)?")  # denenen her DELETE kesin reddedildi
+RED = re.compile(r"[0-9TZ:-]{20}\n(?:red=(?:yetki_yok|hiz_siniri)\ntekrar\n)*(?:red=(yetki_yok|hiz_siniri)\n)?")  # denenen her DELETE kesin reddedildi
 ACILIS, ILK = stream._now(), {}  # surecin acilisi; gorev basina ilk olay zamani (degismez, bir kez okunur)
 
 
@@ -150,19 +150,19 @@ def iz_oku(path):
         return (m[1] or "") if m else None
 
 
-def iz_birak(task):
+def iz_birak(task, onceki=False):
     """D-264: DELETE'ten hemen once, gunluk disinda kalici iz. En iyi caba: yazilamamasi durdurmayi engellemez.
-    Donus: (iz var, onceki denemelerin hepsi kesin reddedildi ya da onceki deneme yok)."""
+    `onceki`: bu surec daha once DELETE denedi. Donus: (iz var, onceki denemelerin hepsi kesin reddedildi ya da hic yok)."""
     try:
         path = iz_yolu(task)
         try:
             iz_ekle(path, "x", stream._now() + "\n")
-            return True, True
+            return True, not onceki  # izi olmayan onceki deneme belirsizdir
         except FileExistsError:
-            red = bool(iz_oku(path))
-            if red:
-                iz_ekle(path, "a", "tekrar\n")  # eski red yeni denemeyi anlatmaz
-            return True, red
+            red = iz_oku(path)
+            if red != "":  # red var ya da okunamadi: eski red yeni denemeyi anlatmaz
+                iz_ekle(path, "a", "tekrar\n")
+            return True, bool(red)
     except Exception:
         yaz(": %s iz_yazilamadi" % task)
         return False, False
@@ -176,7 +176,7 @@ def iz_tamamla(task, s):
         try:
             iz_ekle(path, "x", stream._now() + "\n")
         except FileExistsError:
-            if iz_oku(path):
+            if iz_oku(path) != "":
                 iz_ekle(path, "a", "tekrar\n")
         ayarla(s, iz_yok=False)
 
@@ -276,7 +276,7 @@ def uygula(card, saat=time.monotonic, bekle=time.sleep):
         ayarla(s, bitti=False, cikti=False)
         if son_an - saat() < SOKET:
             return dict(s)
-        iz_var, ilk_red = iz_birak(task)
+        iz_var, ilk_red = iz_birak(task, s["gonderildi"])
         ayarla(s, gonderildi=True, durum="belirsiz", iz_yok=not iz_var)
         sil = olcum["del"] = istek("DELETE", sid, son_an - saat())[0]
         if iz_var and ilk_red and sil in (401, 403, 429):

@@ -149,7 +149,8 @@ Limit beyani (supersession): durdur.py 335->345 (gecici-dusurme blogu), test_pil
 |---|---|---|
 | İz yazılamadı, ekran susuyordu | `iz_yok` uyarısı; kart her okunduğunda iz yeniden yazılır | I17, S1-S2 |
 | Dizin izni bir kez deneniyordu | `iz_izni`: süreç başına denetim, başarısızsa sonraki durdurmada yeniden; `DELETE`'ten sonra | I18, I19 |
-| 401/403/429 yeniden açılışta "belirsiz" oluyordu | Kesin red izde saklanır; belirsiz bir deneme varsa yine "belirsiz" | I15, I16 |
+| 401/403/429 yeniden açılışta "belirsiz" oluyordu | Kesin red izde saklanır; belirsiz bir deneme varsa yine "belirsiz" | I15, I16, I20 |
 
-- Mutasyon: 9 bozuk sürümün 9'u `test_pilot_iz` ile yakalandı. `test_pilot_iz` 26/26, `test_pilot_durdur` 23/23, `office3d_d264_test` 17/17 (Linux). I19 gerçek Windows iznini yalnız Windows'ta ölçer.
+- Mutasyon: 9 bozuk sürümün 9'u `test_pilot_iz` ile yakalandı. `test_pilot_iz` 27/27, `test_pilot_durdur` 23/23, `office3d_d264_test` 17/17 (Linux). I19 gerçek Windows iznini yalnız Windows'ta ölçer.
+- Devin Review (deneme PR #8) iki hata buldu, düzeltildi: izsiz ya da okunamayan önceki denemeden sonra gelen red "kesin" görünebiliyordu (I20); tanınmayan red kodu kabul ediliyordu (I16).
 - Kalan: disk hiç yazılamazken ofis de kapanırsa durdurmanın denendiği görünmez (`iz_ve_surec_birlikte_kaybi`). FULL_SECURE ön incelemesi YAPILMADI.
