@@ -151,3 +151,4 @@ Daha eski iki incelemeden (`4ad5ed4`, `834edd8`) yalnız `834edd8` raporu git ge
 
 ## D-264 birleşimi (`master` `9df9268`, 2026-12-27)
 - Çakışan üç dosyada iki tarafın değişikliği korundu: 409 `task_text_conflict` yakalaması D-264'ün hata metinlerinden önce gelir; geçersiz metin D-264'teki gibi 400 döner. Donmuş hata kodu kümesi iki yeni kodu da içerir. LIMIT SUPERSESSION: `office_control.py` 775->785.
+- Bağımsız inceleme dosyalarının satır limiti allowlist'ten çıkarıldı (yazma izni duruyor): dosyalar henüz yokken Windows verifier'ı `MISSING` diye kırmızı kalıyor, GitHub'daki inceleme de Windows yeşil olmadan başlamıyordu. Dosyaların içeriğini kapı `D-260-review.json` özetiyle ölçer.
