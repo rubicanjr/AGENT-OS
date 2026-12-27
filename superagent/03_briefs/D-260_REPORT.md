@@ -152,3 +152,16 @@ Daha eski iki incelemeden (`4ad5ed4`, `834edd8`) yalnız `834edd8` raporu git ge
 ## D-264 birleşimi (`master` `9df9268`, 2026-12-27)
 - Çakışan üç dosyada iki tarafın değişikliği korundu: 409 `task_text_conflict` yakalaması D-264'ün hata metinlerinden önce gelir; geçersiz metin D-264'teki gibi 400 döner. Donmuş hata kodu kümesi iki yeni kodu da içerir. LIMIT SUPERSESSION: `office_control.py` 775->785.
 - Bağımsız inceleme dosyalarının satır limiti allowlist'ten çıkarıldı (yazma izni duruyor): dosyalar henüz yokken Windows verifier'ı `MISSING` diye kırmızı kalıyor, GitHub'daki inceleme de Windows yeşil olmadan başlamıyordu. Dosyaların içeriğini kapı `D-260-review.json` özetiyle ölçer.
+
+## GitHub Actions incelemesi (`9ade694`, 2026-12-27)
+[Tek koşu](https://github.com/rubicanjr/AGENT-OS-DENEME/actions/runs/52118284301), 4/4 parça: **yüksek 0, orta 4, düşük 13**. Rapor bayt değişmeden `D-260_INDEPENDENT_REVIEW.md`. Parçalar ayrı değerlendirildi, bütünleşik inceleme yapılmadı. İş akışını BUILDER yazdı; bu yüzden `review_provenance` açığı daraldı ama kapanmadı.
+
+BUILDER'ın orta bulgu kontrolü (bağımsız inceleme değildir):
+| Bulgu | Ölçülen |
+|---|---|
+| Parça 1 O-1: temiz CI'da journal yoksa verifier hiç geçemez | Olmuyor: `office_events.jsonl` depoda izleniyor, aynı sürümün `windows` işi yeşil |
+| Parça 1 O-2: `tests` listesi boşaltılabilir | Kapı boş listeyi ve tabansız modülü reddediyor. Limitin PR'dan gelmesi gerçek; D-284'te daraltılıyor, üst sınır açık |
+| Parça 2 O-1: iki inceleme dosyası limitsiz | Gerçek; limit bu sürümde bilerek çıkarıldı (yukarıdaki madde). Raporun içeriği kayıttaki özetle ölçülür, boyutu ölçülmez. AÇIK |
+| Parça 2 O-2: arşivler sessizce değiştirilebilir | İncelemeden sonra değişirse kapı yeni inceleme ister. İnceleme öncesi değişiklik için özet kilidi yok. AÇIK |
+
+13 düşük bulgu açık takiptedir; kod değişmedi.
